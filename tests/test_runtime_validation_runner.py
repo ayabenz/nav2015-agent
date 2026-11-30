@@ -47,6 +47,26 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
     assert result["features"]["event_subscriber"]["matched_subscriber_count"] == 1
     assert result["features"]["job_queue"]["standard_job_queue_table_present"] is True
     assert result["features"]["individual_table_field_triggers"]["with_branch_mapping"] == 1
-    assert result["features"]["event_subscriber"]["status"] == "no_matching_source_constructs"
+    assert result["features"]["event_subscriber"]["status"] == "observed"
     assert result["semantics"]["nav_runtime_executed"] is False
     assert result["semantics"]["runtime_invocation_proven"] is False
+
+
+
+def test_event_marker_audit_distinguishes_absent_constructs_from_extraction_mismatch():
+    source_objects = [{"node": "Codeunit 80"}]
+    no_events = {
+        "typed_variable_calls": [], "dynamic_run_targets": [],
+        "event_subscribers": [], "event_publishers": [],
+        "job_queue_evidence": [], "table_field_triggers": [],
+    }
+    absent = build_validation_summary(
+        source_objects, {"Codeunit 80"}, no_events,
+        {"event_subscriber_attributes": 0, "event_publisher_attributes": 0},
+    )
+    mismatch = build_validation_summary(
+        source_objects, {"Codeunit 80"}, no_events,
+        {"event_subscriber_attributes": 2, "event_publisher_attributes": 1},
+    )
+    assert absent["features"]["event_subscriber"]["status"] == "no_matching_source_constructs"
+    assert mismatch["features"]["event_subscriber"]["status"] == "extraction_mismatch"

@@ -167,3 +167,21 @@ The helper preserves the original lookup records, adds direct call-site provenan
 `analyze_interprocedural_record_lookup_lineage(...)` now composes the direct-call binder and the Record lineage remapper. Inputs are deliberately explicit: caller source, callee source, exact callee procedure name, and the callee's already-computed lookup analysis. Each matching direct call site yields a separate propagated lookup alternative, preserving its caller object, source file and line.
 
 This is not yet automatic repository-wide interprocedural analysis: it does not discover every caller from the dependency graph, infer unqualified/WITH calls, or derive the callee lookup analysis by itself. It also does not execute the SQL reads. The caller must still provide the appropriate caller snapshot and use the propagated source-field names only after confirming the necessary values are present.
+
+
+### Dependency-graph-assisted direct-call binding
+
+The interprocedural module now exposes
+`discover_direct_call_bindings_from_graph(graph, source_catalog, start, ...)`.
+It traverses bounded SQLite `CALL` edges, resolves caller and callee objects
+through the exact type/ID source catalog, and joins each procedure-level graph
+edge to direct `Receiver.Procedure(...)` source syntax. It restricts matched
+call sites to the caller procedure named by the graph edge. Duplicate or
+missing source exports, unresolved procedure names, and graph edges without a
+matching direct call remain explicit unresolved records.
+
+The result is a navigation and argument-binding aid for the next lineage stage;
+it does not yet run the callee's filter analysis or automatically construct SQL
+snapshots. It deliberately does not interpret a graph edge as proof of runtime
+invocation. WITH-scoped and unqualified calls, dynamic RUN, events, job queue
+entry points, and indirect calls remain outside this direct-call join.

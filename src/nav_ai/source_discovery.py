@@ -158,7 +158,8 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                      max_depth: int = 5,
                      max_nodes: int = 5000,
                      analyze_conditions: bool = False,
-                     max_interprocedural_depth: int = 2) -> dict[str, Any]:
+                     max_interprocedural_depth: int = 2,
+                     source_catalog: dict[tuple[str, int], list[dict[str, Any]]] | None = None) -> dict[str, Any]:
     """Trace reachable CALL procedure nodes and resolve each to a source export."""
     if max_depth < 0:
         raise ValueError("max_depth must be zero or greater")
@@ -238,7 +239,10 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         if proc_row:
             object_type, object_id = proc_row[0].rsplit(" ", 1)
             wanted_objects.add((object_type, int(object_id)))
-    catalog = build_source_catalog(source_roots, wanted_objects, symbols)
+    catalog = (
+        source_catalog if source_catalog is not None
+        else build_source_catalog(source_roots, wanted_objects, symbols)
+    )
     tables: dict[int, dict[str, Any]] = {}
     table_source_status: list[dict[str, Any]] = []
     if analyze_conditions:
@@ -257,8 +261,13 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                         parse_record_variables(declarations + "\n" + procedure["raw"]).values()
                     )
         table_keys = {("Table", table_id) for table_id in required_table_ids}
-        table_catalog = build_source_catalog(source_roots, table_keys, symbols) if table_keys else {}
-        catalog.update(table_catalog)
+        if source_catalog is not None:
+            table_catalog = {
+                key: catalog[key] for key in table_keys if key in catalog
+            }
+        else:
+            table_catalog = build_source_catalog(source_roots, table_keys, symbols) if table_keys else {}
+            catalog.update(table_catalog)
         for object_type, object_id in table_catalog:
             if object_type != "table":
                 continue

@@ -259,11 +259,27 @@ def discover_condition_record_fields(
         ).append(lookup)
 
     for target_key, links in source_links.items():
-        for lookup in lookups_by_target.get(target_key, []):
-            if lookup.get("field_to_field_lineage"):
-                target_info = discovered.get(target_key)
-                if target_info is not None:
-                    target_info.setdefault("lookup_paths", []).append(lookup)
+        target_info = discovered.get(target_key)
+        target_lookups = lookups_by_target.get(target_key, [])
+        if target_info is not None:
+            annotated = [
+                lookup for lookup in target_lookups
+                if lookup.get("field_to_field_lineage")
+            ]
+            if annotated:
+                target_info.setdefault("lookup_paths", []).extend(annotated)
+            else:
+                # Keep the explicit source filter as a lookup-path record even
+                # when CFG parsing did not emit a corresponding lookup node.
+                # This is static evidence only; no lookup success is implied.
+                target_info.setdefault("lookup_paths", []).append({
+                    "record_variable": links[0]["target_variable"],
+                    "target_table_id": links[0]["target_table_id"],
+                    "field_to_field_lineage": links,
+                    "lookup_lineage_status": "explicit_source_fields_found",
+                    "status": "source_filter_without_resolved_lookup_node",
+                    "runtime_evaluated": False,
+                })
         for lineage in links:
             variable = str(lineage.get("source_variable", "")).strip()
             field_name = str(lineage.get("source_field", "")).strip()

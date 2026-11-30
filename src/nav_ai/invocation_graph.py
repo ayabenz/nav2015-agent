@@ -230,6 +230,7 @@ def summarize_invocation_coverage(invocation_graph: dict[str, Any]) -> dict[str,
         "objects_reached": sorted(node for node in reached if "." not in node and "field[" not in node.casefold()),
         "nodes_reached_count": len(reached),
         "unresolved_count": invocation_graph.get("unresolved_count", 0),
+        "non_invocation_reference_count": invocation_graph.get("non_invocation_reference_count", 0),
         "truncated_traversal_count": sum(bool(item.get("truncated")) for item in invocation_graph.get("traversals", [])),
         "edge_types": dict(sorted({kind: sum(edge.get("edge_type") == kind for edge in edges)
                                    for kind in {edge.get("edge_type") for edge in edges}}.items())),

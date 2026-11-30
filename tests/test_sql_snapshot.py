@@ -273,3 +273,86 @@ def test_discovers_composite_get_primary_key_lineage():
   ("No.", "Sell-to Customer No."),
   ("Location Code", "Sell-to Location Code"),
  ]
+
+
+
+def test_discovers_two_hop_record_lookup_lineage():
+ from nav_ai.sql_snapshot import discover_condition_record_fields
+ from nav_ai.semantic_conditions import parse_table_metadata
+
+ customer = """OBJECT Table 18 Customer
+ {
+  FIELDS
+  {
+   { 1 ; ; No. ; Code20 }
+   { 2 ; ; Primary Contact No. ; Code20 }
+   { 3 ; ; Blocked ; Boolean }
+  }
+  KEYS
+  {
+   { ;Primary Key;No.;Clustered=Yes }
+  }
+ }
+ """
+ contact = """OBJECT Table 5050 Contact
+ {
+  FIELDS
+  {
+   { 1 ; ; No. ; Code20 }
+   { 2 ; ; Blocked ; Boolean }
+  }
+ }
+ """
+ sales_header = """OBJECT Table 36 Sales Header
+ {
+  FIELDS
+  {
+   { 1 ; ; Sell-to Customer No. ; Code20 }
+  }
+ }
+ """
+ page = """OBJECT Page 50054 Test Page
+ {
+  PROPERTIES { SourceTable=Table36; }
+  CODE
+  {
+  OnOpenPage()
+  BEGIN
+   IF Customer.GET(SalesHeader."Sell-to Customer No.") THEN
+    IF Customer.Blocked THEN ERROR('customer blocked');
+   Contact.SETRANGE("No.", Customer."Primary Contact No.");
+   IF Contact.FINDFIRST THEN
+    IF Contact.Blocked THEN ERROR('contact blocked');
+  END;
+  VAR
+  {
+   Customer : Record 18;
+   Contact : Record 5050;
+   SalesHeader : Record 36;
+  }
+  }
+ }
+ }
+ """
+ tables = {
+  18: parse_table_metadata(customer, "Table_18.txt"),
+  5050: parse_table_metadata(contact, "Table_5050.txt"),
+  36: parse_table_metadata(sales_header, "Table_36.txt"),
+ }
+ found = discover_condition_record_fields(page, "Page_50054.txt", tables)
+
+ assert found["SalesHeader"]["fields"] == ["Sell-to Customer No."]
+ assert found["Customer"]["fields"] == ["Blocked", "Primary Contact No."]
+ assert found["Contact"]["fields"] == ["Blocked"]
+
+ customer_lineage = found["Customer"]["lookup_paths"][0]["field_to_field_lineage"]
+ assert [(x["target_field"], x["source_variable"], x["source_field"])
+         for x in customer_lineage] == [
+  ("No.", "SalesHeader", "Sell-to Customer No.")
+ ]
+ contact_lineage = found["Contact"]["lookup_paths"][0]["field_to_field_lineage"]
+ assert [(x["target_field"], x["source_variable"], x["source_field"])
+         for x in contact_lineage] == [
+  ("No.", "Customer", "Primary Contact No.")
+ ]
+ assert all(not x["runtime_evaluated"] for x in customer_lineage + contact_lineage)

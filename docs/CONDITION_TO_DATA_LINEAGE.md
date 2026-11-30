@@ -293,3 +293,27 @@ summaries with `runtime_executed=False`. This does not simulate C/AL execution,
 short-circuit side effects, trigger invocation, database writes or transaction
 commit. The evaluator is also reused by the existing intelligence snapshot
 analysis path to keep branch semantics consistent.
+
+
+### End-to-end process evidence reconstruction
+
+`nav_ai.process_evidence.reconstruct_process_evidence(trace, ...)` composes
+an existing static source/dependency trace with optional per-procedure snapshots,
+Table metadata, source-declared entry-point evidence and a multi-hop SQL chain.
+Snapshots are keyed by exact procedure node (not just Record variable name) to
+avoid accidental sharing between unrelated procedures.
+
+For each traced procedure the evidence ledger records source resolution,
+condition outcomes, source line references, table usage and branch effects.
+A supplied snapshot can select THEN/ELSE for supported predicates; without a
+snapshot or when values are missing/unsupported, the outcome remains UNKNOWN
+and both branch effects remain possible. CALL graph edges are emitted as
+static reachability evidence with invocation and execution order explicitly
+unproven.
+
+`business_docs.render_process_evidence_markdown` and
+`write_process_evidence_report` render Markdown and JSON artifacts. The report
+does not assert runtime execution, event invocation, write commit, transaction
+visibility or business outcome. Source line order is not treated as a runtime
+timeline. SQL snapshots are optional inputs; this reconstruction function does
+not initiate database connections or SQL queries.

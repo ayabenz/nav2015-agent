@@ -25,6 +25,32 @@ def reconstruct_process_evidence(
     tables = tables or {}
     procedures = deepcopy(trace.get("procedures", []))
     ledger: list[dict[str, Any]] = []
+
+    def collect_effects(value: Any, certainty: str = "procedure_reachable_not_runtime_proven") -> list[dict[str, Any]]:
+        effects: list[dict[str, Any]] = []
+        if isinstance(value, list):
+            for child in value:
+                effects.extend(collect_effects(child, certainty))
+        elif isinstance(value, dict):
+            kind = value.get("type")
+            if kind == "statement":
+                effects.extend(summarize_branch_effects(value, certainty))
+            elif kind == "block":
+                effects.extend(collect_effects(value.get("children", []), certainty))
+            elif kind == "if":
+                result = value.get("snapshot_evaluation", {}).get("result")
+                if result is True:
+                    effects.extend(collect_effects(value.get("true_branch"), "selected_by_snapshot"))
+                elif result is False:
+                    effects.extend(collect_effects(value.get("false_branch"), "selected_by_snapshot"))
+                else:
+                    effects.extend(collect_effects(value.get("true_branch"), "possible_true_branch"))
+                    effects.extend(collect_effects(value.get("false_branch"), "possible_false_branch"))
+            elif kind == "case":
+                for arm in value.get("arms", []):
+                    effects.extend(collect_effects(arm.get("body"), "nested_case_not_evaluated"))
+                effects.extend(collect_effects(value.get("default"), "nested_case_not_evaluated"))
+        return effects
     condition_counts = {"then": 0, "else": 0, "unknown": 0}
     effect_counts: dict[str, int] = {}
     unresolved_procedures: list[str] = []
@@ -82,7 +108,7 @@ def reconstruct_process_evidence(
                         walk(child)
         walk(nodes)
 
-        effects = summarize_branch_effects(nodes, "procedure_reachable_not_runtime_proven")
+        effects = collect_effects(nodes)
         for effect in effects:
             action = effect["action"]
             effect_counts[action] = effect_counts.get(action, 0) + 1

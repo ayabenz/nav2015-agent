@@ -220,7 +220,7 @@ def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
     assert [item["type_match"] for item in args] == [True, True]
     assert edge["runtime_evaluated"] is False
     assert result["filter_analysis"]["analysis"] == "bounded_interprocedural_record_filter_effect_composition"
-    assert result["filter_analysis"]["analyzed_edge_count"] == 1
+    assert result["filter_analysis"]["analyzed_edge_count"] == 1, result["filter_analysis"]
     filter_edge = result["filter_analysis"]["edges"][0]
     assert filter_edge["status"] == "analyzed"
     assert filter_edge["caller_filter_effect_map"]

@@ -258,16 +258,20 @@ jobs:
                   core.warning("Inventory batch checkpoint is blocked; an issue has been created for diagnosis.");
                   return;
                 }
-                if (state && !state.complete && state.source_sha) {
-                  const freshness = await github.rest.repos.compareCommits({
-                    owner, repo, base: state.source_sha, head
-                  });
+                if (state && !state.complete) {
+                  const latestInventoryRun = (await latestRuns(file))[0];
+                  const baselineSha = state.source_sha || latestInventoryRun?.head_sha;
+                  if (baselineSha) {
+                    const freshness = await github.rest.repos.compareCommits({
+                      owner, repo, base: baselineSha, head
+                    });
                   const staleSource = freshness.data.too_large ||
                     (freshness.data.files || []).some(file => inventoryRelevantPaths.some(pattern => pattern.test(file.filename)));
-                  if (staleSource) {
-                    core.notice("Inventory batch state is stale after relevant source changes; restarting from offset 0.");
-                    await dispatch(file, { offset: "0", limit: String(state.batch_size) });
-                    return;
+                    if (staleSource) {
+                      core.notice("Inventory batch state is stale after relevant source changes; restarting from offset 0.");
+                      await dispatch(file, { offset: "0", limit: String(state.batch_size) });
+                      return;
+                    }
                   }
                 }
                 if (state && !state.complete && Number(state.next_offset) < Number(state.total_candidate_count)) {

@@ -214,9 +214,31 @@ def generate_business_process_inventory(
 
     traces: dict[str, dict[str, Any]] = {}
     failures: dict[str, dict[str, str]] = {}
+    progress_path = output / "candidate_progress.json"
+
+    def write_progress(completed: int, current: str | None = None) -> None:
+        # Persist a small, durable checkpoint after every candidate. The
+        # per-object Markdown/JSON report is written before this manifest.
+        checkpoint = {
+            "company": output.parent.name,
+            "candidate_count": len(mapping["candidates"]),
+            "completed_count": completed,
+            "current_candidate": current,
+            "traces": traces,
+            "trace_failures": failures,
+            "complete": completed == len(mapping["candidates"]),
+            "runtime_evaluated": False,
+        }
+        progress_path.write_text(
+            json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+
+    write_progress(0)
     for candidate_index, candidate in enumerate(mapping["candidates"], 1):
         node = candidate["object"]
         progress(f"tracing candidate {candidate_index}/{len(mapping['candidates'])}: {node}")
+        write_progress(candidate_index - 1, node)
         try:
             trace = trace_call_graph(
                 graph, node, source_roots, symbols,
@@ -231,7 +253,12 @@ def generate_business_process_inventory(
             )
             resolved_sources = trace.get("process_summary", {}).get("source_status_counts", {}).get("resolved", 0)
             if resolved_sources:
-                traces[node] = {"status": "generated", "report": f"objects/{_slug(node)}.md"}
+                traces[node] = {
+                    "status": "generated",
+                    "report": f"objects/{_slug(node)}.md",
+                    "procedure_count": trace.get("procedure_count", 0),
+                    "truncated": trace.get("truncated", False),
+                }
             else:
                 error = "No reachable procedure source exports resolved"
                 failures[node] = {"error": error}
@@ -239,6 +266,8 @@ def generate_business_process_inventory(
         except (ValueError, FileNotFoundError) as exc:
             failures[node] = {"error": str(exc)}
             traces[node] = {"status": "unavailable", "error": str(exc)}
+        write_progress(candidate_index)
+
 
     for index, cluster in enumerate(mapping["clusters"], 1):
         cluster_name = f"cluster_{index:03d}_{_slug(cluster['members'][0])}"

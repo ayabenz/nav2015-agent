@@ -1,0 +1,81 @@
+name: NAV Datascrip Business Process Inventory
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - datascrip
+    paths:
+      - ".github/workflows/datascrip-inventory.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datascrip-business-process-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Datascrip branch
+        uses: actions/checkout@v4
+        with:
+          ref: datascrip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install NAV AI project
+        run: python -m pip install -e ".[dev]"
+
+      - name: Verify source archive
+        run: |
+          test -s data/input/datascrip/datascrip.zip
+          python - <<'PY'
+          from zipfile import ZipFile
+          p = "data/input/datascrip/datascrip.zip"
+          with ZipFile(p) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt ZIP member: {bad}")
+              print(f"Source archive OK: {len(z.namelist())} members")
+          PY
+
+      - name: Generate complete business-process inventory
+        run: |
+          nav-intel --company datascrip inventory \
+            --source-root "data/input/datascrip/datascrip.zip" \
+            --limit 300 \
+            --max-depth 5 \
+            --max-nodes 5000 \
+            --output-dir "reports/datascrip/business_process"
+
+      - name: Publish inventory reports
+        run: |
+          test -s reports/datascrip/business_process/process_inventory.md
+          test -s reports/datascrip/business_process/process_inventory.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process
+          if git diff --cached --quiet; then
+            echo "Inventory output is unchanged."
+            exit 0
+          fi
+          git commit -m "Generate Datascrip business process inventory"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip
+
+      - name: Upload inventory artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datascrip-business-process-inventory
+          path: reports/datascrip/business_process/
+          if-no-files-found: warn
+          retention-days: 30

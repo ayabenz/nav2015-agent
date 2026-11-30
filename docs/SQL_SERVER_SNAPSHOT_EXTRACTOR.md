@@ -29,25 +29,22 @@ NAV_SQL_CONNECTION_STRING=DRIVER={ODBC Driver 18 for SQL Server};SERVER=TNAV2015
 ## Extract one record
 
 ```bash
-nav-intel --company datascrip snapshot-sql \\
-  --source-file path/to/Page_50054.txt \\
-  --table-source path/to/Table_50013.txt \\
-  --sql-schema dbo \\
-  --sql-table "PT DATASCRIP$P2B Transaction" \\
-  --where "No.=P2B-000123" \\
-  --field "Department Code" \\
-  --field "Tipe Franco" \\
-  --field "Warehouse Code" \\
+nav-intel --company datascrip snapshot-sql \
+  --source-file path/to/Page_50054.txt \
+  --table-source path/to/Table_50013.txt \
+  --sql-schema dbo \
+  --sql-table "PT DATASCRIP$P2B Transaction" \
+  --where "No.=P2B-000123" \
   --output reports/datascrip/snapshots/Page_50054.json
 ```
 
-SQL table name, schema and unique WHERE values are explicit because NAV company prefixes and physical names vary. The command validates requested columns and filter columns against Table TXT metadata, quotes identifiers and binds WHERE values as parameters. Exactly one returned row is required; zero or multiple rows are errors.
+The SQL table name, schema and unique WHERE values are explicit because NAV company prefixes and physical names vary. When `--field` is omitted, the command discovers current-record fields referenced by IF/CASE predicates and selects those fields automatically. Repeat `--field` to override the discovered field list. The command validates selected and filter fields against Table TXT metadata, quotes SQL identifiers (including NAV names such as `No.`), and binds WHERE values as parameters. Exactly one returned row is required; zero or multiple rows are errors.
 
-WHERE values are strings in this first version, suitable for NAV Code/Text keys. Numeric/date typed filters and multi-table snapshots are not yet supported.
+WHERE values are strings in this first version, suitable for NAV Code/Text keys. Numeric/date typed filters and multi-table snapshots are not yet supported. SQL Decimal values are converted to JSON numbers (integral values to integers and fractional values to floats); be aware of floating-point precision for high-precision amounts. Date/time values are serialized with ISO 8601 formatting.
 
 ## Safety and interpretation
 
-- The generated statement is a single SELECT; no arbitrary SQL input is accepted.
+- The generated data query is a single SELECT; no arbitrary SQL input is accepted.
 - At least one WHERE filter is mandatory and must identify exactly one row.
 - Use a database login independently restricted to SELECT. `ApplicationIntent=ReadOnly` alone does not enforce permissions.
 - Snapshot values are emitted under `Rec`, matching Page/Report current-record evaluation.

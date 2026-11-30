@@ -243,3 +243,10 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Tests: **244 passed, 1 skipped** (46536289054).
 - Runner regex regression caused run 46536289292 to fail; fixed in ff96a474 / 0a4dc5df. Runner run 46536392353 passed.
 - Active full validation 46534768699 predates the Codeunit audit and Query fallback; runner will dispatch a fresh current-source validation after it completes.
+
+
+## OpenCode provider status
+
+- Previous run 46536209368 failed with HTTP 404 from NVIDIA NIM endpoint for nvidia/nemotron-3.5-super-vl-120b-a12b. It produced no patch.
+- Current workflow uses OpenAI openai/gpt-5.6-sol and requires OPENAI_API_KEY. Model job is read-only; publisher job creates a reviewable PR separately.
+- End-to-end OpenAI repair remains unverified until a real run authenticates and opens a PR.

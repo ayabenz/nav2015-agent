@@ -143,16 +143,25 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                             for j in range(i, min(end + 1, len(lines))):
                                 tm = TRIGGER_LINE_RE.search(lines[j])
                                 if tm:
-                                    trigger_body = [tm.group(2)]
+                                    initial = tm.group(2).strip()
+                                    trigger_body = [tm.group(2)] if tm.group(2) else []
                                     k = j + 1
-                                    if "BEGIN" in tm.group(2).upper():
-                                        d = 0
-                                        while k < min(end + 1, len(lines)):
+                                    if not initial:
+                                        while k <= end and not lines[k].strip():
                                             trigger_body.append(lines[k])
-                                            clean = _mask(lines[k]).upper()
-                                            d += len(re.findall(r"\bBEGIN\b", clean)) - len(re.findall(r"\bEND\b", clean))
-                                            if d <= 0 and re.search(r"\bEND\s*;?", clean):
-                                                break
+                                            k += 1
+                                        if k <= end:
+                                            initial = lines[k].strip()
+                                            trigger_body.append(lines[k])
+                                            k += 1
+                                    if re.search(r"\bBEGIN\b", _mask(initial).upper()):
+                                        depth_begin = len(re.findall(r"\bBEGIN\b", _mask(initial).upper()))
+                                        depth_begin -= len(re.findall(r"\bEND\b", _mask(initial).upper()))
+                                        while k <= end and depth_begin > 0:
+                                            trigger_body.append(lines[k])
+                                            clean_line = _mask(lines[k]).upper()
+                                            depth_begin += len(re.findall(r"\bBEGIN\b", clean_line))
+                                            depth_begin -= len(re.findall(r"\bEND\b", clean_line))
                                             k += 1
                                     field_entry = {
                                         "entry_id": f"{node}.Field[{field_id}].{tm.group(1)}",

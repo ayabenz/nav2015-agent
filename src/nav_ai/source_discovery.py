@@ -95,7 +95,15 @@ def build_source_catalog(
                 continue
             seen.add(identity_key)
             normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+            # Advance line offsets incrementally. Counting from byte zero for
+            # every object made a monolithic 164 MB export quadratic in size.
+            previous_object_start = 0
+            line_offset = 0
             for object_match, block in split_objects(normalized_text):
+                line_offset += normalized_text.count(
+                    "\n", previous_object_start, object_match.start()
+                )
+                previous_object_start = object_match.start()
                 # A source label may identify one monolithic export containing
                 # thousands of objects. Filter by the lightweight OBJECT header
                 # before invoking the expensive full C/AL parser.
@@ -105,7 +113,6 @@ def build_source_catalog(
                 header_key = (header.group(1).casefold(), int(header.group(2)))
                 if wanted_key_set is not None and header_key not in wanted_key_set:
                     continue
-                line_offset = normalized_text.count("\n", 0, object_match.start())
                 try:
                     parsed = parse_nav_text(block, display_path)
                 except ValueError:

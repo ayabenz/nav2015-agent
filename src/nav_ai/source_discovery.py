@@ -172,7 +172,8 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                      max_nodes: int = 5000,
                      analyze_conditions: bool = False,
                      max_interprocedural_depth: int = 2,
-                     source_catalog: dict[tuple[str, int], list[dict[str, Any]]] | None = None) -> dict[str, Any]:
+                     source_catalog: dict[tuple[str, int], list[dict[str, Any]]] | None = None,
+                     call_graph_index: tuple[dict[str, list[str]], set[str]] | None = None) -> dict[str, Any]:
     """Trace reachable CALL procedure nodes and resolve each to a source export."""
     if max_depth < 0:
         raise ValueError("max_depth must be zero or greater")
@@ -209,12 +210,15 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         starts = [proc[0]]
         start_label = proc[0]
 
-    adjacency: dict[str, list[str]] = {}
-    for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
-        adjacency.setdefault(src, []).append(dst)
-    procedure_nodes = {
-        row[0] for row in graph.execute("SELECT node FROM procedures").fetchall()
-    }
+    if call_graph_index is None:
+        adjacency: dict[str, list[str]] = {}
+        for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
+            adjacency.setdefault(src, []).append(dst)
+        procedure_nodes = {
+            row[0] for row in graph.execute("SELECT node FROM procedures").fetchall()
+        }
+    else:
+        adjacency, procedure_nodes = call_graph_index
 
     depth_by_node: dict[str, int] = {}
     parent_by_node: dict[str, str] = {}

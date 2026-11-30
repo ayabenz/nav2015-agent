@@ -16,8 +16,9 @@ from .parser import OBJECT_RE, parse_nav_text, split_objects
 from .control_flow import analyze_control_flow
 from .assignment_flow import analyze_assignment_flow
 from .filter_value_resolution import enrich_record_filter_values
-from .semantic_conditions import (parse_record_variables, parse_table_metadata,
-                                   enrich_control_flow, enrich_assignment_flow)
+from .semantic_conditions import (parse_record_variables, parse_source_table_id,
+                                   parse_table_metadata, enrich_control_flow,
+                                   enrich_assignment_flow)
 from .record_filters import analyze_record_filter_paths, annotate_record_lookup_conditions
 from .trace_interprocedural import analyze_trace_call_edges
 from .trace_filters import analyze_trace_filter_edges
@@ -280,6 +281,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                 declarations = "\n".join(
                     variable["raw"] for variable in parsed_source["variables"]
                 )
+                source_table_id = parse_source_table_id(candidate["raw_block"])
+                if source_table_id is not None:
+                    required_table_ids.add(source_table_id)
                 for procedure in parsed_source["procedures"]:
                     required_table_ids.update(
                         parse_record_variables(declarations + "\n" + procedure["raw"]).values()
@@ -464,9 +468,15 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                     variable["raw"] for variable in parsed_object["variables"]
                 ) + "\n" + selected_proc["raw"]
                 variables = parse_record_variables(variable_source)
+                default_table_id = parse_source_table_id(source["raw_block"])
+                if default_table_id is not None:
+                    variables.setdefault("rec", default_table_id)
                 if tables:
-                    enrich_control_flow(tree["nodes"], variables, tables)
-                missing_table_ids = sorted(set(variables.values()) - set(tables))
+                    enrich_control_flow(tree["nodes"], variables, tables, default_table_id)
+                required_for_procedure = set(variables.values())
+                if default_table_id is not None:
+                    required_for_procedure.add(default_table_id)
+                missing_table_ids = sorted(required_for_procedure - set(tables))
                 filters = analyze_record_filter_paths(
                     tree["nodes"], variables, tables, source["source_path"],
                     call_effects=filter_effects_by_procedure.get(node, {}),
@@ -493,6 +503,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                     "semantic_resolution": {
                         "enabled": bool(tables),
                         "record_variables": variables,
+                        "default_source_table_id": default_table_id,
                         "table_ids_loaded": sorted(tables),
                         "missing_table_ids_for_procedure": missing_table_ids,
                         "table_source_status": table_source_status,

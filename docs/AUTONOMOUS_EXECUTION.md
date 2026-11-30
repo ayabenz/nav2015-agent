@@ -42,3 +42,15 @@ The token is not exposed to source scripts or artifacts.
 - Start manually: run `NAV Autonomous Project Runner` with `workflow_dispatch`.
 - If blocked: open the issue titled `Autonomous runner blocked: ...`, inspect its linked workflow logs, commit a fix, and verify the new run.
 - The scheduled trigger is defined on the repository default branch. Keep this workflow present on `main` for schedule and `workflow_run` events to operate.
+
+
+## Candidate inventory batching
+
+The discovery, mapping, and inventory commands now accept `--offset` in addition to `--limit`:
+- `nav-intel --company datascrip discover --offset 0 --limit 25`
+- `nav-intel --company datascrip map-processes --offset 0 --limit 25`
+- `nav-intel --company datascrip inventory --source-root data/input/datascrip/datascrip.zip --offset 0 --limit 25 --output-dir reports/datascrip/business_process/batches/batch_000`
+
+Use a distinct `--output-dir` for each batch so a later batch does not overwrite the previous batch's inventory summary or progress checkpoint. The progress file distinguishes `batch_complete` from global `complete`; global completion is true only when `offset + completed_count` reaches the total ranked candidate count.
+
+The current scheduled inventory workflow remains deliberately capped at three candidates. Offset support enables disjoint batches, but an automated all-785-candidate batch controller and merged global inventory report are not yet implemented. Do not mark the inventory complete based on one successful batch.

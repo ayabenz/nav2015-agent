@@ -430,7 +430,8 @@ OBJECT Codeunit 50003 Caller
     assert by_method["Item_No"]["resolution"] == "typed_query_column_reference"
     assert by_method["Item_No"]["method_semantics"] == "query_column_reference"
     assert by_method["Item_No"]["target_procedure"] is None
-    assert by_method["Unknown_Member"]["method_semantics"] == "unresolved_procedure"
+    assert by_method["Unknown_Member"]["resolution"] == "typed_query_member_unverified"
+    assert by_method["Unknown_Member"]["method_semantics"] == "query_member_reference_unverified"
 
 
 def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):

@@ -459,10 +459,16 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                     if method_key in OBJECT_DISPATCH_METHODS.get(var["type"], set())
                                     else "platform_api"
                                 )
-                            elif var["type"] == "Query" and method.casefold() in query_catalog.get(var["object_id"], set()):
-                                # Resolve only members confirmed by the target Query's ELEMENTS metadata.
-                                resolution = "typed_query_column_reference"
-                                method_semantics = "query_column_reference"
+                            elif var["type"] == "Query":
+                                if method.casefold() in query_catalog.get(var["object_id"], set()):
+                                    # Resolve only members confirmed by the target Query's ELEMENTS metadata.
+                                    resolution = "typed_query_column_reference"
+                                    method_semantics = "query_column_reference"
+                                else:
+                                    # Query objects expose columns, not user-defined C/AL procedures.
+                                    # Keep unmatched members explicit without falsely reporting a procedure miss.
+                                    resolution = "typed_query_member_unverified"
+                                    method_semantics = "query_member_reference_unverified"
                             else:
                                 resolution = "typed_object_resolved_procedure_unresolved"
                                 method_semantics = "unresolved_procedure"

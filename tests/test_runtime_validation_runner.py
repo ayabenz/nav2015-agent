@@ -14,6 +14,8 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
              "target_object": "Page 42"},
             {"target_procedure": None, "resolution": "typed_object_resolved_procedure_unresolved",
              "method_semantics": "unresolved_procedure", "target_object": "Missing Page 1"},
+            {"target_procedure": None, "resolution": "typed_query_member_unverified",
+             "method_semantics": "query_member_reference_unverified", "target_object": "Query 7150"},
         ],
         "dynamic_run_targets": [
             {"resolved_target": "Codeunit 80", "target_indexed": True},
@@ -51,6 +53,7 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
     assert result["features"]["typed_codeunit_and_object_variable_calls"]["builtin_method_count"] == 1
     assert result["features"]["typed_codeunit_and_object_variable_calls"]["platform_api_method_count"] == 1
     assert result["features"]["typed_codeunit_and_object_variable_calls"]["unresolved_procedure_count"] == 1
+    assert result["features"]["typed_codeunit_and_object_variable_calls"]["query_member_unverified_count"] == 1
     assert result["features"]["dynamic_run"]["unresolved_count"] == 1
     assert result["features"]["dynamic_run"]["zero_id_target_count"] == 1
     assert result["features"]["dynamic_run"]["page_zero_special_dispatch_count"] == 1

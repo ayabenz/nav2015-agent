@@ -74,3 +74,51 @@ def test_resolves_local_alias_to_explicit_source_record_field():
     assert len(lineage) == 1
     assert lineage[0]["source_variable"] == "SalesHeader"
     assert lineage[0]["source_field"] == "Sell-to Customer No."
+
+
+def test_builds_lookup_where_from_source_snapshot_values():
+    from nav_ai.record_lookup_lineage import build_lookup_where_from_snapshot
+
+    lookup = {"field_to_field_lineage": [{
+        "target_variable": "Customer", "target_table_id": 18, "target_field": "No.",
+        "source_variable": "SalesHeader", "source_field": "Sell-to Customer No.",
+    }]}
+    result = build_lookup_where_from_snapshot(
+        lookup, {"SalesHeader": {"Sell-to Customer No.": "C-001"}}
+    )
+    assert result["status"] == "ready_for_select"
+    assert result["where"] == {"No.": "C-001"}
+    assert result["runtime_evaluated"] is False
+
+
+def test_lookup_where_remains_unknown_when_source_record_or_field_is_missing():
+    from nav_ai.record_lookup_lineage import build_lookup_where_from_snapshot
+
+    lookup = {"field_to_field_lineage": [{
+        "target_variable": "Customer", "target_field": "No.",
+        "source_variable": "SalesHeader", "source_field": "Sell-to Customer No.",
+    }]}
+    assert build_lookup_where_from_snapshot(lookup, {})["status"] == "missing_source_record"
+    assert build_lookup_where_from_snapshot(
+        lookup, {"SalesHeader": {"No.": "C-001"}}
+    )["status"] == "missing_source_field_value"
+    assert build_lookup_where_from_snapshot(
+        lookup, {"SalesHeader": {"Sell-to Customer No.": None}}
+    )["status"] == "missing_source_field_value"
+
+
+def test_lookup_where_rejects_conflicting_values_for_same_target_field():
+    from nav_ai.record_lookup_lineage import build_lookup_where_from_snapshot
+
+    lookup = {"field_to_field_lineage": [
+        {"target_variable": "Customer", "target_field": "No.",
+         "source_variable": "SalesHeader", "source_field": "Sell-to Customer No."},
+        {"target_variable": "Customer", "target_field": "No.",
+         "source_variable": "InvoiceHeader", "source_field": "Bill-to Customer No."},
+    ]}
+    result = build_lookup_where_from_snapshot(lookup, {
+        "SalesHeader": {"Sell-to Customer No.": "C-001"},
+        "InvoiceHeader": {"Bill-to Customer No.": "C-002"},
+    })
+    assert result["status"] == "ambiguous_conflicting_values"
+    assert result["where"] == {}

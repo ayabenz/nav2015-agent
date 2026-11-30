@@ -6,7 +6,9 @@
 
 ## Scope
 
-- Candidates selected: 3
+- Candidates selected in this batch: 3
+- Candidate offset: 0
+- Total ranked candidates: 785
 - Candidate clusters: 1
 - Source traces completed: 3
 - Source traces unavailable: 0

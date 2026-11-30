@@ -556,3 +556,13 @@ The inventory command accepts `--job-queue-snapshot <json>`. The JSON file must 
 
 The mapper resolves the configured Object Type / Object ID against the indexed NAV object graph and records the procedure count. It deliberately redacts Parameter String content and retains only presence/length. The snapshot describes configuration at its stated time; it does not prove that the dispatcher started the job or that the job completed. Historical execution requires Job Queue Log or equivalent telemetry.
 
+
+
+### Table field trigger metadata and downstream Table effects
+
+Each extracted Table field trigger now includes the owning Table's parsed field metadata and field catalog. IF/ELSE/CASE condition expressions are inspected for:
+- qualified Record.Field references resolved against a company-wide Table metadata catalog, including explicitly declared Record variables and the implicit Table trigger variables `Rec` / `xRec`;
+- unqualified identifiers that uniquely match a field in the owning Table;
+- implicit Option members such as `Status::Open`, checked against that field's OptionString values.
+
+The per-field `table_field_trigger_call_mapping` also aggregates Table READ/WRITE usage indexed for each reachable procedure, with contributing procedure and call-path evidence. These are possible downstream static effects. They are not correlated to a specific IF/ELSE branch and do not prove that the trigger, call, or database operation executed. Unknown field references and missing Table metadata remain unresolved rather than being guessed.

@@ -16,6 +16,7 @@ from .entrypoint_tracing import trace_entrypoint_graph
 from .entrypoint_bodies import discover_entrypoint_bodies
 from .entrypoint_call_mapping import map_entrypoint_calls
 from .entrypoint_extended import discover_extended_entrypoints, map_job_queue_snapshot
+from .object_coverage import build_object_entrypoint_coverage
 
 
 def _slug(value: str) -> str:
@@ -157,6 +158,21 @@ def generate_business_process_inventory(
     )
     (output / "entrypoint_call_mapping.json").write_text(
         json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    progress("building company-wide object entrypoint coverage")
+    object_coverage = build_object_entrypoint_coverage(
+        graph,
+        source_entrypoints=entrypoints,
+        extended_entrypoints=extended_entrypoints,
+        entrypoint_call_mapping=entrypoint_call_mapping,
+    )
+    (output / "object_entrypoint_coverage.json").write_text(
+        json.dumps(object_coverage, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    progress(
+        f"object coverage complete: {object_coverage['objects_with_entrypoint_evidence']}/"
+        f"{object_coverage['object_count']} indexed objects have static entrypoint evidence"
     )
     (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

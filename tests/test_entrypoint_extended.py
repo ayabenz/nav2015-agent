@@ -171,3 +171,33 @@ def test_resolves_named_codeunit_run_target(tmp_path):
 """, encoding="utf-8")
     result = discover_extended_entrypoints([str(source)], _graph())
     assert result["dynamic_run_targets"][0]["resolved_target"] == "Codeunit 50001"
+
+
+
+def test_conflicting_typed_variable_scopes_remain_ambiguous(tmp_path):
+    source = tmp_path / "ambiguous_scopes.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    LOCAL PROCEDURE First()
+    VAR
+      Worker : Codeunit 50001;
+    BEGIN
+      Worker.DoWork;
+    END;
+
+    LOCAL PROCEDURE Second()
+    VAR
+      Worker : Codeunit 50002;
+    BEGIN
+      Worker.DoWork;
+    END;
+
+    LOCAL PROCEDURE Third()
+    VAR
+      Worker : Codeunit 50001;
+    BEGIN
+      Worker.DoWork;
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], _graph())
+    assert result["typed_variable_calls"] == []

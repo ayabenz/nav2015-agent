@@ -174,3 +174,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - GitHub showed workflow path `.github/workflows/datascrip-inventory.yml` failing with no jobs after synchronization.
 - Found and removed a duplicated trailing block after the artifact-upload step.
 - Corrected workflow is synchronized on both branches: datascrip `33fc7f7a`, main `a091e27f`. It has `workflow_dispatch` and is now available to the default-branch runner.
+
+
+## Stale-run recovery and inventory workflow correction
+
+- Runner active-run checks now use age thresholds: tests 30m, validation 2h, inventory 4h. Concurrency groups for validation/inventory were moved to v2 so a stale old-group run cannot block recovery.
+- Inventory publish step now checks source freshness against current `origin/datascrip`; it skips committing a batch if relevant source/graph inputs changed after checkout.
+- Runner tests succeeded: datascrip `46531789961`; main `46531308964`.
+- Inventory workflow briefly became invalid due to a duplicated trailing shell fragment; GitHub created no-job workflow-file runs `46531798072`, `46531803738`, `46531884536`. Removed the duplicate tail in `8d944e3e`. Verify the next dispatch creates a normal job.
+- Old inventory run `46527085793` is still running on the previous concurrency group and an outdated source commit. Do not count its output as current; once it completes, recovery should restart offset 0 using the v2 workflow.

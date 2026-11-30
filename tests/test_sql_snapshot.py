@@ -47,3 +47,27 @@ def test_where_parser_preserves_equals_and_rejects_duplicates():
  try: parse_where_arguments(["No.=1","no.=2"])
  except ValueError as exc: assert "Duplicate" in str(exc)
  else: raise AssertionError("duplicate filters accepted")
+
+def test_discovers_current_record_fields_from_page_if_and_case_predicates():
+ from nav_ai.sql_snapshot import discover_source_table_fields
+ page = """OBJECT Page 50054 Test Page
+{
+ PROPERTIES
+ {
+  SourceTable=Table50063;
+ }
+ CODE
+ {
+  OnOpenPage()
+  BEGIN
+   IF "Jenis Transaksi" = "Jenis Transaksi"::ALL THEN
+    MESSAGE('all');
+   IF Blocked THEN
+    MESSAGE('blocked');
+  END;
+ }
+}
+"""
+ assert discover_source_table_fields(page, "Page_50054.txt", metadata()) == [
+  "Jenis Transaksi", "Blocked"
+ ]

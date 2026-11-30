@@ -132,3 +132,24 @@ IF Customer.FINDFIRST THEN
 The lookup metadata records the target Table/field (`Customer.No.`) and source Table/field (`SalesHeader.Sell-to Customer No.`), including source line and static path conditions. The same conservative rule supports only the exact `SETFILTER('%1', Record.Field)` form. If the filter argument is a simple local variable alias, its existing assignment provenance is followed only when it resolves directly to a qualified `Record.Field` expression. This is a proven source-code data dependency, not proof that the lookup found a row.
 
 This is the first stage of automated related-record extraction. It identifies which field value must be obtained from a source-record snapshot, but does not yet issue the dependent SQL SELECT. Source records still need to be supplied by an explicit snapshot. It intentionally does not infer relationships from similar field names, TableRelation metadata, arbitrary expressions, multi-placeholder filters, or runtime state. Unsupported cases remain unlinked rather than guessed.
+
+
+## Record lookup snapshot chaining
+
+The SQL snapshot discovery now includes fields used only as proven source values
+for another Record lookup. For example,
+`Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.")` adds
+`SalesHeader."Sell-to Customer No."` to the source snapshot field set and
+attaches the lookup path to the Customer snapshot plan.
+
+During `snapshot-sql`, a Record with an explicit `--record-where` or the
+Page/Report `Rec` snapshot can act as a seed. The extractor then derives a
+related Record's WHERE values only from the explicit field-to-field lineage,
+waits for source snapshots when necessary, and repeats until all requested
+Records are extracted or no further safe progress is possible.
+
+A related Record still needs an explicit physical SQL table mapping. If there
+are multiple conflicting lookup paths, missing source values, or no unique
+proven filter, extraction stops and asks for an explicit seed `--record-where`.
+No inferred TableRelation, same-name field match, arbitrary expression, or
+runtime execution is used. Each SELECT must return exactly one row.

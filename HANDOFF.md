@@ -145,3 +145,11 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Run `46525972567` completed success: batch offset 0, 10 candidates attempted, 10 trace successes, 0 failures, 785 total, next offset 10.
 - Global state is committed at `reports/datascrip/business_process/batch_state.json`.
 - Run `46527085793` is the one-time duplicate queued by the old push trigger before that trigger was removed. It is in progress; after it finishes, automatic progression should continue from offset 10.
+
+
+## Validation artifact persistence
+
+- Workflow `NAV Persist Extended Validation Artifact` is installed on main and datascrip.
+- Run `46530667240` succeeded and committed `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`.
+- ZIP SHA-256: `7d49b5ff24829bb5b061a547f9259de16f23b685d8b0b8b17e36b03a8d2a937d`; commit `d4a8916`.
+- Future successful validation runs automatically persist their ZIP in Git.

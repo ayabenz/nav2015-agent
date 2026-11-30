@@ -106,3 +106,8 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Runner verification succeeded on datascrip `46525741657` and main `46525757340`.
 - First live run using the new batch state has not started yet because two old-definition inventory runs remain active/queued: `46523802988` and `46523814978`.
 - Do not mark inventory complete until global state reports `complete: true`. Per-batch outputs are preserved; merged global Markdown/JSON is still not implemented.
+
+
+### First batch-controller run
+- New inventory run `46525972567` is pending at commit `b622fb78`, using the new default batch size 10 and batch-state workflow.
+- It is queued behind older run `46523802988`. Verify its artifact, committed `batch_state.json`, and subsequent automatic dispatch before marking batch chaining verified.

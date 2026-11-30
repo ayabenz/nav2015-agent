@@ -14,7 +14,7 @@ from .branch_effects import summarize_all_branch_effects
 from .semantic_conditions import parse_table_metadata, parse_record_variables, resolve_condition
 from .parser import OBJECT_RE, split_objects
 
-SECTION_RE = re.compile(r"^\s{2,}([A-Z][A-Z0-9 -]*)\s*$")
+SECTION_RE = re.compile(r"^ {2}([A-Z][A-Z0-9 -]*)\s*$")
 VAR_RE = re.compile(r'^\s*(?:"([^"]+)"|([A-Za-z_][\w ]*?))(?:@\d+)?\s*:\s*(Codeunit|Page|Report|XMLport|Query|Record)\s+(\d+)\s*;', re.I)
 PROC_RE = re.compile(r"^\s*(?:LOCAL\s+)?PROCEDURE\s+([^ (]+)", re.I)
 PUBLISHER_RE = re.compile(r"\[(IntegrationEvent|BusinessEvent|InternalEvent)\s*\(", re.I)

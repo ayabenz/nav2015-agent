@@ -32,9 +32,25 @@ def _mask(text: str) -> str:
 def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[str, Any]:
     typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
     object_sources: list[dict[str, Any]] = []
-    for root in source_roots:
-        for display, label, source in _source_files(root):
-            for match, block in split_objects(source):
+    source_items = [
+        (display, label, source)
+        for root in source_roots
+        for display, label, source in _source_files(root)
+    ]
+    # Build a company-wide Table catalog first so a Record variable declared
+    # inside a field trigger can resolve fields on a different Table as well.
+    table_catalog: dict[int, dict[str, Any]] = {}
+    for display, label, source in source_items:
+        for table_match, table_block in split_objects(source):
+            table_header = OBJECT_RE.match(table_match.group(0).strip())
+            if table_header and table_header.group(1).casefold() == "table":
+                try:
+                    metadata = parse_table_metadata(table_block, display)
+                    table_catalog[metadata["table_id"]] = metadata
+                except ValueError:
+                    continue
+    for display, label, source in source_items:
+        for match, block in split_objects(source):
                 hm = OBJECT_RE.match(match.group(0).strip())
                 if not hm:
                     continue
@@ -149,7 +165,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                                 continue
                                             condition = node_item.get("condition")
                                             if condition and table_metadata:
-                                                resolved = resolve_condition(condition, record_vars, {oid: table_metadata})
+                                                resolved = resolve_condition(condition, record_vars, table_catalog)
                                                 for ref_item in resolved.get("field_references", []):
                                                     ref_key = (ref_item.get("variable", "").casefold(), ref_item.get("field", "").casefold())
                                                     if ref_key not in seen_refs:

@@ -127,3 +127,26 @@ def test_unqualified_page_field_without_rec_snapshot_is_indeterminate():
     )
     assert result["result"] is None
     assert "snapshot_record_missing:Rec" in result["missing_or_unsupported"]
+
+def test_evaluates_conditions_across_multiple_record_snapshots():
+    customer_table = """OBJECT Table 18 Customer
+    {
+      FIELDS
+      {
+        { 1 ; ; No. ; Code20 }
+        { 2 ; ; Blocked ; Boolean }
+      }
+    }
+    """
+    from nav_ai.semantic_conditions import parse_table_metadata
+    customer = parse_table_metadata(customer_table, "Table_18.txt")
+    variables = parse_record_variables("Customer : Record 18; tblStocktake : Record 50063;")
+    condition = normalize_condition_expression(
+        '(Customer.Blocked = FALSE) AND (tblStocktake.Blocked = FALSE)'
+    )
+    result = evaluate_condition_snapshot(
+        condition,
+        {"Customer": {"Blocked": False}, "tblStocktake": {"Blocked": False}},
+        variables, {18: customer, 50063: _context()[1][50063]},
+    )
+    assert result["result"] is True

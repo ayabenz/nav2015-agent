@@ -169,6 +169,59 @@ def build_lookup_where_from_snapshot(
 
 
 
+def build_graph_lookup_select_plans(
+    filter_analysis: dict[str, Any],
+    source_snapshot: dict[str, Any],
+) -> dict[str, Any]:
+    """Prepare caller-side target SELECT predicates from graph-propagated lookup lineage.
+
+    This consumes a caller snapshot keyed by caller Record variable. It does not
+    execute SQL or claim that the target row exists. Every graph call site is
+    kept as a separate alternative.
+    """
+    plans: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    for edge in filter_analysis.get("edges", []):
+        for call_line, lookups in edge.get("caller_lookup_effect_map", {}).items():
+            for lookup in lookups:
+                where_result = build_lookup_where_from_snapshot(lookup, source_snapshot)
+                item = {
+                    "caller": edge.get("graph_caller"),
+                    "callee": edge.get("graph_callee"),
+                    "call_site_line": lookup.get("call_site_line", call_line),
+                    "lookup_line": lookup.get("callee_line"),
+                    "operation": lookup.get("operation"),
+                    "target_variable": lookup.get("record_variable"),
+                    "target_table_id": (
+                        lookup.get("field_to_field_lineage", [{}])[0].get("target_table_id")
+                        if lookup.get("field_to_field_lineage") else None
+                    ),
+                    "where": where_result.get("where", {}),
+                    "status": where_result.get("status", "unknown"),
+                    "result": "unknown_static",
+                    "runtime_evaluated": False,
+                }
+                if where_result.get("status") == "ready_for_select":
+                    plans.append(item)
+                else:
+                    item["missing"] = where_result.get("missing")
+                    unresolved.append(item)
+    return {
+        "analysis": "graph_lookup_select_predicate_preparation",
+        "plans": plans,
+        "unresolved": unresolved,
+        "plan_count": len(plans),
+        "unresolved_count": len(unresolved),
+        "runtime_evaluated": False,
+        "limitations": [
+            "Only explicit field-to-field lineage and caller snapshot values are used.",
+            "A plan is a WHERE predicate proposal, not an executed SQL query.",
+            "Physical SQL table mapping, SQL schema, target field metadata and selected columns remain caller-supplied.",
+            "No target row existence, uniqueness, NAV call execution or transaction state is inferred.",
+        ],
+    }
+
+
 def remap_record_lookup_lineage_through_call(
     lookups: list[dict[str, Any]],
     binding: dict[str, Any],

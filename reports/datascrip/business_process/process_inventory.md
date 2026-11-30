@@ -15,9 +15,9 @@
 - CALL depth limit: 2
 - Per-candidate node limit: 150
 - Condition analysis: True
-- Indexed objects with static entry-point evidence: 4073/4696
-- Indexed objects without mapped entry-point evidence: 623
-- Static invocation graph: 47988 edges; 26626 possible roots; 733 unresolved references
+- Indexed objects with static entry-point evidence: 4064/4696
+- Indexed objects without mapped entry-point evidence: 632
+- Static invocation graph: 48856 edges; 29271 possible roots; 733 unresolved references
 
 ## Candidate clusters
 

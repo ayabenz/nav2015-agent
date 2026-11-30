@@ -75,8 +75,8 @@ The extended entry-point validation workflow uploads its machine-readable eviden
 The `.github/workflows/opencode-auto-repair.yml` workflow uses the OpenCode GitHub Action from the Marketplace.
 
 - Action: `dceoy/opencode-action@0ff64486494c3134c46df6ce0e51eda4a64e349f` (Marketplace v0.7.3, pinned by commit SHA).
-- Model: `openai/gpt-5.6-sol`.
-- Required repository secret: `OPENAI_API_KEY`.
+- Model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
+- Required repository secret: `NVIDIA_API_KEY`.
 - Automatic trigger: completion of NAV Agent Tests, Extended Entry-point Runtime Validation, or Datascrip Business Process Inventory when conclusion is not success.
 - Manual trigger: Actions → NAV OpenCode Auto Repair → Run workflow; supply a task and target branch.
 - Permissions: Actions read, contents write, issues write, pull requests write, and OIDC token for the OpenCode GitHub App token exchange.
@@ -86,11 +86,20 @@ The `.github/workflows/opencode-auto-repair.yml` workflow uses the OpenCode GitH
 ### Required one-time setup
 
 In repository Settings → Secrets and variables → Actions, add:
-- Name: `OPENAI_API_KEY`
-- Value: an API key with sufficient OpenAI API billing/quota.
+- Name: `NVIDIA_API_KEY`
+- Value: an NVIDIA API key with sufficient NVIDIA NIM credits/quota.
 
-The workflow definition can be committed without this secret, but AI execution will fail until the secret exists. The ChatGPT subscription is separate from OpenAI API billing.
+The workflow definition can be committed without this secret, but AI execution will fail until the secret exists. The ChatGPT subscription is separate from NVIDIA API billing.
 
 ### Safety
 
 Automatic repair is started only for failed/cancelled/timed-out configured workflows. The agent is instructed to create a PR for source changes; review and merge the PR after inspecting the diff and its test evidence. A successful agent run or one passing workflow is not equivalent to project completion. NAV runtime claims still require a matching NAV 2015 runtime and captured evidence.
+
+
+### NVIDIA NIM provider configuration
+
+- OpenCode custom provider is defined in the repository-root `opencode.json` using `@ai-sdk/openai-compatible`.
+- Base URL: `https://integrate.api.nvidia.com/v1`.
+- Model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
+- Required GitHub Actions repository secret: `NVIDIA_API_KEY`; it is exposed only to the OpenCode model job and secret-leak scan, never to the PR publisher job.
+- The workflow checks that `NVIDIA_API_KEY` is present before invoking OpenCode. First end-to-end inference and PR publication still require a real run.

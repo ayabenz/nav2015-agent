@@ -1,6 +1,6 @@
 # Datascrip Custom Dynamic RUN — Unresolved Target Audit
 
-**Source validation:** [GitHub Actions run 46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
+**Source validation:** [GitHub Actions run 46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108)  
 **Validated commit:** `d7bb2168411ab2e8f91d4c0b107206c329db722f`  
 **Artifact:** `15430049064`
 
@@ -48,3 +48,6 @@ The current RUN expression scanner stops the target expression at a top-level co
 ## Evidence boundary
 
 These are unresolved static targets, not execution failures. No report was claimed to have run. Keep the target UNKNOWN until the source return path and/or matching non-production configuration snapshot resolves it uniquely. Any runtime verification must capture the actual selected report ID and resulting report invocation in the safe NAV 2015 test company.
+undefined
+
+**Follow-up note:** `PAGE.RUN(0)` is now reported separately as special default-page dispatch, not as a missing indexed object. The next full validation artifact will contain the corrected breakdown.

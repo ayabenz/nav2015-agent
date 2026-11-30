@@ -98,3 +98,43 @@ def test_reconstruction_marks_unavailable_condition_analysis():
     result = reconstruct_process_evidence(trace)
     assert result["procedure_ledger"][0]["status"] == "source_or_condition_analysis_unavailable"
     assert result["summary"]["unresolved_procedures"] == ["Codeunit 50107.CheckStocktake"]
+
+
+
+def test_reconstruction_uses_only_explicit_sql_chain_record_bindings():
+    trace, tables = _trace()
+    chain = {
+        "snapshots": {
+            "tblStocktake": {"Blocked": True},
+            "Unrelated": {"Blocked": False},
+        },
+        "query_count": 1,
+        "hop_count": 1,
+        "failures": [],
+        "unresolved": [],
+    }
+    result = reconstruct_process_evidence(
+        trace, tables=tables, sql_chain=chain,
+        snapshot_record_bindings={
+            "Codeunit 50107.CheckStocktake": ["tblStocktake"]
+        },
+    )
+    procedure = result["procedure_ledger"][0]
+    assert procedure["snapshot_supplied"] is True
+    assert procedure["snapshot_record_bindings"] == ["tblStocktake"]
+    assert procedure["conditions"][0]["selected_branch"] == "THEN"
+    assert result["sql_chain_summary"]["query_count"] == 1
+
+
+def test_reconstruction_does_not_guess_missing_sql_chain_record_binding():
+    trace, tables = _trace()
+    result = reconstruct_process_evidence(
+        trace, tables=tables,
+        sql_chain={"snapshots": {"SomeOtherRecord": {"Blocked": True}}},
+        snapshot_record_bindings={
+            "Codeunit 50107.CheckStocktake": ["tblStocktake"]
+        },
+    )
+    procedure = result["procedure_ledger"][0]
+    assert procedure["snapshot_supplied"] is False
+    assert procedure["conditions"][0]["selected_branch"] == "UNKNOWN"

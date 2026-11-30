@@ -172,7 +172,24 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                             initial = lines[k].strip()
                                             trigger_body.append(lines[k])
                                             k += 1
-                                    if re.search(r"\b(?:BEGIN|CASE)\b", _mask(initial).upper()):
+                                    if re.match(r"^\s*VAR\b", _mask(initial), re.I):
+                                        # Table field triggers may declare local variables before BEGIN.
+                                        # Keep the VAR block and continue until the executable block starts.
+                                        while k <= end:
+                                            clean_line = _mask(lines[k]).upper()
+                                            trigger_body.append(lines[k])
+                                            k += 1
+                                            if re.search(r"\b(?:BEGIN|CASE)\b", clean_line):
+                                                depth_begin = len(re.findall(r"\b(?:BEGIN|CASE)\b", clean_line))
+                                                depth_begin -= len(re.findall(r"\bEND\b", clean_line))
+                                                while k <= end and depth_begin > 0:
+                                                    trigger_body.append(lines[k])
+                                                    clean_line = _mask(lines[k]).upper()
+                                                    depth_begin += len(re.findall(r"\b(?:BEGIN|CASE)\b", clean_line))
+                                                    depth_begin -= len(re.findall(r"\bEND\b", clean_line))
+                                                    k += 1
+                                                break
+                                    elif re.search(r"\b(?:BEGIN|CASE)\b", _mask(initial).upper()):
                                         depth_begin = len(re.findall(r"\b(?:BEGIN|CASE)\b", _mask(initial).upper()))
                                         depth_begin -= len(re.findall(r"\bEND\b", _mask(initial).upper()))
                                         while k <= end and depth_begin > 0:

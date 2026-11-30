@@ -98,8 +98,8 @@ def _object(source: str, source_file: str) -> tuple[dict[str, Any], str]:
     # Normalize object section headers in indented snippets. The OBJECT header
     # itself is often unindented, so textwrap.dedent cannot detect this layout.
     block = re.sub(
-        r"(?m)^[ \\t]+(OBJECT-PROPERTIES|PROPERTIES|FIELDS|KEYS|FIELDGROUPS|CONTROLS|ACTIONS|CODE|REQUESTPAGE|DATAITEMS|ELEMENTS)\\s*$",
-        r"  \\1",
+        r"(?m)^[ \t]+(OBJECT-PROPERTIES|PROPERTIES|FIELDS|KEYS|FIELDGROUPS|CONTROLS|ACTIONS|CODE|REQUESTPAGE|DATAITEMS|ELEMENTS)\s*$",
+        r"  \1",
         block,
     )
     return parse_nav_text(block, source_file), block

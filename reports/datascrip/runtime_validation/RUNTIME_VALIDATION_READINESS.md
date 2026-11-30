@@ -27,7 +27,7 @@ The following examples are extracted from the Datascrip source export and are ca
 | Test family | Source candidate | Static target / field | Runtime evidence still required |
 |---|---|---|---|
 | Typed Codeunit variable | Table 50003 — Proforma Inv. Header | Codeunit 5700.GetRespCenter, Codeunit 5700.GetLocation, Codeunit 396 series methods | Run the relevant Proforma Inv. Header operation in a matching test company; capture call outcome, record changes and any number-series side effects |
-| Typed object dispatch | Table 50003 — Proforma Inv. Header | Page 344.SetDoc followed by Page.RUN | Capture the user action, selected record, page filter/current record and resulting state |
+| Typed object dispatch | Table 50003 — Proforma Inv. Header | Page 344.SetDoc and Page.RUN | Capture the user action, selected record, page filter/current record and resulting state |
 | Dynamic RUN | Table 50013 — P2B Header | PAGE.RUN target 50051, Page 50051 — P2B Location & Ownerships | Capture the record/field values selecting the target and verify the actual page opened |
 | Dynamic RUN | Table 50014 — P2B Line | PAGE.RUN target 50017, Page 50017 — P2B Item List | Capture the record/field values selecting the target and verify the actual page opened |
 | Job Queue | Table 50046 — Purchase Header copy | Job Queue Entry / Codeunit 448 source reference | Inspect actual Table 472 Job Queue Entry configuration, Object Type/ID, status, recurrence, user and Job Queue Log Entry; do not infer that a queue is configured from the source reference |
@@ -51,7 +51,7 @@ The following examples are extracted from the Datascrip source export and are ca
 - [x] Full export scanned; 58 expressions originate in CUSTOM objects.
 - [x] Concrete indexed targets are separated from unresolved expressions and Page 0 placeholders.
 - [ ] Verify representative Page 50051 and Page 50017 dispatches in NAV.
-- [ ] Resolve the remaining 10 custom expressions that are dynamic/unresolved or Page 0 placeholders using runtime record/configuration evidence.
+- [ ] Resolve the 10 custom expressions that remain unresolved and separately validate the 24 Page 0 placeholders using runtime record/configuration evidence.
 
 ### Event Subscriber / Publisher
 

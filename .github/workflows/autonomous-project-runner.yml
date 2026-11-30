@@ -4,7 +4,7 @@ name: NAV Autonomous Project Runner
 on:
   workflow_dispatch:
   push:
-    branches: [datascrip]
+    branches: [datascrip, main]
     paths:
       - ".github/workflows/autonomous-project-runner.yml"
   schedule:

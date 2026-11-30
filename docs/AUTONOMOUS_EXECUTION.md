@@ -54,3 +54,12 @@ The discovery, mapping, and inventory commands now accept `--offset` in addition
 Use a distinct `--output-dir` for each batch so a later batch does not overwrite the previous batch's inventory summary or progress checkpoint. The progress file distinguishes `batch_complete` from global `complete`; global completion is true only when `offset + completed_count` reaches the total ranked candidate count.
 
 The current scheduled inventory workflow remains deliberately capped at three candidates. Offset support enables disjoint batches, but an automated all-785-candidate batch controller and merged global inventory report are not yet implemented. Do not mark the inventory complete based on one successful batch.
+
+
+### Automatic batch progression
+
+The inventory workflow now accepts `workflow_dispatch` inputs `offset` and `limit` (default batch size 10). It writes a global `batch_state.json` manifest with per-batch run links, attempted candidate counts, and aggregate trace success/failure counts. The compact per-batch `candidate_progress.json` and global manifest are committed to Git; large per-object JSON remains in the Actions artifact.
+
+After a successful inventory batch, the autonomous runner reads the manifest and dispatches the next sequential offset. It stops and opens an issue if the checkpoint is missing, blocked, or non-sequential. The 15-minute scheduled recovery can resume from the last committed checkpoint if a workflow-run event is missed.
+
+The batch controller has been committed and the runner workflow itself has passed on both branches. The first live inventory run using the new manifest/automatic chain is still pending; do not claim all 785 candidates are covered until `batch_state.json` reports `complete: true`. A single merged process-inventory document across all batch folders is not yet generated.

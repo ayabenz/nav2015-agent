@@ -132,6 +132,35 @@ def map_entrypoint_calls(
                 "call_path": path,
             })
 
+        # Aggregate indexed Table usage for every reachable procedure. This is
+        # downstream static effect inventory, not a claim that the trigger ran
+        # or that a particular IF/ELSE branch invoked the procedure.
+        usage_by_table: dict[str, dict[str, Any]] = {}
+        for procedure_item in procedures_out:
+            try:
+                usage_rows = graph.execute(
+                    "SELECT table_node, table_name, usage, count FROM table_usage WHERE src=?",
+                    (procedure_item["node"],),
+                ).fetchall()
+            except sqlite3.OperationalError:
+                usage_rows = []
+            for table_node, table_name, usage, count in usage_rows:
+                key = str(table_node)
+                table_item = usage_by_table.setdefault(key, {
+                    "table_node": str(table_node), "table_name": str(table_name),
+                    "usages": {}, "reference_count": 0, "contributing_procedures": [],
+                })
+                usage_key = str(usage)
+                table_item["usages"][usage_key] = table_item["usages"].get(usage_key, 0) + int(count or 0)
+                table_item["reference_count"] += int(count or 0)
+                table_item["contributing_procedures"].append({
+                    "procedure": procedure_item["node"],
+                    "depth": procedure_item["depth"],
+                    "call_path": procedure_item["call_path"],
+                    "usage": usage_key,
+                    "count": int(count or 0),
+                })
+        downstream_table_usage = sorted(usage_by_table.values(), key=lambda item: item["table_node"])
         mapped.append({
             "entry_id": entry.get("entry_id"),
             "object": owner,
@@ -140,6 +169,7 @@ def map_entrypoint_calls(
             "line_end": entry.get("line_end"),
             "direct_targets": direct,
             "reachable_procedures": procedures_out,
+            "downstream_table_usage": downstream_table_usage,
             "unresolved_calls": unresolved,
             "truncated": truncated,
             "runtime_executed": False,
@@ -156,6 +186,7 @@ def map_entrypoint_calls(
                 "Only call-shaped, unique same-object procedure identifiers and explicit RUN object references are resolved.",
                 "Typed variable method calls, ambiguous identifiers, function-return shorthand, event dispatch, dynamic RUN and indirect calls remain unresolved.",
                 "Object RUN targets are reported without expanding object-wide procedures as if they belonged to this individual entry.",
+                "Downstream Table usage is aggregated from indexed procedure references and is not correlated to a specific branch or runtime execution.",
             ],
         },
     }

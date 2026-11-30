@@ -194,27 +194,3 @@ jobs:
           path: ${{ env.INVENTORY_OUTPUT_DIR }}
           if-no-files-found: warn
           retention-days: 30
-; then
-            echo "::warning::Inventory batch source revision is stale; refusing to publish its checkpoint or reports."
-            exit 0
-          fi
-          # Keep large machine-readable trace JSON in the compressed Actions artifact only.
-          # Publish navigable Markdown and the small resumable checkpoint to Git.
-          find "$INVENTORY_OUTPUT_DIR" -type f \( -name "*.md" -o -name "candidate_progress.json" \) -print0 | xargs -0 -r git add --
-          git add reports/datascrip/business_process/batch_state.json
-          if git diff --cached --quiet; then
-            echo "Inventory output is unchanged."
-            exit 0
-          fi
-          git commit -m "Generate Datascrip business process inventory"
-          git pull --rebase origin datascrip
-          git push origin HEAD:datascrip
-
-      - name: Upload inventory artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: datascrip-business-process-inventory
-          path: ${{ env.INVENTORY_OUTPUT_DIR }}
-          if-no-files-found: warn
-          retention-days: 30

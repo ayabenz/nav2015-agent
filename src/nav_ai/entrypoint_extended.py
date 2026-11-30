@@ -24,6 +24,24 @@ ASSIGN_VALUE_RE = re.compile(r'\b([A-Za-z_][\w ]*)\s*:=\s*(\d+|[A-Za-z_][\w]*)\s
 FIELD_START_RE = re.compile(r'^\s*\{\s*(\d+)\s*;\s*;\s*([^;]+?)\s*;', re.I)
 TRIGGER_LINE_RE = re.compile(r"\b(OnValidate|OnLookup|OnDrillDown|OnAssistEdit)\s*=\s*(.*)$", re.I)
 
+# NAV object-variable platform methods are not all procedure invocations.
+BUILTIN_OBJECT_METHODS = {
+    "Codeunit": {"RUN"},
+    "Page": {"RUN", "RUNMODAL", "SETTABLEVIEW", "SETRECORD", "GETRECORD",
+             "LOOKUPMODE", "EDITABLE", "CAPTION", "CLOSE", "ACTIVATE"},
+    "Report": {"RUN", "RUNMODAL", "SETTABLEVIEW", "USEREQUESTPAGE", "SAVEASEXCEL"},
+    "Query": {"SETRANGE", "SETFILTER", "OPEN", "CLOSE", "READ"},
+    "XMLport": {"SETDESTINATION", "SETSOURCE", "SETTABLEVIEW", "IMPORT", "EXPORT"},
+}
+OBJECT_DISPATCH_METHODS = {
+    "Codeunit": {"RUN"},
+    "Page": {"RUN", "RUNMODAL"},
+    "Report": {"RUN", "RUNMODAL"},
+    "Query": {"OPEN"},
+    "XMLport": {"IMPORT", "EXPORT"},
+}
+
+
 def _mask(text: str) -> str:
     text = re.sub(r"'(?:[^']|'')*'", " ", text)
     text = re.sub(r"//[^\n]*", " ", text)
@@ -332,12 +350,26 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                 ).fetchall()
                                 if len(rows) == 1:
                                     target_node = str(rows[0][0])
+                            method_key = method.upper()
+                            if target_node:
+                                resolution = "unique_typed_procedure"
+                                method_semantics = "procedure_call"
+                            elif method_key in BUILTIN_OBJECT_METHODS.get(var["type"], set()):
+                                resolution = "typed_object_builtin_method"
+                                method_semantics = (
+                                    "object_dispatch"
+                                    if method_key in OBJECT_DISPATCH_METHODS.get(var["type"], set())
+                                    else "platform_api"
+                                )
+                            else:
+                                resolution = "typed_object_resolved_procedure_unresolved"
+                                method_semantics = "unresolved_procedure"
                             typed_calls.append({
                                 "caller_object": node, "caller_scope": scope_name,
                                 "receiver": var["name"], "receiver_type": var["type"],
                                 "target_object": target, "method": method,
                                 "target_procedure": target_node,
-                                "resolution": "unique_typed_procedure" if target_node else "typed_object_resolved_procedure_unresolved",
+                                "resolution": resolution, "method_semantics": method_semantics,
                                 "source": display, "runtime_executed": False,
                             })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and

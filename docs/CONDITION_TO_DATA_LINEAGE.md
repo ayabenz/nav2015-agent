@@ -117,3 +117,18 @@ Repeat `--table-source` for each referenced Table. Snapshot input is caller-supp
 - SourceTable-aware implicit resolution currently targets quoted unqualified field names; ambiguous unquoted identifiers are not guessed.
 - CALL graph reachability does not prove execution order or runtime invocation.
 - Source-level INSERT/MODIFY/DELETE does not prove transaction commit.
+
+
+## Record lookup-to-snapshot lineage
+
+The condition-analysis command now annotates path-specific Record lookups when a filter explicitly takes its value from another declared Record field. For example:
+
+```pascal
+Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.");
+IF Customer.FINDFIRST THEN
+  ...
+```
+
+The lookup metadata records the target Table/field (`Customer.No.`) and source Table/field (`SalesHeader.Sell-to Customer No.`), including source line and static path conditions. The same conservative rule supports only the exact `SETFILTER('%1', Record.Field)` form. This is a proven source-code data dependency, not proof that the lookup found a row.
+
+This is the first stage of automated related-record extraction. It identifies which field value must be obtained from a source-record snapshot, but does not yet issue the dependent SQL SELECT. Source records still need to be supplied by an explicit snapshot. It intentionally does not infer relationships from similar field names, TableRelation metadata, arbitrary expressions, multi-placeholder filters, or runtime state. Unsupported cases remain unlinked rather than guessed.

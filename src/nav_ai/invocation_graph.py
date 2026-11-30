@@ -4,7 +4,7 @@ Edges preserve their evidence class. This graph is not a runtime call log.
 """
 from __future__ import annotations
 
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from typing import Any
 
 
@@ -16,9 +16,10 @@ def build_invocation_graph(
     entrypoint_call_mapping: dict[str, Any] | None = None,
     max_depth: int = 6,
     max_nodes: int = 20000,
+    max_roots: int = 2000,
 ) -> dict[str, Any]:
-    if max_depth < 0 or max_nodes < 1:
-        raise ValueError("max_depth must be non-negative and max_nodes positive")
+    if max_depth < 0 or max_nodes < 1 or max_roots < 1:
+        raise ValueError("max_depth must be non-negative and max_nodes/max_roots positive")
     source_entrypoints = source_entrypoints or {}
     extended_entrypoints = extended_entrypoints or {}
     entrypoint_call_mapping = entrypoint_call_mapping or {}
@@ -127,13 +128,12 @@ def build_invocation_graph(
     for edge in edges:
         adjacency[str(edge["source"]).casefold()].append(edge)
     traversals = []
-    for root in roots:
-        start = str(root.get("node") or "")
+    traversed_roots = roots[:max_roots]\n    for root in traversed_roots:\n        start = str(root.get("node") or "")
         if not start:
             continue
         queue = deque([(start, 0, [start])])
         visited: dict[str, int] = {}
-        reached_edges: list[dict[str, Any]] = []
+        reached_edge_types: Counter[str] = Counter()
         truncated = False
         while queue:
             node, depth, path = queue.popleft()
@@ -147,15 +147,15 @@ def build_invocation_graph(
             if depth >= max_depth:
                 continue
             for edge in adjacency.get(key, []):
-                reached_edges.append(edge)
+                reached_edge_types[str(edge["edge_type"])] += 1
                 target = str(edge["target"])
                 if target.casefold() not in visited:
                     queue.append((target, depth + 1, path + [target]))
         traversals.append({
             **root, "start_node": start,
             "reached_nodes": sorted(visited, key=lambda n: (visited[n], n)),
-            "reached_edge_count": len(reached_edges),
-            "reached_edges": reached_edges,
+            "reached_edge_count": sum(reached_edge_types.values()),
+            "reached_edge_types": dict(sorted(reached_edge_types.items())),
             "max_depth": max_depth, "max_nodes": max_nodes, "truncated": truncated,
             "runtime_invoked": False, "execution_order_proven": False,
         })
@@ -172,6 +172,8 @@ def build_invocation_graph(
         "edge_count": len(edges), "edges": edges,
         "root_count": len(roots), "roots": roots,
         "traversal_count": len(traversals), "traversals": traversals,
+        "untraversed_root_count": max(0, len(roots) - len(traversals)),
+        "root_limit": max_roots,
         "unresolved_count": len(unresolved), "unresolved": unresolved,
         "semantics": {
             "runtime_invoked": False, "execution_order_proven": False,
@@ -181,7 +183,7 @@ def build_invocation_graph(
                 "Dynamic RUN is traversed only when the target was statically resolved.",
                 "Event edges require exact publisher object and event-name equality; parameter/signature compatibility is not validated.",
                 "Job Queue declarations and Table field triggers are possible entry roots, not proof of configured or fired execution.",
-                "CALL edges describe static dependency references, not runtime invocation or ordering.",
+                "CALL edges describe static dependency references, not runtime invocation or ordering.",\n                "Traversal output stores reached node sets and edge-type counts, not repeated edge payloads, to bound artifact size.",\n                "Root traversal is capped by max_roots; roots beyond the cap remain listed but are not traversed.",
                 "External dispatch, RecordRef/FieldRef, reflection, runtime configuration and unsupported syntax may be absent.",
             ],
         },

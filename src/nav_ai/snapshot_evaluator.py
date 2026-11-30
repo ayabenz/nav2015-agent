@@ -16,13 +16,20 @@ _FIELD_REF = re.compile(
     r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*$',
     re.I,
 )
-_UNQUALIFIED_FIELD = re.compile(r'^\\s*"(?P<field>(?:[^"]|"")*)"\\s*    r'^\s*(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
+_UNQUALIFIED_FIELD = re.compile(r'^\s*"(?P<field>(?:[^"]|"")*)"\s*$')
+_UNQUALIFIED_OPTION_MEMBER = re.compile(
+    r'^\s*"(?P<field>(?:[^"]|"")*)"\s*::\s*'
+    r'(?:(?:"[^"]*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*)?'
+    r'(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*$',
+    re.I,
+)
+_OPTION_MEMBER = re.compile(
+    r'^\s*(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
     r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*'
     r'(?:(?:"[^"]*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*)?'
     r'(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*$',
     re.I,
 )
-
 
 def _snapshot_value(expression: str, snapshot: dict[str, Any],
                     variables: dict[str, int],

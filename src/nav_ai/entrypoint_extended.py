@@ -163,13 +163,12 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                                         if ref_key not in seen_refs:
                                                             seen_refs.add(ref_key)
                                                             option_members = [
-                                                                match.group(1).strip().strip('"')
+                                                                (match.group(1) or match.group(2)).strip()
                                                                 for match in re.finditer(
-                                                                    r"(?<![A-Za-z0-9_])" + re.escape(field_token)
-                                                                    + r"\\s*::\\s*(?:\\"([^\\"]+)\\"|([A-Za-z_][\\w ]*))",
+                                                                    r'(?<![A-Za-z0-9_])' + re.escape(field_token)
+                                                                    + r'\\s*::\\s*(?:"([^"]+)"|([A-Za-z_][\\w ]*))',
                                                                     condition_code, re.I,
                                                                 )
-                                                                for match in [match]
                                                             ]
                                                             field_refs.append({
                                                                 "variable": "<implicit>", "field": field_token,

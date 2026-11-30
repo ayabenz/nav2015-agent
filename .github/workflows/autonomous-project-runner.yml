@@ -61,7 +61,7 @@ jobs:
 
             async function isActive(file) {
               const runs = await latestRuns(file);
-              return runs.some(r => ["queued", "in_progress", "waiting", "requested"].includes(r.status));
+              return runs.some(r => ["queued", "pending", "in_progress", "waiting", "requested"].includes(r.status));
             }
 
             async function reportFailure(run) {
@@ -90,6 +90,16 @@ jobs:
             // A completed workflow advances only the next stage. Failed stages stop the
             // chain and produce a durable issue with the exact run URL.
             if (event === "workflow_run" && completed) {
+              const currentBranch = await github.rest.repos.getBranch({ owner, repo, branch });
+              const currentHead = currentBranch.data.commit.sha;
+              if (completed.head_sha !== currentHead) {
+                core.notice(`Ignoring stale completion for ${completed.name} at ${completed.head_sha}; current HEAD is ${currentHead}.`);
+                return;
+              }
+              if (completed.conclusion === "cancelled") {
+                core.notice(`${completed.name} was cancelled; scheduled recovery may resume the current HEAD.`);
+                return;
+              }
               if (completed.conclusion !== "success") {
                 await reportFailure(completed);
                 core.setFailed(`${completed.name} concluded ${completed.conclusion}; pipeline paused for diagnosis.`);
@@ -123,7 +133,7 @@ jobs:
                 return;
               }
               const runs = await latestRuns(file);
-              const failedCurrent = runs.find(r => r.head_sha === head && r.status === "completed" && r.conclusion !== "success");
+              const failedCurrent = runs.find(r => r.head_sha === head && r.status === "completed" && ["failure", "timed_out", "action_required"].includes(r.conclusion));
               if (failedCurrent) {
                 await reportFailure(failedCurrent);
                 core.warning(`Stage ${stage} has an unsuperseded ${failedCurrent.conclusion} run for current HEAD; waiting for a corrective commit.`);

@@ -254,3 +254,13 @@ The corrected full-source validation completed successfully at run [46528341108]
 - The publisher scans the patch for the exact OPENAI_API_KEY before uploading it. The PR is not auto-merged.
 - The workflow file is SHA-pinned to dceoy/opencode-action v0.7.3. Its model and use-github-token inputs match the action documentation. Workflow syntax was validated by no-op push runs 46535538211 and 46535551187 (datascrip), and 46535543465 / 46535235549 (main); all correctly skipped the repair job.
 - End-to-end model execution is **not yet verified**. Repository secret OPENAI_API_KEY is required; secret presence/value cannot be read through the repository file API. Do not claim automatic AI repair is active until the first failure/manual run authenticates and creates a PR successfully.
+
+
+## Latest CI checkpoint — 2026-12-01 23:19 UTC
+
+- Query-metadata baseline scan 46531214704 completed successfully; artifact 15433945405. It reported 11,022 typed calls, 9,564 procedure resolutions, 1,419 built-in/platform methods, and 39 unresolved members; the initial Query ELEMENTS parser verified zero columns.
+- The Query fallback correction in commit acbc2735 now classifies non-matched Query members as unverified Query-member references, not procedure misses. This should separate 23 Query references from the 16 unresolved Codeunit 9180 procedure members in the next scan.
+- Balanced Dynamic RUN scan 46534768699 is in progress on commit 5fc585a8; it includes nested argument parsing, quoted names with parentheses, explicit unquoted object qualifiers, argument counts and line numbers, but predates the Query fallback.
+- Latest tests after the Query fallback: **243 passed, 1 skipped**, run 46535154780.
+- The runner has been updated so a stale successful validation completion immediately dispatches a fresh scan. After 46534768699 completes, the next scan should include acbc2735.
+- Inventory batch 46527085793 succeeded but is stale-source (source_sha 5d7c35f0); after current-source validation succeeds, inventory must restart at offset 0 using the repaired v2 workflow.

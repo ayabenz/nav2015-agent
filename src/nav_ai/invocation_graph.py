@@ -26,6 +26,7 @@ def build_invocation_graph(
     edges: list[dict[str, Any]] = []
     roots: list[dict[str, Any]] = []
     unresolved: list[dict[str, Any]] = []
+    non_invocation_references: list[dict[str, Any]] = []
     known_objects = {str(r[0]).casefold(): str(r[0]) for r in graph.execute("SELECT node FROM objects")}
     known_procs = {str(r[0]).casefold(): str(r[0]) for r in graph.execute("SELECT node FROM procedures")}
 
@@ -44,20 +45,41 @@ def build_invocation_graph(
         owner = str(item.get("caller_object") or "")
         scope = str(item.get("caller_scope") or "")
         src = owner if scope in ("", "<object>") else f"{owner}.{scope}"
-        target = item.get("target_procedure") or item.get("target_object")
-        add_edge(src, target, "typed_object_run", item.get("resolution", "typed_object_variable"),
-                 source_file=item.get("source"), receiver=item.get("receiver"), method=item.get("method"))
-        if not item.get("target_procedure"):
-            unresolved.append({"source": src, "expression": item.get("method"), "reason": "typed target object known; target procedure unresolved"})
+        target_procedure = item.get("target_procedure")
+        target_object = item.get("target_object")
+        method_semantics = item.get("method_semantics")
+        metadata = {"source_file": item.get("source"), "receiver": item.get("receiver"),
+                    "method": item.get("method"), "resolution": item.get("resolution")}
+        if target_procedure:
+            add_edge(src, target_procedure, "typed_procedure_call", "unique_typed_procedure", **metadata)
+        elif method_semantics == "object_dispatch":
+            if str(target_object or "").casefold() in known_objects:
+                add_edge(src, target_object, "typed_object_dispatch", "known_NAV_object_dispatch_method", **metadata)
+            else:
+                unresolved.append({"source": src, "target": target_object, "edge_type": "typed_object_dispatch",
+                                   "expression": item.get("method"), "reason": "typed dispatch target is not indexed"})
+        elif method_semantics == "platform_api":
+            non_invocation_references.append({"source": src, "target": target_object,
+                                              "method": item.get("method"), "receiver_type": item.get("receiver_type"),
+                                              "evidence": "typed_platform_api_method_not_object_dispatch",
+                                              "source_file": item.get("source")})
+        else:
+            unresolved.append({"source": src, "target": target_object, "edge_type": "typed_procedure_unresolved",
+                               "expression": item.get("method"),
+                               "reason": "typed target object known; procedure method not found in graph metadata"})
 
     for item in extended_entrypoints.get("dynamic_run_targets", []):
         owner = str(item.get("caller_object") or "")
         scope = str(item.get("caller_scope") or "")
         src = owner if scope in ("", "<object>") else f"{owner}.{scope}"
         target = item.get("resolved_target")
-        if target:
+        if target and str(target).casefold() in known_objects:
             add_edge(src, target, "dynamic_run_resolved", item.get("resolution_evidence", "static_RUN_target"),
                      source_file=item.get("source"), expression=item.get("expression"))
+        elif target:
+            unresolved.append({"source": src, "target": target, "edge_type": "dynamic_run_target_not_indexed",
+                               "expression": item.get("expression"),
+                               "reason": "static target expression resolved, but no exact object exists in the dependency graph"})
         else:
             unresolved.append({"source": src, "edge_type": "dynamic_run_unresolved",
                                "expression": item.get("expression"), "reason": item.get("unresolved_reason")})
@@ -176,13 +198,13 @@ def build_invocation_graph(
         "traversal_count": len(traversals), "traversals": traversals,
         "untraversed_root_count": max(0, len(roots) - len(traversals)),
         "root_limit": max_roots,
-        "unresolved_count": len(unresolved), "unresolved": unresolved,
+        "unresolved_count": len(unresolved), "unresolved": unresolved,\n        "non_invocation_reference_count": len(non_invocation_references),\n        "non_invocation_references": non_invocation_references,
         "semantics": {
             "runtime_invoked": False, "execution_order_proven": False,
             "meaning": "bounded static invocation/reference reachability, not runtime execution",
             "limitations": [
                 "Typed calls with unresolved procedure names remain object-level or unresolved evidence.",
-                "Dynamic RUN is traversed only when the target was statically resolved.",
+                "Dynamic RUN is traversed only when the target is statically resolved and exists in the indexed object catalog.",\n                "Typed platform API methods such as SETTABLEVIEW/SETRECORD are recorded as references, not object invocations; only known dispatch methods become invocation edges.",
                 "Event edges require exact publisher object and event-name equality; parameter/signature compatibility is not validated.",
                 "Job Queue declarations and Table field triggers are possible entry roots, not proof of configured or fired execution.",
                 "CALL edges describe static dependency references, not runtime invocation or ordering.",

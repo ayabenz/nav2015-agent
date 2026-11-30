@@ -152,7 +152,7 @@ jobs:
                 return;
               }
               const runs = await latestRuns(file);
-              const failedCurrent = runs.find(r => r.head_sha === head && r.status === "completed" && r.conclusion !== "success");
+              const failedCurrent = runs.find(r => r.head_sha === head && r.status === "completed" && ["failure", "timed_out", "action_required"].includes(r.conclusion));
               if (failedCurrent) {
                 await reportFailure(failedCurrent);
                 core.warning(`Stage ${stage} has an unsuperseded ${failedCurrent.conclusion} run for current HEAD; waiting for a corrective commit.`);

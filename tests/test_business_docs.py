@@ -79,3 +79,55 @@ def test_report_writer_creates_markdown_and_machine_readable_json(tmp_path):
 
 def test_default_report_name_is_safe_for_paths():
     assert default_report_name("Codeunit 80.Post Item/Jnl Line") == "Codeunit_80.Post_Item_Jnl_Line"
+
+
+def test_markdown_report_renders_condition_field_and_assignment_lineage():
+    trace = sample_trace()
+    trace["procedures"] = [{
+        "node": "Codeunit 60002.Update",
+        "source": {"source_label": "child.txt"},
+        "condition_analysis": {
+            "status": "analyzed",
+            "nodes": [{
+                "type": "if",
+                "condition": 'SalesHeader."Document Type" = SalesHeader."Document Type"::Order',
+                "condition_span": {"line_start": 20},
+                "condition_resolution": {
+                    "field_references": [{
+                        "variable": "SalesHeader", "table_id": 36,
+                        "table_name": "Sales Header", "field_id": 1,
+                        "field": "Document Type", "field_type": "Option",
+                        "resolution": "resolved",
+                    }],
+                    "option_members": [{
+                        "field": "Document Type", "option": "Order",
+                        "resolution": "resolved", "allowed_values": ["Quote", "Order"],
+                    }],
+                },
+                "assignment_context": {
+                    "state": "path_specific",
+                    "alternatives": [{
+                        "path": [],
+                        "known_assignments": [{
+                            "target": "IsOrder", "expression": "SalesHeader.\"Document Type\" = SalesHeader.\"Document Type\"::Order",
+                            "line": 18,
+                            "dependency_chain": [{
+                                "state": "resolved", "reference": "DocType",
+                                "assignment": {"expression": "SalesHeader.\"Document Type\"", "line": 17},
+                            }],
+                        }],
+                        "unresolved_references": ["ExternalFlag"],
+                    }],
+                },
+                "true_branch": None,
+                "false_branch": None,
+            }],
+        },
+    }]
+    report = render_business_process_markdown(trace)
+    assert "Condition-to-data lineage" in report
+    assert "Table 36 (Sales Header)" in report
+    assert "Document Type::Order" in report
+    assert "IsOrder" in report
+    assert "Depends on" in report
+    assert "Runtime value/result: UNKNOWN" in report

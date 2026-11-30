@@ -32,9 +32,9 @@ _RECORD_METHOD_NAMES = {
 }
 
 
-_UNQUALIFIED_FIELD_RE = re.compile(r'(?<![\\w.])"(?P<field>(?:[^"]|"")+)"', re.I)
+_UNQUALIFIED_FIELD_RE = re.compile(r'(?<![\w.])"(?P<field>(?:[^"]|"")+)"', re.I)
 _UNQUALIFIED_OPTION_RE = re.compile(
-    r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\\s*::\\s*'
+    r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*'
     r'(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)',
     re.I,
 )
@@ -105,7 +105,7 @@ def parse_table_metadata(source: str, source_file: str = "<memory>") -> dict[str
 
 def parse_source_table_id(source: str) -> int | None:
     """Read a Page/Report/XMLport SourceTable property when statically declared."""
-    match = re.search(r"\\bSourceTable\\s*=\\s*Table\\s*(\\d+)", source, re.I)
+    match = re.search(r"\bSourceTable\s*=\s*Table\s*(\d+)", source, re.I)
     return int(match.group(1)) if match else None
 
 
@@ -305,7 +305,7 @@ def describe_normalized_condition(tree: dict[str, Any], variables: dict[str, int
     if kind == "not":
         return {
             "type": "not",
-            "operand": describe_normalized_condition(tree.get("operand", {}), variables, tables),
+            "operand": describe_normalized_condition(tree.get("operand", {}), variables, tables, default_table_id),
             "evaluated": False,
         }
     return {"type": "unresolved", "source": tree, "evaluated": False}
@@ -317,7 +317,7 @@ def enrich_control_flow(node: Any, variables: dict[str, int],
     """Attach field and Option metadata to IF predicates and CASE selectors."""
     if isinstance(node, list):
         for child in node:
-            enrich_control_flow(child, variables, tables)
+            enrich_control_flow(child, variables, tables, default_table_id)
     elif isinstance(node, dict):
         if node.get("type") == "if" and isinstance(node.get("condition"), str):
             node["normalized_condition"] = normalize_condition_expression(node["condition"])

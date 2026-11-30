@@ -30,7 +30,7 @@ from .business_docs import default_report_name, write_business_process_report
 from .process_discovery import discover_process_entrypoints
 from .process_mapping import map_candidate_processes
 from .business_inventory import generate_business_process_inventory
-from .sql_snapshot import connect_sql_server, extract_record_snapshot, parse_where_arguments
+from .sql_snapshot import (connect_sql_server, discover_source_table_fields, extract_record_snapshot, parse_where_arguments)
 
 
 def _attach_snapshot_evaluations(nodes: Any, snapshot: dict[str, Any],
@@ -427,7 +427,7 @@ def main(argv: list[str] | None = None) -> int:
     sql_snapshot.add_argument("--sql-schema", default="dbo", help="SQL Server schema (default: dbo)")
     sql_snapshot.add_argument("--sql-table", required=True, help="exact physical company table name in SQL Server")
     sql_snapshot.add_argument("--where", action="append", required=True, help="unique row filter FIELD=VALUE; repeatable")
-    sql_snapshot.add_argument("--field", action="append", required=True, help="NAV field to include in the snapshot; repeatable")
+    sql_snapshot.add_argument("--field", action="append", default=[], help="NAV field to include; repeatable (defaults to current-record fields in IF/CASE predicates)")
     sql_snapshot.add_argument("--connection-string", help="SQL connection string; otherwise NAV_SQL_CONNECTION_STRING is used")
     sql_snapshot.add_argument("--output", type=Path, required=True, help="output snapshot JSON path")
 
@@ -454,12 +454,15 @@ def main(argv: list[str] | None = None) -> int:
             tables = load_table_sources(args.table_source)
             if table_id not in tables:
                 raise ValueError(f"Table metadata for SourceTable {table_id} was not supplied")
+            fields = args.field or discover_source_table_fields(source, args.source_file, tables[table_id])
+            if not fields:
+                raise ValueError("No current-record fields found in IF/CASE predicates; provide --field explicitly")
             where = parse_where_arguments(args.where)
             connection = connect_sql_server(args.connection_string)
             try:
                 snapshot = extract_record_snapshot(
                     connection, args.sql_schema, args.sql_table, tables[table_id],
-                    args.field, where, record_key="Rec",
+                    fields, where, record_key="Rec",
                 )
                 connection.rollback()
             finally:
@@ -468,9 +471,10 @@ def main(argv: list[str] | None = None) -> int:
             args.output.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
             result = {"output": str(args.output), "table_id": table_id,
                       "selected_fields": snapshot["_snapshot_metadata"]["selected_fields"],
+                      "field_discovery": "explicit" if args.field else "source_conditions",
                       "row_count": 1, "runtime_evaluated": False}
             print(f"SQL snapshot written: {args.output}")
-            print(f"Table: {table_id}; fields: {len(args.field)}; runtime evaluated: false")
+            print(f"Table: {table_id}; fields: {len(fields)}; runtime evaluated: false")
             return 0
         elif args.command == "conditions":
             source = Path(args.source_file).read_text(encoding="utf-8-sig", errors="replace")

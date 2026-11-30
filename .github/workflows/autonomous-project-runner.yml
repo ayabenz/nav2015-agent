@@ -44,6 +44,10 @@ jobs:
               inventory: "datascrip-inventory.yml"
             };
             const validationRelevantPaths = [
+              /^src\\/nav_ai\\/codeunit_audit\\.py$/,
+              /^scripts\\/audit_codeunit_9180\\.py$/,
+              /^tests\\/test_codeunit_audit\\.py$/,
+              /^\\.github\\/workflows\\/nav-extended-entrypoint-validation\\.yml$/,
               /^scripts\/validate_extended_entrypoints\.py$/,
               /^src\/nav_ai\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,

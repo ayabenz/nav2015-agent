@@ -30,7 +30,16 @@ jobs:
         run: python -m pip install -e ".[dev]"
 
       - name: Run focused unit tests
-        run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py
+        run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py tests/test_codeunit_audit.py
+
+      - name: Audit Codeunit 9180 source and graph procedure index
+        run: |
+          mkdir -p reports/datascrip/runtime_validation/extended_entrypoints
+          python scripts/audit_codeunit_9180.py \
+            --datascrip-archive data/input/datascrip/datascrip.zip \
+            --original-archive data/input/original/original.zip \
+            --graph-db data/depgraph/datascrip/depgraph.db \
+            --output-dir reports/datascrip/runtime_validation/extended_entrypoints
 
       - name: Validate full Datascrip source archive
         run: |

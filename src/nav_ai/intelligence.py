@@ -421,8 +421,8 @@ def main(argv: list[str] | None = None) -> int:
     tab.add_argument("node", help='canonical table node, e.g. "Table 36"')
     tab.add_argument("--usage", choices=("READ", "WRITE", "VAR", "SOURCE", "RELATION", "REF"))
 
-    sql_snapshot = sub.add_parser("snapshot-sql", help="read one NAV record from SQL Server using a SELECT-only snapshot query")
-    sql_snapshot.add_argument("--source-file", required=True, help="NAV object TXT export with a static SourceTable")
+    sql_snapshot = sub.add_parser("snapshot-sql", help="read SourceTable and explicit NAV Record variables using SELECT-only snapshot queries")
+    sql_snapshot.add_argument("--source-file", required=True, help="NAV object TXT export containing a SourceTable and/or declared Record variables")
     sql_snapshot.add_argument("--table-source", action="append", required=True, help="NAV Table TXT metadata export; repeatable")
     sql_snapshot.add_argument("--sql-schema", default="dbo", help="SQL Server schema (default: dbo)")
     sql_snapshot.add_argument("--sql-table", help="exact physical company table name for SourceTable in SQL Server; omit when only explicit Record variables are extracted")

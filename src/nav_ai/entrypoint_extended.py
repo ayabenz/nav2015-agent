@@ -102,7 +102,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                         continue
                     if in_elements:
                         column_match = re.match(
-                            r'^\\s*\\{\\s*\\d+\\s*;\\s*;\\s*([^;]+?)\\s*;\\s*Column\\s*;',
+                            r'^\s*\{\s*\d+\s*;\s*;\s*([^;]+?)\s*;\s*Column\s*;',
                             query_line, re.I,
                         )
                         if column_match:

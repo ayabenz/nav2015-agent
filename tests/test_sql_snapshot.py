@@ -1,0 +1,49 @@
+from nav_ai.semantic_conditions import parse_table_metadata
+from nav_ai.sql_snapshot import build_select_query, extract_record_snapshot, parse_where_arguments
+TABLE="""OBJECT Table 50063 Setting Blocked Stocktake
+{
+ FIELDS
+ {
+  { 1 ; ; Primary Key ; Code20 }
+  { 7 ; ; Jenis Transaksi ; Option ; OptionString=IN,OUT,ALL }
+  { 12 ; ; Item Category Code ; Code20 }
+  { 13 ; ; Blocked ; Boolean }
+ }
+}
+"""
+class FakeCursor:
+ def __init__(self,rows): self.rows=rows; self.query=None; self.parameters=None; self.closed=False
+ def execute(self,query,parameters): self.query=query; self.parameters=parameters
+ def fetchmany(self,count): return self.rows[:count]
+ def close(self): self.closed=True
+class FakeConnection:
+ def __init__(self,rows): self.fake_cursor=FakeCursor(rows)
+ def cursor(self): return self.fake_cursor
+def metadata(): return parse_table_metadata(TABLE,"Table_50063.txt")
+def test_query_uses_quoted_identifiers_and_parameterized_values():
+ query,params,fields=build_select_query("dbo","PT DATASCRIP$Setting Blocked Stocktake",metadata(),["Blocked","Item Category Code"],{"Primary Key":"STK-01"})
+ assert query=="SELECT [Blocked], [Item Category Code] FROM [dbo].[PT DATASCRIP$Setting Blocked Stocktake] WHERE [Primary Key] = ?"
+ assert params==["STK-01"] and fields==["Blocked","Item Category Code"]
+ assert "STK-01" not in query
+def test_rejects_unknown_fields_and_unsafe_identifiers():
+ for args,expected in [ (("dbo","x; DROP TABLE y",metadata(),["Blocked"],{"Primary Key":"1"}),"Unsafe SQL identifier"),
+                       (("dbo","T",metadata(),["Unknown"],{"Primary Key":"1"}),"Field not found") ]:
+  try: build_select_query(*args)
+  except ValueError as exc: assert expected in str(exc)
+  else: raise AssertionError("invalid input accepted")
+def test_extracts_exactly_one_row_into_rec_snapshot():
+ conn=FakeConnection([(False,"ELEC")])
+ result=extract_record_snapshot(conn,"dbo","T",metadata(),["Blocked","Item Category Code"],{"Primary Key":"STK-01"})
+ assert result["Rec"]=={"Blocked":False,"Item Category Code":"ELEC"}
+ assert result["_snapshot_metadata"]["runtime_evaluated"] is False and conn.fake_cursor.closed
+def test_rejects_zero_or_multiple_rows():
+ args=("dbo","T",metadata(),["Blocked"],{"Primary Key":"1"})
+ for rows,expected in [([],"No SQL record"), ([(False,),(True,)],"multiple records")]:
+  try: extract_record_snapshot(FakeConnection(rows),*args)
+  except ValueError as exc: assert expected in str(exc)
+  else: raise AssertionError("unexpected row cardinality accepted")
+def test_where_parser_preserves_equals_and_rejects_duplicates():
+ assert parse_where_arguments(["Primary Key=A=B","Blocked=false"])=={"Primary Key":"A=B","Blocked":"false"}
+ try: parse_where_arguments(["No.=1","no.=2"])
+ except ValueError as exc: assert "Duplicate" in str(exc)
+ else: raise AssertionError("duplicate filters accepted")

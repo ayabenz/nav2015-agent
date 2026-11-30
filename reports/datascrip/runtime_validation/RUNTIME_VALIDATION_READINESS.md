@@ -149,3 +149,5 @@ Balanced RUN argument parsing is implemented and covered by regression tests. It
 - Query fallback commit acbc2735 now classifies unmatched Query members as unverified Query references rather than procedure misses. The next scan should separate 23 Query references from 16 unresolved Codeunit 9180 members.
 - Balanced Dynamic RUN validation 46534768699 is active; it predates the Query fallback commit. The runner will dispatch another scan once the active validation finishes.
 - Tests: 243 passed, 1 skipped (run 46535154780).
+
+- [Query member and Codeunit 9180 resolution audit](QUERY_AND_CODEUNIT_MEMBER_RESOLUTION_AUDIT.md): 23 Query member references kept separate from 16 remaining unresolved Codeunit 9180 procedure calls.

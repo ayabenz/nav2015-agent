@@ -52,7 +52,7 @@ jobs:
           | Page 50087 — Penerimaan Barang | Goods receipt | Custom Page, rank 86; 1 indexed procedure and 10 outgoing dependencies |
           | Page 50091 — Packing List | Packing / shipment preparation | Custom Page, rank 36; 2 indexed procedures and 14 outgoing dependencies |
           | Page 50117 — Penerimaan Barang - Handheld | Handheld goods receipt | Custom Page, rank 88; 1 indexed procedure and 10 outgoing dependencies |
-          | Page 50120 — Admin WMS Role Center | WMS administration | Custom Page, rank 49; role-center entry candidate with 32 outgoing dependencies |
+          | Page 50154 — Item Avail. by Loc Owner | Inventory availability / ownership | Custom Page, rank 68; 20 indexed procedures and 20 outgoing dependencies |
 
           These are static investigation candidates, not confirmed entry points. Trace paths are bounded to CALL depth 2 and 100 nodes per candidate. Branch conditions and effects are source-level analysis only; no branch is claimed to have executed at runtime.
           EOF
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           OUT="reports/datascrip/business_process/cohorts/custom_wave_004"
-          for OBJECT in "Page 50081" "Page 50087" "Page 50091" "Page 50117" "Page 50120"; do
+          for OBJECT in "Page 50081" "Page 50087" "Page 50091" "Page 50117" "Page 50154"; do
             FILE="${OBJECT// /_}.md"
             echo "::group::Tracing ${OBJECT}"
             nav-intel --company datascrip document "${OBJECT}" \

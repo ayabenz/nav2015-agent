@@ -151,7 +151,7 @@ def discover_condition_record_fields(
         re.I,
     )
     source_links: dict[str, list[dict[str, Any]]] = {}
-    for match in direct_filter.finditer(code):
+    for match in direct_filter.finditer(block):
         target = match.group("target")
         source_ref = re.fullmatch(
             r'(?P<variable>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
@@ -178,7 +178,7 @@ def discover_condition_record_fields(
         source_fields = _metadata_fields(table_metadata[source_table_id])
         if target_field.casefold() not in target_fields or source_field.casefold() not in source_fields:
             continue
-        filter_line = code[:match.start()].count("\n") + section["line_start"]
+        filter_line = block[:match.start()].count("\n") + 1
         source_links.setdefault(target_key, []).append({
             "target_variable": target,
             "target_table_id": target_table_id,

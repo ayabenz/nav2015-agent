@@ -73,6 +73,8 @@ jobs:
 
       - name: Generate business-process inventory batch
         run: |
+          progress_file="$INVENTORY_OUTPUT_DIR/candidate_progress.json"
+          echo "Starting inventory batch: offset=$INVENTORY_OFFSET limit=$INVENTORY_LIMIT"
           nav-intel --company datascrip inventory \
             --source-root "data/input/datascrip/datascrip.zip" \
             --offset "$INVENTORY_OFFSET" \
@@ -80,7 +82,20 @@ jobs:
             --max-depth 2 \
             --max-nodes 150 \
             --max-interprocedural-depth 1 \
-            --output-dir "$INVENTORY_OUTPUT_DIR"
+            --output-dir "$INVENTORY_OUTPUT_DIR" &
+          inventory_pid=$!
+          last_progress=""
+          while kill -0 "$inventory_pid" 2>/dev/null; do
+            if [ -f "$progress_file" ]; then
+              progress=$(python -c 'import json,sys; p=json.load(open(sys.argv[1], encoding="utf-8")); print("batch {}/{}; global {}/{}".format(p.get("completed_count",0),p.get("candidate_count",0),p.get("offset",0)+p.get("completed_count",0),p.get("total_candidate_count",0)))' "$progress_file" 2>/dev/null || true)
+              if [ -n "$progress" ] && [ "$progress" != "$last_progress" ]; then
+                echo "[inventory progress] $progress"
+                last_progress="$progress"
+              fi
+            fi
+            sleep 10
+          done
+          wait "$inventory_pid"
 
       - name: Write global batch state
         run: |

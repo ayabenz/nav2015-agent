@@ -27,7 +27,7 @@ on:
     branches: [datascrip]
 
 # The model job gets read-only repository access. Only the separate publisher
-# job receives write permissions, and it never receives OPENAI_API_KEY.
+# job receives write permissions, and it never receives INFRON_API_KEY.
 permissions:
   actions: read
   contents: read
@@ -65,20 +65,20 @@ jobs:
       - name: Verify OpenAI API key is configured
         shell: bash
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          INFRON_API_KEY: ${{ secrets.INFRON_API_KEY }}
         run: |
-          if [ -z "$OPENAI_API_KEY" ]; then
-            echo "::error::Repository secret OPENAI_API_KEY is missing."
+          if [ -z "$INFRON_API_KEY" ]; then
+            echo "::error::Repository secret INFRON_API_KEY is missing."
             exit 1
           fi
 
       - name: Run OpenCode to diagnose and repair in workspace only
         uses: dceoy/opencode-action@0ff64486494c3134c46df6ce0e51eda4a64e349f # v0.7.3
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          INFRON_API_KEY: ${{ secrets.INFRON_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         with:
-          model: openai/gpt-5.6-sol
+          model: infron/deepseek/deepseek-v4-flash-0731:free
           agent: build
           use-github-token: true
           timeout-minutes: 60
@@ -112,14 +112,14 @@ jobs:
         id: patch
         shell: bash
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          INFRON_API_KEY: ${{ secrets.INFRON_API_KEY }}
           BASE_SHA: ${{ steps.base.outputs.base_sha }}
         run: |
           git add -A
           git diff --cached --binary "$BASE_SHA" > "$RUNNER_TEMP/opencode-repair.patch"
           if [ -s "$RUNNER_TEMP/opencode-repair.patch" ]; then
-            if [ -n "$OPENAI_API_KEY" ] && grep -Fq "$OPENAI_API_KEY" "$RUNNER_TEMP/opencode-repair.patch"; then
-              echo "::error::Refusing to publish a patch containing OPENAI_API_KEY."
+            if [ -n "$INFRON_API_KEY" ] && grep -Fq "$INFRON_API_KEY" "$RUNNER_TEMP/opencode-repair.patch"; then
+              echo "::error::Refusing to publish a patch containing INFRON_API_KEY."
               exit 1
             fi
             echo "has_changes=true" >> "$GITHUB_OUTPUT"

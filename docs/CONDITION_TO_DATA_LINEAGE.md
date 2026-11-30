@@ -249,3 +249,30 @@ snapshot by the caller variable (for example `Cust`). A zero-row or
 multi-row result is rejected. This function does not open a connection; the
 caller supplies a connection configured with a SELECT-only SQL login and
 must provide the physical table mapping explicitly.
+
+
+### Bounded multi-hop SQL snapshot orchestration
+
+`extract_graph_lookup_chain(connection, filter_analysis, initial_snapshot,
+table_configs, max_hops=8, max_queries=100)` repeatedly prepares graph lookup
+predicates from the snapshots currently available, then executes eligible
+lookups through the existing exact-one-row SELECT extractor. A successful
+target snapshot is added under its target Record variable name and can supply
+source-field values to a later graph edge. Each executed query records its hop,
+call site, lookup line and SQL snapshot metadata.
+
+The caller supplies `table_configs` keyed by NAV Table ID. Each value must
+contain `schema`, `sql_table`, `table_metadata`, and `field_names`.
+No physical table name or selected column is inferred. Missing mappings,
+metadata mismatches, SQL errors and invalid row cardinality are returned as
+failures rather than silently treated as absent records.
+
+The orchestration is bounded by hop and query limits. It does not overwrite an
+existing Record snapshot key: duplicate variable names are reported as
+`record_variable_collision`. Consequently, a combined analysis must use a
+consistent Record-variable namespace; this first version does not disambiguate
+same-named variables across unrelated procedures. A chain is a static
+data-lineage hypothesis driven by supplied source snapshots and graph edges,
+not evidence of NAV runtime call order, transaction visibility or process
+execution. SQL access still requires the caller to provide a connection whose
+database principal has SELECT-only permissions.

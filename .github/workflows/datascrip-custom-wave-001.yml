@@ -1,0 +1,108 @@
+name: NAV Datascrip Custom Process Wave 001
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - datascrip
+    paths:
+      - ".github/workflows/datascrip-custom-wave-001.yml"
+      - "src/nav_ai/source_discovery.py"
+      - "src/nav_ai/business_docs.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datascrip-custom-wave-001
+  cancel-in-progress: false
+
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout Datascrip branch
+        uses: actions/checkout@v4
+        with:
+          ref: datascrip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install NAV AI project
+        run: python -m pip install -e ".[dev]"
+
+      - name: Prepare cohort manifest
+        run: |
+          set -euo pipefail
+          OUT="reports/datascrip/business_process/cohorts/custom_wave_001"
+          mkdir -p "$OUT"
+          cat > "$OUT/README.md" <<'EOF'
+          # Datascrip Custom Process Wave 001
+
+          Static source and bounded CALL-graph traces for four high-ranked custom entry candidates.
+
+          | Object | Business-area hint | Selection reason |
+          |---|---|---|
+          | Page 50054 — P2B Transaction | P2B transaction | Custom Page with 10 indexed procedures and 34 outgoing dependencies |
+          | Page 50162 — Whse. Put-away Sub - Handheld | Warehouse handheld | Custom Page with 13 indexed procedures and 22 outgoing dependencies |
+          | Page 50201 — PO Approval | Purchase approval | Custom Page with 11 indexed procedures and 80 outgoing dependencies |
+          | Page 50202 — PO Subtitute Approval | Purchase approval | Custom Page with 11 indexed procedures and 79 outgoing dependencies |
+
+          These are static investigation candidates, not confirmed entry points. Trace paths are bounded to CALL depth 2 and 100 nodes per candidate. Branch conditions and effects are source-level analysis only; no branch is claimed to have executed at runtime.
+          EOF
+
+      - name: Trace selected custom candidates
+        run: |
+          set -euo pipefail
+          OUT="reports/datascrip/business_process/cohorts/custom_wave_001"
+          for OBJECT in "Page 50054" "Page 50162" "Page 50201" "Page 50202"; do
+            FILE="${OBJECT// /_}.md"
+            echo "::group::Tracing ${OBJECT}"
+            nav-intel --company datascrip document "${OBJECT}" \
+              --source-root "data/input/datascrip/datascrip.zip" \
+              --max-depth 2 \
+              --max-nodes 100 \
+              --max-interprocedural-depth 1 \
+              --analyze-conditions \
+              --output "${OUT}/${FILE}"
+            test -s "${OUT}/${FILE}"
+            test -s "${OUT}/${FILE%.md}.json"
+            echo "::endgroup::"
+          done
+
+      - name: Package complete cohort evidence
+        run: |
+          set -euo pipefail
+          cd reports/datascrip/business_process/cohorts
+          zip -9 -r custom_wave_001.zip custom_wave_001
+          unzip -t custom_wave_001.zip
+          ls -lh custom_wave_001.zip
+
+      - name: Publish Markdown and compressed evidence
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process/cohorts/custom_wave_001/*.md
+          git add reports/datascrip/business_process/cohorts/custom_wave_001.zip
+          if git diff --cached --quiet; then
+            echo "Cohort evidence is unchanged."
+            exit 0
+          fi
+          git commit -m "Generate custom process trace cohort wave 001"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip
+
+      - name: Upload cohort evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datascrip-custom-process-wave-001
+          path: reports/datascrip/business_process/cohorts/custom_wave_001/
+          if-no-files-found: warn
+          retention-days: 30

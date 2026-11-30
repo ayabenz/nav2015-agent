@@ -105,3 +105,63 @@ def annotate_record_lookup_lineage(
             "Branch paths remain static alternatives and are not evaluated.",
         ],
     }
+
+
+def build_lookup_where_from_snapshot(
+    lookup: dict[str, Any],
+    snapshot: dict[str, Any],
+) -> dict[str, Any]:
+    """Build target WHERE values only from present, non-null source snapshot fields."""
+    lineage = lookup.get("field_to_field_lineage", [])
+    if not lineage:
+        return {"status": "no_proven_field_reference", "where": {}, "runtime_evaluated": False}
+    where: dict[str, Any] = {}
+    normalized_fields: dict[str, str] = {}
+    for item in lineage:
+        source_variable = str(item.get("source_variable", ""))
+        source_field = str(item.get("source_field", ""))
+        source_record = snapshot.get(source_variable)
+        if not isinstance(source_record, dict):
+            return {
+                "status": "missing_source_record",
+                "missing": f"{source_variable}.{source_field}",
+                "where": {},
+                "runtime_evaluated": False,
+            }
+        actual_field = next(
+            (name for name in source_record if str(name).casefold() == source_field.casefold()),
+            None,
+        )
+        if actual_field is None or source_record[actual_field] is None:
+            return {
+                "status": "missing_source_field_value",
+                "missing": f"{source_variable}.{source_field}",
+                "where": {},
+                "runtime_evaluated": False,
+            }
+        target_field = str(item.get("target_field", "")).strip()
+        if not target_field:
+            return {"status": "invalid_target_field", "where": {}, "runtime_evaluated": False}
+        target_key = target_field.casefold()
+        if target_key in normalized_fields:
+            prior_field = normalized_fields[target_key]
+            if where[prior_field] != source_record[actual_field]:
+                return {
+                    "status": "ambiguous_conflicting_values",
+                    "target_field": target_field,
+                    "where": {},
+                    "runtime_evaluated": False,
+                }
+            continue
+        normalized_fields[target_key] = target_field
+        where[target_field] = source_record[actual_field]
+    first = lineage[0]
+    return {
+        "status": "ready_for_select",
+        "target_variable": first.get("target_variable"),
+        "target_table_id": first.get("target_table_id"),
+        "where": where,
+        "source": "supplied_record_snapshot",
+        "runtime_evaluated": False,
+        "meaning": "parameter values derived from explicit source-field lineage; target row existence and uniqueness remain unverified",
+    }

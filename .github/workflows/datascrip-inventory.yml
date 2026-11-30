@@ -119,6 +119,8 @@ jobs:
                   raise SystemExit(
                       f"Non-sequential batch offset {offset}; expected one of {sorted(x for x in allowed_offsets if x is not None)}"
                   )
+              if int(previous.get("total_candidate_count", -1)) != int(progress["total_candidate_count"]):
+                  raise SystemExit("Candidate catalog changed between batches; restart inventory from offset 0")
           batches = list(previous.get("batches", [])) if offset > 0 else []
           batch = {
               "offset": offset,
@@ -147,7 +149,7 @@ jobs:
               "runtime_evaluated": False,
           }
           state_path.parent.mkdir(parents=True, exist_ok=True)
-          state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(state, ensure_ascii=False))
           PY
 

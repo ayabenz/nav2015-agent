@@ -64,6 +64,9 @@ def test_discovers_current_record_fields_from_page_if_and_case_predicates():
     MESSAGE('all');
    IF "Blocked" THEN
     MESSAGE('blocked');
+   CASE "Item Category Code" OF
+    'ELEC': MESSAGE('category');
+   END;
   END;
  }
 }

@@ -39,7 +39,7 @@
 - It dispatches the next workflow only after success, avoids overlapping runs, and opens a GitHub issue on a failed current-HEAD stage. It will not blindly retry code failures.
 - A corrective commit changes HEAD and lets the scheduled recovery resume the pipeline.
 - This does not provide automatic AI code repair; failure diagnosis and source edits still need ChatGPT or a separately installed coding agent.
-- Inventory is still configured with `--limit 3`; full company-wide inventory batching remains unfinished.
+- Legacy inventory runs used `--limit 3`. The current workflow defaults to 10 and the runner chains sequential batches through `batch_state.json`; the first live batch is still in progress.
 - NAV runtime execution remains blocked pending safe NAV environment and test data.
 
 
@@ -72,7 +72,7 @@
 
 ### Inventory remains partial
 - Discovery catalog: 785 ranked candidates.
-- Main inventory run `46462367894` succeeded but still uses `--limit 3`.
+- Legacy main inventory run `46462367894` succeeded with three candidates; current batch-capable run `46525972567` is generating the first ten-candidate batch.
 - Artifact contains three main traces plus 24 cohort traces across five waves (27 distinct candidate reports total).
 - Static entry-point evidence maps to 4,073/4,696 objects; 623 have no mapped evidence, which does not mean unused.
 - Full 785-candidate trace coverage is not complete.
@@ -96,7 +96,7 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Manual inventory workflow inputs `offset` and `limit` are available. Non-zero offsets use separate batch output directories; default scheduled batch remains 3.
 - Inventory run `46523802988` was still running on an older commit; `46523814978` was pending for the offset-capable code. Inspect terminal status and artifacts before marking inventory verified.
 - Audit reports now document the ten custom unresolved Dynamic RUN expressions and 39 unresolved typed members (23 Query-member candidates plus 16 Codeunit 9180 members).
-- Remaining work: automate batch progression/aggregation across 785 candidates, resolve source-level gaps without guessing, and perform real runtime checks only on a matching safe NAV 2015 environment.
+- Remaining work: verify the first batch-state commit and automatic next-offset dispatch, complete all 785 candidates, produce a merged global report, resolve source-level gaps without guessing, and perform real runtime checks only on a matching safe NAV 2015 environment.
 
 
 ## Automatic inventory batching controller

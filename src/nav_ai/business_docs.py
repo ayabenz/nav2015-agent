@@ -35,107 +35,120 @@ def _walk_condition_nodes(value: Any):
                 yield from _walk_condition_nodes(child)
 
 
+def _short(value: Any, limit: int = 240) -> str:
+    text = str(value if value is not None else "").replace("\n", " ")
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
 def _render_condition_lineage(procedure: dict[str, Any]) -> list[str]:
-    """Render source-backed condition operands and symbolic assignment provenance."""
+    """Render bounded source-backed condition operands and symbolic provenance."""
     analysis = procedure.get("condition_analysis", {})
     if analysis.get("status") != "analyzed":
         return []
     nodes = list(_walk_condition_nodes(analysis.get("nodes", [])))
     if not nodes:
         return []
+    visible_nodes = nodes[:40]
     source = procedure.get("source", {})
     source_label = source.get("source_label") or source.get("source_path") or "source unavailable"
     lines = [f"### {procedure.get('node', 'Unknown procedure')}", ""]
-    for node in nodes:
+    for node in visible_nodes:
         kind = node.get("type")
         expression = node.get("condition") if kind == "if" else node.get("expression")
         span = node.get("condition_span" if kind == "if" else "expression_span", {})
         line_no = span.get("line_start", node.get("line_start"))
         label = "IF" if kind == "if" else "CASE"
-        lines.append(f"**{label} condition:** `{_cell(expression)}`")
+        lines.append(f"{label} condition: {_cell(_short(expression))}")
         if line_no is not None:
-            lines.append(f"- Source: `{source_label}:{line_no}`")
+            lines.append(f"- Source: {source_label}:{line_no}")
 
         resolution_key = "condition_resolution" if kind == "if" else "expression_resolution"
         resolution = node.get(resolution_key, {})
         refs = resolution.get("field_references", [])
         if refs:
             lines.append("- Table field references:")
-            for ref in refs:
+            for ref in refs[:8]:
                 if ref.get("resolution") == "resolved":
                     lines.append(
-                        f"  - `{_cell(ref.get('variable'))}` → "
-                        f"Table {ref.get('table_id')} ({_cell(ref.get('table_name'))})."
-                        f"`{_cell(ref.get('field'))}` "
-                        f"[Field {ref.get('field_id')}, {_cell(ref.get('field_type'))}]"
+                        f"  - {ref.get('variable')} -> Table {ref.get('table_id')} "
+                        f"({ref.get('table_name')}).{ref.get('field')} "
+                        f"[Field {ref.get('field_id')}, {ref.get('field_type')}]"
                     )
                 else:
                     lines.append(
-                        f"  - `{_cell(ref.get('variable'))}."
-                        f"{_cell(ref.get('field'))}`: unresolved "
-                        f"({_cell(ref.get('reason'))})"
+                        f"  - {ref.get('variable')}.{ref.get('field')}: "
+                        f"unresolved ({ref.get('reason')})"
                     )
+            if len(refs) > 8:
+                lines.append(f"  - {len(refs) - 8} additional field references omitted.")
         options = resolution.get("option_members", [])
-        for option in options:
-            allowed = ", ".join(option.get("allowed_values", []))
+        for option in options[:8]:
+            allowed = ", ".join(option.get("allowed_values", [])[:20])
             lines.append(
-                f"- Option member: `{_cell(option.get('field'))}::"
-                f"{_cell(option.get('option'))}` — "
-                f"{_cell(option.get('resolution'))}"
+                f"- Option member: {option.get('field')}::{option.get('option')} "
+                f"- {option.get('resolution')}"
                 + (f"; allowed values: {allowed}" if allowed else "")
             )
 
         context = node.get("assignment_context", {})
         alternatives = context.get("alternatives", [])
+        visible_alternatives = alternatives[:3]
         if alternatives:
             lines.append(
                 f"- Assignment provenance: {context.get('state', 'unknown')}; "
                 "symbolic only, not evaluated"
             )
-            for index, alternative in enumerate(alternatives, 1):
+            for index, alternative in enumerate(visible_alternatives, 1):
                 path = alternative.get("path", [])
                 if path:
-                    path_text = " → ".join(
-                        f"IF ({p.get('if')}) = {p.get('outcome')}"
-                        if "if" in p else f"CASE {p.get('case')}"
-                        for p in path
+                    path_text = " -> ".join(
+                        f"IF ({_short(p.get('if'), 100)}) = {p.get('outcome')}"
+                        if "if" in p else f"CASE {_short(p.get('case'), 100)}"
+                        for p in path[-6:]
                     )
                     lines.append(f"  - Incoming path {index}: {path_text}")
                 assignments = alternative.get("known_assignments", [])
-                if assignments:
-                    for assignment in assignments:
-                        lines.append(
-                            f"    - `{_cell(assignment.get('target'))}` := "
-                            f"`{_cell(assignment.get('expression'))}` "
-                            f"(source line {assignment.get('line')})"
-                        )
-                        for dependency in assignment.get("dependency_chain", []):
-                            if dependency.get("state") == "resolved":
-                                upstream = dependency.get("assignment", {})
-                                lines.append(
-                                    f"      - Depends on `{_cell(dependency.get('reference'))}` "
-                                    f"assigned `{_cell(upstream.get('expression'))}` "
-                                    f"at line {upstream.get('line')}"
-                                )
-                            elif dependency.get("state") == "unresolved":
-                                lines.append(
-                                    f"      - Upstream `{_cell(dependency.get('reference'))}` "
-                                    "has no tracked assignment on this path"
-                                )
-                            elif dependency.get("state") == "cycle":
-                                lines.append("      - Assignment dependency cycle detected")
+                for assignment in assignments[:4]:
+                    lines.append(
+                        f"    - {_short(assignment.get('target'), 100)} := "
+                        f"{_short(assignment.get('expression'))} "
+                        f"(source line {assignment.get('line')})"
+                    )
+                    for dependency in assignment.get("dependency_chain", [])[:2]:
+                        if dependency.get("state") == "resolved":
+                            upstream = dependency.get("assignment", {})
+                            lines.append(
+                                f"      - Depends on {_short(dependency.get('reference'), 100)} "
+                                f"assigned {_short(upstream.get('expression'), 160)} "
+                                f"at line {upstream.get('line')}"
+                            )
+                        elif dependency.get("state") == "unresolved":
+                            lines.append(
+                                f"      - Upstream {_short(dependency.get('reference'), 100)} "
+                                "has no tracked assignment on this path"
+                            )
+                        elif dependency.get("state") == "cycle":
+                            lines.append("      - Assignment dependency cycle detected")
+                if len(assignments) > 4:
+                    lines.append(f"    - {len(assignments) - 4} additional assignments omitted.")
                 unresolved = alternative.get("unresolved_references", [])
                 if unresolved:
+                    shown = unresolved[:8]
                     lines.append(
                         "    - Unresolved incoming values: "
-                        + ", ".join(f"`{_cell(x)}`" for x in unresolved)
+                        + ", ".join(_short(x, 100) for x in shown)
+                        + (f" (+{len(unresolved) - len(shown)} more)" if len(unresolved) > len(shown) else "")
                     )
+            if len(alternatives) > len(visible_alternatives):
+                lines.append(f"  - {len(alternatives) - len(visible_alternatives)} additional incoming paths omitted.")
         else:
             lines.append("- Assignment provenance: no tracked prior explicit assignment found.")
         lines.append("- Runtime value/result: UNKNOWN (no runtime snapshot supplied).")
         lines.append("")
+    if len(nodes) > len(visible_nodes):
+        lines.append(f"- {len(nodes) - len(visible_nodes)} additional IF/CASE nodes omitted for report size.")
+        lines.append("")
     return lines
-
 
 def render_business_process_markdown(trace: dict[str, Any]) -> str:
     """Render a trace result as a navigable, evidence-qualified process report."""

@@ -145,3 +145,12 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Its queued successor was cancelled after the batch-capable workflow was committed.
 - New batch-capable run `46525972567` is now actively generating the first batch (offset 0, limit 10). Its setup and source archive verification steps succeeded; generation is in progress.
 - The global state/next-offset handoff has not yet been observed. Verify the state commit and next dispatched run before calling the batch controller end-to-end verified.
+
+
+## Table field trigger parser correction — 2026-12-01
+
+- A deeper artifact audit found the field-section scanner treated indented `BEGIN` lines as new NAV object sections. This caused later fields in the same Table to be skipped, in addition to truncating triggers beginning with a `VAR` block.
+- Corrected section recognition to the exact two-space NAV export section indentation and extended trigger extraction through local `VAR` declarations into the matching `BEGIN/CASE ... END` body.
+- Added a regression test proving both OnValidate and OnLookup bodies are extracted separately and the first field does not absorb the second.
+- Current full tests: **241 passed, 1 skipped**, run `46528341166`.
+- Full-source validation after this parser correction is running as `46528341108`; its new trigger counts and artifact must replace the earlier 1,512-trigger figures when complete.

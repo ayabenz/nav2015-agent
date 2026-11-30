@@ -232,3 +232,15 @@ The corrected full-source validation completed successfully at run [46528341108]
 
 
 - Inventory workflow YAML repair is complete on both datascrip and main: removed the duplicated trailing shell fragment, restored upload-artifact if-no-files-found: warn and retention-days: 30, and synchronized the same valid workflow content. The six no-job parse failures were runs 46531798072, 46531803738, 46531884536 (datascrip) and 46531807576, 46531811539, 46531866623 (main). They are superseded by the corrected files at datascrip ad45eef2 and main 276df494; the next inventory dispatch is the live parse/behavior verification.
+
+
+## OpenCode automated repair integration (2026-12-01)
+- Added `.github/workflows/opencode-auto-repair.yml` on `datascrip` (commit `970b1e22`) and `main` (commit `0aaff294`).
+- Uses Marketplace action `dceoy/opencode-action@0ff64486494c3134c46df6ce0e51eda4a64e349f` (v0.7.3, SHA pinned).
+- Model configured: `openai/gpt-5.6-sol`; required secret: `OPENAI_API_KEY`.
+- Automatically starts when NAV Agent Tests, Extended Entry-point Runtime Validation, or Datascrip Business Process Inventory completes unsuccessfully. Also supports manual task dispatch.
+- Agent prompt requires workflow log diagnosis, checkpoint awareness, regression tests, bounded retries (max 3 for unchanged failure), durable status/handoff updates, and focused PRs rather than direct pushes to main/datascrip.
+- Workflow timeout: 70 minutes; OpenCode timeout: 60 minutes.
+- Required setup remains: repository secret `OPENAI_API_KEY` must be added by a repository administrator. Secret presence cannot be verified through repository file access.
+- Not yet end-to-end verified: first execution must confirm API authentication, OpenCode GitHub App/OIDC exchange, provider quota, and successful PR creation.
+- NAV runtime verification remains impossible without matching NAV 2015 server/database access and captured runtime evidence.

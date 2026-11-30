@@ -138,7 +138,8 @@ def build_object_entrypoint_coverage(
                 "A source declaration or graph edge does not prove runtime invocation or execution order.",
                 "Invocation-graph reachability is static and bounded; indirect evidence is labeled separately from direct declarations.",
                 "Only exact canonical object references are matched; unresolved names and expressions remain outside object coverage.",
-                "A non-empty source export set is required to classify missing source exports; otherwise source_export_present is null.",\n                "Typed platform API methods are object references, not invocation evidence; only dispatch methods and resolved procedure calls count as calls.",
+                "A non-empty source export set is required to classify missing source exports; otherwise source_export_present is null.",
+                "Typed platform API methods are object references, not invocation evidence; only dispatch methods and resolved procedure calls count as calls.",
             ],
         },
     }

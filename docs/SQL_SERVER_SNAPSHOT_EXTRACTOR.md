@@ -81,3 +81,48 @@ Condition analysis now exposes `field_to_field_lineage` for direct, statically p
 For example, if the source snapshot contains `SalesHeader["Sell-to Customer No."] = "C-001"` and source code explicitly applies `Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.")`, the planner returns `{"No.": "C-001"}` for a subsequent Customer SELECT. Missing source records/fields and conflicting values return a non-ready status and an empty WHERE map. It never falls back to guessed keys.
 
 This planner does not execute SQL itself. The caller must still provide the target variable's physical SQL table mapping, validate target field names against Table metadata, parameterize the SELECT, and require exactly one row. A ready plan means only that source-derived WHERE values are available; it does not mean the target record exists or that NAV's lookup succeeded.
+
+
+## Automatic related-Record lookup lineage
+
+When a filter on one Record uses a field from another declared Record, the
+extractor now discovers that source field and can derive the target lookup's
+SQL WHERE value from an already extracted source snapshot.
+
+For example:
+
+```al
+SalesHeader : Record 36;
+Customer : Record 18;
+
+Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.");
+IF Customer.FINDFIRST THEN
+  IF Customer.Blocked THEN
+    ERROR('Customer is blocked');
+```
+
+The extractor includes `SalesHeader."Sell-to Customer No."` in the required
+source snapshot fields even though it is not itself an IF/CASE condition field.
+Provide the physical SQL table mapping for both Records and a unique seed
+filter for the source Record:
+
+```powershell
+nav-intel snapshot-sql --source-file Page_50054.txt --table-source Table_18.txt --table-source Table_36.txt --table-source Table_50063.txt --sql-table "PT DATASCRIP$SourceTableName" --where "Primary Key=..." --record-sql-table "SalesHeader=PT DATASCRIP$Sales Header" --record-where "SalesHeader.No.=..." --record-sql-table "Customer=PT DATASCRIP$Customer" --output snapshot.json
+```
+
+If the source Record is the Page/Report current record, its `Rec` snapshot is
+the seed instead; omit the explicit mapping and WHERE for that Record. The
+Customer lookup WHERE can then be derived from the source field value. For
+explicit Record seeds, `--record-where` remains available and is required
+when no earlier snapshot proves the lookup value.
+
+Automatic derivation is deliberately narrow: it accepts only direct
+`SETRANGE(Field, OtherRecord.Field)` or the exact
+`SETFILTER(Field, '%1', OtherRecord.Field)` form, including supported simple
+assignment aliases. It does not infer relationships from matching field names,
+TableRelation metadata, SQL schema, arbitrary expressions, or ambiguous
+branch paths. Every SQL lookup still uses parameterized SELECT and must return
+exactly one row. A missing source record/value or conflicting lookup paths
+stop extraction rather than being treated as false or guessed. This remains
+static source lineage plus database snapshot evidence, not proof that NAV
+executed the lookup.

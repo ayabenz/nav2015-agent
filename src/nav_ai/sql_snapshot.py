@@ -5,9 +5,10 @@ from typing import Any
 from .control_flow import analyze_control_flow
 from .parser import parse_nav_text, split_objects
 from .semantic_conditions import enrich_control_flow, parse_record_variables, parse_source_table_id
-_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_ $-]*$")
 def _quote_identifier(value: str) -> str:
-    if not isinstance(value, str) or not _IDENTIFIER.fullmatch(value):
+    # Bracket quoting supports NAV names such as "No." and
+    # "Gen. Bus. Posting Group"; escape closing brackets and reject controls.
+    if not isinstance(value, str) or not value or any(ord(char) < 32 for char in value):
         raise ValueError(f"Unsafe SQL identifier: {value!r}")
     return "[" + value.replace("]", "]]") + "]"
 def _metadata_fields(table: dict[str, Any]) -> dict[str, str]:

@@ -16,10 +16,13 @@ def discover_process_entrypoints(
     graph: sqlite3.Connection,
     limit: int = 200,
     include_standard: bool = False,
+    offset: int = 0,
 ) -> dict[str, Any]:
     """Rank likely process entry objects without asserting business meaning."""
     if limit < 1:
         raise ValueError("limit must be at least 1")
+    if offset < 0:
+        raise ValueError("offset must be zero or greater")
     rows = graph.execute(
         "SELECT node,type,id,name,origin,procedures,out_edges,in_edges "
         "FROM objects ORDER BY type,id"
@@ -70,10 +73,11 @@ def discover_process_entrypoints(
             "runtime_executed": False,
         })
     candidates.sort(key=lambda item: (-item["score"], item["object"].casefold()))
-    selected = candidates[:limit]
+    selected = candidates[offset:offset + limit]
     return {
         "candidate_count": len(candidates),
         "returned_count": len(selected),
+        "offset": offset,
         "limit": limit,
         "include_standard": include_standard,
         "candidates": selected,

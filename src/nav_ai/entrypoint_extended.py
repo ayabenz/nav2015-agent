@@ -78,15 +78,36 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
     # Build a company-wide Table catalog first so a Record variable declared
     # inside a field trigger can resolve fields on a different Table as well.
     table_catalog: dict[int, dict[str, Any]] = {}
+    query_catalog: dict[int, set[str]] = {}
     for display, label, source in source_items:
         for table_match, table_block in split_objects(source):
             table_header = OBJECT_RE.match(table_match.group(0).strip())
-            if table_header and table_header.group(1).casefold() == "table":
+            if not table_header:
+                continue
+            object_type = table_header.group(1).casefold()
+            object_id = int(table_header.group(2))
+            if object_type == "table":
                 try:
                     metadata = parse_table_metadata(table_block, display)
                     table_catalog[metadata["table_id"]] = metadata
                 except ValueError:
                     continue
+            elif object_type == "query":
+                in_elements = False
+                columns: set[str] = set()
+                for query_line in table_block.splitlines():
+                    section_match = SECTION_RE.match(query_line)
+                    if section_match:
+                        in_elements = section_match.group(1).strip().upper() == "ELEMENTS"
+                        continue
+                    if in_elements:
+                        column_match = re.match(
+                            r'^\\s*\\{\\s*\\d+\\s*;\\s*;\\s*([^;]+?)\\s*;\\s*Column\\s*;',
+                            query_line, re.I,
+                        )
+                        if column_match:
+                            columns.add(column_match.group(1).strip().strip('"').casefold())
+                query_catalog[object_id] = columns
     for display, label, source in source_items:
         for match, block in split_objects(source):
                 hm = OBJECT_RE.match(match.group(0).strip())
@@ -378,10 +399,10 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                     if method_key in OBJECT_DISPATCH_METHODS.get(var["type"], set())
                                     else "platform_api"
                                 )
-                            elif var["type"] == "Query":
-                                # Query members are column/data-item references, not C/AL procedures.
-                                resolution = "typed_query_member_access"
-                                method_semantics = "query_member_access"
+                            elif var["type"] == "Query" and method.casefold() in query_catalog.get(var["object_id"], set()):
+                                # Resolve only members confirmed by the target Query's ELEMENTS metadata.
+                                resolution = "typed_query_column_reference"
+                                method_semantics = "query_column_reference"
                             else:
                                 resolution = "typed_object_resolved_procedure_unresolved"
                                 method_semantics = "unresolved_procedure"

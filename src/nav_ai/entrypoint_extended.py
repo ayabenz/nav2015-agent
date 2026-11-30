@@ -296,11 +296,13 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                         if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
                             continue
                         for call in re.finditer(
-                            r"\b" + re.escape(receiver) + r"\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
+                            r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
                             clean, re.I,
                         ):
+                            if call.group(1).casefold() != receiver.casefold():
+                                continue
                             target = f"{var['type']} {var['object_id']}"
-                            method = call.group(1)
+                            method = call.group(2)
                             target_node = None
                             if graph is not None:
                                 rows = graph.execute(

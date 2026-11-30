@@ -1,9 +1,9 @@
 # Datascrip Runtime Validation Readiness Matrix
 
-**Source scan:** GitHub Actions run [46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
-**Source validation artifact:** 15398269633  
-**Artifact SHA-256:** `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`  
-**Regression tests:** 239 passed, 1 skipped (run 46523862517)  
+**Source scan:** GitHub Actions run [46523815035](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
+**Source validation artifact:** 15428742124  
+**Artifact SHA-256:** `92b274bbba8235748296b0bb44d7301fa652741e7e61b0e78dd8888fb19ce5d4`  
+**Regression tests:** 240 passed, 1 skipped (run 46524826742)  
 **Scope:** complete Datascrip TXT export and the matching checked-in dependency graph.
 
 ## 1. Full-export static evidence

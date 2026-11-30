@@ -271,3 +271,69 @@ def test_interprocedural_lookup_lineage_keeps_separate_callsite_alternatives():
     )
     assert [x["record_variable"] for x in result["propagated_lookups"]] == ["CustA", "CustB"]
     assert len({x["call_site"]["line"] for x in result["propagated_lookups"]}) == 2
+
+
+
+def test_graph_lookup_select_plan_uses_only_supplied_caller_snapshot():
+    from nav_ai.record_lookup_lineage import build_graph_lookup_select_plans
+
+    analysis = {
+        "edges": [{
+            "graph_caller": "Codeunit 50081.RunIt",
+            "graph_callee": "Codeunit 50107.ProcessCustomer",
+            "caller_lookup_effect_map": {
+                "42": [{
+                    "operation": "FINDFIRST",
+                    "record_variable": "Cust",
+                    "call_site_line": 42,
+                    "callee_line": 17,
+                    "field_to_field_lineage": [{
+                        "target_variable": "Cust",
+                        "target_table_id": 18,
+                        "target_field": "No.",
+                        "source_variable": "SalesHdr",
+                        "source_table_id": 36,
+                        "source_field": "Sell-to Customer No.",
+                    }],
+                }]
+            },
+        }]
+    }
+    result = build_graph_lookup_select_plans(
+        analysis, {"SalesHdr": {"Sell-to Customer No.": "C-100"}}
+    )
+    assert result["plan_count"] == 1
+    plan = result["plans"][0]
+    assert plan["target_variable"] == "Cust"
+    assert plan["target_table_id"] == 18
+    assert plan["where"] == {"No.": "C-100"}
+    assert plan["status"] == "ready_for_select"
+    assert plan["result"] == "unknown_static"
+    assert plan["runtime_evaluated"] is False
+
+
+def test_graph_lookup_select_plan_keeps_missing_snapshot_value_unresolved():
+    from nav_ai.record_lookup_lineage import build_graph_lookup_select_plans
+
+    analysis = {
+        "edges": [{
+            "caller_lookup_effect_map": {
+                "8": [{
+                    "operation": "FINDFIRST",
+                    "record_variable": "Cust",
+                    "field_to_field_lineage": [{
+                        "target_variable": "Cust",
+                        "target_table_id": 18,
+                        "target_field": "No.",
+                        "source_variable": "SalesHdr",
+                        "source_field": "Sell-to Customer No.",
+                    }],
+                }]
+            }
+        }]
+    }
+    result = build_graph_lookup_select_plans(analysis, {"SalesHdr": {}})
+    assert result["plan_count"] == 0
+    assert result["unresolved_count"] == 1
+    assert result["unresolved"][0]["status"] == "missing_source_field_value"
+    assert result["unresolved"][0]["where"] == {}

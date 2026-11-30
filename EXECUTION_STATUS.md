@@ -244,3 +244,13 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Required setup remains: repository secret `OPENAI_API_KEY` must be added by a repository administrator. Secret presence cannot be verified through repository file access.
 - Not yet end-to-end verified: first execution must confirm API authentication, OpenCode GitHub App/OIDC exchange, provider quota, and successful PR creation.
 - NAV runtime verification remains impossible without matching NAV 2015 server/database access and captured runtime evidence.
+
+
+## OpenCode auto-repair security hardening — 2026-12-01
+
+- Reworked .github/workflows/opencode-auto-repair.yml into separate repair and publish jobs.
+- The OpenCode model job now receives read-only Actions/contents/issues/PR permissions and uses the action's use-github-token mode. It cannot push or create PRs directly.
+- The model produces a patch artifact only. A separate publisher job, without OPENAI_API_KEY, applies the patch on a dedicated opencode/repair-* branch, opens a PR to the requested target branch, then dispatches NAV Agent Tests and Extended Entry-point Validation on that repair branch.
+- The publisher scans the patch for the exact OPENAI_API_KEY before uploading it. The PR is not auto-merged.
+- The workflow file is SHA-pinned to dceoy/opencode-action v0.7.3. Its model and use-github-token inputs match the action documentation. Workflow syntax was validated by no-op push runs 46535538211 and 46535551187 (datascrip), and 46535543465 / 46535235549 (main); all correctly skipped the repair job.
+- End-to-end model execution is **not yet verified**. Repository secret OPENAI_API_KEY is required; secret presence/value cannot be read through the repository file API. Do not claim automatic AI repair is active until the first failure/manual run authenticates and creates a PR successfully.

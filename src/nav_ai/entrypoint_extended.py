@@ -166,7 +166,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                                                 (match.group(1) or match.group(2)).strip()
                                                                 for match in re.finditer(
                                                                     r'(?<![A-Za-z0-9_])' + re.escape(field_token)
-                                                                    + r'\\s*::\\s*(?:"([^"]+)"|([A-Za-z_][\\w ]*))',
+                                                                    + r'\s*::\s*(?:"([^"]+)"|([A-Za-z_][\w ]*))',
                                                                     condition_code, re.I,
                                                                 )
                                                             ]

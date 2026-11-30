@@ -324,3 +324,24 @@ def test_resolves_dynamic_run_through_unambiguous_numeric_aliases(tmp_path):
     run = result["dynamic_run_targets"][0]
     assert run["resolved_target"] == "Codeunit 50001"
     assert run["resolution_evidence"] == "constant_or_assigned_numeric_run_target"
+
+
+
+def test_field_trigger_extraction_keeps_statements_after_nested_case_end(tmp_path):
+    source = tmp_path / "nested_case.txt"
+    source.write_text("""OBJECT Table 50012 NestedCase
+  FIELDS
+    { 1 ;   ;Status;Option ;
+      OnValidate=BEGIN
+        CASE Rec.Status OF
+          Rec.Status::Open: OpenFlow;
+        END;
+        ClosedFlow;
+      END;
+    }
+  CODE
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], _graph())
+    trigger = result["table_field_triggers"][0]
+    assert "ClosedFlow;" in trigger["body"]
+    assert trigger["line_end"] >= trigger["line_start"]

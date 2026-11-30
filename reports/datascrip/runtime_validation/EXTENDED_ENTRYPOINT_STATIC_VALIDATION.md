@@ -1,9 +1,9 @@
 # Extended Entry-point Static Validation — Datascrip
 
-**Validation run:** [46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
-**Validated commit:** `c09d2e0166c556033a3c4d54136841f2e1833236`  
-**Artifact ID:** `15398269633`  
-**Artifact SHA-256:** `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`
+**Validation run:** [46523815035](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
+**Validated commit:** `b40215fdb9d67a419b44001bbaabe9cd361472d9`  
+**Artifact ID:** `15428742124`  
+**Artifact SHA-256:** `92b274bbba8235748296b0bb44d7301fa652741e7e61b0e78dd8888fb19ce5d4`
 
 ## Source and graph integrity
 

@@ -1,3 +1,4 @@
+# Stores a completed Actions artifact as a versioned ZIP in the repository.
 name: Archive Datascrip Inventory Artifact
 
 on:

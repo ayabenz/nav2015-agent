@@ -120,7 +120,7 @@ jobs:
             10. Do not mark the overall project complete merely because this repair task or one workflow succeeds. Completion requires all repository acceptance criteria and evidence.
         run: |
           set -euo pipefail
-          opencode run --standalone --model nvidia/nemotron-3.5-super-vl-120b-a12b --agent build --auto "$PROMPT"
+          opencode run --model nvidia/nemotron-3.5-super-vl-120b-a12b --agent build --auto "$PROMPT"
 
       - name: Capture patch and reject secret leakage
         id: patch

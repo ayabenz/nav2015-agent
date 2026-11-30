@@ -193,7 +193,7 @@ def analyze_trace_filter_edges(
                     p["name"].casefold(): p for p in
                     callee_context.get("procedure_data", {}).get("parameters", [])
                     if p.get("by_reference")
-                    and re.search(r"Record\\s+\\d+", p.get("data_type", ""), re.I)
+                    and re.search(r"Record\s+\d+", p.get("data_type", ""), re.I)
                 }
                 for site in binding.get("call_sites", []):
                     for argument in site.get("arguments", []):
@@ -205,7 +205,7 @@ def analyze_trace_filter_edges(
                         if not _SIMPLE_NAME.fullmatch(actual):
                             continue
                         table_match = re.search(
-                            r"Record\\s+(\\d+)", formal_records[formal_key]["data_type"], re.I
+                            r"Record\s+(\d+)", formal_records[formal_key]["data_type"], re.I
                         )
                         if (not table_match or argument.get("argument_record_type")
                                 != f"Table {table_match.group(1)}"):

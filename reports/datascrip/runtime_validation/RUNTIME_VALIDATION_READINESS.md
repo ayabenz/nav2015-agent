@@ -139,3 +139,5 @@ Balanced RUN argument parsing is implemented and covered by regression tests. It
 
 - Latest unit tests: 243 passed, 1 skipped (run 46533565678).
 - The full-source scan currently running as 46531214704 predates this parser update. The autonomous runner will launch a new full scan after the active run completes and its source SHA is found stale.
+
+- [Table Field Trigger individual runtime test plan](TABLE_FIELD_TRIGGER_RUNTIME_TEST_PLAN.md): 4,157 field triggers extracted individually; 280 CUSTOM triggers prioritized across 24 Tables; actual NAV execution still blocked on runtime access.

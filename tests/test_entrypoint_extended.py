@@ -55,7 +55,7 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
     source.write_text("""OBJECT Table 50010 Demo
   FIELDS
     { 1 ;   ;Status;Option ; OptionString=Open,Released; OnValidate=BEGIN
-                         IF Status = 1 THEN
+                         IF Status = Status::Open THEN
                            ERROR('blocked');
                          ELSE
                            MESSAGE('changed');
@@ -72,8 +72,10 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
     assert isinstance(trigger["branch_effects"], list)
     assert trigger["table_field_metadata"]["data_type"] == "Option"
     assert trigger["table_field_metadata"]["option_values"] == ["Open", "Released"]
-    assert any(ref["field"] == "Status" and ref["resolution"] == "resolved_table_field"
-               for ref in trigger["condition_field_references"])
+    status_ref = next(ref for ref in trigger["condition_field_references"] if ref["field"] == "Status")
+    assert status_ref["resolution"] == "resolved_table_field"
+    assert status_ref["option_members"] == ["Open"]
+    assert status_ref["option_members_verified"] is True
 
 
 

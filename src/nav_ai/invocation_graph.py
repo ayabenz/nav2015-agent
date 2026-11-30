@@ -130,6 +130,7 @@ def build_invocation_graph(
     traversals = []
     traversed_roots = roots[:max_roots]
     for root in traversed_roots:
+        start = str(root.get("node") or "")
         if not start:
             continue
         queue = deque([(start, 0, [start])])

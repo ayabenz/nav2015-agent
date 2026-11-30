@@ -157,3 +157,12 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 
 
 - Audit of the previous 1,512-trigger artifact found **361 trigger bodies containing only `VAR`**, including 26 CUSTOM triggers. The old trigger count and branch-mapping coverage are therefore provisional; the corrected full-source scan must replace them.
+
+
+## Historical workflow failure audit
+
+- Inventory run `46454124171`: Python SyntaxError from an accidentally literalized newline escape in `business_inventory.py`; corrected. Later inventory run `46462367894` succeeded.
+- Validation/test runs `46459835129` and `46460046221`: invocation-graph test expected `typed_object_run`, but the edge was emitted as a generic typed procedure call; corrected. Later tests passed.
+- Recent Table-trigger validation failures `46528136680` / `46528160586`: new regression test exposed that indented BEGIN lines changed the parser's section state; fixed with exact section indentation and VAR-block parsing. Latest focused/full unit suite passed 241 tests (1 skipped).
+- Runner failures caused by invalid regular-expression escaping and downstream stale failed workflow completions have been superseded by successful runner runs `46529027694` (datascrip) and `46529036070` (main).
+- Issues #8 and #9 created for the superseded test/validation failures were closed after the corrective test run. No open runner-blocked issue remains; issue #4 is the external NAV runtime environment prerequisite.

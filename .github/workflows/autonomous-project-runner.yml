@@ -87,7 +87,21 @@ jobs:
 
             async function isActive(file) {
               const runs = await latestRuns(file);
-              return runs.some(r => ["queued", "pending", "in_progress", "waiting", "requested"].includes(r.status));
+              const staleAfterMs = file === workflows.inventory ? 4 * 60 * 60 * 1000 :
+                file === workflows.validation ? 2 * 60 * 60 * 1000 : 30 * 60 * 1000;
+              const now = Date.now();
+              const activeStatuses = ["queued", "pending", "in_progress", "waiting", "requested"];
+              const active = runs.filter(run => activeStatuses.includes(run.status));
+              for (const run of active) {
+                const lastUpdate = Date.parse(run.updated_at || run.created_at);
+                if (Number.isFinite(lastUpdate) && now - lastUpdate >= staleAfterMs) {
+                  core.warning(`Ignoring stale active run ${run.id} (${run.name}) last updated ${run.updated_at || run.created_at}; recovery will use a new run.`);
+                }
+              }
+              return active.some(run => {
+                const lastUpdate = Date.parse(run.updated_at || run.created_at);
+                return !Number.isFinite(lastUpdate) || now - lastUpdate < staleAfterMs;
+              });
             }
 
             async function reportFailure(run) {

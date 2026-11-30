@@ -184,6 +184,49 @@ def analyze_trace_filter_edges(
                 result["filter_summary"] = summary
                 mapped = map_summary(edge, summary)
                 result["caller_filter_effect_map"] = {str(k): v for k, v in mapped.items()}
+                # A lookup on a callee VAR Record is also visible to the caller
+                # as a call-site-scoped symbolic effect. Keep each call-site
+                # alternative separate and preserve the callee's active filters.
+                lookup_map: dict[str, list[dict[str, Any]]] = {}
+                callee_context = contexts.get(edge["dst"], {})
+                formal_records = {
+                    p["name"].casefold(): p for p in
+                    callee_context.get("procedure_data", {}).get("parameters", [])
+                    if p.get("by_reference")
+                    and re.search(r"Record\\s+\\d+", p.get("data_type", ""), re.I)
+                }
+                for site in binding.get("call_sites", []):
+                    for argument in site.get("arguments", []):
+                        formal = str(argument.get("parameter", ""))
+                        formal_key = formal.casefold()
+                        if formal_key not in formal_records:
+                            continue
+                        actual = str(argument.get("argument", "")).strip()
+                        if not _SIMPLE_NAME.fullmatch(actual):
+                            continue
+                        table_match = re.search(
+                            r"Record\\s+(\\d+)", formal_records[formal_key]["data_type"], re.I
+                        )
+                        if (not table_match or argument.get("argument_record_type")
+                                != f"Table {table_match.group(1)}"):
+                            continue
+                        for lookup in summary.get("lookups", []):
+                            if str(lookup.get("record_variable", "")).casefold() != formal_key:
+                                continue
+                            lookup_map.setdefault(str(site.get("line")), []).append({
+                                "operation": lookup.get("operation"),
+                                "record_variable": actual,
+                                "active_filters": deepcopy(lookup.get("active_filters", [])),
+                                "path_conditions": deepcopy(lookup.get("path_conditions", [])),
+                                "callee_parameter": formal,
+                                "callee_line": lookup.get("line"),
+                                "callee_source_file": callee_context.get("source", {}).get("source_path"),
+                                "call_site_line": site.get("line"),
+                                "propagation": "bounded_interprocedural_lookup",
+                                "result": "unknown_static",
+                                "runtime_evaluated": False,
+                            })
+                result["caller_lookup_effect_map"] = lookup_map
                 result["parameter_filter_event_counts"] = {
                     p["name"]: sum(1 for e in summary.get("events", [])
                                    if str(e.get("record_variable", "")).casefold() == p["name"].casefold())

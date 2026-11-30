@@ -406,23 +406,28 @@ def test_extracts_table_field_trigger_var_block_and_full_body(tmp_path):
     assert validate["line_end"] > validate["line_start"]
 
 
-def test_query_variable_members_are_not_misclassified_as_unresolved_procedures(tmp_path):
+def test_query_column_member_is_resolved_only_when_present_in_query_elements(tmp_path):
     graph = _graph()
     graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
                   ("Query 50006", "Query", 50006, "Inventory Query"))
     source = tmp_path / "query_member.txt"
-    source.write_text("""OBJECT Codeunit 50003 Caller
+    source.write_text("""OBJECT Query 50006 Inventory Query
+  ELEMENTS
+    { 1 ; ; Item_No ; Column ; DataItem=ItemLedgerEntry; SourceExpr="Item No." }
+  CODE
+
+OBJECT Codeunit 50003 Caller
   CODE
     VAR
       InventoryQuery : Query 50006;
     BEGIN
       InventoryQuery.Item_No;
+      InventoryQuery.Unknown_Member;
     END;
 """, encoding="utf-8")
     result = discover_extended_entrypoints([str(source)], graph)
-    call = result["typed_variable_calls"][0]
-    assert call["target_object"] == "Query 50006"
-    assert call["method"] == "Item_No"
-    assert call["resolution"] == "typed_query_member_access"
-    assert call["method_semantics"] == "query_member_access"
-    assert call["target_procedure"] is None
+    by_method = {item["method"]: item for item in result["typed_variable_calls"]}
+    assert by_method["Item_No"]["resolution"] == "typed_query_column_reference"
+    assert by_method["Item_No"]["method_semantics"] == "query_column_reference"
+    assert by_method["Item_No"]["target_procedure"] is None
+    assert by_method["Unknown_Member"]["method_semantics"] == "unresolved_procedure"

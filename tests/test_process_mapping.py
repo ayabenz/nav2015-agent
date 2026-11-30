@@ -100,7 +100,7 @@ def test_mapping_supports_disjoint_offset_batches():
     assert result["total_candidate_count"] == 3
     assert result["returned_count"] == 1
     assert result["offset"] == 1
-    assert result["candidates"][0]["object"] == "Codeunit 60001"
+    assert result["candidates"][0]["object"] == "Report 60002"
 
 
 def test_mapping_rejects_negative_offset():

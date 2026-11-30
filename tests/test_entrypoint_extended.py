@@ -73,7 +73,7 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
     }
   CODE
 """, encoding="utf-8")
-    result = discover_extended_entrypoints([str(source)])
+    result = discover_extended_entrypoints([str(source)], _graph())
     trigger = result["table_field_triggers"][0]
     assert trigger["field_id"] == 1
     assert trigger["field_name"] == "Status"

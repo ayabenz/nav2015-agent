@@ -1,6 +1,12 @@
 name: NAV OpenCode Auto Repair
 
 on:
+  push:
+    branches:
+      - datascrip
+      - main
+    paths:
+      - ".github/workflows/opencode-auto-repair.yml"
   workflow_dispatch:
     inputs:
       task:
@@ -34,7 +40,7 @@ concurrency:
 
 jobs:
   repair:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 70
     outputs:

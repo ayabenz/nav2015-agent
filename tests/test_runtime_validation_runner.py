@@ -28,6 +28,9 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
         "table_field_triggers": [
             {"field_id": 1, "field_name": "Status", "line_start": 10, "line_end": 20,
              "control_flow": {}, "branch_call_mapping": [], "trigger": "OnValidate"},
+            {"field_id": 2, "field_name": "Blocked", "line_start": 21, "line_end": 30,
+             "control_flow": {}, "branch_call_mapping": [{"entry_id": "Table 36.Field[2].OnValidate.IF.THEN"}],
+             "trigger": "OnValidate"},
         ],
         "semantics": {"limitations": ["static-only"]},
     }
@@ -35,6 +38,7 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
         source_objects,
         {"Page 42", "Codeunit 80", "Table 36", "Report 50000"},
         extracted,
+        {"event_subscriber_attributes": 0, "event_publisher_attributes": 0},
     )
     assert result["source_object_count"] == 3
     assert result["graph_objects_missing_from_source"] == ["report 50000"]
@@ -43,5 +47,6 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
     assert result["features"]["event_subscriber"]["matched_subscriber_count"] == 1
     assert result["features"]["job_queue"]["standard_job_queue_table_present"] is True
     assert result["features"]["individual_table_field_triggers"]["with_branch_mapping"] == 1
+    assert result["features"]["event_subscriber"]["status"] == "no_matching_source_constructs"
     assert result["semantics"]["nav_runtime_executed"] is False
     assert result["semantics"]["runtime_invocation_proven"] is False

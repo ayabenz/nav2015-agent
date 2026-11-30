@@ -21,10 +21,11 @@ on:
   workflow_run:
     workflows:
       - NAV Agent Tests
+      - NAV Autonomous Project Runner
       - NAV Extended Entry-point Runtime Validation
       - NAV Datascrip Business Process Inventory
     types: [completed]
-    branches: [datascrip]
+    branches: [datascrip, main]
 
 # The model job gets read-only repository access. Only the separate publisher
 # job receives write permissions, and it never receives NVIDIA_API_KEY.
@@ -51,7 +52,7 @@ jobs:
       - name: Checkout target branch with read-only token
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || 'datascrip' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || github.event.workflow_run.head_branch || 'datascrip' }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -60,7 +61,7 @@ jobs:
         shell: bash
         run: |
           echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "target_branch=${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || 'datascrip' }}" >> "$GITHUB_OUTPUT"
+          echo "target_branch=${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || github.event.workflow_run.head_branch || 'datascrip' }}" >> "$GITHUB_OUTPUT"
 
       - name: Verify NVIDIA API key is configured
         shell: bash
@@ -84,7 +85,7 @@ jobs:
           timeout-minutes: 60
           prompt: |
             You are the autonomous coding agent for repository ${{ github.repository }}.
-            Target branch: ${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || 'datascrip' }}.
+            Target branch: ${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || github.event.workflow_run.head_branch || 'datascrip' }}.
 
             Task:
             ${{ github.event_name == 'workflow_dispatch' && inputs.task || format('Diagnose and repair failed GitHub Actions workflow: {0}', github.event.workflow_run.name) }}

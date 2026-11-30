@@ -18,7 +18,7 @@ from .parser import parse_nav_text, split_objects
 from .semantic_conditions import (enrich_control_flow, load_table_sources,
                                    parse_record_variables, parse_source_table_id)
 from .record_filters import analyze_record_filter_paths, annotate_record_lookup_conditions
-from .snapshot_evaluator import evaluate_condition_snapshot
+from .snapshot_evaluator import evaluate_control_flow_snapshot
 from .branch_effects import summarize_branch_effects
 from .assignment_flow import analyze_assignment_flow
 from .filter_value_resolution import enrich_record_filter_values
@@ -39,37 +39,7 @@ def _attach_snapshot_evaluations(nodes: Any, snapshot: dict[str, Any],
                                  variables: dict[str, int],
                                  tables: dict[int, dict[str, Any]],
                                  default_table_id: int | None = None) -> None:
-    if isinstance(nodes, list):
-        for node in nodes:
-            _attach_snapshot_evaluations(node, snapshot, variables, tables, default_table_id)
-    elif isinstance(nodes, dict):
-        # Evaluate descendants first so nested IF outcomes are available when
-        # the enclosing branch's effects are summarized.
-        for value in list(nodes.values()):
-            if isinstance(value, (dict, list)):
-                _attach_snapshot_evaluations(value, snapshot, variables, tables, default_table_id)
-        if nodes.get("type") == "if" and isinstance(nodes.get("normalized_condition"), dict):
-            evaluation = evaluate_condition_snapshot(
-                nodes["normalized_condition"], snapshot, variables, tables, default_table_id
-            )
-            evaluation["selected_branch"] = (
-                "THEN" if evaluation["result"] is True else
-                "ELSE" if evaluation["result"] is False else "UNKNOWN"
-            )
-            nodes["snapshot_evaluation"] = evaluation
-            if evaluation["result"] is True:
-                evaluation["branch_effects"] = summarize_branch_effects(
-                    nodes.get("true_branch")
-                )
-            elif evaluation["result"] is False:
-                evaluation["branch_effects"] = summarize_branch_effects(
-                    nodes.get("false_branch")
-                )
-            else:
-                evaluation["branch_effects"] = (
-                    summarize_branch_effects(nodes.get("true_branch"), "possible_true_branch") +
-                    summarize_branch_effects(nodes.get("false_branch"), "possible_false_branch")
-                )
+    evaluate_control_flow_snapshot(nodes, snapshot, variables, tables, default_table_id)
 
 
 

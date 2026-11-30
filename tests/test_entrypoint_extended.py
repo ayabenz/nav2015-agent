@@ -367,3 +367,40 @@ def test_classifies_typed_page_api_method_separately_from_page_dispatch(tmp_path
     assert by_method["SETTABLEVIEW"]["method_semantics"] == "platform_api"
     assert by_method["RUNMODAL"]["resolution"] == "typed_object_builtin_method"
     assert by_method["RUNMODAL"]["method_semantics"] == "object_dispatch"
+
+
+def test_extracts_table_field_trigger_var_block_and_full_body(tmp_path):
+    source = tmp_path / "trigger_var_block.txt"
+    source.write_text("""OBJECT Table 50013 TriggerVarBlock
+  FIELDS
+    { 1 ;   ;Requester;Code[50]
+      OnValidate=VAR
+        LocalCode : Code[20];
+        LocalFlag : Boolean;
+      BEGIN
+        IF LocalFlag THEN
+          MESSAGE(LocalCode);
+        ELSE
+          ERROR('invalid');
+      END;
+    }
+    { 2 ;   ;Status;Option ;
+      OnLookup=BEGIN
+        MESSAGE('second field');
+      END;
+    }
+  CODE
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)])
+    triggers = result["table_field_triggers"]
+    assert len(triggers) == 2
+    validate = next(item for item in triggers if item["trigger"] == "OnValidate")
+    lookup = next(item for item in triggers if item["trigger"] == "OnLookup")
+    assert "LocalCode : Code[20];" in validate["body"]
+    assert "LocalFlag : Boolean;" in validate["body"]
+    assert "MESSAGE(LocalCode);" in validate["body"]
+    assert "ERROR('invalid');" in validate["body"]
+    assert "second field" not in validate["body"]
+    assert "second field" in lookup["body"]
+    assert validate["control_flow"]["nodes"]
+    assert validate["line_end"] > validate["line_start"]

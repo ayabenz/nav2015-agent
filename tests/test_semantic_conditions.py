@@ -201,3 +201,35 @@ def test_condition_resolution_does_not_mistake_record_methods_for_fields():
         variables, {},
     )
     assert result["field_references"] == []
+
+
+def test_source_table_property_is_parsed():
+    from nav_ai.semantic_conditions import parse_source_table_id
+
+    assert parse_source_table_id(
+        "OBJECT Page 50063 Test\n{ PROPERTIES { SourceTable=Table50063; } }"
+    ) == 50063
+    assert parse_source_table_id("OBJECT Codeunit 50000 Test { CODE { } }") is None
+
+
+def test_unqualified_current_record_field_and_option_use_source_table_metadata():
+    table = parse_table_metadata(TABLE, "Table_50063.txt")
+    result = resolve_condition(
+        '"Jenis Transaksi" = "Jenis Transaksi"::IN',
+        {}, {50063: table}, default_table_id=50063,
+    )
+    field = result["field_references"][0]
+    assert field["variable"] == "Rec"
+    assert field["table_id"] == 50063
+    assert field["field"] == "Jenis Transaksi"
+    assert field["implicit_source_table"] is True
+    option = result["option_members"][0]
+    assert option["option"] == "IN"
+    assert option["resolution"] == "resolved"
+    assert option["allowed_values"] == ["IN", "OUT", "ALL"]
+
+
+def test_unqualified_current_record_field_is_not_guessed_without_source_table():
+    table = parse_table_metadata(TABLE, "Table_50063.txt")
+    result = resolve_condition('"Jenis Transaksi" = \'IN\'', {}, {50063: table})
+    assert result["field_references"] == []

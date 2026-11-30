@@ -12,7 +12,7 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
-from .parser import parse_nav_text, split_objects
+from .parser import OBJECT_RE, parse_nav_text, split_objects
 from .control_flow import analyze_control_flow
 from .assignment_flow import analyze_assignment_flow
 from .filter_value_resolution import enrich_record_filter_values
@@ -92,6 +92,17 @@ def build_source_catalog(
             seen.add(identity_key)
             normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
             for object_match, block in split_objects(normalized_text):
+                # A source label may identify one monolithic export containing
+                # thousands of objects. Filter by the lightweight OBJECT header
+                # before invoking the expensive full C/AL parser.
+                header = OBJECT_RE.match(object_match.group(0).strip())
+                if not header:
+                    continue
+                header_key = (header.group(1).casefold(), int(header.group(2)))
+                if wanted_keys is not None and header_key not in {
+                    (kind.casefold(), object_id) for kind, object_id in wanted_keys
+                }:
+                    continue
                 line_offset = normalized_text.count("\n", 0, object_match.start())
                 try:
                     parsed = parse_nav_text(block, display_path)

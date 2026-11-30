@@ -38,15 +38,18 @@ def _mask_comments_preserve_strings(text: str) -> str:
 
     def preserve(match: re.Match[str]) -> str:
         literals.append(match.group(0))
-        return f"\\x00LITERAL{len(literals) - 1}\\x00"
+        return f"\x00LITERAL{len(literals) - 1}\x00"
 
-    text = re.sub(r"'(?:[^']|'')*'|\\"(?:[^\\"]|\\"\\")*\\"", preserve, text)
-    text = re.sub(r"//[^\\n]*", " ", text)
-    text = re.sub(r"\\{[^{}]*\\}", " ", text)
+    text = re.sub(r"'(?:[^']|'')*'", preserve, text)
+    text = re.sub(r'"(?:[^"]|"")*"', preserve, text)
+    text = re.sub(r"//[^\n]*", " ", text)
+    text = re.sub(r"\{[^{}]*\}", " ", text)
     for index, literal in enumerate(literals):
-        text = text.replace(f"\\x00LITERAL{index}\\x00", literal)
+        text = text.replace(f"\x00LITERAL{index}\x00", literal)
     return text
-\ndef discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[str, Any]:
+
+
+def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[str, Any]:
     typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
     object_sources: list[dict[str, Any]] = []
     source_items = [

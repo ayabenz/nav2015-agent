@@ -154,13 +154,13 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                             initial = lines[k].strip()
                                             trigger_body.append(lines[k])
                                             k += 1
-                                    if re.search(r"\bBEGIN\b", _mask(initial).upper()):
-                                        depth_begin = len(re.findall(r"\bBEGIN\b", _mask(initial).upper()))
+                                    if re.search(r"\b(?:BEGIN|CASE)\b", _mask(initial).upper()):
+                                        depth_begin = len(re.findall(r"\b(?:BEGIN|CASE)\b", _mask(initial).upper()))
                                         depth_begin -= len(re.findall(r"\bEND\b", _mask(initial).upper()))
                                         while k <= end and depth_begin > 0:
                                             trigger_body.append(lines[k])
                                             clean_line = _mask(lines[k]).upper()
-                                            depth_begin += len(re.findall(r"\bBEGIN\b", clean_line))
+                                            depth_begin += len(re.findall(r"\b(?:BEGIN|CASE)\b", clean_line))
                                             depth_begin -= len(re.findall(r"\bEND\b", clean_line))
                                             k += 1
                                     field_entry = {

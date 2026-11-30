@@ -93,3 +93,27 @@ def test_builtin_record_filter_call_preserves_scalar_assignment():
         event["kind"] == "unknown_call_invalidation"
         for event in result["events"]
     )
+
+
+def test_condition_context_ignores_record_function_and_quoted_filter_argument():
+    nodes, _ = run('IF GETFILTER("Date Filter") <> \'\' THEN Post;')
+    context = nodes[0]["assignment_context"]["alternatives"][0]
+    assert context["unresolved_references"] == []
+    assert context["known_assignments"] == []
+
+
+def test_condition_context_keeps_qualified_quoted_record_field_as_one_reference():
+    nodes, _ = run(
+        'IF SalesHeader."Document Type" = SalesHeader."Document Type"::Order THEN Post;'
+    )
+    context = nodes[0]["assignment_context"]["alternatives"][0]
+    assert context["unresolved_references"] == ['SalesHeader."Document Type"']
+
+
+def test_condition_context_does_not_treat_method_name_as_variable():
+    nodes, _ = run(
+        "IF NOT PeriodFormMgt.FindDate('+',Calendar,ItemPeriodLength) THEN EXIT;"
+    )
+    context = nodes[0]["assignment_context"]["alternatives"][0]
+    assert "PeriodFormMgt.FindDate" not in context["unresolved_references"]
+    assert "NOT" not in context["unresolved_references"]

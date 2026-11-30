@@ -102,8 +102,8 @@ def discover_source_table_fields(source_text: str, source_file: str,
     # Page triggers and procedures are named blocks followed by BEGIN. Remove
     # their declaration lines so the control-flow parser starts at C/AL statements.
     code = re.sub(
-        r"(?m)^\\s*(?:LOCAL\\s+)?(?:PROCEDURE\\s+)?[A-Za-z_][A-Za-z0-9_ .]*"
-        r"\\s*\\([^;\\r\\n]*\\)\\s*;?\\s*$", "", code, flags=re.I
+        r"(?m)^\s*(?:LOCAL\s+)?(?:PROCEDURE\s+)?[A-Za-z_][A-Za-z0-9_ .]*"
+        r"\s*\([^;\r\n]*\)\s*;?\s*$", "", code, flags=re.I
     )
     obj = parsed["object"]
     tree = analyze_control_flow(

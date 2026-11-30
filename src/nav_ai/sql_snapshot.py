@@ -248,15 +248,23 @@ def discover_condition_record_fields(
 
     walk(tree["nodes"])
 
-    # Add only source fields proven by direct Record.Field filter lineage.
-    # This ensures the first snapshot contains the values required to derive
-    # later SELECT parameters without guessing relationships from field names.
+    # Add source fields as soon as the source-level filter proves the
+    # Record.Field dependency. Do not require a successfully annotated lookup
+    # node: a FINDFIRST used as an IF predicate may be represented differently
+    # by the control-flow parser, while the SETRANGE itself remains explicit.
+    lookups_by_target: dict[str, list[dict[str, Any]]] = {}
     for lookup in filter_flow.get("lookups", []):
-        target_key = str(lookup.get("record_variable", "")).casefold()
-        target_info = discovered.get(target_key)
-        if target_info is not None and lookup.get("field_to_field_lineage"):
-            target_info.setdefault("lookup_paths", []).append(lookup)
-        for lineage in lookup.get("field_to_field_lineage", []):
+        lookups_by_target.setdefault(
+            str(lookup.get("record_variable", "")).casefold(), []
+        ).append(lookup)
+
+    for target_key, links in source_links.items():
+        for lookup in lookups_by_target.get(target_key, []):
+            if lookup.get("field_to_field_lineage"):
+                target_info = discovered.get(target_key)
+                if target_info is not None:
+                    target_info.setdefault("lookup_paths", []).append(lookup)
+        for lineage in links:
             variable = str(lineage.get("source_variable", "")).strip()
             field_name = str(lineage.get("source_field", "")).strip()
             table_id = lineage.get("source_table_id")

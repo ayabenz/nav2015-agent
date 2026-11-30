@@ -167,3 +167,10 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Inventory: run `46525972567` completed batch 0 (10/785, 10 successful traces). Run `46527085793` is a stale duplicate offset-0 push run on commit `6c9d5f34`, still active. Wait for it to release the concurrency group; scheduled recovery should restart at offset 0 against current source before any further batch.
 - Validation ZIP is committed at `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`; persistence run `46530667240` succeeded.
 - Real NAV runtime validation still requires the non-production server/company prerequisite in issue #4. Static validation must not be described as actual runtime execution.
+
+
+## Inventory workflow YAML issue
+
+- GitHub showed workflow path `.github/workflows/datascrip-inventory.yml` failing with no jobs after synchronization.
+- Found and removed a duplicated trailing block after the artifact-upload step.
+- Corrected workflow is synchronized on both branches: datascrip `33fc7f7a`, main `a091e27f`. It has `workflow_dispatch` and is now available to the default-branch runner.

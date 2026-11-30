@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 import zipfile
 from collections import Counter
@@ -19,11 +20,14 @@ from nav_ai.entrypoint_intelligence import _source_files
 from nav_ai.parser import OBJECT_RE, split_objects
 
 
-def _source_inventory(source: str) -> tuple[list[dict[str, Any]], list[str]]:
+def _source_inventory(source: str) -> tuple[list[dict[str, Any]], list[str], dict[str, int]]:
     objects: list[dict[str, Any]] = []
     files: list[str] = []
+    markers = {"event_subscriber_attributes": 0, "event_publisher_attributes": 0}
     for display, _label, text in _source_files(source):
         files.append(display)
+        markers["event_subscriber_attributes"] += len(re.findall(r"\bEventSubscriber\s*\(", text, re.I))
+        markers["event_publisher_attributes"] += len(re.findall(r"\[(?:IntegrationEvent|BusinessEvent|InternalEvent)\s*\(", text, re.I))
         for match, block in split_objects(text):
             header = OBJECT_RE.match(match.group(0).strip())
             if not header:
@@ -34,13 +38,14 @@ def _source_inventory(source: str) -> tuple[list[dict[str, Any]], list[str]]:
                 "source": display,
                 "body_chars": len(block),
             })
-    return objects, files
+    return objects, files, markers
 
 
 def build_validation_summary(
     source_objects: list[dict[str, Any]],
     graph_objects: set[str],
     extracted: dict[str, Any],
+    source_markers: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     source_nodes = {item["node"].casefold() for item in source_objects}
     graph_nodes = {item.casefold() for item in graph_objects}
@@ -50,9 +55,10 @@ def build_validation_summary(
     publishers = extracted.get("event_publishers", [])
     jobs = extracted.get("job_queue_evidence", [])
     triggers = extracted.get("table_field_triggers", [])
+    source_markers = source_markers or {}
     trigger_checks = {
         "with_control_flow": sum(isinstance(x.get("control_flow"), dict) for x in triggers),
-        "with_branch_mapping": sum(isinstance(x.get("branch_call_mapping"), list) for x in triggers),
+        "with_branch_mapping": sum(bool(x.get("branch_call_mapping")) for x in triggers),
         "with_field_identity": sum(x.get("field_id") is not None and bool(x.get("field_name")) for x in triggers),
         "with_source_span": sum(x.get("line_start") is not None and x.get("line_end") is not None for x in triggers),
     }
@@ -61,6 +67,7 @@ def build_validation_summary(
         "source_unique_object_count": len(source_nodes),
         "source_duplicate_object_count": len(source_objects) - len(source_nodes),
         "graph_object_count": len(graph_nodes),
+        "source_construct_markers": source_markers,
         "source_objects_missing_from_graph": sorted(source_nodes - graph_nodes),
         "graph_objects_missing_from_source": sorted(graph_nodes - source_nodes),
         "features": {
@@ -68,6 +75,8 @@ def build_validation_summary(
                 "count": len(typed),
                 "resolved_procedure_count": sum(bool(x.get("target_procedure")) for x in typed),
                 "object_resolved_procedure_unresolved_count": sum(not bool(x.get("target_procedure")) for x in typed),
+                "object_target_indexed_count": sum(str(x.get("target_object", "")).casefold() in graph_nodes for x in typed),
+                "object_target_missing_from_graph_count": sum(str(x.get("target_object", "")).casefold() not in graph_nodes for x in typed),
                 "status": "observed" if typed else "no_matching_source_constructs",
             },
             "dynamic_run": {
@@ -75,6 +84,7 @@ def build_validation_summary(
                 "resolved_count": sum(bool(x.get("resolved_target")) for x in runs),
                 "unresolved_count": sum(not bool(x.get("resolved_target")) for x in runs),
                 "indexed_target_count": sum(x.get("target_indexed") is True for x in runs),
+                "resolved_but_not_indexed_count": sum(bool(x.get("resolved_target")) and x.get("target_indexed") is not True for x in runs),
                 "status": "observed" if runs else "no_matching_source_constructs",
             },
             "event_subscriber": {
@@ -82,7 +92,9 @@ def build_validation_summary(
                 "publisher_declaration_count": len(publishers),
                 "matched_subscriber_count": sum(bool(x.get("publisher_declaration_found")) for x in subscribers),
                 "unmatched_subscriber_count": sum(not bool(x.get("publisher_declaration_found")) for x in subscribers),
-                "status": "observed" if subscribers else "no_matching_source_constructs",
+                "raw_subscriber_attribute_count": source_markers.get("event_subscriber_attributes", 0),
+                "raw_publisher_attribute_count": source_markers.get("event_publisher_attributes", 0),
+                "status": ("observed" if subscribers or publishers else ("extraction_mismatch" if source_markers.get("event_subscriber_attributes", 0) or source_markers.get("event_publisher_attributes", 0) else "no_matching_source_constructs")),
             },
             "job_queue": {
                 "source_evidence_count": len(jobs),
@@ -137,7 +149,10 @@ def write_report(output: Path, summary: dict[str, Any], extracted: dict[str, Any
         "",
         f"- Typed calls with resolved procedure: {features['typed_codeunit_and_object_variable_calls']['resolved_procedure_count']}",
         f"- Typed calls with unresolved procedure: {features['typed_codeunit_and_object_variable_calls']['object_resolved_procedure_unresolved_count']}",
+        f"- Typed call target objects indexed/missing: {features['typed_codeunit_and_object_variable_calls']['object_target_indexed_count']}/{features['typed_codeunit_and_object_variable_calls']['object_target_missing_from_graph_count']}",
         f"- Dynamic RUN resolved/unresolved: {features['dynamic_run']['resolved_count']}/{features['dynamic_run']['unresolved_count']}",
+        f"- Dynamic RUN resolved but target not indexed: {features['dynamic_run']['resolved_but_not_indexed_count']}",
+        f"- Raw EventSubscriber / publisher attributes: {features['event_subscriber']['raw_subscriber_attribute_count']}/{features['event_subscriber']['raw_publisher_attribute_count']}",
         f"- Event Subscriber with matching publisher declaration: {features['event_subscriber']['matched_subscriber_count']}",
         f"- Event Subscriber without matching publisher declaration: {features['event_subscriber']['unmatched_subscriber_count']}",
         f"- Job Queue Table 472 source present: {features['job_queue']['standard_job_queue_table_present']}",
@@ -174,7 +189,7 @@ def main() -> int:
             corrupt = archive.testzip()
             if corrupt:
                 parser.error(f"Corrupt ZIP member: {corrupt}")
-    source_objects, source_files = _source_inventory(str(source))
+    source_objects, source_files, source_markers = _source_inventory(str(source))
     if not source_objects:
         parser.error("No NAV objects were parsed from the source archive")
     connection = sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True)
@@ -184,7 +199,7 @@ def main() -> int:
         extracted = discover_extended_entrypoints([str(source)], connection)
     finally:
         connection.close()
-    summary = build_validation_summary(source_objects, graph_objects, extracted)
+    summary = build_validation_summary(source_objects, graph_objects, extracted, source_markers)
     summary["source_file_count"] = len(source_files)
     summary["source_archive"] = source.name
     summary["dependency_graph"] = graph_path.name

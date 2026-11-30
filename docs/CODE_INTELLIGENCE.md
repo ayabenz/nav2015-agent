@@ -566,3 +566,10 @@ Each extracted Table field trigger now includes the owning Table's parsed field 
 - implicit Option members such as `Status::Open`, checked against that field's OptionString values.
 
 The per-field `table_field_trigger_call_mapping` also aggregates Table READ/WRITE usage indexed for each reachable procedure, with contributing procedure and call-path evidence. These are possible downstream static effects. They are not correlated to a specific IF/ELSE branch and do not prove that the trigger, call, or database operation executed. Unknown field references and missing Table metadata remain unresolved rather than being guessed.
+
+
+### Scope-aware typed variables and multiline field triggers
+
+Typed object-variable calls and variable-based RUN targets are resolved separately in each object/procedure scope. Procedure-local declarations shadow object-level declarations; the same receiver name may safely refer to different object IDs in different procedures. Literal numeric RUN assignments are also scoped to the procedure containing the RUN expression, and conflicting values within that scope remain unresolved.
+
+Table field trigger extraction accepts a trigger property whose BEGIN block starts on the following line as well as one whose BEGIN appears on the property line. Source line ranges are retained for the extracted body.

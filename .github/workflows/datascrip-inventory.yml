@@ -57,7 +57,7 @@ jobs:
         run: |
           nav-intel --company datascrip inventory \
             --source-root "data/input/datascrip/datascrip.zip" \
-            --limit 150 \
+            --limit 10 \
             --max-depth 5 \
             --max-nodes 5000 \
             --max-interprocedural-depth 2 \

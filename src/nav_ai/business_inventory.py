@@ -44,6 +44,7 @@ def render_inventory_markdown(inventory: dict[str, Any]) -> str:
         f"- Condition analysis: {inventory['limits']['analyze_conditions']}",
         f"- Indexed objects with static entry-point evidence: {inventory.get('object_coverage', {}).get('objects_with_entrypoint_evidence', 'not available')}/{inventory.get('object_coverage', {}).get('object_count', 'not available')}",
         f"- Indexed objects without mapped entry-point evidence: {inventory.get('object_coverage', {}).get('objects_without_indexed_entrypoint_evidence', 'not available')}",
+        f"- Static invocation graph: {inventory.get('invocation_graph', {}).get('edge_count', 'not available')} edges; {inventory.get('invocation_graph', {}).get('root_count', 'not available')} possible roots; {inventory.get('invocation_graph', {}).get('unresolved_count', 'not available')} unresolved references",
         "",
         "## Candidate clusters",
         "",

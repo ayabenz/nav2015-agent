@@ -63,3 +63,8 @@ The inventory workflow now accepts `workflow_dispatch` inputs `offset` and `limi
 After a successful inventory batch, the autonomous runner reads the manifest and dispatches the next sequential offset. It stops and opens an issue if the checkpoint is missing, blocked, or non-sequential. The 15-minute scheduled recovery can resume from the last committed checkpoint if a workflow-run event is missed.
 
 The batch controller has been committed and the runner workflow itself has passed on both branches. The first live inventory run using the new manifest/automatic chain is still pending; do not claim all 785 candidates are covered until `batch_state.json` reports `complete: true`. A single merged process-inventory document across all batch folders is not yet generated.
+
+
+### Validation artifact retention
+
+The extended entry-point validation workflow uploads its machine-readable evidence as an Actions artifact. The companion `NAV Persist Extended Validation Artifact` workflow automatically copies the inner validation ZIP into `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip` after successful validation, so the compact ZIP remains versioned in Git as well as in Actions artifact retention.

@@ -123,3 +123,13 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Inventory run `46523802988` was still running on an older revision at last check; run `46523814978` was queued for the newer offset-capable inventory code. Do not treat the older run as verification of the latest code.
 - `.github/workflows/datascrip-inventory.yml` now exposes manual `offset` and `limit` inputs and stores non-zero offset batches in separate directories. Its default automated run remains limit 3.
 - Automated execution of all 785 candidates and merging all batch outputs remain unfinished. No NAV runtime transactions or actual event/Job Queue/field-trigger executions have been verified.
+
+
+## Automatic inventory batch controller — implementation checkpoint
+
+- `.github/workflows/datascrip-inventory.yml` now accepts manual `offset` and `limit` inputs, defaults to 10 candidates, writes per-batch output to separate directories, and persists compact progress plus `batch_state.json` to Git.
+- The global state tracks sequential offsets, total candidates, run URLs, aggregate generated/unavailable trace counts, and explicit blocked/complete flags.
+- `.github/workflows/autonomous-project-runner.yml` now reads the committed state and dispatches the next inventory batch after a successful batch. It also resumes from the last checkpoint during scheduled recovery.
+- Runner syntax/logic workflow checks succeeded after the change: datascrip run `46525741657`; main run `46525757340`.
+- First live execution of the new batch-state workflow has not yet occurred. Older inventory runs `46523802988` (in progress) and `46523814978` (pending) were created with the previous workflow definition. Let them terminate; then scheduled recovery should launch the new batch workflow.
+- All-785 coverage remains unverified until the global manifest says `complete: true`. Batch outputs are preserved separately; a single merged process inventory report remains future work.

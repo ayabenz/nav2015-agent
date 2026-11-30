@@ -15,13 +15,15 @@ def reconstruct_process_evidence(
     tables: dict[int, dict[str, Any]] | None = None,
     entrypoint_evidence: dict[str, Any] | None = None,
     sql_chain: dict[str, Any] | None = None,
+    snapshot_record_bindings: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
     """Build an evidence ledger; never convert static reachability into runtime claims.
 
     Snapshots are explicitly keyed by exact procedure node to avoid accidentally
     sharing same-named Record variables across unrelated procedures.
     """
-    snapshots_by_procedure = snapshots_by_procedure or {}
+    snapshots_by_procedure = dict(snapshots_by_procedure or {})
+    snapshot_record_bindings = snapshot_record_bindings or {}
     tables = tables or {}
     procedures = deepcopy(trace.get("procedures", []))
     ledger: list[dict[str, Any]] = []
@@ -75,6 +77,18 @@ def reconstruct_process_evidence(
             continue
 
         snapshot = snapshots_by_procedure.get(node)
+        snapshot_binding_names = snapshot_record_bindings.get(node, [])
+        if snapshot is None and sql_chain is not None and snapshot_binding_names:
+            chain_snapshots = sql_chain.get("snapshots", {})
+            missing_bound_records = [
+                name for name in snapshot_binding_names
+                if name not in chain_snapshots or not isinstance(chain_snapshots.get(name), dict)
+            ]
+            if not missing_bound_records:
+                snapshot = {
+                    name: deepcopy(chain_snapshots[name])
+                    for name in snapshot_binding_names
+                }
         nodes = analysis.get("nodes", [])
         if snapshot is not None:
             resolution = analysis.get("semantic_resolution", {})
@@ -115,6 +129,7 @@ def reconstruct_process_evidence(
         item.update({
             "status": "snapshot_evaluated" if snapshot is not None else "static_only",
             "snapshot_supplied": snapshot is not None,
+            "snapshot_record_bindings": list(snapshot_binding_names),
             "conditions": conditions,
             "effects": effects,
             "table_usage": deepcopy(procedure.get("table_usage", [])),

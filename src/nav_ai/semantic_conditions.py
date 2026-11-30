@@ -99,8 +99,18 @@ def parse_table_metadata(source: str, source_file: str = "<memory>") -> dict[str
             "line": start + 1,
         }
         fields[field["name"].casefold()] = field
+    keys: list[dict[str, Any]] = []
+    keys_match = re.search(r"\\bKEYS\\s*\\{(.*?)\\n\\s*\\}", source, re.I | re.S)
+    if keys_match:
+        for key_match in re.finditer(
+            r"\\{\\s*([^;{}]*)\\s*;\\s*([^;{}]+?)\\s*;\\s*([^;{}]+?)\\s*;",
+            keys_match.group(1),
+        ):
+            key_name = key_match.group(2).strip()
+            key_fields = [name.strip().strip('"') for name in key_match.group(3).split(",") if name.strip()]
+            keys.append({"name": key_name, "fields": key_fields})
     return {"table_id": int(match.group(1)), "table_name": match.group(2).strip(),
-            "source_file": source_file, "fields": fields}
+            "source_file": source_file, "fields": fields, "keys": keys}
 
 
 def parse_source_table_id(source: str) -> int | None:

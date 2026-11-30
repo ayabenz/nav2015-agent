@@ -378,6 +378,10 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                     if method_key in OBJECT_DISPATCH_METHODS.get(var["type"], set())
                                     else "platform_api"
                                 )
+                            elif var["type"] == "Query":
+                                # Query members are column/data-item references, not C/AL procedures.
+                                resolution = "typed_query_member_access"
+                                method_semantics = "query_member_access"
                             else:
                                 resolution = "typed_object_resolved_procedure_unresolved"
                                 method_semantics = "unresolved_procedure"

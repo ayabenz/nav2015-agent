@@ -192,5 +192,3 @@ jobs:
         with:
           name: datascrip-business-process-inventory
           path: ${{ env.INVENTORY_OUTPUT_DIR }}
-          if-no-files-found: warn
-          retention-days: 30

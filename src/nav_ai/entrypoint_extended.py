@@ -261,21 +261,30 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                     scope_specs.append((scope_name, "\n".join(lines[start_line:end_line]), scoped_vars))
                 for scope_name, scope_source, scope_vars in scope_specs:
                     clean = _mask(scope_source)
-                    literal_assignments: dict[str, set[int]] = {}
-                    for assignment in ASSIGN_RE.finditer(clean):
-                        literal_assignments.setdefault(assignment.group(1).strip().casefold(), set()).add(int(assignment.group(2)))
-                    literal_values = {
-                        key: next(iter(values)) for key, values in literal_assignments.items()
-                        if len(values) == 1
-                    }
                     run_source = _mask_comments_preserve_strings(scope_source)
                     for run_match in RUN_RE.finditer(run_source):
+                        assignment_values: dict[str, set[str]] = {}
+                        for assignment in ASSIGN_VALUE_RE.finditer(clean[:run_match.start()]):
+                            assignment_values.setdefault(assignment.group(1).strip().casefold(), set()).add(assignment.group(2).strip())
+                        def resolve_numeric_alias(value: str, seen: set[str] | None = None) -> int | None:
+                            value = value.strip()
+                            if value.isdigit():
+                                return int(value)
+                            key = value.casefold()
+                            seen = set() if seen is None else seen
+                            if key in seen:
+                                return None
+                            candidates = assignment_values.get(key, set())
+                            if len(candidates) != 1:
+                                return None
+                            seen.add(key)
+                            return resolve_numeric_alias(next(iter(candidates)), seen)
                         kind = run_match.group(1).title().replace("Xmlport", "XMLport")
                         expr = run_match.group(2).strip()
                         normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\s*::\s*", "", expr, flags=re.I).strip()
                         variable_name = normalized_expr.strip('"')
                         var = scope_vars.get(variable_name.casefold())
-                        value = int(normalized_expr) if normalized_expr.isdigit() else literal_values.get(variable_name.casefold())
+                        value = resolve_numeric_alias(normalized_expr)
                         resolved = None
                         reason = None
                         if var and var["type"] == kind:

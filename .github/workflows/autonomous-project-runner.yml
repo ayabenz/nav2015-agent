@@ -144,7 +144,7 @@ jobs:
             const relevantPaths = {
               tests: [/^src\//, /^tests\//, /^scripts\//, /^pyproject\.toml$/, /^requirements\.txt$/, /^\.github\/workflows\/python-tests\.yml$/],
               validation: [/^scripts\/validate_extended_entrypoints\.py$/, /^src\/nav_ai\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\.py$/, /^tests\/test_(entrypoint_extended|entrypoint_call_mapping|invocation_graph|runtime_validation_runner)\.py$/, /^data\/input\/datascrip\/datascrip\.zip$/, /^data\/depgraph\/datascrip\/depgraph\.db$/, /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/],
-              inventory: [/^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|object_coverage|invocation_graph)\.py$/, /^data\/input\/datascrip\/datascrip\.zip$/, /^data\/depgraph\/datascrip\/depgraph\.db$/, /^\.github\/workflows\/datascrip-inventory\.yml$/]
+              inventory: [/^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|process_discovery|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|branch_effects|control_flow|semantic_conditions)\.py$/, /^data\/input\/datascrip\/datascrip\.zip$/, /^data\/depgraph\/datascrip\/depgraph\.db$/, /^\.github\/workflows\/datascrip-inventory\.yml$/]
             };
             async function hasCurrentRelevantSuccess(file, stage) {
               const runs = await latestRuns(file);

@@ -3,7 +3,9 @@
 **Source scan:** GitHub Actions run [46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108)  
 **Source validation artifact:** 15430049064  
 **Artifact SHA-256:** `5bccdb79f6677307b939f6459f6de875388a1b9fbbfe7586bd153b6d795ff44b`  
-**Regression tests:** 241 passed, 1 skipped (run 46528341166)  
+**Regression tests:** 241 passed, 1 skipped (run 46528341166)
+**Repository ZIP:** [extended-entrypoint-validation.zip](https://github.com/ayabenz/nav2015-agent/blob/datascrip/reports/datascrip/runtime_validation/extended-entrypoint-validation.zip)  
+**ZIP SHA-256:** `7d49b5ff24829bb5b061a547f9259de16f23b685d8b0b8b17e36b03a8d2a937d`  
 **Scope:** complete Datascrip TXT export and the matching checked-in dependency graph.
 
 ## 1. Full-export static evidence

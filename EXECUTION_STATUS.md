@@ -174,3 +174,11 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Committed `reports/datascrip/business_process/batch_state.json` records 785 total candidates, offset 0, 10 completed, 10 trace successes, 0 trace failures, next offset 10, `complete=false`.
 - A second run `46527085793` (queued by the old push trigger before it was removed) is currently running. It is expected to refresh the initial batch state with a source revision and then the runner should continue at offset 10. This is a one-time duplicate of batch 0, not a second batch of unique candidates.
 - Do not count all 785 as complete until the manifest reaches `complete=true`.
+
+
+## Validation ZIP persisted to Git
+
+- Added `.github/workflows/persist-validation-artifact.yml` on both branches. It persists the successful extended-validation ZIP after a validation run, and can select the latest successful run after a report update.
+- Persistence workflow run `46530667240` succeeded and committed `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`.
+- ZIP SHA-256: `7d49b5ff24829bb5b061a547f9259de16f23b685d8b0b8b17e36b03a8d2a937d`; Git commit `d4a8916`.
+- Future successful extended-validation runs will persist their ZIP automatically.

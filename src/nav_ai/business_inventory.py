@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -119,18 +120,31 @@ def generate_business_process_inventory(
     objects_dir.mkdir(parents=True, exist_ok=True)
     clusters_dir.mkdir(parents=True, exist_ok=True)
 
+    stage_started = time.monotonic()
+    def progress(message: str) -> None:
+        print(f"[inventory +{time.monotonic() - stage_started:.1f}s] {message}", flush=True)
+
+    progress("mapping candidate CALL graphs")
     mapping = map_candidate_processes(
         graph, limit=limit, include_standard=include_standard,
         min_similarity=min_similarity, max_depth=max_depth,
         max_nodes_per_candidate=max_nodes,
     )
+    progress(f"candidate mapping complete: {len(mapping['candidates'])} candidates")
     mapping["candidates"] = classify_process_candidates(mapping["candidates"])
+    progress("scanning source-declared entrypoints")
     entrypoints = discover_source_entrypoints(source_roots)
+    progress(f"source-declared entrypoints complete: {len(entrypoints.get('entries', []))}")
+    progress("extracting individual entrypoint bodies")
     entrypoint_bodies = discover_entrypoint_bodies(source_roots)
+    progress(f"entrypoint body extraction complete: {len(entrypoint_bodies.get('entries', []))}")
+    progress("mapping entrypoint CALL graphs")
     entrypoint_call_mapping = map_entrypoint_calls(
         graph, entrypoint_bodies, max_depth=max_depth, max_nodes=max_nodes
     )
+    progress("scanning extended entrypoints, typed RUN, subscribers, queues and field triggers")
     extended_entrypoints = discover_extended_entrypoints(source_roots, graph)
+    progress(f"extended entrypoint scan complete: {len(extended_entrypoints.get('table_field_triggers', []))} field triggers")
     if job_queue_snapshot is not None:
         extended_entrypoints["job_queue_configuration_snapshot"] = map_job_queue_snapshot(job_queue_snapshot, graph)
     field_trigger_bodies = {"entries": extended_entrypoints["table_field_triggers"]}
@@ -146,12 +160,14 @@ def generate_business_process_inventory(
     )
     (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    progress("tracing source-declared entrypoints")
     entrypoint_traces = trace_entrypoint_graph(
         graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes
     )
     (output / "entrypoint_traces.json").write_text(
         json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    progress("entrypoint analysis complete; building bounded source catalog")
     # Build a bounded source catalog only for the selected candidates and
     # their reachable procedures. Indexing every object retained thousands of
     # large raw NAV blocks in memory and could exhaust hosted runner RAM.
@@ -178,11 +194,13 @@ def generate_business_process_inventory(
         except (ValueError, TypeError):
             continue
     source_catalog = build_source_catalog(source_roots, wanted_object_keys, symbols)
+    progress(f"source catalog complete: {len(source_catalog)} object keys")
 
     traces: dict[str, dict[str, Any]] = {}
     failures: dict[str, dict[str, str]] = {}
-    for candidate in mapping["candidates"]:
+    for candidate_index, candidate in enumerate(mapping["candidates"], 1):
         node = candidate["object"]
+        progress(f"tracing candidate {candidate_index}/{len(mapping['candidates'])}: {node}")
         try:
             trace = trace_call_graph(
                 graph, node, source_roots, symbols,
@@ -230,6 +248,7 @@ def generate_business_process_inventory(
                 )
         (clusters_dir / f"{cluster_name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    progress("writing final inventory JSON and Markdown")
     inventory = {
         "company": output.parent.name,
         "mapping": mapping,

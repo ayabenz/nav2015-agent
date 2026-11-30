@@ -113,10 +113,6 @@ def test_discovers_explicit_record_variable_fields_and_table_ids():
   }
   CODE
   {
-  VAR
-  {
-   Customer : Record 18;
-  }
   OnOpenPage()
   BEGIN
    IF Customer.Blocked THEN
@@ -126,6 +122,10 @@ def test_discovers_explicit_record_variable_fields_and_table_ids():
    IF "Blocked" THEN
     MESSAGE('source record');
   END;
+  VAR
+  {
+   Customer : Record 18;
+  }
   }
  }
  }

@@ -369,8 +369,10 @@ def discover_direct_call_bindings_from_graph(
     start: str,
     max_depth: int = 3,
     max_nodes: int = 1000,
+    tables: dict[int, dict[str, Any]] | None = None,
+    max_filter_call_depth: int = 2,
 ) -> dict[str, Any]:
-    """Join bounded dependency-graph CALL edges to direct source bindings."""
+    """Join graph CALL edges to direct bindings and bounded Record-filter effects."""
     from collections import deque
 
     if max_depth < 0:
@@ -481,12 +483,25 @@ def discover_direct_call_bindings_from_graph(
                 "runtime_evaluated": False,
             })
 
+    procedure_edges = [
+        {"src": src, "dst": dst, "src_depth": depth - 1, "dst_depth": depth,
+         "tree_edge": True}
+        for src, dst, depth in traversed
+        if procedure_name(src) and procedure_name(dst)
+    ]
+    from .trace_filters import analyze_trace_filter_edges
+    filter_analysis = analyze_trace_filter_edges(
+        procedure_edges, source_catalog, tables=tables or {},
+        max_call_depth=max_filter_call_depth,
+    )
+
     return {
-        "analysis": "graph_discovered_direct_call_bindings",
+        "analysis": "graph_discovered_direct_call_bindings_and_filter_lineage",
         "start": start, "max_depth": max_depth, "max_nodes": max_nodes,
         "visited_node_count": len(visited), "call_edge_count": len(traversed),
         "resolved_call_edge_count": len(results), "unresolved_edge_count": len(unresolved),
         "call_edges": results, "unresolved_edges": unresolved,
+        "filter_analysis": filter_analysis,
         "truncated": truncated, "runtime_evaluated": False,
         "limitations": [
             "Only indexed CALL edges and direct receiver.Procedure(...) source syntax are joined.",

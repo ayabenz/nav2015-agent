@@ -2,6 +2,10 @@ name: NAV Autonomous Project Runner
 
 on:
   workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths:
+      - ".github/workflows/autonomous-project-runner.yml"
   schedule:
     - cron: "*/15 * * * *"
   workflow_run:

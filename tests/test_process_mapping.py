@@ -92,3 +92,17 @@ def test_mapping_reports_depth_truncation_and_unresolved_call_targets():
     # The unresolved target is reported separately; it does not remove the
     # three indexed procedures already reachable through the CALL graph.
     assert page["reachable_procedure_count"] == 3
+
+
+def test_mapping_supports_disjoint_offset_batches():
+    result = map_candidate_processes(graph_db(), limit=1, offset=1)
+    assert result["candidate_count"] == 1
+    assert result["total_candidate_count"] == 3
+    assert result["returned_count"] == 1
+    assert result["offset"] == 1
+    assert result["candidates"][0]["object"] == "Codeunit 60001"
+
+
+def test_mapping_rejects_negative_offset():
+    with pytest.raises(ValueError, match="offset"):
+        map_candidate_processes(graph_db(), offset=-1)

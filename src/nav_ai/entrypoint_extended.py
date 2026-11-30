@@ -212,84 +212,90 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                     field_triggers.append(field_entry)
                 object_sources.append({"node": node, "name": name, "source": display, "text": block,
                                        "object_vars": vars_by_name})
-                # Second pass uses object + procedure-local declarations and literal assignments.
-                # Merge declarations only when every occurrence of a name has the
-                # same object type and ID. A conflicting declaration in any procedure
-                # permanently makes the receiver ambiguous; do not re-add it later.
-                declarations_by_name: dict[str, list[dict[str, Any]]] = {}
-                for variable_key, variable in vars_by_name.items():
-                    declarations_by_name.setdefault(variable_key, []).append(variable)
-                for scoped_vars in proc_vars_by_scope.values():
-                    for variable_key, variable in scoped_vars.items():
-                        declarations_by_name.setdefault(variable_key, []).append(variable)
-                all_vars = {}
-                for variable_key, declarations in declarations_by_name.items():
-                    identities = {(item["type"], item["object_id"]) for item in declarations}
-                    if len(identities) == 1:
-                        all_vars[variable_key] = declarations[0]
-                clean = _mask(block)
-                literal_assignments: dict[str, set[int]] = {}
-                for assignment in ASSIGN_RE.finditer(clean):
-                    literal_assignments.setdefault(assignment.group(1).strip().casefold(), set()).add(int(assignment.group(2)))
-                literal_values = {
-                    key: next(iter(values)) for key, values in literal_assignments.items()
-                    if len(values) == 1
-                }
-                for m in RUN_RE.finditer(clean):
-                    kind = m.group(1).title().replace("Xmlport", "XMLport")
-                    expr = m.group(2).strip()
-                    normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\s*::\s*", "", expr, flags=re.I).strip()
-                    variable_name = normalized_expr.strip('"')
-                    var = all_vars.get(variable_name.casefold())
-                    value = int(normalized_expr) if normalized_expr.isdigit() else literal_values.get(variable_name.casefold())
-                    resolved = None
-                    reason = None
-                    if var and var["type"] == kind:
-                        resolved = f"{kind} {var['object_id']}"
-                        evidence = "typed_variable_object_reference"
-                    elif value is not None:
-                        resolved = f"{kind} {value}"
-                        evidence = "constant_or_assigned_numeric_run_target"
-                    elif normalized_expr.startswith('"') and normalized_expr.endswith('"') and graph is not None:
-                        object_rows = graph.execute(
-                            "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                            (kind, variable_name),
-                        ).fetchall()
-                        if len(object_rows) == 1:
-                            resolved = str(object_rows[0][0])
-                            evidence = "explicit_named_object_reference"
+                # Resolve calls and RUN expressions in their actual declaration scope.
+                # Global object variables are inherited; procedure-local variables shadow them.
+                procedure_positions = []
+                for line_index, source_line in enumerate(lines):
+                    procedure_match = PROC_RE.match(source_line)
+                    if procedure_match:
+                        procedure_positions.append((line_index, procedure_match.group(1).strip('"')))
+                scope_specs = []
+                first_procedure_line = procedure_positions[0][0] if procedure_positions else len(lines)
+                scope_specs.append(("<object>", "\n".join(lines[:first_procedure_line]), vars_by_name))
+                for position_index, (start_line, scope_name) in enumerate(procedure_positions):
+                    end_line = procedure_positions[position_index + 1][0] if position_index + 1 < len(procedure_positions) else len(lines)
+                    scoped_vars = dict(vars_by_name)
+                    scoped_vars.update(proc_vars_by_scope.get(scope_name, {}))
+                    scope_specs.append((scope_name, "\n".join(lines[start_line:end_line]), scoped_vars))
+                for scope_name, scope_source, scope_vars in scope_specs:
+                    clean = _mask(scope_source)
+                    literal_assignments: dict[str, set[int]] = {}
+                    for assignment in ASSIGN_RE.finditer(clean):
+                        literal_assignments.setdefault(assignment.group(1).strip().casefold(), set()).add(int(assignment.group(2)))
+                    literal_values = {
+                        key: next(iter(values)) for key, values in literal_assignments.items()
+                        if len(values) == 1
+                    }
+                    for run_match in RUN_RE.finditer(clean):
+                        kind = run_match.group(1).title().replace("Xmlport", "XMLport")
+                        expr = run_match.group(2).strip()
+                        normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\\s*::\\s*", "", expr, flags=re.I).strip()
+                        variable_name = normalized_expr.strip('"')
+                        var = scope_vars.get(variable_name.casefold())
+                        value = int(normalized_expr) if normalized_expr.isdigit() else literal_values.get(variable_name.casefold())
+                        resolved = None
+                        reason = None
+                        if var and var["type"] == kind:
+                            resolved = f"{kind} {var['object_id']}"
+                            evidence = "typed_variable_object_reference"
+                        elif value is not None:
+                            resolved = f"{kind} {value}"
+                            evidence = "constant_or_assigned_numeric_run_target"
+                        elif normalized_expr.startswith('"') and normalized_expr.endswith('"') and graph is not None:
+                            object_rows = graph.execute(
+                                "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                                (kind, variable_name),
+                            ).fetchall()
+                            if len(object_rows) == 1:
+                                resolved = str(object_rows[0][0])
+                                evidence = "explicit_named_object_reference"
+                            else:
+                                reason = "Named RUN target is not unique in graph metadata"
+                                evidence = "unresolved_dynamic_run"
                         else:
-                            reason = "Named RUN target is not unique in graph metadata"
+                            reason = "RUN target is variable/expression without a unique static numeric or typed-object resolution"
                             evidence = "unresolved_dynamic_run"
-                    else:
-                        reason = "RUN target is variable/expression without a unique static numeric or typed-object resolution"
-                        evidence = "unresolved_dynamic_run"
-                    dynamic_runs.append({
-                        "caller_object": node, "run_kind": kind, "expression": expr,
-                        "resolved_target": resolved, "resolution_evidence": evidence,
-                        "unresolved_reason": reason, "source": display,
-                        "runtime_executed": False,
-                    })
-                # Typed receiver calls: receiver.Method(...); match method on declared target object.
-                for receiver, var in all_vars.items():
-                    if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
-                        continue
-                    for call in re.finditer(r"\b" + re.escape(receiver) + r"\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)", clean, re.I):
-                        target = f"{var['type']} {var['object_id']}"
-                        method = call.group(1)
-                        target_node = None
-                        if graph is not None:
-                            rows = graph.execute("SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE", (target, method)).fetchall()
-                            if len(rows) == 1:
-                                target_node = str(rows[0][0])
-                        typed_calls.append({
-                            "caller_object": node, "caller_scope": var["scope"],
-                            "receiver": var["name"], "receiver_type": var["type"],
-                            "target_object": target, "method": method,
-                            "target_procedure": target_node,
-                            "resolution": "unique_typed_procedure" if target_node else "typed_object_resolved_procedure_unresolved",
+                        dynamic_runs.append({
+                            "caller_object": node, "caller_scope": scope_name, "run_kind": kind,
+                            "expression": expr, "resolved_target": resolved,
+                            "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
                         })
+                    for receiver, var in scope_vars.items():
+                        if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
+                            continue
+                        for call in re.finditer(
+                            r"\\b" + re.escape(receiver) + r"\\s*\\.\\s*([A-Za-z_][\\w]*)\\s*(?:\\(|;)",
+                            clean, re.I,
+                        ):
+                            target = f"{var['type']} {var['object_id']}"
+                            method = call.group(1)
+                            target_node = None
+                            if graph is not None:
+                                rows = graph.execute(
+                                    "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                                    (target, method),
+                                ).fetchall()
+                                if len(rows) == 1:
+                                    target_node = str(rows[0][0])
+                            typed_calls.append({
+                                "caller_object": node, "caller_scope": scope_name,
+                                "receiver": var["name"], "receiver_type": var["type"],
+                                "target_object": target, "method": method,
+                                "target_procedure": target_node,
+                                "resolution": "unique_typed_procedure" if target_node else "typed_object_resolved_procedure_unresolved",
+                                "source": display, "runtime_executed": False,
+                            })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and
                 # explicit object fields/dispatcher references, not live configured rows.
                 if typ == "Table" and oid == 472:

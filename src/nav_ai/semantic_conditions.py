@@ -132,12 +132,16 @@ def resolve_condition(
     """Resolve qualified Record.Field references and Option members."""
     refs: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
-    for match in _ACCESS_RE.finditer(expression):
+    # Hide unqualified quoted identifiers from the Record.Field scanner so
+    # dotted Table field names (for example "Gen. Bus. Posting Group") are
+    # not misread as variable.member expressions.
+    qualified_expression = _UNQUALIFIED_FIELD_RE.sub(" ", expression)
+    for match in _ACCESS_RE.finditer(qualified_expression):
         var_name = match.group("var")
         field_name = _unquote(match.group("field")).strip()
         # C/AL Record methods can look syntactically like Record.Field access.
         # Do not try to resolve method names as Table fields.
-        if (expression[match.end():].lstrip().startswith("(")
+        if (qualified_expression[match.end():].lstrip().startswith("(")
                 or field_name.upper() in _RECORD_METHOD_NAMES):
             continue
         key = (var_name.casefold(), field_name.casefold())

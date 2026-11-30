@@ -4,7 +4,8 @@ TABLE="""OBJECT Table 50063 Setting Blocked Stocktake
 {
  FIELDS
  {
-  { 1 ; ; Primary Key ; Code20 }\n  { 2 ; ; No. ; Code20 }
+  { 1 ; ; Primary Key ; Code20 }
+  { 2 ; ; No. ; Code20 }
   { 7 ; ; Jenis Transaksi ; Option ; OptionString=IN,OUT,ALL }
   { 12 ; ; Item Category Code ; Code20 }
   { 13 ; ; Blocked ; Boolean }

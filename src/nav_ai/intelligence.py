@@ -30,7 +30,7 @@ from .business_docs import default_report_name, write_business_process_report
 from .process_discovery import discover_process_entrypoints
 from .process_mapping import map_candidate_processes
 from .business_inventory import generate_business_process_inventory
-from .sql_snapshot import (connect_sql_server, discover_source_table_fields, extract_record_snapshot, parse_where_arguments)
+from .sql_snapshot import (connect_sql_server, discover_condition_record_fields, discover_source_table_fields, extract_record_snapshot, parse_record_sql_table_arguments, parse_record_where_arguments, parse_where_arguments)
 
 
 def _attach_snapshot_evaluations(nodes: Any, snapshot: dict[str, Any],
@@ -425,9 +425,11 @@ def main(argv: list[str] | None = None) -> int:
     sql_snapshot.add_argument("--source-file", required=True, help="NAV object TXT export with a static SourceTable")
     sql_snapshot.add_argument("--table-source", action="append", required=True, help="NAV Table TXT metadata export; repeatable")
     sql_snapshot.add_argument("--sql-schema", default="dbo", help="SQL Server schema (default: dbo)")
-    sql_snapshot.add_argument("--sql-table", required=True, help="exact physical company table name in SQL Server")
-    sql_snapshot.add_argument("--where", action="append", required=True, help="unique row filter FIELD=VALUE; repeatable")
+    sql_snapshot.add_argument("--sql-table", help="exact physical company table name for SourceTable in SQL Server; omit when only explicit Record variables are extracted")
+    sql_snapshot.add_argument("--where", action="append", default=[], help="unique SourceTable row filter FIELD=VALUE; repeatable")
     sql_snapshot.add_argument("--field", action="append", default=[], help="NAV field to include; repeatable (defaults to current-record fields in IF/CASE predicates)")
+    sql_snapshot.add_argument("--record-sql-table", action="append", default=[], help="explicit Record mapping VARIABLE=physical SQL table; repeatable")
+    sql_snapshot.add_argument("--record-where", action="append", default=[], help="explicit Record filter VARIABLE.FIELD=VALUE; repeatable")
     sql_snapshot.add_argument("--connection-string", help="SQL connection string; otherwise NAV_SQL_CONNECTION_STRING is used")
     sql_snapshot.add_argument("--output", type=Path, required=True, help="output snapshot JSON path")
 
@@ -448,33 +450,77 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "snapshot-sql":
             source = Path(args.source_file).read_text(encoding="utf-8-sig", errors="replace")
-            table_id = parse_source_table_id(source)
-            if table_id is None:
-                raise ValueError("Source object must declare a static SourceTable=Table<ID>")
             tables = load_table_sources(args.table_source)
-            if table_id not in tables:
-                raise ValueError(f"Table metadata for SourceTable {table_id} was not supplied")
-            fields = args.field or discover_source_table_fields(source, args.source_file, tables[table_id])
-            if not fields:
-                raise ValueError("No current-record fields found in IF/CASE predicates; provide --field explicitly")
-            where = parse_where_arguments(args.where)
+            discovered = discover_condition_record_fields(source, args.source_file, tables)
+            source_table_id = parse_source_table_id(source)
+            if source_table_id is not None and source_table_id not in tables:
+                raise ValueError(f"Table metadata for SourceTable {source_table_id} was not supplied")
+            sql_tables = parse_record_sql_table_arguments(args.record_sql_table)
+            scoped_where = parse_record_where_arguments(args.record_where)
+            snapshot: dict[str, Any] = {}
             connection = connect_sql_server(args.connection_string)
             try:
-                snapshot = extract_record_snapshot(
-                    connection, args.sql_schema, args.sql_table, tables[table_id],
-                    fields, where, record_key="Rec",
-                )
+                if args.sql_table:
+                    if source_table_id is None:
+                        raise ValueError("--sql-table requires a static SourceTable=Table<ID>")
+                    fields = args.field or discover_source_table_fields(
+                        source, args.source_file, tables[source_table_id]
+                    )
+                    if not fields:
+                        raise ValueError("No current-record fields found in IF/CASE predicates; provide --field explicitly")
+                    if not args.where:
+                        raise ValueError("--sql-table requires at least one --where FIELD=VALUE filter")
+                    rec = extract_record_snapshot(
+                        connection, args.sql_schema, args.sql_table, tables[source_table_id],
+                        fields, parse_where_arguments(args.where), record_key="Rec",
+                    )
+                    snapshot["Rec"] = rec["Rec"]
+                    snapshot.setdefault("_snapshot_metadata", {})["Rec"] = rec["_snapshot_metadata"]
+                elif args.where or args.field:
+                    raise ValueError("--where/--field require --sql-table")
+                for key, record_info in discovered.items():
+                    variable = record_info["variable"]
+                    if variable.casefold() == "rec":
+                        continue
+                    table_id = record_info["table_id"]
+                    table = tables[table_id]
+                    sql_table = sql_tables.get(key)
+                    if not sql_table:
+                        raise ValueError(
+                            f"Missing --record-sql-table {variable}=... for discovered Record variable "
+                            f"(Table {table_id}: {table['table_name']})"
+                        )
+                    where = scoped_where.get(key, {})
+                    if not where:
+                        raise ValueError(f"Missing --record-where {variable}.FIELD=VALUE for a unique record")
+                    record_snapshot = extract_record_snapshot(
+                        connection, args.sql_schema, sql_table, table,
+                        record_info["fields"], where, record_key=variable,
+                    )
+                    snapshot[variable] = record_snapshot[variable]
+                    snapshot.setdefault("_snapshot_metadata", {})[variable] = record_snapshot["_snapshot_metadata"]
+                unknown_tables = set(sql_tables) - set(discovered)
+                unknown_filters = set(scoped_where) - set(discovered)
+                if unknown_tables:
+                    raise ValueError("Record SQL table mapping references undeclared/unused variable(s): " + ", ".join(sorted(unknown_tables)))
+                if unknown_filters:
+                    raise ValueError("Record WHERE mapping references undeclared/unused variable(s): " + ", ".join(sorted(unknown_filters)))
+                if not snapshot:
+                    raise ValueError("No records were extracted; provide --sql-table for SourceTable or mappings for explicit Record variables")
                 connection.rollback()
             finally:
                 connection.close()
+            snapshot["_snapshot_metadata"] = {
+                **snapshot.get("_snapshot_metadata", {}),
+                "source": "sql_server_read_only_select",
+                "runtime_evaluated": False,
+                "record_count": len([key for key in snapshot if key != "_snapshot_metadata"]),
+            }
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
-            result = {"output": str(args.output), "table_id": table_id,
-                      "selected_fields": snapshot["_snapshot_metadata"]["selected_fields"],
-                      "field_discovery": "explicit" if args.field else "source_conditions",
-                      "row_count": 1, "runtime_evaluated": False}
+            records = [key for key in snapshot if key != "_snapshot_metadata"]
             print(f"SQL snapshot written: {args.output}")
-            print(f"Table: {table_id}; fields: {len(fields)}; runtime evaluated: false")
+            print(f"Records: {', '.join(records)}; runtime evaluated: false")
             return 0
         elif args.command == "conditions":
             source = Path(args.source_file).read_text(encoding="utf-8-sig", errors="replace")

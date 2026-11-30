@@ -121,7 +121,7 @@ def test_inventory_offset_writes_a_disjoint_batch_checkpoint(tmp_path):
     graph = make_graph()
     graph.execute(
         "INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
-        ("Codeunit 60003", "Codeunit", 60003, "Later", "CUSTOM", 0, 1, 0, 0, 0),
+        ("Codeunit 60003", "Codeunit", 60003, "Later", "CUSTOM", 0, 1, 0, 0, 20),
     )
     result = generate_business_process_inventory(
         graph, make_symbols(), [str(tmp_path)], output,

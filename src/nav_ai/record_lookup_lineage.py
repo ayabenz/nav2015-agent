@@ -7,6 +7,7 @@ TableRelation metadata or execute filters.
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from typing import Any
 
 _SOURCE_FIELD = re.compile(
@@ -165,3 +166,65 @@ def build_lookup_where_from_snapshot(
         "runtime_evaluated": False,
         "meaning": "parameter values derived from explicit source-field lineage; target row existence and uniqueness remain unverified",
     }
+
+
+
+def remap_record_lookup_lineage_through_call(
+    lookups: list[dict[str, Any]],
+    binding: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Remap callee Record parameter names to proven caller Record arguments.
+
+    Only direct variable arguments with an exact Record table-type match are
+    accepted. Expressions, missing arguments and mismatched Record types are
+    left unresolved. This maps symbolic field provenance; it does not transfer
+    runtime record contents or prove that the call executed.
+    """
+    simple_name = re.compile(r'^(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)$')
+    remapped: list[dict[str, Any]] = []
+    for site in binding.get("call_sites", []):
+        aliases: dict[str, str] = {}
+        for argument in site.get("arguments", []):
+            if argument.get("binding_kind") != "record_variable":
+                continue
+            if argument.get("type_match") is not True:
+                continue
+            formal = str(argument.get("parameter", "")).strip()
+            actual = str(argument.get("argument", "")).strip()
+            if not formal or not simple_name.fullmatch(actual):
+                continue
+            aliases[formal.casefold()] = actual.strip('"')
+
+        for lookup in lookups:
+            mapped = deepcopy(lookup)
+            target = str(mapped.get("record_variable", "")).casefold()
+            if target in aliases:
+                mapped["record_variable"] = aliases[target]
+            lineage_items = mapped.get("field_to_field_lineage", [])
+            valid = True
+            for item in lineage_items:
+                target_name = str(item.get("target_variable", "")).casefold()
+                source_name = str(item.get("source_variable", "")).casefold()
+                if target_name in aliases:
+                    item["target_variable"] = aliases[target_name]
+                elif target_name:
+                    # A local callee Record is valid, but formal-looking
+                    # unresolved names cannot safely be mapped to caller state.
+                    pass
+                if source_name in aliases:
+                    item["source_variable"] = aliases[source_name]
+                elif source_name and source_name not in {
+                    str(x.get("record_variable", "")).casefold() for x in lookups
+                }:
+                    # Keep local Record variables as local symbolic sources.
+                    pass
+            mapped["call_site"] = {
+                "caller_object": site.get("caller_object"),
+                "source_file": site.get("source_file"),
+                "line": site.get("line"),
+                "evidence": site.get("evidence", "direct_static_call_syntax"),
+            }
+            mapped["lineage_propagation"] = "direct_record_argument_binding"
+            mapped["runtime_evaluated"] = False
+            remapped.append(mapped)
+    return remapped

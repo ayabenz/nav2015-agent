@@ -53,6 +53,35 @@ def extract_record_snapshot(connection: Any, schema: str, sql_table: str,
             "nav_table_id":table_metadata.get("table_id"),"nav_table_name":table_metadata.get("table_name"),
             "where_fields":list(where),"selected_fields":selected,"row_count":1,"runtime_evaluated":False}}
     finally: cursor.close()
+def extract_graph_lookup_snapshot(
+    connection: Any,
+    plan: dict[str, Any],
+    schema: str,
+    sql_table: str,
+    table_metadata: dict[str, Any],
+    field_names: list[str],
+) -> dict[str, Any]:
+    """Execute one prepared graph lookup as a parameterized exact-one-row SELECT."""
+    if plan.get("status") != "ready_for_select":
+        raise ValueError("Graph lookup plan is not ready_for_select")
+    target_table_id = plan.get("target_table_id")
+    metadata_table_id = table_metadata.get("table_id")
+    if target_table_id is None:
+        raise ValueError("Graph lookup plan has no resolved target NAV Table ID")
+    if metadata_table_id is not None and int(metadata_table_id) != int(target_table_id):
+        raise ValueError(
+            f"Target Table metadata mismatch: plan Table {target_table_id}, "
+            f"metadata Table {metadata_table_id}"
+        )
+    record_key = str(plan.get("target_variable", "")).strip()
+    if not record_key:
+        raise ValueError("Graph lookup plan has no caller Record variable")
+    return extract_record_snapshot(
+        connection, schema, sql_table, table_metadata, field_names,
+        plan.get("where", {}), record_key=record_key,
+    )
+
+
 def connect_sql_server(connection_string: str|None=None) -> Any:
     value=connection_string or os.environ.get("NAV_SQL_CONNECTION_STRING")
     if not value: raise ValueError("Set NAV_SQL_CONNECTION_STRING or pass --connection-string; use a SELECT-only SQL login")

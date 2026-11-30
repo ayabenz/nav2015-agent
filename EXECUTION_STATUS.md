@@ -62,3 +62,14 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Important: this is repository-side workflow orchestration, not an autonomous AI code-repair agent. It cannot inspect arbitrary logs and safely modify code without an external coding agent or active ChatGPT session.
 - Important: inventory workflow still has `--limit 3`; it is not yet full 4,696-object process inventory. Resumable candidate offset/cursor is not implemented.
 - Actual NAV runtime tests remain externally gated by a matching safe NAV 2015 environment.
+
+
+## Autonomous runner verification update
+- Added `workflow_dispatch` to `.github/workflows/python-tests.yml` so the runner can start the test stage through the GitHub Actions API (commit `2de07b84`).
+- Fixed the runner's first failure, run `46460911071`: GitHub returned HTTP 422 because NAV Agent Tests did not yet declare `workflow_dispatch`. The missing trigger is now present.
+- Added relevant-path comparison against the latest successful run so checkpoint/documentation-only commits do not cause endless test/validation loops.
+- Added `pending` to active workflow states to avoid duplicate dispatch while a workflow is waiting for a runner.
+- Latest full test run: `46461393602`, **235 passed, 1 skipped**, commit `ea863c57`.
+- Latest runner execution: `46461474075`, success, commit `ef5240bc`.
+- Extended validation run `46461012841` is still in progress (job `validate`); it is not yet verified. On success, the default-branch runner will dispatch the inventory stage.
+- Runner now stops on an unsuperseded failed/cancelled current-HEAD stage and opens a GitHub issue instead of blindly retrying. It resumes after a corrective commit or scheduled recovery.

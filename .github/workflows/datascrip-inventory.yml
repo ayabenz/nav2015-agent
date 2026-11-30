@@ -1,4 +1,5 @@
 name: NAV Datascrip Business Process Inventory
+# Uses shared source catalog and per-object parse caches for large exports.
 
 on:
   workflow_dispatch:

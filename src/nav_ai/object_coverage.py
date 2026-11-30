@@ -110,7 +110,7 @@ def build_object_entrypoint_coverage(
         ),
         "objects": inventory,
         "objects_without_entrypoint_evidence": no_evidence,
-        "objects_missing_source_export": missing_exports,
+        "objects_missing_source_export_list": missing_exports,
         "semantics": {
             "runtime_invoked": False,
             "coverage_meaning": "presence of indexed source-declared entry-point or mapped call evidence",

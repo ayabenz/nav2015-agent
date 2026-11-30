@@ -216,3 +216,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Exact OPENAI_API_KEY leak check runs before patch upload.
 - Workflow syntax validated by no-op runs 46535538211 / 46535551187 (datascrip) and 46535543465 / 46535235549 (main); all skipped as intended.
 - Still requires repository secret OPENAI_API_KEY. Secret presence is not observable through the current repository API, and the first real model/API/PR execution remains unverified.
+
+
+## Latest CI checkpoint
+
+- Validation 46531214704 succeeded (artifact 15433945405): 11,022 typed calls, 9,564 procedures, 1,419 built-in/platform methods, 39 unresolved before Query fallback.
+- Query fallback commit acbc2735 keeps 23 unmatched Query member references separate from the 16 unresolved Codeunit 9180 procedures.
+- Validation 46534768699 is currently scanning the balanced Dynamic RUN parser but predates acbc2735; runner will immediately dispatch another scan when this stale SHA completes.
+- Tests after Query fallback: **243 passed, 1 skipped** (46535154780).
+- Inventory run 46527085793 succeeded on stale source 5d7c35f0; restart offset 0 after the current-source validation succeeds.

@@ -51,3 +51,8 @@ Do not relabel these 39 entries as successful procedure calls. Query column cand
 undefined
 
 **Follow-up note:** The 23 Query members listed above were provisional candidates. The scanner now parses Query `ELEMENTS` metadata and resolves only exact column-name matches; unmatched Query members remain unresolved. A fresh full-source artifact is pending.
+
+
+## Follow-up classification correction
+
+Full-source run 46531214704 (artifact 15433945405) reported 39 unresolved members. Review showed 23 of these are Query-variable member accesses, not C/AL procedure calls. The scanner now records unmatched Query members as query_member_reference_unverified, preserving the uncertainty without misreporting them as missing procedures. The remaining 16 are Codeunit 9180 procedure references and still require source/procedure-index investigation. A new full-source scan after commit acbc2735 is pending.

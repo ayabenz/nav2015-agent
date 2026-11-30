@@ -101,7 +101,7 @@ jobs:
               "- Use this catalog to select bounded cohorts for source-level deep tracing.",
               "",
           ]
-          (root / "candidate_catalog.md").write_text("\\n".join(lines), encoding="utf-8")
+          (root / "candidate_catalog.md").write_text("\n".join(lines), encoding="utf-8")
           print(f"Catalog generated: {data['returned_count']} candidates")
           print(f"By origin: {dict(by_origin)}")
           print(f"By type: {dict(by_type)}")

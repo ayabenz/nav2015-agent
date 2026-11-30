@@ -208,3 +208,13 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Root cause: a duplicated trailing YAML/shell block remained after the `Upload inventory artifact` step. This made the workflow file invalid.
 - Removed the trailing duplicate block and synchronized the corrected inventory workflow to both `datascrip` and `main` (commit `33fc7f7a` / `a091e27f`).
 - The workflow now exists on the default branch, has `workflow_dispatch`, and can be dispatched by the autonomous runner. The currently running initial duplicate batch was started before this repair and remains separate.
+
+
+## Recovery orchestration update — 2026-12-01
+
+- Runner now treats an active Actions run as stale only after its last update exceeds a stage-specific grace period: tests 30 minutes, extended validation 2 hours, inventory 4 hours. This prevents genuinely long-running jobs from being duplicated while allowing recovery from orphaned runs.
+- Inventory and validation concurrency groups were versioned to `v2`, so a stale run in the previous group cannot indefinitely block a recovery run.
+- Inventory publication now compares the checked-out source revision with current `origin/datascrip` and refuses to publish stale checkpoints/reports if any inventory-relevant source or graph input changed during the run.
+- Runner recovery workflow passed on datascrip run `46531789961`; the synchronized main copy also passed run `46531308964`.
+- A malformed duplicated trailing shell fragment in the inventory workflow briefly caused GitHub to register the workflow filename as the run name with no jobs (`46531798072`, `46531803738`, `46531884536`). The duplicate tail was removed in commit `8d944e3e`; next dispatch must verify that GitHub now parses and runs the workflow normally.
+- The currently active old inventory run `46527085793` predates the v2 concurrency group and remains the only inventory execution in progress. It must finish before the runner advances; its source revision is stale and should be rejected/restarted at offset 0.

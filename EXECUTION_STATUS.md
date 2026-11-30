@@ -133,3 +133,8 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Runner syntax/logic workflow checks succeeded after the change: datascrip run `46525741657`; main run `46525757340`.
 - First live execution of the new batch-state workflow has not yet occurred. Older inventory runs `46523802988` (in progress) and `46523814978` (pending) were created with the previous workflow definition. Let them terminate; then scheduled recovery should launch the new batch workflow.
 - All-785 coverage remains unverified until the global manifest says `complete: true`. Batch outputs are preserved separately; a single merged process inventory report remains future work.
+
+
+### First new batch run queued
+- New workflow run `46525972567` is queued with the batch-capable inventory workflow at commit `b622fb78`; it will run after the older inventory run `46523802988` releases the concurrency group.
+- This is the first run configured with default batch size 10 and global batch-state generation. Automatic progression cannot be considered live-verified until this run completes, commits `batch_state.json`, and the runner dispatches the next offset.

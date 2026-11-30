@@ -50,3 +50,25 @@ WHERE values are strings in this first version, suitable for NAV Code/Text keys.
 - Snapshot values are emitted under `Rec`, matching Page/Report current-record evaluation.
 - `_snapshot_metadata.runtime_evaluated` is always false.
 - This adapter does not infer physical company table names, primary keys, NAV security filters, FlowField values, or related Record variables.
+
+## Extract multiple explicit Record variables
+
+The extractor also discovers qualified fields used by IF/CASE conditions, for declared C/AL Record variables. Supply the Table TXT files for the SourceTable and every referenced Record table using repeatable `--table-source`. Each explicit Record variable needs an exact physical SQL table mapping and at least one unique filter. The selected fields are discovered from source conditions.
+
+Example (illustrative physical names and keys; replace them with the real NAV company table names and unique record keys):
+
+```bash
+nav-intel --company datascrip snapshot-sql \
+  --source-file path/to/Page_50054.txt \
+  --table-source path/to/Table_50013.txt \
+  --table-source path/to/Table_18.txt \
+  --sql-table "PT DATASCRIP$P2B Transaction" \
+  --where "No.=P2B-000123" \
+  --record-sql-table "Customer=PT DATASCRIP$Customer" \
+  --record-where "Customer.No.=C-001" \
+  --output reports/datascrip/snapshots/Page_50054.json
+```
+
+Use one `--record-sql-table VARIABLE=PHYSICAL_TABLE` and one or more `--record-where VARIABLE.FIELD=VALUE` arguments per explicit Record variable. The variable must be declared as `Record <TableID>` and referenced in a supported IF/CASE condition. A missing mapping, missing filter, or unknown Table metadata is an error; the extractor does not guess which related record a variable should point to. Multiple filters for a variable are combined with AND, and each query must return exactly one row. The resulting JSON contains one object per variable (for example `Rec` and `Customer`) plus per-record extraction metadata.
+
+The evaluator already resolves qualified expressions such as `Customer.Blocked` against the matching snapshot key. Missing records or fields remain indeterminate. This feature reads explicitly selected rows only; it does not infer NAV relation keys, FlowFilters, filters accumulated by C/AL `SETRANGE`/`SETFILTER`, or the runtime state of a Record variable.

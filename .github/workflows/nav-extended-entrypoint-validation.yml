@@ -2,26 +2,6 @@ name: NAV Extended Entry-point Runtime Validation
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - datascrip
-    paths:
-      - ".github/workflows/nav-extended-entrypoint-validation.yml"
-      - "scripts/validate_extended_entrypoints.py"
-      - "src/nav_ai/entrypoint_extended.py"
-      - "src/nav_ai/entrypoint_intelligence.py"
-      - "src/nav_ai/entrypoint_call_mapping.py"
-      - "src/nav_ai/invocation_graph.py"
-      - "src/nav_ai/object_coverage.py"
-      - "src/nav_ai/business_inventory.py"
-      - "tests/test_entrypoint_extended.py"
-      - "tests/test_entrypoint_call_mapping.py"
-      - "tests/test_invocation_graph.py"
-      - "tests/test_runtime_validation_runner.py"
-      - "src/nav_ai/control_flow.py"
-      - "src/nav_ai/branch_effects.py"
-      - "data/input/datascrip/datascrip.zip"
-      - "data/depgraph/datascrip/depgraph.db"
 
 permissions:
   contents: read

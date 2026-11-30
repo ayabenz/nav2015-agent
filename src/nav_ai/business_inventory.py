@@ -173,11 +173,11 @@ def generate_business_process_inventory(
     )
     invocation_coverage = summarize_invocation_coverage(invocation_graph)
     (output / "invocation_graph.json").write_text(
-        json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     (output / "invocation_coverage.json").write_text(
-        json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     progress(

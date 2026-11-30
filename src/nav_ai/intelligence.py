@@ -22,6 +22,7 @@ from .snapshot_evaluator import evaluate_condition_snapshot
 from .branch_effects import summarize_branch_effects
 from .assignment_flow import analyze_assignment_flow
 from .filter_value_resolution import enrich_record_filter_values
+from .record_lookup_lineage import annotate_record_lookup_lineage
 from .interprocedural import (analyze_direct_call_bindings, build_caller_var_effect_map,
                               annotate_callsite_boolean_branches)
 from .var_mutation import analyze_var_parameter_mutations
@@ -643,6 +644,7 @@ def main(argv: list[str] | None = None) -> int:
                     result["nodes"], variables, tables, args.source_file
                 )
                 enrich_record_filter_values(filter_analysis, assignment_analysis)
+                annotate_record_lookup_lineage(filter_analysis, variables)
                 annotate_record_lookup_conditions(result["nodes"], filter_analysis["lookups"])
                 result["record_filter_analysis"] = filter_analysis
                 result["semantic_resolution"] = {

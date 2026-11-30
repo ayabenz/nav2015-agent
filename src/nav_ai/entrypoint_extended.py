@@ -150,7 +150,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                             condition = node_item.get("condition")
                                             if condition and table_metadata:
                                                 resolved = resolve_condition(condition, record_vars, {oid: table_metadata})
-                                                for ref_item in resolved.get("references", []):
+                                                for ref_item in resolved.get("field_references", []):
                                                     ref_key = (ref_item.get("variable", "").casefold(), ref_item.get("field", "").casefold())
                                                     if ref_key not in seen_refs:
                                                         seen_refs.add(ref_key)

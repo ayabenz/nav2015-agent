@@ -98,6 +98,8 @@ def analyze_trace_filter_edges(
                 context["tree"]["nodes"], context["variables"], tables,
                 context["source"]["source_path"],
             )
+            from .record_lookup_lineage import annotate_record_lookup_lineage
+            annotate_record_lookup_lineage(summaries[node], context["variables"])
 
     def map_summary(edge: dict[str, Any], summary: dict[str, Any]) -> dict[int, list[dict[str, Any]]]:
         mapped: dict[int, list[dict[str, Any]]] = {}
@@ -168,6 +170,8 @@ def analyze_trace_filter_edges(
                 context["tree"]["nodes"], context["variables"], tables,
                 context["source"]["source_path"], call_effects=call_effects,
             )
+            from .record_lookup_lineage import annotate_record_lookup_lineage
+            annotate_record_lookup_lineage(updated[node], context["variables"])
         if not updated:
             break
         summaries.update(updated)
@@ -213,10 +217,11 @@ def analyze_trace_filter_edges(
                         for lookup in summary.get("lookups", []):
                             if str(lookup.get("record_variable", "")).casefold() != formal_key:
                                 continue
-                            lookup_map.setdefault(str(site.get("line")), []).append({
+                            propagated_lookup = {
                                 "operation": lookup.get("operation"),
                                 "record_variable": actual,
                                 "active_filters": deepcopy(lookup.get("active_filters", [])),
+                                "field_to_field_lineage": deepcopy(lookup.get("field_to_field_lineage", [])),
                                 "path_conditions": deepcopy(lookup.get("path_conditions", [])),
                                 "callee_parameter": formal,
                                 "callee_line": lookup.get("line"),
@@ -225,7 +230,21 @@ def analyze_trace_filter_edges(
                                 "propagation": "bounded_interprocedural_lookup",
                                 "result": "unknown_static",
                                 "runtime_evaluated": False,
-                            })
+                            }
+                            for lineage in propagated_lookup["field_to_field_lineage"]:
+                                if str(lineage.get("target_variable", "")).casefold() == formal_key:
+                                    lineage["target_variable"] = actual
+                                source_key = str(lineage.get("source_variable", "")).casefold()
+                                source_alias = next((
+                                    str(a.get("argument", "")).strip().strip('"')
+                                    for a in site.get("arguments", [])
+                                    if str(a.get("parameter", "")).casefold() == source_key
+                                    and a.get("binding_kind") == "record_variable"
+                                    and a.get("type_match") is True
+                                ), None)
+                                if source_alias:
+                                    lineage["source_variable"] = source_alias
+                            lookup_map.setdefault(str(site.get("line")), []).append(propagated_lookup)
                 result["caller_lookup_effect_map"] = lookup_map
                 result["parameter_filter_event_counts"] = {
                     p["name"]: sum(1 for e in summary.get("events", [])

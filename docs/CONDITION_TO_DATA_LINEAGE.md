@@ -216,3 +216,25 @@ supported `VAR Record` parameter, the lookup is mapped to the caller's actual
 Record variable at the matching call-site line. Its active filter snapshot and
 path conditions are preserved as symbolic evidence. The lookup result remains
 `unknown_static`; this mapping does not assert that a row was found.
+
+
+### Multi-hop lookup lineage and SQL predicate preparation
+
+Graph-assisted lookup summaries now annotate each callee lookup with explicit
+field-to-field lineage using its declared Record variables. When a callee
+parameter is bound to a caller `VAR Record`, the lookup map carries that
+lineage back to the caller, including remapping both target and source Record
+parameters where exact typed bindings exist.
+
+`build_graph_lookup_select_plans(filter_analysis, source_snapshot)` consumes
+those caller-side lookup effects and a caller snapshot keyed by Record variable.
+It returns separate predicate plans per call site. A plan is
+`ready_for_select` only when every required source field exists and is
+non-null in the supplied snapshot. Missing values remain unresolved; conflicting
+target values are rejected by the underlying lineage builder.
+
+These plans are not SQL executions. To perform a SELECT-only extraction, the
+caller must still supply a trusted physical SQL table mapping, schema, Table
+metadata and selected fields to the existing `extract_record_snapshot`
+function. The extractor enforces exact-one-row cardinality. No SQL connection
+or database read is initiated by graph analysis or predicate preparation.

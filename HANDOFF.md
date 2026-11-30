@@ -153,3 +153,17 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Run `46530667240` succeeded and committed `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`.
 - ZIP SHA-256: `7d49b5ff24829bb5b061a547f9259de16f23b685d8b0b8b17e36b03a8d2a937d`; commit `d4a8916`.
 - Future successful validation runs automatically persist their ZIP in Git.
+
+
+## Latest verified static validation and active follow-up
+
+- Full-source scan run [46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108) succeeded for all 4,696 source objects and all 4,696 graph objects; no missing-object mismatch.
+- Corrected Table trigger count is **4,157** (3,609 OnValidate + 548 OnLookup); 4,157 control-flow records; 2,353 branch-call mappings; 0 VAR-only bodies. CUSTOM subset: 280 triggers in 24 Tables; 157 branch mappings.
+- Typed object-variable calls: 11,022 (9,564 procedure resolutions, 1,419 built-in/platform methods, 39 formerly unresolved). The scanner now validates Query member names against Query ELEMENTS before classifying them as Query column references; latest full scan pending.
+- Dynamic RUN: 1,504; 810 non-zero indexed targets; 221 unresolved expressions; 473 PAGE.RUN(0) default-page dispatches (special semantics, not missing object targets).
+- EventSubscriber/publisher raw markers: 0/0. Job Queue: 21 static evidence records; Table 472 present. No live Job Queue configuration/execution evidence.
+- Tests: **242 passed, 1 skipped** (`46530745281`).
+- Latest revalidation runs: `46530460207` active (PAGE.RUN(0) summary correction); `46530745249` was cancelled/superseded before the Query ELEMENTS correction finished. Ensure a fresh validation run covers the final Query parser commit.
+- Inventory: run `46525972567` completed batch 0 (10/785, 10 successful traces). Run `46527085793` is a stale duplicate offset-0 push run on commit `6c9d5f34`, still active. Wait for it to release the concurrency group; scheduled recovery should restart at offset 0 against current source before any further batch.
+- Validation ZIP is committed at `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`; persistence run `46530667240` succeeded.
+- Real NAV runtime validation still requires the non-production server/company prerequisite in issue #4. Static validation must not be described as actual runtime execution.

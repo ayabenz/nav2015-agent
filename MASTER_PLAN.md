@@ -1,0 +1,83 @@
+# NAV 2015 Datascrip Agent — Master Plan
+
+## Objective
+Complete the NAV 2015 Datascrip code-intelligence and validation project using source exports, dependency graph, reproducible tests, and explicitly supplied runtime evidence. Do not infer runtime behavior from static source references.
+
+## Execution architecture
+- ChatGPT/orchestrator: inspect repository and Actions, choose bounded work batches, diagnose failures, update checkpoints, and verify outputs.
+- GitHub Actions: run regression tests and full-source validation jobs; preserve logs and ZIP artifacts.
+- Implementation engine: changes are made through reviewed, small Git commits. No agent execution or external credentials are assumed unless a real integration is available.
+
+## Evidence levels
+1. Static source declaration.
+2. Dependency-graph relationship.
+3. Control-flow / branch mapping.
+4. Data-flow / metadata provenance.
+5. Explicit configuration or SQL snapshot.
+6. NAV runtime execution evidence.
+These levels must remain separate. Static evidence never proves a trigger fired, an event was raised, a Job Queue ran, a database commit occurred, or a posting completed.
+
+## Workstreams and acceptance criteria
+
+### A. Extended entry-point extraction — priority P0
+Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Subscriber/Publisher, Job Queue, individual Table field triggers.
+- [x] Implement conservative source extraction and preserve unresolved dynamic expressions.
+- [x] Add fixture tests for typed variable scope, RUN target resolution, EventSubscriber mapping, Job Queue snapshot mapping, and individual Table field trigger parsing.
+- [x] Add branch-specific call/effect mapping for Table field triggers.
+- [x] Keep runtime flags false unless actual runtime evidence is provided.
+- [ ] Run the validator across the complete Datascrip TXT archive and existing dependency graph.
+- [ ] Review full-export unresolved/ambiguous cases and add regression fixtures for real source patterns.
+- [ ] Confirm the generated report and ZIP artifact are complete and reproducible.
+
+### B. Static invocation graph — priority P0
+- [x] Combine static CALL, typed object calls, resolved/unresolved dynamic RUN, event declarations, Job Queue roots, and Table field-trigger branch calls.
+- [x] Preserve edge types, source evidence and bounded traversal.
+- [x] Include indirect reachability as a distinct object-coverage evidence kind.
+- [ ] Validate graph construction against the full Datascrip export and review unresolved edge inventory.
+- [ ] Ensure graph and inventory outputs remain size-bounded and reproducible.
+
+### C. Regression and workflow reliability — priority P0
+- [x] Latest verified baseline on commit 77412268: 231 passed, 1 skipped.
+- [x] Inspect all 888 workflow runs currently returned by repository history.
+- [x] Classify historical failures by workflow and identify whether later successful runs supersede them.
+- [ ] Complete current full-source validation workflow and focused tests.
+- [ ] Resolve any new code or infrastructure failure within max 3 attempts per failure class.
+- [ ] Publish one canonical test result for the final validated HEAD.
+
+### D. Business-process inventory — priority P1
+- [x] Generate candidate inventory and individual bounded trace reports.
+- [x] Add checkpointed per-candidate progress and compact graph indexes.
+- [ ] Run full inventory without the current 3-candidate limit, in bounded batches with checkpoint/resume.
+- [ ] Inspect artifacts and ZIP outputs; confirm all candidates have terminal statuses.
+- [ ] Review cluster quality, missing source, ambiguous objects and candidate truncation.
+- [ ] Distinguish source-declared entry points from heuristic candidates.
+
+### E. Stocktake NAV runtime validation — priority P1, externally gated
+- [x] Prepare ST-001 through ST-008 plan, readiness checklist and static entry-point audit.
+- [x] Record the approved Codeunit 50082 invoice-only exception.
+- [ ] Obtain/read a safe non-production NAV environment and matching Datascrip build.
+- [ ] Capture Table 50063 records, exact test/control Item and Location, Owner and opening balances.
+- [ ] Execute ST-001 through ST-008 and negative/control scenarios.
+- [ ] Compare before/after ledger, value, ownership, warehouse and posted-document evidence.
+- [ ] Mark cases PASS/FAIL only from actual NAV runtime evidence.
+- Constraint: this agent currently has no NAV client/server session or supplied current configuration snapshots. No production operation is authorized.
+
+### F. Broader NAV runtime/SQL evidence — priority P2
+- [x] Add read-only SQL snapshot extraction and lineage orchestration.
+- [ ] Validate SQL extraction against an explicitly configured demo database with least-privilege SELECT access.
+- [ ] Keep SQL and NAV runtime evidence optional and separate from source-only CI.
+
+## Retry and recovery policy
+- Maximum 3 automatic attempts per failure class.
+- Do not blindly retry identical code failures; make a corrective change first.
+- Retry infrastructure failures only when logs support transient infrastructure cause.
+- Preserve old failures in WORKFLOW_FAILURES.md; a later passing run supersedes the affected revision but does not erase history.
+- Continue independent work when an external blocker prevents a runtime-only task.
+
+## Global completion criteria
+- All source-analysis and validation tasks in scope are implemented and verified against the complete Datascrip export.
+- Required tests pass on the final HEAD.
+- No unexplained active or latest unsuperseded failed workflow remains.
+- Inventory and validation artifacts are complete, checksummed, and archived.
+- Runtime-only NAV tests are either backed by actual evidence or explicitly listed as externally blocked.
+- Checkpoints and technical documentation reflect the actual state.

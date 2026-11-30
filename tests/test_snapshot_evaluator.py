@@ -104,3 +104,26 @@ def test_explanation_reports_each_comparison_and_combined_boolean_result():
     assert [item["result"] for item in comparisons] == [True, True]
     assert any(item["kind"] == "boolean" and item["result"] is True
                for item in result["explanation"])
+
+
+def test_evaluates_unqualified_page_field_and_option_from_rec_snapshot():
+    variables, tables = _context()
+    condition = normalize_condition_expression(
+        '"Jenis Transaksi" = "Jenis Transaksi"::ALL'
+    )
+    result = evaluate_condition_snapshot(
+        condition, {"Rec": {"Jenis Transaksi": 2}},
+        variables, tables, default_table_id=50063,
+    )
+    assert result["result"] is True
+    assert result["status"] == "evaluated_from_supplied_snapshot"
+
+
+def test_unqualified_page_field_without_rec_snapshot_is_indeterminate():
+    variables, tables = _context()
+    condition = normalize_condition_expression('"Jenis Transaksi" = \'ALL\'')
+    result = evaluate_condition_snapshot(
+        condition, {}, variables, tables, default_table_id=50063,
+    )
+    assert result["result"] is None
+    assert "snapshot_record_missing:Rec" in result["missing_or_unsupported"]

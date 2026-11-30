@@ -254,3 +254,46 @@ def evaluate_condition_snapshot(tree: dict[str, Any], snapshot: dict[str, Any],
         "missing_or_unsupported": sorted(set(missing)),
         "explanation": explanation,
     }
+
+
+
+def evaluate_control_flow_snapshot(
+    nodes: Any,
+    snapshot: dict[str, Any],
+    variables: dict[str, int],
+    tables: dict[int, dict[str, Any]],
+    default_table_id: int | None = None,
+) -> Any:
+    """Attach conservative IF branch evaluations to an existing control-flow tree."""
+    from .branch_effects import summarize_branch_effects
+
+    def visit(value: Any) -> None:
+        if isinstance(value, list):
+            for child in value:
+                visit(child)
+        elif isinstance(value, dict):
+            for child in list(value.values()):
+                if isinstance(child, (dict, list)):
+                    visit(child)
+            if value.get("type") != "if" or not isinstance(value.get("normalized_condition"), dict):
+                return
+            evaluation = evaluate_condition_snapshot(
+                value["normalized_condition"], snapshot, variables, tables, default_table_id
+            )
+            evaluation["selected_branch"] = (
+                "THEN" if evaluation["result"] is True else
+                "ELSE" if evaluation["result"] is False else "UNKNOWN"
+            )
+            if evaluation["result"] is True:
+                evaluation["branch_effects"] = summarize_branch_effects(value.get("true_branch"))
+            elif evaluation["result"] is False:
+                evaluation["branch_effects"] = summarize_branch_effects(value.get("false_branch"))
+            else:
+                evaluation["branch_effects"] = (
+                    summarize_branch_effects(value.get("true_branch"), "possible_true_branch") +
+                    summarize_branch_effects(value.get("false_branch"), "possible_false_branch")
+                )
+            value["snapshot_evaluation"] = evaluation
+
+    visit(nodes)
+    return nodes

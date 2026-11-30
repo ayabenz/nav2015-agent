@@ -1,9 +1,10 @@
 # Extended Entry-point Static Validation — Datascrip
 
-**Validation run:** [46523815035](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
-**Validated commit:** `b40215fdb9d67a419b44001bbaabe9cd361472d9`  
-**Artifact ID:** `15428742124`  
-**Artifact SHA-256:** `92b274bbba8235748296b0bb44d7301fa652741e7e61b0e78dd8888fb19ce5d4`
+**Validation run:** [46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108)  
+**Validated commit:** `d7bb2168411ab2e8f91d4c0b107206c329db722f`  
+**Artifact ID:** `15430049064`  
+**GitHub artifact SHA-256:** `5bccdb79f6677307b939f6459f6de875388a1b9fbbfe7586bd153b6d795ff44b`  
+**Inner validation ZIP SHA-256:** `7d49b5ff24829bb5b061a547f9259de16f23b685d8b0b8b17e36b03a8d2a937d`
 
 ## Source and graph integrity
 
@@ -20,9 +21,52 @@
 | Dynamic RUN expressions | 1,504 | 810 non-zero indexed targets; 221 unresolved expressions; 473 resolve to object ID 0 and are not indexed |
 | Event Subscriber attributes | 0 | Raw source scan also found 0 EventSubscriber attributes and 0 publisher attributes |
 | Job Queue source evidence | 21 | 20 source-consumer candidates; standard Table 472 is present |
-| Individual Table field triggers | 1,512 | 1,249 OnValidate and 263 OnLookup bodies |
+| Individual Table field triggers | **4,157** | **3,609 OnValidate and 548 OnLookup**; 2,353 have branch/control-flow call mappings |
 
-All 1,512 field triggers have extracted control-flow structures, field identity, and source spans. Branch-call mapping is available for 600 triggers.
+## Corrected Table field trigger extraction
+
+The previous scan reported only 1,512 triggers and was incomplete. Its parser treated indented `BEGIN` statements as section headers and truncated VAR-prefixed bodies. A full artifact audit found 361 old trigger bodies containing only `VAR`.
+
+The parser was corrected to:
+- Recognize NAV object section headers at the exact two-space export indentation.
+- Continue through trigger-local `VAR` declarations until the executable `BEGIN/CASE` body and matching `END`.
+- Keep individual field trigger boundaries separate.
+
+The corrected full-source scan now extracts **4,157** individual field triggers. No extracted trigger body is only `VAR`.
+
+### CUSTOM Table trigger coverage
+
+Origin mapping identifies **280 triggers across 24 CUSTOM Tables**: 238 OnValidate and 42 OnLookup. **157/280** custom triggers have branch-call mappings.
+
+| Table | OnValidate | OnLookup | Branch mappings |
+|---|---:|---:|---:|
+| 50001 | 2 | 0 | 2 |
+| 50003 | 28 | 4 | 12 |
+| 50004 | 14 | 2 | 10 |
+| 50005 | 1 | 0 | 1 |
+| 50008 | 10 | 3 | 11 |
+| 50009 | 0 | 1 | 0 |
+| 50010 | 2 | 0 | 2 |
+| 50013 | 16 | 2 | 15 |
+| 50014 | 6 | 3 | 9 |
+| 50022 | 2 | 0 | 0 |
+| 50025 | 7 | 2 | 9 |
+| 50026 | 16 | 2 | 10 |
+| 50031 | 11 | 2 | 11 |
+| 50032 | 20 | 0 | 11 |
+| 50037 | 10 | 4 | 10 |
+| 50043 | 20 | 4 | 5 |
+| 50044 | 6 | 2 | 3 |
+| 50045 | 7 | 0 | 5 |
+| 50046 | 8 | 3 | 0 |
+| 50050 | 7 | 2 | 9 |
+| 50059 | 1 | 0 | 0 |
+| 50060 | 28 | 4 | 12 |
+| 50061 | 14 | 2 | 10 |
+| 50064 | 2 | 0 | 0 |
+| **Total** | **238** | **42** | **157** |
+
+The full field-level records, bodies, line spans, metadata, and branch mappings are in `extended_entrypoints.json` inside the Actions artifact.
 
 ## Important interpretation
 
@@ -41,4 +85,4 @@ A matching non-production NAV 2015 server/company is still required to verify:
 3. Actual field OnValidate/OnLookup firing through the relevant UI, API, import, and posting routes.
 4. Any runtime event behavior, if event-enabled extensions or platform components exist outside the exported source.
 
-The ZIP artifact is retained in GitHub Actions for 30 days. The artifact contains the machine-readable extraction and summary; this Markdown file preserves the verified counts and evidence boundaries in the repository.
+The ZIP artifact is retained in GitHub Actions for 30 days. This report preserves the verified counts and evidence boundaries in the repository.

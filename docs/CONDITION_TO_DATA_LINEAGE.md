@@ -329,3 +329,22 @@ Record key is missing, the procedure remains without a supplied snapshot and
 its conditions remain UNKNOWN unless a separate per-procedure snapshot was
 provided. This prevents same-named Record variables in different procedures
 from being conflated.
+
+
+### Company-wide object entry-point coverage
+
+`nav_ai.object_coverage.build_object_entrypoint_coverage` classifies every
+object in the dependency graph against exact, indexed source evidence from
+trigger/RunObject declarations, typed object calls, statically resolved RUN
+targets, EventSubscriber/Event publisher declarations, Table field triggers,
+and per-entrypoint direct/reachable call mappings.
+
+The business-process inventory now writes
+`object_entrypoint_coverage.json` and embeds its summary in
+`process_inventory.json/.md`. This report is intended to expose the objects
+that remain outside the currently mapped entry-point evidence, so they can be
+prioritized for further analysis. It does not label such objects unused:
+dynamic calls, external integrations, runtime configuration, unindexed
+triggers and other indirect invocation mechanisms may not appear in the
+static evidence. The coverage ratio measures evidence presence, not business
+process coverage or runtime execution.

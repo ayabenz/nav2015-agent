@@ -1,0 +1,124 @@
+name: NAV Datascrip Candidate Catalog
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - datascrip
+    paths:
+      - ".github/workflows/datascrip-candidate-catalog.yml"
+      - "src/nav_ai/process_discovery.py"
+      - "src/nav_ai/intelligence.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datascrip-candidate-catalog
+  cancel-in-progress: true
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Datascrip branch
+        uses: actions/checkout@v4
+        with:
+          ref: datascrip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install NAV AI project
+        run: python -m pip install -e ".[dev]"
+
+      - name: Verify source archive and generate complete candidate catalog
+        run: |
+          set -euo pipefail
+          test -s data/input/datascrip/datascrip.zip
+          mkdir -p reports/datascrip/business_process/discovery
+          nav-intel --company datascrip --json discover --limit 5000 \
+            > reports/datascrip/business_process/discovery/candidate_catalog.json
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+
+          root = Path("reports/datascrip/business_process/discovery")
+          data = json.loads((root / "candidate_catalog.json").read_text(encoding="utf-8"))
+          candidates = data["candidates"]
+          by_origin = Counter(item.get("origin", "UNKNOWN") for item in candidates)
+          by_type = Counter(item.get("type", "UNKNOWN") for item in candidates)
+
+          lines = [
+              "# Datascrip NAV Candidate Catalog",
+              "",
+              "> Full static discovery catalog of eligible Page, Report, XMLport and Codeunit objects.",
+              "> Scores are heuristic investigation priorities, not confirmed business-process entry points.",
+              "> No source trace or runtime execution is implied by this catalog.",
+              "",
+              "## Coverage",
+              "",
+              f"- Eligible candidates in graph: {data['candidate_count']}",
+              f"- Candidates returned: {data['returned_count']}",
+              f"- Discovery limit: {data['limit']}",
+              "- STANDARD_UNCHANGED objects excluded",
+              "",
+              "## Candidates by origin",
+              "",
+              "| Origin | Count |",
+              "|---|---:|",
+          ]
+          lines.extend(f"| {key} | {value} |" for key, value in sorted(by_origin.items()))
+          lines += ["", "## Candidates by object type", "", "| Type | Count |", "|---|---:|"]
+          lines.extend(f"| {key} | {value} |" for key, value in sorted(by_type.items()))
+          lines += [
+              "",
+              "## Highest-ranked candidates (first 100)",
+              "",
+              "| Rank | Object | Name | Origin | Score | Procedures | Incoming | Outgoing |",
+              "|---:|---|---|---|---:|---:|---:|---:|",
+          ]
+          for rank, item in enumerate(candidates[:100], 1):
+              name = (item.get("name") or "").replace("|", "\\|")
+              lines.append(
+                  f"| {rank} | {item['object']} | {name} | {item['origin']} | "
+                  f"{item['score']} | {item['procedure_count']} | "
+                  f"{item['incoming_edge_count']} | {item['outgoing_edge_count']} |"
+              )
+          lines += [
+              "",
+              "## Interpretation limits",
+              "",
+              "- Ranking uses object type, origin, indexed graph connectivity and procedure count.",
+              "- Low incoming-edge count does not prove external invocation.",
+              "- Page/Report candidates may be helper, lookup, subpage or posting components.",
+              "- CALL graph reachability is static and does not prove runtime execution.",
+              "- Use this catalog to select bounded cohorts for source-level deep tracing.",
+              "",
+          ]
+          (root / "candidate_catalog.md").write_text("\\n".join(lines), encoding="utf-8")
+          print(f"Catalog generated: {data['returned_count']} candidates")
+          print(f"By origin: {dict(by_origin)}")
+          print(f"By type: {dict(by_type)}")
+          PY
+
+      - name: Publish candidate catalog
+        run: |
+          set -euo pipefail
+          test -s reports/datascrip/business_process/discovery/candidate_catalog.json
+          test -s reports/datascrip/business_process/discovery/candidate_catalog.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process/discovery/candidate_catalog.json reports/datascrip/business_process/discovery/candidate_catalog.md
+          if git diff --cached --quiet; then
+            echo "Candidate catalog is unchanged."
+            exit 0
+          fi
+          git commit -m "Generate complete Datascrip NAV candidate catalog"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip

@@ -11,6 +11,7 @@ from typing import Any
 from .entrypoint_intelligence import _source_files
 from .control_flow import analyze_control_flow
 from .branch_effects import summarize_all_branch_effects
+from .semantic_conditions import parse_table_metadata, parse_record_variables, resolve_condition
 from .parser import OBJECT_RE, split_objects
 
 SECTION_RE = re.compile(r"^\s{2,}([A-Z][A-Z0-9 -]*)\s*$")
@@ -41,6 +42,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                 node = f"{typ} {oid}"
                 offset = source.count("\n", 0, match.start())
                 lines = block.splitlines()
+                table_metadata = parse_table_metadata(block, display) if typ == "Table" else None
                 section = ""
                 vars_by_name: dict[str, dict[str, Any]] = {}
                 current_proc = "<object>"
@@ -131,6 +133,53 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                     )
                                     field_entry["control_flow"] = flow
                                     field_entry["branch_effects"] = summarize_all_branch_effects(flow.get("nodes", []))
+                                    field_info = table_metadata["fields"].get(field_name.casefold(), {}) if table_metadata else {}
+                                    field_entry["table_field_metadata"] = field_info or None
+                                    field_entry["table_field_catalog"] = list(table_metadata["fields"].values()) if table_metadata else []
+                                    # Table triggers have implicit Rec/XRec variables. Resolve qualified
+                                    # references against the owning Table export and identify unqualified
+                                    # field identifiers only when they match a unique field name.
+                                    record_vars = parse_record_variables(block)
+                                    record_vars.update({"rec": oid, "xrec": oid})
+                                    field_refs = []
+                                    seen_refs = set()
+                                    def collect_condition_refs(nodes):
+                                        for node_item in nodes:
+                                            if not isinstance(node_item, dict):
+                                                continue
+                                            condition = node_item.get("condition")
+                                            if condition and table_metadata:
+                                                resolved = resolve_condition(condition, record_vars, {oid: table_metadata})
+                                                for ref_item in resolved.get("references", []):
+                                                    ref_key = (ref_item.get("variable", "").casefold(), ref_item.get("field", "").casefold())
+                                                    if ref_key not in seen_refs:
+                                                        seen_refs.add(ref_key)
+                                                        field_refs.append(ref_item)
+                                                condition_code = _mask(condition)
+                                                for field_meta in table_metadata["fields"].values():
+                                                    field_token = field_meta["name"]
+                                                    if re.search(r"(?<![A-Za-z0-9_])" + re.escape(field_token) + r"(?![A-Za-z0-9_])", condition_code, re.I):
+                                                        ref_key = ("<implicit>", field_token.casefold())
+                                                        if ref_key not in seen_refs:
+                                                            seen_refs.add(ref_key)
+                                                            field_refs.append({
+                                                                "variable": "<implicit>", "field": field_token,
+                                                                "table_id": oid, "field_id": field_meta["id"],
+                                                                "data_type": field_meta["data_type"],
+                                                                "option_values": field_meta["option_values"],
+                                                                "resolution": "resolved_table_field",
+                                                                "evidence": "owning_table_field_metadata",
+                                                            })
+                                            for child_key in ("true_branch", "false_branch", "default"):
+                                                child = node_item.get(child_key)
+                                                if isinstance(child, dict):
+                                                    collect_condition_refs([child])
+                                            for arm in node_item.get("arms", []):
+                                                if isinstance(arm, dict):
+                                                    collect_condition_refs([arm])
+                                            collect_condition_refs(node_item.get("children", []))
+                                    collect_condition_refs(flow.get("nodes", []))
+                                    field_entry["condition_field_references"] = field_refs
                                     field_triggers.append(field_entry)
                 object_sources.append({"node": node, "name": name, "source": display, "text": block,
                                        "object_vars": vars_by_name})

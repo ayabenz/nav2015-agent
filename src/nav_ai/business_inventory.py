@@ -196,6 +196,22 @@ def generate_business_process_inventory(
     source_catalog = build_source_catalog(source_roots, wanted_object_keys, symbols)
     progress(f"source catalog complete: {len(source_catalog)} object keys")
 
+    # Reuse the immutable CALL adjacency/procedure index across all candidate
+    # traces instead of rescanning 77k+ edges and all procedures per candidate.
+    call_adjacency: dict[str, list[str]] = {}
+    for src_node, dst_node in graph.execute(
+        "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
+    ):
+        call_adjacency.setdefault(str(src_node), []).append(str(dst_node))
+    known_procedure_nodes = {
+        str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()
+    }
+    call_graph_index = (call_adjacency, known_procedure_nodes)
+    progress(
+        f"shared CALL index ready: {len(call_adjacency)} callers, "
+        f"{len(known_procedure_nodes)} procedures"
+    )
+
     traces: dict[str, dict[str, Any]] = {}
     failures: dict[str, dict[str, str]] = {}
     for candidate_index, candidate in enumerate(mapping["candidates"], 1):
@@ -208,6 +224,7 @@ def generate_business_process_inventory(
                 analyze_conditions=analyze_conditions,
                 max_interprocedural_depth=max_interprocedural_depth,
                 source_catalog=source_catalog,
+                call_graph_index=call_graph_index,
             )
             write_business_process_report(
                 trace, objects_dir / f"{_slug(node)}.md"

@@ -270,3 +270,23 @@ def test_dynamic_run_literal_assignments_are_isolated_per_procedure(tmp_path):
     assert [item["resolved_target"] for item in result["dynamic_run_targets"]] == [
         "Codeunit 50001", "Codeunit 50002"
     ]
+
+
+
+def test_extracts_multiline_table_field_trigger_property(tmp_path):
+    source = tmp_path / "multiline_table.txt"
+    source.write_text("""OBJECT Table 50011 MultiLine
+  FIELDS
+    { 1 ;   ;Lookup Code;Code[20]
+      OnLookup=
+      BEGIN
+        MESSAGE('lookup');
+      END;
+    }
+  CODE
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)])
+    trigger = result["table_field_triggers"][0]
+    assert trigger["trigger"] == "OnLookup"
+    assert "MESSAGE('lookup');" in trigger["body"]
+    assert trigger["line_end"] >= trigger["line_start"]

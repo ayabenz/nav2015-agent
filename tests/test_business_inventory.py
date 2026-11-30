@@ -72,6 +72,10 @@ def test_inventory_writes_root_candidate_cluster_and_trace_reports(tmp_path):
     assert result["trace_failure_count"] == 0
     assert (output / "process_inventory.md").is_file()
     assert (output / "process_inventory.json").is_file()
+    progress = __import__("json").loads((output / "candidate_progress.json").read_text(encoding="utf-8"))
+    assert progress["complete"] is True
+    assert progress["completed_count"] == 2
+    assert progress["traces"]["Codeunit 60001"]["status"] == "generated"
     assert (output / "objects" / "Codeunit_60001.md").is_file()
     assert (output / "objects" / "Codeunit_60001.json").is_file()
     assert result["semantics"]["runtime_evaluated"] is False

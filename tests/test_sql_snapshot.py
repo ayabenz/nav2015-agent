@@ -205,3 +205,7 @@ def test_discovers_record_fields_required_only_by_lookup_lineage():
  assert found["Customer"]["fields"] == ["Blocked"]
  assert found["SalesHeader"]["table_id"] == 36
  assert found["SalesHeader"]["fields"] == ["Sell-to Customer No."]
+ assert len(found["Customer"]["lookup_paths"]) == 1
+ lineage = found["Customer"]["lookup_paths"][0]["field_to_field_lineage"][0]
+ assert lineage["source_variable"] == "SalesHeader"
+ assert lineage["source_field"] == "Sell-to Customer No."

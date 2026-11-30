@@ -195,7 +195,8 @@ jobs:
                     return;
                   }
                   core.notice(`Failure revision is older than current HEAD but no relevant source change was detected for ${completed.name}.`);
-                } else if (!inventoryOutputOnly) {
+                } else if (!inventoryOutputOnly &&
+                  !(completed.conclusion === "success" && completed.name === "NAV Extended Entry-point Runtime Validation")) {
                   core.notice(`Ignoring stale completion for ${completed.name} at ${completed.head_sha}; current HEAD is ${currentHead}.`);
                   return;
                 }

@@ -46,11 +46,25 @@ jobs:
             const event = context.eventName;
             const completed = context.payload.workflow_run;
 
-            async function dispatch(file) {
+            async function dispatch(file, inputs = {}) {
               await github.rest.actions.createWorkflowDispatch({
-                owner, repo, workflow_id: file, ref: branch
+                owner, repo, workflow_id: file, ref: branch,
+                ...(Object.keys(inputs).length ? { inputs } : {})
               });
-              core.notice(`Dispatched ${file} on ${branch}`);
+              core.notice(`Dispatched ${file} on ${branch} with inputs ${JSON.stringify(inputs)}`);
+            }
+
+            async function readBatchState() {
+              try {
+                const { data } = await github.rest.repos.getContent({
+                  owner, repo, path: "reports/datascrip/business_process/batch_state.json", ref: branch
+                });
+                if (Array.isArray(data) || !data.content) return null;
+                return JSON.parse(Buffer.from(data.content, "base64").toString("utf8"));
+              } catch (error) {
+                if (error.status === 404) return null;
+                throw error;
+              }
             }
 
             async function latestRuns(file) {
@@ -88,14 +102,44 @@ jobs:
               }
             }
 
+            async function reportBatchBlocked(run, state) {
+              const title = `Inventory batch blocked at offset ${state.last_offset} (run #${run.run_number})`;
+              const body = [
+                "The inventory workflow completed without a safe next-batch checkpoint.",
+                "",
+                `- Run: ${run.html_url}`,
+                `- Last offset: ${state.last_offset}`,
+                `- Next offset: ${state.next_offset}`,
+                `- Total candidates: ${state.total_candidate_count}`,
+                `- Batch state: ${JSON.stringify(state)}`,
+                "",
+                "Inspect candidate_progress.json and fix the batch checkpoint before resuming."
+              ].join("\\n");
+              const existing = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
+              if (!existing.data.some(i => i.title === title)) {
+                await github.rest.issues.create({ owner, repo, title, body })
+                  .catch(async () => github.rest.issues.create({ owner, repo, title, body }));
+              }
+            }
+
             // A completed workflow advances only the next stage. Failed stages stop the
             // chain and produce a durable issue with the exact run URL.
             if (event === "workflow_run" && completed) {
               const currentBranch = await github.rest.repos.getBranch({ owner, repo, branch });
               const currentHead = currentBranch.data.commit.sha;
               if (completed.head_sha !== currentHead) {
-                core.notice(`Ignoring stale completion for ${completed.name} at ${completed.head_sha}; current HEAD is ${currentHead}.`);
-                return;
+                const comparison = await github.rest.repos.compareCommits({
+                  owner, repo, base: completed.head_sha, head: currentHead
+                });
+                const changed = (comparison.data.files || []).map(file => file.filename);
+                const inventoryOutputOnly = completed.name === "NAV Datascrip Business Process Inventory" &&
+                  !comparison.data.too_large && changed.length > 0 &&
+                  changed.every(path => path.startsWith("reports/datascrip/business_process/"));
+                if (!inventoryOutputOnly) {
+                  core.notice(`Ignoring stale completion for ${completed.name} at ${completed.head_sha}; current HEAD is ${currentHead}.`);
+                  return;
+                }
+                core.notice("Inventory completion published only generated report/checkpoint files; continuing batch orchestration.");
               }
               if (completed.conclusion === "cancelled") {
                 core.notice(`${completed.name} was cancelled; scheduled recovery may resume the current HEAD.`);
@@ -133,7 +177,26 @@ jobs:
                 return;
               }
               if (completed.name === "NAV Datascrip Business Process Inventory") {
-                core.notice("Current pipeline stages completed. Full inventory coverage and runtime-only gates remain governed by repository checkpoints.");
+                const state = await readBatchState();
+                if (!state) {
+                  core.warning("Inventory batch state is missing; scheduled recovery will not guess the next offset.");
+                  return;
+                }
+                if (state.blocked) {
+                  await reportBatchBlocked(completed, state);
+                  core.setFailed("Inventory batch checkpoint is blocked; automatic progression paused.");
+                  return;
+                }
+                if (!state.complete && Number(state.next_offset) < Number(state.total_candidate_count)) {
+                  if (!(await isActive(workflows.inventory))) {
+                    await dispatch(workflows.inventory, {
+                      offset: String(state.next_offset),
+                      limit: String(state.batch_size)
+                    });
+                  }
+                  return;
+                }
+                core.notice(`Candidate inventory batches finished: ${state.total_candidate_count} candidates attempted; ${state.aggregate_trace_success_count} traces generated; ${state.aggregate_trace_failure_count} unavailable.`);
                 return;
               }
             }
@@ -180,6 +243,20 @@ jobs:
               if (stage === "inventory" && !(await hasCurrentRelevantSuccess(workflows.validation, "validation"))) {
                 core.notice("Inventory is gated until extended entry-point validation succeeds for the current relevant source revision.");
                 return;
+              }
+              if (stage === "inventory") {
+                const state = await readBatchState();
+                if (state && state.blocked) {
+                  core.warning("Inventory batch checkpoint is blocked; inspect the batch state issue before resuming.");
+                  return;
+                }
+                if (state && !state.complete && Number(state.next_offset) < Number(state.total_candidate_count)) {
+                  await dispatch(file, {
+                    offset: String(state.next_offset),
+                    limit: String(state.batch_size)
+                  });
+                  return;
+                }
               }
               if (!(await hasCurrentRelevantSuccess(file, stage))) {
                 await dispatch(file);

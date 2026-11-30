@@ -83,6 +83,10 @@ def build_source_catalog(
         # potentially expensive full export scan.
         if labels:
             source_labels = labels
+    wanted_key_set = (
+        {(kind.casefold(), object_id) for kind, object_id in wanted_keys}
+        if wanted_keys is not None else None
+    )
     seen: set[tuple[str, str]] = set()
     for root in source_roots:
         for display_path, source_label, text in _iter_source_texts(root, source_labels):
@@ -99,9 +103,7 @@ def build_source_catalog(
                 if not header:
                     continue
                 header_key = (header.group(1).casefold(), int(header.group(2)))
-                if wanted_keys is not None and header_key not in {
-                    (kind.casefold(), object_id) for kind, object_id in wanted_keys
-                }:
+                if wanted_key_set is not None and header_key not in wanted_key_set:
                     continue
                 line_offset = normalized_text.count("\n", 0, object_match.start())
                 try:

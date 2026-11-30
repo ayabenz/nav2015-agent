@@ -189,10 +189,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Propose NAV CI repair for run $FAILED_RUN_ID"
           git push origin "$repair_branch"
-          gh pr create \
+          if gh pr create \
             --base "$TARGET_BRANCH" \
             --head "$repair_branch" \
             --title "NAV CI repair: $FAILED_WORKFLOW" \
-            --body "Automated repair proposal from OpenCode.\n\nFailed workflow: $FAILED_WORKFLOW\nRun: $FAILED_RUN_URL\n\nThe model job had read-only repository permissions. This PR was created by a separate publisher job. Review the diff and CI evidence before merging."
+            --body "Automated repair proposal from OpenCode.\\n\\nFailed workflow: $FAILED_WORKFLOW\\nRun: $FAILED_RUN_URL\\n\\nReview the diff and CI evidence before merging."; then
+            echo "Pull request created successfully."
+          else
+            compare_url="https://github.com/$GITHUB_REPOSITORY/compare/$TARGET_BRANCH...$repair_branch?expand=1"
+            echo "::warning::GitHub blocked automated PR creation. Enable 'Allow GitHub Actions to create and approve pull requests' in repository Settings > Actions > General, or create the PR manually."
+            echo "Automated PR creation was blocked by repository policy." >> "$GITHUB_STEP_SUMMARY"
+            echo "Create the reviewable PR here: $compare_url" >> "$GITHUB_STEP_SUMMARY"
+          fi
           gh workflow run python-tests.yml --ref "$repair_branch"
           gh workflow run nav-extended-entrypoint-validation.yml --ref "$repair_branch"

@@ -182,3 +182,21 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Persistence workflow run `46530667240` succeeded and committed `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`.
 - ZIP SHA-256: `7d49b5ff24829bb5b061a547f9259de16f23b685d8b0b8b17e36b03a8d2a937d`; Git commit `d4a8916`.
 - Future successful extended-validation runs will persist their ZIP automatically.
+
+
+## Current extended source-validation checkpoint — 2026-12-01
+
+The corrected full-source validation completed successfully at run [46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108), commit `d7bb2168411ab2e8f91d4c0b107206c329db722f`, artifact `15430049064`.
+
+- Source / graph reconciliation: **4,696 / 4,696**, with zero objects missing on either side.
+- Individual Table field triggers: **4,157** (3,609 OnValidate; 548 OnLookup); all 4,157 have control-flow and field identity; 2,353 have branch-call mappings; no body contains only VAR.
+- CUSTOM Table subset: **280 triggers across 24 CUSTOM Tables**, with 157 branch mappings.
+- Typed object-variable calls: 11,022; 9,564 indexed procedures; 1,419 built-in/platform methods; 39 previously classified unresolved. A follow-up parser now checks Query member names against Query ELEMENTS metadata, separating verified Query column references from the remaining unresolved Codeunit members.
+- Dynamic RUN: 1,504; 810 non-zero indexed targets; 221 unresolved expressions; 473 PAGE.RUN(0) special default-page dispatch expressions, not missing object IDs.
+- EventSubscriber and publisher attributes: zero in the complete source export.
+- Job Queue evidence: 21 records, including standard Table 472 and 20 source-consumer candidates. No configured Job Queue Entry or execution is proven.
+- Latest full unit suite: **242 passed, 1 skipped**, run `46530745281`.
+- Follow-up full validation run `46530460207` is still running on the PAGE.RUN(0) classification change; the newest Query-ELEMENTS-aware validation is queued as `46530745249` and was superseded/cancelled by later commits. A fresh run will be required after the current validation slot releases.
+- Inventory batch 0 run `46525972567` succeeded: 10/785 candidates, 10 traces successful, 0 failures. Run `46527085793` is a push-triggered duplicate offset-0 run from older source commit `6c9d5f34`; it remains active. Its output is stale after subsequent relevant source changes and must not advance the current 785-candidate inventory. Scheduled recovery should restart offset 0 after it releases the inventory concurrency group.
+- Artifact ZIP is persisted in Git at `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`; persistence workflow run `46530667240` succeeded.
+- Real NAV runtime execution remains blocked on the non-production NAV 2015 environment in issue #4. Static CI does not prove invocation, event dispatch, Job Queue execution, trigger firing, commit, or execution order.

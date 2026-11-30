@@ -190,7 +190,7 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Balanced parsing now handles nested function arguments and quoted object names containing parentheses. It records all arguments and source line.
 - Unquoted object names resolve only when explicitly qualified by the matching NAV object type; bare variable-like identifiers stay unresolved unless separately bound.
 - PAGE.RUN(0) counts are split by whether a second Record argument exists.
-- Tests: **243 passed, 1 skipped** (46533565678).
+- Tests: **243 passed, 1 skipped** (46534217497).
 - Validation 46531214704 is still running on pre-hardening commit f4f84bcd; the runner was updated to dispatch a fresh scan automatically when that run completes stale.
 
 

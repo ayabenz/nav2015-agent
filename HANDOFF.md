@@ -129,3 +129,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 
 
 - Previous artifact audit: 361/1,512 trigger bodies were truncated to only `VAR` (26 were CUSTOM). Do not rely on the old trigger count or old branch-mapping totals; use the corrected scan artifact.
+
+
+## Workflow failure audit
+
+- `46454124171`: inventory Python SyntaxError from literal newline escaping; fixed, later inventory succeeded.
+- `46459835129` / `46460046221`: missing typed-object-run edge classification; fixed and regression tests now pass.
+- `46528136680` / `46528160586`: Table field trigger test exposed section-header/VAR-body extraction bug; fixed. Latest tests `46528341166`: 241 passed, 1 skipped.
+- Runner regex/stale-completion failures are superseded by successful runs `46529027694` and `46529036070`.
+- Auto-created issues #8 and #9 were closed after the fixes. Only the real NAV runtime environment prerequisite remains open as issue #4 (plus the stocktake behavior documentation issue #3).

@@ -29,7 +29,24 @@ def _mask(text: str) -> str:
     text = re.sub(r"//[^\n]*", " ", text)
     return re.sub(r"\{[^{}]*\}", " ", text)
 
-def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[str, Any]:
+
+
+
+def _mask_comments_preserve_strings(text: str) -> str:
+    """Remove C/AL comments while retaining quoted RUN object names."""
+    literals: list[str] = []
+
+    def preserve(match: re.Match[str]) -> str:
+        literals.append(match.group(0))
+        return f"\\x00LITERAL{len(literals) - 1}\\x00"
+
+    text = re.sub(r"'(?:[^']|'')*'|\\"(?:[^\\"]|\\"\\")*\\"", preserve, text)
+    text = re.sub(r"//[^\\n]*", " ", text)
+    text = re.sub(r"\\{[^{}]*\\}", " ", text)
+    for index, literal in enumerate(literals):
+        text = text.replace(f"\\x00LITERAL{index}\\x00", literal)
+    return text
+\ndef discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[str, Any]:
     typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
     object_sources: list[dict[str, Any]] = []
     source_items = [
@@ -236,7 +253,8 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                         key: next(iter(values)) for key, values in literal_assignments.items()
                         if len(values) == 1
                     }
-                    for run_match in RUN_RE.finditer(clean):
+                    run_source = _mask_comments_preserve_strings(scope_source)
+                    for run_match in RUN_RE.finditer(run_source):
                         kind = run_match.group(1).title().replace("Xmlport", "XMLport")
                         expr = run_match.group(2).strip()
                         normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\s*::\s*", "", expr, flags=re.I).strip()

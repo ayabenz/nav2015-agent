@@ -31,7 +31,7 @@ The token is not exposed to source scripts or artifacts.
 
 ## Current limitations / gates
 
-- The inventory workflow currently uses `--limit 3`; a successful inventory stage therefore represents only its configured three-candidate batch, not complete company-wide inventory. The runner does not falsely mark the overall project complete.
+- Legacy inventory runs used `--limit 3`. The current workflow defaults to batches of 10 and the runner continues sequentially using a committed batch manifest. A successful batch is not full company-wide coverage.
 - The pipeline is sequential and bounded to the three configured workflows. Further inventory batching needs an explicit resumable cursor/offset in the inventory implementation before it can safely advance batches.
 - Static source validation is not NAV runtime execution. Event dispatch, Job Queue execution, Table field trigger firing, posting and database effects require a safe matching NAV 2015 environment and runtime evidence.
 - The runner does not claim that ChatGPT remains active in the background. GitHub Actions executes the repository workflows independently; ChatGPT-based diagnosis or source repair still requires an active agent/session or a separately configured coding agent.
@@ -53,7 +53,7 @@ The discovery, mapping, and inventory commands now accept `--offset` in addition
 
 Use a distinct `--output-dir` for each batch so a later batch does not overwrite the previous batch's inventory summary or progress checkpoint. The progress file distinguishes `batch_complete` from global `complete`; global completion is true only when `offset + completed_count` reaches the total ranked candidate count.
 
-The current scheduled inventory workflow remains deliberately capped at three candidates. Offset support enables disjoint batches, but an automated all-785-candidate batch controller and merged global inventory report are not yet implemented. Do not mark the inventory complete based on one successful batch.
+The current inventory workflow defaults to a 10-candidate batch. Sequential batch progression is implemented through `batch_state.json`; a merged global process-inventory report is not yet generated. Do not mark inventory complete based on one successful batch.
 
 
 ### Automatic batch progression

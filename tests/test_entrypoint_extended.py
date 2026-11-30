@@ -451,6 +451,8 @@ def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
       PAGE.RUN(PAGE::"Chart of Accounts (G/L)");
       PAGE.RUN(PAGE::Routing);
       PAGE.RUN(PageID);
+      PAGE.RUN(0, Rec);
+      PAGE.RUN(0);
       REPORT.RUN(GetReportID(UserID, Usage));
     END;
 """, encoding="utf-8")
@@ -460,6 +462,10 @@ def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
     assert by_expression['PAGE::"Chart of Accounts (G/L)"']["resolved_target"] == "Page 50071"
     assert by_expression["PAGE::Routing"]["resolved_target"] == "Page 50072"
     assert by_expression["PageID"]["resolved_target"] is None
+    page_zero = [item for item in result["dynamic_run_targets"] if item["resolved_target"] == "Page 0"]
+    assert len(page_zero) == 2
+    assert sorted(item["argument_count"] for item in page_zero) == [1, 2]
+    assert sorted(item["arguments"] for item in page_zero) == [["0"], ["0", "Rec"]]
     nested = by_expression["GetReportID(UserID, Usage)"]
     assert nested["resolved_target"] is None
     assert nested["arguments"] == ["GetReportID(UserID, Usage)"]

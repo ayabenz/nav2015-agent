@@ -43,7 +43,7 @@ jobs:
         run: python -m pip install -e ".[dev]"
 
       - name: Run focused unit tests
-        run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py
+        run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py
 
       - name: Validate full Datascrip source archive
         run: |

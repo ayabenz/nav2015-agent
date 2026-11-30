@@ -154,3 +154,6 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Added a regression test proving both OnValidate and OnLookup bodies are extracted separately and the first field does not absorb the second.
 - Current full tests: **241 passed, 1 skipped**, run `46528341166`.
 - Full-source validation after this parser correction is running as `46528341108`; its new trigger counts and artifact must replace the earlier 1,512-trigger figures when complete.
+
+
+- Audit of the previous 1,512-trigger artifact found **361 trigger bodies containing only `VAR`**, including 26 CUSTOM triggers. The old trigger count and branch-mapping coverage are therefore provisional; the corrected full-source scan must replace them.

@@ -469,9 +469,10 @@ def main(argv: list[str] | None = None) -> int:
                 if args.sql_table:
                     if source_table_id is None:
                         raise ValueError("--sql-table requires a static SourceTable=Table<ID>")
-                    fields = args.field or discover_source_table_fields(
-                        source, args.source_file, tables[source_table_id]
-                    )
+                    fields = list(args.field)
+                    for field_name in discovered.get("rec", {}).get("fields", []):
+                        if field_name.casefold() not in {name.casefold() for name in fields}:
+                            fields.append(field_name)
                     if not fields:
                         raise ValueError("No current-record fields found in IF/CASE predicates; provide --field explicitly")
                     if not args.where:

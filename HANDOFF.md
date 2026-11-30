@@ -207,3 +207,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - 60-minute agent timeout / 70-minute job timeout.
 - First end-to-end execution is not yet verified; API key, provider quota, and OpenCode OIDC/App-token exchange must be confirmed by a real run.
 - NAV runtime behavior still requires a matching NAV 2015 runtime environment; static analysis must not be reported as runtime verification.
+
+
+## OpenCode auto-repair security hardening
+
+- The auto-repair workflow now separates an OpenCode workspace-only repair job (read-only GitHub permissions) from a publisher job (write permissions, no OpenAI key).
+- OpenCode emits a patch artifact; publisher creates an opencode/repair-* branch and PR, then dispatches tests and extended validation on that branch. No automatic merge.
+- Exact OPENAI_API_KEY leak check runs before patch upload.
+- Workflow syntax validated by no-op runs 46535538211 / 46535551187 (datascrip) and 46535543465 / 46535235549 (main); all skipped as intended.
+- Still requires repository secret OPENAI_API_KEY. Secret presence is not observable through the current repository API, and the first real model/API/PR execution remains unverified.

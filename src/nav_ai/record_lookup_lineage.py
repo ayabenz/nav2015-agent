@@ -227,3 +227,43 @@ def remap_record_lookup_lineage_through_call(
             mapped["runtime_evaluated"] = False
             remapped.append(mapped)
     return remapped
+
+
+def analyze_interprocedural_record_lookup_lineage(
+    caller_source: str,
+    callee_source: str,
+    callee_procedure: str,
+    callee_filter_analysis: dict[str, Any],
+    caller_file: str = "<caller>",
+    callee_file: str = "<callee>",
+) -> dict[str, Any]:
+    """Bind callee lookup lineage to caller variables at direct static call sites.
+
+    This composes the direct-call binder with the conservative lineage remapper.
+    It intentionally consumes already-analyzed callee lookup records; source
+    parsing, lookup extraction and caller/callee procedure discovery remain
+    explicit inputs rather than guessed from graph reachability.
+    """
+    from .interprocedural import analyze_direct_call_bindings
+
+    binding = analyze_direct_call_bindings(
+        caller_source, callee_source, callee_procedure, caller_file, callee_file
+    )
+    lookups = callee_filter_analysis.get("lookups", [])
+    propagated = remap_record_lookup_lineage_through_call(lookups, binding)
+    return {
+        "analysis": "interprocedural_record_lookup_lineage",
+        "callee": binding.get("callee"),
+        "call_sites": binding.get("call_sites", []),
+        "propagated_lookups": propagated,
+        "call_site_count": len(binding.get("call_sites", [])),
+        "propagated_lookup_count": len(propagated),
+        "runtime_evaluated": False,
+        "limitations": [
+            "Only direct receiver.Procedure(...) call syntax is bound.",
+            "Caller and callee source exports and the exact callee procedure are explicit inputs.",
+            "Callee lookup analysis must already be produced by the intraprocedural analyzer.",
+            "This maps symbolic Record variable names; it does not transfer SQL row values or prove call execution.",
+            "Multiple call sites produce separate alternatives; no call-path execution order is inferred.",
+        ],
+    }

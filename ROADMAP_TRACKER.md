@@ -421,7 +421,8 @@ These are separate historical runs with different collection scopes. They must n
 - [x] Integrate extended evidence into automatic inventory as `extended_entrypoints.json`.
 - [x] Document evidence semantics and limitations.
 - [x] Resolve typed object variables per object/procedure scope; procedure-local declarations shadow object-level declarations and literal RUN assignments are scoped to the procedure.
-- [ ] Resolve variable aliases, assignments through branches, computed object IDs and function-return RUN targets.
+- [x] Resolve unambiguous numeric assignment aliases and alias chains within each procedure scope; conflicting assignments remain unresolved.
+- [ ] Resolve branch-dependent assignments, computed object IDs and function-return RUN targets.
 - [x] Resolve numeric and uniquely named RUN targets plus unambiguous literal numeric assignments.
 - [ ] Resolve branch-dependent assignments, aliases, computed expressions and function-return RUN targets.
 - [x] Map EventSubscriber declarations to matching IntegrationEvent / BusinessEvent / InternalEvent publisher declarations by object identity and event name. Static CALL-graph caller candidates are attached; proving runtime publisher invocation remains open.
@@ -431,7 +432,8 @@ These are separate historical runs with different collection scopes. They must n
 - [x] Integrate field-trigger CALL paths and source IF/ELSE/CASE structure plus branch-effect inventory into per-field evidence.
 - [x] Attach company-wide Table field metadata to individual field triggers; resolve qualified Record.Field and uniquely matching implicit owning-Table field references in IF/ELSE/CASE conditions, including OptionString members.
 - [x] Aggregate downstream Table READ/WRITE usage from reachable procedures with contributing call paths.
-- [ ] Correlate downstream effects to individual branch paths and propagate assignment/filter value provenance through interprocedural calls.
+- [x] Map local procedure calls and downstream Table READ/WRITE effects independently for each IF/ELSE branch and CASE arm in Table field triggers.
+- [ ] Propagate assignment/filter value provenance and branch constraints through interprocedural calls.
 - [ ] Run full CI on the current branch head and publish the canonical result.
 
 **Evidence boundary:** source-level typed calls, RUN expressions, subscriber attributes, Job Queue references and field trigger bodies are static declarations. None proves runtime invocation. Actual configured Job Queue rows require an explicitly supplied NAV snapshot; runtime invocation requires execution telemetry or equivalent evidence.

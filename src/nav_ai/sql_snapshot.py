@@ -175,6 +175,10 @@ def discover_condition_record_fields(
     # This ensures the first snapshot contains the values required to derive
     # later SELECT parameters without guessing relationships from field names.
     for lookup in filter_flow.get("lookups", []):
+        target_key = str(lookup.get("record_variable", "")).casefold()
+        target_info = discovered.get(target_key)
+        if target_info is not None and lookup.get("field_to_field_lineage"):
+            target_info.setdefault("lookup_paths", []).append(lookup)
         for lineage in lookup.get("field_to_field_lineage", []):
             variable = str(lineage.get("source_variable", "")).strip()
             field_name = str(lineage.get("source_field", "")).strip()

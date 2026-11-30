@@ -128,7 +128,7 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Full source validation run `46528341108` succeeded. Corrected counts are 4,157 triggers (3,609 OnValidate, 548 OnLookup), 2,353 branch/control-flow mappings, and 280 CUSTOM triggers across 24 Tables (157 mapped).
 
 
-- Previous artifact audit: 361/1,512 trigger bodies were truncated to only `VAR` (26 were CUSTOM). Do not rely on the old trigger count or old branch-mapping totals; use the corrected scan artifact.
+- Previous artifact audit: 361/1,512 trigger bodies were truncated to only `VAR` (26 were CUSTOM). The corrected scan now extracts 4,157 triggers and has zero VAR-only bodies; use the corrected report and artifact.
 
 
 ## Workflow failure audit

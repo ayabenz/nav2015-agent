@@ -1,4 +1,5 @@
 name: NAV Datascrip Custom Process Wave 003
+# Refresh cohort evidence with SourceTable-aware current-record field resolution.
 # Trigger-enabled revision after initial workflow registration.
 
 on:

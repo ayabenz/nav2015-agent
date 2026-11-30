@@ -6,6 +6,7 @@ resolve dynamic dispatch, or infer runtime values.
 from __future__ import annotations
 
 import re
+import textwrap
 from typing import Any
 
 from .parser import parse_nav_text, split_objects
@@ -95,6 +96,10 @@ def _object(source: str, source_file: str) -> tuple[dict[str, Any], str]:
     if len(objects) != 1:
         raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
     _, block = objects[0]
+    # Test fixtures and some copied NAV exports may indent the whole object.
+    # Normalize only common leading indentation so CODE/section headers remain
+    # recognizable by the shared NAV parser without changing relative offsets.
+    block = textwrap.dedent(block)
     return parse_nav_text(block, source_file), block
 
 

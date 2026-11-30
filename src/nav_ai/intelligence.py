@@ -513,7 +513,10 @@ def main(argv: list[str] | None = None) -> int:
                                 else:
                                     unresolved_reasons[key] = derived.get("status", "lookup_not_ready")
                             unique_candidates = {
-                                tuple(sorted((str(name).casefold(), value) for name, value in candidate.items()))
+                                tuple(sorted(
+                                    (str(name).casefold(), type(value).__name__, repr(value))
+                                    for name, value in candidate.items()
+                                ))
                                 for candidate in candidates
                             }
                             if len(unique_candidates) == 1:

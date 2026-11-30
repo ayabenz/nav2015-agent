@@ -1,4 +1,5 @@
 name: NAV Autonomous Project Runner
+# Keep synchronized with main: workflow_run and schedule use the default-branch copy.
 
 on:
   workflow_dispatch:

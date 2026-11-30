@@ -6,12 +6,12 @@
 ## 1. Analysis scope
 
 - Start: `Page 47`
-- Maximum call depth: 2
-- Procedures discovered: 74
-- CALL edges: 93
-- Procedures with condition analysis: 74
-- Table metadata loaded: 0
-- Traversal truncated: False
+- Maximum call depth: `2`
+- Procedures discovered: `74`
+- CALL edges: `93`
+- Procedures with condition analysis: `74`
+- Table metadata loaded: `0`
+- Traversal truncated: `False`
 
 ## 2. Process summary
 
@@ -1694,7 +1694,1378 @@
 
 ---
 
-## 4. Aggregate table usage
+## 4. Condition-to-data lineage
+
+### Page 47.InsertExtendedText
+
+IF condition: TransferExtendedText.SalesCheckIfAnyExtText(Rec,Unconditionally)
+- Source: AllObjects.txt:3068986
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Rec, Unconditionally
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TransferExtendedText.MakeUpdate
+- Source: AllObjects.txt:3068991
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TransferExtendedText.SalesCheckIfAnyExtText(Rec,Unconditionally)) = True
+    - Unresolved incoming values: TransferExtendedText.MakeUpdate
+  - Incoming path 2: IF (TransferExtendedText.SalesCheckIfAnyExtText(Rec,Unconditionally)) = False
+    - Unresolved incoming values: TransferExtendedText.MakeUpdate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 47.NoOnAfterValidate
+
+IF condition: (Type = Type::"Charge (Item)") AND ("No." <> xRec."No.") AND          (xRec."No." <> '')
+- Source: AllObjects.txt:3069036
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 47.QuantityOnAfterValidate
+
+IF condition: Reserve = Reserve::Always
+- Source: AllObjects.txt:3069049
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Reserve
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 47.RedistributeTotalsOnAfterValidate
+
+IF condition: DocumentTotals.SalesCheckNumberOfLinesLimit(SalesHeader)
+- Source: AllObjects.txt:3069068
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesHeader
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 47.UnitofMeasureCodeOnAfterValida
+
+IF condition: Reserve = Reserve::Always
+- Source: AllObjects.txt:3069057
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Reserve
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 47.UpdateAllowed
+
+IF condition: UpdateAllowedVar = FALSE
+- Source: AllObjects.txt:3069021
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: UpdateAllowedVar
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 353.ShowItemAvailFromSalesLine
+
+CASE condition: AvailabilityType
+- Source: AllObjects.txt:2790537
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailByDate(Item,FIELDCAPTION("Shipment Date"),"Shipment Date",NewDate)
+- Source: AllObjects.txt:2790539
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::Date)
+    - Unresolved incoming values: Item, NewDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailVariant(Item,FIELDCAPTION("Variant Code"),"Variant Code",NewVariantCode)
+- Source: AllObjects.txt:2790542
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::Variant)
+    - Unresolved incoming values: Item, NewVariantCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailByLoc(Item,FIELDCAPTION("Location Code"),"Location Code",NewLocationCode)
+- Source: AllObjects.txt:2790545
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::Location)
+    - Unresolved incoming values: Item, NewLocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailByEvent(Item,FIELDCAPTION("Shipment Date"),"Shipment Date",NewDate,FALSE)
+- Source: AllObjects.txt:2790548
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::"Event")
+    - Unresolved incoming values: Item, NewDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AsmToOrderExists(AsmHeader)
+- Source: AllObjects.txt:2790551
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::BOM)
+    - Unresolved incoming values: AsmHeader
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailByBOMLevel(Item,FIELDCAPTION("Shipment Date"),"Shipment Date",NewDate)
+- Source: AllObjects.txt:2790554
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::BOM) -> IF (AsmToOrderExists(AsmHeader)) = False
+    - Unresolved incoming values: Item, NewDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 378.InsertSalesExtText
+
+IF condition: ToSalesLine.FIND('>')
+- Source: AllObjects.txt:2794830
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: LineSpacing = 0
+- Source: AllObjects.txt:2794834
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ToSalesLine.FIND('>')) = True
+    - LineSpacing := (ToSalesLine."Line No." - SalesLine."Line No.") DIV           (1 + TmpExtTextLine.COUNT) (source line 2794831)
+      - Upstream ToSalesLine."Line No." has no tracked assignment on this path
+      - Upstream SalesLine."Line No." has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TmpExtTextLine.FIND('-')
+- Source: AllObjects.txt:2794842
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ToSalesLine.FIND('>')) = True -> IF (LineSpacing = 0) = True
+  - Incoming path 2: IF (ToSalesLine.FIND('>')) = True -> IF (LineSpacing = 0) = False
+  - Incoming path 3: IF (ToSalesLine.FIND('>')) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 378.SalesCheckIfAnyExtText
+
+IF condition: SalesLine."Line No." <> 0
+- Source: AllObjects.txt:2794627
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesLine."Line No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Unconditionally
+- Source: AllObjects.txt:2794632
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesLine."Line No." <> 0) = True
+    - Unresolved incoming values: Unconditionally
+  - Incoming path 2: IF (SalesLine."Line No." <> 0) = False
+    - Unresolved incoming values: Unconditionally
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: SalesLine.Type
+- Source: AllObjects.txt:2794635
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GLAcc.GET(SalesLine."No.")
+- Source: AllObjects.txt:2794640
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesLine."Line No." <> 0) = False -> IF (Unconditionally) = False -> CASE SalesLine.Type IN (SalesLine.Type::"G/L Account")
+    - Unresolved incoming values: SalesLine."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Item.GET(SalesLine."No.")
+- Source: AllObjects.txt:2794645
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesLine."Line No." <> 0) = False -> IF (Unconditionally) = False -> CASE SalesLine.Type IN (SalesLine.Type::Item)
+    - Unresolved incoming values: SalesLine."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Res.GET(SalesLine."No.")
+- Source: AllObjects.txt:2794650
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesLine."Line No." <> 0) = False -> IF (Unconditionally) = False -> CASE SalesLine.Type IN (SalesLine.Type::Resource)
+    - Unresolved incoming values: SalesLine."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AutoText
+- Source: AllObjects.txt:2794655
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesLine."Line No." <> 0) = True -> IF (Unconditionally) = True
+    - AutoText := TRUE (source line 2794633)
+  - Incoming path 2: IF (SalesLine."Line No." <> 0) = False -> IF (Unconditionally) = True
+    - AutoText := TRUE (source line 2794633)
+  - Incoming path 3: IF (SalesLine."Line No." <> 0) = True -> IF (Unconditionally) = False -> CASE SalesLine.Type IN (SalesLine.Type::" ")
+    - AutoText := TRUE (source line 2794637)
+  - 15 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: SalesLine."Document Type"
+- Source: AllObjects.txt:2794660
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 56.ApplyInvDiscBasedOnAmt
+
+IF condition: (InvDiscBaseAmount = 0) AND (InvoiceDiscountAmount > 0)
+- Source: AllObjects.txt:2762909
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - InvDiscBaseAmount := TempVATAmountLine.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 2762907)
+    - Unresolved incoming values: InvoiceDiscountAmount
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 56.GetCustInvoiceDiscountPct
+
+IF condition: "Invoice Discount Amount" = 0
+- Source: AllObjects.txt:2762949
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "Invoice Discount Calculation"
+- Source: AllObjects.txt:2762952
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT CustInvDiscRecExists("Invoice Disc. Code")
+- Source: AllObjects.txt:2762956
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Invoice Discount Amount" = 0) = False -> CASE "Invoice Discount Calculation" IN ("Invoice Discount Calculation"::"%")
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Amount = 0
+- Source: AllObjects.txt:2762964
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Invoice Discount Amount" = 0) = False -> CASE "Invoice Discount Calculation" IN ("Invoice Discount Calculation"::Amount)
+    - Unresolved incoming values: Amount
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Prices Including VAT"
+- Source: AllObjects.txt:2762967
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Invoice Discount Amount" = 0) = False -> CASE "Invoice Discount Calculation" IN ("Invoice Discount Calculation"::Amount) -> IF (Amount = 0) = True
+  - Incoming path 2: IF ("Invoice Discount Amount" = 0) = False -> CASE "Invoice Discount Calculation" IN ("Invoice Discount Calculation"::Amount) -> IF (Amount = 0) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 57.SalesRedistributeInvoiceDiscountAmounts
+
+IF condition: "Recalculate Invoice Disc."
+- Source: AllObjects.txt:2763191
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 57.SalesUpdateTotalsControls
+
+IF condition: CurrentSalesLine."Document No." = ''
+- Source: AllObjects.txt:2763122
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrentSalesLine."Document No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT RefreshMessageEnabled
+- Source: AllObjects.txt:2763128
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentSalesLine."Document No." = '') = True
+    - RefreshMessageEnabled := SalesCalcDiscountByType.ShouldRedistributeInvoiceDiscountAmount(TotalSalesHeader) (source line 2763126)
+      - Upstream TotalSalesHeader has no tracked assignment on this path
+  - Incoming path 2: IF (CurrentSalesLine."Document No." = '') = False
+    - RefreshMessageEnabled := SalesCalcDiscountByType.ShouldRedistributeInvoiceDiscountAmount(TotalSalesHeader) (source line 2763126)
+      - Upstream TotalSalesHeader has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: RefreshMessageEnabled
+- Source: AllObjects.txt:2763135
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentSalesLine."Document No." = '') = True -> IF (NOT RefreshMessageEnabled) = True
+    - Unresolved incoming values: RefreshMessageEnabled
+  - Incoming path 2: IF (CurrentSalesLine."Document No." = '') = False -> IF (NOT RefreshMessageEnabled) = True
+    - Unresolved incoming values: RefreshMessageEnabled
+  - Incoming path 3: IF (CurrentSalesLine."Document No." = '') = True -> IF (NOT RefreshMessageEnabled) = False
+    - Unresolved incoming values: RefreshMessageEnabled
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7000.GetSalesLineLineDisc
+
+IF condition: NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")
+- Source: AllObjects.txt:2937483
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TempSalesLineDisc."Unit of Measure Code", TempSalesLineDisc."Minimum Quantity"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])
+- Source: AllObjects.txt:2937489
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True
+    - Unresolved incoming values: TempSalesLineDisc."Currency Code"
+  - Incoming path 2: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = False
+    - Unresolved incoming values: TempSalesLineDisc."Currency Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT (TempSalesLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])
+- Source: AllObjects.txt:2937495
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = True
+    - Unresolved incoming values: TempSalesLineDisc."Unit of Measure Code"
+  - Incoming path 2: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = False -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = True
+    - Unresolved incoming values: TempSalesLineDisc."Unit of Measure Code"
+  - Incoming path 3: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = False
+    - Unresolved incoming values: TempSalesLineDisc."Unit of Measure Code"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempSalesLineDisc."Starting Date" > SalesHeaderStartDate(SalesHeader,DateCaption)
+- Source: AllObjects.txt:2937501
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
+    - Unresolved incoming values: TempSalesLineDisc."Starting Date", SalesHeader, DateCaption
+  - Incoming path 2: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = False -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
+    - Unresolved incoming values: TempSalesLineDisc."Starting Date", SalesHeader, DateCaption
+  - Incoming path 3: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = False -> IF (NOT (TempSalesLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
+    - Unresolved incoming values: TempSalesLineDisc."Starting Date", SalesHeader, DateCaption
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7000.GetSalesLinePrice
+
+IF condition: NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")
+- Source: AllObjects.txt:2937433
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TempSalesPrice."Unit of Measure Code", TempSalesPrice."Minimum Quantity"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])
+- Source: AllObjects.txt:2937439
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True
+    - Unresolved incoming values: TempSalesPrice."Currency Code"
+  - Incoming path 2: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = False
+    - Unresolved incoming values: TempSalesPrice."Currency Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])
+- Source: AllObjects.txt:2937445
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True
+    - Unresolved incoming values: TempSalesPrice."Unit of Measure Code"
+  - Incoming path 2: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = False -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True
+    - Unresolved incoming values: TempSalesPrice."Unit of Measure Code"
+  - Incoming path 3: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = False
+    - Unresolved incoming values: TempSalesPrice."Unit of Measure Code"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempSalesPrice."Starting Date" > SalesHeaderStartDate(SalesHeader,DateCaption)
+- Source: AllObjects.txt:2937451
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
+    - Unresolved incoming values: TempSalesPrice."Starting Date", SalesHeader, DateCaption
+  - Incoming path 2: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = False -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
+    - Unresolved incoming values: TempSalesPrice."Starting Date", SalesHeader, DateCaption
+  - Incoming path 3: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = False -> IF (NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
+    - Unresolved incoming values: TempSalesPrice."Starting Date", SalesHeader, DateCaption
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT "Allow Line Disc."
+- Source: AllObjects.txt:2937466
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True -> IF (TempSalesPrice."Starting Date" > SalesHeaderStartDate(SalesHeader,DateCaption)) = True
+  - Incoming path 2: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = False -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True -> IF (TempSalesPrice."Starting Date" > SalesHeaderStartDate(SalesHeader,DateCaption)) = True
+  - Incoming path 3: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = False -> IF (NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True -> IF (TempSalesPrice."Starting Date" > SalesHeaderStartDate(SalesHeader,DateCaption)) = True
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000832.DeleteLine
+
+IF condition: DeleteItemTracking
+- Source: AllObjects.txt:3004704
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DeleteItemTracking
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000832.DeleteLineConfirm
+
+IF condition: ReservMgt.DeleteItemTrackingConfirm
+- Source: AllObjects.txt:3004693
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ReservMgt.DeleteItemTrackingConfirm
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 353.ShowItemAvailByDate
+
+IF condition: FieldCaption <> ''
+- Source: AllObjects.txt:2791003
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FieldCaption
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK
+- Source: AllObjects.txt:2791007
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True
+    - Unresolved incoming values: ItemAvailByPeriods.RUNMODAL, ACTION
+  - Incoming path 2: IF (FieldCaption <> '') = False
+    - Unresolved incoming values: ItemAvailByPeriods.RUNMODAL, ACTION
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OldDate <> NewDate
+- Source: AllObjects.txt:2791009
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+      - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
+    - Unresolved incoming values: OldDate
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+      - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
+    - Unresolved incoming values: OldDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)
+- Source: AllObjects.txt:2791010
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True -> IF (OldDate <> NewDate) = True
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+      - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldDate
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True -> IF (OldDate <> NewDate) = True
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+      - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 353.ShowItemAvailByEvent
+
+IF condition: FieldCaption <> ''
+- Source: AllObjects.txt:2790965
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FieldCaption
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: IncludeForecast
+- Source: AllObjects.txt:2790968
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True
+    - Unresolved incoming values: IncludeForecast
+  - Incoming path 2: IF (FieldCaption <> '') = False
+    - Unresolved incoming values: IncludeForecast
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ForecastName <> ''
+- Source: AllObjects.txt:2790970
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True
+    - Unresolved incoming values: ForecastName
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (IncludeForecast) = True
+    - Unresolved incoming values: ForecastName
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ItemAvailByEvent.RUNMODAL = ACTION::LookupOK
+- Source: AllObjects.txt:2790973
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True
+    - Unresolved incoming values: ItemAvailByEvent.RUNMODAL, ACTION
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True
+    - Unresolved incoming values: ItemAvailByEvent.RUNMODAL, ACTION
+  - Incoming path 3: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = False
+    - Unresolved incoming values: ItemAvailByEvent.RUNMODAL, ACTION
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NewDate <> 0D) AND (NewDate <> OldDate)
+- Source: AllObjects.txt:2790975
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+      - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
+    - Unresolved incoming values: OldDate
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+      - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
+    - Unresolved incoming values: OldDate
+  - Incoming path 3: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = False -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+      - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
+    - Unresolved incoming values: OldDate
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)
+- Source: AllObjects.txt:2790976
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True -> IF ((NewDate <> 0D) AND (NewDate <> OldDate)) = True
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+      - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldDate
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True -> IF ((NewDate <> 0D) AND (NewDate <> OldDate)) = True
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+      - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldDate
+  - Incoming path 3: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = False -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True -> IF ((NewDate <> 0D) AND (NewDate <> OldDate)) = True
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+      - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldDate
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 353.ShowItemAvailByLoc
+
+IF condition: FieldCaption <> ''
+- Source: AllObjects.txt:2790986
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FieldCaption
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ItemAvailByLoc.RUNMODAL = ACTION::LookupOK
+- Source: AllObjects.txt:2790990
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True
+    - Unresolved incoming values: ItemAvailByLoc.RUNMODAL, ACTION
+  - Incoming path 2: IF (FieldCaption <> '') = False
+    - Unresolved incoming values: ItemAvailByLoc.RUNMODAL, ACTION
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OldLocationCode <> NewLocationCode
+- Source: AllObjects.txt:2790992
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+      - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
+    - Unresolved incoming values: OldLocationCode
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+      - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
+    - Unresolved incoming values: OldLocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldLocationCode,NewLocationCode)
+- Source: AllObjects.txt:2790993
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True -> IF (OldLocationCode <> NewLocationCode) = True
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+      - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldLocationCode
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True -> IF (OldLocationCode <> NewLocationCode) = True
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+      - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldLocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 353.ShowItemAvailFromAsmHeader
+
+CASE condition: AvailabilityType
+- Source: AllObjects.txt:2790869
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailByDate(Item,FIELDCAPTION("Due Date"),"Due Date",NewDate)
+- Source: AllObjects.txt:2790871
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::Date)
+    - Unresolved incoming values: Item, NewDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailVariant(Item,FIELDCAPTION("Variant Code"),"Variant Code",NewVariantCode)
+- Source: AllObjects.txt:2790874
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::Variant)
+    - Unresolved incoming values: Item, NewVariantCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailByLoc(Item,FIELDCAPTION("Location Code"),"Location Code",NewLocationCode)
+- Source: AllObjects.txt:2790877
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::Location)
+    - Unresolved incoming values: Item, NewLocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowItemAvailByEvent(Item,FIELDCAPTION("Due Date"),"Due Date",NewDate,FALSE)
+- Source: AllObjects.txt:2790880
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::"Event")
+    - Unresolved incoming values: Item, NewDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ShowCustomAsmItemAvailByBOMLevel(AsmHeader,FIELDCAPTION("Due Date"),"Due Date",NewDate)
+- Source: AllObjects.txt:2790883
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE AvailabilityType IN (AvailabilityType::BOM)
+    - Unresolved incoming values: AsmHeader, NewDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 353.ShowItemAvailVariant
+
+IF condition: FieldCaption <> ''
+- Source: AllObjects.txt:2791020
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FieldCaption
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ItemAvailByVariant.RUNMODAL = ACTION::LookupOK
+- Source: AllObjects.txt:2791024
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True
+    - Unresolved incoming values: ItemAvailByVariant.RUNMODAL, ACTION
+  - Incoming path 2: IF (FieldCaption <> '') = False
+    - Unresolved incoming values: ItemAvailByVariant.RUNMODAL, ACTION
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OldVariant <> NewVariant
+- Source: AllObjects.txt:2791026
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+      - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
+    - Unresolved incoming values: OldVariant
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+      - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
+    - Unresolved incoming values: OldVariant
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldVariant,NewVariant)
+- Source: AllObjects.txt:2791027
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True -> IF (OldVariant <> NewVariant) = True
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+      - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldVariant
+  - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True -> IF (OldVariant <> NewVariant) = True
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+      - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
+    - Unresolved incoming values: Text012, FieldCaption, OldVariant
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 378.DeleteSalesLines
+
+IF condition: SalesLine2.FIND('>')
+- Source: AllObjects.txt:2794974
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 378.ReadLines
+
+IF condition: LanguageCode = ''
+- Source: AllObjects.txt:2795041
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: LanguageCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ExtTextHeader.FIND('+')
+- Source: AllObjects.txt:2795043
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (LanguageCode = '') = True
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ExtTextHeader.FIND('+')
+- Source: AllObjects.txt:2795047
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (LanguageCode = '') = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ExtTextHeader.FIND('+')
+- Source: AllObjects.txt:2795050
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (LanguageCode = '') = False -> IF (NOT ExtTextHeader.FIND('+')) = True
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ExtTextLine.FIND('-')
+- Source: AllObjects.txt:2795059
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (LanguageCode = '') = True -> IF (NOT ExtTextHeader.FIND('+')) = True
+  - Incoming path 2: IF (LanguageCode = '') = True -> IF (NOT ExtTextHeader.FIND('+')) = False
+  - Incoming path 3: IF (LanguageCode = '') = False -> IF (NOT ExtTextHeader.FIND('+')) = True -> IF (NOT ExtTextHeader.FIND('+')) = True
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 56.ShouldRedistributeInvoiceDiscountAmount
+
+IF condition: NOT SalesHeader."Recalculate Invoice Disc."
+- Source: AllObjects.txt:2762984
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesHeader."Recalculate Invoice Disc."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::Amount) AND          (SalesHeader."Invoice Discount Value" = 0)
+- Source: AllObjects.txt:2762988
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT SalesHeader."Recalculate Invoice Disc.") = True
+    - Unresolved incoming values: SalesHeader."Invoice Discount Calculation", SalesHeader."Invoice Discount Value"
+  - Incoming path 2: IF (NOT SalesHeader."Recalculate Invoice Disc.") = False
+    - Unresolved incoming values: SalesHeader."Invoice Discount Calculation", SalesHeader."Invoice Discount Value"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NOT SalesReceivablesSetup."Calc. Inv. Discount") AND          (SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::None)
+- Source: AllObjects.txt:2762993
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT SalesHeader."Recalculate Invoice Disc.") = True -> IF ((SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::Amount) A…) = True
+    - Unresolved incoming values: SalesReceivablesSetup."Calc. Inv. Discount", SalesHeader."Invoice Discount Calculation"
+  - Incoming path 2: IF (NOT SalesHeader."Recalculate Invoice Disc.") = False -> IF ((SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::Amount) A…) = True
+    - Unresolved incoming values: SalesReceivablesSetup."Calc. Inv. Discount", SalesHeader."Invoice Discount Calculation"
+  - Incoming path 3: IF (NOT SalesHeader."Recalculate Invoice Disc.") = True -> IF ((SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::Amount) A…) = False
+    - Unresolved incoming values: SalesReceivablesSetup."Calc. Inv. Discount", SalesHeader."Invoice Discount Calculation"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 57.GetCaptionWithCurrencyCode
+
+IF condition: CurrencyCode = ''
+- Source: AllObjects.txt:2763320
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrencyCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CurrencyCode <> ''
+- Source: AllObjects.txt:2763326
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrencyCode = '') = True
+    - CurrencyCode := GLSetup.GetCurrencyCode(CurrencyCode) (source line 2763322)
+      - Depends on CurrencyCode assigned GLSetup.GetCurrencyCode(CurrencyCode) at line 2763322
+  - Incoming path 2: IF (CurrencyCode = '') = False
+    - Unresolved incoming values: CurrencyCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 57.SalesCalculateTotalsWithInvoiceRounding
+
+IF condition: SalesHeader.GET(TempCurrentSalesLine."Document Type",TempCurrentSalesLine."Document No.")
+- Source: AllObjects.txt:2763171
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TempCurrentSalesLine."Document Type", TempCurrentSalesLine."Document No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PreviousTotalSalesHeader."No." <> TempCurrentSalesLine."Document No."
+- Source: AllObjects.txt:2763178
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader.GET(TempCurrentSalesLine."Document Type",TempCurrentSalesLine."Document No.")) = True
+    - Unresolved incoming values: PreviousTotalSalesHeader."No.", TempCurrentSalesLine."Document No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 57.SalesUpdateTotals
+
+IF condition: NOT SalesCheckNumberOfLinesLimit(SalesHeader)
+- Source: AllObjects.txt:2763152
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesHeader
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 57.TotalControlsUpdateStyle
+
+IF condition: RefreshMessageEnabled
+- Source: AllObjects.txt:2763292
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: RefreshMessageEnabled
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7000.ConvertPriceLCYToFCY
+
+IF condition: PricesInCurrency
+- Source: AllObjects.txt:2937403
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: PricesInCurrency
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CurrencyCode = ''
+- Source: AllObjects.txt:2937404
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (PricesInCurrency) = True
+    - Unresolved incoming values: CurrencyCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7000.ConvertPriceToUoM
+
+IF condition: UnitOfMeasureCode = ''
+- Source: AllObjects.txt:2937395
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: UnitOfMeasureCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7000.ConvertPriceToVAT
+
+IF condition: FromPricesInclVAT
+- Source: AllObjects.txt:2937361
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FromPricesInclVAT
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: VATPostingSetup."VAT Calculation Type"
+- Source: AllObjects.txt:2937364
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: VATCalcType
+- Source: AllObjects.txt:2937374
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PricesInclVAT
+- Source: AllObjects.txt:2937379
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (FromPricesInclVAT) = True -> CASE VATPostingSetup."VAT Calculation Type" unmatched -> CASE VATCalcType IN (VATCalcType::"Normal VAT",           VATCalcType::"Full VAT",           VATCalcType…
+    - Unresolved incoming values: PricesInclVAT
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: VATBusPostingGr <> FromVATBusPostingGr
+- Source: AllObjects.txt:2937380
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (FromPricesInclVAT) = True -> CASE VATPostingSetup."VAT Calculation Type" unmatched -> CASE VATCalcType IN (VATCalcType::"Normal VAT",           VATCalcType::"Full VAT",           VATCalcType… -> IF (PricesInclVAT) = True
+    - Unresolved incoming values: VATBusPostingGr, FromVATBusPostingGr
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PricesInclVAT
+- Source: AllObjects.txt:2937389
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (FromPricesInclVAT) = False
+    - Unresolved incoming values: PricesInclVAT
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7000.IsInMinQty
+
+IF condition: UnitofMeasureCode = ''
+- Source: AllObjects.txt:2937352
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: UnitofMeasureCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7000.SetCurrency
+
+IF condition: PricesInCurrency
+- Source: AllObjects.txt:2937320
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - PricesInCurrency := CurrencyCode2 <> '' (source line 2937319)
+      - Upstream CurrencyCode2 has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000832.AssignForPlanning
+
+IF condition: Type <> Type::Item
+- Source: AllObjects.txt:3004720
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "No." <> ''
+- Source: AllObjects.txt:3004722
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Type <> Type::Item) = True
+  - Incoming path 2: IF (Type <> Type::Item) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000832.DeleteInvoiceSpecFromLine
+
+IF condition: TrackingSpecification.FINDSET
+- Source: AllObjects.txt:3004870
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TrackingSpecification.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.DeleteItemTrackingConfirm
+
+IF condition: NOT ItemTrackingExist(CalcReservEntry2)
+- Source: AllObjects.txt:3013559
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CalcReservEntry2
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CONFIRM(Text011,FALSE,CalcReservEntry2."Item No.",CalcReservEntry2.TextCaption)
+- Source: AllObjects.txt:3013562
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT ItemTrackingExist(CalcReservEntry2)) = True
+    - Unresolved incoming values: Text011, CalcReservEntry2."Item No.", CalcReservEntry2.TextCaption
+  - Incoming path 2: IF (NOT ItemTrackingExist(CalcReservEntry2)) = False
+    - Unresolved incoming values: Text011, CalcReservEntry2."Item No.", CalcReservEntry2.TextCaption
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.DeleteReservEntries
+
+IF condition: ((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Order Type" = ForReqLine."Ref. Order Type"::Transfer))
+- Source: AllObjects.txt:3012034
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE, ForReqLine."Ref. Order Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DeleteAll
+- Source: AllObjects.txt:3012043
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True
+    - Unresolved incoming values: DeleteAll
+  - Incoming path 2: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = False
+    - Unresolved incoming values: DeleteAll
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ")) OR            (CalcReservEntry."Source Type" = DATABASE::"Planning Component")
+- Source: AllObjects.txt:3012044
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True -> IF (DeleteAll) = True
+    - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE, ForReqLine."Planning Line Origin"
+  - Incoming path 2: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = False -> IF (DeleteAll) = True
+    - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE, ForReqLine."Planning Line Origin"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)
+- Source: AllObjects.txt:3012049
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True
+    - Unresolved incoming values: CalcReservEntry2, CalcReservEntry4
+  - Incoming path 2: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = False -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True
+    - Unresolved incoming values: CalcReservEntry2, CalcReservEntry4
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CalcReservEntry4.FINDFIRST
+- Source: AllObjects.txt:3012050
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True
+    - Unresolved incoming values: CalcReservEntry4.FINDFIRST
+  - Incoming path 2: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = False -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True
+    - Unresolved incoming values: CalcReservEntry4.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT CalcReservEntry4.ISEMPTY
+- Source: AllObjects.txt:3012053
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True
+    - Unresolved incoming values: CalcReservEntry4.ISEMPTY
+  - Incoming path 2: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = False -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True
+    - Unresolved incoming values: CalcReservEntry4.ISEMPTY
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT CalcReservEntry4.ISEMPTY
+- Source: AllObjects.txt:3012059
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True
+    - Unresolved incoming values: CalcReservEntry4.ISEMPTY
+  - Incoming path 2: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = False -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True
+    - Unresolved incoming values: CalcReservEntry4.ISEMPTY
+  - Incoming path 3: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True -> IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = False
+    - Unresolved incoming values: CalcReservEntry4.ISEMPTY
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CalcReservEntry."Source Type" = DATABASE::"Planning Component"
+- Source: AllObjects.txt:3012063
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True
+    - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE
+  - Incoming path 2: IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True
+    - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE
+  - Incoming path 3: IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = False -> IF (NOT CalcReservEntry4.ISEMPTY) = True
+    - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetSalesLine
+
+IF condition: NewSalesLine.Type = NewSalesLine.Type::Item
+- Source: AllObjects.txt:3010312
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewSalesLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 37.CalcVATAmountLines
+
+IF condition: SalesHeader."Currency Code" = ''
+- Source: AllObjects.txt:18682
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesHeader."Currency Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FINDSET
+- Source: AllObjects.txt:18692
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True
+    - Unresolved incoming values: FINDSET
+  - Incoming path 2: IF (SalesHeader."Currency Code" = '') = False
+    - Unresolved incoming values: FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calculation Type"::"Sales Tax"]
+- Source: AllObjects.txt:18697
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True
+  - Incoming path 2: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True
+  - Incoming path 3: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = False
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",FALSE,"Line Amount" >= 0)
+- Source: AllObjects.txt:18701
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True
+  - Incoming path 2: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True
+  - Incoming path 3: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: QtyType
+- Source: AllObjects.txt:18713
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Allow Invoice Disc."
+- Source: AllObjects.txt:18718
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::General)
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Prepayment Line"
+- Source: AllObjects.txt:18724
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True
+  - Incoming path 2: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: TRUE
+- Source: AllObjects.txt:18730
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Shipment No." = ''
+- Source: AllObjects.txt:18734
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                …
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Return Receipt No." = ''
+- Source: AllObjects.txt:18746
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) AND …
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Allow Invoice Disc."
+- Source: AllObjects.txt:18763
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Shipment No." = '') = True
+  - Incoming path 2: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Shipment No." = '') = False
+  - Incoming path 3: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) AND … -> IF ("Return Receipt No." = '') = True
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesHeader."Invoice Discount Calculation" <> SalesHeader."Invoice Discount Calculation"::Amount
+- Source: AllObjects.txt:18766
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Shipment No." = '') = True -> IF ("Allow Invoice Disc.") = True
+    - Unresolved incoming values: SalesHeader."Invoice Discount Calculation"
+  - Incoming path 2: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Shipment No." = '') = False -> IF ("Allow Invoice Disc.") = True
+    - Unresolved incoming values: SalesHeader."Invoice Discount Calculation"
+  - Incoming path 3: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) AND … -> IF ("Return Receipt No." = '') = True -> IF ("Allow Invoice Disc.") = True
+    - Unresolved incoming values: SalesHeader."Invoice Discount Calculation"
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Prepayment Line"
+- Source: AllObjects.txt:18774
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Shipment No." = '') = True -> IF ("Allow Invoice Disc.") = True -> IF (SalesHeader."Invoice Discount Calculation" <> SalesHeader."Invoice Discount Calculation"::Amount) = True
+  - Incoming path 2: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Shipment No." = '') = False -> IF ("Allow Invoice Disc.") = True -> IF (SalesHeader."Invoice Discount Calculation" <> SalesHeader."Invoice Discount Calculation"::Amount) = True
+  - Incoming path 3: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) AND … -> IF ("Return Receipt No." = '') = True -> IF ("Allow Invoice Disc.") = True -> IF (SalesHeader."Invoice Discount Calculation" <> SalesHeader."Invoice Discount Calculation"::Amount) = True
+  - 17 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit Memo"]
+- Source: AllObjects.txt:18780
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping)
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Allow Invoice Disc."
+- Source: AllObjects.txt:18791
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = True
+  - Incoming path 2: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Prepayment Line"
+- Source: AllObjects.txt:18798
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = True -> IF ("Allow Invoice Disc.") = True
+  - Incoming path 2: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = False -> IF ("Allow Invoice Disc.") = True
+  - Incoming path 3: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = True -> IF ("Allow Invoice Disc.") = False
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesHeader."Prices Including VAT"
+- Source: AllObjects.txt:18817
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True
+    - Unresolved incoming values: SalesHeader."Prices Including VAT"
+  - Incoming path 2: IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = False -> IF ("Prepayment Line") = True
+    - Unresolved incoming values: SalesHeader."Prices Including VAT"
+  - Incoming path 3: IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = False
+    - Unresolved incoming values: SalesHeader."Prices Including VAT"
+  - 845 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "VAT Calculation Type"
+- Source: AllObjects.txt:18818
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Positive
+- Source: AllObjects.txt:18834
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
+    - Unresolved incoming values: Positive
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "VAT Base" = 0
+- Source: AllObjects.txt:18862
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "VAT Calculation Type"
+- Source: AllObjects.txt:18869
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Positive
+- Source: AllObjects.txt:18881
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
+    - Unresolved incoming values: Positive
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT "Includes Prepayment"
+- Source: AllObjects.txt:18884
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "VAT Base" = 0
+- Source: AllObjects.txt:18906
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: RoundingLineInserted
+- Source: AllObjects.txt:18917
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = True
+    - Unresolved incoming values: RoundingLineInserted
+  - Incoming path 2: CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False
+    - Unresolved incoming values: RoundingLineInserted
+  - Incoming path 3: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Full VAT")
+    - Unresolved incoming values: RoundingLineInserted
+  - 11021 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: RoundingLineInserted AND (TotalVATAmount <> 0)
+- Source: AllObjects.txt:18923
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = True -> IF (RoundingLineInserted) = True
+    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 18918)
+      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 18918
+    - Unresolved incoming values: RoundingLineInserted
+  - Incoming path 2: IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False -> IF (RoundingLineInserted) = True
+    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 18918)
+      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 18918
+    - Unresolved incoming values: RoundingLineInserted
+  - Incoming path 3: CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Full VAT") -> IF (RoundingLineInserted) = True
+    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 18918)
+      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 18918
+    - Unresolved incoming values: RoundingLineInserted
+  - 22045 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: VATAmountLine.GET(SalesLine."VAT Identifier",SalesLine."VAT Calculation Type",              SalesLine."Tax Group Code",FALSE,SalesLine."Line Amount" >= 0)
+- Source: AllObjects.txt:18924
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = True -> IF (RoundingLineInserted) = True -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
+    - Unresolved incoming values: SalesLine."VAT Identifier", SalesLine."VAT Calculation Type", SalesLine."Tax Group Code", SalesLine."Line Amount"
+  - Incoming path 2: IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False -> IF (RoundingLineInserted) = True -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
+    - Unresolved incoming values: SalesLine."VAT Identifier", SalesLine."VAT Calculation Type", SalesLine."Tax Group Code", SalesLine."Line Amount"
+  - Incoming path 3: IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Full VAT") -> IF (RoundingLineInserted) = True -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
+    - Unresolved incoming values: SalesLine."VAT Identifier", SalesLine."VAT Calculation Type", SalesLine."Tax Group Code", SalesLine."Line Amount"
+  - 22045 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 37.UpdateVATOnLines
+
+IF condition: QtyType = QtyType::Shipping
+- Source: AllObjects.txt:18538
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: QtyType
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesHeader."Currency Code" = ''
+- Source: AllObjects.txt:18540
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::Shipping) = True
+    - Unresolved incoming values: SalesHeader."Currency Code"
+  - Incoming path 2: IF (QtyType = QtyType::Shipping) = False
+    - Unresolved incoming values: SalesHeader."Currency Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FINDSET
+- Source: AllObjects.txt:18551
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = True
+    - Unresolved incoming values: FINDSET
+  - Incoming path 2: IF (QtyType = QtyType::Shipping) = False -> IF (SalesHeader."Currency Code" = '') = True
+    - Unresolved incoming values: FINDSET
+  - Incoming path 3: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = False
+    - Unresolved incoming values: FINDSET
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: VATAmountLine.Modified
+- Source: AllObjects.txt:18555
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True
+    - Unresolved incoming values: VATAmountLine.Modified
+  - Incoming path 2: IF (QtyType = QtyType::Shipping) = False -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True
+    - Unresolved incoming values: VATAmountLine.Modified
+  - Incoming path 3: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True
+    - Unresolved incoming values: VATAmountLine.Modified
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","Tax Group Code",FALSE,"Line Amount" >= 0)
+- Source: AllObjects.txt:18556
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True
+  - Incoming path 2: IF (QtyType = QtyType::Shipping) = False -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True
+  - Incoming path 3: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: QtyType = QtyType::General
+- Source: AllObjects.txt:18564
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 2: IF (QtyType = QtyType::Shipping) = False -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 3: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True
+    - Unresolved incoming values: QtyType
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Allow Invoice Disc."
+- Source: AllObjects.txt:18570
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 2: IF (QtyType = QtyType::Shipping) = False -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 3: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)
+- Source: AllObjects.txt:18571
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True
+    - LineAmountToInvoice := "Line Amount" (source line 18565)
+    - Unresolved incoming values: VATAmountLine."Inv. Disc. Base Amount"
+  - Incoming path 2: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True
+    - LineAmountToInvoice := "Line Amount" (source line 18565)
+    - Unresolved incoming values: VATAmountLine."Inv. Disc. Base Amount"
+  - Incoming path 3: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True
+    - LineAmountToInvoice := "Line Amount" (source line 18565)
+    - Unresolved incoming values: VATAmountLine."Inv. Disc. Base Amount"
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: QtyType = QtyType::General
+- Source: AllObjects.txt:18585
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 2: IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 3: IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True
+    - Unresolved incoming values: QtyType
+  - 61 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: QtyType = QtyType::General
+- Source: AllObjects.txt:18593
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 2: IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 3: IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: QtyType
+  - 157 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesHeader."Prices Including VAT"
+- Source: AllObjects.txt:18594
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: SalesHeader."Prices Including VAT"
+  - Incoming path 2: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: SalesHeader."Prices Including VAT"
+  - Incoming path 3: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: SalesHeader."Prices Including VAT"
+  - 157 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                        ("Line Amount" = 0)
+- Source: AllObjects.txt:18595
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
+    - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
+  - Incoming path 2: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
+    - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
+  - Incoming path 3: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
+    - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
+  - 157 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Full VAT"
+- Source: AllObjects.txt:18620
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
+  - Incoming path 2: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
+  - Incoming path 3: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
+  - 157 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: VATAmountLine."VAT Base" = 0
+- Source: AllObjects.txt:18630
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
+    - Unresolved incoming values: VATAmountLine."VAT Base"
+  - Incoming path 2: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
+    - Unresolved incoming values: VATAmountLine."VAT Base"
+  - Incoming path 3: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
+    - Unresolved incoming values: VATAmountLine."VAT Base"
+  - 157 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0
+- Source: AllObjects.txt:18640
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False
+    - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
+  - Incoming path 2: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False
+    - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
+  - Incoming path 3: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False
+    - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
+  - 157 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: LineAmountToInvoice = 0
+- Source: AllObjects.txt:18647
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True
+    - LineAmountToInvoice := "Line Amount" (source line 18565)
+  - Incoming path 2: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True
+    - LineAmountToInvoice := "Line Amount" (source line 18565)
+  - Incoming path 3: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True
+    - LineAmountToInvoice := "Line Amount" (source line 18565)
+  - 317 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: QtyType = QtyType::General
+- Source: AllObjects.txt:18652
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 2: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True
+    - Unresolved incoming values: QtyType
+  - Incoming path 3: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True
+    - Unresolved incoming values: QtyType
+  - 1437 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Type = Type::"Charge (Item)"
+- Source: AllObjects.txt:18658
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: Type
+  - Incoming path 2: IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: Type
+  - Incoming path 3: IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> IF (QtyType = QtyType::General) = True
+    - Unresolved incoming values: Type
+  - 2877 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+
+This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
+
+## 5. Aggregate table usage
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
@@ -1992,11 +3363,11 @@
 | Table 7030 — Campaign Target Group | WRITE | 4 | 0 |
 | Table 99000849 — Action Message Entry | WRITE | 10 | 0 |
 
-## 5. Unresolved call targets
+## 6. Unresolved call targets
 
 No unresolved object-level CALL targets were reported.
 
-## 6. Custom/standard NAV boundaries
+## 7. Custom/standard NAV boundaries
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
@@ -2016,7 +3387,7 @@ No unresolved object-level CALL targets were reported.
 
 These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 
-## 7. Evidence limitations
+## 8. Evidence limitations
 
 - Only CALL edges already present in the dependency graph are traversed.
 - CALL edges targeting object nodes (for example Var.RUN) are reported as unresolved targets, not expanded into guessed procedures.
@@ -2027,8 +3398,9 @@ These are dependency-graph CALL edges crossing object-origin classifications, no
 - Branch-effect counts are syntactic source occurrences, not execution counts.
 - A source-level MODIFY/INSERT/DELETE is not proof that the database change committed.
 - Record filter and snapshot conclusions require explicit supported input values; absent values remain unknown.
+- Assignment provenance reports visible symbolic assignments only; unknown calls, VAR side effects, and implicit NAV behavior may make values unresolved.
 
-## 8. Reproducibility
+## 9. Reproducibility
 
 The companion JSON file contains the full trace payload, including source-resolution status,
 condition trees, assignment/filter analysis, graph edges, and branch-effect evidence.

@@ -137,6 +137,80 @@ def discover_condition_record_fields(
     enrich_record_filter_values(filter_flow, assignment_flow)
     annotate_record_lookup_lineage(filter_flow, variables)
 
+    # Defensive source-level fallback: preserve direct field-to-field filter
+    # references even when the control-flow statement parser cannot attach
+    # argument provenance to the lookup node (for example nested IF predicates).
+    # Both Record declarations and both Table fields must resolve from metadata.
+    direct_filter = re.compile(
+        r'(?P<target>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
+        r'(?P<method>SETRANGE|SETFILTER)\\s*\\(\\s*'
+        r'(?P<target_field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\\s*,\\s*'
+        r'(?:(?P<placeholder>\\'%1\\'|"%1")\\s*,\\s*)?'
+        r'(?P<source>[A-Za-z_][A-Za-z0-9_@]*\\s*\\.\\s*'
+        r'"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_@]*\\s*\\.\\s*[A-Za-z_][A-Za-z0-9_ ]*)',
+        re.I,
+    )
+    source_links: dict[str, list[dict[str, Any]]] = {}
+    for match in direct_filter.finditer(code):
+        target = match.group("target")
+        source_ref = re.fullmatch(
+            r'(?P<variable>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
+            r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)',
+            match.group("source").strip(),
+        )
+        if not source_ref:
+            continue
+        target_key = target.casefold()
+        source_variable = source_ref.group("variable")
+        source_key = source_variable.casefold()
+        target_table_id = variables.get(target_key)
+        source_table_id = variables.get(source_key)
+        if (target_table_id not in table_metadata or
+                source_table_id not in table_metadata or target_key == source_key):
+            continue
+        unquote_field = lambda value: value[1:-1].replace('""', '"') if value.startswith('"') and value.endswith('"') else value
+        target_field = unquote_field(match.group("target_field")).strip()
+        source_field = unquote_field(source_ref.group("field")).strip()
+        target_fields = _metadata_fields(table_metadata[target_table_id])
+        source_fields = _metadata_fields(table_metadata[source_table_id])
+        if target_field.casefold() not in target_fields or source_field.casefold() not in source_fields:
+            continue
+        filter_line = code[:match.start()].count("\\n") + section["line_start"]
+        source_links.setdefault(target_key, []).append({
+            "target_variable": target,
+            "target_table_id": target_table_id,
+            "target_field": target_fields[target_field.casefold()],
+            "source_variable": source_variable,
+            "source_table_id": source_table_id,
+            "source_field": source_fields[source_field.casefold()],
+            "filter_operation": match.group("method").upper(),
+            "filter_line": filter_line,
+            "status": "explicit_field_reference",
+            "evidence": "direct_source_call_and_resolved_table_metadata",
+            "runtime_evaluated": False,
+        })
+    for lookup in filter_flow.get("lookups", []):
+        key = str(lookup.get("record_variable", "")).casefold()
+        prior = int(lookup.get("line", 0))
+        links = [item for item in source_links.get(key, [])
+                 if int(item.get("filter_line", 0)) <= prior]
+        if links:
+            existing = lookup.setdefault("field_to_field_lineage", [])
+            signatures = {
+                (str(item.get("target_field", "")).casefold(),
+                 str(item.get("source_variable", "")).casefold(),
+                 str(item.get("source_field", "")).casefold())
+                for item in existing
+            }
+            for item in links:
+                signature = (item["target_field"].casefold(),
+                             item["source_variable"].casefold(),
+                             item["source_field"].casefold())
+                if signature not in signatures:
+                    existing.append(item)
+                    signatures.add(signature)
+            lookup["lookup_lineage_status"] = "explicit_source_fields_found"
+
     discovered: dict[str, dict[str, Any]] = {}
 
     def walk(value: Any) -> None:

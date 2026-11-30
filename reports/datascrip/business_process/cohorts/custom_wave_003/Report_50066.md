@@ -352,16 +352,12 @@ IF condition: (NOT ItemCategoryAll) AND (NOT ProductGroupAll)
 
 IF condition: CurrencyTotalBuffer.GET(Code)
 - Source: AllObjects.txt:2019721
-- Table field references:
-  - CurrencyTotalBuffer.GET: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Code
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrencyTotalBuffer2.GET(Code)
 - Source: AllObjects.txt:2019726
-- Table field references:
-  - CurrencyTotalBuffer2.GET: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyTotalBuffer.GET(Code)) = True
     - Unresolved incoming values: Code
@@ -369,8 +365,6 @@ IF condition: CurrencyTotalBuffer2.GET(Code)
 
 IF condition: CurrencyTotalBuffer4.GET(Code)
 - Source: AllObjects.txt:2019731
-- Table field references:
-  - CurrencyTotalBuffer4.GET: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyTotalBuffer.GET(Code)) = True -> IF (CurrencyTotalBuffer2.GET(Code)) = True
     - Unresolved incoming values: Code
@@ -388,8 +382,6 @@ IF condition: AreaFilter <> ''
 
 IF condition: Area.ISEMPTY
 - Source: AllObjects.txt:2019623
-- Table field references:
-  - Area.ISEMPTY: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True
     - Unresolved incoming values: Area.ISEMPTY
@@ -420,8 +412,6 @@ IF condition: ItemCategoryFilter <> ''
 
 IF condition: ItemCategory.ISEMPTY
 - Source: AllObjects.txt:2019641
-- Table field references:
-  - ItemCategory.ISEMPTY: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True
     - Unresolved incoming values: ItemCategory.ISEMPTY
@@ -485,8 +475,6 @@ IF condition: (ProductGroupFilter <> '')
 
 IF condition: ProductGroup.ISEMPTY
 - Source: AllObjects.txt:2019662
-- Table field references:
-  - ProductGroup.ISEMPTY: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL ITEM CATEGORY')) = True -> IF ((ProductGroupFilter <> '')) = True
     - Unresolved incoming values: ProductGroup.ISEMPTY
@@ -525,8 +513,6 @@ IF condition: Item.GETFILTERS <> ''
 
 IF condition: Item.GETFILTER("No.") <> ''
 - Source: AllObjects.txt:2019676
-- Table field references:
-  - Item.GETFILTER: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL ITEM CATEGORY')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True
   - Incoming path 2: IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL ITEM CATEGORY')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True
@@ -536,8 +522,6 @@ IF condition: Item.GETFILTER("No.") <> ''
 
 IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
 - Source: AllObjects.txt:2019678
-- Table field references:
-  - Item.GETFILTER: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL ITEM CATEGORY')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True
   - Incoming path 2: IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL ITEM CATEGORY')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True
@@ -547,8 +531,6 @@ IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
 
 IF condition: Item.GETFILTER("Item Category Code") <> ''
 - Source: AllObjects.txt:2019680
-- Table field references:
-  - Item.GETFILTER: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryFilter <> 'ALL ITEM CATEGORY')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True
   - Incoming path 2: IF ((ItemCategoryFilter <> 'ALL ITEM CATEGORY')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True
@@ -558,8 +540,6 @@ IF condition: Item.GETFILTER("Item Category Code") <> ''
 
 IF condition: Item.GETFILTER("Product Group Code") <> ''
 - Source: AllObjects.txt:2019682
-- Table field references:
-  - Item.GETFILTER: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True
   - Incoming path 2: IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True
@@ -569,8 +549,6 @@ IF condition: Item.GETFILTER("Product Group Code") <> ''
 
 IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
 - Source: AllObjects.txt:2019690
-- Table field references:
-  - Item.GETFILTER: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> IF (Item.GETFILTER("Product Group Code") <> '') = True
   - Incoming path 2: IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> IF (Item.GETFILTER("Product Group Code") <> '') = True

@@ -853,8 +853,6 @@ IF condition: bAllowUpdates AND NOT lbDidInsert
 
 IF condition: rrRecRef.FIND('=')
 - Source: AllObjects.txt:3032369
-- Table field references:
-  - rrRecRef.FIND: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT bGotHeadings) = False -> IF (bAllowInserts) = True -> IF (NOT bAllowUpdates) = True -> IF (lbDidInsert AND (nTableID = 83)) = True -> IF (bAllowUpdates AND NOT lbDidInsert) = True
   - Incoming path 2: IF (NOT bGotHeadings) = False -> IF (bAllowInserts) = True -> IF (NOT bAllowUpdates) = False -> IF (lbDidInsert AND (nTableID = 83)) = True -> IF (bAllowUpdates AND NOT lbDidInsert) = True
@@ -1121,7 +1119,6 @@ IF condition: abFieldValidate[lnFileFldIndex]
 IF condition: DialagResult.CompareTo(DialagResult.OK) = 0
 - Source: AllObjects.txt:2804011
 - Table field references:
-  - DialagResult.CompareTo: unresolved (record_variable_not_found)
   - DialagResult.OK: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DialagResult.OK
@@ -1302,8 +1299,6 @@ IF condition: ModifySeries
 
 IF condition: NOT NoSeriesLine.FINDFIRST
 - Source: AllObjects.txt:2797053
-- Table field references:
-  - NoSeriesLine.FINDFIRST: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
     - Unresolved incoming values: NoSeriesLine.FINDFIRST
@@ -1328,8 +1323,6 @@ IF condition: NoErrorsOrWarnings
 
 IF condition: NOT NoSeriesLine.ISEMPTY
 - Source: AllObjects.txt:2797057
-- Table field references:
-  - NoSeriesLine.ISEMPTY: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
     - Unresolved incoming values: NoSeriesLine.ISEMPTY
@@ -1575,8 +1568,6 @@ IF condition: IsError
 
 IF condition: TempTrkgSpec1.FINDSET
 - Source: AllObjects.txt:3002547
-- Table field references:
-  - TempTrkgSpec1.FINDSET: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TempTrkgSpec1.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1619,8 +1610,6 @@ IF condition: NOT (ReservEntry."Reservation Status" < ReservEntry."Reservation S
 
 IF condition: TempTrkgSpec2.FINDSET
 - Source: AllObjects.txt:3002567
-- Table field references:
-  - TempTrkgSpec2.FINDSET: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempTrkgSpec1.FINDSET) = True -> IF (NonReleasedQty <> 0) = True -> IF (TempTrkgSpec1."Source Type" <> DATABASE::"Item Ledger Entry") = True -> IF (NOT (ReservEntry."Reservation Status" < ReservEntry."Reservation Status"::Surplus)) = True
     - Unresolved incoming values: TempTrkgSpec2.FINDSET
@@ -1746,8 +1735,6 @@ IF condition: NOT FirstSplit
 
 IF condition: NOT TempTrkgSpec1.FINDFIRST
 - Source: AllObjects.txt:3002731
-- Table field references:
-  - TempTrkgSpec1.FINDFIRST: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TrackingSpecificationExists) = True -> IF (NOT FirstSplit) = True
     - Unresolved incoming values: TempTrkgSpec1.FINDFIRST
@@ -1818,8 +1805,6 @@ IF condition: ReservEntry2.Positive AND SalesSetup."Exact Cost Reversing Mandato
 
 IF condition: NOT TempTrackingSpecification.FINDSET
 - Source: AllObjects.txt:3012948
-- Table field references:
-  - TempTrackingSpecification.FINDSET: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TempTrackingSpecification.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

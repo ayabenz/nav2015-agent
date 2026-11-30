@@ -129,7 +129,8 @@ def build_object_entrypoint_coverage(
             "no_evidence_meaning": "not reached by the scanned static evidence; not proof the object is unused",
             "limitations": [
                 "Objects without indexed evidence may be invoked by runtime configuration, external integrations, dynamic dispatch or unindexed triggers.",
-                "A source declaration or graph edge does not prove runtime invocation or execution order.",\n                "Invocation-graph reachability is static and bounded; indirect evidence is labeled separately from direct declarations.",
+                "A source declaration or graph edge does not prove runtime invocation or execution order.",
+                "Invocation-graph reachability is static and bounded; indirect evidence is labeled separately from direct declarations.",
                 "Only exact canonical object references are matched; unresolved names and expressions remain outside object coverage.",
                 "A non-empty source export set is required to classify missing source exports; otherwise source_export_present is null.",
             ],

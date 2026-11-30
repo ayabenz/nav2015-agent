@@ -226,6 +226,7 @@ def summarize_invocation_coverage(invocation_graph: dict[str, Any]) -> dict[str,
     edges = invocation_graph.get("edges", [])
     return {
         "root_count": invocation_graph.get("root_count", 0),
+        "untraversed_root_count": invocation_graph.get("untraversed_root_count", 0),
         "edge_count": invocation_graph.get("edge_count", 0),
         "objects_reached": sorted(node for node in reached if "." not in node and "field[" not in node.casefold()),
         "nodes_reached_count": len(reached),

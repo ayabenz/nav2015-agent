@@ -85,3 +85,15 @@
 
 ### Runtime evidence rule
 All current counts are static source/graph evidence. They do not prove runtime invocation, event dispatch, Job Queue execution, trigger firing, posting, commit, or execution order. Issue #4 records the non-production NAV runtime prerequisites.
+
+
+## Batch offset and latest verification — 2026-12-01
+
+- Added `--offset` to discovery, process mapping, and inventory. Checkpoints expose `batch_complete` and global `complete` separately.
+- Latest tests: **240 passed, 1 skipped**, run `46524826742`, commit `80d674c7`.
+- Latest full-source validation: run `46523815035` success; 4,696/4,696 source/graph objects reconcile; artifact `15428742124`.
+- Static counts remain: typed calls 11,022; Dynamic RUN 1,504; event subscriber/publisher markers 0; Job Queue source evidence 21; individual field triggers 1,512.
+- Manual inventory workflow inputs `offset` and `limit` are available. Non-zero offsets use separate batch output directories; default scheduled batch remains 3.
+- Inventory run `46523802988` was still running on an older commit; `46523814978` was pending for the offset-capable code. Inspect terminal status and artifacts before marking inventory verified.
+- Audit reports now document the ten custom unresolved Dynamic RUN expressions and 39 unresolved typed members (23 Query-member candidates plus 16 Codeunit 9180 members).
+- Remaining work: automate batch progression/aggregation across 785 candidates, resolve source-level gaps without guessing, and perform real runtime checks only on a matching safe NAV 2015 environment.

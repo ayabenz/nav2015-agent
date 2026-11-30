@@ -457,6 +457,10 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(f"Table metadata for SourceTable {source_table_id} was not supplied")
             sql_tables = parse_record_sql_table_arguments(args.record_sql_table)
             scoped_where = parse_record_where_arguments(args.record_where)
+            if "rec" in sql_tables:
+                raise ValueError("Use --sql-table for the Page/Report current record Rec, not --record-sql-table")
+            if "rec" in scoped_where:
+                raise ValueError("Use --where for the Page/Report current record Rec, not --record-where")
             snapshot: dict[str, Any] = {}
             connection = connect_sql_server(args.connection_string)
             try:

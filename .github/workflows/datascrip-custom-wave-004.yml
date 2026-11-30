@@ -1,0 +1,109 @@
+name: NAV Datascrip Custom Process Wave 004
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - datascrip
+    paths:
+      - ".github/workflows/datascrip-custom-wave-004.yml"
+      - "src/nav_ai/source_discovery.py"
+      - "src/nav_ai/business_docs.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: datascrip-custom-wave-004
+  cancel-in-progress: false
+
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout Datascrip branch
+        uses: actions/checkout@v4
+        with:
+          ref: datascrip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install NAV AI project
+        run: python -m pip install -e ".[dev]"
+
+      - name: Prepare cohort manifest
+        run: |
+          set -euo pipefail
+          OUT="reports/datascrip/business_process/cohorts/custom_wave_004"
+          mkdir -p "$OUT"
+          cat > "$OUT/README.md" <<'EOF'
+          # Datascrip Custom Process Wave 004
+
+          Static source and bounded CALL-graph traces for five warehouse/WMS candidates, expanding coverage into receipt, put-away, packing, and warehouse administration.
+
+          | Object | Business-area hint | Selection reason |
+          |---|---|---|
+          | Page 50081 — Warehouse Put-away - Handheld | Warehouse put-away | Custom Page, rank 47; 5 indexed procedures and 10 outgoing dependencies |
+          | Page 50087 — Penerimaan Barang | Goods receipt | Custom Page, rank 86; 1 indexed procedure and 10 outgoing dependencies |
+          | Page 50091 — Packing List | Packing / shipment preparation | Custom Page, rank 36; 2 indexed procedures and 14 outgoing dependencies |
+          | Page 50117 — Penerimaan Barang - Handheld | Handheld goods receipt | Custom Page, rank 88; 1 indexed procedure and 10 outgoing dependencies |
+          | Page 50120 — Admin WMS Role Center | WMS administration | Custom Page, rank 49; role-center entry candidate with 32 outgoing dependencies |
+
+          These are static investigation candidates, not confirmed entry points. Trace paths are bounded to CALL depth 2 and 100 nodes per candidate. Branch conditions and effects are source-level analysis only; no branch is claimed to have executed at runtime.
+          EOF
+
+      - name: Trace selected candidates
+        run: |
+          set -euo pipefail
+          OUT="reports/datascrip/business_process/cohorts/custom_wave_004"
+          for OBJECT in "Page 50081" "Page 50087" "Page 50091" "Page 50117" "Page 50120"; do
+            FILE="${OBJECT// /_}.md"
+            echo "::group::Tracing ${OBJECT}"
+            nav-intel --company datascrip document "${OBJECT}" \
+              --source-root "data/input/datascrip/datascrip.zip" \
+              --max-depth 2 \
+              --max-nodes 100 \
+              --max-interprocedural-depth 1 \
+              --analyze-conditions \
+              --output "${OUT}/${FILE}"
+            test -s "${OUT}/${FILE}"
+            test -s "${OUT}/${FILE%.md}.json"
+            echo "::endgroup::"
+          done
+
+      - name: Package complete cohort evidence
+        run: |
+          set -euo pipefail
+          cd reports/datascrip/business_process/cohorts
+          zip -9 -r custom_wave_004.zip custom_wave_004
+          unzip -t custom_wave_004.zip
+          ls -lh custom_wave_004.zip
+
+      - name: Publish Markdown and compressed evidence
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process/cohorts/custom_wave_004/*.md
+          git add reports/datascrip/business_process/cohorts/custom_wave_004.zip
+          if git diff --cached --quiet; then
+            echo "Cohort evidence is unchanged."
+            exit 0
+          fi
+          git commit -m "Generate custom process trace cohort wave 004"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip
+
+      - name: Upload cohort evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datascrip-custom-process-wave-004
+          path: reports/datascrip/business_process/cohorts/custom_wave_004/
+          if-no-files-found: warn
+          retention-days: 30

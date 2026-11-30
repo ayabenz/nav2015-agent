@@ -235,6 +235,9 @@ def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
     assert lookup["record_variable"] == "Cust"
     assert lookup["operation"] == "FINDFIRST"
     assert lookup["active_filters"][0]["field"] == "No."
+    assert lookup["field_to_field_lineage"][0]["source_variable"] == "SalesHdr"
+    assert lookup["field_to_field_lineage"][0]["source_field"] == "Sell-to Customer No."
+    assert lookup["field_to_field_lineage"][0]["target_variable"] == "Cust"
     assert lookup["result"] == "unknown_static"
     assert lookup["runtime_evaluated"] is False
     assert result["runtime_evaluated"] is False

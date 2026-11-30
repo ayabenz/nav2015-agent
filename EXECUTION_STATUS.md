@@ -218,3 +218,14 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Runner recovery workflow passed on datascrip run `46531789961`; the synchronized main copy also passed run `46531308964`.
 - A malformed duplicated trailing shell fragment in the inventory workflow briefly caused GitHub to register the workflow filename as the run name with no jobs (`46531798072`, `46531803738`, `46531884536`). The duplicate tail was removed in commit `8d944e3e`; next dispatch must verify that GitHub now parses and runs the workflow normally.
 - The currently active old inventory run `46527085793` predates the v2 concurrency group and remains the only inventory execution in progress. It must finish before the runner advances; its source revision is stale and should be rejected/restarted at offset 0.
+
+
+## Dynamic RUN parser hardening — 2026-12-01
+
+- Replaced the regex-only first-argument scan with balanced argument parsing. Nested function commas and parentheses inside quoted object names no longer truncate the RUN target.
+- Named object targets resolve by exact graph name when quoted, or when an unquoted identifier is explicitly qualified with CODEUNIT::, PAGE::, REPORT::, or XMLPORT::. Bare unqualified identifiers remain UNKNOWN unless they resolve as typed variables or numeric aliases.
+- Dynamic RUN records now include the complete argument list, argument count, caller object/scope, and source line.
+- PAGE.RUN(0) is now split into markers with and without a second/record argument; this avoids assuming every zero-ID call has a Record context.
+- Added regression coverage for object names containing parentheses, nested helper calls with commas, explicit unquoted object names, and rejection of a bare identifier that happens to match an object name.
+- Full tests: **243 passed, 1 skipped**, run 46533565678.
+- Full-source validation run 46531214704 (commit f4f84bcd) is still scanning. It predates this Dynamic RUN parser hardening. Runner now immediately dispatches a fresh validation when that older run completes and is detected as stale.

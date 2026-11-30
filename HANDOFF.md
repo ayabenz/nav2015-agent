@@ -195,3 +195,15 @@ All current counts are static source/graph evidence. They do not prove runtime i
 
 
 - Inventory workflow YAML is now repaired and synchronized on datascrip/main. The duplicate trailing shell fragment was removed and artifact upload settings restored. Six no-job parse failures occurred: 46531798072, 46531803738, 46531884536 (datascrip) and 46531807576, 46531811539, 46531866623 (main). Corrected workflow commits: datascrip ad45eef2, main 276df494. Verify the next dispatch.
+
+
+## OpenCode automated repair integration
+- Workflow: `.github/workflows/opencode-auto-repair.yml` on `datascrip` and `main`.
+- Marketplace action: `dceoy/opencode-action`, v0.7.3 pinned to `0ff64486494c3134c46df6ce0e51eda4a64e349f`.
+- Model: `openai/gpt-5.6-sol`.
+- Add repository Actions secret `OPENAI_API_KEY` before the first run.
+- It automatically handles failed configured NAV workflows and supports manual task dispatch.
+- Agent is instructed to inspect logs and checkpoints, fix root causes, add regression tests, limit unchanged-failure retries to 3, maintain execution handoff, and open focused PRs. It must not push directly to `main` or `datascrip`.
+- 60-minute agent timeout / 70-minute job timeout.
+- First end-to-end execution is not yet verified; API key, provider quota, and OpenCode OIDC/App-token exchange must be confirmed by a real run.
+- NAV runtime behavior still requires a matching NAV 2015 runtime environment; static analysis must not be reported as runtime verification.

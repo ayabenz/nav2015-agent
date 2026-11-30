@@ -146,19 +146,31 @@ jobs:
                 if (inventoryOutputOnly) {
                   core.notice("Inventory completion published only generated report/checkpoint files; continuing batch orchestration.");
                 } else if (completed.conclusion !== "success" && !comparisonTooLarge) {
-                  const failedStagePatterns = {
-                    "NAV Agent Tests": [/^src\\//, /^tests\\//, /^scripts\\//, /^pyproject\\.toml$/, /^requirements\\.txt$/],
-                    "NAV Extended Entry-point Runtime Validation": [
-                      /^scripts\\/validate_extended_entrypoints\\.py$/,
-                      /^src\\/nav_ai\\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\\.py$/,
-                      /^tests\\/test_(entrypoint_extended|entrypoint_call_mapping|invocation_graph|runtime_validation_runner)\\.py$/,
-                      /^data\\/input\\/datascrip\\/datascrip\\.zip$/,
-                      /^data\\/depgraph\\/datascrip\\/depgraph\\.db$/
-                    ],
-                    "NAV Datascrip Business Process Inventory": inventoryRelevantPaths
-                  };
-                  const patterns = failedStagePatterns[completed.name] || [];
-                  if (changedSinceRun.some(path => patterns.some(pattern => pattern.test(path)))) {
+                  const isRelevantFailureChange = {
+                    "NAV Agent Tests": path =>
+                      path.startsWith("src/") || path.startsWith("tests/") ||
+                      path.startsWith("scripts/") || ["pyproject.toml", "requirements.txt"].includes(path),
+                    "NAV Extended Entry-point Runtime Validation": path => {
+                      const sourceFiles = [
+                        "entrypoint_extended.py", "entrypoint_intelligence.py",
+                        "entrypoint_call_mapping.py", "invocation_graph.py",
+                        "object_coverage.py", "business_inventory.py",
+                        "control_flow.py", "branch_effects.py"
+                      ];
+                      const testFiles = [
+                        "test_entrypoint_extended.py", "test_entrypoint_call_mapping.py",
+                        "test_invocation_graph.py", "test_runtime_validation_runner.py"
+                      ];
+                      return path === "scripts/validate_extended_entrypoints.py" ||
+                        (path.startsWith("src/nav_ai/") && sourceFiles.includes(path.slice("src/nav_ai/".length))) ||
+                        (path.startsWith("tests/") && testFiles.includes(path.slice("tests/".length))) ||
+                        path === "data/input/datascrip/datascrip.zip" ||
+                        path === "data/depgraph/datascrip/depgraph.db";
+                    },
+                    "NAV Datascrip Business Process Inventory": path =>
+                      inventoryRelevantPaths.some(pattern => pattern.test(path))
+                  }[completed.name];
+                  if (isRelevantFailureChange && changedSinceRun.some(isRelevantFailureChange)) {
                     core.notice(`Ignoring superseded failure for ${completed.name} at ${completed.head_sha}; relevant source changed before current HEAD ${currentHead}.`);
                     return;
                   }

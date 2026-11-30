@@ -1,5 +1,5 @@
 name: NAV Datascrip Custom Process Wave 001
-# Refresh cohort evidence with SourceTable-aware current-record field resolution.
+# Refresh cohort evidence after dotted-field and current-record resolution fixes.
 
 on:
   workflow_dispatch:

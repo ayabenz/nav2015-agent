@@ -162,11 +162,25 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                                         ref_key = ("<implicit>", field_token.casefold())
                                                         if ref_key not in seen_refs:
                                                             seen_refs.add(ref_key)
+                                                            option_members = [
+                                                                match.group(1).strip().strip('"')
+                                                                for match in re.finditer(
+                                                                    r"(?<![A-Za-z0-9_])" + re.escape(field_token)
+                                                                    + r"\\s*::\\s*(?:\\"([^\\"]+)\\"|([A-Za-z_][\\w ]*))",
+                                                                    condition_code, re.I,
+                                                                )
+                                                                for match in [match]
+                                                            ]
                                                             field_refs.append({
                                                                 "variable": "<implicit>", "field": field_token,
                                                                 "table_id": oid, "field_id": field_meta["id"],
                                                                 "data_type": field_meta["data_type"],
                                                                 "option_values": field_meta["option_values"],
+                                                                "option_members": option_members,
+                                                                "option_members_verified": all(
+                                                                    value.casefold() in {v.casefold() for v in field_meta["option_values"]}
+                                                                    for value in option_members
+                                                                ),
                                                                 "resolution": "resolved_table_field",
                                                                 "evidence": "owning_table_field_metadata",
                                                             })

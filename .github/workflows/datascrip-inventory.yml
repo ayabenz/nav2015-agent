@@ -163,7 +163,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin datascrip
           changed_files="$(git diff --name-only HEAD origin/datascrip)"
-          if printf '%s\\n' "$changed_files" | grep -Eq '^(src/nav_ai/(business_inventory|source_discovery|process_mapping|process_discovery|intelligence|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|branch_effects|control_flow|semantic_conditions)\\.py|data/input/datascrip/datascrip\\.zip|data/depgraph/datascrip/depgraph\\.db)          # Publish navigable Markdown and the small resumable checkpoint to Git.
+          stale_source=0
+          while IFS= read -r changed_path; do
+            case "$changed_path" in
+              src/nav_ai/business_inventory.py|src/nav_ai/source_discovery.py|src/nav_ai/process_mapping.py|src/nav_ai/process_discovery.py|src/nav_ai/intelligence.py|src/nav_ai/object_coverage.py|src/nav_ai/invocation_graph.py|src/nav_ai/entrypoint_extended.py|src/nav_ai/entrypoint_intelligence.py|src/nav_ai/entrypoint_call_mapping.py|src/nav_ai/branch_effects.py|src/nav_ai/control_flow.py|src/nav_ai/semantic_conditions.py|data/input/datascrip/datascrip.zip|data/depgraph/datascrip/depgraph.db)
+                stale_source=1
+                ;;
+            esac
+          done <<< "$changed_files"
+          if [ "$stale_source" -eq 1 ]; then
+            echo "::warning::Inventory batch source revision is stale; refusing to publish its checkpoint or reports."
+            exit 0
+          fi
+          # Keep large machine-readable trace JSON in the compressed Actions artifact only.
           find "$INVENTORY_OUTPUT_DIR" -type f \( -name "*.md" -o -name "candidate_progress.json" \) -print0 | xargs -0 -r git add --
           git add reports/datascrip/business_process/batch_state.json
           if git diff --cached --quiet; then

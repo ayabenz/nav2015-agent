@@ -201,7 +201,6 @@ def remap_record_lookup_lineage_through_call(
             if target in aliases:
                 mapped["record_variable"] = aliases[target]
             lineage_items = mapped.get("field_to_field_lineage", [])
-            valid = True
             for item in lineage_items:
                 target_name = str(item.get("target_variable", "")).casefold()
                 source_name = str(item.get("source_variable", "")).casefold()

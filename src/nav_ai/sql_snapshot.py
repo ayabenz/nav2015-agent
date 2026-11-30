@@ -324,7 +324,7 @@ def discover_condition_record_fields(
     # Fallback for IF predicates whose statement shape is not represented in
     # the control-flow tree (for example a nested IF after a GET condition).
     # Resolve only expressions bounded by IF ... THEN and require metadata.
-    for condition_match in re.finditer(r"\\bIF\\s+(.*?)\\s+THEN\\b", code, re.I | re.S):
+    for condition_match in re.finditer(r"\bIF\s+(.*?)\s+THEN\b", code, re.I | re.S):
         resolution = resolve_condition(
             condition_match.group(1), variables, table_metadata, default_table_id
         )

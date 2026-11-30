@@ -1,0 +1,81 @@
+name: NAV Persist Extended Validation Artifact
+
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - "reports/datascrip/runtime_validation/EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md"
+  workflow_run:
+    workflows:
+      - NAV Extended Entry-point Runtime Validation
+    types: [completed]
+    branches: [datascrip]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: nav-persist-validation-artifact
+  cancel-in-progress: false
+
+jobs:
+  persist:
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Select successful validation run
+        id: select
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName === "workflow_run") {
+              core.setOutput("run_id", String(context.payload.workflow_run.id));
+              return;
+            }
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "nav-extended-entrypoint-validation.yml",
+              branch: "datascrip",
+              status: "success",
+              per_page: 20
+            });
+            const run = data.workflow_runs.find(item => item.conclusion === "success");
+            if (!run) {
+              core.setFailed("No successful extended entry-point validation run found.");
+              return;
+            }
+            core.setOutput("run_id", String(run.id));
+
+      - name: Checkout Datascrip branch
+        uses: actions/checkout@v4
+        with:
+          ref: datascrip
+
+      - name: Download validation artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nav-extended-entrypoint-runtime-validation
+          path: artifacts
+          run-id: ${{ steps.select.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Persist validation ZIP in repository
+        run: |
+          set -euo pipefail
+          zip_file="$(find artifacts -type f -name "extended-entrypoint-validation.zip" -print -quit)"
+          test -n "$zip_file"
+          mkdir -p reports/datascrip/runtime_validation
+          cp "$zip_file" reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
+          sha256sum reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
+          if git diff --cached --quiet; then
+            echo "Validation ZIP is already current."
+            exit 0
+          fi
+          git commit -m "Store extended entry-point validation artifact"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip

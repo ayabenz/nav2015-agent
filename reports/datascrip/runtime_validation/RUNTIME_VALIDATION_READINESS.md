@@ -3,7 +3,7 @@
 **Source scan:** GitHub Actions run [46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
 **Source validation artifact:** 15398269633  
 **Artifact SHA-256:** `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`  
-**Regression tests:** 235 passed, 1 skipped (run 46461393602)  
+**Regression tests:** 239 passed, 1 skipped (run 46523862517)  
 **Scope:** complete Datascrip TXT export and the matching checked-in dependency graph.
 
 ## 1. Full-export static evidence
@@ -99,3 +99,9 @@ No production posting, live Job Queue execution, or destructive operation is aut
 - A field trigger body is not proof that the field was validated or looked up.
 - Static INSERT/MODIFY/DELETE or COMMIT statements are not proof of runtime writes or transaction completion.
 - Missing runtime evidence remains UNKNOWN, never FALSE or PASS.
+
+
+## Unresolved static target audits
+
+- [Custom Dynamic RUN unresolved audit](DYNAMIC_RUN_UNRESOLVED_CUSTOM_AUDIT.md): ten unresolved CUSTOM expressions, primarily Report Selection lookups and the Codeunit 50053 GetReportID helper.
+- [Typed object-variable unresolved audit](TYPED_OBJECT_CALL_UNRESOLVED_AUDIT.md): 23 Query-member candidates and 16 Codeunit 9180 method references remain to be reconciled against source metadata and the dependency graph.

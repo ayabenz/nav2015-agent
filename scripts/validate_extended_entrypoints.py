@@ -89,8 +89,16 @@ def build_validation_summary(
                 "resolved_count": sum(bool(x.get("resolved_target")) for x in runs),
                 "unresolved_count": sum(not bool(x.get("resolved_target")) for x in runs),
                 "indexed_target_count": sum(x.get("target_indexed") is True for x in runs),
-                "special_default_page_dispatch_count": sum(
+                "page_zero_special_dispatch_count": sum(
                     x.get("run_kind") == "Page" and x.get("resolved_target") == "Page 0" for x in runs
+                ),
+                "page_zero_with_record_argument_count": sum(
+                    x.get("run_kind") == "Page" and x.get("resolved_target") == "Page 0"
+                    and int(x.get("argument_count", 0)) >= 2 for x in runs
+                ),
+                "page_zero_without_record_argument_count": sum(
+                    x.get("run_kind") == "Page" and x.get("resolved_target") == "Page 0"
+                    and int(x.get("argument_count", 0)) < 2 for x in runs
                 ),
                 "zero_id_target_count": sum(
                     str(x.get("resolved_target", "")).rsplit(" ", 1)[-1] == "0"
@@ -174,7 +182,7 @@ def write_report(output: Path, summary: dict[str, Any], extracted: dict[str, Any
         f"- Typed calls with unresolved custom procedure: {features['typed_codeunit_and_object_variable_calls']['unresolved_procedure_count']}",
         f"- Typed call target objects indexed/missing: {features['typed_codeunit_and_object_variable_calls']['object_target_indexed_count']}/{features['typed_codeunit_and_object_variable_calls']['object_target_missing_from_graph_count']}",
         f"- Dynamic RUN resolved/unresolved: {features['dynamic_run']['resolved_count']}/{features['dynamic_run']['unresolved_count']}",
-        f"- Dynamic RUN default-page dispatch (PAGE.RUN(0)): {features['dynamic_run']['special_default_page_dispatch_count']} (special NAV page selection, not a missing graph object)",
+        f"- Dynamic RUN PAGE.RUN(0) special Page-ID-0 markers: {features['dynamic_run']['page_zero_special_dispatch_count']} (with second/record argument: {features['dynamic_run']['page_zero_with_record_argument_count']}; without: {features['dynamic_run']['page_zero_without_record_argument_count']}; not missing indexed Pages)",
         f"- Dynamic RUN resolved but target not indexed: {features['dynamic_run']['resolved_but_not_indexed_count']} (non-zero IDs: {features['dynamic_run']['resolved_nonzero_not_indexed_count']})",
         f"- Raw EventSubscriber / publisher attributes: {features['event_subscriber']['raw_subscriber_attribute_count']}/{features['event_subscriber']['raw_publisher_attribute_count']}",
         f"- Event Subscriber with matching publisher declaration: {features['event_subscriber']['matched_subscriber_count']}",

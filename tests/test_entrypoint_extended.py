@@ -431,3 +431,34 @@ OBJECT Codeunit 50003 Caller
     assert by_method["Item_No"]["method_semantics"] == "query_column_reference"
     assert by_method["Item_No"]["target_procedure"] is None
     assert by_method["Unknown_Member"]["method_semantics"] == "unresolved_procedure"
+
+
+def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
+    graph = _graph()
+    graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
+                  ("Codeunit 50070", "Codeunit", 50070, "Sales-Disc. (Yes/No)"))
+    graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
+                  ("Page 50071", "Page", 50071, "Chart of Accounts (G/L)"))
+    graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
+                  ("Page 50072", "Page", 50072, "Routing"))
+    source = tmp_path / "balanced_runs.txt"
+    source.write_text("""OBJECT Codeunit 50080 Caller
+  CODE
+    BEGIN
+      CODEUNIT.RUN(CODEUNIT::"Sales-Disc. (Yes/No)");
+      PAGE.RUN(PAGE::"Chart of Accounts (G/L)");
+      PAGE.RUN(PAGE::Routing);
+      REPORT.RUN(GetReportID(UserID, Usage));
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], graph)
+    by_expression = {item["expression"]: item for item in result["dynamic_run_targets"]}
+    assert by_expression['CODEUNIT::"Sales-Disc. (Yes/No)"']["resolved_target"] == "Codeunit 50070"
+    assert by_expression['PAGE::"Chart of Accounts (G/L)"']["resolved_target"] == "Page 50071"
+    assert by_expression["PAGE::Routing"]["resolved_target"] == "Page 50072"
+    nested = by_expression["GetReportID(UserID, Usage)"]
+    assert nested["resolved_target"] is None
+    assert nested["arguments"] == ["GetReportID(UserID, Usage)"]
+    assert nested["argument_count"] == 1
+    assert nested["caller_object"] == "Codeunit 50080"
+    assert nested["line"] is not None

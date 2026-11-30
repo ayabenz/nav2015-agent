@@ -19,7 +19,7 @@ VAR_RE = re.compile(r'^\s*(?:"([^"]+)"|([A-Za-z_][\w ]*?))(?:@\d+)?\s*:\s*(Codeu
 PROC_RE = re.compile(r"^\s*(?:LOCAL\s+)?PROCEDURE\s+([^ (]+)", re.I)
 PUBLISHER_RE = re.compile(r"\[(IntegrationEvent|BusinessEvent|InternalEvent)\s*\(", re.I)
 EVENT_RE = re.compile(r"""EventSubscriber\s*\(\s*ObjectType\s*::\s*(Codeunit|Page|Table|Report|XMLport)\s*,\s*(?:\1\s*::\s*)?(\d+|"([^"]+)")\s*,\s*'([^']+)'""", re.I)
-RUN_RE = re.compile(r"\b(CODEUNIT|PAGE|REPORT|XMLPORT)\s*\.\s*RUN(?:MODAL)?\s*\(\s*([^,;)]+)", re.I)
+RUN_START_RE = re.compile(r"\b(CODEUNIT|PAGE|REPORT|XMLPORT)\s*\.\s*RUN(?:MODAL)?\s*\(", re.I)
 ASSIGN_VALUE_RE = re.compile(r'\b([A-Za-z_][\w ]*)\s*:=\s*(\d+|[A-Za-z_][\w]*)\s*;', re.I)
 FIELD_START_RE = re.compile(r'^\s*\{\s*(\d+)\s*;\s*;\s*([^;]+?)\s*;', re.I)
 TRIGGER_LINE_RE = re.compile(r"\b(OnValidate|OnLookup|OnDrillDown|OnAssistEdit)\s*=\s*(.*)$", re.I)
@@ -65,6 +65,55 @@ def _mask_comments_preserve_strings(text: str) -> str:
     for index, literal in enumerate(literals):
         text = text.replace(f"\x00LITERAL{index}\x00", literal)
     return text
+
+
+
+def _iter_run_calls(text: str) -> list[tuple[str, list[str], int]]:
+    """Return each RUN kind, its balanced argument list, and source offset.
+
+    Parentheses and commas inside quoted object names or nested function calls
+    must not terminate the first argument prematurely.
+    """
+    calls: list[tuple[str, list[str], int]] = []
+    for match in RUN_START_RE.finditer(text):
+        args: list[str] = []
+        arg_start = match.end()
+        index = arg_start
+        depth = 0
+        quote: str | None = None
+        closed = False
+        while index < len(text):
+            char = text[index]
+            if quote:
+                if char == quote:
+                    if index + 1 < len(text) and text[index + 1] == quote:
+                        index += 2
+                        continue
+                    quote = None
+                index += 1
+                continue
+            if char in {"'", '"'}:
+                quote = char
+            elif char == "(":
+                depth += 1
+            elif char == ")":
+                if depth == 0:
+                    argument = text[arg_start:index].strip()
+                    if argument or args:
+                        args.append(argument)
+                    closed = True
+                    break
+                depth -= 1
+            elif char == "," and depth == 0:
+                args.append(text[arg_start:index].strip())
+                arg_start = index + 1
+            index += 1
+        if not closed:
+            argument = text[arg_start:].strip()
+            if argument or args:
+                args.append(argument)
+        calls.append((match.group(1), args, match.start()))
+    return calls
 
 
 def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[str, Any]:
@@ -309,18 +358,20 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                         procedure_positions.append((line_index, procedure_match.group(1).strip('"')))
                 scope_specs = []
                 first_procedure_line = procedure_positions[0][0] if procedure_positions else len(lines)
-                scope_specs.append(("<object>", "\n".join(lines[:first_procedure_line]), vars_by_name))
+                scope_specs.append(("<object>", "\n".join(lines[:first_procedure_line]), vars_by_name, 0))
                 for position_index, (start_line, scope_name) in enumerate(procedure_positions):
                     end_line = procedure_positions[position_index + 1][0] if position_index + 1 < len(procedure_positions) else len(lines)
                     scoped_vars = dict(vars_by_name)
                     scoped_vars.update(proc_vars_by_scope.get(scope_name, {}))
-                    scope_specs.append((scope_name, "\n".join(lines[start_line:end_line]), scoped_vars))
-                for scope_name, scope_source, scope_vars in scope_specs:
+                    scope_specs.append((scope_name, "\n".join(lines[start_line:end_line]), scoped_vars, start_line))
+                for scope_name, scope_source, scope_vars, scope_start_line in scope_specs:
                     clean = _mask(scope_source)
                     run_source = _mask_comments_preserve_strings(scope_source)
-                    for run_match in RUN_RE.finditer(run_source):
+                    for run_kind, run_arguments, run_start in _iter_run_calls(run_source):
+                        if not run_arguments:
+                            continue
                         assignment_values: dict[str, set[str]] = {}
-                        for assignment in ASSIGN_VALUE_RE.finditer(_mask(run_source[:run_match.start()])):
+                        for assignment in ASSIGN_VALUE_RE.finditer(_mask(run_source[:run_start])):
                             assignment_values.setdefault(assignment.group(1).strip().casefold(), set()).add(assignment.group(2).strip())
                         def resolve_numeric_alias(value: str, seen: set[str] | None = None) -> int | None:
                             value = value.strip()
@@ -335,8 +386,8 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                 return None
                             seen.add(key)
                             return resolve_numeric_alias(next(iter(candidates)), seen)
-                        kind = run_match.group(1).title().replace("Xmlport", "XMLport")
-                        expr = run_match.group(2).strip()
+                        kind = run_kind.title().replace("Xmlport", "XMLport")
+                        expr = run_arguments[0].strip()
                         normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\s*::\s*", "", expr, flags=re.I).strip()
                         variable_name = normalized_expr.strip('"')
                         var = scope_vars.get(variable_name.casefold())
@@ -349,7 +400,10 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                         elif value is not None:
                             resolved = f"{kind} {value}"
                             evidence = "constant_or_assigned_numeric_run_target"
-                        elif normalized_expr.startswith('"') and normalized_expr.endswith('"') and graph is not None:
+                        elif graph is not None and (
+                            (normalized_expr.startswith('"') and normalized_expr.endswith('"'))
+                            or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", normalized_expr)
+                        ):
                             object_rows = graph.execute(
                                 "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
                                 (kind, variable_name),
@@ -365,7 +419,10 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                             evidence = "unresolved_dynamic_run"
                         dynamic_runs.append({
                             "caller_object": node, "caller_scope": scope_name, "run_kind": kind,
-                            "expression": expr, "resolved_target": resolved,
+                            "expression": expr, "arguments": run_arguments,
+                            "argument_count": len(run_arguments),
+                            "line": offset + scope_start_line + run_source.count("\\n", 0, run_start) + 1,
+                            "resolved_target": resolved,
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
                         })
@@ -412,7 +469,9 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                 "target_object": target, "method": method,
                                 "target_procedure": target_node,
                                 "resolution": resolution, "method_semantics": method_semantics,
-                                "source": display, "runtime_executed": False,
+                                "source": display,
+                                "line": offset + scope_start_line + clean.count("\\n", 0, call.start()) + 1,
+                                "runtime_executed": False,
                             })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and
                 # explicit object fields/dispatcher references, not live configured rows.

@@ -60,9 +60,9 @@ jobs:
           nav-intel --company datascrip inventory \
             --source-root "data/input/datascrip/datascrip.zip" \
             --limit 10 \
-            --max-depth 5 \
-            --max-nodes 5000 \
-            --max-interprocedural-depth 2 \
+            --max-depth 3 \
+            --max-nodes 300 \
+            --max-interprocedural-depth 1 \
             --output-dir "reports/datascrip/business_process"
 
       - name: Publish inventory reports

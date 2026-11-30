@@ -168,3 +168,40 @@ def discover_source_table_fields(source_text: str, source_file: str,
     rec = next((value for key, value in discovered.items()
                 if key.casefold() == "rec"), None)
     return list(rec["fields"]) if rec else []
+
+
+def parse_record_sql_table_arguments(items: list[str]) -> dict[str, str]:
+    """Parse repeatable Variable=physical-table mappings."""
+    result: dict[str, str] = {}
+    for item in items:
+        if "=" not in item:
+            raise ValueError(f"Invalid --record-sql-table {item!r}; expected VARIABLE=SQL_TABLE")
+        variable, table = item.split("=", 1)
+        variable, table = variable.strip(), table.strip()
+        if not variable or not table:
+            raise ValueError(f"Invalid --record-sql-table {item!r}; variable and table are required")
+        key = variable.casefold()
+        if key in result:
+            raise ValueError(f"Duplicate --record-sql-table variable: {variable}")
+        result[key] = table
+    return result
+
+
+def parse_record_where_arguments(items: list[str]) -> dict[str, dict[str, str]]:
+    """Parse repeatable Variable.Field=VALUE filters for explicit Record variables."""
+    result: dict[str, dict[str, str]] = {}
+    for item in items:
+        if "=" not in item:
+            raise ValueError(f"Invalid --record-where {item!r}; expected VARIABLE.FIELD=VALUE")
+        scoped_field, value = item.split("=", 1)
+        if "." not in scoped_field:
+            raise ValueError(f"Invalid --record-where {item!r}; expected VARIABLE.FIELD=VALUE")
+        variable, field = scoped_field.split(".", 1)
+        variable, field = variable.strip(), field.strip()
+        if not variable or not field:
+            raise ValueError(f"Invalid --record-where {item!r}; variable and field are required")
+        bucket = result.setdefault(variable.casefold(), {})
+        if field.casefold() in {name.casefold() for name in bucket}:
+            raise ValueError(f"Duplicate --record-where field: {scoped_field}")
+        bucket[field] = value
+    return result

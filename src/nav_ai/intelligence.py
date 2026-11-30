@@ -32,6 +32,7 @@ from .process_discovery import discover_process_entrypoints
 from .process_mapping import map_candidate_processes
 from .business_inventory import generate_business_process_inventory
 from .sql_snapshot import (connect_sql_server, discover_condition_record_fields, discover_source_table_fields, extract_record_snapshot, parse_record_sql_table_arguments, parse_record_where_arguments, parse_where_arguments)
+from .record_lookup_lineage import build_lookup_where_from_snapshot
 
 
 def _attach_snapshot_evaluations(nodes: Any, snapshot: dict[str, Any],
@@ -483,27 +484,69 @@ def main(argv: list[str] | None = None) -> int:
                     snapshot.setdefault("_snapshot_metadata", {})["Rec"] = rec["_snapshot_metadata"]
                 elif args.where or args.field:
                     raise ValueError("--where/--field require --sql-table")
-                for key, record_info in discovered.items():
-                    variable = record_info["variable"]
-                    if variable.casefold() == "rec":
-                        continue
-                    table_id = record_info["table_id"]
-                    table = tables[table_id]
-                    sql_table = sql_tables.get(key)
-                    if not sql_table:
-                        raise ValueError(
-                            f"Missing --record-sql-table {variable}=... for discovered Record variable "
-                            f"(Table {table_id}: {table['table_name']})"
+                pending = {
+                    key: info for key, info in discovered.items()
+                    if key != "rec"
+                }
+                unresolved_reasons: dict[str, str] = {}
+                while pending:
+                    progressed = False
+                    for key, record_info in list(pending.items()):
+                        variable = record_info["variable"]
+                        table_id = record_info["table_id"]
+                        table = tables[table_id]
+                        sql_table = sql_tables.get(key)
+                        if not sql_table:
+                            raise ValueError(
+                                f"Missing --record-sql-table {variable}=... for discovered Record variable "
+                                f"(Table {table_id}: {table['table_name']})"
+                            )
+                        where = scoped_where.get(key, {})
+                        where_source = "manual_record_where"
+                        if not where:
+                            candidates = []
+                            for lookup in record_info.get("lookup_paths", []):
+                                derived = build_lookup_where_from_snapshot(lookup, snapshot)
+                                if derived.get("status") == "ready_for_select":
+                                    candidates.append(derived["where"])
+                                else:
+                                    unresolved_reasons[key] = derived.get("status", "lookup_not_ready")
+                            unique_candidates = {
+                                tuple(sorted((str(name).casefold(), value) for name, value in candidate.items()))
+                                for candidate in candidates
+                            }
+                            if len(unique_candidates) == 1:
+                                where = candidates[0]
+                                where_source = "explicit_record_field_lineage"
+                            elif len(unique_candidates) > 1:
+                                unresolved_reasons[key] = "multiple_conflicting_lookup_paths"
+                                continue
+                            else:
+                                continue
+                        if not record_info["fields"]:
+                            raise ValueError(
+                                f"No condition fields discovered for {variable}; refusing to SELECT an unspecified field set"
+                            )
+                        record_snapshot = extract_record_snapshot(
+                            connection, args.sql_schema, sql_table, table,
+                            record_info["fields"], where, record_key=variable,
                         )
-                    where = scoped_where.get(key, {})
-                    if not where:
-                        raise ValueError(f"Missing --record-where {variable}.FIELD=VALUE for a unique record")
-                    record_snapshot = extract_record_snapshot(
-                        connection, args.sql_schema, sql_table, table,
-                        record_info["fields"], where, record_key=variable,
-                    )
-                    snapshot[variable] = record_snapshot[variable]
-                    snapshot.setdefault("_snapshot_metadata", {})[variable] = record_snapshot["_snapshot_metadata"]
+                        snapshot[variable] = record_snapshot[variable]
+                        metadata = record_snapshot["_snapshot_metadata"]
+                        metadata["where_source"] = where_source
+                        snapshot.setdefault("_snapshot_metadata", {})[variable] = metadata
+                        pending.pop(key)
+                        unresolved_reasons.pop(key, None)
+                        progressed = True
+                    if not progressed:
+                        details = "; ".join(
+                            f"{discovered[key]['variable']}: {unresolved_reasons.get(key, 'no unique proven lookup path or source snapshot')}"
+                            for key in pending
+                        )
+                        raise ValueError(
+                            "Cannot derive unique WHERE for related Record snapshot(s): " + details +
+                            ". Supply --record-where explicitly for a seed Record or ambiguous lookup."
+                        )
                 unknown_tables = set(sql_tables) - set(discovered)
                 unknown_filters = set(scoped_where) - set(discovered)
                 if unknown_tables:

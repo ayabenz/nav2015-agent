@@ -351,10 +351,12 @@ def main(argv: list[str] | None = None) -> int:
 
     discover = sub.add_parser("discover", help="rank candidate business-process entry objects from the dependency graph")
     discover.add_argument("--limit", type=int, default=200, help="maximum candidates to return")
+    discover.add_argument("--offset", type=int, default=0, help="number of ranked candidates to skip")
     discover.add_argument("--include-standard", action="store_true", help="include STANDARD_UNCHANGED objects")
 
     mapping = sub.add_parser("map-processes", help="group entry candidates by Table usage across reachable CALL procedures")
     mapping.add_argument("--limit", type=int, default=200, help="maximum entry candidates to map")
+    mapping.add_argument("--offset", type=int, default=0, help="number of ranked candidates to skip")
     mapping.add_argument("--include-standard", action="store_true", help="include STANDARD_UNCHANGED objects")
     mapping.add_argument("--min-similarity", type=float, default=0.25, help="minimum Jaccard overlap of transitive Table sets (0, 1]")
     mapping.add_argument("--max-depth", type=int, default=5, help="maximum CALL edges from each candidate (default: 5)")
@@ -364,6 +366,7 @@ def main(argv: list[str] | None = None) -> int:
     inventory.add_argument("--source-root", action="append", required=True, help="TXT file, ZIP file, or directory containing NAV TXT exports; repeatable")
     inventory.add_argument("--output-dir", type=Path, help="output directory (default: reports/<company>/business_process)")
     inventory.add_argument("--limit", type=int, default=100, help="maximum ranked candidates to document")
+    inventory.add_argument("--offset", type=int, default=0, help="number of ranked candidates to skip for a disjoint batch")
     inventory.add_argument("--include-standard", action="store_true", help="include STANDARD_UNCHANGED objects")
     inventory.add_argument("--min-similarity", type=float, default=0.25)
     inventory.add_argument("--max-depth", type=int, default=5)
@@ -692,12 +695,13 @@ def main(argv: list[str] | None = None) -> int:
             with _connect(graph_path) as graph:
                 if args.command == "discover":
                     result = discover_process_entrypoints(
-                        graph, limit=args.limit, include_standard=args.include_standard
+                        graph, limit=args.limit, include_standard=args.include_standard,
+                        offset=args.offset,
                     )
                 elif args.command == "map-processes":
                     result = map_candidate_processes(
                         graph, limit=args.limit, include_standard=args.include_standard,
-                        min_similarity=args.min_similarity,
+                        offset=args.offset, min_similarity=args.min_similarity,
                         max_depth=args.max_depth, max_nodes_per_candidate=args.max_nodes,
                     )
                 elif args.command == "inventory":
@@ -711,7 +715,7 @@ def main(argv: list[str] | None = None) -> int:
                     with _connect(symbol_path) as symbols:
                         inventory_result = generate_business_process_inventory(
                             graph, symbols, args.source_root, output_dir,
-                            limit=args.limit, include_standard=args.include_standard,
+                            limit=args.limit, offset=args.offset, include_standard=args.include_standard,
                             min_similarity=args.min_similarity,
                             max_depth=args.max_depth, max_nodes=args.max_nodes,
                             analyze_conditions=not args.skip_conditions,

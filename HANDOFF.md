@@ -51,3 +51,37 @@
 - Full-source validation run `46461012841` remains in progress; inspect its terminal result and artifact before marking extended entry-point extraction verified.
 - Relevant-path comparison prevents checkpoint-only commits from triggering redundant full test runs.
 - The pipeline stops on a failed stage and creates an issue; it does not autonomously fix source code. A coding agent/ChatGPT session is still needed for source diagnosis and repair.
+
+
+## Verified checkpoint — 2026-12-01
+
+### Latest successful validation
+- Extended entry-point full-source scan: run [46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841).
+- Source and graph each contain 4,696 objects; reconciliation has zero missing objects.
+- Counts: 11,022 typed object-variable calls; 1,504 dynamic RUN expressions; 0 raw EventSubscriber/publisher attributes; 21 Job Queue source-evidence records; 1,512 Table field triggers.
+- Typed calls: 9,564 procedure resolutions, 1,419 built-in methods, 39 unresolved custom procedure calls.
+- Dynamic RUN: 810 non-zero indexed targets, 221 unresolved expressions, 473 object-ID-0 results (not indexed targets).
+- Field triggers: 1,249 OnValidate + 263 OnLookup; 600 have branch-call mappings.
+- Full details: `reports/datascrip/runtime_validation/EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md`.
+- Artifact ID: `15398269633`; SHA-256: `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`.
+
+### Autonomous runner
+- Invalid regex escaping was fixed and workflow copies synchronized on `main` and `datascrip`.
+- Verified successful runner executions: main `46522995140`, datascrip `46523001660`.
+- Earlier syntax failures are superseded. The cancelled-validation issue #5 is closed after successful replacement validation.
+
+### Inventory remains partial
+- Discovery catalog: 785 ranked candidates.
+- Main inventory run `46462367894` succeeded but still uses `--limit 3`.
+- Artifact contains three main traces plus 24 cohort traces across five waves (27 distinct candidate reports total).
+- Static entry-point evidence maps to 4,073/4,696 objects; 623 have no mapped evidence, which does not mean unused.
+- Full 785-candidate trace coverage is not complete.
+
+### Next actions
+1. Build bounded, resumable candidate batches for the remaining inventory without repeating verified traces.
+2. Review unresolved typed calls and dynamic RUN expressions without guessing targets.
+3. Prepare explicit redacted Job Queue configuration extraction.
+4. Keep actual NAV runtime execution pending until the matching non-production NAV 2015 environment and test records are available.
+
+### Runtime evidence rule
+All current counts are static source/graph evidence. They do not prove runtime invocation, event dispatch, Job Queue execution, trigger firing, posting, commit, or execution order. Issue #4 records the non-production NAV runtime prerequisites.

@@ -364,7 +364,9 @@ def generate_business_process_inventory(
         "semantics": {
             "runtime_evaluated": False,
             "process_boundaries_validated": False,
-            "trace_method": "bounded static CALL graph plus source export analysis",\n            "invocation_graph_runtime_invoked": False,\n            "invocation_graph_execution_order_proven": False,
+            "trace_method": "bounded static CALL graph plus source export analysis",
+            "invocation_graph_runtime_invoked": False,
+            "invocation_graph_execution_order_proven": False,
         },
     }
     (output / "process_inventory.md").write_text(

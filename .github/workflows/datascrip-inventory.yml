@@ -9,6 +9,7 @@ on:
     paths:
       - ".github/workflows/datascrip-inventory.yml"
       - "src/nav_ai/business_inventory.py"
+      - "src/nav_ai/source_discovery.py"
 
 permissions:
   contents: write

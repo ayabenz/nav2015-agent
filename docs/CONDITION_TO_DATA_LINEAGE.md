@@ -53,7 +53,7 @@ This is symbolic source provenance, not C/AL execution. VAR side effects, unknow
 
 The snapshot evaluator is offline and deterministic for its supported predicate grammar. It does not connect to NAV or SQL Server and does not execute C/AL.
 
-For an explicit Record variable, use its declared name as the JSON key. For an object's current record, use the reserved key `Rec` when a static SourceTable is available.
+For an explicit Record variable, use its declared name as the JSON key. For an object's current record, use the reserved key `Rec` when a static SourceTable is available. The optional SQL extractor can now discover all resolved Record.Field references used in IF/CASE predicates and build a combined snapshot for `Rec` plus explicit Record variables. Each explicit variable still requires an explicit physical SQL table mapping and a unique `VARIABLE.FIELD=VALUE` filter; the tool does not infer related-record keys or active C/AL filters. See [SQL_SERVER_SNAPSHOT_EXTRACTOR.md](SQL_SERVER_SNAPSHOT_EXTRACTOR.md).
 
 Example Page snapshot:
 

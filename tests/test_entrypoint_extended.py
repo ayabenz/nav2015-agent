@@ -290,3 +290,24 @@ def test_extracts_multiline_table_field_trigger_property(tmp_path):
     assert trigger["trigger"] == "OnLookup"
     assert "MESSAGE('lookup');" in trigger["body"]
     assert trigger["line_end"] >= trigger["line_start"]
+
+
+
+def test_resolves_dynamic_run_through_unambiguous_numeric_aliases(tmp_path):
+    source = tmp_path / "run_alias.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    LOCAL PROCEDURE RunWorker()
+    VAR
+      RunID : Integer;
+      TargetID : Integer;
+    BEGIN
+      TargetID := 50001;
+      RunID := TargetID;
+      CODEUNIT.RUN(RunID);
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], _graph())
+    run = result["dynamic_run_targets"][0]
+    assert run["resolved_target"] == "Codeunit 50001"
+    assert run["resolution_evidence"] == "constant_or_assigned_numeric_run_target"

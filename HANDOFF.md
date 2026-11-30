@@ -192,3 +192,6 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - PAGE.RUN(0) counts are split by whether a second Record argument exists.
 - Tests: **243 passed, 1 skipped** (46533565678).
 - Validation 46531214704 is still running on pre-hardening commit f4f84bcd; the runner was updated to dispatch a fresh scan automatically when that run completes stale.
+
+
+- Inventory workflow YAML is now repaired and synchronized on datascrip/main. The duplicate trailing shell fragment was removed and artifact upload settings restored. Six no-job parse failures occurred: 46531798072, 46531803738, 46531884536 (datascrip) and 46531807576, 46531811539, 46531866623 (main). Corrected workflow commits: datascrip ad45eef2, main 276df494. Verify the next dispatch.

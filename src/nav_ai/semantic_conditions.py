@@ -25,6 +25,13 @@ _ACCESS_RE = re.compile(
     r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)',
     re.I,
 )
+_RECORD_METHOD_NAMES = {
+    "GET", "ISEMPTY", "COUNT", "FIND", "FINDFIRST", "FINDLAST", "FINDSET",
+    "FIND('-')", "CALCFIELDS", "CALCSUMS", "TESTFIELD", "FIELDERROR",
+    "SETRANGE", "SETFILTER", "RESET", "SETCURRENTKEY",
+}
+
+
 _OPTION_RE = re.compile(
     r'(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
     r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*'
@@ -113,6 +120,11 @@ def resolve_condition(
     for match in _ACCESS_RE.finditer(expression):
         var_name = match.group("var")
         field_name = _unquote(match.group("field")).strip()
+        # C/AL Record methods can look syntactically like Record.Field access.
+        # Do not try to resolve method names as Table fields.
+        if (expression[match.end():].lstrip().startswith("(")
+                or field_name.upper() in _RECORD_METHOD_NAMES):
+            continue
         key = (var_name.casefold(), field_name.casefold())
         if key in seen:
             continue

@@ -105,3 +105,5 @@ No production posting, live Job Queue execution, or destructive operation is aut
 
 - [Custom Dynamic RUN unresolved audit](DYNAMIC_RUN_UNRESOLVED_CUSTOM_AUDIT.md): ten unresolved CUSTOM expressions, primarily Report Selection lookups and the Codeunit 50053 GetReportID helper.
 - [Typed object-variable unresolved audit](TYPED_OBJECT_CALL_UNRESOLVED_AUDIT.md): 23 Query-member candidates and 16 Codeunit 9180 method references remain to be reconciled against source metadata and the dependency graph.
+
+- [Job Queue static evidence audit](JOB_QUEUE_STATIC_EVIDENCE_AUDIT.md): 21 source evidence records, including Table 472; no configured entry or runtime execution is established.

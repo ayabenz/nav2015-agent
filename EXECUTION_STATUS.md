@@ -73,3 +73,37 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Latest runner execution: `46461474075`, success, commit `ef5240bc`.
 - Extended validation run `46461012841` is still in progress (job `validate`); it is not yet verified. On success, the default-branch runner will dispatch the inventory stage.
 - Runner now stops on an unsuperseded failed/cancelled current-HEAD stage and opens a GitHub issue instead of blindly retrying. It resumes after a corrective commit or scheduled recovery.
+
+
+## Latest checkpoint — 2026-12-01
+
+### Verified current results
+- Extended Entry-point Static Validation succeeded: [run 46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841), validated source revision `c09d2e0166c556033a3c4d54136841f2e1833236`.
+- Full source/graph reconciliation: **4,696 source objects = 4,696 graph objects**, with zero missing on either side.
+- Extracted counts: 11,022 typed object-variable calls; 1,504 dynamic RUN expressions; 0 EventSubscriber attributes and 0 publisher attributes in the complete source export; 21 Job Queue source evidence records; 1,512 individual Table field triggers.
+- Typed calls: 9,564 procedure resolutions, 1,419 built-in methods, 39 unresolved custom procedure resolutions.
+- Dynamic RUN: 810 non-zero indexed targets, 221 unresolved expressions, and 473 object-ID-0 results (not indexed targets).
+- Table triggers: 1,249 OnValidate and 263 OnLookup; all 1,512 have control-flow extraction, field identity and source spans; 600 have branch-call mappings.
+- Detailed durable report: `reports/datascrip/runtime_validation/EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md`.
+- Artifact ID `15398269633`; SHA-256 `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`.
+
+### Autonomous runner repair
+- Fixed invalid JavaScript regular-expression escaping in the runner's validation-path patterns.
+- Synchronized the runner workflow between `main` and `datascrip`; added push activation for both branches.
+- Latest runner checks succeeded on both branches: main run `46522995140`; datascrip run `46523001660`.
+- Earlier runner syntax failures `46462395222` and `46461822637` are superseded by successful runner executions.
+- Earlier validation/test failures were inspected and superseded by later passing results. Issue #5, which tracked a cancelled validation run, was closed after successful replacement validation.
+
+### Inventory scope — still incomplete
+- Candidate discovery catalog contains **785 ranked candidates**.
+- The main inventory workflow still uses `--limit 3`; the latest successful inventory run is `46462367894`.
+- The artifact contains three main inventory traces (Page 46, Page 47, Page 50000) plus 24 separate cohort traces across five waves: **27 distinct candidate reports**, not 785.
+- Object entry-point evidence: 4,073/4,696 objects (86.7%); 623 objects have no mapped static entry-point evidence. This does not establish that they are unused.
+- Do not describe the inventory as complete until all candidate batches have been traced and reconciled.
+
+### Runtime boundary and next work
+1. Expand the 785-candidate inventory in bounded batches without overwriting prior completed traces.
+2. Investigate the 39 unresolved typed procedure calls and 221 unresolved dynamic RUN expressions; preserve unresolved status where source evidence is insufficient.
+3. Use an explicit, redacted Job Queue Entry snapshot to verify configuration; source references alone are not configuration evidence.
+4. Execute actual Job Queue, dynamic RUN and individual field-trigger scenarios only in the safe NAV 2015 test environment described by open issue #4.
+5. No NAV transaction, event dispatch, Job Queue execution, or Table field trigger firing has been proven by GitHub CI.

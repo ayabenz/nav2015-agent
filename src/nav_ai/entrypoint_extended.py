@@ -388,6 +388,9 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                             return resolve_numeric_alias(next(iter(candidates)), seen)
                         kind = run_kind.title().replace("Xmlport", "XMLport")
                         expr = run_arguments[0].strip()
+                        explicit_object_qualifier = bool(
+                            re.match(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\s*::", expr, re.I)
+                        )
                         normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\s*::\s*", "", expr, flags=re.I).strip()
                         variable_name = normalized_expr.strip('"')
                         var = scope_vars.get(variable_name.casefold())
@@ -402,7 +405,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                             evidence = "constant_or_assigned_numeric_run_target"
                         elif graph is not None and (
                             (normalized_expr.startswith('"') and normalized_expr.endswith('"'))
-                            or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", normalized_expr)
+                            or (explicit_object_qualifier and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", normalized_expr))
                         ):
                             object_rows = graph.execute(
                                 "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",

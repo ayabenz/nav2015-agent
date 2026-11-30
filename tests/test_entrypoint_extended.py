@@ -441,6 +441,8 @@ def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
                   ("Page 50071", "Page", 50071, "Chart of Accounts (G/L)"))
     graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
                   ("Page 50072", "Page", 50072, "Routing"))
+    graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
+                  ("Page 50073", "Page", 50073, "PageID"))
     source = tmp_path / "balanced_runs.txt"
     source.write_text("""OBJECT Codeunit 50080 Caller
   CODE
@@ -448,6 +450,7 @@ def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
       CODEUNIT.RUN(CODEUNIT::"Sales-Disc. (Yes/No)");
       PAGE.RUN(PAGE::"Chart of Accounts (G/L)");
       PAGE.RUN(PAGE::Routing);
+      PAGE.RUN(PageID);
       REPORT.RUN(GetReportID(UserID, Usage));
     END;
 """, encoding="utf-8")
@@ -456,6 +459,7 @@ def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
     assert by_expression['CODEUNIT::"Sales-Disc. (Yes/No)"']["resolved_target"] == "Codeunit 50070"
     assert by_expression['PAGE::"Chart of Accounts (G/L)"']["resolved_target"] == "Page 50071"
     assert by_expression["PAGE::Routing"]["resolved_target"] == "Page 50072"
+    assert by_expression["PageID"]["resolved_target"] is None
     nested = by_expression["GetReportID(UserID, Usage)"]
     assert nested["resolved_target"] is None
     assert nested["arguments"] == ["GetReportID(UserID, Usage)"]

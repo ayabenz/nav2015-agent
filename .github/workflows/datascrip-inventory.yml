@@ -3,11 +3,21 @@ name: NAV Datascrip Business Process Inventory
 
 on:
   workflow_dispatch:
+    inputs:
+      offset:
+        description: "Number of ranked candidates to skip for this batch"
+        required: false
+        type: number
+        default: 0
+      limit:
+        description: "Maximum candidates to trace in this batch"
+        required: false
+        type: number
+        default: 3
   push:
     branches:
       - datascrip
     paths:
-      - ".github/workflows/datascrip-inventory.yml"
       - "src/nav_ai/business_inventory.py"
       - "src/nav_ai/source_discovery.py"
       - "src/nav_ai/process_mapping.py"
@@ -32,6 +42,9 @@ jobs:
   inventory:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      INVENTORY_OFFSET: ${{ inputs.offset || 0 }}
+      INVENTORY_LIMIT: ${{ inputs.limit || 3 }}
     steps:
       - name: Checkout Datascrip branch
         uses: actions/checkout@v4
@@ -65,25 +78,35 @@ jobs:
                   print(f"  {name} ({info.file_size} bytes)")
           PY
 
-      - name: Generate complete business-process inventory
+      - name: Select batch output directory
+        run: |
+          if [ "$INVENTORY_OFFSET" -eq 0 ]; then
+            output_dir="reports/datascrip/business_process"
+          else
+            output_dir="reports/datascrip/business_process/batches/offset_${INVENTORY_OFFSET}"
+          fi
+          echo "INVENTORY_OUTPUT_DIR=$output_dir" >> "$GITHUB_ENV"
+
+      - name: Generate business-process inventory batch
         run: |
           nav-intel --company datascrip inventory \
             --source-root "data/input/datascrip/datascrip.zip" \
-            --limit 3 \
+            --offset "$INVENTORY_OFFSET" \
+            --limit "$INVENTORY_LIMIT" \
             --max-depth 2 \
             --max-nodes 150 \
             --max-interprocedural-depth 1 \
-            --output-dir "reports/datascrip/business_process"
+            --output-dir "$INVENTORY_OUTPUT_DIR"
 
       - name: Publish inventory reports
         run: |
-          test -s reports/datascrip/business_process/process_inventory.md
-          test -s reports/datascrip/business_process/process_inventory.json
+          test -s "$INVENTORY_OUTPUT_DIR/process_inventory.md"
+          test -s "$INVENTORY_OUTPUT_DIR/process_inventory.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Keep large machine-readable trace JSON in the compressed Actions artifact only.
           # Publish navigable Markdown and the small resumable checkpoint to Git.
-          find reports/datascrip/business_process -type f ! -name "*.json" -print0 | xargs -0 -r git add --
+          find "$INVENTORY_OUTPUT_DIR" -type f ! -name "*.json" -print0 | xargs -0 -r git add --
           if git diff --cached --quiet; then
             echo "Inventory output is unchanged."
             exit 0
@@ -97,6 +120,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: datascrip-business-process-inventory
-          path: reports/datascrip/business_process/
+          path: ${{ env.INVENTORY_OUTPUT_DIR }}
           if-no-files-found: warn
           retention-days: 30

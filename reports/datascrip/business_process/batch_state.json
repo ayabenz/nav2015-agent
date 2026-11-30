@@ -1,0 +1,23 @@
+{
+  "total_candidate_count": 785,
+  "batch_size": 10,
+  "last_offset": 0,
+  "next_offset": 10,
+  "complete": false,
+  "blocked": false,
+  "batches": [
+    {
+      "offset": 0,
+      "limit": 10,
+      "completed_count": 10,
+      "candidate_count": 10,
+      "trace_success_count": 10,
+      "trace_failure_count": 0,
+      "run_id": "46525972567",
+      "run_url": "https://github.com/ayabenz/nav2015-agent/actions/runs/46525972567"
+    }
+  ],
+  "aggregate_trace_success_count": 10,
+  "aggregate_trace_failure_count": 0,
+  "runtime_evaluated": false
+}

@@ -1,0 +1,74 @@
+{
+  "company": "datascrip",
+  "candidate_count": 10,
+  "total_candidate_count": 785,
+  "offset": 0,
+  "completed_count": 10,
+  "current_candidate": null,
+  "traces": {
+    "Page 46": {
+      "status": "generated",
+      "report": "objects/Page_46.md",
+      "procedure_count": 93,
+      "truncated": false
+    },
+    "Page 47": {
+      "status": "generated",
+      "report": "objects/Page_47.md",
+      "procedure_count": 74,
+      "truncated": false
+    },
+    "Page 50000": {
+      "status": "generated",
+      "report": "objects/Page_50000.md",
+      "procedure_count": 23,
+      "truncated": false
+    },
+    "Page 50054": {
+      "status": "generated",
+      "report": "objects/Page_50054.md",
+      "procedure_count": 29,
+      "truncated": false
+    },
+    "Page 50162": {
+      "status": "generated",
+      "report": "objects/Page_50162.md",
+      "procedure_count": 33,
+      "truncated": false
+    },
+    "Page 50201": {
+      "status": "generated",
+      "report": "objects/Page_50201.md",
+      "procedure_count": 78,
+      "truncated": false
+    },
+    "Page 50202": {
+      "status": "generated",
+      "report": "objects/Page_50202.md",
+      "procedure_count": 79,
+      "truncated": false
+    },
+    "Page 54": {
+      "status": "generated",
+      "report": "objects/Page_54.md",
+      "procedure_count": 77,
+      "truncated": false
+    },
+    "Page 55": {
+      "status": "generated",
+      "report": "objects/Page_55.md",
+      "procedure_count": 72,
+      "truncated": false
+    },
+    "Page 5769": {
+      "status": "generated",
+      "report": "objects/Page_5769.md",
+      "procedure_count": 34,
+      "truncated": false
+    }
+  },
+  "trace_failures": {},
+  "batch_complete": true,
+  "complete": false,
+  "runtime_evaluated": false
+}

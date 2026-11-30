@@ -8,6 +8,7 @@ def _graph():
     graph.execute("CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT)")
     graph.execute("CREATE TABLE procedures(node TEXT PRIMARY KEY, object_node TEXT, name TEXT)")
     graph.execute("CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT)")
+    graph.execute("CREATE TABLE table_usage(src TEXT, src_origin TEXT, table_node TEXT, table_name TEXT, usage TEXT, count INT, new_vs_original INT, src_object TEXT)")
     graph.executemany(
         "INSERT INTO objects VALUES(?,?,?,?)",
         [
@@ -23,6 +24,9 @@ def _graph():
             ("Codeunit 50001.RunWork", "Codeunit 50001", "RunWork"),
         ],
     )
+    graph.execute("INSERT INTO table_usage VALUES(?,?,?,?,?,?,?,?)", (
+        "Page 50000.DoPost", "CUSTOM", "Table 36", "Sales Header", "READ", 2, 2, "Page 50000"
+    ))
     graph.executemany(
         "INSERT INTO edges VALUES(?,?,?)",
         [
@@ -60,6 +64,8 @@ def test_maps_local_action_call_and_traverses_only_its_procedure_root():
     post, preview = result["entries"]
     assert post["direct_targets"][0]["target"] == "Page 50000.DoPost"
     assert [item["node"] for item in post["reachable_procedures"]] == ["Page 50000.DoPost"]
+    assert post["downstream_table_usage"][0]["table_node"] == "Table 36"
+    assert post["downstream_table_usage"][0]["usages"] == {"READ": 2}
     assert preview["direct_targets"][0]["target"] == "Page 50000.DoPreview"
     assert [item["node"] for item in preview["reachable_procedures"]] == ["Page 50000.DoPreview"]
     assert result["semantics"]["runtime_executed"] is False

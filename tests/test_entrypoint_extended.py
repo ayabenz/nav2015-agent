@@ -54,7 +54,7 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
     source = tmp_path / "table.txt"
     source.write_text("""OBJECT Table 50010 Demo
   FIELDS
-    { 1 ;   ;Status;Option ; OnValidate=BEGIN
+    { 1 ;   ;Status;Option ; OptionString=Open,Released; OnValidate=BEGIN
                          IF Status = 1 THEN
                            ERROR('blocked');
                          ELSE
@@ -70,6 +70,10 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
     assert trigger["trigger"] == "OnValidate"
     assert isinstance(trigger["control_flow"], dict)
     assert isinstance(trigger["branch_effects"], list)
+    assert trigger["table_field_metadata"]["data_type"] == "Option"
+    assert trigger["table_field_metadata"]["option_values"] == ["Open", "Released"]
+    assert any(ref["field"] == "Status" and ref["resolution"] == "resolved_table_field"
+               for ref in trigger["condition_field_references"])
 
 
 

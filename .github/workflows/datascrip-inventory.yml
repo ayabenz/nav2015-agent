@@ -8,6 +8,7 @@ on:
       - datascrip
     paths:
       - ".github/workflows/datascrip-inventory.yml"
+      - "src/nav_ai/business_inventory.py"
 
 permissions:
   contents: write

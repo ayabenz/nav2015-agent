@@ -4,7 +4,7 @@ TABLE="""OBJECT Table 50063 Setting Blocked Stocktake
 {
  FIELDS
  {
-  { 1 ; ; Primary Key ; Code20 }
+  { 1 ; ; Primary Key ; Code20 }\n  { 2 ; ; No. ; Code20 }
   { 7 ; ; Jenis Transaksi ; Option ; OptionString=IN,OUT,ALL }
   { 12 ; ; Item Category Code ; Code20 }
   { 13 ; ; Blocked ; Boolean }
@@ -25,12 +25,17 @@ def test_query_uses_quoted_identifiers_and_parameterized_values():
  assert query=="SELECT [Blocked], [Item Category Code] FROM [dbo].[PT DATASCRIP$Setting Blocked Stocktake] WHERE [Primary Key] = ?"
  assert params==["STK-01"] and fields==["Blocked","Item Category Code"]
  assert "STK-01" not in query
-def test_rejects_unknown_fields_and_unsafe_identifiers():
- for args,expected in [ (("dbo","x; DROP TABLE y",metadata(),["Blocked"],{"Primary Key":"1"}),"Unsafe SQL identifier"),
-                       (("dbo","T",metadata(),["Unknown"],{"Primary Key":"1"}),"Field not found") ]:
-  try: build_select_query(*args)
-  except ValueError as exc: assert expected in str(exc)
-  else: raise AssertionError("invalid input accepted")
+def test_rejects_unknown_fields_and_control_characters():
+ try: build_select_query("dbo","T",metadata(),["Unknown"],{"Primary Key":"1"})
+ except ValueError as exc: assert "Field not found" in str(exc)
+ else: raise AssertionError("unknown field accepted")
+ try: build_select_query("dbo\\nDROP","T",metadata(),["Blocked"],{"Primary Key":"1"})
+ except ValueError as exc: assert "Unsafe SQL identifier" in str(exc)
+ else: raise AssertionError("control character accepted")
+def test_supports_dotted_nav_field_names_and_escapes_identifiers():
+ query,params,_=build_select_query("dbo","T",metadata(),["No."],{"No.":"A-1"})
+ assert "SELECT [No.] FROM [dbo].[T] WHERE [No.] = ?" == query
+ assert params == ["A-1"]
 def test_extracts_exactly_one_row_into_rec_snapshot():
  conn=FakeConnection([(False,"ELEC")])
  result=extract_record_snapshot(conn,"dbo","T",metadata(),["Blocked","Item Category Code"],{"Primary Key":"STK-01"})

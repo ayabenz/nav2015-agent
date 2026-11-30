@@ -150,3 +150,58 @@ def test_parses_explicit_record_sql_table_and_where_mappings():
   "customer": {"No.": "C-001", "Name": "A=B"},
   "item": {"No.": "1000"},
  }
+
+
+def test_discovers_record_fields_required_only_by_lookup_lineage():
+ from nav_ai.sql_snapshot import discover_condition_record_fields
+ customer_table = """OBJECT Table 18 Customer
+ {
+  FIELDS
+  {
+   { 1 ; ; No. ; Code20 }
+   { 2 ; ; Blocked ; Boolean }
+  }
+ }
+ """
+ sales_header_table = """OBJECT Table 36 Sales Header
+ {
+  FIELDS
+  {
+   { 1 ; ; No. ; Code20 }
+   { 2 ; ; Sell-to Customer No. ; Code20 }
+  }
+ }
+ """
+ customer_metadata = parse_table_metadata(customer_table, "Table_18.txt")
+ sales_header_metadata = parse_table_metadata(sales_header_table, "Table_36.txt")
+ page = """OBJECT Page 50054 Test Page
+ {
+  PROPERTIES
+  {
+   SourceTable=Table50063;
+  }
+  CODE
+  {
+  OnOpenPage()
+  BEGIN
+   Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.");
+   IF Customer.FINDFIRST THEN
+    IF Customer.Blocked THEN
+     ERROR('blocked');
+  END;
+  VAR
+  {
+   Customer : Record 18;
+   SalesHeader : Record 36;
+  }
+  }
+ }
+ }
+ """
+ found = discover_condition_record_fields(
+  page, "Page_50054.txt",
+  {50063: metadata(), 18: customer_metadata, 36: sales_header_metadata}
+ )
+ assert found["Customer"]["fields"] == ["Blocked"]
+ assert found["SalesHeader"]["table_id"] == 36
+ assert found["SalesHeader"]["fields"] == ["Sell-to Customer No."]

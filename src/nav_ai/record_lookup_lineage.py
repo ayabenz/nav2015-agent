@@ -25,6 +25,21 @@ def _field_reference(expression: str) -> tuple[str, str] | None:
     return match.group("variable"), field.strip()
 
 
+def _resolved_source_expression(value: Any) -> str | None:
+    """Find a direct Record.Field expression through supported alias provenance."""
+    if not isinstance(value, dict):
+        return None
+    expression = str(value.get("expression", "")).strip()
+    if _field_reference(expression):
+        return expression
+    assignment = value.get("assignment")
+    if isinstance(assignment, dict):
+        candidate = str(assignment.get("expression", "")).strip()
+        if _field_reference(candidate):
+            return candidate
+    return _resolved_source_expression(value.get("upstream"))
+
+
 def annotate_record_lookup_lineage(
     filter_analysis: dict[str, Any],
     variables: dict[str, int],
@@ -48,6 +63,12 @@ def annotate_record_lookup_lineage(
             if source_expression is None:
                 continue
             reference = _field_reference(source_expression)
+            if reference is None:
+                resolutions = active_filter.get("argument_value_resolution", [])
+                argument_index = 0 if operation == "SETRANGE" else 1
+                resolution = resolutions[argument_index] if argument_index < len(resolutions) else None
+                resolved_expression = _resolved_source_expression(resolution)
+                reference = _field_reference(resolved_expression) if resolved_expression else None
             if reference is None:
                 continue
             source_variable, source_field = reference

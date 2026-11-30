@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: datascrip-business-process-inventory
+  group: datascrip-business-process-inventory-v2
   cancel-in-progress: false
 
 jobs:
@@ -161,6 +161,31 @@ jobs:
           test -s "$INVENTORY_OUTPUT_DIR/process_inventory.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin datascrip
+          changed_files="$(git diff --name-only HEAD origin/datascrip)"
+          if printf '%s\\n' "$changed_files" | grep -Eq '^(src/nav_ai/(business_inventory|source_discovery|process_mapping|process_discovery|intelligence|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|branch_effects|control_flow|semantic_conditions)\\.py|data/input/datascrip/datascrip\\.zip|data/depgraph/datascrip/depgraph\\.db)          # Publish navigable Markdown and the small resumable checkpoint to Git.
+          find "$INVENTORY_OUTPUT_DIR" -type f \( -name "*.md" -o -name "candidate_progress.json" \) -print0 | xargs -0 -r git add --
+          git add reports/datascrip/business_process/batch_state.json
+          if git diff --cached --quiet; then
+            echo "Inventory output is unchanged."
+            exit 0
+          fi
+          git commit -m "Generate Datascrip business process inventory"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip
+
+      - name: Upload inventory artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datascrip-business-process-inventory
+          path: ${{ env.INVENTORY_OUTPUT_DIR }}
+          if-no-files-found: warn
+          retention-days: 30
+; then
+            echo "::warning::Inventory batch source revision is stale; refusing to publish its checkpoint or reports."
+            exit 0
+          fi
           # Keep large machine-readable trace JSON in the compressed Actions artifact only.
           # Publish navigable Markdown and the small resumable checkpoint to Git.
           find "$INVENTORY_OUTPUT_DIR" -type f \( -name "*.md" -o -name "candidate_progress.json" \) -print0 | xargs -0 -r git add --

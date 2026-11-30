@@ -7,8 +7,6 @@ on:
       - datascrip
     paths:
       - ".github/workflows/datascrip-custom-wave-004.yml"
-      - "src/nav_ai/source_discovery.py"
-      - "src/nav_ai/business_docs.py"
 
 permissions:
   contents: write

@@ -150,3 +150,43 @@ def test_evaluates_conditions_across_multiple_record_snapshots():
         variables, {18: customer, 50063: _context()[1][50063]},
     )
     assert result["result"] is True
+
+
+
+def test_control_flow_snapshot_selects_then_branch_and_reports_source_effect():
+ from nav_ai.snapshot_evaluator import evaluate_control_flow_snapshot
+ variables, tables = _context()
+ nodes=[{
+  "type":"if",
+  "normalized_condition":normalize_condition_expression("tblStocktake.Blocked = TRUE"),
+  "true_branch":[{"type":"statement","source":"tblStocktake.MODIFY;","line_start":10,"line_end":10}],
+  "false_branch":[{"type":"statement","source":"MESSAGE('not blocked');","line_start":11,"line_end":11}],
+ }]
+ result=evaluate_control_flow_snapshot(
+  nodes,{"tblStocktake":{"Blocked":True}},variables,tables
+ )
+ evaluation=nodes[0]["snapshot_evaluation"]
+ assert evaluation["selected_branch"]=="THEN"
+ assert evaluation["result"] is True
+ assert evaluation["branch_effects"][0]["action"]=="record_write"
+ assert evaluation["branch_effects"][0]["runtime_executed"] is False
+ assert result is nodes
+
+
+def test_control_flow_snapshot_keeps_missing_values_unknown_and_both_branches_possible():
+ from nav_ai.snapshot_evaluator import evaluate_control_flow_snapshot
+ variables, tables = _context()
+ nodes=[{
+  "type":"if",
+  "normalized_condition":normalize_condition_expression("tblStocktake.Blocked = TRUE"),
+  "true_branch":[{"type":"statement","source":"ERROR('blocked');","line_start":10,"line_end":10}],
+  "false_branch":[{"type":"statement","source":"MESSAGE('allowed');","line_start":11,"line_end":11}],
+ }]
+ evaluate_control_flow_snapshot(nodes,{"tblStocktake":{}},variables,tables)
+ evaluation=nodes[0]["snapshot_evaluation"]
+ assert evaluation["selected_branch"]=="UNKNOWN"
+ assert evaluation["result"] is None
+ assert {item["certainty"] for item in evaluation["branch_effects"]}=={
+  "possible_true_branch","possible_false_branch"
+ }
+ assert all(item["runtime_executed"] is False for item in evaluation["branch_effects"])

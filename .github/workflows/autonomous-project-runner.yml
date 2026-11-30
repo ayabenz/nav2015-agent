@@ -220,8 +220,12 @@ jobs:
                   needsValidation = comparison.data.too_large ||
                     (comparison.data.files || []).some(file => validationRelevantPaths.some(pattern => pattern.test(file.filename)));
                 }
-                if (needsValidation && !(await isActive(workflows.validation))) {
-                  await dispatch(workflows.validation);
+                if (needsValidation) {
+                  if (!(await isActive(workflows.validation))) {
+                    await dispatch(workflows.validation);
+                  } else {
+                    core.notice("Validation-relevant source changed, but a validation run is already active. The runner will recheck after that run completes.");
+                  }
                 } else {
                   core.notice("Tests passed; no new validation-source changes require a full entry-point scan.");
                 }
@@ -235,7 +239,8 @@ jobs:
                 const stale = comparison.data.too_large ||
                   (comparison.data.files || []).some(f => validationRelevantPaths.some(pattern => pattern.test(f.filename)));
                 if (stale) {
-                  core.notice("Validation succeeded on an older source revision; inventory dispatch is withheld until validation covers current source.");
+                  core.notice("Validation succeeded on an older source revision; dispatching a fresh validation for current source.");
+                  if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
                   return;
                 }
                 if (!(await isActive(workflows.inventory))) await dispatch(workflows.inventory);

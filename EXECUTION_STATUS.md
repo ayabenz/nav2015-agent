@@ -289,3 +289,6 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Historical auto-repair run 46536209368 failed before producing a patch. The old configuration called NVIDIA endpoint https://integrate.api.nvidia.com/v1/chat/completions with model nvidia/nemotron-3.5-super-vl-120b-a12b and received HTTP 404. The NVIDIA secret preflight passed, but the model endpoint did not.
 - The workflow has since been replaced with OpenAI model openai/gpt-5.6-sol, requiring OPENAI_API_KEY. Model job is read-only; patch publication is isolated to a separate write-enabled job.
 - No successful OpenAI model execution or PR creation has yet been observed. The next real auto-repair run must verify API authentication, patch artifact creation, PR publication, and dispatched tests.
+
+
+- The same malformed validation-path regex also caused main-branch runner failures 46536314434 and 46536376304. Corrected in main commit 0a4dc5df; main runner run 46536401921 passed. Datascrip runner run 46536392353 also passed after ff96a474.

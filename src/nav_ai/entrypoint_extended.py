@@ -239,7 +239,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                     for run_match in RUN_RE.finditer(clean):
                         kind = run_match.group(1).title().replace("Xmlport", "XMLport")
                         expr = run_match.group(2).strip()
-                        normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\\s*::\\s*", "", expr, flags=re.I).strip()
+                        normalized_expr = re.sub(r"^(?:CODEUNIT|PAGE|REPORT|XMLPORT)\s*::\s*", "", expr, flags=re.I).strip()
                         variable_name = normalized_expr.strip('"')
                         var = scope_vars.get(variable_name.casefold())
                         value = int(normalized_expr) if normalized_expr.isdigit() else literal_values.get(variable_name.casefold())
@@ -275,7 +275,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                         if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
                             continue
                         for call in re.finditer(
-                            r"\\b" + re.escape(receiver) + r"\\s*\\.\\s*([A-Za-z_][\\w]*)\\s*(?:\\(|;)",
+                            r"\b" + re.escape(receiver) + r"\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
                             clean, re.I,
                         ):
                             target = f"{var['type']} {var['object_id']}"

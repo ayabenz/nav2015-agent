@@ -44,7 +44,7 @@ jobs:
               inventory: "datascrip-inventory.yml"
             };
             const inventoryRelevantPaths = [
-              /^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|process_discovery|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|branch_effects|control_flow|semantic_conditions)\.py$/,
+              /^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|process_discovery|intelligence|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|branch_effects|control_flow|semantic_conditions)\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,
               /^data\/depgraph\/datascrip\/depgraph\.db$/,
             ];

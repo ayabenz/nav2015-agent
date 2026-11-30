@@ -68,3 +68,29 @@ The batch controller has been committed and the runner workflow itself has passe
 ### Validation artifact retention
 
 The extended entry-point validation workflow uploads its machine-readable evidence as an Actions artifact. The companion `NAV Persist Extended Validation Artifact` workflow automatically copies the inner validation ZIP into `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip` after successful validation, so the compact ZIP remains versioned in Git as well as in Actions artifact retention.
+
+
+## OpenCode AI repair integration
+
+The `.github/workflows/opencode-auto-repair.yml` workflow uses the OpenCode GitHub Action from the Marketplace.
+
+- Action: `dceoy/opencode-action@0ff64486494c3134c46df6ce0e51eda4a64e349f` (Marketplace v0.7.3, pinned by commit SHA).
+- Model: `openai/gpt-5.6-sol`.
+- Required repository secret: `OPENAI_API_KEY`.
+- Automatic trigger: completion of NAV Agent Tests, Extended Entry-point Runtime Validation, or Datascrip Business Process Inventory when conclusion is not success.
+- Manual trigger: Actions → NAV OpenCode Auto Repair → Run workflow; supply a task and target branch.
+- Permissions: Actions read, contents write, issues write, pull requests write, and OIDC token for the OpenCode GitHub App token exchange.
+- Agent instructions require inspecting workflow logs, repository checkpoints, fixing root causes, adding tests, documenting evidence, and opening a focused PR instead of pushing directly to `main` or `datascrip`.
+- The agent is limited to 60 minutes per run; the GitHub job timeout is 70 minutes. Its prompt caps retries for the same unchanged failure at 3 and requires it to stop/document external NAV runtime blockers.
+
+### Required one-time setup
+
+In repository Settings → Secrets and variables → Actions, add:
+- Name: `OPENAI_API_KEY`
+- Value: an API key with sufficient OpenAI API billing/quota.
+
+The workflow definition can be committed without this secret, but AI execution will fail until the secret exists. The ChatGPT subscription is separate from OpenAI API billing.
+
+### Safety
+
+Automatic repair is started only for failed/cancelled/timed-out configured workflows. The agent is instructed to create a PR for source changes; review and merge the PR after inspecting the diff and its test evidence. A successful agent run or one passing workflow is not equivalent to project completion. NAV runtime claims still require a matching NAV 2015 runtime and captured evidence.

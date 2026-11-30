@@ -104,9 +104,11 @@ jobs:
           python - <<'PY'
           import json
           import os
+          import subprocess
           from pathlib import Path
 
           output_dir = Path(os.environ["INVENTORY_OUTPUT_DIR"])
+          source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           offset = int(os.environ["INVENTORY_OFFSET"])
           limit = int(os.environ["INVENTORY_LIMIT"])
           progress = json.loads((output_dir / "candidate_progress.json").read_text(encoding="utf-8"))
@@ -139,6 +141,7 @@ jobs:
           next_offset = offset + int(progress["completed_count"])
           state = {
               "total_candidate_count": int(progress["total_candidate_count"]),
+              "source_sha": source_sha,
               "batch_size": limit,
               "last_offset": offset,
               "next_offset": next_offset,

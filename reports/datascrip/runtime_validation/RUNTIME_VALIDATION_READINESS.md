@@ -1,6 +1,6 @@
 # Datascrip Runtime Validation Readiness Matrix
 
-**Source scan:** GitHub Actions run [46523815035](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
+**Source scan:** GitHub Actions run [46523815035](https://github.com/ayabenz/nav2015-agent/actions/runs/46523815035)  
 **Source validation artifact:** 15428742124  
 **Artifact SHA-256:** `92b274bbba8235748296b0bb44d7301fa652741e7e61b0e78dd8888fb19ce5d4`  
 **Regression tests:** 240 passed, 1 skipped (run 46524826742)  

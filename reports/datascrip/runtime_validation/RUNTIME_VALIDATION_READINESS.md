@@ -107,3 +107,8 @@ No production posting, live Job Queue execution, or destructive operation is aut
 - [Typed object-variable unresolved audit](TYPED_OBJECT_CALL_UNRESOLVED_AUDIT.md): 23 Query-member candidates and 16 Codeunit 9180 method references remain to be reconciled against source metadata and the dependency graph.
 
 - [Job Queue static evidence audit](JOB_QUEUE_STATIC_EVIDENCE_AUDIT.md): 21 source evidence records, including Table 472; no configured entry or runtime execution is established.
+
+
+## Table field trigger extraction correction pending
+
+The previous 1,512-trigger artifact contained 361 bodies that were only `VAR` (26 CUSTOM). The parser has since been corrected to recognize exact NAV section indentation and scan VAR declarations through the executable BEGIN/CASE body. The corrected full-source scan is pending; do not treat the previous 1,512 count or branch-call mapping totals as final.

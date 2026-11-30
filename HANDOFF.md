@@ -29,3 +29,15 @@
 - Preserve the approved Codeunit 50082 invoice-only exception.
 - Unknown/unresolved source values remain UNKNOWN, not FALSE.
 - Do not mark Job Queue, event dispatch or field triggers as runtime-verified from static evidence.
+
+
+## Autonomous runner setup
+- Runner workflow: `.github/workflows/autonomous-project-runner.yml`.
+- Installed on `datascrip` and default branch `main` (required because GitHub schedule/workflow_run triggers are evaluated from the default branch).
+- Documentation: `docs/AUTONOMOUS_EXECUTION.md`.
+- Pipeline order: tests → extended entry-point validation → inventory.
+- It dispatches the next workflow only after success, avoids overlapping runs, and opens a GitHub issue on a failed current-HEAD stage. It will not blindly retry code failures.
+- A corrective commit changes HEAD and lets the scheduled recovery resume the pipeline.
+- This does not provide automatic AI code repair; failure diagnosis and source edits still need ChatGPT or a separately installed coding agent.
+- Inventory is still configured with `--limit 3`; full company-wide inventory batching remains unfinished.
+- NAV runtime execution remains blocked pending safe NAV environment and test data.

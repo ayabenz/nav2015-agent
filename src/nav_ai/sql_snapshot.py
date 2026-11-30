@@ -84,7 +84,27 @@ def discover_source_table_fields(source_text: str, source_file: str,
     if not section:
         raise ValueError("NAV object has no CODE section to inspect")
     lines = block.splitlines()
-    code = "\n".join(lines[section["line_start"] - 1:section["line_end"]])
+    body_lines: list[str] = []
+    depth = 0
+    started = False
+    for line in lines[section["line_start"]:]:
+        depth += line.count("{") - line.count("}")
+        if not started:
+            if depth > 0:
+                started = True
+            continue
+        if depth <= 0:
+            break
+        body_lines.append(line)
+    if not started:
+        raise ValueError("Malformed CODE section: opening brace not found")
+    code = "\n".join(body_lines)
+    # Page triggers and procedures are named blocks followed by BEGIN. Remove
+    # their declaration lines so the control-flow parser starts at C/AL statements.
+    code = re.sub(
+        r"(?m)^\\s*(?:LOCAL\\s+)?(?:PROCEDURE\\s+)?[A-Za-z_][A-Za-z0-9_ .]*"
+        r"\\s*\\([^;\\r\\n]*\\)\\s*;?\\s*$", "", code, flags=re.I
+    )
     obj = parsed["object"]
     tree = analyze_control_flow(
         code, obj["type"], obj["id"], obj["name"], None, source_file,

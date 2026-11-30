@@ -264,3 +264,13 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Latest tests after the Query fallback: **243 passed, 1 skipped**, run 46535154780.
 - The runner has been updated so a stale successful validation completion immediately dispatches a fresh scan. After 46534768699 completes, the next scan should include acbc2735.
 - Inventory batch 46527085793 succeeded but is stale-source (source_sha 5d7c35f0); after current-source validation succeeds, inventory must restart at offset 0 using the repaired v2 workflow.
+
+
+## NVIDIA NIM OpenCode provider update — 2026-12-01
+
+- OpenCode model provider changed to NVIDIA NIM: `https://integrate.api.nvidia.com/v1`.
+- Selected model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
+- Repository-root `opencode.json` defines the `nvidia` custom provider with `@ai-sdk/openai-compatible` and `{env:NVIDIA_API_KEY}`.
+- `.github/workflows/opencode-auto-repair.yml` now selects `nvidia/nemotron-3.5-super-vl-120b-a12b`, checks `NVIDIA_API_KEY`, and scans repair patches for accidental leakage of that secret.
+- Required setup: add repository Actions secret `NVIDIA_API_KEY`. Secret presence cannot be verified through repository file access.
+- Configuration is committed, but actual NVIDIA inference, OpenCode execution, and PR publication remain unverified until the first workflow run succeeds.

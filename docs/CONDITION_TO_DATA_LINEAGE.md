@@ -238,3 +238,14 @@ caller must still supply a trusted physical SQL table mapping, schema, Table
 metadata and selected fields to the existing `extract_record_snapshot`
 function. The extractor enforces exact-one-row cardinality. No SQL connection
 or database read is initiated by graph analysis or predicate preparation.
+
+
+`extract_graph_lookup_snapshot(connection, plan, schema, sql_table,
+table_metadata, field_names)` is the final optional bridge for a prepared plan.
+It requires `status=ready_for_select`, a caller Record variable, a resolved NAV
+Table ID, and matching supplied Table metadata. It delegates to the existing
+parameterized SELECT-only exact-one-row extractor and keys the returned
+snapshot by the caller variable (for example `Cust`). A zero-row or
+multi-row result is rejected. This function does not open a connection; the
+caller supplies a connection configured with a SELECT-only SQL login and
+must provide the physical table mapping explicitly.

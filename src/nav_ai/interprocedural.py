@@ -6,6 +6,7 @@ resolve dynamic dispatch, or infer runtime values.
 from __future__ import annotations
 
 import re
+import sqlite3
 from typing import Any
 
 from .parser import parse_nav_text, split_objects
@@ -361,3 +362,138 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
                     "runtime_evaluated": False,
                 })
     return result
+
+def discover_direct_call_bindings_from_graph(
+    graph: sqlite3.Connection,
+    source_catalog: dict[tuple[str, int], list[dict[str, Any]]],
+    start: str,
+    max_depth: int = 3,
+    max_nodes: int = 1000,
+) -> dict[str, Any]:
+    """Join bounded dependency-graph CALL edges to direct source bindings."""
+    from collections import deque
+
+    if max_depth < 0:
+        raise ValueError("max_depth must be zero or greater")
+    if max_nodes < 1:
+        raise ValueError("max_nodes must be at least 1")
+
+    def object_key(node: str) -> tuple[str, int] | None:
+        match = re.match(r"^(Table|Codeunit|Page|Report|XMLport|Query) (\\d+)(?:\\.| TRIGGERS$)", node, re.I)
+        return (match.group(1).casefold(), int(match.group(2))) if match else None
+
+    def procedure_name(node: str) -> str | None:
+        match = re.match(r"^(?:Table|Codeunit|Page|Report|XMLport|Query) \\d+\\.(.+)$", node, re.I)
+        return match.group(1) if match else None
+
+    def unique_source(node: str) -> dict[str, Any] | None:
+        key = object_key(node)
+        if key is None:
+            return None
+        candidates = source_catalog.get(key, [])
+        return candidates[0] if len(candidates) == 1 else None
+
+    if object_key(start) is None:
+        raise ValueError(f"Invalid start object/procedure node: {start}")
+    starts = [start]
+    if procedure_name(start) is None:
+        starts.extend(row[0] for row in graph.execute(
+            "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE ORDER BY node",
+            (start,),
+        ).fetchall())
+        starts.append(f"{start} TRIGGERS")
+
+    adjacency: dict[str, list[str]] = {}
+    for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
+        adjacency.setdefault(str(src), []).append(str(dst))
+
+    queue = deque((node, 0) for node in starts)
+    visited = set(starts)
+    traversed: list[tuple[str, str, int]] = []
+    truncated = False
+    while queue:
+        node, depth = queue.popleft()
+        if depth >= max_depth:
+            if adjacency.get(node):
+                truncated = True
+            continue
+        for target in adjacency.get(node, []):
+            traversed.append((node, target, depth + 1))
+            if target not in visited:
+                if len(visited) >= max_nodes:
+                    truncated = True
+                    continue
+                visited.add(target)
+                queue.append((target, depth + 1))
+
+    results, unresolved, seen_edges = [], [], set()
+    for caller_node, callee_node, depth in traversed:
+        caller_proc, callee_proc = procedure_name(caller_node), procedure_name(callee_node)
+        if not caller_proc or not callee_proc:
+            continue
+        edge_key = (caller_node.casefold(), callee_node.casefold())
+        if edge_key in seen_edges:
+            continue
+        seen_edges.add(edge_key)
+        caller_source, callee_source = unique_source(caller_node), unique_source(callee_node)
+        if caller_source is None or callee_source is None:
+            caller_key, callee_key = object_key(caller_node), object_key(callee_node)
+            unresolved.append({
+                "caller": caller_node, "callee": callee_node, "depth": depth,
+                "status": "missing_or_ambiguous_source",
+                "caller_candidate_count": len(source_catalog.get(caller_key, [])),
+                "callee_candidate_count": len(source_catalog.get(callee_key, [])),
+            })
+            continue
+        caller_parsed, _ = _object(caller_source["raw_block"], caller_source.get("source_path", "<caller>"))
+        caller_procs = [p for p in caller_parsed.get("procedures", [])
+                        if p["name"].casefold() == caller_proc.casefold()]
+        callee_parsed, _ = _object(callee_source["raw_block"], callee_source.get("source_path", "<callee>"))
+        callee_exists = any(p["name"].casefold() == callee_proc.casefold()
+                            for p in callee_parsed.get("procedures", []))
+        if len(caller_procs) != 1 or not callee_exists:
+            unresolved.append({
+                "caller": caller_node, "callee": callee_node, "depth": depth,
+                "status": "procedure_source_not_resolved",
+            })
+            continue
+        binding = analyze_direct_call_bindings(
+            caller_source["raw_block"], callee_source["raw_block"], callee_proc,
+            caller_source.get("source_path", "<caller>"),
+            callee_source.get("source_path", "<callee>"),
+        )
+        proc = caller_procs[0]
+        call_sites = [site for site in binding.get("call_sites", [])
+                      if int(proc.get("line_start", 0)) <= int(site.get("line", -1))
+                      <= int(proc.get("line_end", -1))]
+        if call_sites:
+            results.append({
+                "graph_caller": caller_node, "graph_callee": callee_node,
+                "depth": depth, "call_sites": call_sites,
+                "evidence": "dependency_graph_CALL_plus_direct_source_call",
+                "runtime_evaluated": False,
+            })
+        else:
+            unresolved.append({
+                "caller": caller_node, "callee": callee_node, "depth": depth,
+                "status": "graph_edge_without_resolved_direct_callsite",
+                "evidence": "dependency_graph_CALL_only",
+                "runtime_evaluated": False,
+            })
+
+    return {
+        "analysis": "graph_discovered_direct_call_bindings",
+        "start": start, "max_depth": max_depth, "max_nodes": max_nodes,
+        "visited_node_count": len(visited), "call_edge_count": len(traversed),
+        "resolved_call_edge_count": len(results), "unresolved_edge_count": len(unresolved),
+        "call_edges": results, "unresolved_edges": unresolved,
+        "truncated": truncated, "runtime_evaluated": False,
+        "limitations": [
+            "Only indexed CALL edges and direct receiver.Procedure(...) source syntax are joined.",
+            "Source exports must resolve uniquely by exact NAV object type and ID.",
+            "Call-site matching is restricted to the caller procedure represented by the graph edge.",
+            "WITH-scoped, unqualified, dynamic RUN, event, job queue and indirect calls require separate evidence.",
+            "A graph edge and matching source call do not prove runtime invocation or execution order.",
+        ],
+    }
+

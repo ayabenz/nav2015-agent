@@ -3,8 +3,26 @@ name: NAV Agent Tests
 on:
   push:
     branches: [datascrip]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "pyproject.toml"
+      - "requirements.txt"
+      - ".github/workflows/python-tests.yml"
   pull_request:
     branches: [datascrip]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "pyproject.toml"
+      - "requirements.txt"
+      - ".github/workflows/python-tests.yml"
+
+concurrency:
+  group: nav-agent-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pytest:

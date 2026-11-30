@@ -129,6 +129,6 @@ IF Customer.FINDFIRST THEN
   ...
 ```
 
-The lookup metadata records the target Table/field (`Customer.No.`) and source Table/field (`SalesHeader.Sell-to Customer No.`), including source line and static path conditions. The same conservative rule supports only the exact `SETFILTER('%1', Record.Field)` form. This is a proven source-code data dependency, not proof that the lookup found a row.
+The lookup metadata records the target Table/field (`Customer.No.`) and source Table/field (`SalesHeader.Sell-to Customer No.`), including source line and static path conditions. The same conservative rule supports only the exact `SETFILTER('%1', Record.Field)` form. If the filter argument is a simple local variable alias, its existing assignment provenance is followed only when it resolves directly to a qualified `Record.Field` expression. This is a proven source-code data dependency, not proof that the lookup found a row.
 
 This is the first stage of automated related-record extraction. It identifies which field value must be obtained from a source-record snapshot, but does not yet issue the dependent SQL SELECT. Source records still need to be supplied by an explicit snapshot. It intentionally does not infer relationships from similar field names, TableRelation metadata, arbitrary expressions, multi-placeholder filters, or runtime state. Unsupported cases remain unlinked rather than guessed.

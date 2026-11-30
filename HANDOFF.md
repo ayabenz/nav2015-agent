@@ -138,3 +138,10 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - `46528136680` / `46528160586`: Table field trigger test exposed section-header/VAR-body extraction bug; fixed. Latest tests `46528341166`: 241 passed, 1 skipped.
 - Runner regex/stale-completion failures are superseded by successful runs `46529027694` and `46529036070`.
 - Auto-created issues #8 and #9 were closed after the fixes. Only the real NAV runtime environment prerequisite remains open as issue #4 (plus the stocktake behavior documentation issue #3).
+
+
+## Inventory batch checkpoint
+
+- Run `46525972567` completed success: batch offset 0, 10 candidates attempted, 10 trace successes, 0 failures, 785 total, next offset 10.
+- Global state is committed at `reports/datascrip/business_process/batch_state.json`.
+- Run `46527085793` is the one-time duplicate queued by the old push trigger before that trigger was removed. It is in progress; after it finishes, automatic progression should continue from offset 10.

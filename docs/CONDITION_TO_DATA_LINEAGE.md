@@ -276,3 +276,20 @@ data-lineage hypothesis driven by supplied source snapshots and graph edges,
 not evidence of NAV runtime call order, transaction visibility or process
 execution. SQL access still requires the caller to provide a connection whose
 database principal has SELECT-only permissions.
+
+
+### Evaluating IF branches with accumulated SQL snapshots
+
+`evaluate_control_flow_snapshot(nodes, snapshot, variables, tables,
+default_table_id=None)` attaches the existing conservative predicate evaluator
+to a normalized control-flow tree. It can consume the `snapshots` returned by
+`extract_graph_lookup_chain`, so IF conditions may refer to multiple Record
+variables populated across successive SELECT lookups.
+
+A resolved true condition selects THEN; false selects ELSE; missing fields,
+unsupported expressions or unresolved metadata select UNKNOWN and preserve
+both branches as possible effects. Branch effects remain source-level
+summaries with `runtime_executed=False`. This does not simulate C/AL execution,
+short-circuit side effects, trigger invocation, database writes or transaction
+commit. The evaluator is also reused by the existing intelligence snapshot
+analysis path to keep branch semantics consistent.

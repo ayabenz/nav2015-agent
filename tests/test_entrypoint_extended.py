@@ -404,3 +404,25 @@ def test_extracts_table_field_trigger_var_block_and_full_body(tmp_path):
     assert "second field" in lookup["body"]
     assert validate["control_flow"]["nodes"]
     assert validate["line_end"] > validate["line_start"]
+
+
+def test_query_variable_members_are_not_misclassified_as_unresolved_procedures(tmp_path):
+    graph = _graph()
+    graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
+                  ("Query 50006", "Query", 50006, "Inventory Query"))
+    source = tmp_path / "query_member.txt"
+    source.write_text("""OBJECT Codeunit 50003 Caller
+  CODE
+    VAR
+      InventoryQuery : Query 50006;
+    BEGIN
+      InventoryQuery.Item_No;
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], graph)
+    call = result["typed_variable_calls"][0]
+    assert call["target_object"] == "Query 50006"
+    assert call["method"] == "Item_No"
+    assert call["resolution"] == "typed_query_member_access"
+    assert call["method_semantics"] == "query_member_access"
+    assert call["target_procedure"] is None

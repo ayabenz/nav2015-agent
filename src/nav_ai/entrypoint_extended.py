@@ -168,7 +168,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                         "object": node, "object_name": name, "field_id": field_id,
                                         "field_name": field_name, "trigger": tm.group(1),
                                         "source": display, "line_start": j + 1 + offset,
-                                        "line_end": k + 1 + offset, "body": "\n".join(trigger_body),
+                                        "line_end": k + offset, "body": "\n".join(trigger_body),
                                         "evidence": "table_field_trigger_body", "runtime_invoked": False,
                                     }
                                     flow = analyze_control_flow(

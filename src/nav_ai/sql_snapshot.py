@@ -183,10 +183,11 @@ def extract_graph_lookup_chain(
                     connection, plan, config["schema"], config["sql_table"],
                     config["table_metadata"], config["field_names"],
                 )
-            except ValueError as exc:
+            except Exception as exc:
                 failures.append({
-                    "plan": plan, "status": "select_rejected",
-                    "message": str(exc), "runtime_evaluated": False,
+                    "plan": plan, "status": "select_failed",
+                    "error_type": type(exc).__name__, "message": str(exc),
+                    "runtime_evaluated": False,
                 })
                 continue
             record = result.get(target_key)
@@ -210,11 +211,6 @@ def extract_graph_lookup_chain(
         hop += 1
 
     pending = build_graph_lookup_select_plans(filter_analysis, snapshots)
-    pending_signatures = {
-        (x.get("caller"), x.get("callee"), x.get("call_site_line"),
-         x.get("lookup_line"), x.get("target_variable"))
-        for x in pending.get("plans", []) + pending.get("unresolved", [])
-    }
     completed_signatures = {
         (x["plan"].get("caller"), x["plan"].get("callee"),
          x["plan"].get("call_site_line"), x["plan"].get("lookup_line"),

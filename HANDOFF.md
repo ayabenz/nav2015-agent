@@ -155,6 +155,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Future successful validation runs automatically persist their ZIP in Git.
 
 
+## Current repair diagnosis — 2026-11-30 (manual task, datascrip HEAD 7cc4536)
+
+- No currently failing workflow due to code. All 16 workflow YAML files parse cleanly; local tests **244 passed, 1 skipped**.
+- Inventory workflow latest run `46531884536` (failure, commit `2a2bbd1a`) was a no-job parse failure from a duplicated trailing YAML block; root cause fixed in commit `8d944e3e` (duplicate block removed). Fix awaits a verification dispatch (inventory is `workflow_dispatch`-only).
+- `opencode-auto-repair.yml` CLI is valid; end-to-end execution is blocked by missing `NVIDIA_API_KEY` repo secret and a previously-404ing NVIDIA NIM endpoint — an infrastructure/credential prerequisite, not a source defect.
+
 ## Latest verified static validation and active follow-up
 
 - Full-source scan run [46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108) succeeded for all 4,696 source objects and all 4,696 graph objects; no missing-object mismatch.

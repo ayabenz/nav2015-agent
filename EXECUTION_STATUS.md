@@ -159,6 +159,19 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Audit of the previous 1,512-trigger artifact found **361 trigger bodies containing only `VAR`**, including 26 CUSTOM triggers. The corrected scan now extracts 4,157 triggers and has zero VAR-only bodies.
 
 
+## Current repair diagnosis — 2026-11-30 (manual task, datascrip HEAD 7cc4536)
+
+- Inspected all workflows via `gh run list` (datascrip, last 100 runs) and all 16 workflow YAML files via `yaml.safe_load`: no syntax errors, no currently failing workflow due to code.
+- Local test suite: **244 passed, 1 skipped** (`python -m pytest -q`), matching verified CI baseline run 46536289054.
+- `opencode-auto-repair.yml` CLI validated against installed OpenCode CLI: `opencode run --model nvidia/nemotron-3.5-super-vl-120b-a12b --agent build --auto` uses supported options (`--model`, `--agent`, `--auto`); unsupported `--standalone` already removed in HEAD `7cc4536`.
+- Inventory workflow latest run `46531884536` (failure, commit `2a2bbd1a`) was a no-job parse failure caused by a duplicated trailing YAML block. Root cause already fixed in commit `8d944e3e` (duplicate block removed). Fix awaits a verification dispatch; the inventory workflow is `workflow_dispatch`-only and has not run since `8d944e3e`.
+- All other historical failures are superseded by later successful runs on newer revisions (detailed in WORKFLOW_FAILURES.md).
+
+## Open code repair blockers (documented, not fixed — no code change)
+
+1. **NAV Runtime Validation is externally gated.** Typed Codeunit Variable, Dynamic RUN, Event Subscriber, Job Queue, and individual Table Field Trigger validation are static source/graph evidence only. They cannot be runtime-verified without a matching NAV 2015 server/database and safe company data (issue #4). Static CI must not be represented as NAV runtime execution; no runtime claim is made for invocation, event dispatch, Job Queue execution, trigger firing, posting, commit, or execution order.
+2. **`opencode-auto-repair.yml` end-to-end execution is unverified.** It requires repository secret `NVIDIA_API_KEY` (presence/value not readable here) and a working NVIDIA NIM endpoint (the model previously returned HTTP 404). No code change is made; this is a credential/infrastructure prerequisite, not a source defect.
+
 ## Historical workflow failure audit
 
 - Inventory run `46454124171`: Python SyntaxError from an accidentally literalized newline escape in `business_inventory.py`; corrected. Later inventory run `46462367894` succeeded.

@@ -131,7 +131,7 @@ def test_inventory_offset_writes_a_disjoint_batch_checkpoint(tmp_path):
         (output / "candidate_progress.json").read_text(encoding="utf-8")
     )
     assert result["mapping"]["candidate_count"] == 1
-    assert result["mapping"]["total_candidate_count"] == 2
+    assert result["mapping"]["total_candidate_count"] == 3
     assert result["mapping"]["candidates"][0]["object"] == "Codeunit 60002"
     assert progress["offset"] == 1
     assert progress["candidate_count"] == 1

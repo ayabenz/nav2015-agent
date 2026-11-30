@@ -185,3 +185,26 @@ it does not yet run the callee's filter analysis or automatically construct SQL
 snapshots. It deliberately does not interpret a graph edge as proof of runtime
 invocation. WITH-scoped and unqualified calls, dynamic RUN, events, job queue
 entry points, and indirect calls remain outside this direct-call join.
+
+
+### Graph-assisted Record filter lineage composition
+
+`discover_direct_call_bindings_from_graph(graph, source_catalog, start, ...)`
+now composes the bounded dependency-graph CALL traversal with
+`trace_filters.analyze_trace_filter_edges`. Its result contains both the
+resolved direct source call-site bindings and a `filter_analysis` section.
+That section analyzes callee Record filter operations and maps supported
+`VAR Record` effects back to caller variables across bounded call hops.
+
+Callers may supply parsed Table metadata through the optional `tables`
+argument to resolve filter fields. Without metadata, source-level operations
+and argument lineage can still be reported, but field metadata may remain
+unresolved. `max_filter_call_depth` independently bounds filter-effect
+composition.
+
+Only explicit `RESET`, `SETRANGE`, `SETFILTER`, and supported field-clearing
+operations are propagated. Simple typed `VAR Record` arguments are required;
+Boolean path specialization requires supported Boolean literals. Filter
+expressions remain symbolic. This does not execute filters, query SQL, prove
+that a lookup found a row, or establish that a graph-reachable call actually
+ran. The graph edge and matching source syntax remain static evidence.

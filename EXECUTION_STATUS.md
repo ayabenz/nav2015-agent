@@ -227,7 +227,7 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Dynamic RUN records now include the complete argument list, argument count, caller object/scope, and source line.
 - PAGE.RUN(0) is now split into markers with and without a second/record argument; this avoids assuming every zero-ID call has a Record context.
 - Added regression coverage for object names containing parentheses, nested helper calls with commas, explicit unquoted object names, and rejection of a bare identifier that happens to match an object name.
-- Full tests: **243 passed, 1 skipped**, run 46533565678.
+- Full tests: **243 passed, 1 skipped**, run 46534217497.
 - Full-source validation run 46531214704 (commit f4f84bcd) is still scanning. It predates this Dynamic RUN parser hardening. Runner now immediately dispatches a fresh validation when that older run completes and is detected as stale.
 
 

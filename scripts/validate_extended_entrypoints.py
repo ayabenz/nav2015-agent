@@ -88,9 +88,23 @@ def build_validation_summary(
                 "resolved_count": sum(bool(x.get("resolved_target")) for x in runs),
                 "unresolved_count": sum(not bool(x.get("resolved_target")) for x in runs),
                 "indexed_target_count": sum(x.get("target_indexed") is True for x in runs),
-                "resolved_but_not_indexed_count": sum(bool(x.get("resolved_target")) and x.get("target_indexed") is not True for x in runs),
-                "zero_id_target_count": sum(str(x.get("resolved_target", "")).rsplit(" ", 1)[-1] == "0" for x in runs if x.get("resolved_target")),
-                "resolved_nonzero_not_indexed_count": sum(bool(x.get("resolved_target")) and x.get("target_indexed") is not True and str(x.get("resolved_target", "")).rsplit(" ", 1)[-1] != "0" for x in runs),
+                "special_default_page_dispatch_count": sum(
+                    x.get("run_kind") == "Page" and x.get("resolved_target") == "Page 0" for x in runs
+                ),
+                "zero_id_target_count": sum(
+                    str(x.get("resolved_target", "")).rsplit(" ", 1)[-1] == "0"
+                    for x in runs if x.get("resolved_target")
+                ),
+                "resolved_but_not_indexed_count": sum(
+                    bool(x.get("resolved_target")) and x.get("target_indexed") is not True
+                    and not (x.get("run_kind") == "Page" and x.get("resolved_target") == "Page 0")
+                    for x in runs
+                ),
+                "resolved_nonzero_not_indexed_count": sum(
+                    bool(x.get("resolved_target")) and x.get("target_indexed") is not True
+                    and str(x.get("resolved_target", "")).rsplit(" ", 1)[-1] != "0"
+                    for x in runs
+                ),
                 "status": "observed" if runs else "no_matching_source_constructs",
             },
             "event_subscriber": {
@@ -158,7 +172,8 @@ def write_report(output: Path, summary: dict[str, Any], extracted: dict[str, Any
         f"- Typed calls with unresolved custom procedure: {features['typed_codeunit_and_object_variable_calls']['unresolved_procedure_count']}",
         f"- Typed call target objects indexed/missing: {features['typed_codeunit_and_object_variable_calls']['object_target_indexed_count']}/{features['typed_codeunit_and_object_variable_calls']['object_target_missing_from_graph_count']}",
         f"- Dynamic RUN resolved/unresolved: {features['dynamic_run']['resolved_count']}/{features['dynamic_run']['unresolved_count']}",
-        f"- Dynamic RUN resolved but target not indexed: {features['dynamic_run']['resolved_but_not_indexed_count']} (ID 0: {features['dynamic_run']['zero_id_target_count']}; non-zero: {features['dynamic_run']['resolved_nonzero_not_indexed_count']})",
+        f"- Dynamic RUN default-page dispatch (PAGE.RUN(0)): {features['dynamic_run']['special_default_page_dispatch_count']} (special NAV page selection, not a missing graph object)",
+        f"- Dynamic RUN resolved but target not indexed: {features['dynamic_run']['resolved_but_not_indexed_count']} (non-zero IDs: {features['dynamic_run']['resolved_nonzero_not_indexed_count']})",
         f"- Raw EventSubscriber / publisher attributes: {features['event_subscriber']['raw_subscriber_attribute_count']}/{features['event_subscriber']['raw_publisher_attribute_count']}",
         f"- Event Subscriber with matching publisher declaration: {features['event_subscriber']['matched_subscriber_count']}",
         f"- Event Subscriber without matching publisher declaration: {features['event_subscriber']['unmatched_subscriber_count']}",

@@ -128,7 +128,8 @@ def build_invocation_graph(
     for edge in edges:
         adjacency[str(edge["source"]).casefold()].append(edge)
     traversals = []
-    traversed_roots = roots[:max_roots]\n    for root in traversed_roots:\n        start = str(root.get("node") or "")
+    traversed_roots = roots[:max_roots]
+    for root in traversed_roots:
         if not start:
             continue
         queue = deque([(start, 0, [start])])
@@ -183,7 +184,9 @@ def build_invocation_graph(
                 "Dynamic RUN is traversed only when the target was statically resolved.",
                 "Event edges require exact publisher object and event-name equality; parameter/signature compatibility is not validated.",
                 "Job Queue declarations and Table field triggers are possible entry roots, not proof of configured or fired execution.",
-                "CALL edges describe static dependency references, not runtime invocation or ordering.",\n                "Traversal output stores reached node sets and edge-type counts, not repeated edge payloads, to bound artifact size.",\n                "Root traversal is capped by max_roots; roots beyond the cap remain listed but are not traversed.",
+                "CALL edges describe static dependency references, not runtime invocation or ordering.",
+                "Traversal output stores reached node sets and edge-type counts, not repeated edge payloads, to bound artifact size.",
+                "Root traversal is capped by max_roots; roots beyond the cap remain listed but are not traversed.",
                 "External dispatch, RecordRef/FieldRef, reflection, runtime configuration and unsupported syntax may be absent.",
             ],
         },

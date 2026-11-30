@@ -192,6 +192,227 @@ def discover_condition_record_fields(
             "evidence": "direct_source_call_and_resolved_table_metadata",
             "runtime_evaluated": False,
         })
+    # GET arguments are positional primary-key values. Resolve them only
+    # when the target Table TXT declares a primary key and every argument is
+    # a direct field reference on another declared Record variable.
+    get_call = re.compile(
+        r'(?P<target>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*GET\\s*\\((?P<args>[^()]*?)\\)',
+        re.I,
+    )
+    field_ref_pattern = re.compile(
+        r'^(?P<variable>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
+        r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)        key = str(lookup.get("record_variable", "")).casefold()
+        prior = int(lookup.get("line", 0))
+        links = [item for item in source_links.get(key, [])
+                 if int(item.get("filter_line", 0)) <= prior]
+        if links:
+            existing = lookup.setdefault("field_to_field_lineage", [])
+            signatures = {
+                (str(item.get("target_field", "")).casefold(),
+                 str(item.get("source_variable", "")).casefold(),
+                 str(item.get("source_field", "")).casefold())
+                for item in existing
+            }
+            for item in links:
+                signature = (item["target_field"].casefold(),
+                             item["source_variable"].casefold(),
+                             item["source_field"].casefold())
+                if signature not in signatures:
+                    existing.append(item)
+                    signatures.add(signature)
+            lookup["lookup_lineage_status"] = "explicit_source_fields_found"
+
+    discovered: dict[str, dict[str, Any]] = {}
+
+    def walk(value: Any) -> None:
+        if isinstance(value, list):
+            for child in value:
+                walk(child)
+        elif isinstance(value, dict):
+            for key in ("condition_resolution", "expression_resolution"):
+                resolution = value.get(key)
+                if isinstance(resolution, dict):
+                    for field in resolution.get("field_references", []):
+                        if field.get("resolution") != "resolved":
+                            continue
+                        variable = str(field.get("variable", "")).strip()
+                        name = str(field.get("field", "")).strip()
+                        table_id = field.get("table_id")
+                        if not variable or not name or table_id not in table_metadata:
+                            continue
+                        entry = discovered.setdefault(variable.casefold(), {
+                            "variable": variable,
+                            "table_id": int(table_id),
+                            "table_name": table_metadata[int(table_id)]["table_name"],
+                            "fields": [],
+                        })
+                        if entry["table_id"] != int(table_id):
+                            continue
+                        if name.casefold() not in {item.casefold() for item in entry["fields"]}:
+                            entry["fields"].append(name)
+            for child in value.values():
+                if isinstance(child, (dict, list)):
+                    walk(child)
+
+    walk(tree["nodes"])
+
+    # Add source fields as soon as the source-level filter proves the
+    # Record.Field dependency. Do not require a successfully annotated lookup
+    # node: a FINDFIRST used as an IF predicate may be represented differently
+    # by the control-flow parser, while the SETRANGE itself remains explicit.
+    lookups_by_target: dict[str, list[dict[str, Any]]] = {}
+    for lookup in filter_flow.get("lookups", []):
+        lookups_by_target.setdefault(
+            str(lookup.get("record_variable", "")).casefold(), []
+        ).append(lookup)
+
+    for target_key, links in source_links.items():
+        target_info = discovered.get(target_key)
+        target_lookups = lookups_by_target.get(target_key, [])
+        if target_info is not None:
+            annotated = [
+                lookup for lookup in target_lookups
+                if lookup.get("field_to_field_lineage")
+            ]
+            if annotated:
+                target_info.setdefault("lookup_paths", []).extend(annotated)
+            else:
+                # Keep the explicit source filter as a lookup-path record even
+                # when CFG parsing did not emit a corresponding lookup node.
+                # This is static evidence only; no lookup success is implied.
+                target_info.setdefault("lookup_paths", []).append({
+                    "record_variable": links[0]["target_variable"],
+                    "target_table_id": links[0]["target_table_id"],
+                    "field_to_field_lineage": links,
+                    "lookup_lineage_status": "explicit_source_fields_found",
+                    "status": "source_filter_without_resolved_lookup_node",
+                    "runtime_evaluated": False,
+                })
+        for lineage in links:
+            variable = str(lineage.get("source_variable", "")).strip()
+            field_name = str(lineage.get("source_field", "")).strip()
+            table_id = lineage.get("source_table_id")
+            if not variable or not field_name or table_id not in table_metadata:
+                continue
+            entry = discovered.setdefault(variable.casefold(), {
+                "variable": variable,
+                "table_id": int(table_id),
+                "table_name": table_metadata[int(table_id)]["table_name"],
+                "fields": [],
+            })
+            if entry["table_id"] != int(table_id):
+                continue
+            if field_name.casefold() not in {item.casefold() for item in entry["fields"]}:
+                entry["fields"].append(field_name)
+
+    return {item["variable"]: item for item in discovered.values()}
+
+
+def discover_source_table_fields(source_text: str, source_file: str,
+                                 table_metadata: dict[str, Any]) -> list[str]:
+    """Backward-compatible discovery of unqualified current-record fields."""
+    table_id = parse_source_table_id(source_text)
+    if table_id is None or table_id != table_metadata.get("table_id"):
+        raise ValueError("SourceTable and supplied Table metadata do not match")
+    discovered = discover_condition_record_fields(
+        source_text, source_file, {table_id: table_metadata}
+    )
+    rec = next((value for key, value in discovered.items()
+                if key.casefold() == "rec"), None)
+    return list(rec["fields"]) if rec else []
+
+
+def parse_record_sql_table_arguments(items: list[str]) -> dict[str, str]:
+    """Parse repeatable Variable=physical-table mappings."""
+    result: dict[str, str] = {}
+    for item in items:
+        if "=" not in item:
+            raise ValueError(f"Invalid --record-sql-table {item!r}; expected VARIABLE=SQL_TABLE")
+        variable, table = item.split("=", 1)
+        variable, table = variable.strip(), table.strip()
+        if not variable or not table:
+            raise ValueError(f"Invalid --record-sql-table {item!r}; variable and table are required")
+        key = variable.casefold()
+        if key in result:
+            raise ValueError(f"Duplicate --record-sql-table variable: {variable}")
+        result[key] = table
+    return result
+
+
+def parse_record_where_arguments(items: list[str]) -> dict[str, dict[str, str]]:
+    """Parse repeatable Variable.Field=VALUE filters for explicit Record variables."""
+    result: dict[str, dict[str, str]] = {}
+    for item in items:
+        if "=" not in item:
+            raise ValueError(f"Invalid --record-where {item!r}; expected VARIABLE.FIELD=VALUE")
+        scoped_field, value = item.split("=", 1)
+        if "." not in scoped_field:
+            raise ValueError(f"Invalid --record-where {item!r}; expected VARIABLE.FIELD=VALUE")
+        variable, field = scoped_field.split(".", 1)
+        variable, field = variable.strip(), field.strip()
+        if not variable or not field:
+            raise ValueError(f"Invalid --record-where {item!r}; variable and field are required")
+        bucket = result.setdefault(variable.casefold(), {})
+        if field.casefold() in {name.casefold() for name in bucket}:
+            raise ValueError(f"Duplicate --record-where field: {scoped_field}")
+        bucket[field] = value
+    return result
+
+    )
+    for match in get_call.finditer(block):
+        target = match.group("target")
+        target_key = target.casefold()
+        target_table_id = variables.get(target_key)
+        if target_table_id not in table_metadata:
+            continue
+        keys = table_metadata[target_table_id].get("keys", [])
+        primary = next((key for key in keys if key.get("name", "").casefold() == "primary key"), None)
+        if primary is None and keys:
+            primary = keys[0]
+        if not primary:
+            continue
+        key_fields = primary.get("fields", [])
+        arguments = [part.strip() for part in match.group("args").split(",")]
+        if not key_fields or len(arguments) != len(key_fields):
+            continue
+        links = []
+        valid = True
+        for target_field, argument in zip(key_fields, arguments):
+            source_ref = field_ref_pattern.fullmatch(argument)
+            if not source_ref:
+                valid = False
+                break
+            source_variable = source_ref.group("variable")
+            source_key = source_variable.casefold()
+            source_table_id = variables.get(source_key)
+            if source_key == target_key or source_table_id not in table_metadata:
+                valid = False
+                break
+            source_field = source_ref.group("field").strip()
+            if source_field.startswith('"') and source_field.endswith('"'):
+                source_field = source_field[1:-1].replace('""', '"')
+            target_fields = _metadata_fields(table_metadata[target_table_id])
+            source_fields = _metadata_fields(table_metadata[source_table_id])
+            if (target_field.casefold() not in target_fields or
+                    source_field.casefold() not in source_fields):
+                valid = False
+                break
+            links.append({
+                "target_variable": target,
+                "target_table_id": target_table_id,
+                "target_field": target_fields[target_field.casefold()],
+                "source_variable": source_variable,
+                "source_table_id": source_table_id,
+                "source_field": source_fields[source_field.casefold()],
+                "filter_operation": "GET",
+                "filter_line": block[:match.start()].count("\\n") + 1,
+                "status": "explicit_primary_key_argument",
+                "evidence": "GET_argument_order_matches_table_primary_key",
+                "runtime_evaluated": False,
+            })
+        if valid and len(links) == len(key_fields):
+            source_links.setdefault(target_key, []).extend(links)
+
     for lookup in filter_flow.get("lookups", []):
         key = str(lookup.get("record_variable", "")).casefold()
         prior = int(lookup.get("line", 0))

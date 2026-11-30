@@ -1,0 +1,119 @@
+# NAV C/AL Condition-to-Data Lineage
+
+## Objective
+
+Explain why an IF/ELSE/CASE branch can be selected by connecting its predicate to the NAV data model and the source-level values that feed it.
+
+The analysis is deliberately layered. A dependency-graph edge is not proof of execution, and a static predicate is not proof that its condition was true for a production record.
+
+## Evidence layers
+
+1. **Source predicate** — the IF/ELSE/CASE expression and source line.
+2. **Record binding** — explicit C/AL variables declared as `Record <TableID>`.
+3. **Implicit current record** — Page/Report/XMLport `SourceTable=Table<ID>`, used for unqualified fields such as `"Department Code"`.
+4. **Table metadata** — Table name, field ID, field name, data type, and OptionString values.
+5. **Assignment provenance** — visible prior assignments, branch-specific incoming paths, and tracked dependency chains.
+6. **Record filters and lookups** — SETRANGE/SETFILTER inputs, GET/FINDFIRST/FINDSET/ISEMPTY/COUNT, and supported filter-value aliases.
+7. **Snapshot evaluation** — supported predicates evaluated against a caller-supplied JSON snapshot. Missing values remain UNKNOWN.
+
+## Explicit and implicit Record fields
+
+For an explicit variable:
+
+```al
+IF SalesHeader."Document Type" = SalesHeader."Document Type"::Order THEN
+  ...
+```
+
+The analyzer resolves `SalesHeader` from its Record declaration and then resolves the field through the Table metadata.
+
+For a Page or Report current record:
+
+```al
+IF "Department Code" = '' THEN
+  ...
+```
+
+The analyzer reads the object's `SourceTable` property and resolves the quoted field against that Table. It reports the implicit record as `Rec`. It does not infer a SourceTable when the property is absent or ambiguous.
+
+Unqualified Option expressions are also checked against the current Table's OptionString. A member is marked resolved only when the option exists in the metadata.
+
+## Assignment provenance
+
+For each parsed condition, the report can show:
+
+- Assignments visible before the condition.
+- Branch-specific incoming paths where assignments differ.
+- Simple aliases and supported dependency chains.
+- Unresolved incoming references where no reliable assignment is available.
+
+This is symbolic source provenance, not C/AL execution. VAR side effects, unknown/custom procedure calls, database reads, implicit NAV behavior, and unsupported expressions can prevent a value from being resolved. Unresolved values must not be interpreted as FALSE or empty.
+
+## Snapshot contract
+
+The snapshot evaluator is offline and deterministic for its supported predicate grammar. It does not connect to NAV or SQL Server and does not execute C/AL.
+
+For an explicit Record variable, use its declared name as the JSON key. For an object's current record, use the reserved key `Rec` when a static SourceTable is available.
+
+Example Page snapshot:
+
+```json
+{
+  "Rec": {
+    "Department Code": "",
+    "Tipe Franco": 1,
+    "Warehouse Code": "PLG"
+  }
+}
+```
+
+Option values may be supplied as labels or as zero-based integer ordinals, which are mapped through the Table's OptionString. Values must match their NAV field types. Missing Record/field, null, unsupported expressions, missing metadata, invalid Option ordinals, and incompatible types yield an indeterminate result.
+
+A successful snapshot evaluation means only that the supplied values satisfy the parsed predicate. It does not prove that the record was loaded by the traced process or that NAV executed the branch in production.
+
+Full input/output semantics: [RECORD_SNAPSHOT_CONTRACT.md](RECORD_SNAPSHOT_CONTRACT.md).
+
+## CLI
+
+Generate a bounded static process report with condition analysis:
+
+```bash
+nav-intel --company datascrip document "Page 50054" \
+  --source-root data/input/datascrip/datascrip.zip \
+  --max-depth 2 --max-nodes 100 \
+  --max-interprocedural-depth 1 \
+  --analyze-conditions \
+  --output reports/datascrip/business_process/Page_50054.md
+```
+
+Evaluate a specific procedure using a supplied snapshot:
+
+```bash
+nav-intel conditions \
+  --source-file <object-export.txt> \
+  --procedure <ProcedureName> \
+  --table-source <table-export.txt> \
+  --snapshot-json <snapshot.json> \
+  --json
+```
+
+Repeat `--table-source` for each referenced Table. Snapshot input is caller-supplied; the tool does not query the NAV database.
+
+## Report interpretation
+
+| Status/evidence | Meaning |
+|---|---|
+| `resolved` Table.Field | The Record binding and field metadata were found |
+| `unverified` Option | The field was found, but the supplied member could not be confirmed in OptionString |
+| `unresolved` | Required source declaration or metadata was unavailable |
+| `UNKNOWN` | No sufficient runtime snapshot value was supplied |
+| `THEN` / `ELSE` | Predicate selected from the supplied snapshot only |
+| `runtime_executed=false` | No claim that NAV executed the branch |
+
+## Known limitations
+
+- The snapshot evaluator supports a controlled predicate subset, not arbitrary C/AL.
+- Dynamic RecordRef/FieldRef, complex expressions, implicit conversions, SQL query semantics, and unknown VAR side effects are not generally evaluated.
+- SourceTable-aware implicit resolution currently targets quoted unqualified field names; ambiguous unquoted identifiers are not guessed.
+- CALL graph reachability does not prove execution order or runtime invocation.
+- Source-level INSERT/MODIFY/DELETE does not prove transaction commit.

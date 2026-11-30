@@ -131,3 +131,11 @@ Successful baseline: [run 46528341108](https://github.com/ayabenz/nav2015-agent/
 - Tests: 242 passed, 1 skipped (run `46531214662`).
 - PAGE.RUN(0) classification is confirmed by run `46530460207` / artifact `15432796390`: 473 special page-selection markers, not missing graph targets. Query-ELEMENTS-aware validation `46531214704` is running; use its artifact for the final Query member and unresolved-procedure breakdown.
 - The persisted ZIP is in `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`.
+
+
+## Dynamic RUN parser update
+
+Balanced RUN argument parsing is implemented and covered by regression tests. It preserves nested helper expressions and quoted object names containing parentheses, resolves explicit unquoted object qualifiers by graph name, and records argument lists/line numbers. PAGE.RUN(0) will be split by presence of a second Record argument in the next full-source artifact.
+
+- Latest unit tests: 243 passed, 1 skipped (run 46533565678).
+- The full-source scan currently running as 46531214704 predates this parser update. The autonomous runner will launch a new full scan after the active run completes and its source SHA is found stale.

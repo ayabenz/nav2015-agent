@@ -21,7 +21,7 @@ _FIELD_RE = re.compile(
     re.I,
 )
 _ACCESS_RE = re.compile(
-    r'(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
+    r'(?<!["A-Za-z0-9_@.])(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
     r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)',
     re.I,
 )

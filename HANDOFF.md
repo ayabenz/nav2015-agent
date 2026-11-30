@@ -126,3 +126,6 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Regression test covers two individual field triggers and verifies their bodies remain separate.
 - Tests pass: **241 passed, 1 skipped** (run `46528341166`).
 - Full source validation run `46528341108` is in progress. Recalculate the total field-trigger count and custom trigger coverage from its artifact; the previous 1,512 count is superseded once the new scan completes.
+
+
+- Previous artifact audit: 361/1,512 trigger bodies were truncated to only `VAR` (26 were CUSTOM). Do not rely on the old trigger count or old branch-mapping totals; use the corrected scan artifact.

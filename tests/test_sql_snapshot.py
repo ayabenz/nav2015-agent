@@ -209,3 +209,67 @@ def test_discovers_record_fields_required_only_by_lookup_lineage():
  lineage = found["Customer"]["lookup_paths"][0]["field_to_field_lineage"][0]
  assert lineage["source_variable"] == "SalesHeader"
  assert lineage["source_field"] == "Sell-to Customer No."
+
+
+
+def test_discovers_composite_get_primary_key_lineage():
+ from nav_ai.sql_snapshot import discover_condition_record_fields
+ customer = """OBJECT Table 18 Customer
+ {
+  FIELDS
+  {
+   { 1 ; ; No. ; Code20 }
+   { 2 ; ; Location Code ; Code10 }
+   { 3 ; ; Blocked ; Boolean }
+  }
+  KEYS
+  {
+   { ;Primary Key;No.,Location Code;Clustered=Yes }
+  }
+ }
+ """
+ source_table = """OBJECT Table 36 Sales Header
+ {
+  FIELDS
+  {
+   { 1 ; ; Sell-to Customer No. ; Code20 }
+   { 2 ; ; Sell-to Location Code ; Code10 }
+  }
+ }
+ """
+ page = """OBJECT Page 50054 Test Page
+ {
+  PROPERTIES { SourceTable=Table36; }
+  CODE
+  {
+  OnOpenPage()
+  BEGIN
+   IF Customer.GET(SalesHeader."Sell-to Customer No.", SalesHeader."Sell-to Location Code") THEN
+    IF Customer.Blocked THEN ERROR('blocked');
+  END;
+  VAR
+  {
+   Customer : Record 18;
+   SalesHeader : Record 36;
+  }
+  }
+ }
+ }
+ """
+ from nav_ai.semantic_conditions import parse_table_metadata
+ found = discover_condition_record_fields(
+  page, "Page_50054.txt",
+  {
+   18: parse_table_metadata(customer, "Table_18.txt"),
+   36: parse_table_metadata(source_table, "Table_36.txt"),
+  }
+ )
+ assert found["Customer"]["fields"] == ["Blocked"]
+ assert found["SalesHeader"]["fields"] == [
+  "Sell-to Customer No.", "Sell-to Location Code"
+ ]
+ lineage = found["Customer"]["lookup_paths"][0]["field_to_field_lineage"]
+ assert [(x["target_field"], x["source_field"]) for x in lineage] == [
+  ("No.", "Sell-to Customer No."),
+  ("Location Code", "Sell-to Location Code"),
+ ]

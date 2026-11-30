@@ -196,27 +196,92 @@ def discover_condition_record_fields(
     # when the target Table TXT declares a primary key and every argument is
     # a direct field reference on another declared Record variable.
     get_call = re.compile(
-        r'(?P<target>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*GET\\s*\\((?P<args>[^()]*?)\\)',
+        r'(?P<target>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*GET\s*\((?P<args>[^()]*)\)',
         re.I,
     )
     field_ref_pattern = re.compile(
-        r'^(?P<variable>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
-        r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)        key = str(lookup.get("record_variable", "")).casefold()
+        r'^(?P<variable>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
+        r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)$'
+    )
+    for match in get_call.finditer(block):
+        target = match.group("target")
+        target_key = target.casefold()
+        target_table_id = variables.get(target_key)
+        if target_table_id not in table_metadata:
+            continue
+        keys = table_metadata[target_table_id].get("keys", [])
+        primary = next(
+            (key for key in keys if str(key.get("name", "")).casefold() == "primary key"),
+            None,
+        )
+        if primary is None and len(keys) == 1:
+            primary = keys[0]
+        if not primary:
+            continue
+        key_fields = primary.get("fields", [])
+        arguments = [part.strip() for part in match.group("args").split(",")]
+        if not key_fields or len(arguments) != len(key_fields):
+            continue
+        links = []
+        valid = True
+        for target_field, argument in zip(key_fields, arguments):
+            source_ref = field_ref_pattern.fullmatch(argument)
+            if not source_ref:
+                valid = False
+                break
+            source_variable = source_ref.group("variable")
+            source_key = source_variable.casefold()
+            source_table_id = variables.get(source_key)
+            if source_key == target_key or source_table_id not in table_metadata:
+                valid = False
+                break
+            source_field = source_ref.group("field").strip()
+            if source_field.startswith('"') and source_field.endswith('"'):
+                source_field = source_field[1:-1].replace('""', '"')
+            target_fields = _metadata_fields(table_metadata[target_table_id])
+            source_fields = _metadata_fields(table_metadata[source_table_id])
+            if target_field.casefold() not in target_fields or source_field.casefold() not in source_fields:
+                valid = False
+                break
+            links.append({
+                "target_variable": target,
+                "target_table_id": target_table_id,
+                "target_field": target_fields[target_field.casefold()],
+                "source_variable": source_variable,
+                "source_table_id": source_table_id,
+                "source_field": source_fields[source_field.casefold()],
+                "filter_operation": "GET",
+                "filter_line": block[:match.start()].count("\n") + 1,
+                "status": "explicit_primary_key_argument",
+                "evidence": "GET_argument_order_matches_table_primary_key",
+                "runtime_evaluated": False,
+            })
+        if valid and len(links) == len(key_fields):
+            source_links.setdefault(target_key, []).extend(links)
+
+    for lookup in filter_flow.get("lookups", []):
+        key = str(lookup.get("record_variable", "")).casefold()
         prior = int(lookup.get("line", 0))
-        links = [item for item in source_links.get(key, [])
-                 if int(item.get("filter_line", 0)) <= prior]
+        links = [
+            item for item in source_links.get(key, [])
+            if int(item.get("filter_line", 0)) <= prior
+        ]
         if links:
             existing = lookup.setdefault("field_to_field_lineage", [])
             signatures = {
-                (str(item.get("target_field", "")).casefold(),
-                 str(item.get("source_variable", "")).casefold(),
-                 str(item.get("source_field", "")).casefold())
+                (
+                    str(item.get("target_field", "")).casefold(),
+                    str(item.get("source_variable", "")).casefold(),
+                    str(item.get("source_field", "")).casefold(),
+                )
                 for item in existing
             }
             for item in links:
-                signature = (item["target_field"].casefold(),
-                             item["source_variable"].casefold(),
-                             item["source_field"].casefold())
+                signature = (
+                    item["target_field"].casefold(),
+                    item["source_variable"].casefold(),
+                    item["source_field"].casefold(),
+                )
                 if signature not in signatures:
                     existing.append(item)
                     signatures.add(signature)

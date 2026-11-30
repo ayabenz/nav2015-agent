@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`nav-intel snapshot-sql` reads one explicitly identified SQL Server row from a NAV company table and writes a JSON snapshot. It is an optional, read-only data acquisition step for the existing condition snapshot evaluator.
+`nav-intel snapshot-sql` reads one or more explicitly identified SQL Server rows from NAV company tables and writes a combined JSON snapshot. It supports the Page/Report current record (`Rec`) and declared C/AL Record variables used by IF/CASE conditions. It is an optional, read-only data acquisition step for the existing condition snapshot evaluator.
 
 It does not execute C/AL, invoke NAV, reproduce NAV filters/FlowFields/security filters, or prove that the row was loaded by a particular business process. A snapshot is evidence of values returned by one SQL SELECT at read time only.
 

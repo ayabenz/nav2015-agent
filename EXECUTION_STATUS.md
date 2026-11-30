@@ -60,7 +60,7 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Triggers: push/manual dispatch on datascrip; 15-minute schedule and workflow_run chaining from default branch main.
 - Duplicate active stages are avoided. A failed current-HEAD stage creates a durable issue and blocks blind retry until a corrective commit changes HEAD.
 - Important: this is repository-side workflow orchestration, not an autonomous AI code-repair agent. It cannot inspect arbitrary logs and safely modify code without an external coding agent or active ChatGPT session.
-- Important: inventory workflow still has `--limit 3`; it is not yet full 4,696-object process inventory. Resumable candidate offset/cursor is not implemented.
+- Important: legacy inventory runs used `--limit 3`. The current workflow supports `--offset`/`--limit`, defaults to 10, persists a global batch manifest, and the autonomous runner chains sequential batches. The first new batch is still running; full 785-candidate completion is not yet verified.
 - Actual NAV runtime tests remain externally gated by a matching safe NAV 2015 environment.
 
 
@@ -96,7 +96,7 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 
 ### Inventory scope — still incomplete
 - Candidate discovery catalog contains **785 ranked candidates**.
-- The main inventory workflow still uses `--limit 3`; the latest successful inventory run is `46462367894`.
+- Legacy successful inventory run `46462367894` used `--limit 3`; the current batch workflow defaults to 10 and is tracked by `batch_state.json`.
 - The artifact contains three main inventory traces (Page 46, Page 47, Page 50000) plus 24 separate cohort traces across five waves: **27 distinct candidate reports**, not 785.
 - Object entry-point evidence: 4,073/4,696 objects (86.7%); 623 objects have no mapped static entry-point evidence. This does not establish that they are unused.
 - Do not describe the inventory as complete until all candidate batches have been traced and reconciled.
@@ -121,7 +121,7 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
   - `reports/datascrip/runtime_validation/DYNAMIC_RUN_UNRESOLVED_CUSTOM_AUDIT.md`
   - `reports/datascrip/runtime_validation/TYPED_OBJECT_CALL_UNRESOLVED_AUDIT.md`
 - Inventory run `46523802988` was still running on an older revision at last check; run `46523814978` was queued for the newer offset-capable inventory code. Do not treat the older run as verification of the latest code.
-- `.github/workflows/datascrip-inventory.yml` now exposes manual `offset` and `limit` inputs and stores non-zero offset batches in separate directories. Its default automated run remains limit 3.
+- `.github/workflows/datascrip-inventory.yml` now exposes manual `offset` and `limit` inputs and stores non-zero offset batches in separate directories. Its default automated batch size is 10.
 - Automated execution of all 785 candidates and merging all batch outputs remain unfinished. No NAV runtime transactions or actual event/Job Queue/field-trigger executions have been verified.
 
 

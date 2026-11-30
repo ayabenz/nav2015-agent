@@ -12,11 +12,13 @@ def _graph():
         ("Codeunit 50001", "Codeunit", 50001, "Worker"),
         ("Codeunit 50002", "Codeunit", 50002, "Subscriber"),
         ("Codeunit 50003", "Codeunit", 50003, "Caller"),
+        ("Codeunit 50004", "Codeunit", 50004, "WorkerTwo"),
     ])
     graph.executemany("INSERT INTO procedures VALUES(?,?,?)", [
         ("Codeunit 50001.DoWork", "Codeunit 50001", "DoWork"),
         ("Codeunit 50001.OnAfterPost", "Codeunit 50001", "OnAfterPost"),
         ("Codeunit 50003.RaiseEvent", "Codeunit 50003", "RaiseEvent"),
+        ("Codeunit 50004.Execute", "Codeunit 50004", "Execute"),
     ])
     graph.execute("INSERT INTO edges VALUES(?,?,?)", ("Codeunit 50003.RaiseEvent", "Codeunit 50001.OnAfterPost", "CALL"))
     return graph
@@ -207,3 +209,59 @@ def test_conflicting_typed_variable_scopes_remain_ambiguous(tmp_path):
 """, encoding="utf-8")
     result = discover_extended_entrypoints([str(source)], _graph())
     assert result["typed_variable_calls"] == []
+
+
+
+def test_same_typed_receiver_name_resolves_independently_per_procedure_scope(tmp_path):
+    source = tmp_path / "scoped_receivers.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    LOCAL PROCEDURE First()
+    VAR
+      Worker : Codeunit 50001;
+    BEGIN
+      Worker.DoWork;
+    END;
+
+    LOCAL PROCEDURE Second()
+    VAR
+      Worker : Codeunit 50004;
+    BEGIN
+      Worker.Execute;
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], _graph())
+    resolved = {
+        item["caller_scope"]: item["target_procedure"]
+        for item in result["typed_variable_calls"]
+    }
+    assert resolved == {
+        "First": "Codeunit 50001.DoWork",
+        "Second": "Codeunit 50004.Execute",
+    }
+
+
+def test_dynamic_run_literal_assignments_are_isolated_per_procedure(tmp_path):
+    source = tmp_path / "scoped_runs.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    LOCAL PROCEDURE First()
+    VAR
+      RunID : Integer;
+    BEGIN
+      RunID := 50001;
+      CODEUNIT.RUN(RunID);
+    END;
+
+    LOCAL PROCEDURE Second()
+    VAR
+      RunID : Integer;
+    BEGIN
+      RunID := 50002;
+      CODEUNIT.RUN(RunID);
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], _graph())
+    assert [item["resolved_target"] for item in result["dynamic_run_targets"]] == [
+        "Codeunit 50001", "Codeunit 50002"
+    ]

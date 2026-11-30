@@ -253,7 +253,9 @@ jobs:
               if (stage === "inventory") {
                 const state = await readBatchState();
                 if (state && state.blocked) {
-                  core.warning("Inventory batch checkpoint is blocked; inspect the batch state issue before resuming.");
+                  const latestInventoryRun = (await latestRuns(file))[0];
+                  if (latestInventoryRun) await reportBatchBlocked(latestInventoryRun, state);
+                  core.warning("Inventory batch checkpoint is blocked; an issue has been created for diagnosis.");
                   return;
                 }
                 if (state && !state.complete && Number(state.next_offset) < Number(state.total_candidate_count)) {

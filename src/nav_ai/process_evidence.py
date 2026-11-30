@@ -4,7 +4,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
-from .branch_effects import summarize_all_branch_effects
+from .branch_effects import summarize_branch_effects
 from .snapshot_evaluator import evaluate_control_flow_snapshot
 
 
@@ -82,7 +82,7 @@ def reconstruct_process_evidence(
                         walk(child)
         walk(nodes)
 
-        effects = summarize_all_branch_effects(nodes)
+        effects = summarize_branch_effects(nodes, "procedure_reachable_not_runtime_proven")
         for effect in effects:
             action = effect["action"]
             effect_counts[action] = effect_counts.get(action, 0) + 1

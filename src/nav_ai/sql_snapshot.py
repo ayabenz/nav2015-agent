@@ -84,13 +84,13 @@ def discover_source_table_fields(source_text: str, source_file: str,
     if not section:
         raise ValueError("NAV object has no CODE section to inspect")
     lines = block.splitlines()
-    code = "\\n".join(lines[section["line_start"] - 1:section["line_end"]])
+    code = "\n".join(lines[section["line_start"] - 1:section["line_end"]])
     obj = parsed["object"]
     tree = analyze_control_flow(
         code, obj["type"], obj["id"], obj["name"], None, source_file,
         line_offset=section["line_start"] - 1,
     )
-    variable_source = "\\n".join(item["raw"] for item in parsed.get("variables", []))
+    variable_source = "\n".join(item["raw"] for item in parsed.get("variables", []))
     variables = parse_record_variables(variable_source)
     variables.setdefault("rec", table_id)
     enrich_control_flow(tree["nodes"], variables, {table_id: table_metadata}, table_id)

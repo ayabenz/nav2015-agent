@@ -115,3 +115,19 @@ No production posting, live Job Queue execution, or destructive operation is aut
 ## Corrected Table field trigger extraction
 
 The corrected full-source scan completed successfully in run `46528341108`. It found 4,157 triggers (3,609 OnValidate and 548 OnLookup), with 2,353 branch/control-flow call mappings. Origin mapping identifies 280 triggers across 24 CUSTOM Tables, including 157 with branch-call mappings. The previous artifact had 361 bodies containing only `VAR`; the corrected artifact has zero such bodies. See [Table field trigger extraction audit](TABLE_FIELD_TRIGGER_EXTRACTION_AUDIT.md) and [full static validation report](EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md).
+
+
+## Corrected full-source validation checkpoint
+
+Successful baseline: [run 46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108), commit `d7bb2168411ab2e8f91d4c0b107206c329db722f`, artifact `15430049064`.
+
+- Source and graph: 4,696 objects each; zero missing on either side.
+- Table field triggers: 4,157 total (3,609 OnValidate; 548 OnLookup); 4,157 control-flow records; 2,353 branch-call mappings; no VAR-only bodies.
+- CUSTOM Table triggers: 280 across 24 Tables; 157 branch mappings.
+- Typed object-variable calls: 11,022; 9,564 indexed procedure calls; 1,419 built-in/platform methods; 39 old unresolved members. Query members are now being checked against Query ELEMENTS metadata before they are classified as column references.
+- Dynamic RUN: 1,504; 810 non-zero indexed targets; 221 unresolved expressions; 473 PAGE.RUN(0) default-page dispatches.
+- EventSubscriber / publisher attributes: 0 / 0 in the source export.
+- Job Queue: 21 static evidence records; Table 472 present; runtime configuration remains unverified.
+- Tests: 242 passed, 1 skipped (run `46530745281`).
+- Revalidation for the PAGE.RUN(0) and Query column classifications is pending; use the new artifact after the final run rather than relying on the old unresolved-member totals.
+- The persisted ZIP is in `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`.

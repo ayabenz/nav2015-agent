@@ -250,3 +250,6 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Previous run 46536209368 failed with HTTP 404 from NVIDIA NIM endpoint for nvidia/nemotron-3.5-super-vl-120b-a12b. It produced no patch.
 - Current workflow uses OpenAI openai/gpt-5.6-sol and requires OPENAI_API_KEY. Model job is read-only; publisher job creates a reviewable PR separately.
 - End-to-end OpenAI repair remains unverified until a real run authenticates and opens a PR.
+
+
+- The malformed validation path regex caused main runner failures 46536314434 / 46536376304 as well as datascrip 46536289292. Fixed on both branches (main 0a4dc5df, datascrip ff96a474); subsequent runner runs 46536401921 and 46536392353 passed.

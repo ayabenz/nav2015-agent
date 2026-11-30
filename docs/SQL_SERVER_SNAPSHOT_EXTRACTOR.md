@@ -1,0 +1,55 @@
+# SQL Server Record Snapshot Extractor
+
+## Purpose
+
+`nav-intel snapshot-sql` reads one explicitly identified SQL Server row from a NAV company table and writes a JSON snapshot. It is an optional, read-only data acquisition step for the existing condition snapshot evaluator.
+
+It does not execute C/AL, invoke NAV, reproduce NAV filters/FlowFields/security filters, or prove that the row was loaded by a particular business process. A snapshot is evidence of values returned by one SQL SELECT at read time only.
+
+## Install
+
+Install the optional SQL Server driver dependency:
+
+```bash
+pip install -e ".[sql]"
+```
+
+A Microsoft ODBC Driver for SQL Server must also be installed.
+
+## Connection
+
+Set `NAV_SQL_CONNECTION_STRING` to a connection string for a dedicated SQL login with SELECT-only permissions. The client adds `ApplicationIntent=ReadOnly` when absent. This is a client intent, not a substitute for database permissions. Never use a write-capable production credential.
+
+Example (use the actual server, database, driver and authentication available):
+
+```text
+NAV_SQL_CONNECTION_STRING=DRIVER={ODBC Driver 18 for SQL Server};SERVER=TNAV2015;DATABASE=TIPANAVDB2024_DEMO;Trusted_Connection=yes;TrustServerCertificate=yes
+```
+
+## Extract one record
+
+```bash
+nav-intel --company datascrip snapshot-sql \\
+  --source-file path/to/Page_50054.txt \\
+  --table-source path/to/Table_50013.txt \\
+  --sql-schema dbo \\
+  --sql-table "PT DATASCRIP$P2B Transaction" \\
+  --where "No.=P2B-000123" \\
+  --field "Department Code" \\
+  --field "Tipe Franco" \\
+  --field "Warehouse Code" \\
+  --output reports/datascrip/snapshots/Page_50054.json
+```
+
+SQL table name, schema and unique WHERE values are explicit because NAV company prefixes and physical names vary. The command validates requested columns and filter columns against Table TXT metadata, quotes identifiers and binds WHERE values as parameters. Exactly one returned row is required; zero or multiple rows are errors.
+
+WHERE values are strings in this first version, suitable for NAV Code/Text keys. Numeric/date typed filters and multi-table snapshots are not yet supported.
+
+## Safety and interpretation
+
+- The generated statement is a single SELECT; no arbitrary SQL input is accepted.
+- At least one WHERE filter is mandatory and must identify exactly one row.
+- Use a database login independently restricted to SELECT. `ApplicationIntent=ReadOnly` alone does not enforce permissions.
+- Snapshot values are emitted under `Rec`, matching Page/Report current-record evaluation.
+- `_snapshot_metadata.runtime_evaluated` is always false.
+- This adapter does not infer physical company table names, primary keys, NAV security filters, FlowField values, or related Record variables.

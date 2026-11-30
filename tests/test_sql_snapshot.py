@@ -78,5 +78,5 @@ def test_discovers_current_record_fields_from_page_if_and_case_predicates():
 }
 """
  assert discover_source_table_fields(page, "Page_50054.txt", metadata()) == [
-  "Jenis Transaksi", "Blocked"
+  "Jenis Transaksi", "Blocked", "Item Category Code"
  ]

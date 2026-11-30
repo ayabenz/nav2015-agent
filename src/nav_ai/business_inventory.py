@@ -230,7 +230,7 @@ def generate_business_process_inventory(
             "runtime_evaluated": False,
         }
         progress_path.write_text(
-            json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 

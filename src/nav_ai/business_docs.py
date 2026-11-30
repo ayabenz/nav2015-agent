@@ -306,3 +306,77 @@ def write_business_process_report(trace: dict[str, Any], output: str | Path) -> 
 def default_report_name(start: str) -> str:
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", start).strip("._-")
     return slug or "nav_business_process"
+
+
+
+def render_process_evidence_markdown(evidence: dict[str, Any]) -> str:
+    """Render an evidence ledger without upgrading static evidence to runtime facts."""
+    scope = evidence.get("scope", {})
+    summary = evidence.get("summary", {})
+    lines = [
+        f"# NAV Process Evidence Reconstruction: {evidence.get('start', 'Unknown')}",
+        "",
+        "> Evidence-qualified reconstruction. Static reachability and supplied snapshots do not prove runtime execution.",
+        "",
+        "## Scope",
+        "",
+        f"- Procedures: {scope.get('procedure_count', 0)}",
+        f"- Dependency graph CALL edges: {scope.get('call_edge_count', 0)}",
+        f"- Procedures with supplied snapshots: {scope.get('snapshot_procedure_count', 0)}",
+        f"- Traversal truncated: {scope.get('truncated', False)}",
+        f"- Runtime evaluated: {evidence.get('runtime_evaluated', False)}",
+        "",
+        "## Condition outcomes",
+        "",
+        "| Outcome | Count |",
+        "|---|---:|",
+    ]
+    for key, value in summary.get("conditions", {}).items():
+        lines.append(f"| {key.upper()} | {value} |")
+    lines += ["", "## Procedure evidence", ""]
+    for procedure in evidence.get("procedure_ledger", []):
+        lines += [
+            f"### {procedure.get('procedure', 'Unknown procedure')}",
+            "",
+            f"- Status: {procedure.get('status', 'unknown')}",
+            f"- Source: `{procedure.get('source_path') or 'unavailable'}`",
+            f"- Snapshot supplied: {procedure.get('snapshot_supplied', False)}",
+            "",
+        ]
+        for condition in procedure.get("conditions", []):
+            lines.append(
+                f"- IF `{_cell(_short(condition.get('expression'), 180))}` "
+                f"(line {condition.get('line')}) → **{condition.get('selected_branch', 'UNKNOWN')}**"
+            )
+        if procedure.get("effects"):
+            lines += ["", "| Source effect | Certainty | Source |", "|---|---|---|"]
+            for effect in procedure["effects"][:100]:
+                lines.append(
+                    f"| {effect.get('action')} | {effect.get('certainty')} | "
+                    f"`{_cell(_short(effect.get('source'), 120))}` |"
+                )
+            if len(procedure["effects"]) > 100:
+                lines.append(f"| … | {len(procedure['effects']) - 100} more effects omitted | … |")
+        lines.append("")
+    lines += [
+        "## Evidence limitations",
+        "",
+        "- CALL graph edges prove static reachability only; they do not prove invocation or execution order.",
+        "- Snapshot-selected branches describe the supplied values, not historical runtime behavior.",
+        "- Source-level writes do not prove database commit or transaction outcome.",
+        "- Missing or unsupported values remain UNKNOWN; both branch possibilities are retained.",
+        "- Source line ordering is not a runtime event timeline.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_process_evidence_report(evidence: dict[str, Any], output: str | Path) -> tuple[Path, Path]:
+    """Write Markdown and JSON process-evidence artifacts."""
+    output_path = Path(output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    markdown_path = output_path.with_suffix(".md")
+    json_path = output_path.with_suffix(".json")
+    markdown_path.write_text(render_process_evidence_markdown(evidence), encoding="utf-8")
+    json_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
+    return markdown_path, json_path

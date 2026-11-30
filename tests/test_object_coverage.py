@@ -65,5 +65,4 @@ def test_coverage_does_not_mark_unresolved_dynamic_run_as_target():
     by_name = {item["object"]: item for item in result["objects"]}
     assert by_name["Page 42"]["coverage_status"] == "has_static_entrypoint_evidence"
     assert by_name["Codeunit 80"]["coverage_status"] == "no_indexed_entrypoint_evidence"
-    assert result["runtime_invoked"] if "runtime_invoked" in result else True
     assert result["semantics"]["runtime_invoked"] is False

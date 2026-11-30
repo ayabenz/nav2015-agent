@@ -1,6 +1,7 @@
 {
   "candidate_count": 785,
   "returned_count": 785,
+  "offset": 0,
   "limit": 5000,
   "include_standard": false,
   "candidates": [

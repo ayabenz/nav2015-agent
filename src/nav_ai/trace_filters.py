@@ -5,7 +5,7 @@ import re
 from typing import Any
 
 from .control_flow import analyze_control_flow
-from .interprocedural import analyze_direct_call_bindings, _resolve_boolean_path
+from .interprocedural import analyze_direct_call_bindings, _resolve_boolean_path, _object
 from .parser import parse_nav_text
 from .record_filters import analyze_record_filter_paths
 from .semantic_conditions import parse_record_variables
@@ -42,7 +42,7 @@ def analyze_trace_filter_edges(
         )
         context: dict[str, Any] = {"object_node": object_node, "procedure": procedure_name, "source": source}
         if source.get("status") == "resolved":
-            parsed = parse_nav_text(source["raw_block"], source["source_path"])
+            parsed, _ = _object(source["raw_block"], source["source_path"])
             matches = [p for p in parsed.get("procedures", [])
                        if p["name"].casefold() == procedure_name.casefold()]
             if len(matches) == 1:

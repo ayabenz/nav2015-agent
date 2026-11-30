@@ -114,7 +114,7 @@ jobs:
                 `- Batch state: ${JSON.stringify(state)}`,
                 "",
                 "Inspect candidate_progress.json and fix the batch checkpoint before resuming."
-              ].join("\\n");
+              ].join("\n");
               const existing = await github.rest.issues.listForRepo({ owner, repo, state: "open", per_page: 100 });
               if (!existing.data.some(i => i.title === title)) {
                 await github.rest.issues.create({ owner, repo, title, body })

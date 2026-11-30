@@ -1,6 +1,6 @@
 # Datascrip Typed Object-Variable Call — Unresolved Audit
 
-**Source validation:** [GitHub Actions run 46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
+**Source validation:** [GitHub Actions run 46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108)  
 **Validated commit:** `d7bb2168411ab2e8f91d4c0b107206c329db722f`  
 **Artifact:** `15430049064`
 
@@ -48,3 +48,6 @@ Callers are Codeunit 1 and Pages 9183/9188. The object itself is indexed, but th
 ## Evidence boundary
 
 Do not relabel these 39 entries as successful procedure calls. Query column candidates must be verified against Query ELEMENTS metadata. Codeunit 9180 members must be verified against source and graph procedure declarations. None of these static references proves that the member was invoked at runtime.
+undefined
+
+**Follow-up note:** The 23 Query members listed above were provisional candidates. The scanner now parses Query `ELEMENTS` metadata and resolves only exact column-name matches; unmatched Query members remain unresolved. A fresh full-source artifact is pending.

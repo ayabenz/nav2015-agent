@@ -152,13 +152,32 @@ def generate_business_process_inventory(
     (output / "entrypoint_traces.json").write_text(
         json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    # Build the source catalog once for the complete graph. Without this shared
-    # catalog, every candidate trace rescans and reparses the same NAV export ZIP.
-    all_object_keys = {
-        (str(row[0]), int(row[1]))
-        for row in graph.execute("SELECT type,id FROM objects").fetchall()
-    }
-    source_catalog = build_source_catalog(source_roots, all_object_keys, symbols)
+    # Build a bounded source catalog only for the selected candidates and
+    # their reachable procedures. Indexing every object retained thousands of
+    # large raw NAV blocks in memory and could exhaust hosted runner RAM.
+    required_object_nodes: set[str] = set()
+    required_procedure_nodes: set[str] = set()
+    for candidate in mapping["candidates"]:
+        required_object_nodes.add(str(candidate["object"]))
+        required_procedure_nodes.update(
+            str(item["node"]) for item in candidate.get("reachable_procedures", [])
+        )
+    if required_procedure_nodes:
+        placeholders = ",".join("?" for _ in required_procedure_nodes)
+        rows = graph.execute(
+            "SELECT DISTINCT object_node FROM procedures "
+            f"WHERE node IN ({placeholders})",
+            tuple(sorted(required_procedure_nodes)),
+        ).fetchall()
+        required_object_nodes.update(str(row[0]) for row in rows)
+    wanted_object_keys: set[tuple[str, int]] = set()
+    for node in required_object_nodes:
+        try:
+            object_type, object_id = node.rsplit(" ", 1)
+            wanted_object_keys.add((object_type, int(object_id)))
+        except (ValueError, TypeError):
+            continue
+    source_catalog = build_source_catalog(source_roots, wanted_object_keys, symbols)
 
     traces: dict[str, dict[str, Any]] = {}
     failures: dict[str, dict[str, str]] = {}

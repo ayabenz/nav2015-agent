@@ -35,7 +35,9 @@ def render_inventory_markdown(inventory: dict[str, Any]) -> str:
         "",
         "## Scope",
         "",
-        f"- Candidates selected: {mapping['candidate_count']}",
+        f"- Candidates selected in this batch: {mapping['candidate_count']}",
+        f"- Candidate offset: {mapping.get('offset', 0)}",
+        f"- Total ranked candidates: {mapping.get('total_candidate_count', mapping['candidate_count'])}",
         f"- Candidate clusters: {mapping['cluster_count']}",
         f"- Source traces completed: {inventory['trace_success_count']}",
         f"- Source traces unavailable: {inventory['trace_failure_count']}",
@@ -106,6 +108,7 @@ def generate_business_process_inventory(
     output_dir: str | Path,
     *,
     limit: int = 100,
+    offset: int = 0,
     include_standard: bool = False,
     min_similarity: float = 0.25,
     max_depth: int = 5,
@@ -119,6 +122,8 @@ def generate_business_process_inventory(
         raise ValueError("At least one source root is required")
     if limit < 1 or max_nodes < 1 or max_depth < 0:
         raise ValueError("limit/max_nodes must be positive and max_depth non-negative")
+    if offset < 0:
+        raise ValueError("offset must be zero or greater")
     output = Path(output_dir)
     objects_dir = output / "objects"
     clusters_dir = output / "clusters"
@@ -131,7 +136,7 @@ def generate_business_process_inventory(
 
     progress("mapping candidate CALL graphs")
     mapping = map_candidate_processes(
-        graph, limit=limit, include_standard=include_standard,
+        graph, limit=limit, offset=offset, include_standard=include_standard,
         min_similarity=min_similarity, max_depth=max_depth,
         max_nodes_per_candidate=max_nodes,
     )
@@ -266,11 +271,14 @@ def generate_business_process_inventory(
         checkpoint = {
             "company": output.parent.name,
             "candidate_count": len(mapping["candidates"]),
+            "total_candidate_count": mapping.get("total_candidate_count", len(mapping["candidates"])),
+            "offset": offset,
             "completed_count": completed,
             "current_candidate": current,
             "traces": traces,
             "trace_failures": failures,
-            "complete": completed == len(mapping["candidates"]),
+            "batch_complete": completed == len(mapping["candidates"]),
+            "complete": offset + completed >= mapping.get("total_candidate_count", len(mapping["candidates"])),
             "runtime_evaluated": False,
         }
         progress_path.write_text(
@@ -355,7 +363,7 @@ def generate_business_process_inventory(
         "trace_success_count": sum(item["status"] == "generated" for item in traces.values()),
         "trace_failure_count": len(failures),
         "limits": {
-            "limit": limit, "include_standard": include_standard,
+            "limit": limit, "offset": offset, "include_standard": include_standard,
             "min_similarity": min_similarity, "max_depth": max_depth,
             "max_nodes": max_nodes, "analyze_conditions": analyze_conditions,
             "max_interprocedural_depth": max_interprocedural_depth,

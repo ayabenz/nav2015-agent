@@ -91,3 +91,62 @@ def test_normalizes_sql_decimal_values_as_json_numbers():
   ["Amount"],{"Primary Key":"A"},
  )
  assert result["Rec"]["Amount"] == 1250.75
+
+
+def test_discovers_explicit_record_variable_fields_and_table_ids():
+ from nav_ai.sql_snapshot import discover_condition_record_fields
+ customer_table = """OBJECT Table 18 Customer
+ {
+  FIELDS
+  {
+   { 1 ; ; No. ; Code20 }
+   { 2 ; ; Blocked ; Boolean }
+  }
+ }
+ """
+ customer_metadata = parse_table_metadata(customer_table, "Table_18.txt")
+ page = """OBJECT Page 50054 Test Page
+ {
+  PROPERTIES
+  {
+   SourceTable=Table50063;
+  }
+  CODE
+  {
+  VAR
+  {
+   Customer : Record 18;
+  }
+  OnOpenPage()
+  BEGIN
+   IF Customer.Blocked THEN
+    ERROR('blocked');
+   IF Customer."No." = 'C-001' THEN
+    MESSAGE('customer');
+   IF "Blocked" THEN
+    MESSAGE('source record');
+  END;
+  }
+ }
+ }
+ """
+ found = discover_condition_record_fields(
+  page, "Page_50054.txt", {50063: metadata(), 18: customer_metadata}
+ )
+ assert found["Customer"]["table_id"] == 18
+ assert found["Customer"]["fields"] == ["Blocked", "No."]
+ assert found["Rec"]["table_id"] == 50063
+ assert found["Rec"]["fields"] == ["Blocked"]
+
+
+def test_parses_explicit_record_sql_table_and_where_mappings():
+ from nav_ai.sql_snapshot import parse_record_sql_table_arguments, parse_record_where_arguments
+ assert parse_record_sql_table_arguments(["Customer=PT DATASCRIP$Customer"]) == {
+  "customer": "PT DATASCRIP$Customer"
+ }
+ assert parse_record_where_arguments([
+  "Customer.No.=C-001", "Item.No.=1000", "Customer.Name=A=B"
+ ]) == {
+  "customer": {"No.": "C-001", "Name": "A=B"},
+  "item": {"No.": "1000"},
+ }

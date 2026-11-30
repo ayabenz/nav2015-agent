@@ -1,5 +1,5 @@
 name: NAV Datascrip Custom Process Wave 005
-# Refresh cohort evidence after dotted-field and current-record resolution fixes.
+# Retry cohort evidence after snapshot evaluator syntax repair.
 
 on:
   workflow_dispatch:

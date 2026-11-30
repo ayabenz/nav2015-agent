@@ -13,7 +13,7 @@ on:
         description: "Maximum candidates to trace in this batch"
         required: false
         type: number
-        default: 3
+        default: 10
   push:
     branches:
       - datascrip
@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 180
     env:
       INVENTORY_OFFSET: ${{ inputs.offset || 0 }}
-      INVENTORY_LIMIT: ${{ inputs.limit || 3 }}
+      INVENTORY_LIMIT: ${{ inputs.limit || 10 }}
     steps:
       - name: Checkout Datascrip branch
         uses: actions/checkout@v4
@@ -98,6 +98,59 @@ jobs:
             --max-interprocedural-depth 1 \
             --output-dir "$INVENTORY_OUTPUT_DIR"
 
+      - name: Write global batch state
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          output_dir = Path(os.environ["INVENTORY_OUTPUT_DIR"])
+          offset = int(os.environ["INVENTORY_OFFSET"])
+          limit = int(os.environ["INVENTORY_LIMIT"])
+          progress = json.loads((output_dir / "candidate_progress.json").read_text(encoding="utf-8"))
+          inventory = json.loads((output_dir / "process_inventory.json").read_text(encoding="utf-8"))
+          state_path = Path("reports/datascrip/business_process/batch_state.json")
+          previous = {}
+          if offset > 0 and state_path.exists():
+              previous = json.loads(state_path.read_text(encoding="utf-8"))
+              allowed_offsets = {previous.get("next_offset"), previous.get("last_offset")}
+              if offset not in allowed_offsets:
+                  raise SystemExit(
+                      f"Non-sequential batch offset {offset}; expected one of {sorted(x for x in allowed_offsets if x is not None)}"
+                  )
+          batches = list(previous.get("batches", [])) if offset > 0 else []
+          batch = {
+              "offset": offset,
+              "limit": limit,
+              "completed_count": int(progress["completed_count"]),
+              "candidate_count": int(progress["candidate_count"]),
+              "trace_success_count": int(inventory["trace_success_count"]),
+              "trace_failure_count": int(inventory["trace_failure_count"]),
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_url": f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}',
+          }
+          batches = [item for item in batches if int(item.get("offset", -1)) != offset]
+          batches.append(batch)
+          batches.sort(key=lambda item: int(item["offset"]))
+          next_offset = offset + int(progress["completed_count"])
+          state = {
+              "total_candidate_count": int(progress["total_candidate_count"]),
+              "batch_size": limit,
+              "last_offset": offset,
+              "next_offset": next_offset,
+              "complete": bool(progress["complete"]),
+              "blocked": not bool(progress["batch_complete"]) or int(progress["completed_count"]) == 0 and not bool(progress["complete"]),
+              "batches": batches,
+              "aggregate_trace_success_count": sum(int(item["trace_success_count"]) for item in batches),
+              "aggregate_trace_failure_count": sum(int(item["trace_failure_count"]) for item in batches),
+              "runtime_evaluated": False,
+          }
+          state_path.parent.mkdir(parents=True, exist_ok=True)
+          state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(state, ensure_ascii=False))
+          PY
+
       - name: Publish inventory reports
         run: |
           test -s "$INVENTORY_OUTPUT_DIR/process_inventory.md"
@@ -107,6 +160,7 @@ jobs:
           # Keep large machine-readable trace JSON in the compressed Actions artifact only.
           # Publish navigable Markdown and the small resumable checkpoint to Git.
           find "$INVENTORY_OUTPUT_DIR" -type f \( -name "*.md" -o -name "candidate_progress.json" \) -print0 | xargs -0 -r git add --
+          git add reports/datascrip/business_process/batch_state.json
           if git diff --cached --quiet; then
             echo "Inventory output is unchanged."
             exit 0

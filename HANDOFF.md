@@ -235,3 +235,11 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - `.github/workflows/opencode-auto-repair.yml` now selects `nvidia/nemotron-3.5-super-vl-120b-a12b`, checks `NVIDIA_API_KEY`, and scans repair patches for accidental leakage of that secret.
 - Required setup: add repository Actions secret `NVIDIA_API_KEY`. Secret presence cannot be verified through repository file access.
 - Configuration is committed, but actual NVIDIA inference, OpenCode execution, and PR publication remain unverified until the first workflow run succeeds.
+
+
+## Codeunit 9180 audit and latest CI
+
+- New Codeunit 9180 audit compares original.zip, datascrip.zip and depgraph.db, including procedure declaration names and index differences. Output is included in the next full validation artifact.
+- Tests: **244 passed, 1 skipped** (46536289054).
+- Runner regex regression caused run 46536289292 to fail; fixed in ff96a474 / 0a4dc5df. Runner run 46536392353 passed.
+- Active full validation 46534768699 predates the Codeunit audit and Query fallback; runner will dispatch a fresh current-source validation after it completes.

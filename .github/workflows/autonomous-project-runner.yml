@@ -1,0 +1,136 @@
+name: NAV Autonomous Project Runner
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_run:
+    workflows:
+      - NAV Agent Tests
+      - NAV Extended Entry-point Runtime Validation
+      - NAV Datascrip Business Process Inventory
+    types: [completed]
+    branches: [datascrip]
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+
+concurrency:
+  group: nav-autonomous-project-runner
+  cancel-in-progress: false
+
+jobs:
+  orchestrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Advance the verified pipeline
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const branch = "datascrip";
+            const workflows = {
+              tests: "python-tests.yml",
+              validation: "nav-extended-entrypoint-validation.yml",
+              inventory: "datascrip-inventory.yml"
+            };
+            const event = context.eventName;
+            const completed = context.payload.workflow_run;
+
+            async function dispatch(file) {
+              await github.rest.actions.createWorkflowDispatch({
+                owner, repo, workflow_id: file, ref: branch
+              });
+              core.notice(`Dispatched ${file} on ${branch}`);
+            }
+
+            async function latestRuns(file) {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: file, branch, per_page: 10
+              });
+              return data.workflow_runs;
+            }
+
+            async function isActive(file) {
+              const runs = await latestRuns(file);
+              return runs.some(r => ["queued", "in_progress", "waiting", "requested"].includes(r.status));
+            }
+
+            async function reportFailure(run) {
+              const title = `Autonomous runner blocked: ${run.name} #${run.run_number}`;
+              const body = [
+                "The autonomous pipeline stopped after a workflow did not succeed.",
+                "",
+                `- Workflow: ${run.name}`,
+                `- Run: ${run.html_url}`,
+                `- Commit: ${run.head_sha}`,
+                `- Conclusion: ${run.conclusion}`,
+                `- Attempt: ${run.run_attempt}`,
+                "",
+                "Inspect the failing job logs, fix the underlying cause, and close this issue after a verified rerun.",
+                "The runner intentionally does not blindly retry code failures or modify source code without diagnosis."
+              ].join("\n");
+              const existing = await github.rest.issues.listForRepo({
+                owner, repo, state: "open", per_page: 100
+              });
+              if (!existing.data.some(i => i.title === title)) {
+                await github.rest.issues.create({ owner, repo, title, body, labels: ["automation", "needs-triage"] })
+                  .catch(async () => github.rest.issues.create({ owner, repo, title, body }));
+              }
+            }
+
+            // A completed workflow advances only the next stage. Failed stages stop the
+            // chain and produce a durable issue with the exact run URL.
+            if (event === "workflow_run" && completed) {
+              if (completed.conclusion !== "success") {
+                await reportFailure(completed);
+                core.setFailed(`${completed.name} concluded ${completed.conclusion}; pipeline paused for diagnosis.`);
+                return;
+              }
+              if (completed.name === "NAV Agent Tests") {
+                if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
+                return;
+              }
+              if (completed.name === "NAV Extended Entry-point Runtime Validation") {
+                if (!(await isActive(workflows.inventory))) await dispatch(workflows.inventory);
+                return;
+              }
+              if (completed.name === "NAV Datascrip Business Process Inventory") {
+                core.notice("Current pipeline stages completed. Full inventory coverage and runtime-only gates remain governed by repository checkpoints.");
+                return;
+              }
+            }
+
+            // Scheduled/manual recovery: resume the earliest stage whose latest successful
+            // run does not validate the current branch HEAD. Never overlap an active stage.
+            const branchInfo = await github.rest.repos.getBranch({ owner, repo, branch });
+            const head = branchInfo.data.commit.sha;
+            for (const [stage, file] of [
+              ["tests", workflows.tests],
+              ["validation", workflows.validation],
+              ["inventory", workflows.inventory]
+            ]) {
+              if (await isActive(file)) {
+                core.notice(`An active ${stage} workflow already exists; leaving it undisturbed.`);
+                return;
+              }
+              const runs = await latestRuns(file);
+              const current = runs.find(r => r.head_sha === head && r.conclusion === "success");
+              if (stage === "inventory") {
+                const validationRuns = await latestRuns(workflows.validation);
+                const validated = validationRuns.some(r => r.head_sha === head && r.conclusion === "success");
+                if (!validated) {
+                  core.notice("Inventory is gated until extended entry-point validation succeeds for current HEAD.");
+                  return;
+                }
+              }
+              if (!current) {
+                await dispatch(file);
+                return;
+              }
+            }
+            core.notice("All configured pipeline stages have successful runs for the current branch HEAD.");

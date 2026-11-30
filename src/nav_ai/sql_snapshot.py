@@ -2,6 +2,9 @@
 from __future__ import annotations
 import os, re
 from typing import Any
+from .control_flow import analyze_control_flow
+from .parser import parse_nav_text, split_objects
+from .semantic_conditions import enrich_control_flow, parse_record_variables, parse_source_table_id
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_ $-]*$")
 def _quote_identifier(value: str) -> str:
     if not isinstance(value, str) or not _IDENTIFIER.fullmatch(value):
@@ -65,3 +68,45 @@ def parse_where_arguments(items: list[str]) -> dict[str,str]:
         if field.casefold() in {key.casefold() for key in result}: raise ValueError(f"Duplicate --where field: {field}")
         result[field]=value
     return result
+
+def discover_source_table_fields(source_text: str, source_file: str,
+                                 table_metadata: dict[str, Any]) -> list[str]:
+    """Discover current-record fields used by IF/CASE predicates in one NAV object."""
+    objects = split_objects(source_text)
+    if len(objects) != 1:
+        raise ValueError("Source file must contain exactly one NAV object")
+    _, block = objects[0]
+    parsed = parse_nav_text(block, source_file)
+    table_id = parse_source_table_id(block)
+    if table_id is None or table_id != table_metadata.get("table_id"):
+        raise ValueError("SourceTable and supplied Table metadata do not match")
+    section = parsed.get("sections", {}).get("CODE")
+    if not section:
+        raise ValueError("NAV object has no CODE section to inspect")
+    lines = block.splitlines()
+    code = "\\n".join(lines[section["line_start"] - 1:section["line_end"]])
+    obj = parsed["object"]
+    tree = analyze_control_flow(
+        code, obj["type"], obj["id"], obj["name"], None, source_file,
+        line_offset=section["line_start"] - 1,
+    )
+    variable_source = "\\n".join(item["raw"] for item in parsed.get("variables", []))
+    variables = parse_record_variables(variable_source)
+    variables.setdefault("rec", table_id)
+    enrich_control_flow(tree["nodes"], variables, {table_id: table_metadata}, table_id)
+    discovered: dict[str, str] = {}
+    def walk(value: Any) -> None:
+        if isinstance(value, list):
+            for child in value: walk(child)
+        elif isinstance(value, dict):
+            for key in ("condition_resolution", "expression_resolution"):
+                resolution = value.get(key)
+                if isinstance(resolution, dict):
+                    for field in resolution.get("field_references", []):
+                        if field.get("implicit_source_table") and field.get("resolution") == "resolved":
+                            name = str(field.get("field", "")).strip()
+                            if name: discovered.setdefault(name.casefold(), name)
+            for child in value.values():
+                if isinstance(child, (dict, list)): walk(child)
+    walk(tree["nodes"])
+    return list(discovered.values())

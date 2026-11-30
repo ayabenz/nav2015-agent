@@ -128,6 +128,6 @@ Successful baseline: [run 46528341108](https://github.com/ayabenz/nav2015-agent/
 - Dynamic RUN: 1,504; 810 non-zero indexed targets; 221 unresolved expressions; 473 PAGE.RUN(0) default-page dispatches.
 - EventSubscriber / publisher attributes: 0 / 0 in the source export.
 - Job Queue: 21 static evidence records; Table 472 present; runtime configuration remains unverified.
-- Tests: 242 passed, 1 skipped (run `46530745281`).
-- Revalidation for the PAGE.RUN(0) and Query column classifications is pending; use the new artifact after the final run rather than relying on the old unresolved-member totals.
+- Tests: 242 passed, 1 skipped (run `46531214662`).
+- PAGE.RUN(0) classification is confirmed by run `46530460207` / artifact `15432796390`: 473 special page-selection markers, not missing graph targets. Query-ELEMENTS-aware validation `46531214704` is running; use its artifact for the final Query member and unresolved-procedure breakdown.
 - The persisted ZIP is in `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`.

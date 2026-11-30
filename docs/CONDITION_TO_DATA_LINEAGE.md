@@ -160,3 +160,10 @@ runtime execution is used. Each SELECT must return exactly one row.
 The lineage layer exposes `remap_record_lookup_lineage_through_call(lookups, binding)` to map lookup lineage expressed in callee Record parameter names back to direct caller Record variables. It accepts only arguments that the direct-call binder has identified as a simple Record variable with an exact Table type match. For example, a callee parameter `SalesHeader : Record 36` passed the caller variable `SalesHdr : Record 36` is mapped from `SalesHeader.Field` to `SalesHdr.Field`.
 
 The helper preserves the original lookup records, adds direct call-site provenance, and marks the result `runtime_evaluated=False`. It rejects symbolic expressions and mismatched or unresolved Record types. This is a bounded source-analysis primitive; it does not yet make `snapshot-sql` automatically traverse arbitrary procedure calls. Caller/callee resolution, VAR semantics, call-path selection, and source snapshot seeding must be established before using the mapping to derive SQL WHERE values. In particular, a static call site does not prove that the procedure ran.
+
+
+### Composed direct-call analysis helper
+
+`analyze_interprocedural_record_lookup_lineage(...)` now composes the direct-call binder and the Record lineage remapper. Inputs are deliberately explicit: caller source, callee source, exact callee procedure name, and the callee's already-computed lookup analysis. Each matching direct call site yields a separate propagated lookup alternative, preserving its caller object, source file and line.
+
+This is not yet automatic repository-wide interprocedural analysis: it does not discover every caller from the dependency graph, infer unqualified/WITH calls, or derive the callee lookup analysis by itself. It also does not execute the SQL reads. The caller must still provide the appropriate caller snapshot and use the propagated source-field names only after confirming the necessary values are present.

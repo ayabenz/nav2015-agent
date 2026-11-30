@@ -182,7 +182,7 @@ def test_resolves_named_codeunit_run_target(tmp_path):
 
 
 
-def test_conflicting_typed_variable_scopes_remain_ambiguous(tmp_path):
+def test_conflicting_typed_variable_names_resolve_within_each_procedure_scope(tmp_path):
     source = tmp_path / "ambiguous_scopes.txt"
     source.write_text("""OBJECT Codeunit 50002 Subscriber
   CODE
@@ -208,7 +208,12 @@ def test_conflicting_typed_variable_scopes_remain_ambiguous(tmp_path):
     END;
 """, encoding="utf-8")
     result = discover_extended_entrypoints([str(source)], _graph())
-    assert result["typed_variable_calls"] == []
+    resolved = {item["caller_scope"]: item["target_object"] for item in result["typed_variable_calls"]}
+    assert resolved == {
+        "First": "Codeunit 50001",
+        "Second": "Codeunit 50002",
+        "Third": "Codeunit 50001",
+    }
 
 
 

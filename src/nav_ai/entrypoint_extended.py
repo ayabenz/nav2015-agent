@@ -135,14 +135,20 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                 object_sources.append({"node": node, "name": name, "source": display, "text": block,
                                        "object_vars": vars_by_name})
                 # Second pass uses object + procedure-local declarations and literal assignments.
-                all_vars = dict(vars_by_name)
+                # Merge declarations only when every occurrence of a name has the
+                # same object type and ID. A conflicting declaration in any procedure
+                # permanently makes the receiver ambiguous; do not re-add it later.
+                declarations_by_name: dict[str, list[dict[str, Any]]] = {}
+                for variable_key, variable in vars_by_name.items():
+                    declarations_by_name.setdefault(variable_key, []).append(variable)
                 for scoped_vars in proc_vars_by_scope.values():
                     for variable_key, variable in scoped_vars.items():
-                        previous = all_vars.get(variable_key)
-                        if previous is None:
-                            all_vars[variable_key] = variable
-                        elif (previous["type"], previous["object_id"]) != (variable["type"], variable["object_id"]):
-                            all_vars.pop(variable_key, None)
+                        declarations_by_name.setdefault(variable_key, []).append(variable)
+                all_vars = {}
+                for variable_key, declarations in declarations_by_name.items():
+                    identities = {(item["type"], item["object_id"]) for item in declarations}
+                    if len(identities) == 1:
+                        all_vars[variable_key] = declarations[0]
                 clean = _mask(block)
                 literal_assignments: dict[str, set[int]] = {}
                 for assignment in ASSIGN_RE.finditer(clean):

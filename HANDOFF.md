@@ -97,3 +97,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Inventory run `46523802988` was still running on an older commit; `46523814978` was pending for the offset-capable code. Inspect terminal status and artifacts before marking inventory verified.
 - Audit reports now document the ten custom unresolved Dynamic RUN expressions and 39 unresolved typed members (23 Query-member candidates plus 16 Codeunit 9180 members).
 - Remaining work: automate batch progression/aggregation across 785 candidates, resolve source-level gaps without guessing, and perform real runtime checks only on a matching safe NAV 2015 environment.
+
+
+## Automatic inventory batching controller
+
+- Inventory workflow supports `offset` / `limit` inputs, default limit 10, per-batch output directories, and committed `candidate_progress.json` plus global `batch_state.json`.
+- Autonomous runner reads the manifest after each successful batch and dispatches the next offset. Scheduled recovery can resume from the last committed offset; blocked/non-sequential checkpoints stop and create an issue.
+- Runner verification succeeded on datascrip `46525741657` and main `46525757340`.
+- First live run using the new batch state has not started yet because two old-definition inventory runs remain active/queued: `46523802988` and `46523814978`.
+- Do not mark inventory complete until global state reports `complete: true`. Per-batch outputs are preserved; merged global Markdown/JSON is still not implemented.

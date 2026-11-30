@@ -52,12 +52,12 @@ def test_discovers_current_record_fields_from_page_if_and_case_predicates():
  from nav_ai.sql_snapshot import discover_source_table_fields
  page = """OBJECT Page 50054 Test Page
 {
- PROPERTIES
- {
-  SourceTable=Table50063;
- }
- CODE
- {
+  PROPERTIES
+  {
+   SourceTable=Table50063;
+  }
+  CODE
+  {
   OnOpenPage()
   BEGIN
    IF "Jenis Transaksi" = "Jenis Transaksi"::ALL THEN

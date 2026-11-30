@@ -9,7 +9,7 @@ from typing import Any
 from .business_docs import write_business_process_report
 from .process_mapping import map_candidate_processes
 from .process_classification import classify_process_candidates
-from .source_discovery import trace_call_graph
+from .source_discovery import build_source_catalog, trace_call_graph
 from .entrypoint_intelligence import discover_source_entrypoints
 from .entrypoint_tracing import trace_entrypoint_graph
 from .entrypoint_bodies import discover_entrypoint_bodies
@@ -152,6 +152,14 @@ def generate_business_process_inventory(
     (output / "entrypoint_traces.json").write_text(
         json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    # Build the source catalog once for the complete graph. Without this shared
+    # catalog, every candidate trace rescans and reparses the same NAV export ZIP.
+    all_object_keys = {
+        (str(row[0]), int(row[1]))
+        for row in graph.execute("SELECT type,id FROM objects").fetchall()
+    }
+    source_catalog = build_source_catalog(source_roots, all_object_keys, symbols)
+
     traces: dict[str, dict[str, Any]] = {}
     failures: dict[str, dict[str, str]] = {}
     for candidate in mapping["candidates"]:
@@ -162,6 +170,7 @@ def generate_business_process_inventory(
                 max_depth=max_depth, max_nodes=max_nodes,
                 analyze_conditions=analyze_conditions,
                 max_interprocedural_depth=max_interprocedural_depth,
+                source_catalog=source_catalog,
             )
             write_business_process_report(
                 trace, objects_dir / f"{_slug(node)}.md"

@@ -264,7 +264,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                     run_source = _mask_comments_preserve_strings(scope_source)
                     for run_match in RUN_RE.finditer(run_source):
                         assignment_values: dict[str, set[str]] = {}
-                        for assignment in ASSIGN_VALUE_RE.finditer(clean[:run_match.start()]):
+                        for assignment in ASSIGN_VALUE_RE.finditer(_mask(run_source[:run_match.start()])):
                             assignment_values.setdefault(assignment.group(1).strip().casefold(), set()).add(assignment.group(2).strip())
                         def resolve_numeric_alias(value: str, seen: set[str] | None = None) -> int | None:
                             value = value.strip()

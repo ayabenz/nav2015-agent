@@ -138,3 +138,10 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 ### First new batch run queued
 - New workflow run `46525972567` is queued with the batch-capable inventory workflow at commit `b622fb78`; it will run after the older inventory run `46523802988` releases the concurrency group.
 - This is the first run configured with default batch size 10 and global batch-state generation. Automatic progression cannot be considered live-verified until this run completes, commits `batch_state.json`, and the runner dispatches the next offset.
+
+
+### Inventory run transition
+- Older inventory run `46523802988` completed successfully; artifact `15429392304` (about 55 MB).
+- Its queued successor was cancelled after the batch-capable workflow was committed.
+- New batch-capable run `46525972567` is now actively generating the first batch (offset 0, limit 10). Its setup and source archive verification steps succeeded; generation is in progress.
+- The global state/next-offset handoff has not yet been observed. Verify the state commit and next dispatched run before calling the batch controller end-to-end verified.

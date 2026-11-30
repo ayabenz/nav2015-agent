@@ -183,3 +183,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Runner tests succeeded: datascrip `46531789961`; main `46531308964`.
 - Inventory workflow briefly became invalid due to a duplicated trailing shell fragment; GitHub created no-job workflow-file runs `46531798072`, `46531803738`, `46531884536`. Removed the duplicate tail in `8d944e3e`. Verify the next dispatch creates a normal job.
 - Old inventory run `46527085793` is still running on the previous concurrency group and an outdated source commit. Do not count its output as current; once it completes, recovery should restart offset 0 using the v2 workflow.
+
+
+## Dynamic RUN parser hardening
+
+- Balanced parsing now handles nested function arguments and quoted object names containing parentheses. It records all arguments and source line.
+- Unquoted object names resolve only when explicitly qualified by the matching NAV object type; bare variable-like identifiers stay unresolved unless separately bound.
+- PAGE.RUN(0) counts are split by whether a second Record argument exists.
+- Tests: **243 passed, 1 skipped** (46533565678).
+- Validation 46531214704 is still running on pre-hardening commit f4f84bcd; the runner was updated to dispatch a fresh scan automatically when that run completes stale.

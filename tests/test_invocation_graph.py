@@ -57,6 +57,8 @@ def test_invocation_graph_combines_call_typed_event_dynamic_and_roots():
     assert any(root["root_kind"] == "possible_table_field_trigger" for root in result["roots"])
     assert result["semantics"]["runtime_invoked"] is False
     assert summarize_invocation_coverage(result)["runtime_invoked"] is False
+    assert all("reached_edges" not in item for item in result["traversals"])
+    assert result["untraversed_root_count"] == 0
 
 
 def test_unresolved_dynamic_run_is_not_traversed_as_target():

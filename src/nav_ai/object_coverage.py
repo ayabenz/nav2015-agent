@@ -12,6 +12,7 @@ def build_object_entrypoint_coverage(
     extended_entrypoints: dict[str, Any] | None = None,
     entrypoint_call_mapping: dict[str, Any] | None = None,
     source_object_keys: set[str] | None = None,
+    invocation_graph: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Classify every indexed object by the static entry-point evidence found for it.
 
@@ -21,6 +22,7 @@ def build_object_entrypoint_coverage(
     source_entrypoints = source_entrypoints or {}
     extended_entrypoints = extended_entrypoints or {}
     entrypoint_call_mapping = entrypoint_call_mapping or {}
+    invocation_graph = invocation_graph or {}
     source_object_keys = {str(item).casefold() for item in (source_object_keys or set())}
 
     rows = graph.execute(
@@ -82,6 +84,16 @@ def build_object_entrypoint_coverage(
             if target_node and "." in str(target_node):
                 add(str(target_node).rsplit(".", 1)[0], "entrypoint_call_mapping:reachable_procedure", called=True)
 
+    # Add a separate evidence kind for nodes reached through the unified
+    # static invocation graph. This does not overwrite direct-entrypoint flags.
+    for traversal in invocation_graph.get("traversals", []):
+        start_node = traversal.get("start_node")
+        for reached_node in traversal.get("reached_nodes", []):
+            node = str(reached_node)
+            object_node = node.rsplit(".", 1)[0] if "." in node else node
+            if object_node.casefold() != str(start_node or "").casefold():
+                add(object_node, "invocation_graph:transitive_static_reachability", called=True)
+
     counts = Counter()
     for item in objects.values():
         item["evidence_kinds"] = sorted(set(item["evidence_kinds"]))
@@ -113,11 +125,11 @@ def build_object_entrypoint_coverage(
         "objects_missing_source_export_list": missing_exports,
         "semantics": {
             "runtime_invoked": False,
-            "coverage_meaning": "presence of indexed source-declared entry-point or mapped call evidence",
+            "coverage_meaning": "presence of indexed source-declared entry-point, mapped call, or bounded static invocation-graph evidence",
             "no_evidence_meaning": "not reached by the scanned static evidence; not proof the object is unused",
             "limitations": [
                 "Objects without indexed evidence may be invoked by runtime configuration, external integrations, dynamic dispatch or unindexed triggers.",
-                "A source declaration or graph edge does not prove runtime invocation or execution order.",
+                "A source declaration or graph edge does not prove runtime invocation or execution order.",\n                "Invocation-graph reachability is static and bounded; indirect evidence is labeled separately from direct declarations.",
                 "Only exact canonical object references are matched; unresolved names and expressions remain outside object coverage.",
                 "A non-empty source export set is required to classify missing source exports; otherwise source_export_present is null.",
             ],

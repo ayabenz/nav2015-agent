@@ -350,6 +350,99 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                     job_queue.append({"kind": "job_queue_source_consumer_candidate", "object": node,
                                       "source": display, "evidence": "Job Queue Entry / Codeunit 448 source reference",
                                       "runtime_configured": False})
+    # Map calls independently inside each IF/ELSE and CASE arm of each field trigger.
+    if graph is not None:
+        from .entrypoint_call_mapping import map_entrypoint_calls
+
+        def branch_source_fragments(node_item):
+            fragments = []
+            if isinstance(node_item, dict):
+                if node_item.get("source"):
+                    fragments.append(str(node_item["source"]))
+                for child_key in ("children", "true_branch", "false_branch", "default"):
+                    fragments.extend(branch_source_fragments(node_item.get(child_key)))
+                for arm_item in node_item.get("arms", []):
+                    fragments.extend(branch_source_fragments(arm_item))
+            elif isinstance(node_item, list):
+                for child_item in node_item:
+                    fragments.extend(branch_source_fragments(child_item))
+            return fragments
+
+        for field_entry in field_triggers:
+            branch_entries = []
+            branch_metadata = []
+            def collect_branches(nodes, parent_path):
+                for flow_node in nodes:
+                    if not isinstance(flow_node, dict):
+                        continue
+                    flow_type = flow_node.get("type")
+                    line_number = flow_node.get("line_start")
+                    if flow_type == "if":
+                        for branch_label, branch_key in (("THEN", "true_branch"), ("ELSE", "false_branch")):
+                            branch_node = flow_node.get(branch_key)
+                            if branch_node is None:
+                                continue
+                            body = "\n".join(branch_source_fragments(branch_node))
+                            branch_id = f"{field_entry['entry_id']}.IF@{line_number}.{branch_label}"
+                            branch_path = parent_path + [f"IF@{line_number} {branch_label}"]
+                            branch_entries.append({
+                                "entry_id": branch_id, "object": field_entry["object"],
+                                "entry_kind": "table_field_trigger_branch",
+                                "line_start": flow_node.get("line_start"),
+                                "line_end": flow_node.get("line_end"), "body": body,
+                            })
+                            branch_metadata.append({
+                                "entry_id": branch_id, "branch_path": branch_path,
+                                "condition": flow_node.get("condition"), "branch": branch_label,
+                            })
+                            collect_branches([branch_node], branch_path)
+                    elif flow_type == "case":
+                        for arm_index, arm_item in enumerate(flow_node.get("arms", [])):
+                            body = "\n".join(branch_source_fragments(arm_item))
+                            branch_id = f"{field_entry['entry_id']}.CASE@{line_number}.ARM[{arm_index}]"
+                            branch_path = parent_path + [f"CASE@{line_number} {arm_item.get('labels', '')}"]
+                            branch_entries.append({
+                                "entry_id": branch_id, "object": field_entry["object"],
+                                "entry_kind": "table_field_trigger_case_arm",
+                                "line_start": flow_node.get("line_start"),
+                                "line_end": flow_node.get("line_end"), "body": body,
+                            })
+                            branch_metadata.append({
+                                "entry_id": branch_id, "branch_path": branch_path,
+                                "condition": flow_node.get("expression"), "branch": "CASE_ARM",
+                                "labels": arm_item.get("labels"),
+                            })
+                            collect_branches([arm_item], branch_path)
+                        default_node = flow_node.get("default")
+                        if default_node is not None:
+                            body = "\n".join(branch_source_fragments(default_node))
+                            branch_id = f"{field_entry['entry_id']}.CASE@{line_number}.DEFAULT"
+                            branch_path = parent_path + [f"CASE@{line_number} DEFAULT"]
+                            branch_entries.append({
+                                "entry_id": branch_id, "object": field_entry["object"],
+                                "entry_kind": "table_field_trigger_case_default",
+                                "line_start": flow_node.get("line_start"),
+                                "line_end": flow_node.get("line_end"), "body": body,
+                            })
+                            branch_metadata.append({
+                                "entry_id": branch_id, "branch_path": branch_path,
+                                "condition": flow_node.get("expression"), "branch": "CASE_DEFAULT",
+                            })
+                            collect_branches([default_node], branch_path)
+                    else:
+                        collect_branches(flow_node.get("children", []), parent_path)
+            collect_branches(field_entry.get("control_flow", {}).get("nodes", []), [])
+            branch_mapping = map_entrypoint_calls(graph, {"entries": branch_entries}) if branch_entries else {"entries": []}
+            metadata_by_id = {item["entry_id"]: item for item in branch_metadata}
+            for mapped_branch in branch_mapping["entries"]:
+                mapped_branch.update(metadata_by_id.get(mapped_branch.get("entry_id"), {}))
+            field_entry["branch_call_mapping"] = branch_mapping["entries"]
+            field_entry["branch_call_mapping_semantics"] = {
+                "runtime_executed": False,
+                "branch_path_specific": True,
+                "downstream_table_usage_is_possible_static_effect": True,
+            }
+
     # Attach static graph callers to publisher procedures as candidate call sites.
     for publisher in publishers:
         publisher_node = None

@@ -375,3 +375,14 @@ record operation fired the trigger. CALL edges do not establish invocation order
 edge and traversal therefore carries `runtime_invoked=false` and
 `execution_order_proven=false`.
 
+### Typed object method semantics
+
+The extended entry-point extractor now distinguishes three typed-variable method classes:
+
+- Resolved NAV procedure calls: a unique method node exists in the indexed procedure catalog.
+- Object-dispatch methods: supported RUN/RUNMODAL, Query.OPEN, and XMLport IMPORT/EXPORT methods can produce a typed object-dispatch edge when the target object is indexed.
+- Platform API methods: methods such as Page.SETTABLEVIEW, SETRECORD, GETRECORD, LOOKUPMODE, Report.SETTABLEVIEW, Query.SETRANGE/SETFILTER and similar configuration/accessor methods are retained as object references, not object invocations.
+
+Methods that are neither a resolved procedure nor a recognized platform API remain unresolved. This prevents the invocation graph and object coverage from treating every typed Page/Report/Query API call as proof that the target object was run.
+
+Dynamic RUN targets are traversed only when the exact target exists in the dependency graph. A numeric expression that resolves to an unindexed target such as Page 0 remains in the unresolved ledger and is not traversed.

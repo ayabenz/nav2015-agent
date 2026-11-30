@@ -71,7 +71,9 @@ jobs:
           test -s reports/datascrip/business_process/process_inventory.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/datascrip/business_process
+          # Keep large machine-readable trace JSON in the compressed Actions artifact only.
+          # Publish navigable Markdown and the small resumable checkpoint to Git.
+          find reports/datascrip/business_process -type f ! -name "*.json" -print0 | xargs -0 -r git add --
           if git diff --cached --quiet; then
             echo "Inventory output is unchanged."
             exit 0

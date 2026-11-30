@@ -17,6 +17,7 @@ from .entrypoint_bodies import discover_entrypoint_bodies
 from .entrypoint_call_mapping import map_entrypoint_calls
 from .entrypoint_extended import discover_extended_entrypoints, map_job_queue_snapshot
 from .object_coverage import build_object_entrypoint_coverage
+from .invocation_graph import build_invocation_graph, summarize_invocation_coverage
 
 
 def _slug(value: str) -> str:
@@ -161,12 +162,36 @@ def generate_business_process_inventory(
     (output / "entrypoint_call_mapping.json").write_text(
         json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    progress("building unified static invocation graph")
+    invocation_graph = build_invocation_graph(
+        graph,
+        source_entrypoints=entrypoints,
+        extended_entrypoints=extended_entrypoints,
+        entrypoint_call_mapping=entrypoint_call_mapping,
+        max_depth=max_depth,
+        max_nodes=max_nodes,
+    )
+    invocation_coverage = summarize_invocation_coverage(invocation_graph)
+    (output / "invocation_graph.json").write_text(
+        json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    (output / "invocation_coverage.json").write_text(
+        json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    progress(
+        f"invocation graph complete: {invocation_graph['edge_count']} edges, "
+        f"{invocation_graph['root_count']} possible roots, "
+        f"{invocation_graph['unresolved_count']} unresolved references"
+    )
     progress("building company-wide object entrypoint coverage")
     object_coverage = build_object_entrypoint_coverage(
         graph,
         source_entrypoints=entrypoints,
         extended_entrypoints=extended_entrypoints,
         entrypoint_call_mapping=entrypoint_call_mapping,
+        invocation_graph=invocation_graph,
     )
     (output / "object_entrypoint_coverage.json").write_text(
         json.dumps(object_coverage, ensure_ascii=False, indent=2) + "\n",
@@ -322,6 +347,8 @@ def generate_business_process_inventory(
         "extended_entrypoints": extended_entrypoints,
         "entrypoint_traces": entrypoint_traces,
         "object_coverage": object_coverage,
+        "invocation_graph": invocation_graph,
+        "invocation_coverage": invocation_coverage,
         "traces": traces,
         "trace_failures": failures,
         "trace_success_count": sum(item["status"] == "generated" for item in traces.values()),
@@ -336,7 +363,7 @@ def generate_business_process_inventory(
         "semantics": {
             "runtime_evaluated": False,
             "process_boundaries_validated": False,
-            "trace_method": "bounded static CALL graph plus source export analysis",
+            "trace_method": "bounded static CALL graph plus source export analysis",\n            "invocation_graph_runtime_invoked": False,\n            "invocation_graph_execution_order_proven": False,
         },
     }
     (output / "process_inventory.md").write_text(

@@ -132,19 +132,41 @@ jobs:
             if (event === "workflow_run" && completed) {
               const currentBranch = await github.rest.repos.getBranch({ owner, repo, branch });
               const currentHead = currentBranch.data.commit.sha;
+              let changedSinceRun = [];
+              let comparisonTooLarge = false;
               if (completed.head_sha !== currentHead) {
                 const comparison = await github.rest.repos.compareCommits({
                   owner, repo, base: completed.head_sha, head: currentHead
                 });
-                const changed = (comparison.data.files || []).map(file => file.filename);
+                changedSinceRun = (comparison.data.files || []).map(file => file.filename);
+                comparisonTooLarge = Boolean(comparison.data.too_large);
                 const inventoryOutputOnly = completed.name === "NAV Datascrip Business Process Inventory" &&
-                  !comparison.data.too_large &&
-                  !changed.some(path => inventoryRelevantPaths.some(pattern => pattern.test(path)));
-                if (!inventoryOutputOnly) {
+                  !comparisonTooLarge &&
+                  !changedSinceRun.some(path => inventoryRelevantPaths.some(pattern => pattern.test(path)));
+                if (inventoryOutputOnly) {
+                  core.notice("Inventory completion published only generated report/checkpoint files; continuing batch orchestration.");
+                } else if (completed.conclusion !== "success" && !comparisonTooLarge) {
+                  const failedStagePatterns = {
+                    "NAV Agent Tests": [/^src\\//, /^tests\\//, /^scripts\\//, /^pyproject\\.toml$/, /^requirements\\.txt$/],
+                    "NAV Extended Entry-point Runtime Validation": [
+                      /^scripts\\/validate_extended_entrypoints\\.py$/,
+                      /^src\\/nav_ai\\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\\.py$/,
+                      /^tests\\/test_(entrypoint_extended|entrypoint_call_mapping|invocation_graph|runtime_validation_runner)\\.py$/,
+                      /^data\\/input\\/datascrip\\/datascrip\\.zip$/,
+                      /^data\\/depgraph\\/datascrip\\/depgraph\\.db$/
+                    ],
+                    "NAV Datascrip Business Process Inventory": inventoryRelevantPaths
+                  };
+                  const patterns = failedStagePatterns[completed.name] || [];
+                  if (changedSinceRun.some(path => patterns.some(pattern => pattern.test(path)))) {
+                    core.notice(`Ignoring superseded failure for ${completed.name} at ${completed.head_sha}; relevant source changed before current HEAD ${currentHead}.`);
+                    return;
+                  }
+                  core.notice(`Failure revision is older than current HEAD but no relevant source change was detected for ${completed.name}.`);
+                } else if (!inventoryOutputOnly) {
                   core.notice(`Ignoring stale completion for ${completed.name} at ${completed.head_sha}; current HEAD is ${currentHead}.`);
                   return;
                 }
-                core.notice("Inventory completion published only generated report/checkpoint files; continuing batch orchestration.");
               }
               if (completed.conclusion === "cancelled") {
                 core.notice(`${completed.name} was cancelled; scheduled recovery may resume the current HEAD.`);

@@ -85,6 +85,7 @@ def map_candidate_processes(
     min_similarity: float = 0.25,
     max_depth: int = 5,
     max_nodes_per_candidate: int = 5000,
+    offset: int = 0,
 ) -> dict[str, Any]:
     """Group ranked candidates by Table usage across bounded CALL-reachable procedures."""
     if not 0.0 < min_similarity <= 1.0:
@@ -93,9 +94,11 @@ def map_candidate_processes(
         raise ValueError("max_depth must be zero or greater")
     if max_nodes_per_candidate < 1:
         raise ValueError("max_nodes_per_candidate must be at least 1")
+    if offset < 0:
+        raise ValueError("offset must be zero or greater")
 
     discovery = discover_process_entrypoints(
-        graph, limit=limit, include_standard=include_standard
+        graph, limit=limit, include_standard=include_standard, offset=offset
     )
     # Load the immutable CALL graph once. Re-reading every edge and every procedure
     # for each candidate made a 300-candidate inventory perform hundreds of full scans.
@@ -209,6 +212,9 @@ def map_candidate_processes(
     clusters.sort(key=lambda item: (-len(item["members"]), item["members"][0].casefold()))
     return {
         "candidate_count": len(mapped),
+        "total_candidate_count": discovery["candidate_count"],
+        "returned_count": len(mapped),
+        "offset": offset,
         "cluster_count": len(clusters),
         "min_similarity": min_similarity,
         "max_depth": max_depth,

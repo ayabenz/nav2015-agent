@@ -1,3 +1,4 @@
+from decimal import Decimal
 from nav_ai.semantic_conditions import parse_table_metadata
 from nav_ai.sql_snapshot import build_select_query, extract_record_snapshot, parse_where_arguments
 TABLE="""OBJECT Table 50063 Setting Blocked Stocktake
@@ -9,6 +10,7 @@ TABLE="""OBJECT Table 50063 Setting Blocked Stocktake
   { 7 ; ; Jenis Transaksi ; Option ; OptionString=IN,OUT,ALL }
   { 12 ; ; Item Category Code ; Code20 }
   { 13 ; ; Blocked ; Boolean }
+  { 14 ; ; Amount ; Decimal }
  }
 }
 """
@@ -82,3 +84,10 @@ def test_discovers_current_record_fields_from_page_if_and_case_predicates():
  assert discover_source_table_fields(page, "Page_50054.txt", metadata()) == [
   "Jenis Transaksi", "Blocked", "Item Category Code"
  ]
+
+def test_normalizes_sql_decimal_values_as_json_numbers():
+ result=extract_record_snapshot(
+  FakeConnection([(Decimal("1250.75"),)]),"dbo","T",metadata(),
+  ["Amount"],{"Primary Key":"A"},
+ )
+ assert result["Rec"]["Amount"] == 1250.75

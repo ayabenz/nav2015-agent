@@ -1,8 +1,8 @@
 # Datascrip Runtime Validation Readiness Matrix
 
-**Source scan:** GitHub Actions run [46523815035](https://github.com/ayabenz/nav2015-agent/actions/runs/46523815035)  
-**Source validation artifact:** 15428742124  
-**Artifact SHA-256:** `92b274bbba8235748296b0bb44d7301fa652741e7e61b0e78dd8888fb19ce5d4`  
+**Source scan:** GitHub Actions run [46528341108](https://github.com/ayabenz/nav2015-agent/actions/runs/46528341108)  
+**Source validation artifact:** 15430049064  
+**Artifact SHA-256:** `5bccdb79f6677307b939f6459f6de875388a1b9fbbfe7586bd153b6d795ff44b`  
 **Regression tests:** 241 passed, 1 skipped (run 46528341166)  
 **Scope:** complete Datascrip TXT export and the matching checked-in dependency graph.
 
@@ -14,7 +14,7 @@
 | Dynamic RUN expressions | 1,504 | 58 | 1,283 expressions resolve to an object label; 810 targets exist in the graph; 473 resolve to Page 0 and are not concrete indexed targets; 221 expressions remain unresolved |
 | EventSubscriber declarations | 0 | 0 | Raw source scan also found zero EventSubscriber attributes and zero publisher attributes; no company-specific event subscription scenario exists in this export |
 | Job Queue source evidence | 21 | 1 | Table 472 exists; 20 source objects are potential Job Queue consumers; one candidate is custom Table 50046 |
-| Individual Table field triggers | 1,512 | 55 | 1,249 OnValidate and 263 OnLookup triggers; 600 triggers across the export have non-empty branch-specific call mappings; 12 custom triggers have such mappings |
+| Individual Table field triggers | **4,157** | **280** | 3,609 OnValidate and 548 OnLookup; 2,353 branch/control-flow call mappings overall; 238 custom OnValidate, 42 custom OnLookup, 157 custom triggers with mappings across 24 CUSTOM Tables |
 
 Source/graph integrity: 4,696 unique source objects, 4,696 graph objects, zero source/graph mismatches.
 
@@ -71,8 +71,8 @@ The following examples are extracted from the Datascrip source export and are ca
 ### Individual Table field triggers
 
 - [x] Per-field trigger extraction, source spans, metadata, control-flow and branch-call mapping are covered by fixture tests.
-- [x] Full export found 55 triggers on CUSTOM Tables (45 OnValidate, 10 OnLookup).
-- [x] Twelve custom field triggers have non-empty branch-specific call mappings.
+- [x] Corrected full export found 280 triggers on 24 CUSTOM Tables (238 OnValidate, 42 OnLookup).
+- [x] 157 custom field triggers have non-empty branch-specific call mappings.
 - [ ] Execute each selected custom trigger through the actual NAV validation/lookup path, one field at a time.
 - [ ] Capture source record values, field value before/after, nested validations, errors, writes and commit boundaries.
 
@@ -107,8 +107,9 @@ No production posting, live Job Queue execution, or destructive operation is aut
 - [Typed object-variable unresolved audit](TYPED_OBJECT_CALL_UNRESOLVED_AUDIT.md): 23 Query-member candidates and 16 Codeunit 9180 method references remain to be reconciled against source metadata and the dependency graph.
 
 - [Job Queue static evidence audit](JOB_QUEUE_STATIC_EVIDENCE_AUDIT.md): 21 source evidence records, including Table 472; no configured entry or runtime execution is established.
+- [Table field trigger extraction audit](TABLE_FIELD_TRIGGER_EXTRACTION_AUDIT.md): corrected 4,157 triggers, including 280 on CUSTOM Tables.
 
 
-## Table field trigger extraction correction pending
+## Corrected Table field trigger extraction
 
-The previous 1,512-trigger artifact contained 361 bodies that were only `VAR` (26 CUSTOM). The parser has since been corrected to recognize exact NAV section indentation and scan VAR declarations through the executable BEGIN/CASE body. The corrected full-source scan is pending; do not treat the previous 1,512 count or branch-call mapping totals as final.
+The corrected full-source scan completed successfully in run `46528341108`. It found 4,157 triggers (3,609 OnValidate and 548 OnLookup), with 2,353 branch/control-flow call mappings. Origin mapping identifies 280 triggers across 24 CUSTOM Tables, including 157 with branch-call mappings. The previous artifact had 361 bodies containing only `VAR`; the corrected artifact has zero such bodies. See [Table field trigger extraction audit](TABLE_FIELD_TRIGGER_EXTRACTION_AUDIT.md) and [full static validation report](EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md).

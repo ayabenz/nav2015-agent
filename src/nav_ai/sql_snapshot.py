@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Any
 from .control_flow import analyze_control_flow
 from .parser import parse_nav_text, split_objects
-from .semantic_conditions import enrich_control_flow, parse_record_variables, parse_source_table_id
+from .semantic_conditions import enrich_control_flow, parse_record_variables, parse_source_table_id, resolve_condition
 def _quote_identifier(value: str) -> str:
     # Bracket quoting supports NAV names such as "No." and
     # "Gen. Bus. Posting Group"; escape closing brackets and reject controls.
@@ -320,6 +320,32 @@ def discover_condition_record_fields(
                     walk(child)
 
     walk(tree["nodes"])
+
+    # Fallback for IF predicates whose statement shape is not represented in
+    # the control-flow tree (for example a nested IF after a GET condition).
+    # Resolve only expressions bounded by IF ... THEN and require metadata.
+    for condition_match in re.finditer(r"\\bIF\\s+(.*?)\\s+THEN\\b", code, re.I | re.S):
+        resolution = resolve_condition(
+            condition_match.group(1), variables, table_metadata, default_table_id
+        )
+        for field in resolution.get("field_references", []):
+            if field.get("resolution") != "resolved":
+                continue
+            variable = str(field.get("variable", "")).strip()
+            name = str(field.get("field", "")).strip()
+            table_id = field.get("table_id")
+            if not variable or not name or table_id not in table_metadata:
+                continue
+            entry = discovered.setdefault(variable.casefold(), {
+                "variable": variable,
+                "table_id": int(table_id),
+                "table_name": table_metadata[int(table_id)]["table_name"],
+                "fields": [],
+            })
+            if entry["table_id"] == int(table_id) and name.casefold() not in {
+                item.casefold() for item in entry["fields"]
+            }:
+                entry["fields"].append(name)
 
     # Add source fields as soon as the source-level filter proves the
     # Record.Field dependency. Do not require a successfully annotated lookup

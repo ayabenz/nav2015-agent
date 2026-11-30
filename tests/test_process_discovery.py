@@ -39,3 +39,16 @@ def test_discovery_can_include_standard_and_respects_limit():
 def test_discovery_rejects_nonpositive_limit():
     with pytest.raises(ValueError, match="limit"):
         discover_process_entrypoints(graph_db(), limit=0)
+
+
+def test_discovery_supports_disjoint_offset_batches():
+    result = discover_process_entrypoints(graph_db(), limit=1, offset=1)
+    assert result["candidate_count"] == 3
+    assert result["returned_count"] == 1
+    assert result["offset"] == 1
+    assert len(result["candidates"]) == 1
+
+
+def test_discovery_rejects_negative_offset():
+    with pytest.raises(ValueError, match="offset"):
+        discover_process_entrypoints(graph_db(), offset=-1)

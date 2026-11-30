@@ -58,3 +58,22 @@ Focused tests: `tests/test_snapshot_evaluator.py` and `tests/test_condition_expr
 When `nav-intel trace --analyze-conditions` traverses the existing CALL dependency graph, its result also includes `business_flow`. Each reachable procedure entry combines its graph call path, direct table usage, source-resolution status, and recognizable source effects. The effect inventory traverses all IF/ELSE and CASE branches and preserves the branch predicate/arm as `branch_path`; it does not select a branch because no runtime snapshot was supplied to this trace mode.
 
 Each effect includes source text, source lines, a certainty label, and `runtime_executed=false`. The summary's `branch_effect_counts` counts syntactic occurrences across the analyzed reachable procedures; it is not a count of runtime executions or committed database changes. Missing source objects remain visible with their source status and no fabricated effects. The graph still only traverses existing CALL edges, so unresolved dynamic object RUN targets and absent edges remain limitations.
+
+
+## Page/Report current-record snapshots
+
+When the analyzed object declares a static `SourceTable=Table<ID>` property, unqualified quoted fields in its predicates (for example `"Department Code"`) are resolved against that Table's metadata. The snapshot evaluator accepts the implicit current record under the reserved key `Rec`:
+
+```json
+{
+  "Rec": {
+    "Department Code": "",
+    "Tipe Franco": 1,
+    "Warehouse Code": "PLG"
+  }
+}
+```
+
+The `Rec` key represents the object's current record only for an object with a resolved SourceTable. It does not identify which database row was loaded. The caller must supply the actual field values. For an Option field, a zero-based integer ordinal is mapped through the SourceTable OptionString, just as for an explicitly named Record variable.
+
+A predicate that references both the object's current record and explicit Record variables may supply both keys in the same JSON object. If SourceTable is absent, ambiguous, or its Table metadata is unavailable, unqualified fields remain unresolved/indeterminate rather than being guessed.

@@ -8,19 +8,27 @@ def _graph():
     graph.execute("CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT)")
     graph.execute("CREATE TABLE procedures(node TEXT PRIMARY KEY, object_node TEXT, name TEXT)")
     graph.execute("CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT)")
+    graph.execute("CREATE TABLE table_usage(src TEXT, src_origin TEXT, table_node TEXT, table_name TEXT, usage TEXT, count INT, new_vs_original INT, src_object TEXT)")
     graph.executemany("INSERT INTO objects VALUES(?,?,?,?)", [
         ("Codeunit 50001", "Codeunit", 50001, "Worker"),
         ("Codeunit 50002", "Codeunit", 50002, "Subscriber"),
         ("Codeunit 50003", "Codeunit", 50003, "Caller"),
         ("Codeunit 50004", "Codeunit", 50004, "WorkerTwo"),
+        ("Table 50010", "Table", 50010, "Demo"),
     ])
     graph.executemany("INSERT INTO procedures VALUES(?,?,?)", [
         ("Codeunit 50001.DoWork", "Codeunit 50001", "DoWork"),
         ("Codeunit 50001.OnAfterPost", "Codeunit 50001", "OnAfterPost"),
         ("Codeunit 50003.RaiseEvent", "Codeunit 50003", "RaiseEvent"),
         ("Codeunit 50004.Execute", "Codeunit 50004", "Execute"),
+        ("Table 50010.OpenFlow", "Table 50010", "OpenFlow"),
+        ("Table 50010.ClosedFlow", "Table 50010", "ClosedFlow"),
     ])
     graph.execute("INSERT INTO edges VALUES(?,?,?)", ("Codeunit 50003.RaiseEvent", "Codeunit 50001.OnAfterPost", "CALL"))
+    graph.executemany("INSERT INTO table_usage VALUES(?,?,?,?,?,?,?,?)", [
+        ("Table 50010.OpenFlow", "CUSTOM", "Table 36", "Sales Header", "WRITE", 1, 1, "Table 50010"),
+        ("Table 50010.ClosedFlow", "CUSTOM", "Table 37", "Sales Line", "READ", 2, 2, "Table 50010"),
+    ])
     return graph
 
 
@@ -58,9 +66,9 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
   FIELDS
     { 1 ;   ;Status;Option ; OptionString=Open,Released; OnValidate=BEGIN
                          IF Rec.Status = Rec.Status::Open THEN
-                           ERROR('blocked');
+                           OpenFlow;
                          ELSE
-                           MESSAGE('changed');
+                           ClosedFlow;
                        END;
     }
   CODE
@@ -78,6 +86,11 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
     assert qualified_status["resolution"] == "resolved"
     assert trigger["condition_option_members"][0]["resolution"] == "resolved"
     assert trigger["condition_option_members"][0]["option"] == "Open"
+    branches = {item["branch"]: item for item in trigger["branch_call_mapping"]}
+    assert branches["THEN"]["direct_targets"][0]["target"] == "Table 50010.OpenFlow"
+    assert branches["ELSE"]["direct_targets"][0]["target"] == "Table 50010.ClosedFlow"
+    assert branches["THEN"]["downstream_table_usage"][0]["table_node"] == "Table 36"
+    assert branches["ELSE"]["downstream_table_usage"][0]["table_node"] == "Table 37"
 
 
 

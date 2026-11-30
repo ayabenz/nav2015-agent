@@ -182,7 +182,7 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Inventory publish step now checks source freshness against current `origin/datascrip`; it skips committing a batch if relevant source/graph inputs changed after checkout.
 - Runner tests succeeded: datascrip `46531789961`; main `46531308964`.
 - Inventory workflow briefly became invalid due to a duplicated trailing shell fragment; GitHub created no-job workflow-file runs `46531798072`, `46531803738`, `46531884536`. Removed the duplicate tail in `8d944e3e`. Verify the next dispatch creates a normal job.
-- Old inventory run `46527085793` is still running on the previous concurrency group and an outdated source commit. Do not count its output as current; once it completes, recovery should restart offset 0 using the v2 workflow.
+- Inventory run `46527085793` completed successfully (10/785 candidates; 10 traces successful, 0 failures; artifact 103.9 MB), but its batch_state source_sha `5d7c35f0` is stale against current parser/source changes. Do not count it as current; after current-source validation succeeds, restart offset 0 using the v2 workflow.
 
 
 ## Dynamic RUN parser hardening

@@ -27,7 +27,7 @@ on:
     branches: [datascrip]
 
 # The model job gets read-only repository access. Only the separate publisher
-# job receives write permissions, and it never receives INFRON_API_KEY.
+# job receives write permissions, and it never receives NVIDIA_API_KEY.
 permissions:
   actions: read
   contents: read
@@ -62,23 +62,23 @@ jobs:
           echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "target_branch=${{ github.event_name == 'workflow_dispatch' && inputs.target_branch || 'datascrip' }}" >> "$GITHUB_OUTPUT"
 
-      - name: Verify OpenAI API key is configured
+      - name: Verify NVIDIA API key is configured
         shell: bash
         env:
-          INFRON_API_KEY: ${{ secrets.INFRON_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
-          if [ -z "$INFRON_API_KEY" ]; then
-            echo "::error::Repository secret INFRON_API_KEY is missing."
+          if [ -z "$NVIDIA_API_KEY" ]; then
+            echo "::error::Repository secret NVIDIA_API_KEY is missing."
             exit 1
           fi
 
       - name: Run OpenCode to diagnose and repair in workspace only
         uses: dceoy/opencode-action@0ff64486494c3134c46df6ce0e51eda4a64e349f # v0.7.3
         env:
-          INFRON_API_KEY: ${{ secrets.INFRON_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         with:
-          model: infron/deepseek/deepseek-v4-flash-0731:free
+          model: nvidia/nemotron-3.5-super-vl-120b-a12b
           agent: build
           use-github-token: true
           timeout-minutes: 60
@@ -112,14 +112,14 @@ jobs:
         id: patch
         shell: bash
         env:
-          INFRON_API_KEY: ${{ secrets.INFRON_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           BASE_SHA: ${{ steps.base.outputs.base_sha }}
         run: |
           git add -A
           git diff --cached --binary "$BASE_SHA" > "$RUNNER_TEMP/opencode-repair.patch"
           if [ -s "$RUNNER_TEMP/opencode-repair.patch" ]; then
-            if [ -n "$INFRON_API_KEY" ] && grep -Fq "$INFRON_API_KEY" "$RUNNER_TEMP/opencode-repair.patch"; then
-              echo "::error::Refusing to publish a patch containing INFRON_API_KEY."
+            if [ -n "$NVIDIA_API_KEY" ] && grep -Fq "$NVIDIA_API_KEY" "$RUNNER_TEMP/opencode-repair.patch"; then
+              echo "::error::Refusing to publish a patch containing NVIDIA_API_KEY."
               exit 1
             fi
             echo "has_changes=true" >> "$GITHUB_OUTPUT"

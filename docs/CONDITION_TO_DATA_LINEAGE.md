@@ -208,3 +208,11 @@ Boolean path specialization requires supported Boolean literals. Filter
 expressions remain symbolic. This does not execute filters, query SQL, prove
 that a lookup found a row, or establish that a graph-reachable call actually
 ran. The graph edge and matching source syntax remain static evidence.
+
+
+The graph-assisted filter composition also exposes `caller_lookup_effect_map`.
+When a callee performs `FINDFIRST`, `FINDSET`, `FINDLAST` or `FIND` on a
+supported `VAR Record` parameter, the lookup is mapped to the caller's actual
+Record variable at the matching call-site line. Its active filter snapshot and
+path conditions are preserved as symbolic evidence. The lookup result remains
+`unknown_static`; this mapping does not assert that a row was found.

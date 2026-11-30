@@ -233,3 +233,25 @@ def test_unqualified_current_record_field_is_not_guessed_without_source_table():
     table = parse_table_metadata(TABLE, "Table_50063.txt")
     result = resolve_condition('"Jenis Transaksi" = \'IN\'', {}, {50063: table})
     assert result["field_references"] == []
+
+
+def test_unqualified_dotted_field_is_not_misparsed_as_record_variable_access():
+    table = parse_table_metadata(
+        """OBJECT Table 36 Sales Header
+{
+  FIELDS
+  {
+    { 1 ; ; Gen. Bus. Posting Group ; Code10 }
+  }
+}""",
+        "Table36.txt",
+    )
+    result = resolve_condition(
+        '"Gen. Bus. Posting Group" = \'ATK-MGM\'', {}, {36: table},
+        default_table_id=36,
+    )
+    assert len(result["field_references"]) == 1
+    field = result["field_references"][0]
+    assert field["variable"] == "Rec"
+    assert field["field"] == "Gen. Bus. Posting Group"
+    assert field["resolution"] == "resolved"

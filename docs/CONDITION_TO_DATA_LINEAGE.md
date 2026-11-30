@@ -153,3 +153,10 @@ are multiple conflicting lookup paths, missing source values, or no unique
 proven filter, extraction stops and asks for an explicit seed `--record-where`.
 No inferred TableRelation, same-name field match, arbitrary expression, or
 runtime execution is used. Each SELECT must return exactly one row.
+
+
+## Direct inter-procedure Record argument mapping
+
+The lineage layer exposes `remap_record_lookup_lineage_through_call(lookups, binding)` to map lookup lineage expressed in callee Record parameter names back to direct caller Record variables. It accepts only arguments that the direct-call binder has identified as a simple Record variable with an exact Table type match. For example, a callee parameter `SalesHeader : Record 36` passed the caller variable `SalesHdr : Record 36` is mapped from `SalesHeader.Field` to `SalesHdr.Field`.
+
+The helper preserves the original lookup records, adds direct call-site provenance, and marks the result `runtime_evaluated=False`. It rejects symbolic expressions and mismatched or unresolved Record types. This is a bounded source-analysis primitive; it does not yet make `snapshot-sql` automatically traverse arbitrary procedure calls. Caller/callee resolution, VAR semantics, call-path selection, and source snapshot seeding must be established before using the mapping to derive SQL WHERE values. In particular, a static call site does not prove that the procedure ran.

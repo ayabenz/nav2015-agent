@@ -166,3 +166,11 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Recent Table-trigger validation failures `46528136680` / `46528160586`: new regression test exposed that indented BEGIN lines changed the parser's section state; fixed with exact section indentation and VAR-block parsing. Latest focused/full unit suite passed 241 tests (1 skipped).
 - Runner failures caused by invalid regular-expression escaping and downstream stale failed workflow completions have been superseded by successful runner runs `46529027694` (datascrip) and `46529036070` (main).
 - Issues #8 and #9 created for the superseded test/validation failures were closed after the corrective test run. No open runner-blocked issue remains; issue #4 is the external NAV runtime environment prerequisite.
+
+
+## Inventory batch checkpoint 0
+
+- First batch run `46525972567` completed successfully.
+- Committed `reports/datascrip/business_process/batch_state.json` records 785 total candidates, offset 0, 10 completed, 10 trace successes, 0 trace failures, next offset 10, `complete=false`.
+- A second run `46527085793` (queued by the old push trigger before it was removed) is currently running. It is expected to refresh the initial batch state with a source revision and then the runner should continue at offset 10. This is a one-time duplicate of batch 0, not a second batch of unique candidates.
+- Do not count all 785 as complete until the manifest reaches `complete=true`.

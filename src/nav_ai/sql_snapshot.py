@@ -82,6 +82,170 @@ def extract_graph_lookup_snapshot(
     )
 
 
+def extract_graph_lookup_chain(
+    connection: Any,
+    filter_analysis: dict[str, Any],
+    initial_snapshot: dict[str, Any],
+    table_configs: dict[Any, dict[str, Any]],
+    *,
+    max_hops: int = 8,
+    max_queries: int = 100,
+) -> dict[str, Any]:
+    """Resolve and SELECT graph lookup chains using only explicit snapshots/config.
+
+    Each exact-one-row target snapshot can supply values to a later lookup.
+    Record variable names are treated as a shared namespace; conflicting
+    snapshots are never overwritten. This is conservative but callers should
+    avoid combining unrelated procedures that reuse the same Record names.
+    """
+    from copy import deepcopy
+    from .record_lookup_lineage import build_graph_lookup_select_plans
+
+    if max_hops < 1 or max_queries < 1:
+        raise ValueError("max_hops and max_queries must be positive")
+    snapshots = deepcopy(initial_snapshot)
+    executed: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    failures: list[dict[str, Any]] = []
+    processed: set[tuple[Any, ...]] = set()
+    query_count = 0
+    hop = 0
+
+    while hop < max_hops and query_count < max_queries:
+        prepared = build_graph_lookup_select_plans(filter_analysis, snapshots)
+        candidates = []
+        for plan in prepared.get("plans", []):
+            signature = (
+                plan.get("caller"), plan.get("callee"), plan.get("call_site_line"),
+                plan.get("lookup_line"), plan.get("target_variable"),
+                tuple(sorted((str(k), repr(v)) for k, v in plan.get("where", {}).items())),
+            )
+            if signature not in processed:
+                candidates.append((signature, plan))
+        unresolved.extend(
+            item for item in prepared.get("unresolved", [])
+            if (item.get("caller"), item.get("callee"), item.get("call_site_line"),
+                item.get("lookup_line"), item.get("target_variable")) not in {
+                    (x.get("caller"), x.get("callee"), x.get("call_site_line"),
+                     x.get("lookup_line"), x.get("target_variable")) for x in unresolved
+                }
+        )
+        if not candidates:
+            break
+
+        progress = False
+        for signature, plan in candidates:
+            if query_count >= max_queries:
+                break
+            processed.add(signature)
+            table_id = plan.get("target_table_id")
+            config = table_configs.get(table_id, table_configs.get(str(table_id)))
+            if not isinstance(config, dict):
+                failures.append({
+                    "plan": plan, "status": "missing_table_config",
+                    "message": f"No SQL table configuration for NAV Table {table_id}",
+                    "runtime_evaluated": False,
+                })
+                continue
+            required = ("schema", "sql_table", "table_metadata", "field_names")
+            missing_config = [key for key in required if key not in config]
+            if missing_config:
+                failures.append({
+                    "plan": plan, "status": "incomplete_table_config",
+                    "missing": missing_config, "runtime_evaluated": False,
+                })
+                continue
+            metadata_id = config["table_metadata"].get("table_id")
+            if metadata_id is not None and int(metadata_id) != int(table_id):
+                failures.append({
+                    "plan": plan, "status": "table_metadata_mismatch",
+                    "message": f"Plan Table {table_id}, metadata Table {metadata_id}",
+                    "runtime_evaluated": False,
+                })
+                continue
+            target_key = str(plan.get("target_variable", "")).strip()
+            if not target_key:
+                failures.append({
+                    "plan": plan, "status": "missing_target_record_variable",
+                    "runtime_evaluated": False,
+                })
+                continue
+            existing = snapshots.get(target_key)
+            if existing is not None:
+                failures.append({
+                    "plan": plan, "status": "record_variable_collision",
+                    "message": f"Snapshot key {target_key!r} already exists; refusing to overwrite it",
+                    "runtime_evaluated": False,
+                })
+                continue
+            try:
+                result = extract_graph_lookup_snapshot(
+                    connection, plan, config["schema"], config["sql_table"],
+                    config["table_metadata"], config["field_names"],
+                )
+            except ValueError as exc:
+                failures.append({
+                    "plan": plan, "status": "select_rejected",
+                    "message": str(exc), "runtime_evaluated": False,
+                })
+                continue
+            record = result.get(target_key)
+            if not isinstance(record, dict):
+                failures.append({
+                    "plan": plan, "status": "invalid_snapshot_shape",
+                    "runtime_evaluated": False,
+                })
+                continue
+            snapshots[target_key] = record
+            executed.append({
+                "hop": hop + 1, "plan": plan,
+                "snapshot_metadata": result.get("_snapshot_metadata", {}),
+                "status": "exactly_one_row",
+                "runtime_evaluated": False,
+            })
+            query_count += 1
+            progress = True
+        if not progress:
+            break
+        hop += 1
+
+    pending = build_graph_lookup_select_plans(filter_analysis, snapshots)
+    pending_signatures = {
+        (x.get("caller"), x.get("callee"), x.get("call_site_line"),
+         x.get("lookup_line"), x.get("target_variable"))
+        for x in pending.get("plans", []) + pending.get("unresolved", [])
+    }
+    completed_signatures = {
+        (x["plan"].get("caller"), x["plan"].get("callee"),
+         x["plan"].get("call_site_line"), x["plan"].get("lookup_line"),
+         x["plan"].get("target_variable")) for x in executed
+    }
+    remaining = [
+        x for x in pending.get("plans", []) + pending.get("unresolved", [])
+        if (x.get("caller"), x.get("callee"), x.get("call_site_line"),
+            x.get("lookup_line"), x.get("target_variable")) not in completed_signatures
+    ]
+    return {
+        "analysis": "multi_hop_graph_lookup_sql_snapshot",
+        "snapshots": snapshots,
+        "executed": executed,
+        "unresolved": unresolved,
+        "failures": failures,
+        "remaining": remaining,
+        "query_count": query_count,
+        "hop_count": hop,
+        "truncated": query_count >= max_queries or (hop >= max_hops and bool(remaining)),
+        "runtime_evaluated": False,
+        "limitations": [
+            "Only explicitly supplied graph lookup lineage, initial snapshots and per-Table SQL mappings are used.",
+            "Each SELECT must return exactly one row; zero-row and multi-row results are rejected.",
+            "Record variable names share one snapshot namespace; collisions are rejected rather than overwritten.",
+            "Only the supported direct field-to-field lineage is propagated; filters, FlowFields and implicit NAV state are not inferred.",
+            "Static graph reachability does not prove NAV execution order, transaction visibility or process execution.",
+        ],
+    }
+
+
 def connect_sql_server(connection_string: str|None=None) -> Any:
     value=connection_string or os.environ.get("NAV_SQL_CONNECTION_STRING")
     if not value: raise ValueError("Set NAV_SQL_CONNECTION_STRING or pass --connection-string; use a SELECT-only SQL login")

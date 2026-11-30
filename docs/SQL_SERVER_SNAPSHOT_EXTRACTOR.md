@@ -72,3 +72,12 @@ nav-intel --company datascrip snapshot-sql \
 Use one `--record-sql-table VARIABLE=PHYSICAL_TABLE` and one or more `--record-where VARIABLE.FIELD=VALUE` arguments per explicit Record variable. The variable must be declared as `Record <TableID>` and referenced in a supported IF/CASE condition. A missing mapping, missing filter, or unknown Table metadata is an error; the extractor does not guess which related record a variable should point to. Multiple filters for a variable are combined with AND, and each query must return exactly one row. The resulting JSON contains one object per variable (for example `Rec` and `Customer`) plus per-record extraction metadata.
 
 The evaluator already resolves qualified expressions such as `Customer.Blocked` against the matching snapshot key. Missing records or fields remain indeterminate. This feature reads explicitly selected rows only; it does not infer NAV relation keys, FlowFilters, filters accumulated by C/AL `SETRANGE`/`SETFILTER`, or the runtime state of a Record variable.
+
+
+## Derive related-record lookup keys from a source snapshot
+
+Condition analysis now exposes `field_to_field_lineage` for direct, statically proven Record filters. A planning API, `build_lookup_where_from_snapshot(lookup, snapshot)`, converts those links into target WHERE values only when the source Record snapshot contains every required non-null field.
+
+For example, if the source snapshot contains `SalesHeader["Sell-to Customer No."] = "C-001"` and source code explicitly applies `Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.")`, the planner returns `{"No.": "C-001"}` for a subsequent Customer SELECT. Missing source records/fields and conflicting values return a non-ready status and an empty WHERE map. It never falls back to guessed keys.
+
+This planner does not execute SQL itself. The caller must still provide the target variable's physical SQL table mapping, validate target field names against Table metadata, parameterize the SELECT, and require exactly one row. A ready plan means only that source-derived WHERE values are available; it does not mean the target record exists or that NAV's lookup succeeded.

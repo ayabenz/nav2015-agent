@@ -274,3 +274,11 @@ The corrected full-source validation completed successfully at run [46528341108]
 - `.github/workflows/opencode-auto-repair.yml` now selects `nvidia/nemotron-3.5-super-vl-120b-a12b`, checks `NVIDIA_API_KEY`, and scans repair patches for accidental leakage of that secret.
 - Required setup: add repository Actions secret `NVIDIA_API_KEY`. Secret presence cannot be verified through repository file access.
 - Configuration is committed, but actual NVIDIA inference, OpenCode execution, and PR publication remain unverified until the first workflow run succeeds.
+
+
+## Codeunit 9180 audit and runner recovery — 2026-12-01 23:25 UTC
+
+- Added src/nav_ai/codeunit_audit.py and scripts/audit_codeunit_9180.py. The validation workflow now compares Codeunit 9180 procedure declarations from Datascrip and original NAV archives against the dependency-graph procedures table, and includes JSON/Markdown evidence in the validation artifact.
+- Added tests/test_codeunit_audit.py and included it in focused validation. Full suite: **244 passed, 1 skipped**, run 46536289054.
+- The runner briefly failed in run 46536289292 due malformed escaping in newly added validation path regexes. Fixed on datascrip commit ff96a474 and main commit 0a4dc5df; runner run 46536392353 passed.
+- Current validation 46534768699 predates the Codeunit 9180 audit and Query fallback. Runner confirms it is active and will leave it undisturbed; after completion it should dispatch a fresh validation for the latest source.

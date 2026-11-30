@@ -185,6 +185,7 @@ def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
         PROCEDURE ProcessCustomer@1(VAR Customer@1000 : Record 18; VAR SalesHeader@1001 : Record 36);
         BEGIN
           Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.");
+          Customer.FINDFIRST;
         END;
       }
     }"""
@@ -228,6 +229,14 @@ def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
     assert propagated[0]["record_variable"] == "Cust"
     assert propagated[0]["field"] == "No."
     assert propagated[0]["runtime_evaluated"] is False
+    lookup_effects = filter_edge["caller_lookup_effect_map"]
+    assert lookup_effects
+    lookup = next(iter(lookup_effects.values()))[0]
+    assert lookup["record_variable"] == "Cust"
+    assert lookup["operation"] == "FINDFIRST"
+    assert lookup["active_filters"][0]["field"] == "No."
+    assert lookup["result"] == "unknown_static"
+    assert lookup["runtime_evaluated"] is False
     assert result["runtime_evaluated"] is False
 
 

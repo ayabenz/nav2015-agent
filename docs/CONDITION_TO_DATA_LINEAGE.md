@@ -348,3 +348,30 @@ dynamic calls, external integrations, runtime configuration, unindexed
 triggers and other indirect invocation mechanisms may not appear in the
 static evidence. The coverage ratio measures evidence presence, not business
 process coverage or runtime execution.
+
+## Unified static invocation graph
+
+The business-process inventory now emits `invocation_graph.json` and
+`invocation_coverage.json`. The graph keeps evidence classes separate:
+
+- `static_call`: indexed dependency-graph CALL edge.
+- `typed_object_run`: call through a statically typed Codeunit/Page/Report/XMLport/Query variable.
+- `dynamic_run_resolved`: RUN target resolved from a typed variable, constant/alias, or unique named object.
+- `dynamic_run_unresolved`: unresolved expression retained in the unresolved ledger; it is not traversed.
+- `event_subscription`: publisher-to-subscriber relationship only when publisher object and event name match exactly.
+- `declared_run_target` / `entrypoint_direct_target`: explicit source entrypoint references.
+- `table_trigger_branch_call`: call mapped inside an individual Table field-trigger branch.
+- Job Queue declarations and Table field triggers are represented as *possible roots*, not as ordinary calls.
+
+Traversal is bounded by the configured depth and node limits. Each traversal records its root,
+reached nodes, reached edges and truncation status. Object coverage may include a distinct
+`invocation_graph:transitive_static_reachability` evidence kind; this does not change the
+direct-entrypoint flags.
+
+Important limits: the graph is static, not an execution trace. Event matching does not validate
+parameter signatures or prove event dispatch. Job Queue source references do not establish a
+configured Job Queue Entry. Table trigger declarations do not establish that a user action or
+record operation fired the trigger. CALL edges do not establish invocation order. Every graph
+edge and traversal therefore carries `runtime_invoked=false` and
+`execution_order_proven=false`.
+

@@ -74,10 +74,13 @@ def build_object_entrypoint_coverage(
     for entry in entrypoint_call_mapping.get("entries", []):
         owner = entry.get("object")
         add(owner, "entrypoint_call_mapping:owner")
-        for target in entry.get("reachable_objects", []):
-            add(target, "entrypoint_call_mapping:reachable_target", target=True, called=True)
-        for call in entry.get("calls", []):
-            add(call.get("target_object"), "entrypoint_call_mapping:call_target", target=True, called=True)
+        for target in entry.get("direct_targets", []):
+            target_node = target.get("target") if isinstance(target, dict) else target
+            add(target_node, "entrypoint_call_mapping:direct_target", target=True, called=True)
+        for procedure in entry.get("reachable_procedures", []):
+            target_node = procedure.get("node") if isinstance(procedure, dict) else procedure
+            if target_node and "." in str(target_node):
+                add(str(target_node).rsplit(".", 1)[0], "entrypoint_call_mapping:reachable_procedure", called=True)
 
     counts = Counter()
     for item in objects.values():

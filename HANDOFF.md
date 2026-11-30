@@ -46,7 +46,7 @@
 ## Latest autonomous-runner checkpoint
 - `python-tests.yml` now supports `workflow_dispatch` (commit `2de07b84`).
 - Fixed runner failure `46460911071`: the test workflow initially lacked the dispatch trigger; the runner now starts it successfully.
-- Latest tests: run `46461393602`, 235 passed, 1 skipped.
+- Latest tests: run `46528341166`, 241 passed, 1 skipped.
 - Latest orchestrator: run `46461474075`, success.
 - Full-source validation run `46461012841` remains in progress; inspect its terminal result and artifact before marking extended entry-point extraction verified.
 - Relevant-path comparison prevents checkpoint-only commits from triggering redundant full test runs.
@@ -58,10 +58,10 @@
 ### Latest successful validation
 - Extended entry-point full-source scan: run [46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841).
 - Source and graph each contain 4,696 objects; reconciliation has zero missing objects.
-- Counts: 11,022 typed object-variable calls; 1,504 dynamic RUN expressions; 0 raw EventSubscriber/publisher attributes; 21 Job Queue source-evidence records; 1,512 Table field triggers.
+- Counts: 11,022 typed object-variable calls; 1,504 dynamic RUN expressions; 0 raw EventSubscriber/publisher attributes; 21 Job Queue source-evidence records; 4,157 Table field triggers.
 - Typed calls: 9,564 procedure resolutions, 1,419 built-in methods, 39 unresolved custom procedure calls.
 - Dynamic RUN: 810 non-zero indexed targets, 221 unresolved expressions, 473 object-ID-0 results (not indexed targets).
-- Field triggers: 1,249 OnValidate + 263 OnLookup; 600 have branch-call mappings.
+- Field triggers: 3,609 OnValidate + 548 OnLookup; 2,353 have branch/control-flow call mappings overall. CUSTOM scope: 280 triggers across 24 Tables, 157 with mappings.
 - Full details: `reports/datascrip/runtime_validation/EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md`.
 - Artifact ID: `15398269633`; SHA-256: `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`.
 
@@ -90,9 +90,9 @@ All current counts are static source/graph evidence. They do not prove runtime i
 ## Batch offset and latest verification — 2026-12-01
 
 - Added `--offset` to discovery, process mapping, and inventory. Checkpoints expose `batch_complete` and global `complete` separately.
-- Latest tests: **240 passed, 1 skipped**, run `46524826742`, commit `80d674c7`.
+- Latest tests: **241 passed, 1 skipped**, run `46528341166`, commit `d7bb2168`.
 - Latest full-source validation: run `46523815035` success; 4,696/4,696 source/graph objects reconcile; artifact `15428742124`.
-- Static counts remain: typed calls 11,022; Dynamic RUN 1,504; event subscriber/publisher markers 0; Job Queue source evidence 21; individual field triggers 1,512.
+- Static counts: typed calls 11,022; Dynamic RUN 1,504; event subscriber/publisher markers 0; Job Queue source evidence 21; individual field triggers 4,157.
 - Manual inventory workflow inputs `offset` and `limit` are available. Non-zero offsets use separate batch output directories; default scheduled batch remains 3.
 - Inventory run `46523802988` was still running on an older commit; `46523814978` was pending for the offset-capable code. Inspect terminal status and artifacts before marking inventory verified.
 - Audit reports now document the ten custom unresolved Dynamic RUN expressions and 39 unresolved typed members (23 Query-member candidates plus 16 Codeunit 9180 members).
@@ -125,7 +125,7 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Section headers now require the exact two-space NAV export indentation; VAR blocks are scanned through the matching BEGIN/CASE body.
 - Regression test covers two individual field triggers and verifies their bodies remain separate.
 - Tests pass: **241 passed, 1 skipped** (run `46528341166`).
-- Full source validation run `46528341108` is in progress. Recalculate the total field-trigger count and custom trigger coverage from its artifact; the previous 1,512 count is superseded once the new scan completes.
+- Full source validation run `46528341108` succeeded. Corrected counts are 4,157 triggers (3,609 OnValidate, 548 OnLookup), 2,353 branch/control-flow mappings, and 280 CUSTOM triggers across 24 Tables (157 mapped).
 
 
 - Previous artifact audit: 361/1,512 trigger bodies were truncated to only `VAR` (26 were CUSTOM). Do not rely on the old trigger count or old branch-mapping totals; use the corrected scan artifact.

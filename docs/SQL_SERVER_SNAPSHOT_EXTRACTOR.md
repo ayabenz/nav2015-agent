@@ -126,3 +126,25 @@ exactly one row. A missing source record/value or conflicting lookup paths
 stop extraction rather than being treated as false or guessed. This remains
 static source lineage plus database snapshot evidence, not proof that NAV
 executed the lookup.
+
+
+## Chained related-Record lookups
+
+The extractor can resolve a chain when each hop has explicit source-field evidence and the preceding Record has already been snapshotted. For example:
+
+```al
+IF Customer.GET(SalesHeader."Sell-to Customer No.") THEN
+  IF Customer.Blocked THEN
+    ERROR('Customer is blocked');
+
+Contact.SETRANGE("No.", Customer."Primary Contact No.");
+IF Contact.FINDFIRST THEN
+  IF Contact.Blocked THEN
+    ERROR('Contact is blocked');
+```
+
+For this chain, seed the source `SalesHeader` snapshot with a unique `--where` filter and provide physical SQL table mappings for `Customer` and `Contact`. The extractor first reads the seed, then derives the Customer primary-key WHERE from the SalesHeader field, and finally derives the Contact WHERE from the Customer field. It repeats pending lookups until all discoverable records have been read or no further lookup can be resolved.
+
+Every hop still requires a declared Record variable, supplied Table metadata, a physical SQL table mapping, and a source expression that can be proven statically. Composite GET keys must match the declared primary-key field order exactly. A missing source value, unresolved chain, conflicting lookup path, or missing mapping stops extraction; provide an explicit `--record-where` only when the record is intentionally a separately seeded input or the source relationship cannot be proven.
+
+This is chained SELECT snapshot acquisition, not execution of C/AL. A successful SQL row read does not prove that NAV called GET/FINDFIRST, that the target lookup succeeded in the NAV session, or that either IF branch executed.

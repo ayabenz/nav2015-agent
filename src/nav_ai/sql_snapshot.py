@@ -142,19 +142,19 @@ def discover_condition_record_fields(
     # argument provenance to the lookup node (for example nested IF predicates).
     # Both Record declarations and both Table fields must resolve from metadata.
     direct_filter = re.compile(
-        r'(?P<target>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
-        r'(?P<method>SETRANGE|SETFILTER)\\s*\\(\\s*'
-        r'(?P<target_field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\\s*,\\s*'
-        r'(?:(?P<placeholder>\\'%1\\'|"%1")\\s*,\\s*)?'
-        r'(?P<source>[A-Za-z_][A-Za-z0-9_@]*\\s*\\.\\s*'
-        r'"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_@]*\\s*\\.\\s*[A-Za-z_][A-Za-z0-9_ ]*)',
+        r'(?P<target>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
+        r'(?P<method>SETRANGE|SETFILTER)\s*\(\s*'
+        r'(?P<target_field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*,\s*'
+        r"(?:(?P<placeholder>'%1'|\"%1\")\s*,\s*)?"
+        r'(?P<source>[A-Za-z_][A-Za-z0-9_@]*\s*\.\s*'
+        r'"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_@]*\s*\.\s*[A-Za-z_][A-Za-z0-9_ ]*)',
         re.I,
     )
     source_links: dict[str, list[dict[str, Any]]] = {}
     for match in direct_filter.finditer(code):
         target = match.group("target")
         source_ref = re.fullmatch(
-            r'(?P<variable>[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
+            r'(?P<variable>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
             r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)',
             match.group("source").strip(),
         )
@@ -168,14 +168,17 @@ def discover_condition_record_fields(
         if (target_table_id not in table_metadata or
                 source_table_id not in table_metadata or target_key == source_key):
             continue
-        unquote_field = lambda value: value[1:-1].replace('""', '"') if value.startswith('"') and value.endswith('"') else value
+        def unquote_field(value: str) -> str:
+            if value.startswith('"') and value.endswith('"'):
+                return value[1:-1].replace('""', '"')
+            return value
         target_field = unquote_field(match.group("target_field")).strip()
         source_field = unquote_field(source_ref.group("field")).strip()
         target_fields = _metadata_fields(table_metadata[target_table_id])
         source_fields = _metadata_fields(table_metadata[source_table_id])
         if target_field.casefold() not in target_fields or source_field.casefold() not in source_fields:
             continue
-        filter_line = code[:match.start()].count("\\n") + section["line_start"]
+        filter_line = code[:match.start()].count("\n") + section["line_start"]
         source_links.setdefault(target_key, []).append({
             "target_variable": target,
             "target_table_id": target_table_id,

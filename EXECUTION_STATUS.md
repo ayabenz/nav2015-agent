@@ -50,3 +50,15 @@
 
 ## Runtime boundary
 No NAV runtime transaction, event dispatch, Job Queue execution, or Table field trigger firing has been executed by GitHub Actions. Those require the matching NAV 2015 application/server and safe company data. Static CI must not be represented as NAV runtime execution.
+
+
+## Autonomous GitHub runner (2026-11-30)
+- Added `.github/workflows/autonomous-project-runner.yml` to `datascrip` and the repository default branch `main`.
+- Commits: `528b3bef` (initial runner on datascrip), `c18cae8c` (runner on default branch), `86874e90` (immediate push activation), `d4babf4b` (stop blind retries for failed current-HEAD stages), `fc40578a` (same failure gate on default branch).
+- Added `docs/AUTONOMOUS_EXECUTION.md` (`90de97dc`).
+- Pipeline: NAV Agent Tests → Extended Entry-point Validation → Business Process Inventory.
+- Triggers: push/manual dispatch on datascrip; 15-minute schedule and workflow_run chaining from default branch main.
+- Duplicate active stages are avoided. A failed current-HEAD stage creates a durable issue and blocks blind retry until a corrective commit changes HEAD.
+- Important: this is repository-side workflow orchestration, not an autonomous AI code-repair agent. It cannot inspect arbitrary logs and safely modify code without an external coding agent or active ChatGPT session.
+- Important: inventory workflow still has `--limit 3`; it is not yet full 4,696-object process inventory. Resumable candidate offset/cursor is not implemented.
+- Actual NAV runtime tests remain externally gated by a matching safe NAV 2015 environment.

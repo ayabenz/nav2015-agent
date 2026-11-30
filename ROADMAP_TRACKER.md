@@ -434,7 +434,7 @@ These are separate historical runs with different collection scopes. They must n
 - [x] Aggregate downstream Table READ/WRITE usage from reachable procedures with contributing call paths.
 - [x] Map local procedure calls and downstream Table READ/WRITE effects independently for each IF/ELSE branch and CASE arm in Table field triggers.
 - [ ] Propagate assignment/filter value provenance and branch constraints through interprocedural calls.
-- [ ] Run full CI on the current branch head and publish the canonical result.
+- [x] Run full CI on current branch head: commit `918a733d5faf153a729ba36f29d7c40fcf3edb9b` — 173 passed, 1 skipped (GitHub Actions run 46333011519).
 
 **Evidence boundary:** source-level typed calls, RUN expressions, subscriber attributes, Job Queue references and field trigger bodies are static declarations. None proves runtime invocation. Actual configured Job Queue rows require an explicitly supplied NAV snapshot; runtime invocation requires execution telemetry or equivalent evidence.
 

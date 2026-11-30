@@ -418,7 +418,7 @@ def test_multi_hop_graph_lookup_chain_uses_prior_exact_row_snapshot():
    "caller_lookup_effect_map":{"10":[{
     "operation":"FINDFIRST","record_variable":"Cust","call_site_line":10,"callee_line":20,
     "field_to_field_lineage":[{
-     "target_variable":"Cust","target_table_id":50063,"target_field":"No.",
+     "target_variable":"Cust","target_table_id":18,"target_field":"No.",
      "source_variable":"SalesHdr","source_field":"Sell-to Customer No."
     }]
    }]}},
@@ -431,11 +431,23 @@ def test_multi_hop_graph_lookup_chain_uses_prior_exact_row_snapshot():
     }]
    }]}}
  ]}
- config={"schema":"dbo","sql_table":"PT DATASCRIP$Setting Blocked Stocktake",
-         "table_metadata":table,"field_names":["Blocked"]}
+ customer_table=parse_table_metadata(
+  """OBJECT Table 18 Customer
+  {
+   FIELDS
+   {
+    { 1 ; ; No. ; Code20 }
+   }
+  }
+  """, "Table_18.txt"
+ )
+ customer_config={"schema":"dbo","sql_table":"PT DATASCRIP$Customer",
+                  "table_metadata":customer_table,"field_names":["No."]}
+ stocktake_config={"schema":"dbo","sql_table":"PT DATASCRIP$Setting Blocked Stocktake",
+                   "table_metadata":table,"field_names":["Blocked"]}
  result=extract_graph_lookup_chain(
   connection,analysis,{"SalesHdr":{"Sell-to Customer No.":"C-001"}},
-  {50063:config},max_hops=4
+  {18:customer_config,50063:stocktake_config},max_hops=4
  )
  assert result["query_count"]==2
  assert result["hop_count"]==2

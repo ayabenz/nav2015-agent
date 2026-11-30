@@ -111,3 +111,9 @@ All current counts are static source/graph evidence. They do not prove runtime i
 ### First batch-controller run
 - New inventory run `46525972567` is pending at commit `b622fb78`, using the new default batch size 10 and batch-state workflow.
 - It is queued behind older run `46523802988`. Verify its artifact, committed `batch_state.json`, and subsequent automatic dispatch before marking batch chaining verified.
+
+
+### Current inventory execution
+- Older run `46523802988` completed success with artifact `15429392304`.
+- New batch-capable run `46525972567` is currently in the inventory generation step for offset 0 / limit 10. Setup and archive verification passed.
+- Still pending: `batch_state.json` commit and automatic dispatch of offset 10.

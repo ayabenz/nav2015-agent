@@ -3,7 +3,7 @@
 **Source scan:** GitHub Actions run [46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841)  
 **Source validation artifact:** 15398269633  
 **Artifact SHA-256:** `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`  
-**Regression tests:** 235 passed, 1 skipped (run 46460637867)  
+**Regression tests:** 235 passed, 1 skipped (run 46461393602)  
 **Scope:** complete Datascrip TXT export and the matching checked-in dependency graph.
 
 ## 1. Full-export static evidence

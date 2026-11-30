@@ -379,11 +379,11 @@ def discover_direct_call_bindings_from_graph(
         raise ValueError("max_nodes must be at least 1")
 
     def object_key(node: str) -> tuple[str, int] | None:
-        match = re.match(r"^(Table|Codeunit|Page|Report|XMLport|Query) (\\d+)(?:\\.| TRIGGERS$)", node, re.I)
+        match = re.match(r"^(Table|Codeunit|Page|Report|XMLport|Query) (\d+)(?:\.| TRIGGERS$)", node, re.I)
         return (match.group(1).casefold(), int(match.group(2))) if match else None
 
     def procedure_name(node: str) -> str | None:
-        match = re.match(r"^(?:Table|Codeunit|Page|Report|XMLport|Query) \\d+\\.(.+)$", node, re.I)
+        match = re.match(r"^(?:Table|Codeunit|Page|Report|XMLport|Query) \d+\.(.+)$", node, re.I)
         return match.group(1) if match else None
 
     def unique_source(node: str) -> dict[str, Any] | None:

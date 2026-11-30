@@ -229,3 +229,6 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Added regression coverage for object names containing parentheses, nested helper calls with commas, explicit unquoted object names, and rejection of a bare identifier that happens to match an object name.
 - Full tests: **243 passed, 1 skipped**, run 46533565678.
 - Full-source validation run 46531214704 (commit f4f84bcd) is still scanning. It predates this Dynamic RUN parser hardening. Runner now immediately dispatches a fresh validation when that older run completes and is detected as stale.
+
+
+- Inventory workflow YAML repair is complete on both datascrip and main: removed the duplicated trailing shell fragment, restored upload-artifact if-no-files-found: warn and retention-days: 30, and synchronized the same valid workflow content. The six no-job parse failures were runs 46531798072, 46531803738, 46531884536 (datascrip) and 46531807576, 46531811539, 46531866623 (main). They are superseded by the corrected files at datascrip ad45eef2 and main 276df494; the next inventory dispatch is the live parse/behavior verification.

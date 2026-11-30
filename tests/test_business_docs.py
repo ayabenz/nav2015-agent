@@ -4,7 +4,9 @@ import json
 from nav_ai.business_docs import (
     default_report_name,
     render_business_process_markdown,
+    render_process_evidence_markdown,
     write_business_process_report,
+    write_process_evidence_report,
 )
 
 
@@ -131,3 +133,31 @@ def test_markdown_report_renders_condition_field_and_assignment_lineage():
     assert "IsOrder" in report
     assert "Depends on" in report
     assert "Runtime value/result: UNKNOWN" in report
+
+
+
+def test_process_evidence_report_renders_and_writes_json_and_markdown(tmp_path):
+    evidence = {
+        "start": "Codeunit 50081",
+        "runtime_evaluated": False,
+        "scope": {"procedure_count": 1, "call_edge_count": 1,
+                  "snapshot_procedure_count": 1, "truncated": False},
+        "summary": {"conditions": {"then": 1, "else": 0, "unknown": 1}},
+        "procedure_ledger": [{
+            "procedure": "Codeunit 50107.Check",
+            "status": "snapshot_evaluated",
+            "source_path": "Codeunit_50107.txt",
+            "snapshot_supplied": True,
+            "conditions": [{"expression": "Blocked = TRUE", "line": 42,
+                            "selected_branch": "THEN"}],
+            "effects": [{"action": "error", "certainty": "selected_by_snapshot",
+                         "source": "ERROR('blocked')"}],
+        }],
+    }
+    report = render_process_evidence_markdown(evidence)
+    assert "THEN" in report
+    assert "selected_by_snapshot" in report
+    assert "do not prove invocation" in report
+    markdown, json_path = write_process_evidence_report(evidence, tmp_path / "evidence")
+    assert markdown.exists() and json_path.exists()
+    assert json.loads(json_path.read_text())["runtime_evaluated"] is False

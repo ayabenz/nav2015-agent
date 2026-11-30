@@ -110,6 +110,24 @@ jobs:
                 return;
               }
               if (completed.name === "NAV Extended Entry-point Runtime Validation") {
+                const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                const comparison = await github.rest.repos.compareCommits({
+                  owner, repo, base: completed.head_sha, head: currentHead
+                });
+                const validationPaths = [
+                  /^scripts\\/validate_extended_entrypoints\\.py$/,
+                  /^src\\/nav_ai\\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\\.py$/,
+                  /^tests\\/test_(entrypoint_extended|entrypoint_call_mapping|invocation_graph|runtime_validation_runner)\\.py$/,
+                  /^data\\/input\\/datascrip\\/datascrip\\.zip$/,
+                  /^data\\/depgraph\\/datascrip\\/depgraph\\.db$/,
+                  /^\\.github\\/workflows\\/nav-extended-entrypoint-validation\\.yml$/
+                ];
+                const stale = comparison.data.too_large ||
+                  (comparison.data.files || []).some(f => validationPaths.some(pattern => pattern.test(f.filename)));
+                if (stale) {
+                  core.notice("Validation succeeded on an older source revision; inventory dispatch is withheld until validation covers current source.");
+                  return;
+                }
                 if (!(await isActive(workflows.inventory))) await dispatch(workflows.inventory);
                 return;
               }

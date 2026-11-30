@@ -13,6 +13,8 @@ from .process_discovery import discover_process_entrypoints
 
 def _reachable_call_nodes(
     graph: sqlite3.Connection, object_node: str, max_depth: int, max_nodes: int,
+    *, adjacency: dict[str, list[str]] | None = None,
+    known_procedures: set[str] | None = None,
 ) -> dict[str, Any]:
     procedures = {
         str(row[0]) for row in graph.execute(
@@ -20,14 +22,16 @@ def _reachable_call_nodes(
         ).fetchall()
     }
     starts = sorted(procedures | {object_node, f"{object_node} TRIGGERS"})
-    adjacency: dict[str, list[str]] = {}
-    for src, dst in graph.execute(
-        "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
-    ):
-        adjacency.setdefault(str(src), []).append(str(dst))
-    known_procedures = {
-        str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()
-    }
+    if adjacency is None:
+        adjacency = {}
+        for src, dst in graph.execute(
+            "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
+        ):
+            adjacency.setdefault(str(src), []).append(str(dst))
+    if known_procedures is None:
+        known_procedures = {
+            str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()
+        }
     depths: dict[str, int] = {}
     parents: dict[str, str] = {}
     queue = deque()
@@ -93,10 +97,22 @@ def map_candidate_processes(
     discovery = discover_process_entrypoints(
         graph, limit=limit, include_standard=include_standard
     )
+    # Load the immutable CALL graph once. Re-reading every edge and every procedure
+    # for each candidate made a 300-candidate inventory perform hundreds of full scans.
+    adjacency: dict[str, list[str]] = {}
+    for src, dst in graph.execute(
+        "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
+    ):
+        adjacency.setdefault(str(src), []).append(str(dst))
+    known_procedures = {
+        str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()
+    }
+
     mapped: list[dict[str, Any]] = []
     for candidate in discovery["candidates"]:
         traversal = _reachable_call_nodes(
-            graph, candidate["object"], max_depth, max_nodes_per_candidate
+            graph, candidate["object"], max_depth, max_nodes_per_candidate,
+            adjacency=adjacency, known_procedures=known_procedures,
         )
         reachable = sorted(traversal["nodes"])
         placeholders = ",".join("?" for _ in reachable)

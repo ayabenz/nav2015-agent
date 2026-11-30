@@ -190,3 +190,14 @@ def test_table_metadata_reads_optionstring_from_separate_field_property_block():
         "Table36.txt",
     )
     assert table["fields"]["status"]["option_values"] == ["Open", "Released"]
+
+
+def test_condition_resolution_does_not_mistake_record_methods_for_fields():
+    variables = parse_record_variables(
+        "PeriodFormMgt : Record 359; p2b_header : Record 50013;"
+    )
+    result = resolve_condition(
+        "NOT PeriodFormMgt.FindDate('+',Calendar,ItemPeriodLength) OR p2b_header.COUNT > 0",
+        variables, {},
+    )
+    assert result["field_references"] == []

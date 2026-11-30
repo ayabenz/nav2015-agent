@@ -119,10 +119,29 @@ jobs:
               }
             }
 
-            // Scheduled/manual recovery: resume the earliest stage whose latest successful
-            // run does not validate the current branch HEAD. Never overlap an active stage.
+            // Scheduled/manual recovery: compare relevant source paths, not the raw HEAD.
+            // Checkpoint/documentation commits must not cause an endless CI loop.
             const branchInfo = await github.rest.repos.getBranch({ owner, repo, branch });
             const head = branchInfo.data.commit.sha;
+            const relevantPaths = {
+              tests: [/^src\//, /^tests\//, /^scripts\//, /^pyproject\.toml$/, /^requirements\.txt$/, /^\.github\/workflows\/python-tests\.yml$/],
+              validation: [/^scripts\/validate_extended_entrypoints\.py$/, /^src\/nav_ai\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\.py$/, /^tests\/test_(entrypoint_extended|entrypoint_call_mapping|invocation_graph|runtime_validation_runner)\.py$/, /^data\/input\/datascrip\/datascrip\.zip$/, /^data\/depgraph\/datascrip\/depgraph\.db$/, /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/],
+              inventory: [/^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|object_coverage|invocation_graph)\.py$/, /^data\/input\/datascrip\/datascrip\.zip$/, /^data\/depgraph\/datascrip\/depgraph\.db$/, /^\.github\/workflows\/datascrip-inventory\.yml$/]
+            };
+            async function hasCurrentRelevantSuccess(file, stage) {
+              const runs = await latestRuns(file);
+              const successful = runs.find(r => r.conclusion === "success");
+              if (!successful) return false;
+              if (successful.head_sha === head) return true;
+              const comparison = await github.rest.repos.compareCommits({
+                owner, repo, base: successful.head_sha, head
+              });
+              if (comparison.data.too_large) return false;
+              const changed = (comparison.data.files || []).map(f => f.filename);
+              const needsRun = changed.some(name => relevantPaths[stage].some(pattern => pattern.test(name)));
+              core.notice(`${stage}: last successful run ${successful.head_sha.slice(0, 8)}; relevant changes since then: ${needsRun}`);
+              return !needsRun;
+            }
             for (const [stage, file] of [
               ["tests", workflows.tests],
               ["validation", workflows.validation],
@@ -133,24 +152,19 @@ jobs:
                 return;
               }
               const runs = await latestRuns(file);
-              const failedCurrent = runs.find(r => r.head_sha === head && r.status === "completed" && ["failure", "timed_out", "action_required"].includes(r.conclusion));
+              const failedCurrent = runs.find(r => r.head_sha === head && r.status === "completed" && r.conclusion !== "success");
               if (failedCurrent) {
                 await reportFailure(failedCurrent);
                 core.warning(`Stage ${stage} has an unsuperseded ${failedCurrent.conclusion} run for current HEAD; waiting for a corrective commit.`);
                 return;
               }
-              const current = runs.find(r => r.head_sha === head && r.conclusion === "success");
-              if (stage === "inventory") {
-                const validationRuns = await latestRuns(workflows.validation);
-                const validated = validationRuns.some(r => r.head_sha === head && r.conclusion === "success");
-                if (!validated) {
-                  core.notice("Inventory is gated until extended entry-point validation succeeds for current HEAD.");
-                  return;
-                }
+              if (stage === "inventory" && !(await hasCurrentRelevantSuccess(workflows.validation, "validation"))) {
+                core.notice("Inventory is gated until extended entry-point validation succeeds for the current relevant source revision.");
+                return;
               }
-              if (!current) {
+              if (!(await hasCurrentRelevantSuccess(file, stage))) {
                 await dispatch(file);
                 return;
               }
             }
-            core.notice("All configured pipeline stages have successful runs for the current branch HEAD.");
+            core.notice("All configured stages have successful runs for the current relevant source revision.");

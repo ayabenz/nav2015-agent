@@ -356,3 +356,40 @@ def test_discovers_two_hop_record_lookup_lineage():
   ("No.", "Customer", "Primary Contact No.")
  ]
  assert all(not x["runtime_evaluated"] for x in customer_lineage + contact_lineage)
+
+
+
+def test_extracts_graph_lookup_snapshot_with_caller_record_key():
+ from nav_ai.sql_snapshot import extract_graph_lookup_snapshot
+
+ plan = {
+  "status": "ready_for_select",
+  "target_variable": "Cust",
+  "target_table_id": 50063,
+  "where": {"Primary Key": "C-100"},
+ }
+ result = extract_graph_lookup_snapshot(
+  FakeConnection([(True,)]), plan, "dbo", "PT DATASCRIP$Setting Blocked Stocktake",
+  metadata(), ["Blocked"],
+ )
+ assert result["Cust"] == {"Blocked": True}
+ assert result["_snapshot_metadata"]["where_fields"] == ["Primary Key"]
+
+
+def test_rejects_graph_lookup_snapshot_table_metadata_mismatch():
+ from nav_ai.sql_snapshot import extract_graph_lookup_snapshot
+
+ plan = {
+  "status": "ready_for_select",
+  "target_variable": "Cust",
+  "target_table_id": 18,
+  "where": {"Primary Key": "C-100"},
+ }
+ try:
+  extract_graph_lookup_snapshot(
+   FakeConnection([(True,)]), plan, "dbo", "T", metadata(), ["Blocked"]
+  )
+ except ValueError as exc:
+  assert "metadata mismatch" in str(exc)
+ else:
+  raise AssertionError("mismatched target Table metadata accepted")

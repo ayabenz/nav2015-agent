@@ -1,0 +1,52 @@
+# Execution Status
+
+**Repository:** ayabenz/nav2015-agent  
+**Branch:** datascrip  
+**Checkpoint created:** 2026-11-30  
+**Last known verified test commit:** 77412268  
+**Current execution:** Full Datascrip static validation of extended entry points.
+
+## Current status
+- Latest verified test result before this batch: 231 passed, 1 skipped (Actions run 46454905628, commit 77412268).
+- New validation runner and workflow committed:
+  - 0862ca08 — add full-source extended entry-point validation runner.
+  - befb07ba — add GitHub Actions workflow.
+  - de59d5b0 — include validation-summary regression test in workflow.
+  - ee34f7d9 — add validation-summary regression test.
+- New workflow run observed: 46457553084 (in progress at commit befb07ba).
+- Test runs observed: 46457546648 and 46457552767 (in progress at last inspection); a further test run is expected after the test fixture commit.
+- Legacy inventory run 46454439338 is still in progress on stale commit 77663a4e; its generation step began before later fixes. Do not treat it as verification of the latest code.
+- Latest known inventory failure 46454124171 was a Python SyntaxError in business_inventory.py caused by literal escaped newline sequences. The source was subsequently corrected; the old run is historical.
+- Last successful inventory run 46446452320 generated an earlier candidate inventory, not a complete 4,696-object business-process inventory.
+- Latest verified test run is a regression baseline only; the full Datascrip feature scan is not yet verified.
+
+## Extended entry-point work
+| Feature | Implementation / fixture coverage | Full Datascrip scan |
+|---|---|---|
+| Typed Codeunit/object variables | Implemented; scope/shadowing tests | Pending |
+| Dynamic RUN | Implemented; numeric/named/alias/conflict tests | Pending |
+| Event Subscriber/Publisher | Implemented; source declaration matching tests | Pending |
+| Job Queue | Source candidates and explicit snapshot mapper; redaction tests | Pending; no live NAV Job Queue snapshot |
+| Individual Table field triggers | Per-field body, control flow, metadata and branch call mapping; fixture tests | Pending |
+
+## Workflow audit (history snapshot: 888 runs)
+- NAV Agent Tests: 441 success, 327 failure. The most recent failure (46454765250) was a NameError in invocation_graph.py; fixed and superseded by successful run 46454905628 (231 passed, 1 skipped). Other recent failures were transient development revisions, including SyntaxError in business_inventory.py, and are superseded by the later passing revision.
+- NAV Datascrip Business Process Inventory: 3 success, 7 failure, 12 cancelled, 1 in progress. Latest failure 46454124171 had the same SyntaxError in business_inventory.py. Run 46454439338 is still on an older commit and must be inspected to terminal status.
+- Custom Process Wave 002: one historical push/rebase failure; a later run succeeded.
+- Custom Process Wave 004: one historical trace failure; a later run succeeded.
+- Custom Process Wave 005: two failures; a dedicated retry workflow later succeeded. Its success must be checked against artifact content before treating the cohort as verified.
+- Archive Datascrip Inventory Artifact: one historical commit failure; a later archive run succeeded.
+- NAV object extraction: seven historical failures; later successful runs exist.
+- NAV transfer posting caller audit: two historical failures; later successful runs exist.
+- Historical failed attempts are not blindly rerun when a later successful run verifies the same intended workflow/output. Detailed classes and evidence are in WORKFLOW_FAILURES.md.
+
+## Next actions
+1. Wait for and inspect run 46457553084; verify full archive scan and artifact.
+2. Inspect test run(s) after commit ee34f7d9; require a clean final result.
+3. Inspect terminal status/logs of stale run 46454439338.
+4. If full scan succeeds, review unresolved entries and real source patterns; add targeted fixtures and rerun.
+5. Update checkpoints with exact counts, artifact ID, digest and final verification commit.
+6. Continue full inventory batches and stocktake evidence readiness without redoing verified source work.
+
+## Runtime boundary
+No NAV runtime transaction, event dispatch, Job Queue execution, or Table field trigger firing has been executed by GitHub Actions. Those require the matching NAV 2015 application/server and safe company data. Static CI must not be represented as NAV runtime execution.

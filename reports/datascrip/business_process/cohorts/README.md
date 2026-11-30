@@ -1,6 +1,6 @@
 # Datascrip Custom Process Trace Cohorts
 
-This directory contains 24 bounded static process traces across five cohorts. The cohorts expand coverage across purchasing, P2B, warehouse operations, inventory ownership, sales reporting, finance, loan handling, and DMS integration.
+This directory contains 24 bounded static process traces across five cohorts. See the [785-candidate discovery catalog](../discovery/candidate_catalog.md) and the [initial three-process inventory](../process_inventory.md) for the broader discovery baseline. The cohorts expand coverage across purchasing, P2B, warehouse operations, inventory ownership, sales reporting, finance, loan handling, and DMS integration.
 
 All traces use the Datascrip source export and dependency graph. They are static evidence, not proof of runtime invocation or execution. Each object report includes process summary, source-level branch effects, condition-to-data lineage where supported, Table metadata resolution, and evidence limitations. Full JSON trace payloads are retained inside each ZIP archive to keep individual Markdown files navigable.
 

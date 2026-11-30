@@ -107,3 +107,19 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 3. Use an explicit, redacted Job Queue Entry snapshot to verify configuration; source references alone are not configuration evidence.
 4. Execute actual Job Queue, dynamic RUN and individual field-trigger scenarios only in the safe NAV 2015 test environment described by open issue #4.
 5. No NAV transaction, event dispatch, Job Queue execution, or Table field trigger firing has been proven by GitHub CI.
+
+
+## Batch-offset implementation and latest CI — 2026-12-01
+
+- Added `--offset` to `discover`, `map-processes`, and `inventory`; mapping and progress output now distinguish the selected batch from the total ranked candidate count.
+- Progress checkpoints distinguish `batch_complete` from global `complete`. Each offset batch must use its own output directory to preserve prior reports.
+- Added regression coverage for disjoint discovery/mapping/inventory batches.
+- Latest full test suite: **240 passed, 1 skipped**, run `46524826742`, commit `80d674c7`.
+- Latest full-source extended validation: **success**, run `46523815035`, commit `b40215fd`, artifact `15428742124`, digest `92b274bbba8235748296b0bb44d7301fa652741e7e61b0e78dd8888fb19ce5d4`.
+- The validation scan again reconciled all 4,696 source objects with all 4,696 graph objects. Feature counts remain unchanged: 11,022 typed calls, 1,504 Dynamic RUN expressions, 0 event attributes, 21 Job Queue evidence records, 1,512 individual field triggers.
+- Added unresolved target audits:
+  - `reports/datascrip/runtime_validation/DYNAMIC_RUN_UNRESOLVED_CUSTOM_AUDIT.md`
+  - `reports/datascrip/runtime_validation/TYPED_OBJECT_CALL_UNRESOLVED_AUDIT.md`
+- Inventory run `46523802988` was still running on an older revision at last check; run `46523814978` was queued for the newer offset-capable inventory code. Do not treat the older run as verification of the latest code.
+- `.github/workflows/datascrip-inventory.yml` now exposes manual `offset` and `limit` inputs and stores non-zero offset batches in separate directories. Its default automated run remains limit 3.
+- Automated execution of all 785 candidates and merging all batch outputs remain unfinished. No NAV runtime transactions or actual event/Job Queue/field-trigger executions have been verified.

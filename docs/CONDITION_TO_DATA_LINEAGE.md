@@ -317,3 +317,15 @@ does not assert runtime execution, event invocation, write commit, transaction
 visibility or business outcome. Source line order is not treated as a runtime
 timeline. SQL snapshots are optional inputs; this reconstruction function does
 not initiate database connections or SQL queries.
+
+
+SQL-chain snapshots can be associated with a procedure only through the
+explicit `snapshot_record_bindings` argument, keyed by the exact graph
+procedure node and listing exact Record-variable keys from
+`sql_chain["snapshots"]`. For example,
+`{"Codeunit 50107.CheckStocktake": ["tblStocktake"]}`.
+No automatic name matching is attempted across procedures. If any requested
+Record key is missing, the procedure remains without a supplied snapshot and
+its conditions remain UNKNOWN unless a separate per-procedure snapshot was
+provided. This prevents same-named Record variables in different procedures
+from being conflated.

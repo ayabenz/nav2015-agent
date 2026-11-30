@@ -1,4 +1,5 @@
 name: NAV Datascrip Custom Process Wave 003
+# Trigger-enabled revision after initial workflow registration.
 
 on:
   workflow_dispatch:

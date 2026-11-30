@@ -141,3 +141,11 @@ Balanced RUN argument parsing is implemented and covered by regression tests. It
 - The full-source scan currently running as 46531214704 predates this parser update. The autonomous runner will launch a new full scan after the active run completes and its source SHA is found stale.
 
 - [Table Field Trigger individual runtime test plan](TABLE_FIELD_TRIGGER_RUNTIME_TEST_PLAN.md): 4,157 field triggers extracted individually; 280 CUSTOM triggers prioritized across 24 Tables; actual NAV execution still blocked on runtime access.
+
+
+## Latest CI checkpoint (2026-12-01)
+
+- Query-metadata scan 46531214704 succeeded (artifact 15433945405): 11,022 typed calls; 9,564 resolved procedures; 1,419 built-in/platform methods; 39 pre-fallback unresolved members.
+- Query fallback commit acbc2735 now classifies unmatched Query members as unverified Query references rather than procedure misses. The next scan should separate 23 Query references from 16 unresolved Codeunit 9180 members.
+- Balanced Dynamic RUN validation 46534768699 is active; it predates the Query fallback commit. The runner will dispatch another scan once the active validation finishes.
+- Tests: 243 passed, 1 skipped (run 46535154780).

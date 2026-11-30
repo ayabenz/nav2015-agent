@@ -282,3 +282,10 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Added tests/test_codeunit_audit.py and included it in focused validation. Full suite: **244 passed, 1 skipped**, run 46536289054.
 - The runner briefly failed in run 46536289292 due malformed escaping in newly added validation path regexes. Fixed on datascrip commit ff96a474 and main commit 0a4dc5df; runner run 46536392353 passed.
 - Current validation 46534768699 predates the Codeunit 9180 audit and Query fallback. Runner confirms it is active and will leave it undisturbed; after completion it should dispatch a fresh validation for the latest source.
+
+
+## OpenCode provider migration note — 2026-12-01
+
+- Historical auto-repair run 46536209368 failed before producing a patch. The old configuration called NVIDIA endpoint https://integrate.api.nvidia.com/v1/chat/completions with model nvidia/nemotron-3.5-super-vl-120b-a12b and received HTTP 404. The NVIDIA secret preflight passed, but the model endpoint did not.
+- The workflow has since been replaced with OpenAI model openai/gpt-5.6-sol, requiring OPENAI_API_KEY. Model job is read-only; patch publication is isolated to a separate write-enabled job.
+- No successful OpenAI model execution or PR creation has yet been observed. The next real auto-repair run must verify API authentication, patch artifact creation, PR publication, and dispatched tests.

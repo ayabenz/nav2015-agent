@@ -393,3 +393,78 @@ def test_rejects_graph_lookup_snapshot_table_metadata_mismatch():
   assert "metadata mismatch" in str(exc)
  else:
   raise AssertionError("mismatched target Table metadata accepted")
+
+
+
+def test_multi_hop_graph_lookup_chain_uses_prior_exact_row_snapshot():
+ from nav_ai.sql_snapshot import extract_graph_lookup_chain
+
+ class QueuedCursor:
+  def __init__(self, rows): self.rows=rows; self.query=None; self.parameters=None; self.closed=False
+  def execute(self, query, parameters): self.query=query; self.parameters=parameters
+  def fetchmany(self, count): return self.rows[:count]
+  def close(self): self.closed=True
+ class QueuedConnection:
+  def __init__(self, batches): self.batches=list(batches); self.cursors=[]
+  def cursor(self):
+   cursor=QueuedCursor(self.batches.pop(0))
+   self.cursors.append(cursor)
+   return cursor
+
+ table=metadata()
+ connection=QueuedConnection([[("C-001",)],[(True,)]])
+ analysis={"edges":[
+  {"graph_caller":"Codeunit 50081.RunIt","graph_callee":"Codeunit 50107.ProcessCustomer",
+   "caller_lookup_effect_map":{"10":[{
+    "operation":"FINDFIRST","record_variable":"Cust","call_site_line":10,"callee_line":20,
+    "field_to_field_lineage":[{
+     "target_variable":"Cust","target_table_id":50063,"target_field":"No.",
+     "source_variable":"SalesHdr","source_field":"Sell-to Customer No."
+    }]
+   }]}},
+  {"graph_caller":"Codeunit 50107.ProcessCustomer","graph_callee":"Codeunit 50108.CheckStocktake",
+   "caller_lookup_effect_map":{"30":[{
+    "operation":"GET","record_variable":"StocktakeRule","call_site_line":30,"callee_line":40,
+    "field_to_field_lineage":[{
+     "target_variable":"StocktakeRule","target_table_id":50063,"target_field":"Primary Key",
+     "source_variable":"Cust","source_field":"No."
+    }]
+   }]}}
+ ]}
+ config={"schema":"dbo","sql_table":"PT DATASCRIP$Setting Blocked Stocktake",
+         "table_metadata":table,"field_names":["Blocked"]}
+ result=extract_graph_lookup_chain(
+  connection,analysis,{"SalesHdr":{"Sell-to Customer No.":"C-001"}},
+  {50063:config},max_hops=4
+ )
+ assert result["query_count"]==2
+ assert result["hop_count"]==2
+ assert result["snapshots"]["Cust"]=={"No.":"C-001"}
+ assert result["snapshots"]["StocktakeRule"]=={"Blocked":True}
+ assert result["executed"][0]["hop"]==1
+ assert result["executed"][1]["hop"]==2
+ assert connection.cursors[0].parameters==["C-001"]
+ assert connection.cursors[1].parameters==["C-001"]
+ assert result["runtime_evaluated"] is False
+
+
+def test_multi_hop_chain_rejects_record_variable_snapshot_collision():
+ from nav_ai.sql_snapshot import extract_graph_lookup_chain
+
+ analysis={"edges":[{
+  "caller_lookup_effect_map":{"10":[{
+   "operation":"FINDFIRST","record_variable":"Cust","call_site_line":10,
+   "field_to_field_lineage":[{
+    "target_variable":"Cust","target_table_id":50063,"target_field":"No.",
+    "source_variable":"SalesHdr","source_field":"Sell-to Customer No."
+   }]
+  }]}
+ }]}
+ result=extract_graph_lookup_chain(
+  FakeConnection([("C-002",)]),analysis,
+  {"SalesHdr":{"Sell-to Customer No.":"C-001"},"Cust":{"No.":"EXISTING"}},
+  {50063:{"schema":"dbo","sql_table":"T","table_metadata":metadata(),"field_names":["No."]}}
+ )
+ assert result["query_count"]==0
+ assert result["failures"][0]["status"]=="record_variable_collision"
+ assert result["snapshots"]["Cust"]=={"No.":"EXISTING"}

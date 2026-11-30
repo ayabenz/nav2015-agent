@@ -30,13 +30,15 @@ def test_rejects_unknown_fields_and_control_characters():
  try: build_select_query("dbo","T",metadata(),["Unknown"],{"Primary Key":"1"})
  except ValueError as exc: assert "Field not found" in str(exc)
  else: raise AssertionError("unknown field accepted")
- try: build_select_query("dbo\\nDROP","T",metadata(),["Blocked"],{"Primary Key":"1"})
+ try: build_select_query("dbo\nDROP","T",metadata(),["Blocked"],{"Primary Key":"1"})
  except ValueError as exc: assert "Unsafe SQL identifier" in str(exc)
  else: raise AssertionError("control character accepted")
 def test_supports_dotted_nav_field_names_and_escapes_identifiers():
  query,params,_=build_select_query("dbo","T",metadata(),["No."],{"No.":"A-1"})
  assert "SELECT [No.] FROM [dbo].[T] WHERE [No.] = ?" == query
  assert params == ["A-1"]
+ escaped,_,_=build_select_query("dbo","T]x",metadata(),["No."],{"No.":"A"})
+ assert "FROM [dbo].[T]]x]" in escaped
 def test_extracts_exactly_one_row_into_rec_snapshot():
  conn=FakeConnection([(False,"ELEC")])
  result=extract_record_snapshot(conn,"dbo","T",metadata(),["Blocked","Item Category Code"],{"Primary Key":"STK-01"})

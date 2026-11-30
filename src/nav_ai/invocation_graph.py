@@ -198,13 +198,16 @@ def build_invocation_graph(
         "traversal_count": len(traversals), "traversals": traversals,
         "untraversed_root_count": max(0, len(roots) - len(traversals)),
         "root_limit": max_roots,
-        "unresolved_count": len(unresolved), "unresolved": unresolved,\n        "non_invocation_reference_count": len(non_invocation_references),\n        "non_invocation_references": non_invocation_references,
+        "unresolved_count": len(unresolved), "unresolved": unresolved,
+        "non_invocation_reference_count": len(non_invocation_references),
+        "non_invocation_references": non_invocation_references,
         "semantics": {
             "runtime_invoked": False, "execution_order_proven": False,
             "meaning": "bounded static invocation/reference reachability, not runtime execution",
             "limitations": [
                 "Typed calls with unresolved procedure names remain object-level or unresolved evidence.",
-                "Dynamic RUN is traversed only when the target is statically resolved and exists in the indexed object catalog.",\n                "Typed platform API methods such as SETTABLEVIEW/SETRECORD are recorded as references, not object invocations; only known dispatch methods become invocation edges.",
+                "Dynamic RUN is traversed only when the target is statically resolved and exists in the indexed object catalog.",
+                "Typed platform API methods such as SETTABLEVIEW/SETRECORD are recorded as references, not object invocations; only known dispatch methods become invocation edges.",
                 "Event edges require exact publisher object and event-name equality; parameter/signature compatibility is not validated.",
                 "Job Queue declarations and Table field triggers are possible entry roots, not proof of configured or fired execution.",
                 "CALL edges describe static dependency references, not runtime invocation or ordering.",

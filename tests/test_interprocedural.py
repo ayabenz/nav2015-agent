@@ -157,3 +157,87 @@ def test_datascrip_style_false_argument_selects_else_path():
     annotation = nodes[0]["call_site_specializations"][0]
     assert annotation["actual_argument"] == "FALSE"
     assert annotation["compatible_if_outcome"] is False
+
+
+def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
+    import sqlite3
+
+    from nav_ai.interprocedural import discover_direct_call_bindings_from_graph
+
+    caller = """OBJECT Codeunit 50081 Caller
+    {
+      CODE
+      {
+        PROCEDURE RunIt@1();
+        VAR
+          CU@1000 : Codeunit 50107;
+          Cust@1001 : Record 18;
+          SalesHdr@1002 : Record 36;
+        BEGIN
+          CU.ProcessCustomer(Cust, SalesHdr);
+        END;
+      }
+    }"""
+    callee = """OBJECT Codeunit 50107 Customer Lookup
+    {
+      CODE
+      {
+        PROCEDURE ProcessCustomer@1(VAR Customer@1000 : Record 18; VAR SalesHeader@1001 : Record 36);
+        BEGIN
+          Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.");
+        END;
+      }
+    }"""
+    graph = sqlite3.connect(":memory:")
+    graph.executescript("""
+        CREATE TABLE procedures(node TEXT, object_node TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        INSERT INTO procedures VALUES
+          ('Codeunit 50081.RunIt', 'Codeunit 50081'),
+          ('Codeunit 50107.ProcessCustomer', 'Codeunit 50107');
+        INSERT INTO edges VALUES
+          ('Codeunit 50081.RunIt', 'Codeunit 50107.ProcessCustomer', 'CALL');
+    """)
+    catalog = {
+        ("codeunit", 50081): [{
+            "raw_block": caller, "source_path": "caller.txt",
+        }],
+        ("codeunit", 50107): [{
+            "raw_block": callee, "source_path": "callee.txt",
+        }],
+    }
+
+    result = discover_direct_call_bindings_from_graph(
+        graph, catalog, "Codeunit 50081", max_depth=2
+    )
+    assert result["resolved_call_edge_count"] == 1
+    edge = result["call_edges"][0]
+    assert edge["graph_caller"] == "Codeunit 50081.RunIt"
+    assert edge["graph_callee"] == "Codeunit 50107.ProcessCustomer"
+    assert len(edge["call_sites"]) == 1
+    args = edge["call_sites"][0]["arguments"]
+    assert [item["argument"] for item in args] == ["Cust", "SalesHdr"]
+    assert [item["type_match"] for item in args] == [True, True]
+    assert edge["runtime_evaluated"] is False
+    assert result["runtime_evaluated"] is False
+
+
+def test_graph_call_binding_keeps_unresolved_source_edges_explicit():
+    import sqlite3
+
+    from nav_ai.interprocedural import discover_direct_call_bindings_from_graph
+
+    graph = sqlite3.connect(":memory:")
+    graph.executescript("""
+        CREATE TABLE procedures(node TEXT, object_node TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        INSERT INTO procedures VALUES ('Codeunit 50081.RunIt', 'Codeunit 50081');
+        INSERT INTO edges VALUES
+          ('Codeunit 50081.RunIt', 'Codeunit 50107.ProcessCustomer', 'CALL');
+    """)
+    result = discover_direct_call_bindings_from_graph(
+        graph, {}, "Codeunit 50081.RunIt"
+    )
+    assert result["resolved_call_edge_count"] == 0
+    assert result["unresolved_edges"][0]["status"] == "missing_or_ambiguous_source"
+    assert result["runtime_evaluated"] is False

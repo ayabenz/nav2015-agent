@@ -100,10 +100,10 @@ def parse_table_metadata(source: str, source_file: str = "<memory>") -> dict[str
         }
         fields[field["name"].casefold()] = field
     keys: list[dict[str, Any]] = []
-    keys_match = re.search(r"\\bKEYS\\s*\\{(.*?)\\n\\s*\\}", source, re.I | re.S)
+    keys_match = re.search(r"\bKEYS\s*\{(.*?)\n\s*\}", source, re.I | re.S)
     if keys_match:
         for key_match in re.finditer(
-            r"\\{\\s*([^;{}]*)\\s*;\\s*([^;{}]+?)\\s*;\\s*([^;{}]+?)\\s*;",
+            r"\{\s*([^;{}]*)\s*;\s*([^;{}]+?)\s*;\s*([^;{}]+?)\s*;",
             keys_match.group(1),
         ):
             key_name = key_match.group(2).strip()

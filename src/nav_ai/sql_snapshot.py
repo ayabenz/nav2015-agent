@@ -72,17 +72,22 @@ def parse_where_arguments(items: list[str]) -> dict[str,str]:
         result[field]=value
     return result
 
-def discover_source_table_fields(source_text: str, source_file: str,
-                                 table_metadata: dict[str, Any]) -> list[str]:
-    """Discover current-record fields used by IF/CASE predicates in one NAV object."""
+def discover_condition_record_fields(
+    source_text: str, source_file: str, table_metadata: dict[int, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    """Discover resolved Record.Field references used by IF/CASE conditions.
+
+    Returns variable names with their NAV Table IDs and deduplicated field names.
+    Rec is included for unqualified fields on a static SourceTable.
+    """
     objects = split_objects(source_text)
     if len(objects) != 1:
         raise ValueError("Source file must contain exactly one NAV object")
     _, block = objects[0]
     parsed = parse_nav_text(block, source_file)
-    table_id = parse_source_table_id(block)
-    if table_id is None or table_id != table_metadata.get("table_id"):
-        raise ValueError("SourceTable and supplied Table metadata do not match")
+    default_table_id = parse_source_table_id(block)
+    if default_table_id is not None and default_table_id not in table_metadata:
+        raise ValueError(f"Table metadata for SourceTable {default_table_id} was not supplied")
     section = parsed.get("sections", {}).get("CODE")
     if not section:
         raise ValueError("NAV object has no CODE section to inspect")
@@ -102,8 +107,6 @@ def discover_source_table_fields(source_text: str, source_file: str,
     if not started:
         raise ValueError("Malformed CODE section: opening brace not found")
     code = "\n".join(body_lines)
-    # Page triggers and procedures are named blocks followed by BEGIN. Remove
-    # their declaration lines so the control-flow parser starts at C/AL statements.
     code = re.sub(
         r"(?m)^\s*(?:LOCAL\s+)?(?:PROCEDURE\s+)?[A-Za-z_][A-Za-z0-9_ .]*"
         r"\s*\([^;\r\n]*\)\s*;?\s*$", "", code, flags=re.I
@@ -113,23 +116,55 @@ def discover_source_table_fields(source_text: str, source_file: str,
         code, obj["type"], obj["id"], obj["name"], None, source_file,
         line_offset=section["line_start"] - 1,
     )
-    variable_source = "\n".join(item["raw"] for item in parsed.get("variables", []))
-    variables = parse_record_variables(variable_source)
-    variables.setdefault("rec", table_id)
-    enrich_control_flow(tree["nodes"], variables, {table_id: table_metadata}, table_id)
-    discovered: dict[str, str] = {}
+    variables = parse_record_variables(block)
+    if default_table_id is not None:
+        variables.setdefault("rec", default_table_id)
+    enrich_control_flow(tree["nodes"], variables, table_metadata, default_table_id)
+    discovered: dict[str, dict[str, Any]] = {}
+
     def walk(value: Any) -> None:
         if isinstance(value, list):
-            for child in value: walk(child)
+            for child in value:
+                walk(child)
         elif isinstance(value, dict):
             for key in ("condition_resolution", "expression_resolution"):
                 resolution = value.get(key)
                 if isinstance(resolution, dict):
                     for field in resolution.get("field_references", []):
-                        if field.get("implicit_source_table") and field.get("resolution") == "resolved":
-                            name = str(field.get("field", "")).strip()
-                            if name: discovered.setdefault(name.casefold(), name)
+                        if field.get("resolution") != "resolved":
+                            continue
+                        variable = str(field.get("variable", "")).strip()
+                        name = str(field.get("field", "")).strip()
+                        table_id = field.get("table_id")
+                        if not variable or not name or table_id not in table_metadata:
+                            continue
+                        entry = discovered.setdefault(variable.casefold(), {
+                            "variable": variable,
+                            "table_id": int(table_id),
+                            "table_name": table_metadata[int(table_id)]["table_name"],
+                            "fields": [],
+                        })
+                        if entry["table_id"] != int(table_id):
+                            continue
+                        if name.casefold() not in {item.casefold() for item in entry["fields"]}:
+                            entry["fields"].append(name)
             for child in value.values():
-                if isinstance(child, (dict, list)): walk(child)
+                if isinstance(child, (dict, list)):
+                    walk(child)
+
     walk(tree["nodes"])
-    return list(discovered.values())
+    return {item["variable"]: item for item in discovered.values()}
+
+
+def discover_source_table_fields(source_text: str, source_file: str,
+                                 table_metadata: dict[str, Any]) -> list[str]:
+    """Backward-compatible discovery of unqualified current-record fields."""
+    table_id = parse_source_table_id(source_text)
+    if table_id is None or table_id != table_metadata.get("table_id"):
+        raise ValueError("SourceTable and supplied Table metadata do not match")
+    discovered = discover_condition_record_fields(
+        source_text, source_file, {table_id: table_metadata}
+    )
+    rec = next((value for key, value in discovered.items()
+                if key.casefold() == "rec"), None)
+    return list(rec["fields"]) if rec else []

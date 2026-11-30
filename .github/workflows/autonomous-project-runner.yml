@@ -43,6 +43,13 @@ jobs:
               validation: "nav-extended-entrypoint-validation.yml",
               inventory: "datascrip-inventory.yml"
             };
+            const validationRelevantPaths = [
+              /^scripts\/validate_extended_entrypoints\.py$/,
+              /^src\/nav_ai\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\.py$/,
+              /^data\/input\/datascrip\/datascrip\.zip$/,
+              /^data\/depgraph\/datascrip\/depgraph\.db$/,
+              /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/
+            ];
             const inventoryRelevantPaths = [
               /^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|process_discovery|intelligence|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|branch_effects|control_flow|semantic_conditions)\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,
@@ -190,7 +197,21 @@ jobs:
                 return;
               }
               if (completed.name === "NAV Agent Tests") {
-                if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
+                const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                const successfulValidation = (await latestRuns(workflows.validation)).find(run => run.conclusion === "success");
+                let needsValidation = !successfulValidation;
+                if (successfulValidation) {
+                  const comparison = await github.rest.repos.compareCommits({
+                    owner, repo, base: successfulValidation.head_sha, head: currentHead
+                  });
+                  needsValidation = comparison.data.too_large ||
+                    (comparison.data.files || []).some(file => validationRelevantPaths.some(pattern => pattern.test(file.filename)));
+                }
+                if (needsValidation && !(await isActive(workflows.validation))) {
+                  await dispatch(workflows.validation);
+                } else {
+                  core.notice("Tests passed; no new validation-source changes require a full entry-point scan.");
+                }
                 return;
               }
               if (completed.name === "NAV Extended Entry-point Runtime Validation") {
@@ -198,16 +219,8 @@ jobs:
                 const comparison = await github.rest.repos.compareCommits({
                   owner, repo, base: completed.head_sha, head: currentHead
                 });
-                const validationPaths = [
-                  /^scripts\/validate_extended_entrypoints\.py$/,
-                  /^src\/nav_ai\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\.py$/,
-                  /^tests\/test_(entrypoint_extended|entrypoint_call_mapping|invocation_graph|runtime_validation_runner)\.py$/,
-                  /^data\/input\/datascrip\/datascrip\.zip$/,
-                  /^data\/depgraph\/datascrip\/depgraph\.db$/,
-                  /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/
-                ];
                 const stale = comparison.data.too_large ||
-                  (comparison.data.files || []).some(f => validationPaths.some(pattern => pattern.test(f.filename)));
+                  (comparison.data.files || []).some(f => validationRelevantPaths.some(pattern => pattern.test(f.filename)));
                 if (stale) {
                   core.notice("Validation succeeded on an older source revision; inventory dispatch is withheld until validation covers current source.");
                   return;
@@ -246,7 +259,7 @@ jobs:
             const head = branchInfo.data.commit.sha;
             const relevantPaths = {
               tests: [/^src\//, /^tests\//, /^scripts\//, /^pyproject\.toml$/, /^requirements\.txt$/, /^\.github\/workflows\/python-tests\.yml$/],
-              validation: [/^scripts\/validate_extended_entrypoints\.py$/, /^src\/nav_ai\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\.py$/, /^tests\/test_(entrypoint_extended|entrypoint_call_mapping|invocation_graph|runtime_validation_runner)\.py$/, /^data\/input\/datascrip\/datascrip\.zip$/, /^data\/depgraph\/datascrip\/depgraph\.db$/, /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/],
+              validation: validationRelevantPaths,
               inventory: inventoryRelevantPaths
             };
             async function hasCurrentRelevantSuccess(file, stage) {

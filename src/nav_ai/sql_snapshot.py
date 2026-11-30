@@ -1,6 +1,7 @@
 """Read-only SQL Server extraction of a single NAV Record snapshot."""
 from __future__ import annotations
 import os, re
+from decimal import Decimal
 from typing import Any
 from .control_flow import analyze_control_flow
 from .parser import parse_nav_text, split_objects
@@ -44,6 +45,7 @@ def extract_record_snapshot(connection: Any, schema: str, sql_table: str,
         for index,name in enumerate(selected):
             value=rows[0][index]
             if value is None or isinstance(value,(str,int,float,bool)): normalized[name]=value
+            elif isinstance(value, Decimal): normalized[name] = int(value) if value == value.to_integral_value() else float(value)
             elif hasattr(value,"isoformat"): normalized[name]=value.isoformat()
             else: raise ValueError(f"Unsupported SQL value type for {name}: {type(value).__name__}")
         return {record_key:normalized,"_snapshot_metadata":{

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import json
 import re
 
 
@@ -22,6 +23,120 @@ def _source_reference(flow: dict[str, Any], effect: dict[str, Any]) -> str:
     return f"`{label}` — `{source}`" if source else f"`{label}`"
 
 
+def _walk_condition_nodes(value: Any):
+    if isinstance(value, list):
+        for child in value:
+            yield from _walk_condition_nodes(child)
+    elif isinstance(value, dict):
+        if value.get("type") in {"if", "case"}:
+            yield value
+        for child in value.values():
+            if isinstance(child, (dict, list)):
+                yield from _walk_condition_nodes(child)
+
+
+def _render_condition_lineage(procedure: dict[str, Any]) -> list[str]:
+    """Render source-backed condition operands and symbolic assignment provenance."""
+    analysis = procedure.get("condition_analysis", {})
+    if analysis.get("status") != "analyzed":
+        return []
+    nodes = list(_walk_condition_nodes(analysis.get("nodes", [])))
+    if not nodes:
+        return []
+    source = procedure.get("source", {})
+    source_label = source.get("source_label") or source.get("source_path") or "source unavailable"
+    lines = [f"### {procedure.get('node', 'Unknown procedure')}", ""]
+    for node in nodes:
+        kind = node.get("type")
+        expression = node.get("condition") if kind == "if" else node.get("expression")
+        span = node.get("condition_span" if kind == "if" else "expression_span", {})
+        line_no = span.get("line_start", node.get("line_start"))
+        label = "IF" if kind == "if" else "CASE"
+        lines.append(f"**{label} condition:** `{_cell(expression)}`")
+        if line_no is not None:
+            lines.append(f"- Source: `{source_label}:{line_no}`")
+
+        resolution_key = "condition_resolution" if kind == "if" else "expression_resolution"
+        resolution = node.get(resolution_key, {})
+        refs = resolution.get("field_references", [])
+        if refs:
+            lines.append("- Table field references:")
+            for ref in refs:
+                if ref.get("resolution") == "resolved":
+                    lines.append(
+                        f"  - `{_cell(ref.get('variable'))}` → "
+                        f"Table {ref.get('table_id')} ({_cell(ref.get('table_name'))})."
+                        f"`{_cell(ref.get('field'))}` "
+                        f"[Field {ref.get('field_id')}, {_cell(ref.get('field_type'))}]"
+                    )
+                else:
+                    lines.append(
+                        f"  - `{_cell(ref.get('variable'))}."
+                        f"{_cell(ref.get('field'))}`: unresolved "
+                        f"({_cell(ref.get('reason'))})"
+                    )
+        options = resolution.get("option_members", [])
+        for option in options:
+            allowed = ", ".join(option.get("allowed_values", []))
+            lines.append(
+                f"- Option member: `{_cell(option.get('field'))}::"
+                f"{_cell(option.get('option'))}` — "
+                f"{_cell(option.get('resolution'))}"
+                + (f"; allowed values: {allowed}" if allowed else "")
+            )
+
+        context = node.get("assignment_context", {})
+        alternatives = context.get("alternatives", [])
+        if alternatives:
+            lines.append(
+                f"- Assignment provenance: {context.get('state', 'unknown')}; "
+                "symbolic only, not evaluated"
+            )
+            for index, alternative in enumerate(alternatives, 1):
+                path = alternative.get("path", [])
+                if path:
+                    path_text = " → ".join(
+                        f"IF ({p.get('if')}) = {p.get('outcome')}"
+                        if "if" in p else f"CASE {p.get('case')}"
+                        for p in path
+                    )
+                    lines.append(f"  - Incoming path {index}: {path_text}")
+                assignments = alternative.get("known_assignments", [])
+                if assignments:
+                    for assignment in assignments:
+                        lines.append(
+                            f"    - `{_cell(assignment.get('target'))}` := "
+                            f"`{_cell(assignment.get('expression'))}` "
+                            f"(source line {assignment.get('line')})"
+                        )
+                        for dependency in assignment.get("dependency_chain", []):
+                            if dependency.get("state") == "resolved":
+                                upstream = dependency.get("assignment", {})
+                                lines.append(
+                                    f"      - Depends on `{_cell(dependency.get('reference'))}` "
+                                    f"assigned `{_cell(upstream.get('expression'))}` "
+                                    f"at line {upstream.get('line')}"
+                                )
+                            elif dependency.get("state") == "unresolved":
+                                lines.append(
+                                    f"      - Upstream `{_cell(dependency.get('reference'))}` "
+                                    "has no tracked assignment on this path"
+                                )
+                            elif dependency.get("state") == "cycle":
+                                lines.append("      - Assignment dependency cycle detected")
+                unresolved = alternative.get("unresolved_references", [])
+                if unresolved:
+                    lines.append(
+                        "    - Unresolved incoming values: "
+                        + ", ".join(f"`{_cell(x)}`" for x in unresolved)
+                    )
+        else:
+            lines.append("- Assignment provenance: no tracked prior explicit assignment found.")
+        lines.append("- Runtime value/result: UNKNOWN (no runtime snapshot supplied).")
+        lines.append("")
+    return lines
+
+
 def render_business_process_markdown(trace: dict[str, Any]) -> str:
     """Render a trace result as a navigable, evidence-qualified process report."""
     summary = trace.get("process_summary", {})
@@ -34,12 +149,12 @@ def render_business_process_markdown(trace: dict[str, Any]) -> str:
         "## 1. Analysis scope",
         "",
         f"- Start: `{trace.get('start', 'unknown')}`",
-        f"- Maximum call depth: {trace.get('max_depth', 'unknown')}",
-        f"- Procedures discovered: {trace.get('procedure_count', 0)}",
-        f"- CALL edges: {trace.get('edge_count', 0)}",
-        f"- Procedures with condition analysis: {trace.get('condition_analysis_count', 0)}",
-        f"- Table metadata loaded: {trace.get('table_metadata_count', 0)}",
-        f"- Traversal truncated: {bool(trace.get('truncated', False))}",
+        f"- Maximum call depth: `{trace.get('max_depth', 'unknown')}`",
+        f"- Procedures discovered: `{trace.get('procedure_count', 0)}`",
+        f"- CALL edges: `{trace.get('edge_count', 0)}`",
+        f"- Procedures with condition analysis: `{trace.get('condition_analysis_count', 0)}`",
+        f"- Table metadata loaded: `{trace.get('table_metadata_count', 0)}`",
+        f"- Traversal truncated: `{bool(trace.get('truncated', False))}`",
         "",
         "## 2. Process summary",
         "",
@@ -92,7 +207,24 @@ def render_business_process_markdown(trace: dict[str, Any]) -> str:
             lines += ["No branch effects were inventoried because source/condition analysis was unavailable or not requested.", ""]
         lines.append("---")
         lines.append("")
-    lines += ["## 4. Aggregate table usage", ""]
+    lines += ["## 4. Condition-to-data lineage", ""]
+    lineage_count = 0
+    for procedure in trace.get("procedures", []):
+        rendered = _render_condition_lineage(procedure)
+        if rendered:
+            lines.extend(rendered)
+            lineage_count += sum(1 for _ in _walk_condition_nodes(
+                procedure.get("condition_analysis", {}).get("nodes", [])
+            ))
+    if not lineage_count:
+        lines.append("No parsed IF/CASE conditions with provenance metadata were available in this trace.")
+    lines += [
+        "",
+        "This section connects source predicates to declared Table fields and visible prior assignments. "
+        "Assignments are symbolic; they are not evaluated as NAV runtime values.",
+        "",
+        "## 5. Aggregate table usage", "",
+    ]
     aggregate = trace.get("table_usage_summary", [])
     if aggregate:
         lines += ["| Table | Usage | Count | New vs original |", "|---|---|---:|---:|"]
@@ -104,14 +236,14 @@ def render_business_process_markdown(trace: dict[str, Any]) -> str:
             )
     else:
         lines.append("No table-usage rows were returned by the dependency graph.")
-    lines += ["", "## 5. Unresolved call targets", ""]
+    lines += ["", "## 6. Unresolved call targets", ""]
     unresolved = trace.get("unresolved_call_targets", [])
     if unresolved:
         for item in unresolved:
             lines.append(f"- `{item.get('src')}` → `{item.get('dst')}`: {item.get('reason')}")
     else:
         lines.append("No unresolved object-level CALL targets were reported.")
-    lines += ["", "## 6. Custom/standard NAV boundaries", ""]
+    lines += ["", "## 7. Custom/standard NAV boundaries", ""]
     transitions = trace.get("origin_transitions", [])
     if transitions:
         lines += ["| Caller | Origin | Callee | Origin |",
@@ -125,15 +257,16 @@ def render_business_process_markdown(trace: dict[str, Any]) -> str:
         lines.append("These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.")
     else:
         lines.append("No cross-origin procedure CALL transitions were found in the traced subgraph.")
-    lines += ["", "## 7. Evidence limitations", ""]
+    lines += ["", "## 8. Evidence limitations", ""]
     for limitation in trace.get("semantics", {}).get("limitations", []):
         lines.append(f"- {limitation}")
     lines += [
         "- Branch-effect counts are syntactic source occurrences, not execution counts.",
         "- A source-level MODIFY/INSERT/DELETE is not proof that the database change committed.",
         "- Record filter and snapshot conclusions require explicit supported input values; absent values remain unknown.",
+        "- Assignment provenance reports visible symbolic assignments only; unknown calls, VAR side effects, and implicit NAV behavior may make values unresolved.",
         "",
-        "## 8. Reproducibility",
+        "## 9. Reproducibility",
         "",
         "The companion JSON file contains the full trace payload, including source-resolution status,",
         "condition trees, assignment/filter analysis, graph edges, and branch-effect evidence.",
@@ -144,8 +277,6 @@ def render_business_process_markdown(trace: dict[str, Any]) -> str:
 
 def write_business_process_report(trace: dict[str, Any], output: str | Path) -> tuple[Path, Path]:
     """Write Markdown report and machine-readable JSON beside one another."""
-    import json
-
     markdown_path = Path(output)
     if markdown_path.suffix.lower() != ".md":
         markdown_path = markdown_path.with_suffix(".md")

@@ -122,3 +122,61 @@ def test_lookup_where_rejects_conflicting_values_for_same_target_field():
     })
     assert result["status"] == "ambiguous_conflicting_values"
     assert result["where"] == {}
+
+
+def test_remaps_record_lookup_lineage_through_direct_var_arguments():
+    from nav_ai.record_lookup_lineage import remap_record_lookup_lineage_through_call
+
+    binding = {"call_sites": [{
+        "caller_object": "Codeunit 50080",
+        "source_file": "caller.txt",
+        "line": 42,
+        "evidence": "direct_static_call_syntax",
+        "arguments": [
+            {"parameter": "Customer", "argument": "Cust", "binding_kind": "record_variable",
+             "type_match": True, "argument_record_type": "Table 18"},
+            {"parameter": "SalesHeader", "argument": "SalesHdr", "binding_kind": "record_variable",
+             "type_match": True, "argument_record_type": "Table 36"},
+        ],
+    }]}
+    lookups = [{
+        "record_variable": "Customer",
+        "field_to_field_lineage": [{
+            "target_variable": "Customer", "target_table_id": 18,
+            "target_field": "No.", "source_variable": "SalesHeader",
+            "source_table_id": 36, "source_field": "Sell-to Customer No.",
+        }],
+    }]
+    mapped = remap_record_lookup_lineage_through_call(lookups, binding)
+    assert len(mapped) == 1
+    assert mapped[0]["record_variable"] == "Cust"
+    lineage = mapped[0]["field_to_field_lineage"][0]
+    assert lineage["target_variable"] == "Cust"
+    assert lineage["source_variable"] == "SalesHdr"
+    assert mapped[0]["call_site"]["line"] == 42
+    assert mapped[0]["runtime_evaluated"] is False
+    assert lookups[0]["record_variable"] == "Customer"
+
+
+def test_does_not_remap_record_expression_or_type_mismatch():
+    from nav_ai.record_lookup_lineage import remap_record_lookup_lineage_through_call
+
+    binding = {"call_sites": [{
+        "line": 12,
+        "arguments": [
+            {"parameter": "Customer", "argument": "GetCustomer()", "binding_kind": "symbolic_expression",
+             "type_match": "unresolved"},
+            {"parameter": "SalesHeader", "argument": "OtherHeader", "binding_kind": "record_variable",
+             "type_match": False},
+        ],
+    }]}
+    lookups = [{
+        "record_variable": "Customer",
+        "field_to_field_lineage": [{
+            "target_variable": "Customer", "target_field": "No.",
+            "source_variable": "SalesHeader", "source_field": "Sell-to Customer No.",
+        }],
+    }]
+    mapped = remap_record_lookup_lineage_through_call(lookups, binding)
+    assert mapped[0]["record_variable"] == "Customer"
+    assert mapped[0]["field_to_field_lineage"][0]["source_variable"] == "SalesHeader"

@@ -120,6 +120,23 @@ def discover_condition_record_fields(
     if default_table_id is not None:
         variables.setdefault("rec", default_table_id)
     enrich_control_flow(tree["nodes"], variables, table_metadata, default_table_id)
+
+    # A related Record may be needed only to supply a filter value for another
+    # Record lookup, not because it appears directly in an IF/CASE predicate.
+    # Reuse the existing path-sensitive filter and assignment analyzers so
+    # discovery and the later explanation share the same evidence rules.
+    from .assignment_flow import analyze_assignment_flow
+    from .filter_value_resolution import enrich_record_filter_values
+    from .record_filters import analyze_record_filter_paths
+    from .record_lookup_lineage import annotate_record_lookup_lineage
+
+    assignment_flow = analyze_assignment_flow(tree["nodes"], source_file)
+    filter_flow = analyze_record_filter_paths(
+        tree["nodes"], variables, table_metadata, source_file
+    )
+    enrich_record_filter_values(filter_flow, assignment_flow)
+    annotate_record_lookup_lineage(filter_flow, variables)
+
     discovered: dict[str, dict[str, Any]] = {}
 
     def walk(value: Any) -> None:
@@ -153,6 +170,28 @@ def discover_condition_record_fields(
                     walk(child)
 
     walk(tree["nodes"])
+
+    # Add only source fields proven by direct Record.Field filter lineage.
+    # This ensures the first snapshot contains the values required to derive
+    # later SELECT parameters without guessing relationships from field names.
+    for lookup in filter_flow.get("lookups", []):
+        for lineage in lookup.get("field_to_field_lineage", []):
+            variable = str(lineage.get("source_variable", "")).strip()
+            field_name = str(lineage.get("source_field", "")).strip()
+            table_id = lineage.get("source_table_id")
+            if not variable or not field_name or table_id not in table_metadata:
+                continue
+            entry = discovered.setdefault(variable.casefold(), {
+                "variable": variable,
+                "table_id": int(table_id),
+                "table_name": table_metadata[int(table_id)]["table_name"],
+                "fields": [],
+            })
+            if entry["table_id"] != int(table_id):
+                continue
+            if field_name.casefold() not in {item.casefold() for item in entry["fields"]}:
+                entry["fields"].append(field_name)
+
     return {item["variable"]: item for item in discovered.values()}
 
 

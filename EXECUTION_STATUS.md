@@ -197,7 +197,7 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Job Queue evidence: 21 records, including standard Table 472 and 20 source-consumer candidates. No configured Job Queue Entry or execution is proven.
 - Latest full unit suite: **242 passed, 1 skipped**, run `46530745281`.
 - Follow-up validation run `46530460207` succeeded with artifact `15432796390`; it confirms 473 `PAGE.RUN(0)` special page-selection markers and 221 unresolved expressions. Query-ELEMENTS-aware validation run `46531214704` is now running on commit `f4f84bcd`.
-- Inventory batch 0 run `46525972567` succeeded: 10/785 candidates, 10 traces successful, 0 failures. Run `46527085793` is a push-triggered duplicate offset-0 run from older source commit `6c9d5f34`; it remains active. Its output is stale after subsequent relevant source changes and must not advance the current 785-candidate inventory. Scheduled recovery should restart offset 0 after it releases the inventory concurrency group.
+- Inventory batch run `46527085793` completed successfully: 10/785 candidates, 10 successful traces, 0 failures; artifact size 103,931,263 bytes. Its batch_state source_sha is `5d7c35f0`, stale against current source (including the latest entrypoint parser changes). The checkpoint still points to offset 10, but it must restart at offset 0 after current-source validation succeeds.
 - Artifact ZIP is persisted in Git at `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`; persistence workflow run `46530667240` succeeded.
 - Real NAV runtime execution remains blocked on the non-production NAV 2015 environment in issue #4. Static CI does not prove invocation, event dispatch, Job Queue execution, trigger firing, commit, or execution order.
 

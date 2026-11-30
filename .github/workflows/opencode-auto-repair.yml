@@ -130,6 +130,10 @@ jobs:
           BASE_SHA: ${{ steps.base.outputs.base_sha }}
         run: |
           git add -A
+          # The default GITHUB_TOKEN cannot push workflow-file changes. Keep
+          # those edits out of the automated patch; they require a separately
+          # authorized, human-reviewed workflow update.
+          git reset -q -- .github/workflows
           git diff --cached --binary "$BASE_SHA" > "$RUNNER_TEMP/opencode-repair.patch"
           if [ -s "$RUNNER_TEMP/opencode-repair.patch" ]; then
             if [ -n "$NVIDIA_API_KEY" ] && grep -Fq "$NVIDIA_API_KEY" "$RUNNER_TEMP/opencode-repair.patch"; then

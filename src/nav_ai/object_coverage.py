@@ -62,7 +62,13 @@ def build_object_entrypoint_coverage(
 
     for item in extended_entrypoints.get("typed_variable_calls", []):
         add(item.get("caller_object"), "extended:typed_variable_call")
-        add(item.get("target_object"), "extended:typed_call_target", target=True)
+        semantics = item.get("method_semantics")
+        if semantics == "platform_api":
+            add(item.get("target_object"), "extended:typed_object_api_reference")
+        elif item.get("target_procedure") or semantics == "object_dispatch":
+            add(item.get("target_object"), "extended:typed_call_target", target=True, called=True)
+        else:
+            add(item.get("target_object"), "extended:typed_unresolved_method_target_reference")
     for item in extended_entrypoints.get("dynamic_run_targets", []):
         add(item.get("caller_object"), "extended:dynamic_RUN")
         add(item.get("resolved_target"), "extended:resolved_RUN_target", target=True)
@@ -132,7 +138,7 @@ def build_object_entrypoint_coverage(
                 "A source declaration or graph edge does not prove runtime invocation or execution order.",
                 "Invocation-graph reachability is static and bounded; indirect evidence is labeled separately from direct declarations.",
                 "Only exact canonical object references are matched; unresolved names and expressions remain outside object coverage.",
-                "A non-empty source export set is required to classify missing source exports; otherwise source_export_present is null.",
+                "A non-empty source export set is required to classify missing source exports; otherwise source_export_present is null.",\n                "Typed platform API methods are object references, not invocation evidence; only dispatch methods and resolved procedure calls count as calls.",
             ],
         },
     }

@@ -137,7 +137,7 @@ Successful baseline: [run 46528341108](https://github.com/ayabenz/nav2015-agent/
 
 Balanced RUN argument parsing is implemented and covered by regression tests. It preserves nested helper expressions and quoted object names containing parentheses, resolves explicit unquoted object qualifiers by graph name, and records argument lists/line numbers. PAGE.RUN(0) will be split by presence of a second Record argument in the next full-source artifact.
 
-- Latest unit tests: 243 passed, 1 skipped (run 46533565678).
+- Latest unit tests: 243 passed, 1 skipped (run 46534217497).
 - The full-source scan currently running as 46531214704 predates this parser update. The autonomous runner will launch a new full scan after the active run completes and its source SHA is found stale.
 
 - [Table Field Trigger individual runtime test plan](TABLE_FIELD_TRIGGER_RUNTIME_TEST_PLAN.md): 4,157 field triggers extracted individually; 280 CUSTOM triggers prioritized across 24 Tables; actual NAV execution still blocked on runtime access.

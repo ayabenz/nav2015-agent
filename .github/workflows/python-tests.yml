@@ -1,6 +1,7 @@
 name: NAV Agent Tests
 
 on:
+  workflow_dispatch:
   push:
     branches: [datascrip]
     paths:

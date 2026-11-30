@@ -187,6 +187,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                     record_vars = parse_record_variables(block)
                                     record_vars.update({"rec": oid, "xrec": oid})
                                     field_refs = []
+                                    option_member_refs = []
                                     seen_refs = set()
                                     def collect_condition_refs(nodes):
                                         for node_item in nodes:
@@ -200,6 +201,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                                     if ref_key not in seen_refs:
                                                         seen_refs.add(ref_key)
                                                         field_refs.append(ref_item)
+                                                option_member_refs.extend(resolved.get("option_members", []))
                                                 condition_code = _mask(condition)
                                                 for field_meta in table_metadata["fields"].values():
                                                     field_token = field_meta["name"]
@@ -238,6 +240,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                             collect_condition_refs(node_item.get("children", []))
                                     collect_condition_refs(flow.get("nodes", []))
                                     field_entry["condition_field_references"] = field_refs
+                                    field_entry["condition_option_members"] = option_member_refs
                                     field_triggers.append(field_entry)
                 object_sources.append({"node": node, "name": name, "source": display, "text": block,
                                        "object_vars": vars_by_name})

@@ -345,3 +345,25 @@ def test_field_trigger_extraction_keeps_statements_after_nested_case_end(tmp_pat
     trigger = result["table_field_triggers"][0]
     assert "ClosedFlow;" in trigger["body"]
     assert trigger["line_end"] >= trigger["line_start"]
+
+
+def test_classifies_typed_page_api_method_separately_from_page_dispatch(tmp_path):
+    graph = _graph()
+    graph.execute("INSERT INTO objects VALUES(?,?,?,?)",
+                  ("Page 50005", "Page", 50005, "Lookup Page"))
+    source = tmp_path / "typed_page_methods.txt"
+    source.write_text("""OBJECT Codeunit 50003 Caller
+  CODE
+    VAR
+      LookupPage : Page 50005;
+    BEGIN
+      LookupPage.SETTABLEVIEW;
+      LookupPage.RUNMODAL;
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], graph)
+    by_method = {item["method"]: item for item in result["typed_variable_calls"]}
+    assert by_method["SETTABLEVIEW"]["resolution"] == "typed_object_builtin_method"
+    assert by_method["SETTABLEVIEW"]["method_semantics"] == "platform_api"
+    assert by_method["RUNMODAL"]["resolution"] == "typed_object_builtin_method"
+    assert by_method["RUNMODAL"]["method_semantics"] == "object_dispatch"

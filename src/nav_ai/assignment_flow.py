@@ -43,9 +43,25 @@ _KEYWORDS = {
 
 def _expression_references(expression: str) -> list[str]:
     """Return conservative variable/field references from a simple expression."""
-    # Mask quoted literals so their contents are never mistaken for identifiers.
+    # Protect qualified quoted Record fields before masking standalone quoted
+    # identifiers (for example GETFILTER("Date Filter")) and Option labels.
+    qualified_fields: dict[str, str] = {}
+
+    def protect_field(match: re.Match[str]) -> str:
+        token = f"NAVFIELDREF{len(qualified_fields)}"
+        qualified_fields[token] = (
+            f'{match.group("variable")}.{match.group("field")}'
+        )
+        return token
+
     masked = re.sub(r"'(?:''|[^'])*'", " ", expression)
-    masked = re.sub(r'(?<!\.)"(?:""|[^"])*"', " ", masked)
+    masked = re.sub(
+        r'(?P<variable>\b[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
+        r'(?P<field>"(?:[^"]|"")*")',
+        protect_field,
+        masked,
+    )
+    masked = re.sub(r'"(?:""|[^"])*"', " ", masked)
     refs = []
     for match in _IDENTIFIER.finditer(masked):
         name = match.group(0).strip()
@@ -55,10 +71,10 @@ def _expression_references(expression: str) -> list[str]:
         # A call target is not a variable dependency; calls are handled as unknown.
         if masked[match.end():].lstrip().startswith("("):
             continue
+        name = qualified_fields.get(name, name)
         if _key(name) not in {_key(x) for x in refs}:
             refs.append(name)
     return refs
-
 
 def _dependency_chain(assignment: dict[str, Any], values: dict[str, dict[str, Any]],
                       seen: set[str] | None = None) -> list[dict[str, Any]]:

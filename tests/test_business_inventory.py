@@ -118,8 +118,13 @@ def test_inventory_offset_writes_a_disjoint_batch_checkpoint(tmp_path):
     (tmp_path / "parent.txt").write_text(parent, encoding="utf-8")
     (tmp_path / "child.txt").write_text(child, encoding="utf-8")
     output = tmp_path / "reports" / "datascrip" / "batch_001"
+    graph = make_graph()
+    graph.execute(
+        "INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("Codeunit 60003", "Codeunit", 60003, "Later", "CUSTOM", 0, 1, 0, 0, 0),
+    )
     result = generate_business_process_inventory(
-        make_graph(), make_symbols(), [str(tmp_path)], output,
+        graph, make_symbols(), [str(tmp_path)], output,
         limit=1, offset=1, max_depth=3, analyze_conditions=True,
     )
     progress = __import__("json").loads(
@@ -130,7 +135,7 @@ def test_inventory_offset_writes_a_disjoint_batch_checkpoint(tmp_path):
     assert result["mapping"]["candidates"][0]["object"] == "Codeunit 60002"
     assert progress["offset"] == 1
     assert progress["candidate_count"] == 1
-    assert progress["total_candidate_count"] == 2
+    assert progress["total_candidate_count"] == 3
     assert progress["batch_complete"] is True
     assert progress["complete"] is False
     assert progress["runtime_evaluated"] is False

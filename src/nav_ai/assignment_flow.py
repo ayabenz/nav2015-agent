@@ -45,7 +45,7 @@ def _expression_references(expression: str) -> list[str]:
     """Return conservative variable/field references from a simple expression."""
     # Mask quoted literals so their contents are never mistaken for identifiers.
     masked = re.sub(r"'(?:''|[^'])*'", " ", expression)
-    masked = re.sub(r'"(?:""|[^"])*"', " ", masked)
+    masked = re.sub(r'(?<!\\.)"(?:""|[^"])*"', " ", masked)
     refs = []
     for match in _IDENTIFIER.finditer(masked):
         name = match.group(0).strip()
@@ -213,8 +213,8 @@ def analyze_assignment_flow(nodes: list[dict[str, Any]], source_file: str = "<me
             for state in states:
                 refs = []
                 condition = str(node.get("condition", ""))
-                for match in _IDENTIFIER.finditer(condition):
-                    name = match.group(0).strip()
+                condition_references = _expression_references(condition)
+                for name in condition_references:
                     key = _key(name)
                     value = state["values"].get(key)
                     if value and all(x["target_key"] != key for x in refs):
@@ -224,8 +224,8 @@ def analyze_assignment_flow(nodes: list[dict[str, Any]], source_file: str = "<me
                     "path": list(state["path"]),
                     "known_assignments": refs,
                     "unresolved_references": [
-                        m.group(0).strip() for m in _IDENTIFIER.finditer(condition)
-                        if _key(m.group(0)) not in state["values"]
+                        name for name in condition_references
+                        if _key(name) not in state["values"]
                     ],
                 })
             node["assignment_context"] = {

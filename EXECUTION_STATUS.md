@@ -69,7 +69,7 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Fixed the runner's first failure, run `46460911071`: GitHub returned HTTP 422 because NAV Agent Tests did not yet declare `workflow_dispatch`. The missing trigger is now present.
 - Added relevant-path comparison against the latest successful run so checkpoint/documentation-only commits do not cause endless test/validation loops.
 - Added `pending` to active workflow states to avoid duplicate dispatch while a workflow is waiting for a runner.
-- Latest full test run: `46461393602`, **235 passed, 1 skipped**, commit `ea863c57`.
+- Latest full test run: `46528341166`, **241 passed, 1 skipped**, commit `d7bb2168`.
 - Latest runner execution: `46461474075`, success, commit `ef5240bc`.
 - Extended validation run `46461012841` is still in progress (job `validate`); it is not yet verified. On success, the default-branch runner will dispatch the inventory stage.
 - Runner now stops on an unsuperseded failed/cancelled current-HEAD stage and opens a GitHub issue instead of blindly retrying. It resumes after a corrective commit or scheduled recovery.
@@ -80,10 +80,10 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 ### Verified current results
 - Extended Entry-point Static Validation succeeded: [run 46461012841](https://github.com/ayabenz/nav2015-agent/actions/runs/46461012841), validated source revision `c09d2e0166c556033a3c4d54136841f2e1833236`.
 - Full source/graph reconciliation: **4,696 source objects = 4,696 graph objects**, with zero missing on either side.
-- Extracted counts: 11,022 typed object-variable calls; 1,504 dynamic RUN expressions; 0 EventSubscriber attributes and 0 publisher attributes in the complete source export; 21 Job Queue source evidence records; 1,512 individual Table field triggers.
+- Extracted counts: 11,022 typed object-variable calls; 1,504 dynamic RUN expressions; 0 EventSubscriber/publisher attributes; 21 Job Queue source evidence records; 4,157 individual Table field triggers.
 - Typed calls: 9,564 procedure resolutions, 1,419 built-in methods, 39 unresolved custom procedure resolutions.
 - Dynamic RUN: 810 non-zero indexed targets, 221 unresolved expressions, and 473 object-ID-0 results (not indexed targets).
-- Table triggers: 1,249 OnValidate and 263 OnLookup; all 1,512 have control-flow extraction, field identity and source spans; 600 have branch-call mappings.
+- Table triggers: 3,609 OnValidate and 548 OnLookup; 2,353 have branch/control-flow call mappings. CUSTOM scope: 280 triggers across 24 Tables, 157 with branch-call mappings; zero VAR-only bodies.
 - Detailed durable report: `reports/datascrip/runtime_validation/EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md`.
 - Artifact ID `15398269633`; SHA-256 `dcb0fadd3e0d1acf38ebc87bba1b7f76226e1076451c8d71cb5ae774e97adffe`.
 
@@ -114,9 +114,9 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Added `--offset` to `discover`, `map-processes`, and `inventory`; mapping and progress output now distinguish the selected batch from the total ranked candidate count.
 - Progress checkpoints distinguish `batch_complete` from global `complete`. Each offset batch must use its own output directory to preserve prior reports.
 - Added regression coverage for disjoint discovery/mapping/inventory batches.
-- Latest full test suite: **240 passed, 1 skipped**, run `46524826742`, commit `80d674c7`.
+- Latest full test suite: **241 passed, 1 skipped**, run `46528341166`, commit `d7bb2168`.
 - Latest full-source extended validation: **success**, run `46523815035`, commit `b40215fd`, artifact `15428742124`, digest `92b274bbba8235748296b0bb44d7301fa652741e7e61b0e78dd8888fb19ce5d4`.
-- The validation scan again reconciled all 4,696 source objects with all 4,696 graph objects. Feature counts remain unchanged: 11,022 typed calls, 1,504 Dynamic RUN expressions, 0 event attributes, 21 Job Queue evidence records, 1,512 individual field triggers.
+- The corrected validation scan reconciled all 4,696 source objects with all 4,696 graph objects. Counts: 11,022 typed calls, 1,504 Dynamic RUN expressions, 0 event attributes, 21 Job Queue evidence records, 4,157 individual field triggers.
 - Added unresolved target audits:
   - `reports/datascrip/runtime_validation/DYNAMIC_RUN_UNRESOLVED_CUSTOM_AUDIT.md`
   - `reports/datascrip/runtime_validation/TYPED_OBJECT_CALL_UNRESOLVED_AUDIT.md`
@@ -153,10 +153,10 @@ No NAV runtime transaction, event dispatch, Job Queue execution, or Table field 
 - Corrected section recognition to the exact two-space NAV export section indentation and extended trigger extraction through local `VAR` declarations into the matching `BEGIN/CASE ... END` body.
 - Added a regression test proving both OnValidate and OnLookup bodies are extracted separately and the first field does not absorb the second.
 - Current full tests: **241 passed, 1 skipped**, run `46528341166`.
-- Full-source validation after this parser correction is running as `46528341108`; its new trigger counts and artifact must replace the earlier 1,512-trigger figures when complete.
+- Full-source validation after this parser correction succeeded as `46528341108`; the corrected 4,157-trigger counts are recorded in `EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md` and `TABLE_FIELD_TRIGGER_EXTRACTION_AUDIT.md`.
 
 
-- Audit of the previous 1,512-trigger artifact found **361 trigger bodies containing only `VAR`**, including 26 CUSTOM triggers. The old trigger count and branch-mapping coverage are therefore provisional; the corrected full-source scan must replace them.
+- Audit of the previous 1,512-trigger artifact found **361 trigger bodies containing only `VAR`**, including 26 CUSTOM triggers. The corrected scan now extracts 4,157 triggers and has zero VAR-only bodies.
 
 
 ## Historical workflow failure audit

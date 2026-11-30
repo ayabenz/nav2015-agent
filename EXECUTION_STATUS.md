@@ -200,3 +200,11 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Inventory batch 0 run `46525972567` succeeded: 10/785 candidates, 10 traces successful, 0 failures. Run `46527085793` is a push-triggered duplicate offset-0 run from older source commit `6c9d5f34`; it remains active. Its output is stale after subsequent relevant source changes and must not advance the current 785-candidate inventory. Scheduled recovery should restart offset 0 after it releases the inventory concurrency group.
 - Artifact ZIP is persisted in Git at `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip`; persistence workflow run `46530667240` succeeded.
 - Real NAV runtime execution remains blocked on the non-production NAV 2015 environment in issue #4. Static CI does not prove invocation, event dispatch, Job Queue execution, trigger firing, commit, or execution order.
+
+
+## Inventory workflow YAML repair — 2026-12-01
+
+- After synchronizing stage workflows to the default branch, GitHub reported `.github/workflows/datascrip-inventory.yml` as a failed workflow with no jobs.
+- Root cause: a duplicated trailing YAML/shell block remained after the `Upload inventory artifact` step. This made the workflow file invalid.
+- Removed the trailing duplicate block and synchronized the corrected inventory workflow to both `datascrip` and `main` (commit `33fc7f7a` / `a091e27f`).
+- The workflow now exists on the default branch, has `workflow_dispatch`, and can be dispatched by the autonomous runner. The currently running initial duplicate batch was started before this repair and remains separate.

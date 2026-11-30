@@ -48,6 +48,7 @@ def test_coverage_maps_source_declarations_and_entrypoint_call_targets():
     assert by_name["Codeunit 80"]["called_from_entrypoint_body"] is True
     assert by_name["Report 50000"]["source_export_present"] is False
     assert result["objects_missing_source_export"] == 1
+    assert result["objects_missing_source_export_list"] == ["Report 50000"]
     assert result["objects_without_entrypoint_evidence"] == ["Report 50000", "Table 36"]
 
 

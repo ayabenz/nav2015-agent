@@ -200,10 +200,10 @@ def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
     """)
     catalog = {
         ("codeunit", 50081): [{
-            "raw_block": caller, "source_path": "caller.txt",
+            "raw_block": caller, "source_path": "caller.txt", "source_label": "caller.txt",
         }],
         ("codeunit", 50107): [{
-            "raw_block": callee, "source_path": "callee.txt",
+            "raw_block": callee, "source_path": "callee.txt", "source_label": "callee.txt",
         }],
     }
 

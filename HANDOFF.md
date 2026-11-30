@@ -117,3 +117,12 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Older run `46523802988` completed success with artifact `15429392304`.
 - New batch-capable run `46525972567` is currently in the inventory generation step for offset 0 / limit 10. Setup and archive verification passed.
 - Still pending: `batch_state.json` commit and automatic dispatch of offset 10.
+
+
+## Table field trigger extraction correction
+
+- Found and fixed a scanner defect: indented `BEGIN` lines were being mistaken for new object sections, causing subsequent Table fields to be skipped. Triggers beginning with `VAR` were also truncated before their executable body.
+- Section headers now require the exact two-space NAV export indentation; VAR blocks are scanned through the matching BEGIN/CASE body.
+- Regression test covers two individual field triggers and verifies their bodies remain separate.
+- Tests pass: **241 passed, 1 skipped** (run `46528341166`).
+- Full source validation run `46528341108` is in progress. Recalculate the total field-trigger count and custom trigger coverage from its artifact; the previous 1,512 count is superseded once the new scan completes.

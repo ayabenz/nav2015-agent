@@ -18,7 +18,7 @@ concurrency:
 jobs:
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - name: Checkout Datascrip branch
         uses: actions/checkout@v4
@@ -44,16 +44,22 @@ jobs:
               bad = z.testzip()
               if bad:
                   raise SystemExit(f"Corrupt ZIP member: {bad}")
-              print(f"Source archive OK: {len(z.namelist())} members")
+              names = z.namelist()
+              print(f"Source archive OK: {len(names)} members")
+              print("First archive members:")
+              for name in names[:10]:
+                  info = z.getinfo(name)
+                  print(f"  {name} ({info.file_size} bytes)")
           PY
 
       - name: Generate complete business-process inventory
         run: |
           nav-intel --company datascrip inventory \
             --source-root "data/input/datascrip/datascrip.zip" \
-            --limit 300 \
-            --max-depth 5 \
-            --max-nodes 5000 \
+            --limit 100 \
+            --max-depth 4 \
+            --max-nodes 2000 \
+            --max-interprocedural-depth 1 \
             --output-dir "reports/datascrip/business_process"
 
       - name: Publish inventory reports

@@ -6,6 +6,8 @@
 **GitHub artifact SHA-256:** `5bccdb79f6677307b939f6459f6de875388a1b9fbbfe7586bd153b6d795ff44b`  
 **Inner validation ZIP SHA-256:** `7d49b5ff24829bb5b061a547f9259de16f23b685d8b0b8b17e36b03a8d2a937d`
 
+**Repository artifact:** `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip` (persisted automatically from the successful Actions artifact).
+
 ## Source and graph integrity
 
 - Source objects: **4,696**, all unique.

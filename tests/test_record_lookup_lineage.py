@@ -180,3 +180,94 @@ def test_does_not_remap_record_expression_or_type_mismatch():
     mapped = remap_record_lookup_lineage_through_call(lookups, binding)
     assert mapped[0]["record_variable"] == "Customer"
     assert mapped[0]["field_to_field_lineage"][0]["source_variable"] == "SalesHeader"
+
+
+def test_composes_direct_call_binding_with_callee_lookup_lineage():
+    from nav_ai.record_lookup_lineage import analyze_interprocedural_record_lookup_lineage
+
+    caller = """OBJECT Codeunit 50080 Caller
+    {
+      CODE
+      {
+        VAR
+          CU : Codeunit 50107;
+          Cust : Record 18;
+          SalesHdr : Record 36;
+        BEGIN
+          CU.ProcessCustomer(Cust, SalesHdr);
+        END;
+      }
+    }"""
+    callee = """OBJECT Codeunit 50107 Customer Lookup
+    {
+      CODE
+      {
+        PROCEDURE ProcessCustomer@1(VAR Customer@1000 : Record 18; SalesHeader@1001 : Record 36);
+        BEGIN
+          Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.");
+        END;
+      }
+    }"""
+    analysis = {"lookups": [{
+        "record_variable": "Customer",
+        "line": 12,
+        "field_to_field_lineage": [{
+            "target_variable": "Customer", "target_table_id": 18,
+            "target_field": "No.", "source_variable": "SalesHeader",
+            "source_table_id": 36, "source_field": "Sell-to Customer No.",
+        }],
+    }]}
+    result = analyze_interprocedural_record_lookup_lineage(
+        caller, callee, "ProcessCustomer", analysis, "caller.txt", "callee.txt"
+    )
+    assert result["call_site_count"] == 1
+    assert result["propagated_lookup_count"] == 1
+    propagated = result["propagated_lookups"][0]
+    assert propagated["record_variable"] == "Cust"
+    lineage = propagated["field_to_field_lineage"][0]
+    assert lineage["target_variable"] == "Cust"
+    assert lineage["source_variable"] == "SalesHdr"
+    assert propagated["call_site"]["line"] > 0
+    assert result["runtime_evaluated"] is False
+
+
+def test_interprocedural_lookup_lineage_keeps_separate_callsite_alternatives():
+    from nav_ai.record_lookup_lineage import analyze_interprocedural_record_lookup_lineage
+
+    caller = """OBJECT Codeunit 50080 Caller
+    {
+      CODE
+      {
+        VAR
+          CU : Codeunit 50107;
+          CustA : Record 18;
+          CustB : Record 18;
+          SalesHdr : Record 36;
+        BEGIN
+          CU.ProcessCustomer(CustA, SalesHdr);
+          CU.ProcessCustomer(CustB, SalesHdr);
+        END;
+      }
+    }"""
+    callee = """OBJECT Codeunit 50107 Customer Lookup
+    {
+      CODE
+      {
+        PROCEDURE ProcessCustomer@1(VAR Customer@1000 : Record 18; SalesHeader@1001 : Record 36);
+        BEGIN
+          Customer.SETRANGE("No.", SalesHeader."Sell-to Customer No.");
+        END;
+      }
+    }"""
+    analysis = {"lookups": [{
+        "record_variable": "Customer",
+        "field_to_field_lineage": [{
+            "target_variable": "Customer", "target_field": "No.",
+            "source_variable": "SalesHeader", "source_field": "Sell-to Customer No.",
+        }],
+    }]}
+    result = analyze_interprocedural_record_lookup_lineage(
+        caller, callee, "ProcessCustomer", analysis
+    )
+    assert [x["record_variable"] for x in result["propagated_lookups"]] == ["CustA", "CustB"]
+    assert len({x["call_site"]["line"] for x in result["propagated_lookups"]}) == 2

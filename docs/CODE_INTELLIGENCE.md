@@ -573,3 +573,8 @@ The per-field `table_field_trigger_call_mapping` also aggregates Table READ/WRIT
 Typed object-variable calls and variable-based RUN targets are resolved separately in each object/procedure scope. Procedure-local declarations shadow object-level declarations; the same receiver name may safely refer to different object IDs in different procedures. Literal numeric RUN assignments are also scoped to the procedure containing the RUN expression, and conflicting values within that scope remain unresolved.
 
 Table field trigger extraction accepts a trigger property whose BEGIN block starts on the following line as well as one whose BEGIN appears on the property line. Source line ranges are retained for the extracted body.
+
+
+### Branch-specific field-trigger calls
+
+For each IF/ELSE branch and CASE arm extracted from an individual Table field trigger, the inventory now maps local procedure calls independently. Each branch record retains its condition/labels and branch path, direct procedure targets, reachable CALL-graph procedures, and downstream indexed Table READ/WRITE usage with contributing call paths. Nested branches are also represented. These are branch-specific static possibilities; no branch is marked executed without runtime evidence.

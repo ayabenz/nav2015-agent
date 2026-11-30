@@ -17,7 +17,7 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
         ],
         "dynamic_run_targets": [
             {"resolved_target": "Codeunit 80", "target_indexed": True},
-            {"resolved_target": "Page 0", "target_indexed": False},
+            {"run_kind": "Page", "resolved_target": "Page 0", "target_indexed": False},
             {"resolved_target": None, "target_indexed": None},
         ],
         "event_subscribers": [
@@ -52,6 +52,8 @@ def test_build_validation_summary_separates_static_evidence_from_runtime_executi
     assert result["features"]["typed_codeunit_and_object_variable_calls"]["unresolved_procedure_count"] == 1
     assert result["features"]["dynamic_run"]["unresolved_count"] == 1
     assert result["features"]["dynamic_run"]["zero_id_target_count"] == 1
+    assert result["features"]["dynamic_run"]["special_default_page_dispatch_count"] == 1
+    assert result["features"]["dynamic_run"]["resolved_but_not_indexed_count"] == 0
     assert result["features"]["event_subscriber"]["matched_subscriber_count"] == 1
     assert result["features"]["job_queue"]["standard_job_queue_table_present"] is True
     assert result["features"]["individual_table_field_triggers"]["with_branch_mapping"] == 1

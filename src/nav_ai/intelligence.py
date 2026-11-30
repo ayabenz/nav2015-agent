@@ -465,7 +465,7 @@ def main(argv: list[str] | None = None) -> int:
             finally:
                 connection.close()
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False, default=str) + "\\n", encoding="utf-8")
+            args.output.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
             result = {"output": str(args.output), "table_id": table_id,
                       "selected_fields": snapshot["_snapshot_metadata"]["selected_fields"],
                       "row_count": 1, "runtime_evaluated": False}

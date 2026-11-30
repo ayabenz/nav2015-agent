@@ -337,6 +337,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     procedures = []
     condition_analysis_count = 0
     object_cache: dict[str, dict[str, Any]] = {}
+    parsed_object_cache: dict[str, dict[str, Any]] = {}
     for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
         row = graph.execute(
             "SELECT node,object_node,name,line,is_local,origin FROM procedures WHERE node=?",
@@ -405,7 +406,11 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             }
         elif analyze_conditions and proc_info:
             try:
-                parsed_object = parse_nav_text(source["raw_block"], source["source_path"])
+                if key not in parsed_object_cache:
+                    parsed_object_cache[key] = parse_nav_text(
+                        source["raw_block"], source["source_path"]
+                    )
+                parsed_object = parsed_object_cache[key]
                 proc_matches = [
                     proc for proc in parsed_object["procedures"]
                     if proc["name"].casefold() == row["name"].casefold()

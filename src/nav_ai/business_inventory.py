@@ -1,6 +1,7 @@
 """Automatic inventory and documentation for ranked NAV process candidates."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -119,6 +120,7 @@ def generate_business_process_inventory(
     include_global_analysis: bool = True,
     global_analysis_dir: str | Path | None = None,
     global_analysis_only: bool = False,
+    expected_global_fingerprint: str | None = None,
 ) -> dict[str, Any]:
     """Map candidates, trace each one, and write a complete evidence inventory."""
     if not source_roots:
@@ -196,9 +198,27 @@ def generate_business_process_inventory(
             "extended_entrypoints.json", "invocation_graph.json", "invocation_coverage.json",
             "object_entrypoint_coverage.json", "entrypoint_traces.json", "call_graph_index.json",
         )
+        manifest_path = artifact_dir / "manifest.json"
+        if not manifest_path.is_file():
+            raise ValueError("Global analysis artifact has no manifest.json; refusing unverified input")
+        artifact_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if artifact_manifest.get("complete") is not True:
+            raise ValueError("Global analysis artifact is not marked complete")
+        if expected_global_fingerprint and artifact_manifest.get("source_fingerprint") != expected_global_fingerprint:
+            raise ValueError("Global analysis fingerprint mismatch")
+        checksums = artifact_manifest.get("files")
+        if not isinstance(checksums, dict):
+            raise ValueError("Global analysis manifest has no file checksum map")
         missing = [name for name in required_artifacts if not (artifact_dir / name).is_file()]
         if missing:
             raise ValueError("Global analysis artifact is incomplete; missing: " + ", ".join(missing))
+        for name in required_artifacts:
+            expected_digest = checksums.get(name)
+            if not expected_digest:
+                raise ValueError(f"Global analysis manifest has no checksum for {name}")
+            actual_digest = hashlib.sha256((artifact_dir / name).read_bytes()).hexdigest()
+            if actual_digest != expected_digest:
+                raise ValueError(f"Global analysis checksum mismatch: {name}")
         def load_global(name: str) -> dict[str, Any]:
             value = json.loads((artifact_dir / name).read_text(encoding="utf-8"))
             if not isinstance(value, dict):
@@ -217,7 +237,8 @@ def generate_business_process_inventory(
             raise ValueError("Global analysis call_graph_index.json has an incompatible schema")
         call_adjacency = {str(k): [str(v) for v in values] for k, values in call_index["call_adjacency"].items()}
         known_procedure_nodes = {str(x) for x in call_index["known_procedure_nodes"]}
-        progress(f"loaded verified global analysis artifacts: {len(required_artifacts)} files")
+        global_analysis_fingerprint = str(artifact_manifest.get("source_fingerprint", ""))
+        progress(f"loaded verified global analysis artifacts: {len(required_artifacts)} files; fingerprint={global_analysis_fingerprint}")
 
     if global_analysis_only:
         summary = {
@@ -282,6 +303,7 @@ def generate_business_process_inventory(
         # per-object Markdown/JSON report is written before this manifest.
         checkpoint = {
             "company": output.parent.name,
+            "global_analysis_fingerprint": (global_analysis_fingerprint if not include_global_analysis else None),
             "candidate_count": len(mapping["candidates"]),
             "total_candidate_count": mapping.get("total_candidate_count", len(mapping["candidates"])),
             "offset": offset,
@@ -293,6 +315,7 @@ def generate_business_process_inventory(
             "batch_complete": completed == len(mapping["candidates"]),
             "complete": offset + completed >= mapping.get("total_candidate_count", len(mapping["candidates"])),
             "runtime_evaluated": False,
+            "global_analysis_fingerprint": (global_analysis_fingerprint if not include_global_analysis else None),
         }
         progress_path.write_text(
             json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
@@ -387,6 +410,7 @@ def generate_business_process_inventory(
             "max_interprocedural_depth": max_interprocedural_depth,
             "source_roots": source_roots,
         },
+        "global_analysis_fingerprint": (global_analysis_fingerprint if not include_global_analysis else None),
         "semantics": {
             "runtime_evaluated": False,
             "process_boundaries_validated": False,

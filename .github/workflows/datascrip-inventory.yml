@@ -191,8 +191,10 @@ jobs:
           git push origin HEAD:datascrip
           echo "dispatch_allowed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Dispatch next inventory batch
-        if: success() && steps.publish.outputs.dispatch_allowed == 'true' && inputs.continue_serial == true
+      # Serial batches are intentionally not self-dispatched. The parallel workflow
+      # is triggered by workflow_run after this workflow completes successfully.
+      - name: Dispatch next inventory batch (disabled)
+        if: false
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

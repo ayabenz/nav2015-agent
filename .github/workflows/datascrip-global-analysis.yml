@@ -126,7 +126,7 @@ jobs:
           coverage_valid = coverage_valid and covered == list(range(next_offset))
           compatible = False
           reviewed_orchestration_blobs = {
-              "src/nav_ai/business_inventory.py": "ef800cc4d6ee8dfba89188d9b1ab6d0726e253d8",
+              "src/nav_ai/business_inventory.py": "3fbf0185d7d529284b78e49b3d5120bea4b1f93b",
               "src/nav_ai/intelligence.py": "7e514be89a00ce49511801cd0c2872974cb2ee6c"
           }
           reviewed_orchestration_unchanged = all(

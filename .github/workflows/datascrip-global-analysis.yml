@@ -119,6 +119,9 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin datascrip
+          git rebase origin/datascrip
+          python scripts/verify_inventory_fingerprint.py --expected "$SOURCE_FINGERPRINT"
           git add reports/datascrip/business_process/batch_state.json
           if ! git diff --cached --quiet; then
             git commit -m 'Checkpoint Datascrip global analysis fingerprint'

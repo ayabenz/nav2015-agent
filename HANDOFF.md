@@ -361,3 +361,16 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - At this checkpoint, the global inventory manifest is still 10/785, with `next_offset=10`. The new inventory self-chaining has not yet been confirmed end-to-end; do not mark the full inventory complete until the manifest reaches `complete=true` and all batch offsets reconcile.
 - Runtime NAV execution remains externally blocked pending a matching isolated NAV 2015 environment. Static CI and inventory traces are not runtime execution evidence.
 - Project source and reports remain on `datascrip`; `main` receives only mirrored workflow infrastructure. Do not merge project work before source-only completion and inventory reconciliation.
+
+
+## Incremental source analysis handoff — 2026-12-01
+
+Implemented on `datascrip`:
+- `nav-ai ingest datascrip` defaults to incremental cache reuse.
+- `nav-ai ingest datascrip --mode full` forces a complete reparse.
+- `run_manifest.json` records source hashes, parser version, object deltas, reused files and reparsed files.
+- Added regression tests and an automated GitHub Actions workflow for export changes.
+
+Verification: NAV Agent Tests run [46584468769](https://github.com/ayabenz/nav2015-agent/actions/runs/46584468769) passed with 245 passed and 1 skipped.
+
+Not yet fully incremental: ZIP archives are still the cache unit; symbol index, semantic diff, audit and dependency graph are rebuilt in full; selective impact-based business-process trace refresh and baseline version migration remain future work. See [docs/INCREMENTAL_ANALYSIS.md](./docs/INCREMENTAL_ANALYSIS.md).

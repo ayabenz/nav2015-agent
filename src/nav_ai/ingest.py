@@ -120,6 +120,7 @@ def ingest_directory(
 
     cache_compatible = (
         mode == "incremental"
+        and previous_manifest.get("schema_version") == "2.0"
         and previous_manifest.get("parser_version") == PARSER_VERSION
         and previous_inventory.get("schema_version") == "1.0"
     )

@@ -55,4 +55,12 @@ jobs:
         if: success() && github.ref == 'refs/heads/datascrip' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run nav-extended-entrypoint-validation.yml --ref datascrip
+        shell: bash
+        run: |
+          set -euo pipefail
+          active="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=datascrip&per_page=50" --jq '[.workflow_runs[] | select(.name == "NAV Extended Entry-point Runtime Validation") | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "requested")] | length')"
+          if [ "$active" != "0" ]; then
+            echo "Extended validation is already active; skipping duplicate dispatch."
+            exit 0
+          fi
+          gh workflow run nav-extended-entrypoint-validation.yml --ref datascrip

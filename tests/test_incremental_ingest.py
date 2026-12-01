@@ -81,3 +81,25 @@ def test_full_mode_reparses_all_files(tmp_path, monkeypatch):
     assert calls == ["a.txt"]
     assert result["mode"] == "full"
     assert result["incremental"]["added_objects"] == []
+
+
+def test_parser_version_change_invalidates_incremental_cache(tmp_path, monkeypatch):
+    source = tmp_path / "input"
+    source.mkdir()
+    (source / "a.txt").write_text("A", encoding="utf-8")
+    output, snapshots = tmp_path / "parsed", tmp_path / "snapshots"
+    calls: list[str] = []
+
+    def fake_parse(path: Path):
+        calls.append(path.name)
+        import hashlib
+        return _parsed(path, 9, hashlib.sha256(path.read_bytes()).hexdigest())
+
+    monkeypatch.setattr(ingest, "parse_file", fake_parse)
+    ingest.ingest_directory(source, output, snapshots)
+    calls.clear()
+    monkeypatch.setattr(ingest, "PARSER_VERSION", "test-parser-version-change")
+    result = ingest.ingest_directory(source, output, snapshots)
+    assert calls == ["a.txt"]
+    assert result["cache_compatible"] is False
+    assert result["incremental"]["unchanged_objects"] == ["Codeunit:9"]

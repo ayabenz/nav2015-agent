@@ -1,4 +1,4 @@
-name: NAV Datascrip Business Process Inventory (5 workers)
+name: NAV Datascrip Business Process Inventory (6 workers)
 
 on:
   workflow_dispatch:
@@ -135,7 +135,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 6
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     env:
       INVENTORY_OFFSET: ${{ matrix.offset }}
@@ -333,7 +333,7 @@ jobs:
               "aggregate_trace_failure_count": sum(int(x["trace_failure_count"]) for x in all_batches),
               "runtime_evaluated": False,
               "execution_mode": "parallel",
-              "worker_limit": 5,
+              "worker_limit": 6,
               "last_parallel_run_id": os.environ["GITHUB_RUN_ID"],
           })
           state_path.write_text(json.dumps(state, indent=2) + "\n")
@@ -351,7 +351,7 @@ jobs:
           lines = ["# Business Process Inventory — Parallel Batch Index", "",
                    f"- Candidates covered: {len(covered)}/{total}",
                    f"- Remaining: {total-len(covered)}",
-                   f"- Workers: 5",
+                   f"- Workers: 6",
                    f"- Source revision: `{expected_source}`",
                    f"- Complete: {str(complete).lower()}", "",
                    "| Offset | Completed | Trace success | Trace failure | Artifact |",

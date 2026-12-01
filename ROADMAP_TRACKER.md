@@ -553,3 +553,9 @@ These are separate historical runs with different collection scopes. They must n
 - [x] Add worker preflight compilation and CLI-option validation.
 - [ ] Verify the optimized workflow on a new run created from `datascrip` HEAD `0e9ebfe2`; current run `46613844912` uses the older pinned revision `f55fda42` and cannot be changed in place.
 - Official inventory coverage remains 50/785 until validated batch artifacts are aggregated into `batch_state.json`.
+
+
+### Performance repair verification addendum
+- Full Python suite passed after candidate-only mode and timing changes: **249 passed, 1 skipped**, GitHub Actions run [46614888030](https://github.com/ayabenz/nav2015-agent/actions/runs/46614888030), tested commit `6a8a910b`.
+- Workflow guard was subsequently adjusted to allow only the two execution-optimization files (`business_inventory.py`, `intelligence.py`) while keeping all other `src/nav_ai` changes blocked against the existing manifest baseline. Workflow indentation was corrected in commit `496a053c`.
+- Remaining verification: the next parallel run must pass worker preflight (`compileall` + CLI flag check) and complete a candidate batch. Existing run `46613844912` is pinned to `f55fda42` and still uses the pre-optimization implementation.

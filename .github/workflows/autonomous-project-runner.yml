@@ -7,6 +7,7 @@ on:
     branches: [datascrip, main]
     paths:
       - ".github/workflows/autonomous-project-runner.yml"
+      - ".github/workflows/nav-extended-entrypoint-validation.yml"
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
       - "tests/**"
@@ -291,9 +292,14 @@ jobs:
                 } else if (completed.conclusion !== "success" && !comparisonTooLarge) {
                   const relevantFailure = completed.name === "NAV Agent Tests"
                     ? path => path.startsWith("src/") || path.startsWith("tests/") || path.startsWith("scripts/") || ["pyproject.toml", "requirements.txt"].includes(path)
-                    : path => inventoryRelevantPaths.some(pattern => pattern.test(path));
+                    : completed.name === "NAV Extended Entry-point Runtime Validation"
+                      ? path => validationRelevantPaths.some(pattern => pattern.test(path))
+                      : path => inventoryRelevantPaths.some(pattern => pattern.test(path));
                   if (changedSinceRun.some(relevantFailure)) {
                     core.notice(`Ignoring superseded failure for ${completed.name}; relevant source changed after that run.`);
+                    if (completed.name === "NAV Extended Entry-point Runtime Validation" && !(await isActive(workflows.validation))) {
+                      await dispatch(workflows.validation);
+                    }
                     return;
                   }
                 }

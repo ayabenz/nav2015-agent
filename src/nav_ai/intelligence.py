@@ -376,6 +376,7 @@ def main(argv: list[str] | None = None) -> int:
     inventory.add_argument("--skip-global-analysis", action="store_true", help="use previously generated global analysis artifacts; requires --global-analysis-dir")
     inventory.add_argument("--global-analysis-dir", type=Path, help="directory containing the immutable Global Analysis artifact files")
     inventory.add_argument("--global-analysis-only", action="store_true", help="build global analysis artifacts and exit without tracing candidates")
+    inventory.add_argument("--expected-global-fingerprint", help="required source fingerprint for artifact verification in candidate-only mode")
     inventory.add_argument("--job-queue-snapshot", type=Path, help="optional JSON export of Job Queue Entry configuration; Parameter String is redacted in reports")
 
     trace = sub.add_parser("trace", help="trace reachable CALL procedures and discover their source exports")
@@ -715,6 +716,8 @@ def main(argv: list[str] | None = None) -> int:
                         raise ValueError("--skip-global-analysis and --global-analysis-only cannot be combined")
                     if args.skip_global_analysis and args.global_analysis_dir is None:
                         raise ValueError("--skip-global-analysis requires --global-analysis-dir; workers may not silently omit global analysis")
+                    if args.skip_global_analysis and not args.expected_global_fingerprint:
+                        raise ValueError("--skip-global-analysis requires --expected-global-fingerprint")
                     job_queue_snapshot = (
                         json.loads(args.job_queue_snapshot.read_text(encoding="utf-8"))
                         if args.job_queue_snapshot else None
@@ -731,6 +734,7 @@ def main(argv: list[str] | None = None) -> int:
                             include_global_analysis=not args.skip_global_analysis,
                             global_analysis_dir=args.global_analysis_dir,
                             global_analysis_only=args.global_analysis_only,
+                            expected_global_fingerprint=args.expected_global_fingerprint,
                         )
                     if args.global_analysis_only:
                         print(f"Global analysis artifacts: {output_dir}")

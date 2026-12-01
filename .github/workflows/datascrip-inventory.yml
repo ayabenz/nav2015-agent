@@ -220,6 +220,21 @@ jobs:
           echo "Dispatching next inventory batch: offset=$next_offset limit=$batch_size"
           gh workflow run datascrip-inventory.yml --ref datascrip -f offset="$next_offset" -f limit="$batch_size"
 
+      - name: Dispatch 5-worker parallel inventory
+        if: success() && steps.publish.outputs.dispatch_allowed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          blocked="$(python -c 'import json; print(str(json.load(open("reports/datascrip/business_process/batch_state.json"))["blocked"]).lower())')"
+          complete="$(python -c 'import json; print(str(json.load(open("reports/datascrip/business_process/batch_state.json"))["complete"]).lower())')"
+          next_offset="$(python -c 'import json; print(json.load(open("reports/datascrip/business_process/batch_state.json"))["next_offset"])')"
+          batch_size="$(python -c 'import json; print(json.load(open("reports/datascrip/business_process/batch_state.json"))["batch_size"])')"
+          if [ "$blocked" = "true" ]; then exit 1; fi
+          if [ "$complete" = "true" ]; then exit 0; fi
+          gh workflow run datascrip-inventory-parallel.yml --ref datascrip -f start_offset="$next_offset" -f batch_size="$batch_size" -f source_serial_run_id="$GITHUB_RUN_ID"
+
       - name: Upload inventory artifact
         if: always()
         uses: actions/upload-artifact@v4

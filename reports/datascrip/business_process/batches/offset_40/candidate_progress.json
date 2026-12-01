@@ -1,0 +1,76 @@
+{
+  "company": "batches",
+  "candidate_count": 10,
+  "total_candidate_count": 785,
+  "offset": 40,
+  "completed_count": 10,
+  "current_candidate": null,
+  "traces": {
+    "Report 50036": {
+      "status": "generated",
+      "report": "objects/Report_50036.md",
+      "procedure_count": 6,
+      "truncated": false
+    },
+    "Report 50039": {
+      "status": "generated",
+      "report": "objects/Report_50039.md",
+      "procedure_count": 8,
+      "truncated": false
+    },
+    "Report 50120": {
+      "status": "generated",
+      "report": "objects/Report_50120.md",
+      "procedure_count": 8,
+      "truncated": false
+    },
+    "Report 50121": {
+      "status": "generated",
+      "report": "objects/Report_50121.md",
+      "procedure_count": 8,
+      "truncated": false
+    },
+    "Report 50122": {
+      "status": "generated",
+      "report": "objects/Report_50122.md",
+      "procedure_count": 8,
+      "truncated": false
+    },
+    "Report 50344": {
+      "status": "generated",
+      "report": "objects/Report_50344.md",
+      "procedure_count": 8,
+      "truncated": false
+    },
+    "Page 50081": {
+      "status": "generated",
+      "report": "objects/Page_50081.md",
+      "procedure_count": 6,
+      "truncated": false
+    },
+    "Page 50116": {
+      "status": "generated",
+      "report": "objects/Page_50116.md",
+      "procedure_count": 14,
+      "truncated": false
+    },
+    "Page 50120": {
+      "status": "unavailable",
+      "error": "Object has no indexed procedures or object-scope calls: Page 50120"
+    },
+    "Page 50289": {
+      "status": "generated",
+      "report": "objects/Page_50289.md",
+      "procedure_count": 13,
+      "truncated": false
+    }
+  },
+  "trace_failures": {
+    "Page 50120": {
+      "error": "Object has no indexed procedures or object-scope calls: Page 50120"
+    }
+  },
+  "batch_complete": true,
+  "complete": false,
+  "runtime_evaluated": false
+}

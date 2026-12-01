@@ -170,7 +170,7 @@ def ingest_directory(
             object_source = parsed.setdefault("source", {})
             object_source["file"] = relative
             object_source["original_path"] = str(path)
-            member_hash = object_source.get("sha256") or source_hash
+            member_hash = object_source.get("member_sha256") or source_hash
             snapshot = snapshots_dir / member_hash[:16] / (
                 Path(object_source.get("zip_member", path.name)).name
             )

@@ -24,7 +24,7 @@ on:
       - NAV Agent Tests
       - NAV Extended Entry-point Runtime Validation
       - NAV Datascrip Global Business Process Analysis
-      - NAV Datascrip Business Process Inventory (5 workers)
+      - NAV Datascrip Business Process Inventory (6 workers)
     types: [completed]
     branches: [datascrip]
 
@@ -284,7 +284,7 @@ jobs:
                 comparisonTooLarge = Boolean(comparison.data.too_large);
                 const inventoryOutputOnly = [
                   "NAV Datascrip Global Business Process Analysis",
-                  "NAV Datascrip Business Process Inventory (5 workers)"
+                  "NAV Datascrip Business Process Inventory (6 workers)"
                 ].includes(completed.name) && !comparisonTooLarge &&
                   !changedSinceRun.some(path => inventoryRelevantPaths.some(pattern => pattern.test(path)));
                 if (inventoryOutputOnly) {
@@ -372,7 +372,7 @@ jobs:
                 await dispatchParallelInventory(state, artifact.run_id, fingerprint);
                 return;
               }
-              if (completed.name === "NAV Datascrip Business Process Inventory (5 workers)") {
+              if (completed.name === "NAV Datascrip Business Process Inventory (6 workers)") {
                 const state = await readBatchState();
                 if (!state) throw new Error("Parallel inventory completed without a batch checkpoint.");
                 if (state.blocked) { core.setFailed("Parallel inventory checkpoint is blocked; automatic progression paused."); return; }

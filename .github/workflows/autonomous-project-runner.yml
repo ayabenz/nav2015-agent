@@ -8,6 +8,8 @@ on:
     paths:
       - ".github/workflows/autonomous-project-runner.yml"
       - ".github/workflows/nav-extended-entrypoint-validation.yml"
+      - ".github/workflows/datascrip-global-analysis.yml"
+      - ".github/workflows/datascrip-inventory-parallel.yml"
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
       - "tests/**"
@@ -68,6 +70,7 @@ jobs:
               /^data\/input\/datascrip\/datascrip\.zip$/,
               /^data\/depgraph\/datascrip\/depgraph\.db$/,
               /^scripts\/verify_inventory_fingerprint\.py$/,
+              /^\.github\/workflows\/datascrip-(global-analysis|inventory-parallel)\.yml$/,
             ];
             const event = context.eventName;
             const completed = context.payload.workflow_run;

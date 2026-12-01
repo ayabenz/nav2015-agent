@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-PARSER_VERSION = "0.2.0"
+PARSER_VERSION = "0.3.0"
 OBJECT_RE = re.compile(r"^OBJECT\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\s+(\d+)\s+(.+?)\s*$", re.I | re.M)
 SECTION_RE = re.compile(r"^  ([A-Z][A-Z0-9 -]*)\s*$")
 PROC_RE = re.compile(r"^\s*(LOCAL\s+)?PROCEDURE\s+(.+?)\s*$", re.I)

@@ -137,7 +137,18 @@ jobs:
           previous_sha = previous.get("source_sha")
           if previous_sha and subprocess.run(["git", "cat-file", "-e", previous_sha + "^{commit}"]).returncode == 0:
               diff = subprocess.run(["git", "diff", "--quiet", previous_sha, source_sha, "--", *compatible_paths])
-              compatible = diff.returncode == 0 and reviewed_orchestration_unchanged
+              legacy_compatible_config = {
+                  "candidate_catalog": "all", "min_similarity": 0.25,
+                  "max_depth": 2, "max_nodes": 150,
+                  "max_interprocedural_depth": 1, "analyze_conditions": True,
+                  "include_standard": False
+              }
+              current_config = json.loads(Path("global-analysis/manifest.json").read_text())["analysis_config"]
+              compatible = (
+                  diff.returncode == 0
+                  and reviewed_orchestration_unchanged
+                  and current_config == legacy_compatible_config
+              )
           same_catalog = (
               int(previous.get("total_candidate_count", -1)) == int(summary["candidate_count"])
               and int(previous.get("batch_size", 10)) == 10

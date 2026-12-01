@@ -1,7 +1,7 @@
 # NAV 2015 Agent — Roadmap & Validation Tracker
 
 **Branch:** `datascrip`  
-**Last updated:** 2026-11-27  
+**Last updated:** 2026-12-01
 **Project:** NAV Enterprise AI — Phase 1 source-analysis foundation and Datascrip stocktake audit  
 **Tracker rule:** Only mark a test PASS/FAIL when its execution output or NAV evidence is recorded. Static source findings are not runtime test results.
 
@@ -438,3 +438,23 @@ These are separate historical runs with different collection scopes. They must n
 
 **Evidence boundary:** source-level typed calls, RUN expressions, subscriber attributes, Job Queue references and field trigger bodies are static declarations. None proves runtime invocation. Actual configured Job Queue rows require an explicitly supplied NAV snapshot; runtime invocation requires execution telemetry or equivalent evidence.
 
+<!-- AUTO-EXECUTION-SNAPSHOT:START -->
+## Automated execution snapshot
+
+- Snapshot branch: datascrip.
+- Current source HEAD: 584e71ca258e ([commit](https://github.com/ayabenz/nav2015-agent/commit/584e71ca258e665944b2d324ff8b3b76261ed776)).
+- Runner execution ID: 46551265978.
+- Inventory: IN PROGRESS; 785 candidates; next offset 10; batch size 10; source 5d7c35f05846.
+- The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
+
+| Workflow | Latest status | Run | Tested commit |
+|---|---|---|---|
+| Python tests | completed / success | [#824](https://github.com/ayabenz/nav2015-agent/actions/runs/46551038051) | 10a58bab21d6 |
+| Extended entry-point validation | in_progress / pending | [#25](https://github.com/ayabenz/nav2015-agent/actions/runs/46551041076) | 10a58bab21d6 |
+| Business Process Inventory | completed / failure | [#36](https://github.com/ayabenz/nav2015-agent/actions/runs/46531884536) | 2a2bbd1ac56a |
+| Autonomous runner | in_progress / pending | [#100](https://github.com/ayabenz/nav2015-agent/actions/runs/46551265978) | 584e71ca258e |
+| OpenCode auto-repair | completed / skipped | [#25](https://github.com/ayabenz/nav2015-agent/actions/runs/46548104313) | 7a6afab57308 |
+
+- Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.
+- Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.
+<!-- AUTO-EXECUTION-SNAPSHOT:END -->

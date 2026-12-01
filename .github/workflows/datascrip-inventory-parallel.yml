@@ -18,6 +18,14 @@ on:
         required: false
         type: string
         default: ""
+      global_analysis_run_id:
+        description: "Successful Global Analysis workflow run containing the immutable artifact"
+        required: true
+        type: string
+      global_fingerprint:
+        description: "Expected source/analyzer/configuration fingerprint"
+        required: true
+        type: string
 
 permissions:
   actions: write
@@ -35,6 +43,7 @@ jobs:
       source_sha: ${{ steps.plan.outputs.source_sha }}
       total: ${{ steps.plan.outputs.total }}
       batch_size: ${{ steps.plan.outputs.batch_size }}
+      global_fingerprint: ${{ inputs.global_fingerprint }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,6 +64,7 @@ jobs:
         env:
           REQUESTED_OFFSET: ${{ inputs.start_offset || 0 }}
           REQUESTED_BATCH_SIZE: ${{ inputs.batch_size || 10 }}
+          GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
         run: |
           python - <<'PY'
           import json, os, subprocess
@@ -65,6 +75,8 @@ jobs:
           batch = int(os.environ["REQUESTED_BATCH_SIZE"])
           requested = int(os.environ["REQUESTED_OFFSET"])
           offset = int(state.get("next_offset", 0)) if requested == 0 else requested
+          if not os.environ.get("GLOBAL_FINGERPRINT"):
+              raise SystemExit("A verified Global Analysis fingerprint is required.")
           if batch < 1 or batch > 50:
               raise SystemExit("batch_size must be between 1 and 50")
           if total < 1:
@@ -102,11 +114,13 @@ jobs:
           print("source_sha=" + source_sha)
           print("total=" + str(total))
           print("batch_size=" + str(batch))
+          print("global_fingerprint=" + os.environ["GLOBAL_FINGERPRINT"])
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("matrix=" + json.dumps({"offset": offsets}) + "\n")
               f.write("source_sha=" + source_sha + "\n")
               f.write("total=" + str(total) + "\n")
               f.write("batch_size=" + str(batch) + "\n")
+              f.write("global_fingerprint=" + os.environ["GLOBAL_FINGERPRINT"] + "\n")
           PY
 
   workers:
@@ -120,6 +134,8 @@ jobs:
     env:
       INVENTORY_OFFSET: ${{ matrix.offset }}
       INVENTORY_LIMIT: ${{ needs.prepare.outputs.batch_size }}
+      GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+      GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -138,6 +154,36 @@ jobs:
           echo "Checked out source revision: $actual"
           test "$actual" = "$EXPECTED_SOURCE_SHA"
           test -s data/input/datascrip/datascrip.zip
+      - name: Download immutable Global Analysis artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nav-datascrip-global-${{ inputs.global_fingerprint }}
+          run-id: ${{ inputs.global_analysis_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+      - name: Verify Global Analysis artifact identity and checksums
+        env:
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path("global-analysis")
+          manifest = json.loads((root / "manifest.json").read_text())
+          if manifest.get("complete") is not True:
+              raise SystemExit("Global Analysis artifact is not complete")
+          if manifest.get("source_sha") != os.environ["EXPECTED_SOURCE_SHA"]:
+              raise SystemExit("Global Analysis source commit does not match worker checkout")
+          if manifest.get("source_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]:
+              raise SystemExit("Global Analysis fingerprint mismatch")
+          for name, expected in manifest.get("files", {}).items():
+              path = root / name
+              if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                  raise SystemExit(f"Global Analysis artifact checksum mismatch: {name}")
+          print(f"Verified Global Analysis artifact: {manifest['source_fingerprint']}")
+          PY
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -161,6 +207,8 @@ jobs:
             --max-nodes 150 \
             --max-interprocedural-depth 1 \
             --skip-global-analysis \
+            --global-analysis-dir "global-analysis" \
+            --expected-global-fingerprint "$GLOBAL_FINGERPRINT" \
             --output-dir "$output_dir"
           test -s "$output_dir/candidate_progress.json"
           test -s "$output_dir/process_inventory.json"
@@ -189,6 +237,7 @@ jobs:
         env:
           EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_TOTAL: ${{ needs.prepare.outputs.total }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
           BATCH_SIZE: ${{ needs.prepare.outputs.batch_size }}
         run: |
           python - <<'PY'
@@ -221,6 +270,8 @@ jobs:
                   raise SystemExit(f"Batch offset {offset} already exists in the global manifest.")
               if int(progress["total_candidate_count"]) != total:
                   raise SystemExit(f"Candidate catalog mismatch at offset {offset}.")
+              if progress.get("global_analysis_fingerprint") != os.environ.get("EXPECTED_GLOBAL_FINGERPRINT"):
+                  raise SystemExit(f"Global Analysis fingerprint mismatch at offset {offset}.")
               if offset < int(state["next_offset"]) or offset >= total:
                   raise SystemExit(f"Out-of-range or overlapping batch offset {offset}.")
               entry = {
@@ -261,6 +312,8 @@ jobs:
           complete = next_offset == total
           state.update({
               "analysis_commit_sha": expected_source,
+              "global_analysis_fingerprint": os.environ["EXPECTED_GLOBAL_FINGERPRINT"],
+              "global_analysis_run_id": os.environ.get("GLOBAL_ANALYSIS_RUN_ID"),
               "batch_size": batch_size,
               "last_offset": max(int(x["offset"]) for x in new_batches),
               "next_offset": next_offset,
@@ -281,7 +334,8 @@ jobs:
               "remaining_candidate_count": total - len(covered),
               "complete": complete,
               "source_sha": expected_source,
-              "worker_limit": 5,
+              "global_analysis_fingerprint": os.environ["EXPECTED_GLOBAL_FINGERPRINT"],
+              "global_analysis_run_id": os.environ.get("GLOBAL_ANALYSIS_RUN_ID"),
               "batches": all_batches,
           }
           Path("reports/datascrip/business_process/parallel_batch_index.json").write_text(json.dumps(index, indent=2) + "\n")

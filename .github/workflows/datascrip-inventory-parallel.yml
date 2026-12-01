@@ -77,6 +77,8 @@ jobs:
           offset = int(state.get("next_offset", 0)) if requested == 0 else requested
           if not os.environ.get("GLOBAL_FINGERPRINT"):
               raise SystemExit("A verified Global Analysis fingerprint is required.")
+          if state.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]:
+              raise SystemExit("Global inventory checkpoint does not match the requested Global Analysis fingerprint.")
           if batch < 1 or batch > 50:
               raise SystemExit("batch_size must be between 1 and 50")
           if total < 1:
@@ -273,6 +275,8 @@ jobs:
                   raise SystemExit(f"Candidate catalog mismatch at offset {offset}.")
               if progress.get("global_analysis_fingerprint") != os.environ.get("EXPECTED_GLOBAL_FINGERPRINT"):
                   raise SystemExit(f"Global Analysis fingerprint mismatch at offset {offset}.")
+              if inventory.get("global_analysis_fingerprint") != os.environ.get("EXPECTED_GLOBAL_FINGERPRINT"):
+                  raise SystemExit(f"Inventory payload fingerprint mismatch at offset {offset}.")
               if offset < int(state["next_offset"]) or offset >= total:
                   raise SystemExit(f"Out-of-range or overlapping batch offset {offset}.")
               entry = {

@@ -1,0 +1,281 @@
+name: NAV Datascrip Business Process Inventory (5 workers)
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: "Candidates per worker batch"
+        required: true
+        type: number
+        default: 10
+      start_offset:
+        description: "Resume offset; defaults to the global manifest next_offset"
+        required: false
+        type: number
+        default: 0
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: datascrip-business-process-inventory-parallel
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      source_sha: ${{ steps.plan.outputs.source_sha }}
+      total: ${{ steps.plan.outputs.total }}
+      batch_size: ${{ steps.plan.outputs.batch_size }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+      - name: Ensure serial inventory is idle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          active="$(gh run list --workflow datascrip-inventory.yml --branch datascrip --json databaseId,status --jq '[.[] | select(.status == "in_progress" or .status == "queued")] | length')"
+          if [ "$active" -gt 0 ]; then
+            echo "::error::Serial inventory workflow is still active. Wait for it to finish before starting parallel workers."
+            exit 1
+          fi
+      - id: plan
+        name: Build deterministic batch matrix from global checkpoint
+        env:
+          REQUESTED_OFFSET: ${{ inputs.start_offset }}
+          REQUESTED_BATCH_SIZE: ${{ inputs.batch_size }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          p = Path("reports/datascrip/business_process/batch_state.json")
+          state = json.loads(p.read_text()) if p.exists() else {}
+          total = int(state.get("total_candidate_count", 0))
+          batch = int(os.environ["REQUESTED_BATCH_SIZE"])
+          requested = int(os.environ["REQUESTED_OFFSET"])
+          offset = int(state.get("next_offset", 0)) if requested == 0 else requested
+          if batch < 1 or batch > 50:
+              raise SystemExit("batch_size must be between 1 and 50")
+          if total < 1:
+              raise SystemExit("Global inventory manifest is missing candidate count; run serial inventory bootstrap first.")
+          if state.get("blocked"):
+              raise SystemExit("Global inventory manifest is blocked; resolve it before parallel processing.")
+          if state.get("complete"):
+              raise SystemExit("Global inventory is already complete.")
+          if offset != int(state.get("next_offset", 0)):
+              raise SystemExit(f"Resume offset {offset} must equal manifest next_offset {state.get('next_offset')}.")
+          source_sha = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
+          offsets = list(range(offset, total, batch))
+          if not offsets:
+              raise SystemExit("No remaining candidates.")
+          print("matrix=" + json.dumps({"offset": offsets}))
+          print("source_sha=" + source_sha)
+          print("total=" + str(total))
+          print("batch_size=" + str(batch))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps({"offset": offsets}) + "\n")
+              f.write("source_sha=" + source_sha + "\n")
+              f.write("total=" + str(total) + "\n")
+              f.write("batch_size=" + str(batch) + "\n")
+          PY
+
+  workers:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    env:
+      INVENTORY_OFFSET: ${{ matrix.offset }}
+      INVENTORY_LIMIT: ${{ needs.prepare.outputs.batch_size }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install NAV AI project
+        run: python -m pip install -e ".[dev]"
+      - name: Verify immutable source revision
+        run: |
+          actual="$(git rev-parse HEAD)"
+          expected="${{ needs.prepare.outputs.source_sha }}"
+          test "$actual" = "$expected"
+          test -s data/input/datascrip/datascrip.zip
+      - name: Run assigned inventory batch
+        run: |
+          output_dir="reports/datascrip/business_process/parallel_runs/run_${GITHUB_RUN_ID}/offset_${INVENTORY_OFFSET}"
+          mkdir -p "$output_dir"
+          echo "INVENTORY_OUTPUT_DIR=$output_dir" >> "$GITHUB_ENV"
+          nav-intel --company datascrip inventory \
+            --source-root "data/input/datascrip/datascrip.zip" \
+            --offset "$INVENTORY_OFFSET" \
+            --limit "$INVENTORY_LIMIT" \
+            --max-depth 2 \
+            --max-nodes 150 \
+            --max-interprocedural-depth 1 \
+            --output-dir "$output_dir"
+          test -s "$output_dir/candidate_progress.json"
+          test -s "$output_dir/process_inventory.json"
+          test -s "$output_dir/process_inventory.md"
+      - name: Upload isolated batch result
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventory-offset-${{ matrix.offset }}
+          path: ${{ env.INVENTORY_OUTPUT_DIR }}
+          if-no-files-found: error
+          retention-days: 30
+
+  aggregate:
+    needs: [prepare, workers]
+    if: always() && needs.prepare.result == 'success' && needs.workers.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: inventory-offset-*
+          path: parallel-results
+      - name: Validate all batches and build one global checkpoint
+        env:
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_TOTAL: ${{ needs.prepare.outputs.total }}
+          BATCH_SIZE: ${{ needs.prepare.outputs.batch_size }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path("parallel-results")
+          state_path = Path("reports/datascrip/business_process/batch_state.json")
+          state = json.loads(state_path.read_text())
+          expected_source = os.environ["EXPECTED_SOURCE_SHA"]
+          total = int(os.environ["EXPECTED_TOTAL"])
+          batch_size = int(os.environ["BATCH_SIZE"])
+          if state.get("source_sha") not in (expected_source,):
+              raise SystemExit("Source revision changed since the checkpoint; refusing to mix inventories.")
+          existing = {int(x["offset"]): x for x in state.get("batches", [])}
+          new_batches = []
+          for artifact in sorted(root.iterdir()):
+              if not artifact.is_dir():
+                  continue
+              progress_files = list(artifact.rglob("candidate_progress.json"))
+              inventory_files = list(artifact.rglob("process_inventory.json"))
+              markdown_files = list(artifact.rglob("process_inventory.md"))
+              if len(progress_files) != 1 or len(inventory_files) != 1 or len(markdown_files) != 1:
+                  raise SystemExit(f"Incomplete artifact structure: {artifact}")
+              progress = json.loads(progress_files[0].read_text())
+              inventory = json.loads(inventory_files[0].read_text())
+              offset = int(progress["offset"])
+              completed = int(progress["completed_count"])
+              if not progress.get("batch_complete") or completed <= 0:
+                  raise SystemExit(f"Batch offset {offset} did not complete.")
+              if offset in existing:
+                  raise SystemExit(f"Batch offset {offset} already exists in the global manifest.")
+              if int(progress["total_candidate_count"]) != total:
+                  raise SystemExit(f"Candidate catalog mismatch at offset {offset}.")
+              if offset < int(state["next_offset"]) or offset >= total:
+                  raise SystemExit(f"Out-of-range or overlapping batch offset {offset}.")
+              entry = {
+                  "offset": offset, "limit": batch_size,
+                  "completed_count": completed,
+                  "candidate_count": int(progress["candidate_count"]),
+                  "trace_success_count": int(inventory["trace_success_count"]),
+                  "trace_failure_count": int(inventory["trace_failure_count"]),
+                  "run_id": os.environ["GITHUB_RUN_ID"],
+                  "run_url": f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}',
+                  "worker_artifact": artifact.name,
+              }
+              new_batches.append(entry)
+              dest = Path("reports/datascrip/business_process/batches") / f"offset_{offset}"
+              dest.mkdir(parents=True, exist_ok=True)
+              for source in (progress_files[0], markdown_files[0]):
+                  (dest / source.name).write_bytes(source.read_bytes())
+              (dest / "worker_artifact.txt").write_text(artifact.name + "\n")
+          if not new_batches:
+              raise SystemExit("No worker artifacts were found.")
+          all_batches = list(existing.values()) + new_batches
+          all_batches.sort(key=lambda x: int(x["offset"]))
+          covered = []
+          for item in all_batches:
+              covered.extend(range(int(item["offset"]), int(item["offset"]) + int(item["completed_count"])))
+          if len(covered) != len(set(covered)):
+              raise SystemExit("Duplicate candidate coverage detected.")
+          if any(x < 0 or x >= total for x in covered):
+              raise SystemExit("Candidate coverage outside catalog bounds.")
+          next_offset = max(covered) + 1 if covered else 0
+          complete = len(covered) == total and set(covered) == set(range(total))
+          state.update({
+              "source_sha": expected_source,
+              "batch_size": batch_size,
+              "last_offset": max(int(x["offset"]) for x in new_batches),
+              "next_offset": next_offset,
+              "complete": complete,
+              "blocked": False,
+              "batches": all_batches,
+              "aggregate_trace_success_count": sum(int(x["trace_success_count"]) for x in all_batches),
+              "aggregate_trace_failure_count": sum(int(x["trace_failure_count"]) for x in all_batches),
+              "runtime_evaluated": False,
+              "execution_mode": "parallel",
+              "worker_limit": 5,
+              "last_parallel_run_id": os.environ["GITHUB_RUN_ID"],
+          })
+          state_path.write_text(json.dumps(state, indent=2) + "\n")
+          index = {
+              "total_candidate_count": total,
+              "covered_candidate_count": len(covered),
+              "remaining_candidate_count": total - len(covered),
+              "complete": complete,
+              "source_sha": expected_source,
+              "worker_limit": 5,
+              "batches": all_batches,
+          }
+          Path("reports/datascrip/business_process/parallel_batch_index.json").write_text(json.dumps(index, indent=2) + "\n")
+          lines = ["# Business Process Inventory — Parallel Batch Index", "",
+                   f"- Candidates covered: {len(covered)}/{total}",
+                   f"- Remaining: {total-len(covered)}",
+                   f"- Workers: 5",
+                   f"- Source revision: `{expected_source}`",
+                   f"- Complete: {str(complete).lower()}", "",
+                   "| Offset | Completed | Trace success | Trace failure | Artifact |",
+                   "|---:|---:|---:|---:|---|"]
+          for x in all_batches:
+              lines.append(f'| {x["offset"]} | {x["completed_count"]} | {x["trace_success_count"]} | {x["trace_failure_count"]} | {x.get("worker_artifact","prior-run")} |')
+          Path("reports/datascrip/business_process/parallel_batch_index.md").write_text("\n".join(lines) + "\n")
+          print(json.dumps(index, indent=2))
+          PY
+      - name: Publish aggregated checkpoint and batch evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process/batch_state.json reports/datascrip/business_process/parallel_batch_index.*
+          git add reports/datascrip/business_process/batches/
+          git commit -m "Aggregate parallel Datascrip business process inventory batches"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip
+      - name: Upload aggregate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datascrip-parallel-inventory-aggregate
+          path: reports/datascrip/business_process/
+          retention-days: 30
+
+  repair-on-failure:
+    needs: [prepare, workers, aggregate]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch bounded repair
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run opencode-auto-repair.yml --ref datascrip -f task="Diagnose failed 5-worker Datascrip Business Process Inventory run $GITHUB_RUN_ID. Preserve successful isolated worker artifacts, inspect failed offsets, repair and resume only missing offsets from the verified global checkpoint. Do not reset completed batches or merge to main." -f target_branch=datascrip

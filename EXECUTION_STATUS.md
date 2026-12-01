@@ -339,18 +339,18 @@ The corrected full-source validation completed successfully at run [46528341108]
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 491746be0de8 ([commit](https://github.com/ayabenz/nav2015-agent/commit/491746be0de8e3c93b796794bc378801373faf84)).
-- Runner execution ID: 46689620149.
+- Current source HEAD: 8cbf47c53034 ([commit](https://github.com/ayabenz/nav2015-agent/commit/8cbf47c530343493405789f31aa8593ad427d05b)).
+- Runner execution ID: 46690040135.
 - Inventory: IN PROGRESS; 785 candidates; next offset 50; batch size 10; source bc8828ed720d.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | completed / success | [#855](https://github.com/ayabenz/nav2015-agent/actions/runs/46689499222) | 26544a3f5d63 |
+| Python tests | in_progress / pending | [#857](https://github.com/ayabenz/nav2015-agent/actions/runs/46689983991) | e5e8a1658788 |
 | Extended entry-point validation | in_progress / pending | [#36](https://github.com/ayabenz/nav2015-agent/actions/runs/46687838414) | 2fa14a486665 |
 | Business Process Inventory | completed / cancelled | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46616554813) | 8f83bbfd855f |
-| Autonomous runner | completed / failure | [#142](https://github.com/ayabenz/nav2015-agent/actions/runs/46689648568) | 491746be0de8 |
-| OpenCode auto-repair | in_progress / pending | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
+| Autonomous runner | completed / failure | [#145](https://github.com/ayabenz/nav2015-agent/actions/runs/46690002584) | 8cbf47c53034 |
+| OpenCode auto-repair | completed / cancelled | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
 
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.
 - Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.

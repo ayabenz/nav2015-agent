@@ -426,3 +426,29 @@ The corrected full-source validation completed successfully at run [46528341108]
 - First end-to-end incremental-analysis workflow run [46584818939](https://github.com/ayabenz/nav2015-agent/actions/runs/46584818939) completed successfully: regression tests, ingestion, symbol index, semantic diff, source audit, dependency graph, delta summary and evidence artifact all passed. Artifact: `nav-incremental-analysis-46584818939`.
 - Persistent GitHub Actions cache restore/save was added after that first successful run. A subsequent cache-enabled workflow run is being exercised; do not claim cross-run cache reuse verified until the cache-save step succeeds and a later run demonstrates reuse.
 - Full downstream rebuild remains intentional in this first increment: symbol index, semantic diff, audit and dependency graph are refreshed completely. Object-level incremental updates and selective business-process trace refresh remain open.
+
+
+## Failed 5-worker inventory run 46593379632 — diagnosis (2026-12-01)
+
+### Failed workflow
+- Workflow: NAV Datascrip Business Process Inventory (5 workers) (`datascrip-inventory-parallel.yml`)
+- Run: 46593379632, commit `bc8828ed720d7d3202e4b2566d5d6a27c92a94db`, conclusion `failure`, event `workflow_dispatch` on `datascrip`.
+- Ran 2026-12-01T06:49:01Z to 08:28:35Z. `prepare` succeeded; `aggregate` was skipped because workers failed.
+
+### Root cause
+Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEAD` at prepare time = `bc8828ed`) via `ref: ${{ needs.prepare.outputs.source_sha }}`, then verify `git rev-parse HEAD == source_sha`. The worker checkout used the default `fetch-depth: 1`, which fetches only the branch tip. While the run was in flight, `datascrip` advanced past `bc8828ed` (commits `bcdfe74`, `8e0b1cb`, `88a9369`, `8c5fec3`, `8f4d8af`), so `bc8828ed` was no longer fetchable and checkout fell back to the branch tip. The revision-mismatch check then failed.
+
+### Per-worker outcome
+- Successful (artifacts preserved): offsets 40, 50, 70, 80, 90, 100. Isolated worker artifacts downloaded to `/tmp/opencode/preserved_artifacts/offset_<n>.zip` (valid zips containing `candidate_progress.json`, `process_inventory.json`, `process_inventory.md`, `objects/`, `clusters/`).
+- Worker 60 (offset 60): passed revision verification, traced all 10 candidates, but the runner shut down/canceled before artifact upload — work lost, no artifact.
+- Failed at revision check: offsets 110, 120, ... 780 (each failed in ~20s at `Verify immutable source revision`). Offset 40 was also processed by the serial run 46596127081 (commit `8c5fec3`), duplicating the parallel worker's offset-40 work.
+
+### Fix
+- `.github/workflows/datascrip-inventory-parallel.yml`: workers checkout now uses `fetch-depth: 0` so the prepare-captured SHA remains fetchable regardless of branch advancement between `prepare` and worker startup.
+
+### Verified global checkpoint and resume
+- `reports/datascrip/business_process/batch_state.json`: 785 total candidates, batches 0/10/20/30/40 committed, `next_offset=50`, `complete=false`, `blocked=false`. Aggregate: 49 trace successes, 1 trace failure (offset 40 had 1 unavailable trace).
+- Resume only missing offsets from `next_offset=50`; do not reset completed batches 0-40. Offsets 50-780 remain to be processed (50, 70, 80, 90, 100 have preserved parallel artifacts but are not yet in the verified checkpoint; 60 and 110-780 need to be re-run).
+- Regression test: `tests/test_business_inventory.py::test_resume_from_next_offset_is_disjoint_and_contiguous` verifies a resumed batch does not repeat a prior offset and leaves no coverage gap.
+- Local tests: **249 passed, 1 skipped**.
+- Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).

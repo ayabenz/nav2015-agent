@@ -139,3 +139,68 @@ def test_inventory_offset_writes_a_disjoint_batch_checkpoint(tmp_path):
     assert progress["batch_complete"] is True
     assert progress["complete"] is False
     assert progress["runtime_evaluated"] is False
+
+
+def test_resume_from_next_offset_is_disjoint_and_contiguous(tmp_path):
+    """Resume from a verified next_offset must not re-trace an earlier offset and
+    must leave no gap. Guards against the parallel-run offset-40 duplication where
+    a serial batch and a parallel worker both traced the same offset."""
+    parent = """OBJECT Codeunit 60001 Parent
+{
+  CODE
+  {
+    PROCEDURE Run@1();
+    BEGIN
+      Child.Update;
+    END;
+  }
+}"""
+    child = """OBJECT Codeunit 60002 Child
+{
+  CODE
+  {
+    PROCEDURE Update@1();
+    BEGIN
+      IF Ready THEN
+        MESSAGE('ready');
+      END;
+    END;
+  }
+}"""
+    later = """OBJECT Codeunit 60003 Later
+{
+  CODE
+  {
+    PROCEDURE Run@1();
+    BEGIN
+      MESSAGE('later');
+    END;
+  }
+}"""
+    (tmp_path / "parent.txt").write_text(parent, encoding="utf-8")
+    (tmp_path / "child.txt").write_text(child, encoding="utf-8")
+    (tmp_path / "later.txt").write_text(later, encoding="utf-8")
+    graph = make_graph()
+
+    first = tmp_path / "reports" / "datascrip" / "business_process" / "batch_000"
+    resume = tmp_path / "reports" / "datascrip" / "business_process" / "batch_001"
+    first_result = generate_business_process_inventory(
+        graph, make_symbols(), [str(tmp_path)], first,
+        limit=1, offset=0, max_depth=3, analyze_conditions=True,
+    )
+    resume_result = generate_business_process_inventory(
+        graph, make_symbols(), [str(tmp_path)], resume,
+        limit=1, offset=1, max_depth=3, analyze_conditions=True,
+    )
+    first_obj = first_result["mapping"]["candidates"][0]["object"]
+    resume_obj = resume_result["mapping"]["candidates"][0]["object"]
+    assert first_obj != resume_obj, "resumed batch must not repeat the prior offset"
+    covered = sorted({first_obj, resume_obj})
+    assert covered == ["Codeunit 60001", "Codeunit 60002"], "coverage must start at 0 with no gap"
+    first_progress = __import__("json").loads(
+        (first / "candidate_progress.json").read_text(encoding="utf-8")
+    )
+    resume_progress = __import__("json").loads(
+        (resume / "candidate_progress.json").read_text(encoding="utf-8")
+    )
+    assert first_progress["offset"] + first_progress["completed_count"] == resume_progress["offset"]

@@ -383,3 +383,14 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - First end-to-end incremental-analysis workflow run [46584818939](https://github.com/ayabenz/nav2015-agent/actions/runs/46584818939) completed successfully: regression tests, ingestion, symbol index, semantic diff, source audit, dependency graph, delta summary and evidence artifact all passed. Artifact: `nav-incremental-analysis-46584818939`.
 - Persistent GitHub Actions cache restore/save was added after that first successful run. A subsequent cache-enabled workflow run is being exercised; do not claim cross-run cache reuse verified until the cache-save step succeeds and a later run demonstrates reuse.
 - Full downstream rebuild remains intentional in this first increment: symbol index, semantic diff, audit and dependency graph are refreshed completely. Object-level incremental updates and selective business-process trace refresh remain open.
+
+## Failed 5-worker inventory run 46593379632 — diagnosis (2026-12-01)
+
+- Failed workflow: `NAV Datascrip Business Process Inventory (5 workers)` (`datascrip-inventory-parallel.yml`), run 46593379632, commit `bc8828ed`, conclusion `failure`.
+- Root cause: workers pinned to the `prepare`-captured `source_sha` (`bc8828ed`) via `ref: ${{ needs.prepare.outputs.source_sha }}` but checked out with the default `fetch-depth: 1`. While the run was in flight `datascrip` advanced past `bc8828ed`, so the SHA was no longer fetchable and checkout fell back to the branch tip, failing `Verify immutable source revision`.
+- Fix: workers checkout now uses `fetch-depth: 0` (`datascrip-inventory-parallel.yml`).
+- Successful worker artifacts preserved: offsets 40, 50, 70, 80, 90, 100 (downloaded to `/tmp/opencode/preserved_artifacts/offset_<n>.zip`). Worker 60 traced all 10 candidates but was canceled before artifact upload. Offsets 110-780 failed the revision check.
+- Verified global checkpoint (`batch_state.json`): 785 candidates, batches 0-40 committed, `next_offset=50`, `complete=false`, `blocked=false`. Resume only missing offsets from 50; do not reset completed batches.
+- Regression test added: `tests/test_business_inventory.py::test_resume_from_next_offset_is_disjoint_and_contiguous`.
+- Local tests: **249 passed, 1 skipped**.
+- Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).

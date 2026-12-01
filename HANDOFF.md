@@ -253,3 +253,24 @@ All current counts are static source/graph evidence. They do not prove runtime i
 
 
 - The malformed validation path regex caused main runner failures 46536314434 / 46536376304 as well as datascrip 46536289292. Fixed on both branches (main 0a4dc5df, datascrip ff96a474); subsequent runner runs 46536401921 and 46536392353 passed.
+
+
+## Manual OpenCode repair task — 2026-12-01
+
+### Workflow failure investigation
+- Dispatched as manual OpenCode task. Inspected all datascrip branch workflow runs via GitHub API: no active failure found. All historical workflow failures are superseded by later successful runs or already-fixed YAML repairs.
+- All workflow YAML files parse validly. All local tests pass.
+
+### Line-number bug fix (entrypoint_extended.py)
+- Root cause: `run_source.count("\\n", ...)` and `clean.count("\\n", ...)` counted literal backslash-n instead of actual newlines ("\n") when computing source line numbers for dynamic RUN targets and typed object-variable calls. Every call was reported on the first line of its scope.
+- Fix: changed `"\\n"` to `"\n"` on `src/nav_ai/entrypoint_extended.py:427` and `:482`.
+- Verified: `Worker.DoWork` on source line 6 now reports line 6 (was 1); `CODEUNIT.RUN(Worker)` on source line 5 now reports line 5 (was 1).
+
+### Regression tests added
+- `tests/test_entrypoint_extended.py`: 4 new tests asserting exact source line numbers for typed calls and dynamic RUN calls, including multi-procedure scope isolation.
+
+### Test results
+- Full suite: **248 passed, 1 skipped** (was 244 passed, 1 skipped before the 4 new regression tests).
+
+### Blocker (unchanged)
+- Real NAV runtime execution remains blocked on the non-production NAV 2015 environment (issue #4). Static CI does not prove runtime behavior.

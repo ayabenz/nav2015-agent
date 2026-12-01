@@ -473,3 +473,96 @@ def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
     assert nested["argument_count"] == 1
     assert nested["caller_object"] == "Codeunit 50080"
     assert nested["line"] is not None
+
+
+def test_typed_call_line_number_reports_actual_source_line(tmp_path):
+    graph = sqlite3.connect(":memory:")
+    graph.execute("CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT)")
+    graph.execute("CREATE TABLE procedures(node TEXT PRIMARY KEY, object_node TEXT, name TEXT)")
+    graph.executemany("INSERT INTO objects VALUES(?,?,?,?)", [("Codeunit 50001", "Codeunit", 50001, "Worker")])
+    graph.executemany("INSERT INTO procedures VALUES(?,?,?)", [("Codeunit 50001.DoWork", "Codeunit 50001", "DoWork")])
+    source = tmp_path / "typed_line.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    VAR
+      Worker : Codeunit 50001;
+    BEGIN
+      Worker.DoWork;
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], graph)
+    assert len(result["typed_variable_calls"]) == 1
+    assert result["typed_variable_calls"][0]["line"] == 6
+
+
+def test_typed_call_line_number_across_multiple_procedures(tmp_path):
+    graph = sqlite3.connect(":memory:")
+    graph.execute("CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT)")
+    graph.execute("CREATE TABLE procedures(node TEXT PRIMARY KEY, object_node TEXT, name TEXT)")
+    graph.executemany("INSERT INTO objects VALUES(?,?,?,?)", [("Codeunit 50001", "Codeunit", 50001, "Worker")])
+    graph.executemany("INSERT INTO procedures VALUES(?,?,?)", [("Codeunit 50001.DoWork", "Codeunit 50001", "DoWork")])
+    source = tmp_path / "typed_multi_line.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    LOCAL PROCEDURE First()
+    VAR
+      Worker : Codeunit 50001;
+    BEGIN
+      Worker.DoWork;
+    END;
+
+    LOCAL PROCEDURE Second()
+    VAR
+      Worker : Codeunit 50001;
+    BEGIN
+      Worker.DoWork;
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], graph)
+    by_scope = {item["caller_scope"]: item["line"] for item in result["typed_variable_calls"]}
+    assert by_scope == {"First": 7, "Second": 14}
+
+
+def test_dynamic_run_line_number_reports_actual_source_line(tmp_path):
+    graph = sqlite3.connect(":memory:")
+    graph.execute("CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT)")
+    graph.executemany("INSERT INTO objects VALUES(?,?,?,?)", [("Codeunit 50001", "Codeunit", 50001, "Worker")])
+    source = tmp_path / "run_line.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    BEGIN
+      Worker := 50001;
+      CODEUNIT.RUN(Worker);
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], graph)
+    assert len(result["dynamic_run_targets"]) == 1
+    assert result["dynamic_run_targets"][0]["line"] == 5
+
+
+def test_dynamic_run_line_number_across_multiple_procedures(tmp_path):
+    graph = sqlite3.connect(":memory:")
+    graph.execute("CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT)")
+    graph.executemany("INSERT INTO objects VALUES(?,?,?,?)", [("Codeunit 50001", "Codeunit", 50001, "Worker")])
+    source = tmp_path / "run_multi_line.txt"
+    source.write_text("""OBJECT Codeunit 50002 Subscriber
+  CODE
+    LOCAL PROCEDURE First()
+    VAR
+      RunID : Integer;
+    BEGIN
+      RunID := 50001;
+      CODEUNIT.RUN(RunID);
+    END;
+
+    LOCAL PROCEDURE Second()
+    VAR
+      RunID : Integer;
+    BEGIN
+      RunID := 50001;
+      CODEUNIT.RUN(RunID);
+    END;
+""", encoding="utf-8")
+    result = discover_extended_entrypoints([str(source)], graph)
+    by_scope = {item["caller_scope"]: item["line"] for item in result["dynamic_run_targets"]}
+    assert by_scope == {"First": 8, "Second": 16}

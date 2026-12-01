@@ -285,18 +285,18 @@ All current counts are static source/graph evidence. They do not prove runtime i
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 7a7923aa9193 ([commit](https://github.com/ayabenz/nav2015-agent/commit/7a7923aa919332eb5165d7415b2cdaf78da25900)).
-- Runner execution ID: 46585349355.
+- Current source HEAD: 81c8bea7d538 ([commit](https://github.com/ayabenz/nav2015-agent/commit/81c8bea7d538eb4610caebf6d77403f02d48b28f)).
+- Runner execution ID: 46585406196.
 - Inventory: IN PROGRESS; 785 candidates; next offset 10; batch size 10; source 77cb527529fd.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | in_progress / pending | [#838](https://github.com/ayabenz/nav2015-agent/actions/runs/46585338872) | 542b44a6848d |
+| Python tests | completed / failure | [#838](https://github.com/ayabenz/nav2015-agent/actions/runs/46585338872) | 542b44a6848d |
 | Extended entry-point validation | in_progress / pending | [#29](https://github.com/ayabenz/nav2015-agent/actions/runs/46584517474) | b15126c2b4bf |
 | Business Process Inventory | in_progress / pending | [#38](https://github.com/ayabenz/nav2015-agent/actions/runs/46582120063) | 61ef8be9744e |
 | Autonomous runner | completed / success | [#112](https://github.com/ayabenz/nav2015-agent/actions/runs/46581653987) | ce78d5c97cf1 |
-| OpenCode auto-repair | completed / failure | [#47](https://github.com/ayabenz/nav2015-agent/actions/runs/46584464831) | 9cc7ff4b893e |
+| OpenCode auto-repair | in_progress / pending | [#61](https://github.com/ayabenz/nav2015-agent/actions/runs/46585394720) | 81c8bea7d538 |
 
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.
 - Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.

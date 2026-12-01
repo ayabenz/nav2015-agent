@@ -405,3 +405,9 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - Latest `datascrip` HEAD: `0e9ebfe26b4269d3717afff53424da24e913e406`.
 - Active/previous run `46613844912` was created at `f55fda42` and remains pinned to that revision. It will not benefit from the fix. Do not mix its output with a new revision unless the manifest source guard is satisfied; start the next batch/run only after the current run reaches a terminal state and its artifacts are handled.
 - Current manifest: `next_offset=50`, 50/785 covered, 49 successes and 1 failure. The new code has not yet been run through full pytest; its worker preflight is the first compile/CLI verification.
+
+
+### Performance repair verification addendum
+- Full Python suite passed after candidate-only mode and timing changes: **249 passed, 1 skipped**, GitHub Actions run [46614888030](https://github.com/ayabenz/nav2015-agent/actions/runs/46614888030), tested commit `6a8a910b`.
+- Workflow guard was subsequently adjusted to allow only the two execution-optimization files (`business_inventory.py`, `intelligence.py`) while keeping all other `src/nav_ai` changes blocked against the existing manifest baseline. Workflow indentation was corrected in commit `496a053c`.
+- Remaining verification: the next parallel run must pass worker preflight (`compileall` + CLI flag check) and complete a candidate batch. Existing run `46613844912` is pinned to `f55fda42` and still uses the pre-optimization implementation.

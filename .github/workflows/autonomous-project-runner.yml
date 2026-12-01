@@ -271,23 +271,20 @@ jobs:
               }
               if (completed.name === "NAV Agent Tests") {
                 const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
-                const successfulValidation = (await latestRuns(workflows.validation)).find(run => run.conclusion === "success");
-                let needsValidation = !successfulValidation;
-                if (successfulValidation) {
-                  const comparison = await github.rest.repos.compareCommits({
-                    owner, repo, base: successfulValidation.head_sha, head: currentHead
-                  });
-                  needsValidation = comparison.data.too_large ||
-                    (comparison.data.files || []).some(file => validationRelevantPaths.some(pattern => pattern.test(file.filename)));
+                const currentFingerprint = await validationFingerprint(currentHead);
+                const checkpoint = await readValidationCheckpoint();
+                if (checkpoint.state && checkpoint.state.fingerprint === currentFingerprint.fingerprint && checkpoint.state.status === "success") {
+                  core.notice("Tests passed; extended validation already succeeded for the current relevant-source fingerprint. Skipping duplicate dispatch.");
+                  return;
                 }
-                if (needsValidation) {
-                  if (!(await isActive(workflows.validation))) {
-                    await dispatch(workflows.validation);
-                  } else {
-                    core.notice("Validation-relevant source changed, but a validation run is already active. The runner will recheck after that run completes.");
-                  }
+                if (checkpoint.state && checkpoint.state.fingerprint === currentFingerprint.fingerprint && checkpoint.state.status === "failed") {
+                  core.warning("Tests passed, but extended validation previously failed for this exact source fingerprint. Automatic redispatch remains paused for diagnosis.");
+                  return;
+                }
+                if (!(await isActive(workflows.validation))) {
+                  await dispatch(workflows.validation);
                 } else {
-                  core.notice("Tests passed; no new validation-source changes require a full entry-point scan.");
+                  core.notice("Validation-relevant source has not been verified for the current fingerprint, but a validation run is already active. Waiting for completion.");
                 }
                 return;
               }
@@ -300,16 +297,9 @@ jobs:
                   if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
                   return;
                 }
-                const comparison = await github.rest.repos.compareCommits({
-                  owner, repo, base: completed.head_sha, head: currentHead
-                });
-                const stale = comparison.data.too_large ||
-                  (comparison.data.files || []).some(f => validationRelevantPaths.some(pattern => pattern.test(f.filename)));
-                if (stale) {
-                  core.notice("Validation succeeded on an older source revision; dispatching a fresh validation for current source.");
-                  if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
-                  return;
-                }
+                // Fingerprint equality is the authoritative freshness check. Avoid compareCommits:
+                // its too_large response can cause duplicate scans despite identical relevant files.
+                core.notice("Extended validation fingerprint matches current relevant source; commit-history size is irrelevant.");
                 if (!(await isActive(workflows.inventory))) await dispatch(workflows.inventory);
                 return;
               }

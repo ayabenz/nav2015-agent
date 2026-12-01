@@ -103,3 +103,23 @@ def test_parser_version_change_invalidates_incremental_cache(tmp_path, monkeypat
     assert calls == ["a.txt"]
     assert result["cache_compatible"] is False
     assert result["incremental"]["unchanged_objects"] == ["Codeunit:9"]
+
+
+def test_zip_objects_keep_individual_hash_and_member_hash(tmp_path):
+    import hashlib
+    import zipfile
+    from nav_ai.parser import parse_zip
+
+    archive = tmp_path / "objects.zip"
+    payload = (
+        "OBJECT Codeunit 101 First Object\n{\n}\n"
+        "OBJECT Codeunit 102 Second Object\n{\n}\n"
+    ).encode("utf-8")
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("objects.txt", payload)
+
+    objects = parse_zip(archive)
+    assert len(objects) == 2
+    assert objects[0]["source"]["sha256"] != objects[1]["source"]["sha256"]
+    expected_member_hash = hashlib.sha256(payload).hexdigest()
+    assert all(obj["source"]["member_sha256"] == expected_member_hash for obj in objects)

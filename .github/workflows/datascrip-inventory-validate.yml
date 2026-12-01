@@ -1,6 +1,11 @@
 name: NAV Datascrip Inventory Artifact and Manifest Validation
 
 on:
+  push:
+    branches:
+      - datascrip
+    paths:
+      - ".github/workflows/datascrip-inventory-validate.yml"
   workflow_dispatch:
     inputs:
       run_id:
@@ -16,7 +21,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 360
     steps:
       - name: Check target workflow run and all jobs
         env:
@@ -25,6 +30,25 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
+          echo "Waiting for inventory run $TARGET_RUN_ID to complete successfully..."
+          deadline=$((SECONDS + 20700))
+          while true; do
+            gh api "repos/$REPOSITORY/actions/runs/$TARGET_RUN_ID" > run.json
+            status="$(python -c 'import json; print(json.load(open("run.json"))["status"])')"
+            conclusion="$(python -c 'import json; print(json.load(open("run.json")).get("conclusion") or "")')"
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" != "success" ]; then
+                echo "::error::Inventory run ended with conclusion=$conclusion"
+                exit 1
+              fi
+              break
+            fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::Timed out waiting for inventory run completion"
+              exit 1
+            fi
+            sleep 60
+          done
           gh api "repos/$REPOSITORY/actions/runs/$TARGET_RUN_ID" > run.json
           python - <<'PY'
           import json

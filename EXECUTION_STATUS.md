@@ -292,3 +292,27 @@ The corrected full-source validation completed successfully at run [46528341108]
 
 
 - The same malformed validation-path regex also caused main-branch runner failures 46536314434 and 46536376304. Corrected in main commit 0a4dc5df; main runner run 46536401921 passed. Datascrip runner run 46536392353 also passed after ff96a474.
+
+
+## Manual OpenCode repair task — 2026-12-01
+
+### Workflow failure investigation
+- Dispatched as manual OpenCode task (Run ID: manual, Conclusion: manual). Inspected all datascrip branch workflow runs via GitHub API: no active failure found.
+- NAV Agent Tests: latest success. NAV Autonomous Project Runner: latest success on datascrip (46536392353). NAV Extended Entry-point Runtime Validation: latest success (46534768699). NAV Datascrip Business Process Inventory: historical YAML parse failures superseded by corrected workflow (commits 8d944e3, ad45eef, 276df49, 33fc7f7); all workflow YAML files parse validly.
+- All historical inventory failures (46531798072, 46531803738, 46531811539, 46531807576, 46531866623, 46531884536) occurred on commits that are ancestors of current HEAD and are superseded by the YAML repair.
+- Root cause: no active workflow failure to repair; prior failures were already fixed in committed history.
+
+### Line-number bug fix (entrypoint_extended.py)
+- Root cause: `run_source.count("\\n", ...)` and `clean.count("\\n", ...)` counted literal backslash-n (2 chars) instead of actual newlines ("\n", 1 char) when computing source line numbers for dynamic RUN targets and typed object-variable calls. Every call was reported on the first line of its scope.
+- Fix: changed `"\\n"` to `"\n"` on `src/nav_ai/entrypoint_extended.py:427` and `:482`.
+- Verified: `Worker.DoWork` on source line 6 now reports line 6 (was 1); `CODEUNIT.RUN(Worker)` on source line 5 now reports line 5 (was 1); multi-procedure scopes report correct per-procedure lines.
+
+### Regression tests added
+- `tests/test_entrypoint_extended.py`: `test_typed_call_line_number_reports_actual_source_line`, `test_typed_call_line_number_across_multiple_procedures`, `test_dynamic_run_line_number_reports_actual_source_line`, `test_dynamic_run_line_number_across_multiple_procedures`. Each asserts exact source line numbers, not just non-null.
+
+### Test results
+- Full suite: **248 passed, 1 skipped** (was 244 passed, 1 skipped before the 4 new regression tests).
+- The 1 skipped test (`test_datascrip_trace_integration.py`) requires `NAV_RUN_FULL_DATASCRIP_TRACE=1` and the full 4,696-object source ZIP trace; it is not part of the CI default run.
+
+### Blocker (unchanged)
+- Real NAV runtime execution (Job Queue, event dispatch, Table field trigger firing, dynamic RUN invocation) remains blocked on the non-production NAV 2015 environment described by issue #4. Static CI does not prove runtime behavior.

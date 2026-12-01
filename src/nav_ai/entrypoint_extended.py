@@ -424,7 +424,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                             "caller_object": node, "caller_scope": scope_name, "run_kind": kind,
                             "expression": expr, "arguments": run_arguments,
                             "argument_count": len(run_arguments),
-                            "line": offset + scope_start_line + run_source.count("\\n", 0, run_start) + 1,
+                            "line": offset + scope_start_line + run_source.count("\n", 0, run_start) + 1,
                             "resolved_target": resolved,
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
@@ -479,7 +479,7 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                                 "target_procedure": target_node,
                                 "resolution": resolution, "method_semantics": method_semantics,
                                 "source": display,
-                                "line": offset + scope_start_line + clean.count("\\n", 0, call.start()) + 1,
+                                "line": offset + scope_start_line + clean.count("\n", 0, call.start()) + 1,
                                 "runtime_executed": False,
                             })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and

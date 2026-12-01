@@ -16,6 +16,7 @@ on:
         default: 10
 
 permissions:
+  actions: write
   contents: write
 
 concurrency:
@@ -156,6 +157,7 @@ jobs:
           PY
 
       - name: Publish inventory reports
+        id: publish
         run: |
           test -s "$INVENTORY_OUTPUT_DIR/process_inventory.md"
           test -s "$INVENTORY_OUTPUT_DIR/process_inventory.json"
@@ -173,6 +175,7 @@ jobs:
           done <<< "$changed_files"
           if [ "$stale_source" -eq 1 ]; then
             echo "::warning::Inventory batch source revision is stale; refusing to publish its checkpoint or reports."
+            echo "dispatch_allowed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # Keep large machine-readable trace JSON in the compressed Actions artifact only.
@@ -180,11 +183,40 @@ jobs:
           git add reports/datascrip/business_process/batch_state.json
           if git diff --cached --quiet; then
             echo "Inventory output is unchanged."
+            echo "dispatch_allowed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git commit -m "Generate Datascrip business process inventory"
           git pull --rebase origin datascrip
           git push origin HEAD:datascrip
+          echo "dispatch_allowed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch next inventory batch
+        if: success() && steps.publish.outputs.dispatch_allowed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state_file="reports/datascrip/business_process/batch_state.json"
+          blocked="$(python -c 'import json; print(str(json.load(open("'"$state_file"'"))["blocked"]).lower())')"
+          complete="$(python -c 'import json; print(str(json.load(open("'"$state_file"'"))["complete"]).lower())')"
+          next_offset="$(python -c 'import json; print(json.load(open("'"$state_file"'"))["next_offset"])')"
+          batch_size="$(python -c 'import json; print(json.load(open("'"$state_file"'"))["batch_size"])')"
+          if [ "$blocked" = "true" ]; then
+            echo "::error::Inventory checkpoint is blocked; automatic continuation stopped."
+            exit 1
+          fi
+          if [ "$complete" = "true" ]; then
+            echo "All inventory candidates have been processed."
+            exit 0
+          fi
+          if [ "$next_offset" -le "$INVENTORY_OFFSET" ]; then
+            echo "::error::Next offset did not advance; refusing an infinite retry loop."
+            exit 1
+          fi
+          echo "Dispatching next inventory batch: offset=$next_offset limit=$batch_size"
+          gh workflow run datascrip-inventory.yml --ref datascrip -f offset="$next_offset" -f limit="$batch_size"
 
       - name: Upload inventory artifact
         if: always()

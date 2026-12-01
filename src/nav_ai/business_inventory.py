@@ -337,6 +337,7 @@ def generate_business_process_inventory(
         "invocation_coverage": invocation_coverage,
         "traces": traces,
         "trace_failures": failures,
+        "candidate_timings": candidate_timings,
         "trace_success_count": sum(item["status"] == "generated" for item in traces.values()),
         "trace_failure_count": len(failures),
         "limits": {
@@ -352,6 +353,7 @@ def generate_business_process_inventory(
             "trace_method": "bounded static CALL graph plus source export analysis",
             "invocation_graph_runtime_invoked": False,
             "invocation_graph_execution_order_proven": False,
+            "company_wide_entrypoint_analysis_included": include_global_analysis,
         },
     }
     (output / "process_inventory.md").write_text(

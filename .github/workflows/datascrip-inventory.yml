@@ -191,35 +191,6 @@ jobs:
           git push origin HEAD:datascrip
           echo "dispatch_allowed=true" >> "$GITHUB_OUTPUT"
 
-      # Serial batches are intentionally not self-dispatched. The parallel workflow
-      # is triggered by workflow_run after this workflow completes successfully.
-      - name: Dispatch next inventory batch (disabled)
-        if: false
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          state_file="reports/datascrip/business_process/batch_state.json"
-          blocked="$(python -c 'import json; print(str(json.load(open("'"$state_file"'"))["blocked"]).lower())')"
-          complete="$(python -c 'import json; print(str(json.load(open("'"$state_file"'"))["complete"]).lower())')"
-          next_offset="$(python -c 'import json; print(json.load(open("'"$state_file"'"))["next_offset"])')"
-          batch_size="$(python -c 'import json; print(json.load(open("'"$state_file"'"))["batch_size"])')"
-          if [ "$blocked" = "true" ]; then
-            echo "::error::Inventory checkpoint is blocked; automatic continuation stopped."
-            exit 1
-          fi
-          if [ "$complete" = "true" ]; then
-            echo "All inventory candidates have been processed."
-            exit 0
-          fi
-          if [ "$next_offset" -le "$INVENTORY_OFFSET" ]; then
-            echo "::error::Next offset did not advance; refusing an infinite retry loop."
-            exit 1
-          fi
-          echo "Dispatching next inventory batch: offset=$next_offset limit=$batch_size"
-          gh workflow run datascrip-inventory.yml --ref datascrip -f offset="$next_offset" -f limit="$batch_size"
-
       - name: Dispatch 5-worker parallel inventory
         if: success() && steps.publish.outputs.dispatch_allowed == 'true'
         env:

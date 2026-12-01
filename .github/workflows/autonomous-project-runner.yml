@@ -123,7 +123,7 @@ jobs:
               const missing = required.filter(path => !byPath.has(path));
               if (missing.length) throw new Error("Cannot fingerprint Global Analysis; missing tracked inputs: " + missing.join(", "));
               const entries = required.map(path => path + ":" + byPath.get(path)).sort();
-              const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|include_standard=false|schema=1";
+              const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1";
               const crypto = require("crypto");
               return crypto.createHash("sha256").update(entries.join("|") + "|" + config).digest("hex");
             }

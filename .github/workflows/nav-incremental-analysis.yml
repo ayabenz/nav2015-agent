@@ -39,6 +39,18 @@ jobs:
         with:
           ref: datascrip
 
+      - name: Restore prior incremental analysis cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/parsed/datascrip/
+            data/snapshots/datascrip/
+            data/search/datascrip/
+            data/depgraph/datascrip/
+          key: nav-incremental-datascrip-${{ github.run_id }}
+          restore-keys: |
+            nav-incremental-datascrip-
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -94,6 +106,16 @@ jobs:
           Path("reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md").parent.mkdir(parents=True, exist_ok=True)
           Path("reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
+
+      - name: Save incremental analysis cache
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/parsed/datascrip/
+            data/snapshots/datascrip/
+            data/search/datascrip/
+            data/depgraph/datascrip/
+          key: nav-incremental-datascrip-${{ github.run_id }}
 
       - name: Upload analysis evidence
         uses: actions/upload-artifact@v4

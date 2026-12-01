@@ -251,6 +251,15 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Current workflow uses OpenAI openai/gpt-5.6-sol and requires OPENAI_API_KEY. Model job is read-only; publisher job creates a reviewable PR separately.
 - End-to-end OpenAI repair remains unverified until a real run authenticates and opens a PR.
 
+## Manual repair investigation — 2026-12-01 (datascrip HEAD 7a6afab)
+
+- `gh run list` on `datascrip`: no failing workflow runs found; recent runs are all `success` or `skipped`. Failures/in-progress observed are on `main` (out of scope) or historical/superseded.
+- All workflow YAML files parse validly.
+- Local `python -m pytest -q`: **244 passed, 1 skipped**; focused entry-point tests: **27 passed**.
+- `scripts/audit_codeunit_9180.py` runs successfully against local archives and graph DB.
+- **No failing workflow on `datascrip` to repair in this session; no source change required.**
+- External blocker unchanged: NAV runtime execution requires the non-production NAV 2015 environment (issue #4); static CI is not runtime verification.
+
 
 - The malformed validation path regex caused main runner failures 46536314434 / 46536376304 as well as datascrip 46536289292. Fixed on both branches (main 0a4dc5df, datascrip ff96a474); subsequent runner runs 46536401921 and 46536392353 passed.
 

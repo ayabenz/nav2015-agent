@@ -305,3 +305,14 @@ The corrected full-source validation completed successfully at run [46528341108]
 - This is a configuration change, not yet end-to-end proof. Verify the next real repair workflow run, patch application, local verification, push to `datascrip`, and dispatched workflows.
 - External blockers remain: matching NAV 2015 Server, safe SQL Server/database, runtime credentials and test company for real NAV execution. These must remain explicitly unverified until evidence is supplied.
 - Do not merge to `main` until all source-only acceptance criteria, all inventory batches, current-HEAD validations and final handoff are complete.
+
+
+## Manual repair investigation — 2026-12-01 (datascrip HEAD 7a6afab)
+
+- Investigated via `gh run list` for branch `datascrip`: no failing workflow runs found. Recent datascrip runs are all `success` or `skipped`; the only `failure`/`in_progress` runs are on `main` (out of scope) or historical and already superseded.
+- All `.github/workflows/*.yml` files parse as valid YAML.
+- Local `python -m pytest -q`: **244 passed, 1 skipped**.
+- Focused entry-point validation tests (`test_entrypoint_extended.py`, `test_entrypoint_call_mapping.py`, `test_invocation_graph.py`, `test_runtime_validation_runner.py`, `test_codeunit_audit.py`): **27 passed**.
+- `scripts/audit_codeunit_9180.py` runs successfully against `data/input/datascrip/datascrip.zip`, `data/input/original/original.zip`, and `data/depgraph/datascrip/depgraph.db`.
+- Conclusion: **there is no failing GitHub Actions workflow on `datascrip` to repair in this session.** No source change was required.
+- External blocker unchanged: real NAV runtime execution (Typed Codeunit Variable, Dynamic RUN, Event Subscriber, Job Queue, Table field triggers) requires the non-production NAV 2015 environment tracked in issue #4; static CI is not runtime verification.

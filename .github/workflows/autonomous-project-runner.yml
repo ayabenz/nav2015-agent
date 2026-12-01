@@ -300,7 +300,26 @@ jobs:
                 // Fingerprint equality is the authoritative freshness check. Avoid compareCommits:
                 // its too_large response can cause duplicate scans despite identical relevant files.
                 core.notice("Extended validation fingerprint matches current relevant source; commit-history size is irrelevant.");
-                if (!(await isActive(workflows.inventory))) await dispatch(workflows.inventory);
+                const batchState = await readBatchState();
+                if (batchState && batchState.blocked) {
+                  await reportBatchBlocked(completed, batchState);
+                  core.setFailed("Inventory batch checkpoint is blocked; refusing to restart or overwrite prior batches.");
+                  return;
+                }
+                if (batchState && batchState.complete) {
+                  core.notice("Business Process Inventory is already globally complete; no new batch will be dispatched.");
+                  return;
+                }
+                const nextOffset = batchState ? Number(batchState.next_offset) : 0;
+                const batchLimit = batchState ? Number(batchState.batch_size) : 10;
+                if (!(await isActive(workflows.inventory))) {
+                  await dispatch(workflows.inventory, {
+                    offset: String(nextOffset),
+                    limit: String(batchLimit)
+                  });
+                } else {
+                  core.notice("An inventory batch is already active; leaving it undisturbed.");
+                }
                 return;
               }
               if (completed.name === "NAV Datascrip Business Process Inventory") {

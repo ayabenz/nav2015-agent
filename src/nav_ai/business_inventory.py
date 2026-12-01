@@ -150,7 +150,7 @@ def generate_business_process_inventory(
         mapping["candidates"] = classify_process_candidates(mapping["candidates"])
         if global_analysis_only:
             (output / "candidate_catalog.json").write_text(
-                json.dumps(mapping, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+                json.dumps(mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
         progress(f"candidate mapping complete: {len(mapping['candidates'])} candidates")
     else:

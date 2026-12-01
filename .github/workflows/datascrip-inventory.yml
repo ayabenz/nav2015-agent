@@ -218,6 +218,12 @@ jobs:
           echo "Dispatching next inventory batch: offset=$next_offset limit=$batch_size"
           gh workflow run datascrip-inventory.yml --ref datascrip -f offset="$next_offset" -f limit="$batch_size"
 
+      - name: Dispatch OpenCode repair on inventory failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run opencode-auto-repair.yml --ref datascrip -f task="Diagnose and repair failed NAV Datascrip Business Process Inventory run $GITHUB_RUN_ID. Inspect full logs and batch checkpoint, preserve completed offsets, fix the cause, test, and resume from the last verified next_offset. Do not reset to zero or merge to main." -f target_branch=datascrip
+
       - name: Upload inventory artifact
         if: always()
         uses: actions/upload-artifact@v4

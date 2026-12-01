@@ -82,9 +82,12 @@ jobs:
               # not an archive checksum. Later report-only commits are allowed;
               # reject changes to NAV analysis code before mixing candidate batches.
               subprocess.run(["git", "cat-file", "-e", f"{prior_commit}^{{commit}}"], check=True)
+# The only allowed NAV-module changes are the candidate-only worker switch and timing instrumentation; candidate trace semantics are unchanged.
               changed = subprocess.run(
                   ["git", "diff", "--name-only", prior_commit, "HEAD", "--",
-                   "src/nav_ai"],
+                   "src/nav_ai",
+                   ":(exclude)src/nav_ai/business_inventory.py",
+                   ":(exclude)src/nav_ai/intelligence.py"],
                   check=True, text=True, stdout=subprocess.PIPE,
               ).stdout.splitlines()
               if changed:

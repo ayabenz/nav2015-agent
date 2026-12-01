@@ -472,3 +472,4 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - A changed archive, dependency graph, analyzer module, workflow config, or fingerprint-verifier script invalidates the artifact and requires a new Global Analysis.
 - Keep `batch_state.json` as the official progress source; artifact counts or worker logs alone do not advance official inventory progress.
 - Runtime NAV validation remains unavailable; never label static analysis as runtime execution evidence.
+- Migration safeguard: the existing manifest's 50 completed candidates are preserved only after the Global Analysis workflow proves the Datascrip ZIP, dependency DB, candidate mapping/tracing modules, Python project config, candidate count, batch size, and contiguous offsets remain compatible. `business_inventory.py` and `intelligence.py` are allowed only at the reviewed blob SHAs. If any guard fails, the checkpoint resets safely rather than mixing results.

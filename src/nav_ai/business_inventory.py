@@ -179,6 +179,7 @@ def generate_business_process_inventory(
         mapping = dict(catalog)
         mapping["candidates"] = selected_candidates
         mapping["offset"] = offset
+        mapping["limit"] = limit
         mapping["candidate_count"] = len(selected_candidates)
         mapping["returned_count"] = len(selected_candidates)
         mapping["total_candidate_count"] = int(catalog.get("total_candidate_count", len(all_candidates)))

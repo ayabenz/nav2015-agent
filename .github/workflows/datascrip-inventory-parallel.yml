@@ -13,6 +13,10 @@ on:
         required: false
         type: number
         default: 0
+  workflow_run:
+    workflows: ["NAV Datascrip Business Process Inventory"]
+    types: [completed]
+    branches: [datascrip]
 
 permissions:
   actions: write
@@ -24,6 +28,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -46,8 +51,8 @@ jobs:
       - id: plan
         name: Build deterministic batch matrix from global checkpoint
         env:
-          REQUESTED_OFFSET: ${{ inputs.start_offset }}
-          REQUESTED_BATCH_SIZE: ${{ inputs.batch_size }}
+          REQUESTED_OFFSET: ${{ inputs.start_offset || 0 }}
+          REQUESTED_BATCH_SIZE: ${{ inputs.batch_size || 10 }}
         run: |
           python - <<'PY'
           import json, os, subprocess
@@ -169,6 +174,7 @@ jobs:
           total = int(os.environ["EXPECTED_TOTAL"])
           batch_size = int(os.environ["BATCH_SIZE"])
           existing = {int(x["offset"]): x for x in state.get("batches", [])}
+          starting_offset = int(state.get("next_offset", 0))
           new_batches = []
           for artifact in sorted(root.iterdir()):
               if not artifact.is_dir():
@@ -203,7 +209,7 @@ jobs:
               new_batches.append(entry)
               dest = Path("reports/datascrip/business_process/batches") / f"offset_{offset}"
               dest.mkdir(parents=True, exist_ok=True)
-              for source in (progress_files[0], markdown_files[0]):
+              for source in (progress_files[0], inventory_files[0], markdown_files[0]):
                   (dest / source.name).write_bytes(source.read_bytes())
               (dest / "worker_artifact.txt").write_text(artifact.name + "\n")
           if not new_batches:
@@ -217,8 +223,15 @@ jobs:
               raise SystemExit("Duplicate candidate coverage detected.")
           if any(x < 0 or x >= total for x in covered):
               raise SystemExit("Candidate coverage outside catalog bounds.")
-          next_offset = max(covered) + 1 if covered else 0
-          complete = len(covered) == total and set(covered) == set(range(total))
+          ordered_coverage = sorted(covered)
+          if ordered_coverage != list(range(len(ordered_coverage))):
+              raise SystemExit("Candidate coverage has a gap; refusing to advance the global checkpoint.")
+          expected_offsets = list(range(starting_offset, total, batch_size))
+          actual_offsets = sorted(int(x["offset"]) for x in new_batches)
+          if actual_offsets != expected_offsets:
+              raise SystemExit(f"Worker batch set is incomplete: expected {expected_offsets}, received {actual_offsets}.")
+          next_offset = len(ordered_coverage)
+          complete = next_offset == total
           state.update({
               "analysis_commit_sha": expected_source,
               "batch_size": batch_size,

@@ -187,13 +187,20 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git fetch origin datascrip
-          git rebase origin/datascrip
-          python scripts/verify_inventory_fingerprint.py --expected "$SOURCE_FINGERPRINT"
+          # Commit the checkpoint before rebasing; otherwise rebase rejects the
+          # working-tree change created by the Python checkpoint initializer.
           git add reports/datascrip/business_process/batch_state.json
           if ! git diff --cached --quiet; then
             git commit -m 'Checkpoint Datascrip global analysis fingerprint'
-            git push origin HEAD:datascrip
+          fi
+          # Rebase the checkpoint commit onto the latest branch head. If another
+          # run changed the same checkpoint concurrently, fail safely for review.
+          git fetch origin datascrip
+          git rebase origin/datascrip
+          python scripts/verify_inventory_fingerprint.py --expected "$SOURCE_FINGERPRINT"
+          # Push only when this run created a commit not already present remotely.
+          if [ "$(git rev-list --count origin/datascrip..HEAD)" -gt 0 ]; then
+            git push origin HEAD:refs/heads/datascrip
           fi
       - name: Upload immutable Global Analysis artifact
         uses: actions/upload-artifact@v4

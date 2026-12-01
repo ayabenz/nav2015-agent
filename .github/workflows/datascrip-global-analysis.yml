@@ -170,7 +170,7 @@ jobs:
               }
               print("Initialized a clean checkpoint for the new Global Analysis fingerprint.")
           path.parent.mkdir(parents=True, exist_ok=True)
-          path.write_text(json.dumps(state, indent=2) + "\\n")
+          path.write_text(json.dumps(state, indent=2) + "\n")
           print(json.dumps(state, indent=2))
           PY
             git -C "$CHECKPOINT_DIR" add reports/datascrip/business_process/batch_state.json

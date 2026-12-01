@@ -77,11 +77,20 @@ jobs:
           source_sha = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
           prior_commit = state.get("source_sha")
           if prior_commit:
-              prior = subprocess.run(["git", "show", f"{prior_commit}:data/input/datascrip/datascrip.zip"], check=True, stdout=subprocess.PIPE).stdout
-              current = Path("data/input/datascrip/datascrip.zip").read_bytes()
-              import hashlib
-              if hashlib.sha256(prior).digest() != hashlib.sha256(current).digest():
-                  raise SystemExit("Datascrip source archive changed since existing batches; refusing to mix source revisions.")
+              # The serial workflow stores the Git commit used for the batch,
+              # not an archive checksum. Later report-only commits are allowed,
+              # but changes to analysis code or the tracked source archive are not.
+              subprocess.run(["git", "cat-file", "-e", f"{prior_commit}^{{commit}}"], check=True)
+              changed = subprocess.run(
+                  ["git", "diff", "--name-only", prior_commit, "HEAD", "--",
+                   "src/nav_ai", "data/input/datascrip/datascrip.zip"],
+                  check=True, text=True, stdout=subprocess.PIPE,
+              ).stdout.splitlines()
+              if changed:
+                  raise SystemExit(
+                      "NAV source/code changed since existing batches; refusing to mix revisions: "
+                      + ", ".join(changed)
+                  )
           offsets = list(range(offset, total, batch))
           if not offsets:
               raise SystemExit("No remaining candidates.")
@@ -294,6 +303,9 @@ jobs:
     if: failure()
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
       - name: Dispatch bounded repair
         env:
           GH_TOKEN: ${{ github.token }}

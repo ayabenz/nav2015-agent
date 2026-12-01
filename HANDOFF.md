@@ -273,6 +273,14 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Verify a real end-to-end auto-repair run before claiming this mechanism is operational.
 - External NAV Server/SQL Server/database/runtime-dependent cases remain blocked and must be documented while source-only tasks continue.
 
+## NAV Autonomous Project Runner failure repair — run 46565759416
+
+- Failed workflow: NAV Autonomous Project Runner, run 46565759416, commit `13839589a12a08e1324ad3ec6c4f0980575c89df`, conclusion `failure`, event `push` on `datascrip`.
+- Root cause: the `sync-project-docs` job's "Publish deterministic execution snapshot" step failed with HTTP 409 on `HANDOFF.md`: `is at 99e9ff9... but expected d54da1e...`. The `orchestrate` job succeeded. The job reads each doc's blob `sha` and writes with `createOrUpdateFileContents(sha=...)`. Because prior doc-sync runs (and concurrent scheduled/workflow_run runs) commit updates to the same `datascrip` branch, the `sha` read for `HANDOFF.md` was stale by write time. `ROADMAP_TRACKER.md` and `EXECUTION_STATUS.md` updated successfully; only `HANDOFF.md` hit the conflict, failing the job and thus the workflow.
+- No open issue tracks this CI failure (open issues #3 and #4 are unrelated NAV runtime/environment blockers); the orchestrator job succeeded so there is no downstream failed run to inspect.
+- Fix: refactored the doc-update loop in `.github/workflows/autonomous-project-runner.yml` into an `updateDoc(path)` helper that retries on HTTP 409 (up to 5 attempts), re-reading the latest content and SHA on each conflict. The transformation is idempotent, so if a concurrent run already applied the snapshot the step detects `text === original` and skips.
+- Verification: workflow YAML parses; local `python -m pytest -q`: 244 passed, 1 skipped. Real NAV runtime execution remains blocked on issue #4.
+
 <!-- AUTO-EXECUTION-SNAPSHOT:START -->
 ## Automated execution snapshot
 

@@ -14,7 +14,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 concurrency:
   group: nav-datascrip-global-analysis-${{ inputs.source_fingerprint }}
@@ -83,6 +83,42 @@ jobs:
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
           PY
+      - name: Initialize or validate the global inventory checkpoint
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_FINGERPRINT: ${{ inputs.source_fingerprint }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          summary = json.loads(Path('global-analysis/global_analysis_summary.json').read_text())
+          path = Path('reports/datascrip/business_process/batch_state.json')
+          previous = json.loads(path.read_text()) if path.exists() else {}
+          fingerprint = os.environ['SOURCE_FINGERPRINT']
+          if previous.get('global_analysis_fingerprint') == fingerprint:
+              print('Existing inventory checkpoint matches this fingerprint; preserving completed batches.')
+          else:
+              state = {
+                  'total_candidate_count': int(summary['candidate_count']),
+                  'source_sha': os.environ['SOURCE_SHA'],
+                  'global_analysis_fingerprint': fingerprint,
+                  'global_analysis_run_id': os.environ['GITHUB_RUN_ID'],
+                  'batch_size': 10, 'last_offset': -1, 'next_offset': 0,
+                  'complete': False, 'blocked': False, 'batches': [],
+                  'aggregate_trace_success_count': 0, 'aggregate_trace_failure_count': 0,
+                  'runtime_evaluated': False, 'execution_mode': 'parallel'
+              }
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(json.dumps(state, indent=2) + '\n')
+              print(json.dumps(state, indent=2))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/datascrip/business_process/batch_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Checkpoint Datascrip global analysis fingerprint'
+            git push origin HEAD:datascrip
+          fi
       - name: Upload immutable Global Analysis artifact
         uses: actions/upload-artifact@v4
         with:

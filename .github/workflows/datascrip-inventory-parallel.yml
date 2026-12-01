@@ -153,6 +153,7 @@ jobs:
             --max-depth 2 \
             --max-nodes 150 \
             --max-interprocedural-depth 1 \
+            --skip-global-analysis \
             --output-dir "$output_dir"
           test -s "$output_dir/candidate_progress.json"
           test -s "$output_dir/process_inventory.json"

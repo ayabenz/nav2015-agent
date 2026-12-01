@@ -1,0 +1,74 @@
+{
+  "company": "batches",
+  "candidate_count": 10,
+  "total_candidate_count": 785,
+  "offset": 20,
+  "completed_count": 10,
+  "current_candidate": null,
+  "traces": {
+    "Page 50063": {
+      "status": "generated",
+      "report": "objects/Page_50063.md",
+      "procedure_count": 16,
+      "truncated": false
+    },
+    "Page 50288": {
+      "status": "generated",
+      "report": "objects/Page_50288.md",
+      "procedure_count": 12,
+      "truncated": false
+    },
+    "Page 5666": {
+      "status": "generated",
+      "report": "objects/Page_5666.md",
+      "procedure_count": 9,
+      "truncated": false
+    },
+    "Page 50298": {
+      "status": "generated",
+      "report": "objects/Page_50298.md",
+      "procedure_count": 19,
+      "truncated": false
+    },
+    "Page 50165": {
+      "status": "generated",
+      "report": "objects/Page_50165.md",
+      "procedure_count": 7,
+      "truncated": false
+    },
+    "Report 50066": {
+      "status": "generated",
+      "report": "objects/Report_50066.md",
+      "procedure_count": 11,
+      "truncated": false
+    },
+    "Report 50320": {
+      "status": "generated",
+      "report": "objects/Report_50320.md",
+      "procedure_count": 11,
+      "truncated": false
+    },
+    "Report 50386": {
+      "status": "generated",
+      "report": "objects/Report_50386.md",
+      "procedure_count": 11,
+      "truncated": false
+    },
+    "Page 50099": {
+      "status": "generated",
+      "report": "objects/Page_50099.md",
+      "procedure_count": 13,
+      "truncated": false
+    },
+    "Page 9087": {
+      "status": "generated",
+      "report": "objects/Page_9087.md",
+      "procedure_count": 48,
+      "truncated": false
+    }
+  },
+  "trace_failures": {},
+  "batch_complete": true,
+  "complete": false,
+  "runtime_evaluated": false
+}

@@ -526,3 +526,12 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Verification: local `python -m pytest -q`: **255 passed, 1 skipped** (baseline 254 + 1 new). Full-source validation script `scripts/validate_extended_entrypoints.py` runs cleanly: 4,696 source objects = 4,696 graph objects; 11,022 typed calls; 1,504 dynamic RUN; 0 event attributes; 21 Job Queue evidence records; 4,157 individual field triggers — matching the verified checkpoint.
 - Blocker: `datascrip-inventory.yml` remains **disabled** on GitHub and must be re-enabled via repository Actions settings (a repository-settings change outside source code) before automatic inventory batch progression can occur. Static validation itself is unaffected and passes.
 - Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).
+
+## 2026-12-01 — Inventory architecture change
+
+- The legacy serial inventory workflow is no longer dispatched by Autonomous Runner and no longer auto-launches the old parallel workflow. It remains as a legacy/manual workflow only.
+- New sequence: `NAV Extended Entry-point Runtime Validation` → `NAV Datascrip Global Business Process Analysis` → `NAV Datascrip Business Process Inventory (5 workers)` → Aggregator → Autonomous Runner.
+- Global Analysis artifact is immutable and keyed by a deterministic source fingerprint. Fingerprint inputs include the Datascrip ZIP blob SHA, dependency-graph DB blob SHA, relevant analyzer modules, `pyproject.toml`, the Global/Parallel workflow files, the verifier script, and fixed analysis configuration.
+- The artifact contains the complete candidate catalog plus global entrypoint/invocation/CALL indexes. Workers must verify the artifact and reuse these indexes; they only build candidate-specific source catalogs and traces.
+- `NAV Agent Tests` run [46692335212](https://github.com/ayabenz/nav2015-agent/actions/runs/46692335212) passed. Extended validation run [46691399941](https://github.com/ayabenz/nav2015-agent/actions/runs/46691399941) was in progress. No new Global Analysis or parallel inventory batch has been confirmed successful yet.
+- Real NAV runtime validation remains blocked by the unavailable matching NAV 2015 runtime environment. This pipeline remains static source/dependency analysis.

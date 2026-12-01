@@ -315,7 +315,7 @@ def generate_business_process_inventory(
 
     if global_analysis_only:
         summary = {
-            "company": output.parent.name,
+            "company": output.parent.name or "datascrip",
             "candidate_count": mapping.get("total_candidate_count", 0),
             "source_entrypoint_count": len(entrypoints.get("entries", [])),
             "field_trigger_count": len(extended_entrypoints.get("table_field_triggers", [])),

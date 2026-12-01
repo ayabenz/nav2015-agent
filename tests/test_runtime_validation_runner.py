@@ -106,3 +106,20 @@ def test_decide_inventory_dispatch_skips_when_active_run_exists():
 
 def test_decide_inventory_dispatch_blocked_takes_precedence_over_complete():
     assert decide_inventory_dispatch(blocked=True, complete=True, active_runs=0) == "skip_blocked"
+
+
+def test_decide_inventory_dispatch_never_raises_and_returns_valid_decision():
+    valid = {"dispatch", "skip_blocked", "skip_complete", "skip_active"}
+    for blocked in (False, True):
+        for complete in (False, True):
+            for active_runs in (0, 1, 3):
+                decision = decide_inventory_dispatch(blocked=blocked, complete=complete, active_runs=active_runs)
+                assert decision in valid
+                if blocked:
+                    assert decision == "skip_blocked"
+                elif complete:
+                    assert decision == "skip_complete"
+                elif active_runs > 0:
+                    assert decision == "skip_active"
+                else:
+                    assert decision == "dispatch"

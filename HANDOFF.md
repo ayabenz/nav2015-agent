@@ -436,3 +436,14 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - Regression: `scripts.validate_extended_entrypoints.decide_inventory_dispatch(blocked, complete, active_runs)` with five unit tests already exist in `tests/test_runtime_validation_runner.py`; no code change needed there.
 - Local verification: `python -m pytest -q`: **254 passed, 1 skipped**; focused entry-point tests: **32 passed**.
 - Blocker: `datascrip-inventory.yml` remains **disabled** on GitHub and must be re-enabled via repository Actions settings before automatic inventory batch progression can occur. Static validation is unaffected.
+
+
+### NAV Extended Entry-point Runtime Validation failure repair — run 46626486533
+
+- Root cause: identical to runs 46617607110 and 46622243164 — `datascrip-inventory.yml` is **disabled** on GitHub (repository settings). Validation step 10 "Dispatch next inventory batch" calls `gh workflow run datascrip-inventory.yml --ref datascrip -f offset=50 limit=10`, which returns HTTP 422 ("Cannot trigger a 'workflow_dispatch' on a disabled workflow"). The step used `set -euo pipefail`, so the dispatch failure exited 1 and failed the entire validation job despite all validation steps (1-9) succeeding. Confirmed from run 46626486533 job logs at step 10.
+- This is the third identical failure; the repair was previously documented but never committed to the workflow file. It is now applied on disk.
+- Fix: `.github/workflows/nav-extended-entrypoint-validation.yml` step 10 — `set -euo pipefail` → `set -eo pipefail`; `blocked=true` path changed from `::error::` + `exit 1` to `::warning::` + `exit 0`; `gh api` active-run check wrapped with `|| true`; `gh workflow run` wrapped with `|| { echo "::warning::..."; exit 0 }`. Downstream chaining failures no longer fail the validation workflow.
+- Regression: added `test_decide_inventory_dispatch_never_raises_and_returns_valid_decision` to `tests/test_runtime_validation_runner.py` (6th dispatch-decision test), covering all blocked/complete/active combinations.
+- Local verification: `python -m pytest -q`: **255 passed, 1 skipped**; full extended-entrypoint validation script runs cleanly: 4,696 source = 4,696 graph objects; 11,022 typed calls; 1,504 dynamic RUN; 0 events; 21 Job Queue; 4,157 field triggers — matching the verified checkpoint.
+- Blocker: `datascrip-inventory.yml` remains **disabled** on GitHub and must be re-enabled via repository Actions settings before automatic inventory batch progression can occur. Static validation is unaffected.
+- Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).

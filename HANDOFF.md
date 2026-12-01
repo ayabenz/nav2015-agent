@@ -303,3 +303,13 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Documentation-only commits do not trigger the source validation pipeline because the runner compares relevant source paths and the push trigger is restricted to its own workflow file.
 - The runner workflow is synchronized on `datascrip` and `main`; project source changes remain on `datascrip`.
 - Configuration is committed. First end-to-end execution of the new documentation-sync job is pending verification; do not claim the generated snapshot is operational until its job succeeds.
+
+## Extended validation duplicate-dispatch fix — 2026-12-01
+
+- Added persistent source fingerprint checkpoint at `.github/state/extended-validation.json`.
+- Successful validation for an unchanged relevant-source fingerprint is skipped; an active run is awaited; a failed fingerprint is paused rather than blindly redispatched.
+- A changed relevant-source fingerprint permits a new validation run. Documentation/report-only commits do not change the fingerprint.
+- The autonomous runner workflow is synchronized between `datascrip` and `main` (infrastructure only; no project source merge).
+- Implementation commit on `datascrip`: `22dab9dca0018af6926d0b26ab0ac3c6a0db4dd0`.
+- Main workflow mirror commit: `745c46b08f136f404bfcb66ce8f7864f15e65038`.
+- First end-to-end GitHub Actions execution of the new checkpoint logic is still pending; do not mark the fix operational until that run is successful.

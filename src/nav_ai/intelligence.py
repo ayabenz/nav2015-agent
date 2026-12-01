@@ -373,7 +373,9 @@ def main(argv: list[str] | None = None) -> int:
     inventory.add_argument("--max-nodes", type=int, default=5000)
     inventory.add_argument("--max-interprocedural-depth", type=int, default=2)
     inventory.add_argument("--skip-conditions", action="store_true", help="skip IF/ELSE/CASE, assignment and filter analysis")
-    inventory.add_argument("--skip-global-analysis", action="store_true", help="skip repeated company-wide entrypoint scans; use for isolated parallel candidate batches")
+    inventory.add_argument("--skip-global-analysis", action="store_true", help="use previously generated global analysis artifacts; requires --global-analysis-dir")
+    inventory.add_argument("--global-analysis-dir", type=Path, help="directory containing the immutable Global Analysis artifact files")
+    inventory.add_argument("--global-analysis-only", action="store_true", help="build global analysis artifacts and exit without tracing candidates")
     inventory.add_argument("--job-queue-snapshot", type=Path, help="optional JSON export of Job Queue Entry configuration; Parameter String is redacted in reports")
 
     trace = sub.add_parser("trace", help="trace reachable CALL procedures and discover their source exports")
@@ -709,6 +711,10 @@ def main(argv: list[str] | None = None) -> int:
                     output_dir = args.output_dir or (
                         Path("reports") / args.company / "business_process"
                     )
+                    if args.skip_global_analysis and args.global_analysis_only:
+                        raise ValueError("--skip-global-analysis and --global-analysis-only cannot be combined")
+                    if args.skip_global_analysis and args.global_analysis_dir is None:
+                        raise ValueError("--skip-global-analysis requires --global-analysis-dir; workers may not silently omit global analysis")
                     job_queue_snapshot = (
                         json.loads(args.job_queue_snapshot.read_text(encoding="utf-8"))
                         if args.job_queue_snapshot else None
@@ -723,7 +729,13 @@ def main(argv: list[str] | None = None) -> int:
                             max_interprocedural_depth=args.max_interprocedural_depth,
                             job_queue_snapshot=job_queue_snapshot,
                             include_global_analysis=not args.skip_global_analysis,
+                            global_analysis_dir=args.global_analysis_dir,
+                            global_analysis_only=args.global_analysis_only,
                         )
+                    if args.global_analysis_only:
+                        print(f"Global analysis artifacts: {output_dir}")
+                        print(f"Candidate catalog size: {inventory_result.get('candidate_count', 0)}")
+                        return 0
                     print(f"Business process inventory: {output_dir / 'process_inventory.md'}")
                     print(f"Machine-readable inventory: {output_dir / 'process_inventory.json'}")
                     print(f"Candidate traces: {inventory_result['trace_success_count']} generated; "

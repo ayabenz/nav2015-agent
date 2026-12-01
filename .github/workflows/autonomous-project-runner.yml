@@ -7,6 +7,12 @@ on:
     branches: [datascrip, main]
     paths:
       - ".github/workflows/autonomous-project-runner.yml"
+      - "src/nav_ai/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "data/input/datascrip/datascrip.zip"
+      - "data/depgraph/datascrip/depgraph.db"
+      - "reports/datascrip/business_process/batch_state.json"
   schedule:
     - cron: "*/15 * * * *"
   workflow_run:

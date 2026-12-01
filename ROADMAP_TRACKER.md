@@ -488,3 +488,14 @@ These are separate historical runs with different collection scopes. They must n
 - Synchronized default-branch workflow commit: `0ab0eb29323d3637bb895f038f9ac499ea5dd5e5`.
 - Workflow content SHA on both branches: `bc3809cdac438f95a861919fd19ab4decec0cac8`.
 - First end-to-end run using these guards remains unverified. The checkpoint file will be created only after a validation workflow completion is processed by the runner.
+
+## Inventory offset-resume correction — 2026-12-01
+
+- Audit of runner job `46552596110` logs confirmed the previous orchestrator stopped because an Extended Entry-point Validation run was active; the documentation synchronization job completed successfully.
+- Found a separate chaining defect: after validation success, the runner dispatched Business Process Inventory without `offset`/`limit`, which could restart offset 0 and overwrite/repeat the first batch instead of continuing from the manifest.
+- Corrected validation-to-inventory handoff to read `batch_state.json`, resume at `next_offset` with the persisted `batch_size`, stop on blocked state, and skip dispatch when global inventory is complete.
+- `datascrip` workflow commit: `43f38f9dc6aec7a8e5234e08d07a1bb3a8c87058`.
+- `main` infrastructure mirror commit: `d102155937ec6f5f68b2575d3cd2cc41f092942e`.
+- Workflow content SHA on both branches: `a55ef715beacd827c7dda163d5b9ba8da8b10809`.
+- Last confirmed global inventory manifest remains 10/785 candidate traces (offset 0 complete, next offset 10); the next batch has not yet been confirmed as started.
+- End-to-end execution of the updated fingerprint and offset-resume logic remains pending.

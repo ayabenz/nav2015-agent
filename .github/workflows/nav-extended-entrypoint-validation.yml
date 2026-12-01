@@ -75,45 +75,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Dispatch next inventory batch
+      - name: Hand off inventory orchestration to Autonomous Runner
         if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch origin datascrip
-          state_file="$RUNNER_TEMP/batch_state.json"
-          git show origin/datascrip:reports/datascrip/business_process/batch_state.json > "$state_file" 2>/dev/null || true
-          if [ ! -s "$state_file" ]; then
-            echo "No inventory checkpoint exists; starting at offset 0."
-            next_offset=0
-            batch_size=10
-            complete=false
-            blocked=false
-          else
-            next_offset="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["next_offset"])' "$state_file")"
-            batch_size="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["batch_size"])' "$state_file")"
-            complete="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["complete"]).lower())' "$state_file")"
-            blocked="$(python -c 'import json,sys; print(str(json.load(open(sys.argv[1]))["blocked"]).lower())' "$state_file")"
-          fi
-          if [ "$blocked" = "true" ]; then
-            echo "::error::Inventory checkpoint is blocked; refusing automatic progression."
-            exit 1
-          fi
-          if [ "$complete" = "true" ]; then
-            echo "Global inventory is complete; no dispatch required."
-            exit 0
-          fi
-          active="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=datascrip&per_page=50" --jq '[.workflow_runs[] | select(.name == "NAV Datascrip Business Process Inventory") | select(.status == "queued" or .status == "in_progress" or .status == "waiting" or .status == "requested")] | length')"
-          if [ "$active" != "0" ]; then
-            echo "An inventory batch is already active; leaving it undisturbed."
-            exit 0
-          fi
-          echo "Dispatching inventory at offset=$next_offset limit=$batch_size"
-          gh workflow run datascrip-inventory.yml --ref datascrip -f offset="$next_offset" -f limit="$batch_size"
-
-      - name: Dispatch OpenCode repair on validation failure
+        run: echo "Extended validation succeeded; Autonomous Runner will verify the inventory fingerprint and dispatch Global Analysis."
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}

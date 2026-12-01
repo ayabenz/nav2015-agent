@@ -120,7 +120,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: datascrip
+          # Pin every worker to the exact revision validated by prepare.
+          ref: ${{ needs.prepare.outputs.source_sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

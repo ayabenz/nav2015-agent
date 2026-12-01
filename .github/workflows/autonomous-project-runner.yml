@@ -267,7 +267,11 @@ jobs:
                 });
                 changedSinceRun = (comparison.data.files || []).map(file => file.filename);
                 comparisonTooLarge = Boolean(comparison.data.too_large);
-                const inventoryOutputOnly = completed.name === "NAV Datascrip Business Process Inventory" &&
+                const inventoryOutputOnly = [
+                  "NAV Datascrip Business Process Inventory",
+                  "NAV Datascrip Global Business Process Analysis",
+                  "NAV Datascrip Business Process Inventory (5 workers)"
+                ].includes(completed.name) &&
                   !comparisonTooLarge &&
                   !changedSinceRun.some(path => inventoryRelevantPaths.some(pattern => pattern.test(path)));
                 if (inventoryOutputOnly) {

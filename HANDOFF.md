@@ -253,3 +253,13 @@ All current counts are static source/graph evidence. They do not prove runtime i
 
 
 - The malformed validation path regex caused main runner failures 46536314434 / 46536376304 as well as datascrip 46536289292. Fixed on both branches (main 0a4dc5df, datascrip ff96a474); subsequent runner runs 46536401921 and 46536392353 passed.
+
+
+## Autonomous execution update — 2026-12-01
+
+- Working branch remains `datascrip`; do not merge to `main` until completion criteria are met.
+- Auto-repair now targets the latest `datascrip` HEAD, runs the full pytest suite and full Datascrip extended-entrypoint source scan before publishing source changes, then dispatches the verification workflows.
+- OpenCode repair is triggered for failed tests, orchestrator, extended validation and business inventory workflows. For orchestrator failures, it must follow the linked issue to the downstream run and inspect its logs.
+- Workflow-file changes are excluded from AI patches and must be separately authorized.
+- Verify a real end-to-end auto-repair run before claiming this mechanism is operational.
+- External NAV Server/SQL Server/database/runtime-dependent cases remain blocked and must be documented while source-only tasks continue.

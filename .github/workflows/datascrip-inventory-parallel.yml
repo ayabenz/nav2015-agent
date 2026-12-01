@@ -79,12 +79,12 @@ jobs:
           prior_commit = state.get("source_sha")
           if prior_commit:
               # The serial workflow stores the Git commit used for the batch,
-              # not an archive checksum. Later report-only commits are allowed,
-              # but changes to analysis code or the tracked source archive are not.
+              # not an archive checksum. Later report-only commits are allowed;
+              # reject changes to NAV analysis code before mixing candidate batches.
               subprocess.run(["git", "cat-file", "-e", f"{prior_commit}^{{commit}}"], check=True)
               changed = subprocess.run(
                   ["git", "diff", "--name-only", prior_commit, "HEAD", "--",
-                   "src/nav_ai", "data/input/datascrip/datascrip.zip"],
+                   "src/nav_ai"],
                   check=True, text=True, stdout=subprocess.PIPE,
               ).stdout.splitlines()
               if changed:

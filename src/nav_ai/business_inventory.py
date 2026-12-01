@@ -315,7 +315,6 @@ def generate_business_process_inventory(
             "batch_complete": completed == len(mapping["candidates"]),
             "complete": offset + completed >= mapping.get("total_candidate_count", len(mapping["candidates"])),
             "runtime_evaluated": False,
-            "global_analysis_fingerprint": (global_analysis_fingerprint if not include_global_analysis else None),
         }
         progress_path.write_text(
             json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",

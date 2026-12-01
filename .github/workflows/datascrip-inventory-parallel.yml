@@ -377,6 +377,18 @@ jobs:
           name: datascrip-parallel-inventory-aggregate
           path: reports/datascrip/business_process/
           retention-days: 30
+      - name: Dispatch Autonomous Runner after successful aggregation
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "autonomous-project-runner.yml",
+              ref: "main"
+            });
+            core.notice("Dispatched Autonomous Runner to inspect the updated manifest and schedule the next batch.");
 
   repair-on-failure:
     needs: [prepare, workers, aggregate]

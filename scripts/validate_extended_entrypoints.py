@@ -152,6 +152,23 @@ def build_validation_summary(
     }
 
 
+def decide_inventory_dispatch(blocked: bool, complete: bool, active_runs: int) -> str:
+    """Decide whether the validation workflow should dispatch the next inventory batch.
+
+    Returns one of: "dispatch", "skip_blocked", "skip_complete", "skip_active".
+    A disabled inventory workflow or any other dispatch transport failure must not
+    fail the validation job; the caller is responsible for emitting a warning and
+    continuing with exit 0.
+    """
+    if blocked:
+        return "skip_blocked"
+    if complete:
+        return "skip_complete"
+    if active_runs > 0:
+        return "skip_active"
+    return "dispatch"
+
+
 def write_report(output: Path, summary: dict[str, Any], extracted: dict[str, Any]) -> None:
     output.mkdir(parents=True, exist_ok=True)
     extended_path = output / "extended_entrypoints.json"

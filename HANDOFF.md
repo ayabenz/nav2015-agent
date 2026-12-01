@@ -418,3 +418,12 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - Full Python suite passed after candidate-only mode and timing changes: **249 passed, 1 skipped**, GitHub Actions run [46614888030](https://github.com/ayabenz/nav2015-agent/actions/runs/46614888030), tested commit `6a8a910b`.
 - Workflow guard was subsequently adjusted to allow only the two execution-optimization files (`business_inventory.py`, `intelligence.py`) while keeping all other `src/nav_ai` changes blocked against the existing manifest baseline. Workflow indentation was corrected in commit `496a053c`.
 - Remaining verification: the next parallel run must pass worker preflight (`compileall` + CLI flag check) and complete a candidate batch. Existing run `46613844912` is pinned to `f55fda42` and still uses the pre-optimization implementation.
+
+
+### NAV Extended Entry-point Runtime Validation failure repair — run 46617607110
+
+- Root cause: `datascrip-inventory.yml` is **disabled** on GitHub (repository settings). Validation step 10 "Dispatch next inventory batch" calls `gh workflow run datascrip-inventory.yml`, which returns HTTP 422 ("Cannot trigger a 'workflow_dispatch' on a disabled workflow"). The step used `set -euo pipefail`, so the dispatch failure exited 1 and failed the entire validation job despite all validation steps (1-9) succeeding.
+- Fix: `.github/workflows/nav-extended-entrypoint-validation.yml` dispatch step is now non-fatal: `set -e` removed, `blocked=true` emits a warning and exits 0, and `gh workflow run` failure is caught with `|| { warning; exit 0 }`. Downstream chaining failures no longer fail the validation workflow.
+- Regression: `scripts.validate_extended_entrypoints.decide_inventory_dispatch(blocked, complete, active_runs)` with five unit tests in `tests/test_runtime_validation_runner.py`.
+- Local verification: `python -m pytest -q`: **254 passed, 1 skipped**; focused entry-point tests: **36 passed**.
+- Blocker: `datascrip-inventory.yml` remains **disabled** on GitHub and must be re-enabled via repository Actions settings before automatic inventory batch progression can occur. Static validation is unaffected.

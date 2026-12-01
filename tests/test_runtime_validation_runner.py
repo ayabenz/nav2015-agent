@@ -1,4 +1,4 @@
-from scripts.validate_extended_entrypoints import build_validation_summary
+from scripts.validate_extended_entrypoints import build_validation_summary, decide_inventory_dispatch
 
 
 def test_build_validation_summary_separates_static_evidence_from_runtime_execution():
@@ -86,3 +86,23 @@ def test_event_marker_audit_distinguishes_absent_constructs_from_extraction_mism
     )
     assert absent["features"]["event_subscriber"]["status"] == "no_matching_source_constructs"
     assert mismatch["features"]["event_subscriber"]["status"] == "extraction_mismatch"
+
+
+def test_decide_inventory_dispatch_dispatches_when_clear():
+    assert decide_inventory_dispatch(blocked=False, complete=False, active_runs=0) == "dispatch"
+
+
+def test_decide_inventory_dispatch_skips_when_blocked():
+    assert decide_inventory_dispatch(blocked=True, complete=False, active_runs=0) == "skip_blocked"
+
+
+def test_decide_inventory_dispatch_skips_when_complete():
+    assert decide_inventory_dispatch(blocked=False, complete=True, active_runs=0) == "skip_complete"
+
+
+def test_decide_inventory_dispatch_skips_when_active_run_exists():
+    assert decide_inventory_dispatch(blocked=False, complete=False, active_runs=1) == "skip_active"
+
+
+def test_decide_inventory_dispatch_blocked_takes_precedence_over_complete():
+    assert decide_inventory_dispatch(blocked=True, complete=True, active_runs=0) == "skip_blocked"

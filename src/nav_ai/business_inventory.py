@@ -139,14 +139,61 @@ def generate_business_process_inventory(
     def progress(message: str) -> None:
         print(f"[inventory +{time.monotonic() - stage_started:.1f}s] {message}", flush=True)
 
-    progress("mapping candidate CALL graphs")
-    mapping = map_candidate_processes(
-        graph, limit=limit, offset=offset, include_standard=include_standard,
-        min_similarity=min_similarity, max_depth=max_depth,
-        max_nodes_per_candidate=max_nodes,
-    )
-    progress(f"candidate mapping complete: {len(mapping['candidates'])} candidates")
-    mapping["candidates"] = classify_process_candidates(mapping["candidates"])
+    if include_global_analysis:
+        progress("building ranked candidate catalog")
+        mapping = map_candidate_processes(
+            graph, limit=(100000 if global_analysis_only else limit),
+            offset=(0 if global_analysis_only else offset),
+            include_standard=include_standard, min_similarity=min_similarity,
+            max_depth=max_depth, max_nodes_per_candidate=max_nodes,
+        )
+        mapping["candidates"] = classify_process_candidates(mapping["candidates"])
+        if global_analysis_only:
+            (output / "candidate_catalog.json").write_text(
+                json.dumps(mapping, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+            )
+        progress(f"candidate mapping complete: {len(mapping['candidates'])} candidates")
+    else:
+        if global_analysis_dir is None:
+            raise ValueError("Candidate-only inventory requires --global-analysis-dir")
+        artifact_dir = Path(global_analysis_dir)
+        manifest_path = artifact_dir / "manifest.json"
+        if not manifest_path.is_file():
+            raise ValueError("Global analysis artifact has no manifest.json")
+        early_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if early_manifest.get("complete") is not True:
+            raise ValueError("Global analysis artifact is incomplete")
+        if expected_global_fingerprint and early_manifest.get("source_fingerprint") != expected_global_fingerprint:
+            raise ValueError("Global analysis fingerprint mismatch")
+        catalog_path = artifact_dir / "candidate_catalog.json"
+        expected_catalog_sha = early_manifest.get("files", {}).get("candidate_catalog.json")
+        if not catalog_path.is_file() or not expected_catalog_sha:
+            raise ValueError("Global analysis artifact is missing candidate_catalog.json or its checksum")
+        actual_catalog_sha = hashlib.sha256(catalog_path.read_bytes()).hexdigest()
+        if actual_catalog_sha != expected_catalog_sha:
+            raise ValueError("Global analysis candidate catalog checksum mismatch")
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        all_candidates = catalog.get("candidates", [])
+        selected_candidates = all_candidates[offset:offset + limit]
+        selected_nodes = {item["object"] for item in selected_candidates}
+        mapping = dict(catalog)
+        mapping["candidates"] = selected_candidates
+        mapping["offset"] = offset
+        mapping["candidate_count"] = len(selected_candidates)
+        mapping["returned_count"] = len(selected_candidates)
+        mapping["total_candidate_count"] = int(catalog.get("total_candidate_count", len(all_candidates)))
+        candidate_tables = {item["object"]: set(item.get("table_ids", [])) for item in selected_candidates}
+        filtered_clusters = []
+        for cluster in catalog.get("clusters", []):
+            members = [member for member in cluster.get("members", []) if member in selected_nodes]
+            if len(members) >= 2:
+                filtered_clusters.append({**cluster, "members": members,
+                    "shared_table_universe": sorted(set().union(*(candidate_tables.get(member, set()) for member in members)))})
+        mapping["clusters"] = filtered_clusters
+        mapping["cluster_count"] = len(filtered_clusters)
+        mapping["similarities"] = [pair for pair in catalog.get("similarities", [])
+                                   if pair.get("left") in selected_nodes and pair.get("right") in selected_nodes]
+        progress(f"loaded candidate catalog and selected {len(selected_candidates)} candidates without remapping")
     if include_global_analysis:
         progress("scanning source-declared entrypoints")
         entrypoints = discover_source_entrypoints(source_roots)
@@ -196,7 +243,7 @@ def generate_business_process_inventory(
         required_artifacts = (
             "entrypoints.json", "entrypoint_bodies.json", "entrypoint_call_mapping.json",
             "extended_entrypoints.json", "invocation_graph.json", "invocation_coverage.json",
-            "object_entrypoint_coverage.json", "entrypoint_traces.json", "call_graph_index.json",
+            "object_entrypoint_coverage.json", "entrypoint_traces.json", "call_graph_index.json", "candidate_catalog.json",
         )
         manifest_path = artifact_dir / "manifest.json"
         if not manifest_path.is_file():

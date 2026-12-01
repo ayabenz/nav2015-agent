@@ -82,7 +82,7 @@ jobs:
               "source_sha": subprocess.check_output(["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True).strip(),
               "source_commit_sha": os.environ["SOURCE_SHA"],
               "source_fingerprint": os.environ["SOURCE_FINGERPRINT"],
-              "analysis_config": {"candidate_catalog": "all", "min_similarity": 0.25, "max_depth": 2, "max_nodes": 150, "max_interprocedural_depth": 1, "include_standard": False},
+              "analysis_config": {"candidate_catalog": "all", "min_similarity": 0.25, "max_depth": 2, "max_nodes": 150, "max_interprocedural_depth": 1, "analyze_conditions": True, "include_standard": False},
               "summary": summary, "files": files, "complete": True
           }
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

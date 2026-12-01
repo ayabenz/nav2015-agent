@@ -463,3 +463,9 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Repair commits on `datascrip`: `84edec25` (candidate-only mode), `3f77059f` (CLI), `fe7e54a4` (workflow flag), `a1d47b29` (newline serialization correction), `6a8a910b` (timing metrics), `0e9ebfe2` (preflight validation).
 - Important: run `46613844912` was created at old workflow/source commit `f55fda42`; its workers are pinned to that SHA and cannot receive this optimization. The fix applies to subsequent runs created from the updated branch HEAD `0e9ebfe2`.
 - Current global manifest remains at 50/785 (6.37%); no new batch is counted until the aggregator commits validated artifacts. Python test suite has not yet been executed against these commits; the next worker preflight will verify compilation and CLI wiring.
+
+
+### Performance repair verification addendum
+- Full Python suite passed after candidate-only mode and timing changes: **249 passed, 1 skipped**, GitHub Actions run [46614888030](https://github.com/ayabenz/nav2015-agent/actions/runs/46614888030), tested commit `6a8a910b`.
+- Workflow guard was subsequently adjusted to allow only the two execution-optimization files (`business_inventory.py`, `intelligence.py`) while keeping all other `src/nav_ai` changes blocked against the existing manifest baseline. Workflow indentation was corrected in commit `496a053c`.
+- Remaining verification: the next parallel run must pass worker preflight (`compileall` + CLI flag check) and complete a candidate batch. Existing run `46613844912` is pinned to `f55fda42` and still uses the pre-optimization implementation.

@@ -405,3 +405,15 @@ The corrected full-source validation completed successfully at run [46528341108]
 - At this checkpoint, the global inventory manifest is still 10/785, with `next_offset=10`. The new inventory self-chaining has not yet been confirmed end-to-end; do not mark the full inventory complete until the manifest reaches `complete=true` and all batch offsets reconcile.
 - Runtime NAV execution remains externally blocked pending a matching isolated NAV 2015 environment. Static CI and inventory traces are not runtime execution evidence.
 - Project source and reports remain on `datascrip`; `main` receives only mirrored workflow infrastructure. Do not merge project work before source-only completion and inventory reconciliation.
+
+
+## Incremental analysis implementation checkpoint — 2026-12-01
+
+- Added incremental ingestion to `src/nav_ai/ingest.py`; default CLI mode is incremental and `--mode full` forces a complete reparse.
+- Unchanged source files reuse prior parsed objects. Added/changed/removed/unchanged object IDs and reused/reparsed files are recorded in `data/parsed/<company>/run_manifest.json`.
+- Parser-version mismatch disables cache reuse automatically. Snapshots remain content-addressed and are not deleted when an object disappears from the current export.
+- Added regression coverage in `tests/test_incremental_ingest.py`.
+- Verified NAV Agent Tests run [46584468769](https://github.com/ayabenz/nav2015-agent/actions/runs/46584468769): success, 245 passed, 1 skipped.
+- Added workflow `.github/workflows/nav-incremental-analysis.yml` to run ingest, tests, symbol index, semantic diff, audit and dependency graph when source exports change; it uploads generated evidence as an artifact.
+- Important scope: ingestion uses source-file cache granularity (ZIP archive is currently one cache unit). Downstream symbol and dependency indexes are still rebuilt in full; object-level incremental graph updates and selective business-process trace refresh remain open.
+- Existing NAV runtime validation remains separate and blocked by the absence of the matching non-production NAV environment. Static analysis is not runtime proof.

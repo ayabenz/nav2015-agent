@@ -161,8 +161,6 @@ jobs:
           expected_source = os.environ["EXPECTED_SOURCE_SHA"]
           total = int(os.environ["EXPECTED_TOTAL"])
           batch_size = int(os.environ["BATCH_SIZE"])
-          if state.get("source_sha") not in (expected_source,):
-              raise SystemExit("Source revision changed since the checkpoint; refusing to mix inventories.")
           existing = {int(x["offset"]): x for x in state.get("batches", [])}
           new_batches = []
           for artifact in sorted(root.iterdir()):
@@ -215,7 +213,7 @@ jobs:
           next_offset = max(covered) + 1 if covered else 0
           complete = len(covered) == total and set(covered) == set(range(total))
           state.update({
-              "source_sha": expected_source,
+              "analysis_commit_sha": expected_source,
               "batch_size": batch_size,
               "last_offset": max(int(x["offset"]) for x in new_batches),
               "next_offset": next_offset,

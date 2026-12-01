@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/autonomous-project-runner.yml"
       - "src/nav_ai/**"
+      - "scripts/verify_inventory_fingerprint.py"
       - "tests/**"
       - "pyproject.toml"
       - "data/input/datascrip/datascrip.zip"
@@ -65,6 +66,7 @@ jobs:
               /^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|process_discovery|intelligence|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|entrypoint_bodies|entrypoint_tracing|process_classification|business_docs|branch_effects|control_flow|semantic_conditions)\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,
               /^data\/depgraph\/datascrip\/depgraph\.db$/,
+              /^scripts\/verify_inventory_fingerprint\.py$/,
             ];
             const event = context.eventName;
             const completed = context.payload.workflow_run;
@@ -114,7 +116,8 @@ jobs:
                 "src/nav_ai/semantic_conditions.py",
                 "pyproject.toml",
                 ".github/workflows/datascrip-global-analysis.yml",
-                ".github/workflows/datascrip-inventory-parallel.yml"
+                ".github/workflows/datascrip-inventory-parallel.yml",
+                "scripts/verify_inventory_fingerprint.py"
               ];
               const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
               const missing = required.filter(path => !byPath.has(path));

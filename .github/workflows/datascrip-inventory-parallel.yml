@@ -122,18 +122,25 @@ jobs:
         with:
           # Pin every worker to the exact revision validated by prepare.
           ref: ${{ needs.prepare.outputs.source_sha }}
+          fetch-depth: 0
+      - name: Enforce exact immutable source revision
+        env:
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          echo "Expected source revision: $EXPECTED_SOURCE_SHA"
+          git fetch --no-tags origin "$EXPECTED_SOURCE_SHA"
+          git checkout --detach "$EXPECTED_SOURCE_SHA"
+          actual="$(git rev-parse HEAD)"
+          echo "Checked out source revision: $actual"
+          test "$actual" = "$EXPECTED_SOURCE_SHA"
+          test -s data/input/datascrip/datascrip.zip
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
       - name: Install NAV AI project
         run: python -m pip install -e ".[dev]"
-      - name: Verify immutable source revision
-        run: |
-          actual="$(git rev-parse HEAD)"
-          expected="${{ needs.prepare.outputs.source_sha }}"
-          test "$actual" = "$expected"
-          test -s data/input/datascrip/datascrip.zip
       - name: Run assigned inventory batch
         run: |
           output_dir="reports/datascrip/business_process/parallel_runs/run_${GITHUB_RUN_ID}/offset_${INVENTORY_OFFSET}"

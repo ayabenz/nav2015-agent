@@ -129,7 +129,10 @@ jobs:
             }
 
             async function findGlobalArtifact(fingerprint) {
-              const runs = await latestRuns(workflows.globalAnalysis);
+              const { data: runData } = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: workflows.globalAnalysis, branch, per_page: 100
+              });
+              const runs = runData.workflow_runs || [];
               const expectedName = "nav-datascrip-global-" + fingerprint;
               for (const run of runs) {
                 if (run.status !== "completed" || run.conclusion !== "success") continue;

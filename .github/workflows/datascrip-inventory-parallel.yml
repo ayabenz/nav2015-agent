@@ -42,7 +42,6 @@ jobs:
       - name: Ensure serial inventory is idle
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
           CURRENT_SERIAL_RUN_ID: ${{ inputs.source_serial_run_id || '' }}
         run: |
           active="$(gh run list --workflow datascrip-inventory.yml --branch datascrip --json databaseId,status --jq --arg current "$CURRENT_SERIAL_RUN_ID" '[.[] | select((.status == "in_progress" or .status == "queued") and ((.databaseId|tostring) != $current))] | length')"

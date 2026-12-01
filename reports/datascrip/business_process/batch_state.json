@@ -1,6 +1,6 @@
 {
   "total_candidate_count": 785,
-  "source_sha": "5d7c35f058468dc9ed05e96a2cf23cefea5b2313",
+  "source_sha": "77cb527529fd314bd8f298fe1effbf121d2ebbce",
   "batch_size": 10,
   "last_offset": 0,
   "next_offset": 10,
@@ -14,8 +14,8 @@
       "candidate_count": 10,
       "trace_success_count": 10,
       "trace_failure_count": 0,
-      "run_id": "46527085793",
-      "run_url": "https://github.com/ayabenz/nav2015-agent/actions/runs/46527085793"
+      "run_id": "46565787409",
+      "run_url": "https://github.com/ayabenz/nav2015-agent/actions/runs/46565787409"
     }
   ],
   "aggregate_trace_success_count": 10,

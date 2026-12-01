@@ -17,7 +17,7 @@
 - Condition analysis: True
 - Indexed objects with static entry-point evidence: 4064/4696
 - Indexed objects without mapped entry-point evidence: 632
-- Static invocation graph: 48856 edges; 29271 possible roots; 733 unresolved references
+- Static invocation graph: 48884 edges; 29271 possible roots; 705 unresolved references
 
 ## Candidate clusters
 

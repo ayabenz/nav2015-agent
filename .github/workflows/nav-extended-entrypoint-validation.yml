@@ -78,7 +78,3 @@ jobs:
       - name: Hand off inventory orchestration to Autonomous Runner
         if: success()
         run: echo "Extended validation succeeded; Autonomous Runner will verify the inventory fingerprint and dispatch Global Analysis."
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run opencode-auto-repair.yml --ref datascrip -f task="Diagnose and repair failed NAV Extended Entry-point Runtime Validation run $GITHUB_RUN_ID. Inspect full job logs, identify root cause, add regression tests, run tests and full validation, then publish a verified fix to datascrip. Do not merge to main." -f target_branch=datascrip

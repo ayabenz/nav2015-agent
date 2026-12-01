@@ -339,15 +339,15 @@ The corrected full-source validation completed successfully at run [46528341108]
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 3c3e148fec18 ([commit](https://github.com/ayabenz/nav2015-agent/commit/3c3e148fec186932935a4d28b5c447aa6b6105fa)).
-- Runner execution ID: 46687714840.
+- Current source HEAD: c625d61d1ed6 ([commit](https://github.com/ayabenz/nav2015-agent/commit/c625d61d1ed61d87068e22618bafe6479efd99e7)).
+- Runner execution ID: 46687870626.
 - Inventory: IN PROGRESS; 785 candidates; next offset 50; batch size 10; source bc8828ed720d.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | in_progress / pending | [#852](https://github.com/ayabenz/nav2015-agent/actions/runs/46687671596) | 3c3e148fec18 |
-| Extended entry-point validation | completed / failure | [#35](https://github.com/ayabenz/nav2015-agent/actions/runs/46633723968) | bf26dd3f231f |
+| Python tests | in_progress / pending | [#854](https://github.com/ayabenz/nav2015-agent/actions/runs/46687866786) | c625d61d1ed6 |
+| Extended entry-point validation | in_progress / pending | [#36](https://github.com/ayabenz/nav2015-agent/actions/runs/46687838414) | 2fa14a486665 |
 | Business Process Inventory | completed / cancelled | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46616554813) | 8f83bbfd855f |
 | Autonomous runner | completed / success | [#112](https://github.com/ayabenz/nav2015-agent/actions/runs/46581653987) | ce78d5c97cf1 |
 | OpenCode auto-repair | completed / failure | [#84](https://github.com/ayabenz/nav2015-agent/actions/runs/46635761918) | bf26dd3f231f |

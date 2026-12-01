@@ -1,0 +1,111 @@
+name: NAV Incremental Source Analysis
+
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - "data/input/datascrip/**"
+      - "data/input/original/**"
+      - "src/nav_ai/parser.py"
+      - "src/nav_ai/ingest.py"
+      - "pyproject.toml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Incremental cache reuse or full source rebuild"
+        required: true
+        type: choice
+        options:
+          - incremental
+          - full
+        default: incremental
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nav-incremental-analysis-datascrip
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ANALYSIS_MODE: ${{ github.event.inputs.mode || 'incremental' }}
+    steps:
+      - name: Checkout Datascrip source
+        uses: actions/checkout@v4
+        with:
+          ref: datascrip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install NAV AI
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run regression tests
+        run: python -m pytest -q
+
+      - name: Incremental or full ingestion
+        run: python -m nav_ai.cli ingest datascrip --mode "$ANALYSIS_MODE"
+
+      - name: Rebuild symbol index
+        run: python -m nav_ai.search index --company datascrip
+
+      - name: Rebuild semantic diff
+        run: python -m nav_ai.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
+
+      - name: Rebuild source change audit
+        run: python -m nav_ai.audit --company datascrip --output NAV_Audit_Report.xlsx
+
+      - name: Rebuild dependency graph and impact database
+        run: python -m nav_ai.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
+
+      - name: Publish incremental delta summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("data/parsed/datascrip/run_manifest.json").read_text(encoding="utf-8"))
+          summary = manifest.get("summary", {})
+          lines = [
+              "# NAV Incremental Analysis Result",
+              "",
+              f"- Mode: **{manifest.get('mode', 'unknown')}**",
+              f"- Parser version: {manifest.get('parser_version', 'unknown')}",
+              f"- Total active objects: **{summary.get('total_objects', 0)}**",
+              f"- Added objects: **{len(summary.get('added_objects', []))}**",
+              f"- Changed objects: **{len(summary.get('changed_objects', []))}**",
+              f"- Removed objects: **{len(summary.get('removed_objects', []))}**",
+              f"- Unchanged objects: **{len(summary.get('unchanged_objects', []))}**",
+              f"- Reused files: **{len(summary.get('reused_files', []))}**",
+              f"- Reparsed files: **{len(summary.get('parsed_files', []))}**",
+              "",
+              "## Changed object identities",
+              *[f"- {x}" for x in summary.get("added_objects", []) + summary.get("changed_objects", []) + summary.get("removed_objects", [])],
+              "",
+              "Static source analysis only; this report is not NAV runtime evidence.",
+          ]
+          Path("reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md").parent.mkdir(parents=True, exist_ok=True)
+          Path("reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Upload analysis evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-incremental-analysis-${{ github.run_id }}
+          path: |
+            data/parsed/datascrip/
+            data/search/datascrip/
+            data/depgraph/datascrip/
+            reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md
+            reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
+            reports/datascrip/NAV_Audit_Report.xlsx
+            reports/datascrip/NAV_Dependency_Report.xlsx
+          if-no-files-found: error
+          retention-days: 30

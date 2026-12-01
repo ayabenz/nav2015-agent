@@ -44,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CURRENT_SERIAL_RUN_ID: ${{ inputs.source_serial_run_id || '' }}
         run: |
-          active="$(gh run list --workflow datascrip-inventory.yml --branch datascrip --json databaseId,status --jq --arg current "$CURRENT_SERIAL_RUN_ID" '[.[] | select((.status == "in_progress" or .status == "queued") and ((.databaseId|tostring) != $current))] | length')"
+          active="$(gh run list --workflow datascrip-inventory.yml --branch datascrip --json databaseId,status | python -c 'import json,os,sys; current=os.environ.get("CURRENT_SERIAL_RUN_ID",""); runs=json.load(sys.stdin); print(sum(1 for r in runs if r["status"] in ("in_progress","queued") and str(r["databaseId"]) != current))')"
           if [ "$active" -gt 0 ]; then
             echo "::error::Serial inventory workflow is still active. Wait for it to finish before starting parallel workers."
             exit 1

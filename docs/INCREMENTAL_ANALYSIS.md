@@ -1,0 +1,54 @@
+# Incremental NAV Source Analysis
+
+## Default behavior
+
+A normal Datascrip export update is processed in **incremental** mode:
+
+```powershell
+python -m nav_ai.cli ingest datascrip
+```
+
+The ingest command compares the current source files with `data/parsed/datascrip/run_manifest.json` and the prior `inventory.json`. Unchanged source files reuse their parsed objects. New and changed files are parsed again. Objects no longer present in the current export are removed from the active inventory; content-addressed snapshots are retained.
+
+The resulting `run_manifest.json` records:
+- source-file SHA-256 and parser version;
+- added, changed, removed and unchanged NAV object identities;
+- source files reused from cache and source files reparsed;
+- removed source files and the selected analysis mode.
+
+## Full rebuild
+
+Use a full rebuild when intentionally replacing the cache, validating parser changes, repairing generated indexes, or reconciling a major NAV baseline change:
+
+```powershell
+python -m nav_ai.cli ingest datascrip --mode full
+```
+
+A parser-version mismatch automatically disables cache reuse even when incremental mode is selected. The previous inventory is still used to calculate the object delta.
+
+## Current cache boundary and limitations
+
+- TXT file is the cache unit for individual TXT exports.
+- ZIP archive is currently the cache unit. If one member changes, the archive is reparsed; member hashes still allow object-level change reporting.
+- Ingest snapshots are immutable and retained under `data/snapshots/<company>/`.
+- Semantic diff, audit, symbol-index generation and dependency-graph generation currently remain full deterministic rebuilds after ingest. They are not yet object-level incremental database updates.
+- Runtime validation is separate. Static source changes never count as NAV runtime evidence.
+
+## Automated GitHub workflow
+
+`.github/workflows/nav-incremental-analysis.yml` runs when Datascrip/original export inputs change and can also be started manually. It performs ingestion, tests, symbol indexing, semantic diff, audit and dependency-graph generation, then uploads generated evidence as a workflow artifact. Manual dispatch supports `incremental` and `full` modes.
+
+The workflow is deliberately separate from the Business Process Inventory batch controller. It must not reset or rewrite `reports/datascrip/business_process/batch_state.json`.
+
+## Safe change lifecycle
+
+1. Export the latest NAV objects to `data/input/datascrip/`.
+2. Commit the updated TXT/ZIP source.
+3. GitHub Actions runs incremental analysis automatically.
+4. Inspect the delta summary and generated artifact.
+5. Review affected-object and downstream impact evidence.
+6. Run NAV runtime validation only in the matching non-production NAV environment when the change requires execution proof.
+
+## Completion criteria for incremental analysis
+
+Incremental ingestion is verified when tests prove unchanged-file reuse, changed/new/deleted object detection, parser-version invalidation, and full-mode reparsing. The broader incremental-analysis milestone additionally requires downstream symbol and dependency indexes to update safely and affected business-process traces to be reconciled.

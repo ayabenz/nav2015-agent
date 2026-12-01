@@ -544,3 +544,12 @@ These are separate historical runs with different collection scopes. They must n
 - First end-to-end incremental-analysis workflow run [46584818939](https://github.com/ayabenz/nav2015-agent/actions/runs/46584818939) completed successfully: regression tests, ingestion, symbol index, semantic diff, source audit, dependency graph, delta summary and evidence artifact all passed. Artifact: `nav-incremental-analysis-46584818939`.
 - Persistent GitHub Actions cache restore/save was added after that first successful run. A subsequent cache-enabled workflow run is being exercised; do not claim cross-run cache reuse verified until the cache-save step succeeds and a later run demonstrates reuse.
 - Full downstream rebuild remains intentional in this first increment: symbol index, semantic diff, audit and dependency graph are refreshed completely. Object-level incremental updates and selective business-process trace refresh remain open.
+
+
+### Parallel inventory performance — 2026-12-01
+
+- [x] Remove redundant company-wide source/entrypoint scans from each parallel candidate batch; candidate-only mode is opt-in and full inventory mode retains global analysis.
+- [x] Record per-candidate processing duration and trace status in progress and inventory JSON.
+- [x] Add worker preflight compilation and CLI-option validation.
+- [ ] Verify the optimized workflow on a new run created from `datascrip` HEAD `0e9ebfe2`; current run `46613844912` uses the older pinned revision `f55fda42` and cannot be changed in place.
+- Official inventory coverage remains 50/785 until validated batch artifacts are aggregated into `batch_state.json`.

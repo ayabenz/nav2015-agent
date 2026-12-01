@@ -383,10 +383,5 @@ jobs:
     if: failure()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: datascrip
-      - name: Dispatch bounded repair
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run opencode-auto-repair.yml --ref datascrip -f task="Diagnose failed 5-worker Datascrip Business Process Inventory run $GITHUB_RUN_ID. Preserve successful isolated worker artifacts, inspect failed offsets, repair and resume only missing offsets from the verified global checkpoint. Do not reset completed batches or merge to main." -f target_branch=datascrip
+      - name: Report failed offsets for Autonomous Runner
+        run: echo "::warning::A parallel worker or aggregator failed. Autonomous Runner will record the failure; retry only failed candidate tracing work while reusing the Global Analysis artifact."

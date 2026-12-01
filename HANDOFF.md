@@ -272,3 +272,24 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Workflow-file changes are excluded from AI patches and must be separately authorized.
 - Verify a real end-to-end auto-repair run before claiming this mechanism is operational.
 - External NAV Server/SQL Server/database/runtime-dependent cases remain blocked and must be documented while source-only tasks continue.
+
+<!-- AUTO-EXECUTION-SNAPSHOT:START -->
+## Automated execution snapshot
+
+- Snapshot branch: datascrip.
+- Current source HEAD: 584e71ca258e ([commit](https://github.com/ayabenz/nav2015-agent/commit/584e71ca258e665944b2d324ff8b3b76261ed776)).
+- Runner execution ID: 46551265978.
+- Inventory: IN PROGRESS; 785 candidates; next offset 10; batch size 10; source 5d7c35f05846.
+- The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
+
+| Workflow | Latest status | Run | Tested commit |
+|---|---|---|---|
+| Python tests | completed / success | [#824](https://github.com/ayabenz/nav2015-agent/actions/runs/46551038051) | 10a58bab21d6 |
+| Extended entry-point validation | in_progress / pending | [#25](https://github.com/ayabenz/nav2015-agent/actions/runs/46551041076) | 10a58bab21d6 |
+| Business Process Inventory | completed / failure | [#36](https://github.com/ayabenz/nav2015-agent/actions/runs/46531884536) | 2a2bbd1ac56a |
+| Autonomous runner | in_progress / pending | [#100](https://github.com/ayabenz/nav2015-agent/actions/runs/46551265978) | 584e71ca258e |
+| OpenCode auto-repair | completed / skipped | [#25](https://github.com/ayabenz/nav2015-agent/actions/runs/46548104313) | 7a6afab57308 |
+
+- Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.
+- Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.
+<!-- AUTO-EXECUTION-SNAPSHOT:END -->

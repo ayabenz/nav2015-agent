@@ -337,3 +337,13 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.
 - Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.
 <!-- AUTO-EXECUTION-SNAPSHOT:END -->
+
+## Automatic documentation synchronization — 2026-12-01
+
+- Added a dedicated `sync-project-docs` job to `.github/workflows/autonomous-project-runner.yml`.
+- The job runs even when orchestration fails, reads the current `datascrip` HEAD, latest GitHub Actions runs, and the global Business Process Inventory batch manifest.
+- It maintains a single replaceable execution snapshot in `ROADMAP_TRACKER.md`, `EXECUTION_STATUS.md`, and `HANDOFF.md`; repeated runs replace the marked section instead of appending duplicate history.
+- The snapshot records workflow status/run links/tested commit, inventory completion state, source HEAD, runtime blockers, and the no-merge-before-completion branch policy.
+- Documentation-only commits do not trigger the source validation pipeline because the runner compares relevant source paths and the push trigger is restricted to its own workflow file.
+- The runner workflow is synchronized on `datascrip` and `main`; project source changes remain on `datascrip`.
+- Configuration is committed. First end-to-end execution of the new documentation-sync job is pending verification; do not claim the generated snapshot is operational until its job succeeds.

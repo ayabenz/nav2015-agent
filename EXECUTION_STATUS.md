@@ -323,7 +323,17 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Root cause: the `sync-project-docs` job's "Publish deterministic execution snapshot" step failed with HTTP 409 on `HANDOFF.md`: `is at 99e9ff9... but expected d54da1e...`. The `orchestrate` job succeeded. The job reads each doc's blob `sha` and writes with `createOrUpdateFileContents(sha=...)`. Because prior doc-sync runs (and concurrent scheduled/workflow_run runs) commit updates to the same `datascrip` branch, the `sha` read for `HANDOFF.md` was stale by write time. `ROADMAP_TRACKER.md` and `EXECUTION_STATUS.md` updated successfully; only `HANDOFF.md` hit the conflict, failing the job and thus the workflow.
 - No open issue tracks this CI failure (open issues #3 and #4 are unrelated NAV runtime/environment blockers); the orchestrator job succeeded so there is no downstream failed run to inspect.
 - Fix: refactored the doc-update loop in `.github/workflows/autonomous-project-runner.yml` into an `updateDoc(path)` helper that retries on HTTP 409 (up to 5 attempts), re-reading the latest content and SHA on each conflict. The transformation is idempotent, so if a concurrent run already applied the snapshot the step detects `text === original` and skips.
-- Verification: workflow YAML parses; local `python -m pytest -q`: 244 passed, 1 skipped. Real NAV runtime execution remains blocked on issue #4.
+- Verification: workflow YAML parses; local `python -m pytest -q`: 249 passed, 1 skipped. Real NAV runtime execution remains blocked on issue #4.
+
+## NAV Autonomous Project Runner failure repair — run 46614871219
+
+- Failed workflow: NAV Autonomous Project Runner, run 46614871219, commit `20642f34de12397f2373dea7106cf548c31c5adb`, conclusion `failure`, event `workflow_run` on `main`.
+- Root cause: the `sync-project-docs` job's "Publish deterministic execution snapshot" step failed with HTTP 409 on `EXECUTION_STATUS.md`: `is at 0e9ebfe... but expected a6b4d71...`. The job reads each doc's blob `sha` and writes with `sha=...`. Concurrent doc-sync runs (scheduled/workflow_run/push) commit updates to `datascrip`, so the SHA read at the start of the step is stale by write time. `ROADMAP_TRACKER.md` updated successfully; only `EXECUTION_STATUS.md` hit the conflict, failing the job and thus the workflow. A second failure in `dispatch-runner-repair` was caused by a missing `actions/checkout` step: `gh workflow run` failed with `fatal: not a git repository`.
+- No open issue tracks this CI failure; the `orchestrate` job succeeded so there is no downstream failed run to inspect. Open issues #3 and #4 are unrelated NAV runtime/environment blockers.
+- Fix 1: refactored the doc-update loop in `.github/workflows/autonomous-project-runner.yml` into an `updateDoc(path)` helper that retries on HTTP 409 (up to 5 attempts), re-reading the latest content and SHA on each conflict. The transformation is idempotent, so if a concurrent run already applied the snapshot the step detects `text === original` and skips.
+- Fix 2: added `actions/checkout@v4` as the first step of `dispatch-runner-repair` so `gh workflow run` can resolve the repository context.
+- Workflow files are synchronized between `datascrip` and `main` (infrastructure only); the fix is committed on `datascrip`.
+- Verification: workflow YAML parses; local `python -m pytest -q`: 249 passed, 1 skipped. Real NAV runtime execution remains blocked on issue #4.
 
 <!-- AUTO-EXECUTION-SNAPSHOT:START -->
 ## Automated execution snapshot

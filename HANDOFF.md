@@ -255,7 +255,7 @@ All current counts are static source/graph evidence. They do not prove runtime i
 
 - `gh run list` on `datascrip`: no failing workflow runs found; recent runs are all `success` or `skipped`. Failures/in-progress observed are on `main` (out of scope) or historical/superseded.
 - All workflow YAML files parse validly.
-- Local `python -m pytest -q`: **244 passed, 1 skipped**; focused entry-point tests: **27 passed**.
+- Local `python -m pytest -q`: **249 passed, 1 skipped**; focused entry-point tests: **27 passed**.
 - `scripts/audit_codeunit_9180.py` runs successfully against local archives and graph DB.
 - **No failing workflow on `datascrip` to repair in this session; no source change required.**
 - External blocker unchanged: NAV runtime execution requires the non-production NAV 2015 environment (issue #4); static CI is not runtime verification.
@@ -280,6 +280,13 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - No open issue tracks this CI failure (open issues #3 and #4 are unrelated NAV runtime/environment blockers); the orchestrator job succeeded so there is no downstream failed run to inspect.
 - Fix: refactored the doc-update loop in `.github/workflows/autonomous-project-runner.yml` into an `updateDoc(path)` helper that retries on HTTP 409 (up to 5 attempts), re-reading the latest content and SHA on each conflict. The transformation is idempotent, so if a concurrent run already applied the snapshot the step detects `text === original` and skips.
 - Verification: workflow YAML parses; local `python -m pytest -q`: 244 passed, 1 skipped. Real NAV runtime execution remains blocked on issue #4.
+
+## NAV Autonomous Project Runner failure repair — run 46614871219
+
+- Failed workflow: NAV Autonomous Project Runner, run 46614871219, commit `20642f34de12397f2373dea7106cf548c31c5adb`, conclusion `failure`, event `workflow_run` on `main`.
+- Root cause: HTTP 409 stale-SHA race in the `sync-project-docs` doc-update loop on `EXECUTION_STATUS.md`, plus a missing `actions/checkout` step in `dispatch-runner-repair` (`gh: fatal: not a git repository`).
+- Fix: added `updateDoc(path)` retry-on-409 helper (re-reads latest SHA/content up to 5 times, idempotent skip) and `actions/checkout@v4` step to `dispatch-runner-repair`. Committed on `datascrip`.
+- No open issue tracks this CI failure; the `orchestrate` job succeeded so there is no downstream failed run to inspect. Real NAV runtime execution remains blocked on issue #4.
 
 <!-- AUTO-EXECUTION-SNAPSHOT:START -->
 ## Automated execution snapshot

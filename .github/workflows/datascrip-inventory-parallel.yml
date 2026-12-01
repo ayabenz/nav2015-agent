@@ -141,6 +141,10 @@ jobs:
           cache: pip
       - name: Install NAV AI project
         run: python -m pip install -e ".[dev]"
+      - name: Validate Python modules and candidate-only inventory mode
+        run: |
+          python -m compileall -q src/nav_ai
+          nav-intel inventory --help | grep -q -- "--skip-global-analysis"
       - name: Run assigned inventory batch
         run: |
           output_dir="reports/datascrip/business_process/parallel_runs/run_${GITHUB_RUN_ID}/offset_${INVENTORY_OFFSET}"

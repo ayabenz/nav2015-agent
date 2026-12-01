@@ -234,6 +234,7 @@ def generate_business_process_inventory(
 
     traces: dict[str, dict[str, Any]] = {}
     failures: dict[str, dict[str, str]] = {}
+    candidate_timings: dict[str, dict[str, Any]] = {}
     progress_path = output / "candidate_progress.json"
 
     def write_progress(completed: int, current: str | None = None) -> None:
@@ -248,6 +249,7 @@ def generate_business_process_inventory(
             "current_candidate": current,
             "traces": traces,
             "trace_failures": failures,
+            "candidate_timings": candidate_timings,
             "batch_complete": completed == len(mapping["candidates"]),
             "complete": offset + completed >= mapping.get("total_candidate_count", len(mapping["candidates"])),
             "runtime_evaluated": False,
@@ -261,6 +263,7 @@ def generate_business_process_inventory(
     for candidate_index, candidate in enumerate(mapping["candidates"], 1):
         node = candidate["object"]
         progress(f"tracing candidate {candidate_index}/{len(mapping['candidates'])}: {node}")
+        candidate_started = time.monotonic()
         write_progress(candidate_index - 1, node)
         try:
             trace = trace_call_graph(
@@ -289,6 +292,9 @@ def generate_business_process_inventory(
         except (ValueError, FileNotFoundError) as exc:
             failures[node] = {"error": str(exc)}
             traces[node] = {"status": "unavailable", "error": str(exc)}
+        duration = round(time.monotonic() - candidate_started, 2)
+        candidate_timings[node] = {"duration_seconds": duration, "status": traces.get(node, {}).get("status", "unknown")}
+        progress(f"candidate finished {candidate_index}/{len(mapping['candidates'])}: {node}; duration={duration:.2f}s; status={candidate_timings[node]['status']}")
         write_progress(candidate_index)
 
 

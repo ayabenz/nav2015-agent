@@ -394,3 +394,14 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - Regression test added: `tests/test_business_inventory.py::test_resume_from_next_offset_is_disjoint_and_contiguous`.
 - Local tests: **249 passed, 1 skipped**.
 - Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).
+
+
+## Parallel inventory performance fix — 2026-12-01
+
+- Diagnosed repeated full-company work inside every candidate batch. Each worker was scanning all source-declared entrypoints, extracting all entrypoint bodies, scanning extended entrypoints, building/traversing the invocation graph, building object coverage and tracing entrypoints. The aggregator did not consume these per-worker global outputs.
+- Implemented candidate-only mode (`nav-intel inventory --skip-global-analysis`) and enabled it only in `.github/workflows/datascrip-inventory-parallel.yml`; default/serial inventory retains global analysis.
+- Candidate durations and statuses are now persisted in candidate progress and final inventory JSON, and emitted as start/finish log records.
+- Worker preflight now runs `compileall` and checks the CLI flag before candidate work.
+- Latest `datascrip` HEAD: `0e9ebfe26b4269d3717afff53424da24e913e406`.
+- Active/previous run `46613844912` was created at `f55fda42` and remains pinned to that revision. It will not benefit from the fix. Do not mix its output with a new revision unless the manifest source guard is satisfied; start the next batch/run only after the current run reaches a terminal state and its artifacts are handled.
+- Current manifest: `next_offset=50`, 50/785 covered, 49 successes and 1 failure. The new code has not yet been run through full pytest; its worker preflight is the first compile/CLI verification.

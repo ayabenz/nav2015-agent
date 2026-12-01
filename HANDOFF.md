@@ -342,3 +342,22 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Workflow content SHA on both branches: `a55ef715beacd827c7dda163d5b9ba8da8b10809`.
 - Last confirmed global inventory manifest remains 10/785 candidate traces (offset 0 complete, next offset 10); the next batch has not yet been confirmed as started.
 - End-to-end execution of the updated fingerprint and offset-resume logic remains pending.
+
+
+## Continuous pipeline chaining repair — 2026-12-01
+
+- Root cause: the pipeline relied on `workflow_run` events to advance stages. Runs dispatched by a workflow using `GITHUB_TOKEN` do not reliably generate downstream workflow events, so a successful test or inventory run could finish without starting its successor. The 15-minute scheduled runner was also not observed executing in the current run history.
+- Replaced the critical path with explicit `workflow_dispatch` calls authenticated by each workflow's `GITHUB_TOKEN`:
+  - NAV Agent Tests dispatches Extended Entry-point Validation only after a successful test suite and checks for an already-active validation run first.
+  - Extended Validation reads the latest remote `batch_state.json`, refuses blocked/complete states, checks for an active inventory run, and dispatches the exact persisted `next_offset` and `batch_size`.
+  - Each successful Inventory batch publishes its checkpoint, verifies that the offset advanced, then dispatches the next batch itself. This does not depend on the runner's `workflow_run` listener or cron schedule.
+- Added explicit OpenCode failure-repair dispatch steps to Tests, Extended Validation, and Inventory. Failures invoke the existing `opencode-auto-repair.yml` workflow with the run ID and a task to diagnose, test, and repair without merging to `main`.
+- Added duplicate-validation protection to the test-to-validation handoff. Inventory uses a single concurrency group with `cancel-in-progress: false`, preserving sequential batches.
+- Workflow files were mirrored and verified byte-identical on `main` and `datascrip`:
+  - `python-tests.yml`: blob `734bb171aa1621ffe7ce0696b26061892775cfa3`
+  - `nav-extended-entrypoint-validation.yml`: blob `ee087a4e64fbb9b139065a603d73b07fc714512e`
+  - `datascrip-inventory.yml`: blob `98f1eb57cc1ab3a7344331659aff0fa290250ca3`
+- First live verification: NAV Agent Tests run [46580490954](https://github.com/ayabenz/nav2015-agent/actions/runs/46580490954) passed and its explicit dispatch successfully started Extended Validation run [46580549234](https://github.com/ayabenz/nav2015-agent/actions/runs/46580549234). A second test run [46580769410](https://github.com/ayabenz/nav2015-agent/actions/runs/46580769410) also passed; its duplicate validation dispatch is queued as run [46580832630](https://github.com/ayabenz/nav2015-agent/actions/runs/46580832630). A subsequent guard was added and is being verified by test run [46580909597](https://github.com/ayabenz/nav2015-agent/actions/runs/46580909597).
+- At this checkpoint, the global inventory manifest is still 10/785, with `next_offset=10`. The new inventory self-chaining has not yet been confirmed end-to-end; do not mark the full inventory complete until the manifest reaches `complete=true` and all batch offsets reconcile.
+- Runtime NAV execution remains externally blocked pending a matching isolated NAV 2015 environment. Static CI and inventory traces are not runtime execution evidence.
+- Project source and reports remain on `datascrip`; `main` receives only mirrored workflow infrastructure. Do not merge project work before source-only completion and inventory reconciliation.

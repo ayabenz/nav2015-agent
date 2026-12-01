@@ -541,3 +541,18 @@ jobs:
               });
               core.notice("Updated " + path + " on datascrip for HEAD " + short + ".");
             }
+
+  dispatch-runner-repair:
+    name: Dispatch OpenCode when orchestrator fails
+    runs-on: ubuntu-latest
+    needs: [orchestrate, sync-project-docs]
+    if: always() && (needs.orchestrate.result == 'failure' || needs.sync-project-docs.result == 'failure')
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch OpenCode diagnosis and repair
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run opencode-auto-repair.yml --ref datascrip -f task="Diagnose and repair NAV Autonomous Project Runner failure from run $GITHUB_RUN_ID. Inspect failed job logs and linked downstream runs, identify the root cause, add regression coverage where applicable, and publish a verified repair to datascrip. Do not merge project source to main." -f target_branch=datascrip

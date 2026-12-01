@@ -59,7 +59,7 @@ jobs:
           SOURCE_FINGERPRINT: ${{ inputs.source_fingerprint }}
         run: |
           python - <<'PY'
-          import hashlib, json, os
+          import hashlib, json, os, subprocess
           from pathlib import Path
           root = Path("global-analysis")
           required = [
@@ -75,9 +75,10 @@ jobs:
           summary = json.loads((root / "global_analysis_summary.json").read_text())
           manifest = {
               "schema_version": 1, "company": "datascrip",
-              "source_sha": os.environ["SOURCE_SHA"],
+              "source_sha": subprocess.check_output(["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True).strip(),
+              "source_commit_sha": os.environ["SOURCE_SHA"],
               "source_fingerprint": os.environ["SOURCE_FINGERPRINT"],
-              "analysis_config": {"max_depth": 2, "max_nodes": 150, "max_interprocedural_depth": 1, "include_standard": False},
+              "analysis_config": {"candidate_catalog": "all", "min_similarity": 0.25, "max_depth": 2, "max_nodes": 150, "max_interprocedural_depth": 1, "include_standard": False},
               "summary": summary, "files": files, "complete": True
           }
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

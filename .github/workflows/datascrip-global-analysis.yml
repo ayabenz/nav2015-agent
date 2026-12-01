@@ -125,10 +125,18 @@ jobs:
           next_offset = int(previous.get("next_offset", 0))
           coverage_valid = coverage_valid and covered == list(range(next_offset))
           compatible = False
+          reviewed_orchestration_blobs = {
+              "src/nav_ai/business_inventory.py": "ef800cc4d6ee8dfba89188d9b1ab6d0726e253d8",
+              "src/nav_ai/intelligence.py": "7e514be89a00ce49511801cd0c2872974cb2ee6c"
+          }
+          reviewed_orchestration_unchanged = all(
+              subprocess.check_output(["git", "rev-parse", "HEAD:" + path], text=True).strip() == expected
+              for path, expected in reviewed_orchestration_blobs.items()
+          )
           previous_sha = previous.get("source_sha")
           if previous_sha and subprocess.run(["git", "cat-file", "-e", previous_sha + "^{commit}"]).returncode == 0:
               diff = subprocess.run(["git", "diff", "--quiet", previous_sha, source_sha, "--", *compatible_paths])
-              compatible = diff.returncode == 0
+              compatible = diff.returncode == 0 and reviewed_orchestration_unchanged
           same_catalog = (
               int(previous.get("total_candidate_count", -1)) == int(summary["candidate_count"])
               and int(previous.get("batch_size", 10)) == 10

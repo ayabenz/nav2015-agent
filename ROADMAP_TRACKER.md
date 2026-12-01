@@ -518,3 +518,20 @@ These are separate historical runs with different collection scopes. They must n
 - At this checkpoint, the global inventory manifest is still 10/785, with `next_offset=10`. The new inventory self-chaining has not yet been confirmed end-to-end; do not mark the full inventory complete until the manifest reaches `complete=true` and all batch offsets reconcile.
 - Runtime NAV execution remains externally blocked pending a matching isolated NAV 2015 environment. Static CI and inventory traces are not runtime execution evidence.
 - Project source and reports remain on `datascrip`; `main` receives only mirrored workflow infrastructure. Do not merge project work before source-only completion and inventory reconciliation.
+
+
+## Incremental Analysis Workstream — 2026-12-01
+
+- [x] Add source-file SHA-256 cache and parser-version compatibility guard to ingestion.
+- [x] Make incremental mode the default CLI behavior; expose explicit `--mode full`.
+- [x] Reuse parsed objects for unchanged source files.
+- [x] Detect added, changed, removed and unchanged object identities; preserve content-addressed snapshots.
+- [x] Add regression tests for cache reuse, deltas and full reparse.
+- [x] Add GitHub Actions workflow for export changes: ingestion → tests → symbol index → semantic diff → audit → dependency graph; upload evidence artifact.
+- [x] Document cache boundaries and rebuild policy.
+- [ ] Extend cache granularity inside ZIP archives so a changed member does not require reparsing every member.
+- [ ] Make symbol and dependency SQLite updates object-level incremental rather than full deterministic rebuilds.
+- [ ] Compute transitive affected-object/process set and selectively refresh only impacted business-process traces.
+- [ ] Add baseline identity/version tracking and explicit baseline migration/reconciliation behavior.
+
+**Current limitation:** incremental ingestion is implemented and tested. Downstream symbol index, semantic diff, audit and dependency graph are currently rebuilt in full by the automated workflow. Therefore the entire analysis chain is not yet object-level incremental. See [docs/INCREMENTAL_ANALYSIS.md](./docs/INCREMENTAL_ANALYSIS.md).

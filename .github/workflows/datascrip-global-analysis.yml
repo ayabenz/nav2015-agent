@@ -101,6 +101,7 @@ jobs:
           previous = json.loads(path.read_text()) if path.exists() else {}
           fingerprint = os.environ["SOURCE_FINGERPRINT"]
           source_sha = os.environ["SOURCE_SHA"]
+          source_archive_sha = json.loads(Path("global-analysis/manifest.json").read_text())["source_sha"]
           compatible_paths = [
               "data/input/datascrip/datascrip.zip", "data/depgraph/datascrip/depgraph.db",
               "src/nav_ai/source_discovery.py", "src/nav_ai/process_mapping.py",
@@ -144,11 +145,13 @@ jobs:
           )
           if previous.get("global_analysis_fingerprint") == fingerprint and same_catalog:
               state = dict(previous)
+              state["source_archive_sha"] = source_archive_sha
               print("Existing inventory checkpoint already matches this fingerprint; preserving batches.")
           elif compatible and same_catalog:
               state = dict(previous)
               state["source_sha"] = source_sha
               state["global_analysis_fingerprint"] = fingerprint
+              state["source_archive_sha"] = source_archive_sha
               state["global_analysis_run_id"] = os.environ["GITHUB_RUN_ID"]
               state["execution_mode"] = "parallel"
               state["runtime_evaluated"] = False
@@ -158,6 +161,7 @@ jobs:
               state = {
                   "total_candidate_count": int(summary["candidate_count"]),
                   "source_sha": source_sha,
+                  "source_archive_sha": source_archive_sha,
                   "global_analysis_fingerprint": fingerprint,
                   "global_analysis_run_id": os.environ["GITHUB_RUN_ID"],
                   "batch_size": 10, "last_offset": -1, "next_offset": 0,

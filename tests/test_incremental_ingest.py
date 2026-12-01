@@ -33,7 +33,7 @@ def test_incremental_ingest_reuses_unchanged_files_and_reports_deltas(tmp_path, 
     def fake_parse(path: Path):
         calls.append(path.name)
         raw = path.read_bytes()
-        object_id = 1 if path.name == "a.txt" else 2
+        object_id = {"a.txt": 1, "b.txt": 2, "c.txt": 3}[path.name]
         return _parsed(path, object_id, __import__("hashlib").sha256(raw).hexdigest())
 
     monkeypatch.setattr(ingest, "parse_file", fake_parse)
@@ -58,7 +58,7 @@ def test_incremental_ingest_reuses_unchanged_files_and_reports_deltas(tmp_path, 
     assert calls == ["a.txt", "c.txt"]
     assert third["object_count"] == 2
     assert third["incremental"]["changed_objects"] == ["Codeunit:1"]
-    assert third["incremental"]["added_objects"] == ["Codeunit:2"] or third["incremental"]["added_objects"] == ["Codeunit:2"]
+    assert third["incremental"]["added_objects"] == ["Codeunit:3"]
     assert third["incremental"]["removed_objects"] == ["Codeunit:2"]
 
 

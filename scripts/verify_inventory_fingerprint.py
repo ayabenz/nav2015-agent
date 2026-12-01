@@ -29,7 +29,7 @@ REQUIRED_PATHS = (
     ".github/workflows/datascrip-inventory-parallel.yml",
     "scripts/verify_inventory_fingerprint.py",
 )
-CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|include_standard=false|schema=1"
+CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
 
 
 def calculate_fingerprint() -> str:

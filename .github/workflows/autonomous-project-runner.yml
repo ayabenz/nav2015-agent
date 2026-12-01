@@ -444,7 +444,7 @@ jobs:
                   await dispatchParallelInventory(state, artifact.run_id, fingerprint);
                   return;
                 }
-if (!(await hasCurrentRelevantSuccess(file, stage))) {
+              if (!(await hasCurrentRelevantSuccess(file, stage))) {
                 await dispatch(file);
                 return;
               }

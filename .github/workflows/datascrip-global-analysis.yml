@@ -66,7 +66,7 @@ jobs:
               "entrypoints.json", "entrypoint_bodies.json", "entrypoint_call_mapping.json",
               "extended_entrypoints.json", "invocation_graph.json", "invocation_coverage.json",
               "object_entrypoint_coverage.json", "entrypoint_traces.json", "call_graph_index.json",
-              "global_analysis_summary.json",
+              "global_analysis_summary.json", "candidate_catalog.json",
           ]
           missing = [name for name in required if not (root / name).is_file()]
           if missing:

@@ -75,6 +75,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Hand off inventory orchestration to Autonomous Runner
+      - name: Dispatch Autonomous Runner after successful validation
         if: success()
-        run: echo "Extended validation succeeded; Autonomous Runner will verify the inventory fingerprint and dispatch Global Analysis."
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "autonomous-project-runner.yml",
+              ref: "main"
+            });
+            core.notice("Dispatched Autonomous Runner to verify the current inventory fingerprint.");

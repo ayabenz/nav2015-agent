@@ -13,10 +13,11 @@ on:
         required: false
         type: number
         default: 0
-  workflow_run:
-    workflows: ["NAV Datascrip Business Process Inventory"]
-    types: [completed]
-    branches: [datascrip]
+      source_serial_run_id:
+        description: "Serial run that launched this parallel run; excluded from the active-run guard"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   actions: write
@@ -28,7 +29,6 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -43,7 +43,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          active="$(gh run list --workflow datascrip-inventory.yml --branch datascrip --json databaseId,status --jq '[.[] | select(.status == "in_progress" or .status == "queued")] | length')"
+          CURRENT_SERIAL_RUN_ID: ${{ inputs.source_serial_run_id || '' }}
+        run: |
+          active="$(gh run list --workflow datascrip-inventory.yml --branch datascrip --json databaseId,status --jq --arg current "$CURRENT_SERIAL_RUN_ID" '[.[] | select((.status == "in_progress" or .status == "queued") and ((.databaseId|tostring) != $current))] | length')"
           if [ "$active" -gt 0 ]; then
             echo "::error::Serial inventory workflow is still active. Wait for it to finish before starting parallel workers."
             exit 1

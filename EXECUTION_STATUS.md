@@ -292,3 +292,16 @@ The corrected full-source validation completed successfully at run [46528341108]
 
 
 - The same malformed validation-path regex also caused main-branch runner failures 46536314434 and 46536376304. Corrected in main commit 0a4dc5df; main runner run 46536401921 passed. Datascrip runner run 46536392353 also passed after ff96a474.
+
+
+## Autonomous continuation hardening — 2026-12-01
+
+- Updated `.github/workflows/opencode-auto-repair.yml` (commit `e4718829`) so unsuccessful NAV Agent Tests, Autonomous Project Runner, Extended Entry-point Validation, and Business Process Inventory runs invoke OpenCode with the NVIDIA NIM Nemotron model.
+- OpenCode instructions now explicitly keep all work on `datascrip`, inspect linked downstream failure logs when the orchestrator fails, preserve verified checkpoints, continue independent source-only tasks, and record external NAV runtime blockers without stopping unrelated work.
+- Publisher now applies the patch to the latest `datascrip` HEAD, runs `python -m pytest -q` and the full Datascrip extended-entrypoint scan, then pushes only validated non-workflow changes to `datascrip`.
+- Publisher explicitly dispatches NAV Agent Tests and Extended Entry-point Validation after the push because pushes made using `GITHUB_TOKEN` do not automatically trigger downstream workflow events.
+- AI-generated `.github/workflows/**` changes remain excluded from patches and require separately authorized workflow edits.
+- Updated `docs/AUTONOMOUS_EXECUTION.md` in commit `d3d3d306`.
+- This is a configuration change, not yet end-to-end proof. Verify the next real repair workflow run, patch application, local verification, push to `datascrip`, and dispatched workflows.
+- External blockers remain: matching NAV 2015 Server, safe SQL Server/database, runtime credentials and test company for real NAV execution. These must remain explicitly unverified until evidence is supplied.
+- Do not merge to `main` until all source-only acceptance criteria, all inventory batches, current-HEAD validations and final handoff are complete.

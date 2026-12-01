@@ -72,16 +72,19 @@ The extended entry-point validation workflow uploads its machine-readable eviden
 
 ## OpenCode AI repair integration
 
-The `.github/workflows/opencode-auto-repair.yml` workflow uses the OpenCode GitHub Action from the Marketplace.
+The `.github/workflows/opencode-auto-repair.yml` workflow runs OpenCode CLI with NVIDIA NIM.
 
-- Action: `dceoy/opencode-action@0ff64486494c3134c46df6ce0e51eda4a64e349f` (Marketplace v0.7.3, pinned by commit SHA).
 - Model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
-- Required repository secret: `NVIDIA_API_KEY`.
-- Automatic trigger: completion of NAV Agent Tests, Extended Entry-point Runtime Validation, or Datascrip Business Process Inventory when conclusion is not success.
-- Manual trigger: Actions → NAV OpenCode Auto Repair → Run workflow; supply a task and target branch.
-- Permissions are split by job: OpenCode receives read-only Actions/contents/issues/PR permissions and uses the read-only workflow token. It cannot push or create PRs. A separate publisher job receives Actions/contents/PR write permissions, but never receives OPENAI_API_KEY.
-- The OpenCode job only edits the checked-out workspace and uploads a patch artifact. A separate publisher creates an opencode/repair-* branch and focused PR, then dispatches NAV Agent Tests and Extended Entry-point Validation on that branch. The PR is never auto-merged.
-- The agent is limited to 60 minutes per run; the GitHub job timeout is 70 minutes. Its prompt caps retries for the same unchanged failure at 3 and requires it to stop/document external NAV runtime blockers.
+- Endpoint: `https://integrate.api.nvidia.com/v1`.
+- Required repository Actions secret: `NVIDIA_API_KEY`.
+- Automatic trigger: unsuccessful completion of NAV Agent Tests, NAV Autonomous Project Runner, Extended Entry-point Validation, or Datascrip Business Process Inventory.
+- Manual trigger: Actions → NAV OpenCode Auto Repair; target branch defaults to `datascrip`.
+- The model job is isolated from the publisher. It receives the NVIDIA key only for inference and patch-secret scanning. The publisher does not receive the NVIDIA key.
+- The agent inspects the failing run's jobs/logs and, for orchestrator failures, follows the durable issue to the failed downstream run. It reads execution checkpoints, fixes root causes, adds regression tests, and records remaining work.
+- The publisher applies the patch to the latest `datascrip` HEAD (not a stale repair branch), installs the project, runs the full pytest suite and full Datascrip entry-point source scan, then pushes the validated source changes directly to `datascrip`.
+- After a successful push, the publisher explicitly dispatches NAV Agent Tests and Extended Entry-point Validation on `datascrip`. This explicit dispatch is necessary because pushes made with the repository `GITHUB_TOKEN` do not automatically trigger downstream workflow events.
+- Workflow-file edits are deliberately excluded from the AI patch because the default token cannot update workflow files without the separate workflow permission. Such changes require a separately authorized workflow update.
+- The agent is limited to 70 minutes per job; the same unchanged failure must not be retried more than three times. A failure to produce a safe patch or a failed verification must be recorded and investigated, not treated as repaired.
 
 ### Required one-time setup
 
@@ -89,11 +92,14 @@ In repository Settings → Secrets and variables → Actions, add:
 - Name: `NVIDIA_API_KEY`
 - Value: an NVIDIA API key with sufficient NVIDIA NIM credits/quota.
 
-The workflow definition can be committed without this secret, but AI execution will fail until the secret exists. The ChatGPT subscription is separate from NVIDIA API billing.
+The ChatGPT subscription is separate from NVIDIA API billing.
 
-### Safety
+### Safety and completion boundary
 
-Automatic repair is started only for unsuccessful configured workflows or an authorized manual task. The model job has no repository write permissions; the publisher job creates a PR from the patch and dispatches verification workflows. The publisher checks the patch for the exact OPENAI_API_KEY before upload. Review and merge the PR only after inspecting the diff and test evidence. A successful agent run or one passing workflow is not equivalent to project completion. NAV runtime claims still require a matching NAV 2015 runtime and captured evidence.
+Automatic repair is limited to the `datascrip` working branch. It does not merge to `main`. Source-only tasks continue even when NAV runtime work is blocked. The following require an external, matching and safe NAV 2015 environment: NAV Server execution, SQL Server/database access, actual posting/transaction effects, Event Subscriber dispatch, Job Queue execution, and individual Table field-trigger firing. Record these as external blockers with exact evidence needed; never label static analysis as runtime verification.
+
+A passing test suite or one successful workflow is not overall project completion. Completion requires every source-only acceptance criterion, complete inventory batches and reconciled reports, clean current-HEAD tests/validation, resolved or explicitly justified static-analysis unknowns, and a final handoff. Only then may a separate authorized completion step merge `datascrip` into `main`.
+
 
 
 ### NVIDIA NIM provider configuration

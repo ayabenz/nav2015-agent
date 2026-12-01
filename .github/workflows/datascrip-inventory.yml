@@ -1,4 +1,4 @@
-name: NAV Datascrip Business Process Inventory
+name: NAV Datascrip Business Process Inventory (Legacy Serial)
 # Uses shared source catalog and per-object parse caches for large exports.
 
 on:
@@ -190,21 +190,6 @@ jobs:
           git pull --rebase origin datascrip
           git push origin HEAD:datascrip
           echo "dispatch_allowed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Dispatch 5-worker parallel inventory
-        if: success() && steps.publish.outputs.dispatch_allowed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          blocked="$(python -c 'import json; print(str(json.load(open("reports/datascrip/business_process/batch_state.json"))["blocked"]).lower())')"
-          complete="$(python -c 'import json; print(str(json.load(open("reports/datascrip/business_process/batch_state.json"))["complete"]).lower())')"
-          next_offset="$(python -c 'import json; print(json.load(open("reports/datascrip/business_process/batch_state.json"))["next_offset"])')"
-          batch_size="$(python -c 'import json; print(json.load(open("reports/datascrip/business_process/batch_state.json"))["batch_size"])')"
-          if [ "$blocked" = "true" ]; then exit 1; fi
-          if [ "$complete" = "true" ]; then exit 0; fi
-          gh workflow run datascrip-inventory-parallel.yml --ref datascrip -f start_offset="$next_offset" -f batch_size="$batch_size" -f source_serial_run_id="$GITHUB_RUN_ID"
 
       - name: Upload inventory artifact
         if: always()

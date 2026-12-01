@@ -1,0 +1,143 @@
+name: NAV Datascrip Inventory Artifact and Manifest Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed parallel inventory run ID
+        required: true
+        type: string
+        default: "46613844912"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check target workflow run and all jobs
+        env:
+          GH_TOKEN: \${{ github.token }}
+          TARGET_RUN_ID: \${{ inputs.run_id }}
+          REPOSITORY: \${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPOSITORY/actions/runs/$TARGET_RUN_ID" > run.json
+          python - <<'PY'
+          import json
+          r=json.load(open("run.json"))
+          assert r["name"] == "NAV Datascrip Business Process Inventory (5 workers)", r["name"]
+          assert r["head_branch"] == "datascrip", r["head_branch"]
+          assert r["status"] == "completed" and r["conclusion"] == "success", (r["status"],r["conclusion"])
+          PY
+          gh api "repos/$REPOSITORY/actions/runs/$TARGET_RUN_ID/jobs?per_page=100" > jobs.json
+          python - <<'PY'
+          import json
+          jobs=json.load(open("jobs.json"))["jobs"]
+          bad=[(j["name"],j["status"],j.get("conclusion")) for j in jobs if j.get("conclusion")!="success"]
+          assert not bad, f"Jobs not successful: {bad}"
+          names=[j["name"] for j in jobs]
+          assert "prepare" in names and "aggregate" in names
+          assert any(n.startswith("workers (") for n in names)
+          print(f"PASS: {len(jobs)} jobs all successful")
+          PY
+          gh api "repos/$REPOSITORY/actions/runs/$TARGET_RUN_ID/artifacts?per_page=100" > artifacts.json
+          python - <<'PY'
+          import json
+          artifacts=json.load(open("artifacts.json"))["artifacts"]
+          workers=[a for a in artifacts if a["name"].startswith("inventory-offset-")]
+          assert workers, "No worker artifacts found"
+          expired=[a["name"] for a in workers if a.get("expired")]
+          assert not expired, f"Expired artifacts: {expired}"
+          print(f"PASS: {len(workers)} worker artifacts available")
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+          fetch-depth: 1
+      - name: Download worker artifacts
+        uses: actions/download-artifact@v4
+        with:
+          repository: \${{ github.repository }}
+          run-id: \${{ inputs.run_id }}
+          github-token: \${{ github.token }}
+          pattern: inventory-offset-*
+          path: worker-artifacts
+          merge-multiple: false
+      - name: Validate every artifact and reconcile manifest
+        env:
+          TARGET_RUN_ID: \${{ inputs.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          run_id=os.environ["TARGET_RUN_ID"]
+          root=Path("worker-artifacts")
+          state=json.loads(Path("reports/datascrip/business_process/batch_state.json").read_text())
+          index=json.loads(Path("reports/datascrip/business_process/parallel_batch_index.json").read_text())
+          total=int(state["total_candidate_count"])
+          assert not state.get("blocked"), "Manifest is blocked"
+          assert state.get("complete") and int(state["next_offset"])==total, "Manifest is not complete"
+          assert index.get("complete") and int(index["covered_candidate_count"])==total, "Index is not complete"
+          folders=sorted(p for p in root.iterdir() if p.is_dir())
+          assert folders, "No downloaded artifact folders"
+          artifact_counts={}
+          for folder in folders:
+              match=re.fullmatch(r"inventory-offset-(\d+)",folder.name)
+              assert match, f"Unexpected artifact: {folder.name}"
+              offset=int(match.group(1))
+              progress=list(folder.rglob("candidate_progress.json"))
+              inventories=list(folder.rglob("process_inventory.json"))
+              markdown=list(folder.rglob("process_inventory.md"))
+              assert len(progress)==len(inventories)==len(markdown)==1, f"Incomplete files: {folder.name}"
+              p=json.loads(progress[0].read_text())
+              inv=json.loads(inventories[0].read_text())
+              assert int(p["offset"])==offset, f"Offset mismatch: {folder.name}"
+              assert p.get("batch_complete"), f"Batch incomplete: {folder.name}"
+              count=int(p["completed_count"])
+              assert count>0 and count==int(p["candidate_count"]), f"Candidate count mismatch: {folder.name}"
+              assert int(p["total_candidate_count"])==total, f"Catalog mismatch: {folder.name}"
+              failures=int(inv["trace_failure_count"])
+              successes=int(inv["trace_success_count"])
+              assert failures==0, f"Trace failures in {folder.name}: {failures}"
+              assert successes+failures==count, f"Trace totals mismatch: {folder.name}"
+              assert markdown[0].read_text().strip(), f"Empty Markdown: {folder.name}"
+              assert offset not in artifact_counts, f"Duplicate artifact offset: {offset}"
+              artifact_counts[offset]=count
+          batches=state["batches"]
+          by_offset={int(b["offset"]):b for b in batches}
+          assert len(by_offset)==len(batches), "Duplicate manifest offsets"
+          coverage=[]
+          for b in batches:
+              o=int(b["offset"]); n=int(b["completed_count"])
+              coverage.extend(range(o,o+n))
+          assert len(coverage)==len(set(coverage)), "Duplicate manifest candidate coverage"
+          assert sorted(coverage)==list(range(total)), "Manifest has gaps or out-of-range candidates"
+          ib={int(b["offset"]):b for b in index["batches"]}
+          assert len(ib)==len(index["batches"]) and set(ib)==set(by_offset), "Manifest/index offsets differ"
+          for o,b in by_offset.items():
+              for key in ("completed_count","trace_success_count","trace_failure_count"):
+                  assert int(b[key])==int(ib[o][key]), f"Manifest/index mismatch: offset {o} {key}"
+          assert int(state["aggregate_trace_success_count"])==sum(int(b["trace_success_count"]) for b in batches), "Aggregate trace success total mismatch"
+          assert int(state["aggregate_trace_failure_count"])==sum(int(b["trace_failure_count"]) for b in batches), "Aggregate trace failure total mismatch"
+          run_batches={int(b["offset"]):b for b in batches if str(b.get("run_id"))==run_id}
+          assert set(run_batches)==set(artifact_counts), f"Run artifact/manifest mismatch: artifacts={sorted(artifact_counts)}, manifest={sorted(run_batches)}"
+          for o,b in run_batches.items():
+              assert int(b["completed_count"])==artifact_counts[o], f"Count mismatch at offset {o}"
+              assert b.get("worker_artifact")==f"inventory-offset-{o}", f"Artifact name mismatch at offset {o}"
+          print(f"PASS: {len(artifact_counts)} artifacts validated; all target-run trace failures are zero")
+          print(f"PASS: manifest and index cover {total}/{total} candidates without gaps or duplicates")
+          print(f"Historical manifest trace failures: {state['aggregate_trace_failure_count']}")
+          PY
+      - name: Write validation summary
+        run: |
+          {
+            echo "## Datascrip inventory validation: PASS"
+            echo "- Target run: \${{ inputs.run_id }}"
+            echo "- Every job successful"
+            echo "- Every worker artifact validated"
+            echo "- Manifest and index reconciled"
+          } >> "$GITHUB_STEP_SUMMARY"

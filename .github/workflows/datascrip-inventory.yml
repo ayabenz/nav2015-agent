@@ -116,10 +116,10 @@ jobs:
           previous = {}
           if offset > 0 and state_path.exists():
               previous = json.loads(state_path.read_text(encoding="utf-8"))
-              allowed_offsets = {previous.get("next_offset"), previous.get("last_offset")}
-              if offset not in allowed_offsets:
+              expected_offset = int(previous.get("next_offset", 0))
+              if offset != expected_offset:
                   raise SystemExit(
-                      f"Non-sequential batch offset {offset}; expected one of {sorted(x for x in allowed_offsets if x is not None)}"
+                      f"Duplicate or non-sequential batch offset {offset}; expected exactly {expected_offset}"
                   )
               if int(previous.get("total_candidate_count", -1)) != int(progress["total_candidate_count"]):
                   raise SystemExit("Candidate catalog changed between batches; restart inventory from offset 0")

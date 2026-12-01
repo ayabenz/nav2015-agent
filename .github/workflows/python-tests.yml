@@ -45,6 +45,12 @@ jobs:
       - name: Run test suite
         run: python -m pytest -q
 
+      - name: Dispatch OpenCode repair on test failure
+        if: failure() && github.ref == 'refs/heads/datascrip' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run opencode-auto-repair.yml --ref datascrip -f task="Diagnose and repair failed NAV Agent Tests run $GITHUB_RUN_ID. Inspect full job logs, identify root cause, add focused regression tests, run the full suite, and publish a verified fix to datascrip. Do not merge to main." -f target_branch=datascrip
+
       - name: Dispatch extended validation
         if: success() && github.ref == 'refs/heads/datascrip' && github.event_name != 'pull_request'
         env:

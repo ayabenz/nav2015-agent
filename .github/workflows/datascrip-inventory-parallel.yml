@@ -167,7 +167,7 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
         run: |
           python - <<'PY'
-          import hashlib, json, os
+          import hashlib, json, os, subprocess
           from pathlib import Path
           root = Path("global-analysis")
           manifest = json.loads((root / "manifest.json").read_text())
@@ -175,6 +175,9 @@ jobs:
               raise SystemExit("Global Analysis artifact is not complete")
           if manifest.get("source_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]:
               raise SystemExit("Global Analysis fingerprint mismatch")
+          archive_sha = subprocess.check_output(["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True).strip()
+          if manifest.get("source_sha") != archive_sha:
+              raise SystemExit("Global Analysis artifact was built from a different Datascrip source archive SHA")
           for name, expected in manifest.get("files", {}).items():
               path = root / name
               if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:

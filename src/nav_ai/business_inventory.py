@@ -117,6 +117,8 @@ def generate_business_process_inventory(
     max_interprocedural_depth: int = 2,
     job_queue_snapshot: dict[str, Any] | None = None,
     include_global_analysis: bool = True,
+    global_analysis_dir: str | Path | None = None,
+    global_analysis_only: bool = False,
 ) -> dict[str, Any]:
     """Map candidates, trace each one, and write a complete evidence inventory."""
     if not source_roots:
@@ -176,16 +178,63 @@ def generate_business_process_inventory(
         progress("tracing source-declared entrypoints")
         entrypoint_traces = trace_entrypoint_graph(graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes)
         (output / "entrypoint_traces.json").write_text(json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        progress("building reusable shared CALL index")
+        call_adjacency: dict[str, list[str]] = {}
+        for src_node, dst_node in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
+            call_adjacency.setdefault(str(src_node), []).append(str(dst_node))
+        known_procedure_nodes = {str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()}
+        (output / "call_graph_index.json").write_text(json.dumps({
+            "call_adjacency": call_adjacency,
+            "known_procedure_nodes": sorted(known_procedure_nodes),
+        }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     else:
-        progress("skipping redundant company-wide entrypoint scans in candidate-only worker mode")
-        entrypoints = {"entries": []}
-        entrypoint_bodies = {"entries": []}
-        entrypoint_call_mapping = {"entries": []}
-        extended_entrypoints = {"table_field_triggers": [], "typed_variable_calls": [], "dynamic_run_targets": [], "event_publishers": [], "event_subscribers": [], "job_queue": []}
-        invocation_graph = {"edge_count": 0, "root_count": 0, "unresolved_count": 0, "edges": [], "roots": [], "traversals": []}
-        invocation_coverage = {"root_count": 0, "edge_count": 0, "nodes_reached_count": 0, "unresolved_count": 0, "truncated_traversal_count": 0}
-        object_coverage = {"object_count": 0, "objects_with_entrypoint_evidence": 0, "objects_without_indexed_entrypoint_evidence": 0}
-        entrypoint_traces = {"entries": [], "trace_count": 0}
+        if global_analysis_dir is None:
+            raise ValueError("Candidate-only inventory requires --global-analysis-dir; refusing to rebuild or silently omit global analysis.")
+        artifact_dir = Path(global_analysis_dir)
+        required_artifacts = (
+            "entrypoints.json", "entrypoint_bodies.json", "entrypoint_call_mapping.json",
+            "extended_entrypoints.json", "invocation_graph.json", "invocation_coverage.json",
+            "object_entrypoint_coverage.json", "entrypoint_traces.json", "call_graph_index.json",
+        )
+        missing = [name for name in required_artifacts if not (artifact_dir / name).is_file()]
+        if missing:
+            raise ValueError("Global analysis artifact is incomplete; missing: " + ", ".join(missing))
+        def load_global(name: str) -> dict[str, Any]:
+            value = json.loads((artifact_dir / name).read_text(encoding="utf-8"))
+            if not isinstance(value, dict):
+                raise ValueError(f"Invalid global analysis artifact: {name} must contain a JSON object")
+            return value
+        entrypoints = load_global("entrypoints.json")
+        entrypoint_bodies = load_global("entrypoint_bodies.json")
+        entrypoint_call_mapping = load_global("entrypoint_call_mapping.json")
+        extended_entrypoints = load_global("extended_entrypoints.json")
+        invocation_graph = load_global("invocation_graph.json")
+        invocation_coverage = load_global("invocation_coverage.json")
+        object_coverage = load_global("object_entrypoint_coverage.json")
+        entrypoint_traces = load_global("entrypoint_traces.json")
+        call_index = load_global("call_graph_index.json")
+        if not isinstance(call_index.get("call_adjacency"), dict) or not isinstance(call_index.get("known_procedure_nodes"), list):
+            raise ValueError("Global analysis call_graph_index.json has an incompatible schema")
+        call_adjacency = {str(k): [str(v) for v in values] for k, values in call_index["call_adjacency"].items()}
+        known_procedure_nodes = {str(x) for x in call_index["known_procedure_nodes"]}
+        progress(f"loaded verified global analysis artifacts: {len(required_artifacts)} files")
+
+    if global_analysis_only:
+        summary = {
+            "company": output.parent.name,
+            "candidate_count": mapping.get("total_candidate_count", 0),
+            "source_entrypoint_count": len(entrypoints.get("entries", [])),
+            "field_trigger_count": len(extended_entrypoints.get("table_field_triggers", [])),
+            "invocation_edge_count": invocation_graph.get("edge_count", 0),
+            "invocation_root_count": invocation_graph.get("root_count", 0),
+            "unresolved_reference_count": invocation_graph.get("unresolved_count", 0),
+            "call_graph_caller_count": len(call_adjacency),
+            "known_procedure_count": len(known_procedure_nodes),
+            "runtime_evaluated": False,
+        }
+        (output / "global_analysis_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        progress("global analysis artifacts completed; candidate tracing intentionally not started")
+        return summary
 
     progress("entrypoint analysis complete; building bounded source catalog")
     # Build a bounded source catalog only for the selected candidates and
@@ -216,16 +265,7 @@ def generate_business_process_inventory(
     source_catalog = build_source_catalog(source_roots, wanted_object_keys, symbols)
     progress(f"source catalog complete: {len(source_catalog)} object keys")
 
-    # Reuse the immutable CALL adjacency/procedure index across all candidate
-    # traces instead of rescanning 77k+ edges and all procedures per candidate.
-    call_adjacency: dict[str, list[str]] = {}
-    for src_node, dst_node in graph.execute(
-        "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
-    ):
-        call_adjacency.setdefault(str(src_node), []).append(str(dst_node))
-    known_procedure_nodes = {
-        str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()
-    }
+    # Reuse the CALL index created by Global Analysis; workers must not rescan it.
     call_graph_index = (call_adjacency, known_procedure_nodes)
     progress(
         f"shared CALL index ready: {len(call_adjacency)} callers, "

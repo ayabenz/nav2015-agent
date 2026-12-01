@@ -114,7 +114,7 @@ def ingest_directory(
 
     previous_inventory: dict[str, Any] = {}
     previous_manifest: dict[str, Any] = {}
-    if mode == "incremental" and inventory_path.exists() and manifest_path.exists():
+    if inventory_path.exists() and manifest_path.exists():
         previous_inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
         previous_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 

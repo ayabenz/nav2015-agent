@@ -417,3 +417,12 @@ The corrected full-source validation completed successfully at run [46528341108]
 - Added workflow `.github/workflows/nav-incremental-analysis.yml` to run ingest, tests, symbol index, semantic diff, audit and dependency graph when source exports change; it uploads generated evidence as an artifact.
 - Important scope: ingestion uses source-file cache granularity (ZIP archive is currently one cache unit). Downstream symbol and dependency indexes are still rebuilt in full; object-level incremental graph updates and selective business-process trace refresh remain open.
 - Existing NAV runtime validation remains separate and blocked by the absence of the matching non-production NAV environment. Static analysis is not runtime proof.
+
+
+### Incremental pipeline verification update — 2026-12-01
+
+- Parser version is now **0.3.1**. ZIP parsing preserves an object-level SHA-256 and stores the containing TXT member hash separately, so edits to one object do not falsely mark every object in the same ZIP member as changed.
+- Latest test run [46585527467](https://github.com/ayabenz/nav2015-agent/actions/runs/46585527467): **248 passed, 1 skipped**.
+- First end-to-end incremental-analysis workflow run [46584818939](https://github.com/ayabenz/nav2015-agent/actions/runs/46584818939) completed successfully: regression tests, ingestion, symbol index, semantic diff, source audit, dependency graph, delta summary and evidence artifact all passed. Artifact: `nav-incremental-analysis-46584818939`.
+- Persistent GitHub Actions cache restore/save was added after that first successful run. A subsequent cache-enabled workflow run is being exercised; do not claim cross-run cache reuse verified until the cache-save step succeeds and a later run demonstrates reuse.
+- Full downstream rebuild remains intentional in this first increment: symbol index, semantic diff, audit and dependency graph are refreshed completely. Object-level incremental updates and selective business-process trace refresh remain open.

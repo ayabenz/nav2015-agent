@@ -52,3 +52,14 @@ The workflow restores and saves the parsed inventory, immutable snapshots, symbo
 ## Completion criteria for incremental analysis
 
 Incremental ingestion is verified when tests prove unchanged-file reuse, changed/new/deleted object detection, parser-version invalidation, and full-mode reparsing. The broader incremental-analysis milestone additionally requires downstream symbol and dependency indexes to update safely and affected business-process traces to be reconciled.
+
+
+## Business Process Inventory — five-worker parallel execution
+
+The dedicated workflow `.github/workflows/datascrip-inventory-parallel.yml` processes the remaining global candidate range with a GitHub Actions matrix capped at **5 concurrent workers**. Each worker receives a unique offset and writes to an isolated output directory; workers never mutate the global checkpoint.
+
+The prepare job requires the legacy serial inventory workflow to be idle, reads the verified global `next_offset`, pins every worker to one source revision, and generates non-overlapping batches. The aggregate job runs only after all workers succeed, validates every artifact and candidate range, rejects duplicates or catalog/source mismatches, then updates `batch_state.json` once. Per-batch Markdown and progress evidence are retained under `reports/datascrip/business_process/batches/`; the complete machine-readable worker traces remain in GitHub Actions artifacts.
+
+The legacy serial workflow remains available for manual recovery, but automatic serial chaining is disabled by default. Its `continue_serial` input must be explicitly enabled to use that legacy path. Start the parallel workflow manually from the Actions tab. It resumes at the manifest's `next_offset`; it does not restart completed batches.
+
+**Completion rule:** the global manifest is complete only when the union of recorded candidate ranges covers every candidate index exactly once. Static traces are not NAV runtime evidence.

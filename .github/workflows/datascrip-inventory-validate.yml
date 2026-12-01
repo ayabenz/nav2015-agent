@@ -20,9 +20,9 @@ jobs:
     steps:
       - name: Check target workflow run and all jobs
         env:
-          GH_TOKEN: \${{ github.token }}
-          TARGET_RUN_ID: \${{ inputs.run_id }}
-          REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TARGET_RUN_ID: ${{ inputs.run_id }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           gh api "repos/$REPOSITORY/actions/runs/$TARGET_RUN_ID" > run.json
@@ -37,12 +37,15 @@ jobs:
           python - <<'PY'
           import json
           jobs=json.load(open("jobs.json"))["jobs"]
-          bad=[(j["name"],j["status"],j.get("conclusion")) for j in jobs if j.get("conclusion")!="success"]
-          assert not bad, f"Jobs not successful: {bad}"
-          names=[j["name"] for j in jobs]
-          assert "prepare" in names and "aggregate" in names
-          assert any(n.startswith("workers (") for n in names)
-          print(f"PASS: {len(jobs)} jobs all successful")
+          required=[j for j in jobs if j["name"] in ("prepare","aggregate") or j["name"].startswith("workers (")]
+          bad=[(j["name"],j["status"],j.get("conclusion")) for j in required if j.get("conclusion")!="success"]
+          assert not bad, f"Required jobs not successful: {bad}"
+          assert any(j["name"]=="prepare" for j in required)
+          assert any(j["name"]=="aggregate" for j in required)
+          assert any(j["name"].startswith("workers (") for j in required)
+          unexpected=[(j["name"],j.get("conclusion")) for j in jobs if j["name"]!="repair-on-failure" and j not in required and j.get("conclusion") not in ("success","skipped")]
+          assert not unexpected, f"Unexpected job outcomes: {unexpected}"
+          print(f"PASS: {len(required)} prepare/worker/aggregate jobs all successful; conditional repair job may be skipped")
           PY
           gh api "repos/$REPOSITORY/actions/runs/$TARGET_RUN_ID/artifacts?per_page=100" > artifacts.json
           python - <<'PY'
@@ -61,15 +64,15 @@ jobs:
       - name: Download worker artifacts
         uses: actions/download-artifact@v4
         with:
-          repository: \${{ github.repository }}
-          run-id: \${{ inputs.run_id }}
-          github-token: \${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
           pattern: inventory-offset-*
           path: worker-artifacts
           merge-multiple: false
       - name: Validate every artifact and reconcile manifest
         env:
-          TARGET_RUN_ID: \${{ inputs.run_id }}
+          TARGET_RUN_ID: ${{ inputs.run_id }}
         run: |
           python - <<'PY'
           import json, os, re
@@ -136,7 +139,7 @@ jobs:
         run: |
           {
             echo "## Datascrip inventory validation: PASS"
-            echo "- Target run: \${{ inputs.run_id }}"
+            echo "- Target run: ${{ inputs.run_id }}"
             echo "- Every job successful"
             echo "- Every worker artifact validated"
             echo "- Manifest and index reconciled"

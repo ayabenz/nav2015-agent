@@ -449,3 +449,26 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - Local verification: `python -m pytest -q`: **255 passed, 1 skipped**; full extended-entrypoint validation script runs cleanly: 4,696 source = 4,696 graph objects; 11,022 typed calls; 1,504 dynamic RUN; 0 events; 21 Job Queue; 4,157 field triggers — matching the verified checkpoint.
 - Blocker: `datascrip-inventory.yml` remains **disabled** on GitHub and must be re-enabled via repository Actions settings before automatic inventory batch progression can occur. Static validation is unaffected.
 - Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).
+
+## Handoff — Reusable Global Analysis / parallel inventory (2026-12-01)
+
+### Implemented
+- `src/nav_ai/business_inventory.py`: Global Analysis creates and serializes `candidate_catalog.json` and `call_graph_index.json`; candidate-only workers load and checksum-verify the artifact instead of rebuilding candidate mapping, global entrypoint indexes, or shared CALL adjacency.
+- `src/nav_ai/intelligence.py`: `--skip-global-analysis` now requires `--global-analysis-dir` and `--expected-global-fingerprint`; `--global-analysis-only` builds global artifacts without tracing candidates.
+- `scripts/verify_inventory_fingerprint.py`: independently recomputes the deterministic Git-blob fingerprint.
+- `.github/workflows/datascrip-global-analysis.yml`: builds one artifact per fingerprint, writes/initializes the global checkpoint, and uploads immutable files with checksums.
+- `.github/workflows/datascrip-inventory-parallel.yml`: downloads the artifact from its originating run, verifies identity/checksums/archive SHA, and passes it to all workers; aggregator validates worker fingerprints before checkpoint advancement.
+- `.github/workflows/autonomous-project-runner.yml`: compares current fingerprints, reuses existing artifacts, and dispatches Global Analysis only when needed. The three control-plane workflows were synchronized to `main`; application source code remains only on `datascrip`.
+
+### Verification state
+- Python tests run [46692335212](https://github.com/ayabenz/nav2015-agent/actions/runs/46692335212): success.
+- Extended Entry-point Validation run [46691399941](https://github.com/ayabenz/nav2015-agent/actions/runs/46691399941): in progress at handoff update.
+- New Global Analysis and parallel inventory execution: pending; implementation must not be considered end-to-end verified until the first artifact is uploaded, all worker jobs succeed, and the aggregator validates the manifest.
+
+### Operational rules
+- Do not run the legacy serial inventory workflow for new batches.
+- Do not start parallel workers without `global_analysis_run_id` and `global_fingerprint`.
+- Do not retry Global Analysis for worker-only failures while the artifact is valid. Retry only failed candidate tracing jobs/batches.
+- A changed archive, dependency graph, analyzer module, workflow config, or fingerprint-verifier script invalidates the artifact and requires a new Global Analysis.
+- Keep `batch_state.json` as the official progress source; artifact counts or worker logs alone do not advance official inventory progress.
+- Runtime NAV validation remains unavailable; never label static analysis as runtime execution evidence.

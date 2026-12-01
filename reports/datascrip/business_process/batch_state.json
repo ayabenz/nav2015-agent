@@ -1,9 +1,9 @@
 {
   "total_candidate_count": 785,
-  "source_sha": "9cb14dc2ed257e83f1d20ff8e36884147cbc9bc5",
+  "source_sha": "c1ff0642c87dcb53a41ce1a5f056025d54202e0d",
   "batch_size": 10,
-  "last_offset": 20,
-  "next_offset": 30,
+  "last_offset": 30,
+  "next_offset": 40,
   "complete": false,
   "blocked": false,
   "batches": [
@@ -36,9 +36,19 @@
       "trace_failure_count": 0,
       "run_id": "46585797625",
       "run_url": "https://github.com/ayabenz/nav2015-agent/actions/runs/46585797625"
+    },
+    {
+      "offset": 30,
+      "limit": 10,
+      "completed_count": 10,
+      "candidate_count": 10,
+      "trace_success_count": 10,
+      "trace_failure_count": 0,
+      "run_id": "46588116612",
+      "run_url": "https://github.com/ayabenz/nav2015-agent/actions/runs/46588116612"
     }
   ],
-  "aggregate_trace_success_count": 30,
+  "aggregate_trace_success_count": 40,
   "aggregate_trace_failure_count": 0,
   "runtime_evaluated": false
 }

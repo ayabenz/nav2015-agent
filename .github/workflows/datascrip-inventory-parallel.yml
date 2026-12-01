@@ -69,6 +69,13 @@ jobs:
           if offset != int(state.get("next_offset", 0)):
               raise SystemExit(f"Resume offset {offset} must equal manifest next_offset {state.get('next_offset')}.")
           source_sha = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
+          prior_commit = state.get("source_sha")
+          if prior_commit:
+              prior = subprocess.run(["git", "show", f"{prior_commit}:data/input/datascrip/datascrip.zip"], check=True, stdout=subprocess.PIPE).stdout
+              current = Path("data/input/datascrip/datascrip.zip").read_bytes()
+              import hashlib
+              if hashlib.sha256(prior).digest() != hashlib.sha256(current).digest():
+                  raise SystemExit("Datascrip source archive changed since existing batches; refusing to mix source revisions.")
           offsets = list(range(offset, total, batch))
           if not offsets:
               raise SystemExit("No remaining candidates.")

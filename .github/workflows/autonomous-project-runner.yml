@@ -19,7 +19,7 @@ on:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
   issues: write
 
 concurrency:
@@ -87,6 +87,48 @@ jobs:
                 owner, repo, workflow_id: file, branch, per_page: 10
               });
               return data.workflow_runs;
+            }
+
+            // Persistent idempotency checkpoint for the extended source validation.
+            const validationCheckpointPath = ".github/state/extended-validation.json";
+            async function validationFingerprint(ref) {
+              const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref });
+              const { data: tree } = await github.rest.git.getTree({
+                owner, repo, tree_sha: commit.commit.tree.sha, recursive: "true"
+              });
+              if (tree.truncated) throw new Error("Git tree was truncated; refusing an unsafe validation fingerprint.");
+              const entries = (tree.tree || [])
+                .filter(item => item.type === "blob" && validationRelevantPaths.some(pattern => pattern.test(item.path)))
+                .map(item => item.path + ":" + item.sha)
+                .sort();
+              const crypto = require("crypto");
+              const digest = crypto.createHash("sha256").update(entries.join("\n")).digest("hex");
+              return { fingerprint: digest, file_count: entries.length };
+            }
+            async function readValidationCheckpoint() {
+              try {
+                const { data } = await github.rest.repos.getContent({
+                  owner, repo, path: validationCheckpointPath, ref: branch
+                });
+                return {
+                  state: JSON.parse(Buffer.from(data.content, "base64").toString("utf8")),
+                  sha: data.sha
+                };
+              } catch (error) {
+                if (error.status === 404) return { state: null, sha: null };
+                throw error;
+              }
+            }
+            async function writeValidationCheckpoint(state) {
+              const current = await readValidationCheckpoint();
+              await github.rest.repos.createOrUpdateFileContents({
+                owner, repo, path: validationCheckpointPath,
+                message: "ci: checkpoint extended validation fingerprint",
+                content: Buffer.from(JSON.stringify(state, null, 2) + "\n", "utf8").toString("base64"),
+                ...(current.sha ? { sha: current.sha } : {}),
+                branch
+              });
+              core.notice("Persisted extended-validation checkpoint: " + state.status + " " + state.fingerprint.slice(0, 12));
             }
 
             async function isActive(file) {
@@ -209,6 +251,19 @@ jobs:
                 core.notice(`${completed.name} was cancelled; scheduled recovery may resume the current HEAD.`);
                 return;
               }
+              if (completed.name === "NAV Extended Entry-point Runtime Validation" && completed.conclusion !== "cancelled") {
+                const result = await validationFingerprint(completed.head_sha);
+                await writeValidationCheckpoint({
+                  workflow: completed.name,
+                  run_id: completed.id,
+                  head_sha: completed.head_sha,
+                  fingerprint: result.fingerprint,
+                  file_count: result.file_count,
+                  status: completed.conclusion === "success" ? "success" : "failed",
+                  updated_at: new Date().toISOString(),
+                  run_url: completed.html_url
+                });
+              }
               if (completed.conclusion !== "success") {
                 await reportFailure(completed);
                 core.setFailed(`${completed.name} concluded ${completed.conclusion}; pipeline paused for diagnosis.`);
@@ -238,6 +293,13 @@ jobs:
               }
               if (completed.name === "NAV Extended Entry-point Runtime Validation") {
                 const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                const currentFingerprint = await validationFingerprint(currentHead);
+                const completedFingerprint = await validationFingerprint(completed.head_sha);
+                if (completedFingerprint.fingerprint !== currentFingerprint.fingerprint) {
+                  core.notice("Validation completed for an older relevant-source fingerprint; dispatching one run for the new fingerprint.");
+                  if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
+                  return;
+                }
                 const comparison = await github.rest.repos.compareCommits({
                   owner, repo, base: completed.head_sha, head: currentHead
                 });
@@ -314,6 +376,20 @@ jobs:
                 await reportFailure(failedCurrent);
                 core.warning(`Stage ${stage} has an unsuperseded ${failedCurrent.conclusion} run for current HEAD; waiting for a corrective commit.`);
                 return;
+              }
+              if (stage === "validation") {
+                const currentFingerprint = await validationFingerprint(head);
+                const checkpoint = await readValidationCheckpoint();
+                if (checkpoint.state && checkpoint.state.fingerprint === currentFingerprint.fingerprint) {
+                  if (checkpoint.state.status === "success") {
+                    core.notice("Extended validation already succeeded for the current relevant-source fingerprint; skipping duplicate dispatch.");
+                    continue;
+                  }
+                  if (checkpoint.state.status === "failed") {
+                    core.warning("Extended validation failed for the current relevant-source fingerprint; automatic redispatch is paused pending a relevant source change or manual intervention.");
+                    return;
+                  }
+                }
               }
               if (stage === "inventory" && !(await hasCurrentRelevantSuccess(workflows.validation, "validation"))) {
                 core.notice("Inventory is gated until extended entry-point validation succeeds for the current relevant source revision.");

@@ -184,16 +184,41 @@ def generate_business_process_inventory(
         mapping["returned_count"] = len(selected_candidates)
         mapping["total_candidate_count"] = int(catalog.get("total_candidate_count", len(all_candidates)))
         candidate_tables = {item["object"]: set(item.get("table_ids", [])) for item in selected_candidates}
+        candidate_order = [item["object"] for item in selected_candidates]
+        filtered_similarities = [
+            pair for pair in catalog.get("similarities", [])
+            if pair.get("left") in selected_nodes and pair.get("right") in selected_nodes
+        ]
+        parent = {node: node for node in candidate_order}
+
+        def find_candidate(node: str) -> str:
+            if parent[node] != node:
+                parent[node] = find_candidate(parent[node])
+            return parent[node]
+
+        for pair in filtered_similarities:
+            left = find_candidate(pair["left"])
+            right = find_candidate(pair["right"])
+            if left != right:
+                parent[right] = left
+
+        groups: dict[str, list[str]] = {}
+        for node in candidate_order:
+            groups.setdefault(find_candidate(node), []).append(node)
         filtered_clusters = []
-        for cluster in catalog.get("clusters", []):
-            members = [member for member in cluster.get("members", []) if member in selected_nodes]
+        for members in groups.values():
             if len(members) >= 2:
-                filtered_clusters.append({**cluster, "members": members,
-                    "shared_table_universe": sorted(set().union(*(candidate_tables.get(member, set()) for member in members)))})
+                filtered_clusters.append({
+                    "members": members,
+                    "shared_table_universe": sorted(set().union(*(candidate_tables.get(member, set()) for member in members))),
+                    "basis": "transitive_pairwise_shared_table_usage_in_call_graph",
+                    "confidence": "heuristic_related_candidates",
+                    "runtime_executed": False,
+                })
+        filtered_clusters.sort(key=lambda item: (-len(item["members"]), item["members"][0].casefold()))
         mapping["clusters"] = filtered_clusters
         mapping["cluster_count"] = len(filtered_clusters)
-        mapping["similarities"] = [pair for pair in catalog.get("similarities", [])
-                                   if pair.get("left") in selected_nodes and pair.get("right") in selected_nodes]
+        mapping["similarities"] = filtered_similarities
         progress(f"loaded candidate catalog and selected {len(selected_candidates)} candidates without remapping")
     if include_global_analysis:
         progress("scanning source-declared entrypoints")

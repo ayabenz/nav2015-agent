@@ -13,7 +13,6 @@ on:
     workflows:
       - NAV Agent Tests
       - NAV Extended Entry-point Runtime Validation
-      - NAV Datascrip Business Process Inventory
       - NAV Datascrip Global Business Process Analysis
       - NAV Datascrip Business Process Inventory (5 workers)
     types: [completed]
@@ -309,7 +308,38 @@ jobs:
                   return;
                 }
               }
-              if (completed.conclusion === "cancelled") {
+                            if (completed.conclusion === "cancelled") {
+                core.notice(`${completed.name} was cancelled; scheduled recovery may resume the current HEAD.`);
+                return;
+              }
+              if (completed.name === "NAV Datascrip Global Business Process Analysis") {
+                const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                const currentFingerprint = await inventoryFingerprint(currentHead);
+                const completedFingerprint = await inventoryFingerprint(completed.head_sha);
+                if (completedFingerprint !== currentFingerprint) { await dispatchGlobalAnalysis(currentHead, currentFingerprint); return; }
+                const artifact = await findGlobalArtifact(currentFingerprint);
+                if (!artifact) throw new Error("Global Analysis succeeded but its fingerprinted artifact is missing or expired.");
+                const state = await readBatchState();
+                if (!state || state.global_analysis_fingerprint !== currentFingerprint) throw new Error("Global Analysis artifact is ready but its inventory checkpoint is missing or stale.");
+                if (state.blocked) { core.setFailed("Inventory checkpoint is blocked; refusing to start workers."); return; }
+                if (state.complete) { core.notice("Inventory is already complete for this fingerprint."); return; }
+                await dispatchParallelInventory(state, artifact.run_id, currentFingerprint);
+                return;
+              }
+              if (completed.name === "NAV Datascrip Business Process Inventory (5 workers)") {
+                const state = await readBatchState();
+                if (!state) throw new Error("Parallel inventory completed without a batch checkpoint.");
+                if (state.blocked) { core.setFailed("Parallel inventory checkpoint is blocked; automatic progression paused."); return; }
+                if (state.complete) { core.notice("Business Process Inventory is complete."); return; }
+                const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                const fingerprint = await inventoryFingerprint(currentHead);
+                if (state.global_analysis_fingerprint !== fingerprint) { await dispatchGlobalAnalysis(currentHead, fingerprint); return; }
+                const artifact = await findGlobalArtifact(fingerprint);
+                if (!artifact) { await dispatchGlobalAnalysis(currentHead, fingerprint); return; }
+                await dispatchParallelInventory(state, artifact.run_id, fingerprint);
+                return;
+              }
+
                 core.notice(`${completed.name} was cancelled; scheduled recovery may resume the current HEAD.`);
                 return;
               }
@@ -365,26 +395,19 @@ jobs:
                 const batchState = await readBatchState();
                 if (batchState && batchState.blocked) {
                   await reportBatchBlocked(completed, batchState);
-                  core.setFailed("Inventory batch checkpoint is blocked; refusing to restart or overwrite prior batches.");
+                  core.setFailed("Inventory checkpoint is blocked; refusing to overwrite prior batches.");
                   return;
                 }
-                if (batchState && batchState.complete) {
-                  core.notice("Business Process Inventory is already globally complete; no new batch will be dispatched.");
-                  return;
-                }
-                const nextOffset = batchState ? Number(batchState.next_offset) : 0;
-                const batchLimit = batchState ? Number(batchState.batch_size) : 10;
-                if (!(await isActive(workflows.inventory))) {
-                  await dispatch(workflows.inventory, {
-                    offset: String(nextOffset),
-                    limit: String(batchLimit)
-                  });
-                } else {
-                  core.notice("An inventory batch is already active; leaving it undisturbed.");
-                }
+                const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                const fingerprint = await inventoryFingerprint(currentHead);
+                if (!batchState || batchState.global_analysis_fingerprint !== fingerprint) { await dispatchGlobalAnalysis(currentHead, fingerprint); return; }
+                if (batchState.complete) { core.notice("Business Process Inventory is complete for the current fingerprint."); return; }
+                const artifact = await findGlobalArtifact(fingerprint);
+                if (!artifact) { await dispatchGlobalAnalysis(currentHead, fingerprint); return; }
+                await dispatchParallelInventory(batchState, artifact.run_id, fingerprint);
                 return;
               }
-              if (completed.name === "NAV Datascrip Business Process Inventory") {
+if (completed.name === "NAV Datascrip Business Process Inventory") {
                 const state = await readBatchState();
                 if (!state) {
                   core.warning("Inventory batch state is missing; scheduled recovery will not guess the next offset.");
@@ -467,38 +490,22 @@ jobs:
                 return;
               }
               if (stage === "inventory") {
-                const state = await readBatchState();
-                if (state && state.blocked) {
-                  const latestInventoryRun = (await latestRuns(file))[0];
-                  if (latestInventoryRun) await reportBatchBlocked(latestInventoryRun, state);
-                  core.warning("Inventory batch checkpoint is blocked; an issue has been created for diagnosis.");
-                  return;
-                }
-                if (state && !state.complete) {
-                  const latestInventoryRun = (await latestRuns(file))[0];
-                  const baselineSha = state.source_sha || latestInventoryRun?.head_sha;
-                  if (baselineSha) {
-                    const freshness = await github.rest.repos.compareCommits({
-                      owner, repo, base: baselineSha, head
-                    });
-                  const staleSource = freshness.data.too_large ||
-                    (freshness.data.files || []).some(file => inventoryRelevantPaths.some(pattern => pattern.test(file.filename)));
-                    if (staleSource) {
-                      core.notice("Inventory batch state is stale after relevant source changes; restarting from offset 0.");
-                      await dispatch(file, { offset: "0", limit: String(state.batch_size) });
-                      return;
-                    }
+                  const state = await readBatchState();
+                  if (state && state.blocked) {
+                    const latestInventoryRun = (await latestRuns(file))[0];
+                    if (latestInventoryRun) await reportBatchBlocked(latestInventoryRun, state);
+                    core.warning("Inventory checkpoint is blocked; an issue has been created for diagnosis.");
+                    return;
                   }
-                }
-                if (state && !state.complete && Number(state.next_offset) < Number(state.total_candidate_count)) {
-                  await dispatch(file, {
-                    offset: String(state.next_offset),
-                    limit: String(state.batch_size)
-                  });
+                  const fingerprint = await inventoryFingerprint(head);
+                  if (!state || state.global_analysis_fingerprint !== fingerprint) { await dispatchGlobalAnalysis(head, fingerprint); return; }
+                  if (state.complete) { core.notice("Business Process Inventory is complete for the current fingerprint."); continue; }
+                  const artifact = await findGlobalArtifact(fingerprint);
+                  if (!artifact) { await dispatchGlobalAnalysis(head, fingerprint); return; }
+                  await dispatchParallelInventory(state, artifact.run_id, fingerprint);
                   return;
                 }
-              }
-              if (!(await hasCurrentRelevantSuccess(file, stage))) {
+if (!(await hasCurrentRelevantSuccess(file, stage))) {
                 await dispatch(file);
                 return;
               }

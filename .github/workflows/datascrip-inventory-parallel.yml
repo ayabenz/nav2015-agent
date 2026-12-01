@@ -39,6 +39,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: datascrip
+          fetch-depth: 0
       - name: Ensure serial inventory is idle
         env:
           GH_TOKEN: ${{ github.token }}

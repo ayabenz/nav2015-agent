@@ -49,6 +49,10 @@ jobs:
         with:
           ref: datascrip
           fetch-depth: 0
+      - name: Verify current source fingerprint before planning workers
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+        run: python scripts/verify_inventory_fingerprint.py --expected "$EXPECTED_GLOBAL_FINGERPRINT"
       - name: Ensure serial inventory is idle
         env:
           GH_TOKEN: ${{ github.token }}

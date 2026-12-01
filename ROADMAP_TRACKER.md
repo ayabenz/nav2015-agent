@@ -535,3 +535,12 @@ These are separate historical runs with different collection scopes. They must n
 - [ ] Add baseline identity/version tracking and explicit baseline migration/reconciliation behavior.
 
 **Current limitation:** incremental ingestion is implemented and tested. Downstream symbol index, semantic diff, audit and dependency graph are currently rebuilt in full by the automated workflow. Therefore the entire analysis chain is not yet object-level incremental. See [docs/INCREMENTAL_ANALYSIS.md](./docs/INCREMENTAL_ANALYSIS.md).
+
+
+### Incremental pipeline verification update — 2026-12-01
+
+- Parser version is now **0.3.1**. ZIP parsing preserves an object-level SHA-256 and stores the containing TXT member hash separately, so edits to one object do not falsely mark every object in the same ZIP member as changed.
+- Latest test run [46585527467](https://github.com/ayabenz/nav2015-agent/actions/runs/46585527467): **248 passed, 1 skipped**.
+- First end-to-end incremental-analysis workflow run [46584818939](https://github.com/ayabenz/nav2015-agent/actions/runs/46584818939) completed successfully: regression tests, ingestion, symbol index, semantic diff, source audit, dependency graph, delta summary and evidence artifact all passed. Artifact: `nav-incremental-analysis-46584818939`.
+- Persistent GitHub Actions cache restore/save was added after that first successful run. A subsequent cache-enabled workflow run is being exercised; do not claim cross-run cache reuse verified until the cache-save step succeeds and a later run demonstrates reuse.
+- Full downstream rebuild remains intentional in this first increment: symbol index, semantic diff, audit and dependency graph are refreshed completely. Object-level incremental updates and selective business-process trace refresh remain open.

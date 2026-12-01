@@ -116,6 +116,7 @@ def generate_business_process_inventory(
     analyze_conditions: bool = True,
     max_interprocedural_depth: int = 2,
     job_queue_snapshot: dict[str, Any] | None = None,
+    include_global_analysis: bool = True,
 ) -> dict[str, Any]:
     """Map candidates, trace each one, and write a complete evidence inventory."""
     if not source_roots:
@@ -142,80 +143,50 @@ def generate_business_process_inventory(
     )
     progress(f"candidate mapping complete: {len(mapping['candidates'])} candidates")
     mapping["candidates"] = classify_process_candidates(mapping["candidates"])
-    progress("scanning source-declared entrypoints")
-    entrypoints = discover_source_entrypoints(source_roots)
-    progress(f"source-declared entrypoints complete: {len(entrypoints.get('entries', []))}")
-    progress("extracting individual entrypoint bodies")
-    entrypoint_bodies = discover_entrypoint_bodies(source_roots)
-    progress(f"entrypoint body extraction complete: {len(entrypoint_bodies.get('entries', []))}")
-    progress("mapping entrypoint CALL graphs")
-    entrypoint_call_mapping = map_entrypoint_calls(
-        graph, entrypoint_bodies, max_depth=max_depth, max_nodes=max_nodes
-    )
-    progress("scanning extended entrypoints, typed RUN, subscribers, queues and field triggers")
-    extended_entrypoints = discover_extended_entrypoints(source_roots, graph)
-    progress(f"extended entrypoint scan complete: {len(extended_entrypoints.get('table_field_triggers', []))} field triggers")
-    if job_queue_snapshot is not None:
-        extended_entrypoints["job_queue_configuration_snapshot"] = map_job_queue_snapshot(job_queue_snapshot, graph)
-    field_trigger_bodies = {"entries": extended_entrypoints["table_field_triggers"]}
-    field_trigger_call_mapping = map_entrypoint_calls(
-        graph, field_trigger_bodies, max_depth=max_depth, max_nodes=max_nodes
-    )
-    extended_entrypoints["table_field_trigger_call_mapping"] = field_trigger_call_mapping
-    (output / "extended_entrypoints.json").write_text(
-        json.dumps(extended_entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    (output / "entrypoint_call_mapping.json").write_text(
-        json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    progress("building unified static invocation graph")
-    invocation_graph = build_invocation_graph(
-        graph,
-        source_entrypoints=entrypoints,
-        extended_entrypoints=extended_entrypoints,
-        entrypoint_call_mapping=entrypoint_call_mapping,
-        max_depth=max_depth,
-        max_nodes=max_nodes,
-    )
-    invocation_coverage = summarize_invocation_coverage(invocation_graph)
-    (output / "invocation_graph.json").write_text(
-        json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    (output / "invocation_coverage.json").write_text(
-        json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    progress(
-        f"invocation graph complete: {invocation_graph['edge_count']} edges, "
-        f"{invocation_graph['root_count']} possible roots, "
-        f"{invocation_graph['unresolved_count']} unresolved references"
-    )
-    progress("building company-wide object entrypoint coverage")
-    object_coverage = build_object_entrypoint_coverage(
-        graph,
-        source_entrypoints=entrypoints,
-        extended_entrypoints=extended_entrypoints,
-        entrypoint_call_mapping=entrypoint_call_mapping,
-        invocation_graph=invocation_graph,
-    )
-    (output / "object_entrypoint_coverage.json").write_text(
-        json.dumps(object_coverage, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    progress(
-        f"object coverage complete: {object_coverage['objects_with_entrypoint_evidence']}/"
-        f"{object_coverage['object_count']} indexed objects have static entrypoint evidence"
-    )
-    (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    progress("tracing source-declared entrypoints")
-    entrypoint_traces = trace_entrypoint_graph(
-        graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes
-    )
-    (output / "entrypoint_traces.json").write_text(
-        json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    if include_global_analysis:
+        progress("scanning source-declared entrypoints")
+        entrypoints = discover_source_entrypoints(source_roots)
+        progress(f"source-declared entrypoints complete: {len(entrypoints.get('entries', []))}")
+        progress("extracting individual entrypoint bodies")
+        entrypoint_bodies = discover_entrypoint_bodies(source_roots)
+        progress(f"entrypoint body extraction complete: {len(entrypoint_bodies.get('entries', []))}")
+        progress("mapping entrypoint CALL graphs")
+        entrypoint_call_mapping = map_entrypoint_calls(graph, entrypoint_bodies, max_depth=max_depth, max_nodes=max_nodes)
+        progress("scanning extended entrypoints, typed RUN, subscribers, queues and field triggers")
+        extended_entrypoints = discover_extended_entrypoints(source_roots, graph)
+        progress(f"extended entrypoint scan complete: {len(extended_entrypoints.get('table_field_triggers', []))} field triggers")
+        if job_queue_snapshot is not None:
+            extended_entrypoints["job_queue_configuration_snapshot"] = map_job_queue_snapshot(job_queue_snapshot, graph)
+        field_trigger_bodies = {"entries": extended_entrypoints["table_field_triggers"]}
+        extended_entrypoints["table_field_trigger_call_mapping"] = map_entrypoint_calls(graph, field_trigger_bodies, max_depth=max_depth, max_nodes=max_nodes)
+        (output / "extended_entrypoints.json").write_text(json.dumps(extended_entrypoints, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        (output / "entrypoint_call_mapping.json").write_text(json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        progress("building unified static invocation graph")
+        invocation_graph = build_invocation_graph(graph, source_entrypoints=entrypoints, extended_entrypoints=extended_entrypoints, entrypoint_call_mapping=entrypoint_call_mapping, max_depth=max_depth, max_nodes=max_nodes)
+        invocation_coverage = summarize_invocation_coverage(invocation_graph)
+        (output / "invocation_graph.json").write_text(json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        (output / "invocation_coverage.json").write_text(json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        progress(f"invocation graph complete: {invocation_graph['edge_count']} edges, {invocation_graph['root_count']} possible roots, {invocation_graph['unresolved_count']} unresolved references")
+        progress("building company-wide object entrypoint coverage")
+        object_coverage = build_object_entrypoint_coverage(graph, source_entrypoints=entrypoints, extended_entrypoints=extended_entrypoints, entrypoint_call_mapping=entrypoint_call_mapping, invocation_graph=invocation_graph)
+        (output / "object_entrypoint_coverage.json").write_text(json.dumps(object_coverage, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        progress(f"object coverage complete: {object_coverage['objects_with_entrypoint_evidence']}/{object_coverage['object_count']} indexed objects have static entrypoint evidence")
+        (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        progress("tracing source-declared entrypoints")
+        entrypoint_traces = trace_entrypoint_graph(graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes)
+        (output / "entrypoint_traces.json").write_text(json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    else:
+        progress("skipping redundant company-wide entrypoint scans in candidate-only worker mode")
+        entrypoints = {"entries": []}
+        entrypoint_bodies = {"entries": []}
+        entrypoint_call_mapping = {"entries": []}
+        extended_entrypoints = {"table_field_triggers": [], "typed_variable_calls": [], "dynamic_run_targets": [], "event_publishers": [], "event_subscribers": [], "job_queue": []}
+        invocation_graph = {"edge_count": 0, "root_count": 0, "unresolved_count": 0, "edges": [], "roots": [], "traversals": []}
+        invocation_coverage = {"root_count": 0, "edge_count": 0, "nodes_reached_count": 0, "unresolved_count": 0, "truncated_traversal_count": 0}
+        object_coverage = {"object_count": 0, "objects_with_entrypoint_evidence": 0, "objects_without_indexed_entrypoint_evidence": 0}
+        entrypoint_traces = {"entries": [], "trace_count": 0}
+
     progress("entrypoint analysis complete; building bounded source catalog")
     # Build a bounded source catalog only for the selected candidates and
     # their reachable procedures. Indexing every object retained thousands of

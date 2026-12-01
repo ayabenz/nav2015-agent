@@ -313,3 +313,13 @@ All current counts are static source/graph evidence. They do not prove runtime i
 - Implementation commit on `datascrip`: `22dab9dca0018af6926d0b26ab0ac3c6a0db4dd0`.
 - Main workflow mirror commit: `745c46b08f136f404bfcb66ce8f7864f15e65038`.
 - First end-to-end GitHub Actions execution of the new checkpoint logic is still pending; do not mark the fix operational until that run is successful.
+
+## Fingerprint dispatch-path hardening — 2026-12-01
+
+- Follow-up review found two remaining duplicate-dispatch paths: the NAV Agent Tests completion handler used commit comparison instead of the persistent fingerprint, and the validation completion handler could redispatch when `compareCommits` returned `too_large` despite identical relevant source.
+- Both paths now use the persistent validation fingerprint as the authoritative freshness check. A matching successful checkpoint skips validation; a matching failed checkpoint pauses automatic redispatch; an active validation run is awaited.
+- `compareCommits` is no longer used to decide freshness after matching fingerprints, avoiding duplicate scans caused solely by oversized commit comparisons.
+- Updated `datascrip` workflow commit: `13839589a12a08e1324ad3ec6c4f0980575c89df`.
+- Synchronized default-branch workflow commit: `0ab0eb29323d3637bb895f038f9ac499ea5dd5e5`.
+- Workflow content SHA on both branches: `bc3809cdac438f95a861919fd19ab4decec0cac8`.
+- First end-to-end run using these guards remains unverified. The checkpoint file will be created only after a validation workflow completion is processed by the runner.

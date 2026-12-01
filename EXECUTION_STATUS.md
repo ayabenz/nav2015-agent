@@ -452,3 +452,14 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Regression test: `tests/test_business_inventory.py::test_resume_from_next_offset_is_disjoint_and_contiguous` verifies a resumed batch does not repeat a prior offset and leaves no coverage gap.
 - Local tests: **249 passed, 1 skipped**.
 - Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).
+
+
+## Parallel inventory performance repair — 2026-12-01
+
+- Root cause identified in `business_inventory.py`: every 10-candidate matrix batch repeated the full-company source entrypoint scan, body extraction, extended-entrypoint scan, invocation-graph traversal, object-coverage build and entrypoint trace. These outputs were isolated per worker and were not consumed by the batch aggregator, so the same expensive company-wide work was redundantly repeated across the 74 batches.
+- Added `--skip-global-analysis` for candidate-only inventory runs. The parallel workflow now uses it, while the normal inventory command retains full global analysis by default.
+- Added per-candidate duration/status metrics to `candidate_progress.json` and `process_inventory.json`, plus start/finish timing log lines.
+- Added a preflight step to compile all `src/nav_ai` modules and verify the new CLI option exists before a worker starts processing candidates.
+- Repair commits on `datascrip`: `84edec25` (candidate-only mode), `3f77059f` (CLI), `fe7e54a4` (workflow flag), `a1d47b29` (newline serialization correction), `6a8a910b` (timing metrics), `0e9ebfe2` (preflight validation).
+- Important: run `46613844912` was created at old workflow/source commit `f55fda42`; its workers are pinned to that SHA and cannot receive this optimization. The fix applies to subsequent runs created from the updated branch HEAD `0e9ebfe2`.
+- Current global manifest remains at 50/785 (6.37%); no new batch is counted until the aggregator commits validated artifacts. Python test suite has not yet been executed against these commits; the next worker preflight will verify compilation and CLI wiring.

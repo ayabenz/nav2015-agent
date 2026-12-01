@@ -92,116 +92,105 @@ jobs:
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           SOURCE_FINGERPRINT: ${{ inputs.source_fingerprint }}
+          GH_RUN_ID: ${{ github.run_id }}
         run: |
-          python - <<'PY'
-          import json, os, subprocess
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          CHECKPOINT_DIR="$RUNNER_TEMP/nav-datascrip-checkpoint"
+          git fetch origin datascrip
+          git worktree add --detach "$CHECKPOINT_DIR" origin/datascrip
+          pushed=false
+          for attempt in 1 2 3; do
+            git -C "$CHECKPOINT_DIR" fetch origin datascrip
+            git -C "$CHECKPOINT_DIR" reset --hard origin/datascrip
+            CHECKPOINT_DIR="$CHECKPOINT_DIR" python - <<'PY'
+          import json, os
           from pathlib import Path
           summary = json.loads(Path("global-analysis/global_analysis_summary.json").read_text())
-          path = Path("reports/datascrip/business_process/batch_state.json")
-          previous = json.loads(path.read_text()) if path.exists() else {}
+          analysis_manifest = json.loads(Path("global-analysis/manifest.json").read_text())
+          path = Path(os.environ["CHECKPOINT_DIR"]) / "reports/datascrip/business_process/batch_state.json"
+          state = json.loads(path.read_text()) if path.exists() else {}
           fingerprint = os.environ["SOURCE_FINGERPRINT"]
           source_sha = os.environ["SOURCE_SHA"]
-          source_archive_sha = json.loads(Path("global-analysis/manifest.json").read_text())["source_sha"]
-          compatible_paths = [
-              "data/input/datascrip/datascrip.zip", "data/depgraph/datascrip/depgraph.db",
-              "src/nav_ai/source_discovery.py", "src/nav_ai/process_mapping.py",
-              "src/nav_ai/process_discovery.py", "src/nav_ai/object_coverage.py",
-              "src/nav_ai/invocation_graph.py", "src/nav_ai/entrypoint_extended.py",
-              "src/nav_ai/entrypoint_intelligence.py", "src/nav_ai/entrypoint_call_mapping.py",
-              "src/nav_ai/entrypoint_bodies.py", "src/nav_ai/entrypoint_tracing.py",
-              "src/nav_ai/process_classification.py", "src/nav_ai/business_docs.py",
-              "src/nav_ai/branch_effects.py", "src/nav_ai/control_flow.py",
-              "src/nav_ai/semantic_conditions.py", "pyproject.toml"
-          ]
-          batches = sorted(previous.get("batches", []), key=lambda item: int(item.get("offset", -1)))
-          covered = []
-          coverage_valid = True
-          for batch in batches:
-              offset = int(batch.get("offset", -1))
-              count = int(batch.get("completed_count", 0))
-              if offset < 0 or count <= 0:
-                  coverage_valid = False
-                  break
-              covered.extend(range(offset, offset + count))
-          next_offset = int(previous.get("next_offset", 0))
-          coverage_valid = coverage_valid and covered == list(range(next_offset))
-          compatible = False
-          reviewed_orchestration_blobs = {
-              "src/nav_ai/business_inventory.py": "3e2e27fd955c7a0ee14dfb73d5119ed45bff4e91",
-              "src/nav_ai/intelligence.py": "7e514be89a00ce49511801cd0c2872974cb2ee6c"
-          }
-          reviewed_orchestration_unchanged = all(
-              subprocess.check_output(["git", "rev-parse", "HEAD:" + path], text=True).strip() == expected
-              for path, expected in reviewed_orchestration_blobs.items()
+          source_archive_sha = analysis_manifest["source_sha"]
+          # An explicit full restart is authoritative: never restore archived batches.
+          explicit_restart = (
+              bool(state.get("restart_reason"))
+              and int(state.get("next_offset", 0)) == 0
+              and not state.get("batches")
           )
-          previous_sha = previous.get("source_sha")
-          if previous_sha and subprocess.run(["git", "cat-file", "-e", previous_sha + "^{commit}"]).returncode == 0:
-              diff = subprocess.run(["git", "diff", "--quiet", previous_sha, source_sha, "--", *compatible_paths])
-              legacy_compatible_config = {
-                  "candidate_catalog": "all", "min_similarity": 0.25,
-                  "max_depth": 2, "max_nodes": 150,
-                  "max_interprocedural_depth": 1, "analyze_conditions": True,
-                  "include_standard": False
-              }
-              current_config = json.loads(Path("global-analysis/manifest.json").read_text())["analysis_config"]
-              compatible = (
-                  diff.returncode == 0
-                  and reviewed_orchestration_unchanged
-                  and current_config == legacy_compatible_config
-              )
-          same_catalog = (
-              int(previous.get("total_candidate_count", -1)) == int(summary["candidate_count"])
-              and int(previous.get("batch_size", 10)) == 10
-              and coverage_valid
-          )
-          if previous.get("global_analysis_fingerprint") == fingerprint and same_catalog:
-              state = dict(previous)
-              state["source_archive_sha"] = source_archive_sha
-              print("Existing inventory checkpoint already matches this fingerprint; preserving batches.")
-          elif compatible and same_catalog:
-              state = dict(previous)
+          if explicit_restart:
+              state.update({
+                  "total_candidate_count": int(summary["candidate_count"]),
+                  "source_sha": source_sha,
+                  "source_archive_sha": source_archive_sha,
+                  "global_analysis_fingerprint": fingerprint,
+                  "global_analysis_run_id": os.environ["GH_RUN_ID"],
+                  "execution_mode": "parallel",
+                  "worker_limit": 6,
+                  "runtime_evaluated": False,
+                  "last_offset": -1,
+                  "next_offset": 0,
+                  "complete": False,
+                  "blocked": False,
+                  "batches": [],
+                  "aggregate_trace_success_count": 0,
+                  "aggregate_trace_failure_count": 0
+              })
+              print("Preserved explicit restart at offset 0; archived batches were not restored.")
+          elif state.get("global_analysis_fingerprint") == fingerprint:
+              if int(state.get("total_candidate_count", -1)) != int(summary["candidate_count"]):
+                  raise SystemExit("Candidate catalog count differs from the existing fingerprint checkpoint.")
               state["source_sha"] = source_sha
-              state["global_analysis_fingerprint"] = fingerprint
               state["source_archive_sha"] = source_archive_sha
-              state["global_analysis_run_id"] = os.environ["GITHUB_RUN_ID"]
-              state["execution_mode"] = "parallel"
-              state["runtime_evaluated"] = False
-              state["migrated_from_legacy_checkpoint"] = True
-              print("Migrated prior batches: candidate source, dependency graph, mapping and trace semantics are unchanged.")
+              state["global_analysis_run_id"] = os.environ["GH_RUN_ID"]
+              state["worker_limit"] = 6
+              print("Existing checkpoint matches fingerprint; preserving completed batches.")
           else:
+              # A changed fingerprint must not inherit batches from an older analysis.
               state = {
                   "total_candidate_count": int(summary["candidate_count"]),
                   "source_sha": source_sha,
                   "source_archive_sha": source_archive_sha,
                   "global_analysis_fingerprint": fingerprint,
-                  "global_analysis_run_id": os.environ["GITHUB_RUN_ID"],
-                  "batch_size": 10, "last_offset": -1, "next_offset": 0,
-                  "complete": False, "blocked": False, "batches": [],
-                  "aggregate_trace_success_count": 0, "aggregate_trace_failure_count": 0,
-                  "runtime_evaluated": False, "execution_mode": "parallel"
+                  "global_analysis_run_id": os.environ["GH_RUN_ID"],
+                  "batch_size": 10,
+                  "last_offset": -1,
+                  "next_offset": 0,
+                  "complete": False,
+                  "blocked": False,
+                  "batches": [],
+                  "aggregate_trace_success_count": 0,
+                  "aggregate_trace_failure_count": 0,
+                  "runtime_evaluated": False,
+                  "execution_mode": "parallel",
+                  "worker_limit": 6,
+                  "restart_reason": "Global Analysis fingerprint changed; restart from offset 0."
               }
-              print("No compatible prior checkpoint; initialized inventory at offset 0.")
+              print("Initialized a clean checkpoint for the new Global Analysis fingerprint.")
           path.parent.mkdir(parents=True, exist_ok=True)
-          path.write_text(json.dumps(state, indent=2) + "\n")
+          path.write_text(json.dumps(state, indent=2) + "\\n")
           print(json.dumps(state, indent=2))
           PY
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          # Commit the checkpoint before rebasing; otherwise rebase rejects the
-          # working-tree change created by the Python checkpoint initializer.
-          git add reports/datascrip/business_process/batch_state.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'Checkpoint Datascrip global analysis fingerprint'
+            git -C "$CHECKPOINT_DIR" add reports/datascrip/business_process/batch_state.json
+            if git -C "$CHECKPOINT_DIR" diff --cached --quiet; then
+              echo "Checkpoint already current."
+              pushed=true
+              break
+            fi
+            git -C "$CHECKPOINT_DIR" commit -m 'Checkpoint Datascrip global analysis fingerprint'
+            if git -C "$CHECKPOINT_DIR" push origin HEAD:refs/heads/datascrip; then
+              pushed=true
+              break
+            fi
+            echo "Branch advanced during checkpoint update; retrying against latest datascrip head."
+          done
+          if [ "$pushed" != true ]; then
+            echo "::error::Could not update the global checkpoint after three concurrency-safe attempts."
+            exit 1
           fi
-          # Rebase the checkpoint commit onto the latest branch head. If another
-          # run changed the same checkpoint concurrently, fail safely for review.
-          git fetch origin datascrip
-          git rebase origin/datascrip
-          python scripts/verify_inventory_fingerprint.py --expected "$SOURCE_FINGERPRINT"
-          # Push only when this run created a commit not already present remotely.
-          if [ "$(git rev-list --count origin/datascrip..HEAD)" -gt 0 ]; then
-            git push origin HEAD:refs/heads/datascrip
-          fi
+          git worktree remove --force "$CHECKPOINT_DIR"
       - name: Upload immutable Global Analysis artifact
         uses: actions/upload-artifact@v4
         with:

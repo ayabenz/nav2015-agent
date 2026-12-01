@@ -38,7 +38,7 @@ A parser-version mismatch automatically disables cache reuse even when increment
 
 `.github/workflows/nav-incremental-analysis.yml` runs when Datascrip/original export inputs change and can also be started manually. It performs ingestion, tests, symbol indexing, semantic diff, audit and dependency-graph generation, then uploads generated evidence as a workflow artifact. Manual dispatch supports `incremental` and `full` modes.
 
-The workflow is deliberately separate from the Business Process Inventory batch controller. It must not reset or rewrite `reports/datascrip/business_process/batch_state.json`.
+The workflow restores and saves the parsed inventory, immutable snapshots, symbol index and dependency graph through GitHub Actions cache between runner executions. Cache restore uses the latest compatible cache key; a first run without cache safely performs a full parse. The workflow is deliberately separate from the Business Process Inventory batch controller. It must not reset or rewrite `reports/datascrip/business_process/batch_state.json`.
 
 ## Safe change lifecycle
 

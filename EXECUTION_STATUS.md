@@ -495,3 +495,16 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Verification: workflow YAML parses; local `python -m pytest -q`: **254 passed, 1 skipped** (baseline 249 + 5 new dispatch-decision tests). Focused entry-point tests: **36 passed**.
 - Blocker: the `datascrip-inventory.yml` workflow remains **disabled** on GitHub and must be re-enabled via repository Actions settings (or the GitHub UI workflow page) before automatic inventory batch progression can occur. This is a repository-settings change outside source code; static validation itself is unaffected and passes.
 - Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).
+
+## NAV Extended Entry-point Runtime Validation failure repair — run 46622243164
+
+- Failed workflow: NAV Extended Entry-point Runtime Validation, run 46622243164, commit `f0be0b0ebc70d701cf50fc13e5110076e81ec738`, conclusion `failure`, event `workflow_dispatch` on `datascrip`.
+- Root cause: identical to run 46617607110 — step 10 "Dispatch next inventory batch" ran `gh workflow run datascrip-inventory.yml --ref datascrip ...`, but `datascrip-inventory.yml` is **disabled** on GitHub (repository settings). HTTP 422 "Cannot trigger a 'workflow_dispatch' on a disabled workflow" exited with code 1 under `set -euo pipefail`, failing the `validate` job despite validation steps 1-9 all succeeding. Confirmed from job logs at step 10.
+- Fix: applied the previously documented (but uncommitted) repair to `.github/workflows/nav-extended-entrypoint-validation.yml` step 10:
+  - `set -euo pipefail` → `set -eo pipefail` (no `-e` exit-on-error for the dispatch step).
+  - `blocked=true` path: `::error::` + `exit 1` → `::warning::` + `exit 0`.
+  - `gh workflow run` wrapped with `|| { ::warning::...; exit 0 }` so a disabled inventory workflow warns but does not fail the validation job.
+- `decide_inventory_dispatch(blocked, complete, active_runs)` and its five unit tests already exist in `scripts/validate_extended_entrypoints.py` and `tests/test_runtime_validation_runner.py`; no code change needed there.
+- Verification: local `python -m pytest -q`: **254 passed, 1 skipped**; focused entry-point tests: **32 passed**.
+- Blocker: `datascrip-inventory.yml` remains **disabled** on GitHub and must be re-enabled via repository Actions settings before automatic inventory batch progression can occur. Static validation itself is unaffected and passes.
+- Real NAV runtime execution remains blocked on issue #4 (matching isolated NAV 2015 environment).

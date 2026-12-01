@@ -339,8 +339,8 @@ The corrected full-source validation completed successfully at run [46528341108]
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 75b122d7ecdb ([commit](https://github.com/ayabenz/nav2015-agent/commit/75b122d7ecdb1abe4e7ad968ac17b14ec03a89d5)).
-- Runner execution ID: 46688004285.
+- Current source HEAD: 6b9d742048a2 ([commit](https://github.com/ayabenz/nav2015-agent/commit/6b9d742048a2d6d31aacff73f3dfafe8a8820e83)).
+- Runner execution ID: 46688985896.
 - Inventory: IN PROGRESS; 785 candidates; next offset 50; batch size 10; source bc8828ed720d.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
@@ -349,8 +349,8 @@ The corrected full-source validation completed successfully at run [46528341108]
 | Python tests | completed / success | [#854](https://github.com/ayabenz/nav2015-agent/actions/runs/46687866786) | c625d61d1ed6 |
 | Extended entry-point validation | in_progress / pending | [#36](https://github.com/ayabenz/nav2015-agent/actions/runs/46687838414) | 2fa14a486665 |
 | Business Process Inventory | completed / cancelled | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46616554813) | 8f83bbfd855f |
-| Autonomous runner | completed / success | [#112](https://github.com/ayabenz/nav2015-agent/actions/runs/46581653987) | ce78d5c97cf1 |
-| OpenCode auto-repair | completed / failure | [#84](https://github.com/ayabenz/nav2015-agent/actions/runs/46635761918) | bf26dd3f231f |
+| Autonomous runner | in_progress / pending | [#135](https://github.com/ayabenz/nav2015-agent/actions/runs/46688985896) | 6b9d742048a2 |
+| OpenCode auto-repair | in_progress / pending | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
 
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.
 - Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.

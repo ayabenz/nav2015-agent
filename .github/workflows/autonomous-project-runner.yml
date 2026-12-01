@@ -537,7 +537,9 @@ if (!(await hasCurrentRelevantSuccess(file, stage))) {
             const workflows = [
               { id: "python-tests.yml", label: "Python tests" },
               { id: "nav-extended-entrypoint-validation.yml", label: "Extended entry-point validation" },
-              { id: "datascrip-inventory.yml", label: "Business Process Inventory" },
+              { id: "datascrip-global-analysis.yml", label: "Global Business Process Analysis" },
+              { id: "datascrip-inventory-parallel.yml", label: "Parallel Business Process Inventory" },
+              { id: "datascrip-inventory.yml", label: "Legacy Serial Inventory (not orchestrated)" },
               { id: "autonomous-project-runner.yml", label: "Autonomous runner" },
               { id: "opencode-auto-repair.yml", label: "OpenCode auto-repair" }
             ];

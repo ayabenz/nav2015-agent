@@ -303,7 +303,8 @@ def parse_zip(zip_path: Path) -> list[dict[str, Any]]:
             file_sha256 = _sha256(raw)
             for match, obj_text in split_objects(text):
                 parsed = parse_nav_text(obj_text, name)
-                parsed["source"]["sha256"] = file_sha256
+                # Preserve parse_nav_text object hash; retain member hash separately for provenance.
+                parsed["source"]["member_sha256"] = file_sha256
                 parsed["source"]["bytes"] = len(raw)
                 parsed["source"]["original_path"] = str(zip_path)
                 parsed["source"]["zip_member"] = name

@@ -112,3 +112,9 @@ jobs:
           fi
           echo "Dispatching inventory at offset=$next_offset limit=$batch_size"
           gh workflow run datascrip-inventory.yml --ref datascrip -f offset="$next_offset" -f limit="$batch_size"
+
+      - name: Dispatch OpenCode repair on validation failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run opencode-auto-repair.yml --ref datascrip -f task="Diagnose and repair failed NAV Extended Entry-point Runtime Validation run $GITHUB_RUN_ID. Inspect full job logs, identify root cause, add regression tests, run tests and full validation, then publish a verified fix to datascrip. Do not merge to main." -f target_branch=datascrip

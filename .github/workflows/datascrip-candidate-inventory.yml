@@ -180,8 +180,27 @@ jobs:
                   "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                   "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "nav2015-candidate-inventory"})
               try:
-                  with urllib.request.urlopen(request, timeout=120) as response:
-                      outer_bytes = response.read()
+                  # GitHub's artifact API responds with a short-lived Azure Blob URL.
+                  # Do not forward the GitHub bearer token to that different host.
+                  class NoRedirect(urllib.request.HTTPRedirectHandler):
+                      def redirect_request(self, req, fp, code, msg, headers, newurl):
+                          return None
+                  api_opener = urllib.request.build_opener(NoRedirect)
+                  try:
+                      with api_opener.open(request, timeout=120) as response:
+                          outer_bytes = response.read()
+                  except urllib.error.HTTPError as redirect:
+                      if redirect.code not in (301, 302, 303, 307, 308):
+                          raise
+                      download_url = redirect.headers.get("Location")
+                      if not download_url:
+                          raise RuntimeError("GitHub artifact API redirect did not include Location")
+                      with urllib.request.urlopen(
+                          urllib.request.Request(download_url, headers={
+                              "User-Agent": "nav2015-candidate-inventory"
+                          }), timeout=180
+                      ) as response:
+                          outer_bytes = response.read()
                   candidate_payloads = []
                   with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
                       members = [m for m in outer.infolist()

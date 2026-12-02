@@ -636,6 +636,14 @@ jobs:
                       if object_report_dir.is_dir() else []
                   )
                   trace = data.get("traces", {}).get(candidate_id, {})
+                  trace_failure = data.get("trace_failures", {}).get(candidate_id, {})
+                  trace_error = str(
+                      trace.get("error") or trace_failure.get("error") or ""
+                  ).replace("\\r", " ").replace("\\n", " ").strip()
+                  stage("TRACE RESULT: candidate=%s status=%s analysis_kind=%s error=%s" % (
+                      candidate_id, trace.get("status", "unknown"),
+                      trace.get("analysis_kind", "unknown"), trace_error or "none"
+                  ))
                   if not object_reports and trace.get("status") == "unavailable":
                       object_report_dir.mkdir(parents=True, exist_ok=True)
                       candidate = found[0]

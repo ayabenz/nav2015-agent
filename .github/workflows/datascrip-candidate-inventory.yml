@@ -164,11 +164,14 @@ jobs:
           else:
               selected = list(enumerate(candidates))
 
+          def candidate_slug(candidate_id):
+              return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
+
           pending = []
           for index, candidate in selected:
               candidate_id = str(candidate["object"])
               record = records.get(candidate_id, {})
-              report = Path("reports/datascrip/business_process") / "candidates" / (str(index).zfill(5) + ".md")
+              report = Path("reports/datascrip/business_process") / "candidates" / (candidate_slug(candidate_id) + ".md")
               reusable = (
                   record.get("status") in ("completed", "completed_with_gaps")
                   and record.get("global_analysis_fingerprint") == fingerprint
@@ -291,16 +294,23 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os, subprocess
+          import json, os, re, subprocess
           from pathlib import Path
           candidates = json.loads(os.environ["SHARD_CANDIDATES"])
           root = Path("candidate-output")
           root.mkdir(parents=True, exist_ok=True)
+          def candidate_slug(candidate_id):
+              return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
           for position, item in enumerate(candidates, 1):
               index = int(item["index"])
               candidate_id = str(item["candidate_id"])
-              output_dir = root / str(index).zfill(5)
+              output_dir = root / candidate_slug(candidate_id)
               output_dir.mkdir(parents=True, exist_ok=True)
+              metadata = {"candidate_id": candidate_id, "candidate_index": index}
+              metadata_path = output_dir / "candidate_metadata.json"
+              if metadata_path.exists() and json.loads(metadata_path.read_text()) != metadata:
+                  raise SystemExit(f"Candidate folder collision: {output_dir}")
+              metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n")
               shard_candidate_count = len(candidates)
               print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
               print(f"Tracing candidate {position}/{shard_candidate_count}")
@@ -388,10 +398,18 @@ jobs:
                   raise SystemExit(f"Candidate artifact failed validation: {artifact}")
               candidate = candidates[0]
               candidate_id = str(candidate["object"])
-              try:
-                  index = int(artifact.name)
-              except ValueError:
-                  raise SystemExit(f"Cannot read candidate index from result directory: {artifact}")
+              metadata_path = artifact / "candidate_metadata.json"
+              if metadata_path.is_file():
+                  metadata = json.loads(metadata_path.read_text())
+                  if str(metadata.get("candidate_id")) != candidate_id:
+                      raise SystemExit(f"Candidate metadata identity mismatch: {artifact}")
+                  index = int(metadata["candidate_index"])
+              else:
+                  # Backward compatibility for artifacts produced by the old numeric-folder layout.
+                  try:
+                      index = int(artifact.name)
+                  except ValueError:
+                      raise SystemExit(f"Missing candidate metadata and legacy numeric folder: {artifact}")
               trace = inventory.get("traces", {}).get(candidate_id, {})
               report_src = artifact / "objects" / ((re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md")
               if not report_src.is_file():
@@ -400,7 +418,7 @@ jobs:
                   if len(objects) != 1:
                       raise SystemExit(f"Expected one candidate report in {artifact}, found {len(objects)}")
                   report_src = objects[0]
-              report_name = str(index).zfill(5) + ".md"
+              report_name = (re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md"
               shutil.copy2(report_src, destination / report_name)
               status = "completed" if trace.get("status") == "generated" else "completed_with_gaps"
               records[candidate_id] = {

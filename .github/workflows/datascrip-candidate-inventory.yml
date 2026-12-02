@@ -314,7 +314,7 @@ jobs:
               output_dir.mkdir(parents=True)
               metadata = {"candidate_id": candidate_id, "candidate_index": index}
               (output_dir / "candidate_metadata.json").write_text(
-                  json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n"
+                  json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
               )
               shard_candidate_count = len(candidates)
               print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")

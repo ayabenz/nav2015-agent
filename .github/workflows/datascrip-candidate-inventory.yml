@@ -319,7 +319,7 @@ jobs:
               shard_candidate_count = len(candidates)
               print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
               print(f"Tracing candidate {position}/{shard_candidate_count}: {candidate_id}")
-              subprocess.run([
+              command = [
                   "nav-intel", "--company", "datascrip", "inventory",
                   "--source-root", "data/input/datascrip/datascrip.zip",
                   "--offset", str(index), "--limit", "1",
@@ -328,7 +328,25 @@ jobs:
                   "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
                   "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
                   "--output-dir", str(output_dir)
-              ], check=True)
+              ]
+              # The CLI sees --limit 1 for each isolated candidate and therefore
+              # reports 1/1. Rewrite only that progress line to the shard position,
+              # while streaming all output live so long traces remain observable.
+              process = subprocess.Popen(
+                  command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                  text=True, bufsize=1
+              )
+              for line in process.stdout:
+                  if re.search(r"tracing candidate\\s+1/1:", line, flags=re.IGNORECASE):
+                      line = re.sub(
+                          r"(tracing candidate\\s+)1/1(:)",
+                          rf"\\g<1>{position}/{shard_candidate_count}\\g<2>",
+                          line, count=1, flags=re.IGNORECASE
+                      )
+                  print(line, end="", flush=True)
+              return_code = process.wait()
+              if return_code != 0:
+                  raise subprocess.CalledProcessError(return_code, command)
               for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
                   if not (output_dir / name).is_file():
                       raise SystemExit(f"{candidate_id}: missing {name}")

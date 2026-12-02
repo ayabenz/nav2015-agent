@@ -116,6 +116,60 @@ def _write_ui_navigation_report(candidate: dict[str, Any], entries: list[dict[st
     return report
 
 
+def _write_unavailable_candidate_report(
+    candidate: dict[str, Any], error: str, output_dir: Path
+) -> None:
+    """Persist an explicit report when neither CALL nor UI navigation evidence can be traced."""
+    node = str(candidate["object"])
+    report = {
+        "schema_version": 1,
+        "analysis_kind": "unavailable",
+        "candidate": {
+            "object": node,
+            "name": candidate.get("name"),
+            "origin": candidate.get("origin"),
+            "procedure_count": candidate.get("procedure_count", 0),
+            "reachable_procedure_count": candidate.get("reachable_procedure_count", 0),
+        },
+        "status": "unavailable",
+        "reason": error,
+        "semantics": {
+            "runtime_invoked": False,
+            "runtime_executed": False,
+            "meaning": "Candidate was retained for review, but no supported static trace could be generated.",
+        },
+    }
+    lines = [
+        f"# NAV Candidate Evidence Unavailable: {node}",
+        "",
+        "> This candidate is retained for auditability. No business process or runtime behavior is inferred.",
+        "",
+        "## Candidate",
+        "",
+        f"- Object: {node}",
+        f"- Name: {candidate.get('name') or 'unknown'}",
+        f"- Origin: {candidate.get('origin') or 'unknown'}",
+        f"- Indexed procedures on object: {candidate.get('procedure_count', 0)}",
+        f"- Reachable procedures: {candidate.get('reachable_procedure_count', 0)}",
+        "",
+        "## Reason",
+        "",
+        error,
+        "",
+        "## Interpretation",
+        "",
+        "- No CALL-graph procedure report was generated.",
+        "- No source-declared RunObject navigation report was available.",
+        "- This is not proof that the object is unused; runtime configuration, UI metadata, or unindexed entry points may still exist.",
+        "",
+    ]
+    slug = _slug(node)
+    (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (output_dir / f"{slug}.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def render_inventory_markdown(inventory: dict[str, Any]) -> str:
     mapping = inventory["mapping"]
     lines = [
@@ -537,7 +591,13 @@ def generate_business_process_inventory(
                     traces[node] = {"status": "unavailable", "error": error, "report": f"objects/{_slug(node)}.md"}
         except (ValueError, FileNotFoundError) as exc:
             failures[node] = {"error": str(exc)}
-            traces[node] = {"status": "unavailable", "error": str(exc)}
+            _write_unavailable_candidate_report(candidate, str(exc), objects_dir)
+            traces[node] = {
+                "status": "unavailable",
+                "analysis_kind": "unavailable",
+                "error": str(exc),
+                "report": f"objects/{_slug(node)}.md",
+            }
         duration = round(time.monotonic() - candidate_started, 2)
         candidate_timings[node] = {"duration_seconds": duration, "status": traces.get(node, {}).get("status", "unknown")}
         progress(f"candidate finished {candidate_index}/{len(mapping['candidates'])}: {node}; duration={duration:.2f}s; status={candidate_timings[node]['status']}")

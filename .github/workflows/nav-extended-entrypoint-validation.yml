@@ -74,16 +74,3 @@ jobs:
             reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
           if-no-files-found: warn
           retention-days: 30
-
-      - name: Dispatch Autonomous Runner after successful validation
-        if: success()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              ref: "main"
-            });
-            core.notice("Dispatched Autonomous Runner to verify the current inventory fingerprint.");

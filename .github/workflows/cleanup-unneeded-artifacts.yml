@@ -126,7 +126,7 @@ jobs:
                       const created = Date.parse(artifact.created_at);
                       const ageDays = Math.floor((Date.now() - created) / 86400000);
                       const sizeMiB = (Number(artifact.size_in_bytes || 0) / 1024 / 1024).toFixed(2);
-                      const safeName = String(artifact.name).replace(/\\|/g, "\\\\|");
+                      const safeName = String(artifact.name).replace(/\|/g, "\\|");
                       return "| " + safeName + " | " + artifact.id + " | " +
                         new Date(created).toISOString() + " | " + ageDays + " | " + sizeMiB + " |";
                     })

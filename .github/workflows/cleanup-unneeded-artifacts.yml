@@ -1,0 +1,125 @@
+name: NAV Artifact Cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview deletions without deleting artifacts"
+        required: true
+        type: boolean
+        default: true
+      retention_days:
+        description: "Delete eligible artifacts older than this many days"
+        required: true
+        type: number
+        default: 14
+  schedule:
+    - cron: "23 19 * * 0"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: nav-artifact-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Preview and delete unneeded artifacts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const dryRun = context.eventName === "schedule"
+              ? false
+              : (context.payload.inputs?.dry_run ?? "true") === "true";
+            const retentionDays = Number(context.payload.inputs?.retention_days ?? 14);
+            if (!Number.isInteger(retentionDays) || retentionDays < 7 || retentionDays > 365) {
+              core.setFailed("retention_days must be an integer between 7 and 365.");
+              return;
+            }
+
+            // These artifacts are inputs to future inventory runs or durable evidence.
+            // Never delete them automatically, regardless of age.
+            const protectedPrefixes = [
+              "nav-datascrip-global-",
+              "candidate-result-",
+              "candidate-manifest-",
+              "datascrip-parallel-inventory-aggregate"
+            ];
+            const protectedExactNames = new Set([
+              "nav-datascrip-global-analysis",
+              "datascrip-business-process-inventory"
+            ]);
+
+            const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner, repo, per_page: 100 }
+            );
+
+            const eligible = artifacts.filter(artifact => {
+              if (artifact.expired) return false;
+              if (protectedExactNames.has(artifact.name)) return false;
+              if (protectedPrefixes.some(prefix => artifact.name.startsWith(prefix))) return false;
+              const created = Date.parse(artifact.created_at);
+              return Number.isFinite(created) && created < cutoff;
+            });
+
+            const protectedCount = artifacts.filter(a =>
+              protectedExactNames.has(a.name) || protectedPrefixes.some(p => a.name.startsWith(p))
+            ).length;
+            let deleted = 0;
+            let failed = 0;
+            let reclaimedBytes = 0;
+
+            core.notice("Mode: " + (dryRun ? "DRY RUN" : "DELETE"));
+            core.notice("Artifacts listed: " + artifacts.length);
+            core.notice("Protected reusable/evidence artifacts: " + protectedCount);
+            core.notice("Eligible artifacts older than " + retentionDays + " days: " + eligible.length);
+
+            for (const artifact of eligible) {
+              const ageDays = Math.floor((Date.now() - Date.parse(artifact.created_at)) / 86400000);
+              const size = Number(artifact.size_in_bytes || 0);
+              core.info((dryRun ? "[DRY RUN] " : "[DELETE] ") +
+                artifact.name + " | id=" + artifact.id +
+                " | age_days=" + ageDays + " | size_bytes=" + size);
+
+              if (dryRun) continue;
+              try {
+                await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: artifact.id });
+                deleted++;
+                reclaimedBytes += size;
+                core.info("[DELETED] " + artifact.name + " | id=" + artifact.id);
+              } catch (error) {
+                failed++;
+                core.error("[DELETE FAILED] " + artifact.name + " | id=" + artifact.id +
+                  " | " + (error.message || String(error)));
+              }
+            }
+
+            const summary = [
+              "# NAV Artifact Cleanup",
+              "",
+              "- Mode: **" + (dryRun ? "DRY RUN" : "DELETE") + "**",
+              "- Retention threshold: " + retentionDays + " days",
+              "- Artifacts scanned: " + artifacts.length,
+              "- Protected artifacts: " + protectedCount,
+              "- Eligible artifacts: " + eligible.length,
+              "- Deleted: " + deleted,
+              "- Failed: " + failed,
+              "- Reclaimed: " + (reclaimedBytes / 1024 / 1024).toFixed(2) + " MiB",
+              "",
+              "Protected prefixes: " + protectedPrefixes.join(", ")
+            ].join("\n");
+            await core.summary.addRaw(summary).write();
+
+            if (failed > 0) core.setFailed(failed + " artifact deletion(s) failed.");
+            else core.notice(dryRun
+              ? "Preview complete. No artifacts were deleted."
+              : "Cleanup complete. Deleted " + deleted + " artifacts.");

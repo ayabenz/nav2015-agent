@@ -126,71 +126,72 @@ jobs:
               candidate_ids = [str(c["object"]) for c in candidates]
 
           artifacts = json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]"))
-          latest = {}
-          for artifact in artifacts:
-              name = artifact["name"]
-              if name.startswith("candidate-result-") and name not in latest:
-                  latest[name] = artifact
-
           output = Path("candidate-reused-output")
           if output.exists():
               shutil.rmtree(output)
           output.mkdir(parents=True)
-          valid_ids = []
           fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
           repository = os.environ["GH_REPOSITORY"]
           token = os.environ["GH_TOKEN"]
+          wanted = set(candidate_ids)
+          valid_ids = set()
 
-          for candidate_id in candidate_ids:
-              artifact_name = "candidate-result-" + slug(candidate_id)
-              artifact = latest.get(artifact_name)
-              if not artifact:
-                  continue
+          def validate_candidate_zip(inner_bytes, candidate_id):
+              with zipfile.ZipFile(io.BytesIO(inner_bytes)) as inner:
+                  names = set(inner.namelist())
+                  required = {"candidate_metadata.json", "candidate_progress.json", "process_inventory.json", "process_inventory.md"}
+                  if not required.issubset(names):
+                      raise ValueError("candidate ZIP is missing required inventory files")
+                  metadata = json.loads(inner.read("candidate_metadata.json"))
+                  progress = json.loads(inner.read("candidate_progress.json"))
+                  inventory = json.loads(inner.read("process_inventory.json"))
+                  mapped = inventory.get("mapping", {}).get("candidates", [])
+                  if str(metadata.get("candidate_id")) != candidate_id:
+                      raise ValueError("candidate metadata ID mismatch")
+                  if metadata.get("global_analysis_fingerprint") != fingerprint:
+                      raise ValueError("Global Analysis fingerprint mismatch")
+                  if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+                      raise ValueError("candidate progress is not complete")
+                  if len(mapped) != 1 or str(mapped[0].get("object")) != candidate_id:
+                      raise ValueError("inventory candidate identity mismatch")
+                  if not any(name.startswith("objects/") and name.endswith(".md") for name in names):
+                      raise ValueError("candidate ZIP is missing its object report")
+
+          # Newest valid result wins for each candidate, whether stored individually or in a shard artifact.
+          artifacts = sorted((a for a in artifacts if a["name"].startswith("candidate-result-")),
+                             key=lambda a: a.get("created_at", ""), reverse=True)
+          for artifact in artifacts:
               url = f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact['id']}/zip"
               request = urllib.request.Request(url, headers={
-                  "Authorization": f"Bearer {token}",
-                  "Accept": "application/vnd.github+json",
-                  "X-GitHub-Api-Version": "2022-11-28",
-                  "User-Agent": "nav2015-candidate-inventory"
-              })
+                  "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "nav2015-candidate-inventory"})
               try:
                   with urllib.request.urlopen(request, timeout=120) as response:
                       outer_bytes = response.read()
                   with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
-                      inner_members = [m for m in outer.infolist()
-                                       if not m.is_dir() and m.filename.lower().endswith(".zip")]
-                      if len(inner_members) != 1:
-                          raise ValueError(f"expected one nested candidate ZIP, found {len(inner_members)}")
-                      inner_bytes = outer.read(inner_members[0])
-                  with zipfile.ZipFile(io.BytesIO(inner_bytes)) as inner:
-                      names = set(inner.namelist())
-                      required = {"candidate_metadata.json", "candidate_progress.json",
-                                  "process_inventory.json", "process_inventory.md"}
-                      if not required.issubset(names):
-                          raise ValueError("candidate ZIP is missing required inventory files")
-                      metadata = json.loads(inner.read("candidate_metadata.json"))
-                      progress = json.loads(inner.read("candidate_progress.json"))
-                      inventory = json.loads(inner.read("process_inventory.json"))
-                      mapped = inventory.get("mapping", {}).get("candidates", [])
-                      if str(metadata.get("candidate_id")) != candidate_id:
-                          raise ValueError("candidate metadata ID does not match artifact name")
-                      if metadata.get("global_analysis_fingerprint") != fingerprint:
-                          raise ValueError("Global Analysis fingerprint mismatch")
-                      if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
-                          raise ValueError("candidate progress is not complete")
-                      if len(mapped) != 1 or str(mapped[0].get("object")) != candidate_id:
-                          raise ValueError("inventory candidate identity mismatch")
-                      if not any(name.startswith("objects/") and name.endswith(".md") for name in names):
-                          raise ValueError("candidate ZIP is missing its object report")
-                  target_dir = output / slug(candidate_id)
-                  target_dir.mkdir(parents=True, exist_ok=True)
-                  target_zip = target_dir / f"{slug(candidate_id)}.zip"
-                  target_zip.write_bytes(inner_bytes)
-                  valid_ids.append(candidate_id)
-                  print(f"Reusable artifact validated: {artifact_name} (artifact ID {artifact['id']})")
+                      members = [m for m in outer.infolist() if not m.is_dir() and m.filename.lower().endswith(".zip")]
+                      for member in members:
+                          try:
+                              inner_bytes = outer.read(member)
+                              with zipfile.ZipFile(io.BytesIO(inner_bytes)) as inner:
+                                  if "candidate_metadata.json" not in inner.namelist():
+                                      continue
+                                  candidate_id = str(json.loads(inner.read("candidate_metadata.json")).get("candidate_id", ""))
+                              if candidate_id not in wanted or candidate_id in valid_ids:
+                                  continue
+                              validate_candidate_zip(inner_bytes, candidate_id)
+                              candidate_slug = slug(candidate_id)
+                              target = output / candidate_slug
+                              target.mkdir(parents=True, exist_ok=True)
+                              (target / f"{candidate_slug}.zip").write_bytes(inner_bytes)
+                              valid_ids.add(candidate_id)
+                              print(f"Reusable artifact validated: {artifact['name']} -> {candidate_id}")
+                          except Exception as exc:
+                              print(f"Candidate ZIP in {artifact['name']} is not reusable: {exc}")
               except Exception as exc:
-                  print(f"Existing artifact {artifact_name} is not reusable and will be retraced: {exc}")
-
+                  print(f"Existing artifact {artifact['name']} could not be reused: {exc}")
+          valid_ids = sorted(valid_ids)
+          print(f"Validated reusable candidate artifacts: {len(valid_ids)}")
           Path("validated_candidate_artifact_ids.json").write_text(
               json.dumps(valid_ids, ensure_ascii=False, indent=2) + "\n"
           )
@@ -332,16 +333,7 @@ jobs:
           shards = []
           for shard, start in enumerate(range(0, len(pending), shard_size)):
               group = pending[start:start + shard_size]
-              for position, candidate_item in enumerate(group, 1):
-                  shards.append({
-                      "shard": shard,
-                      "position": position,
-                      "shard_candidate_count": len(group),
-                      "candidate": {
-                      **candidate_item,
-                      "artifact_id": re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_item["candidate_id"]).strip("._-") or "nav_process",
-                  },
-                  })
+              shards.append({"shard": shard, "shard_candidate_count": len(group), "candidates": group})
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
               out.write("source_sha=" + source_sha + "\n")
@@ -391,7 +383,7 @@ jobs:
           retention-days: 1
 
   workers:
-    name: worker(${{ matrix.shard }}, ${{ matrix.position }}/${{ matrix.shard_candidate_count }} - ${{ matrix.candidate.candidate_id }})
+    name: worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} candidates)
     needs: [prepare, bootstrap]
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -400,12 +392,10 @@ jobs:
       max-parallel: 6
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     env:
-      CANDIDATE: ${{ toJson(matrix.candidate) }}
-      CANDIDATE_POSITION: ${{ matrix.position }}
+      SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
       SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
-      MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -435,89 +425,81 @@ jobs:
           test -x .venv/bin/nav-intel
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
-      - name: Trace candidates in this shard
+      - name: Trace candidates sequentially within this shard
         run: |
           set -euo pipefail
           python - <<'PY'
           import json, os, re, shutil, subprocess, zipfile
           from pathlib import Path
-          item = json.loads(os.environ["CANDIDATE"])
-          position = int(os.environ["CANDIDATE_POSITION"])
-          shard_candidate_count = int(os.environ["SHARD_CANDIDATE_COUNT"])
+          candidates = json.loads(os.environ["SHARD_CANDIDATES"])
+          total = int(os.environ["SHARD_CANDIDATE_COUNT"])
           root = Path("candidate-output")
           root.mkdir(parents=True, exist_ok=True)
           def candidate_slug(candidate_id):
               return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
-          index = int(item["index"])
-          candidate_id = str(item["candidate_id"])
-          candidate_dir = root / candidate_slug(candidate_id)
-          candidate_dir.mkdir(parents=True, exist_ok=True)
-          output_dir = candidate_dir / "_work"
-          if output_dir.exists():
+          if not candidates or len(candidates) != total:
+              raise SystemExit(f"Invalid shard payload: expected {total} candidates, received {len(candidates)}")
+          for position, item in enumerate(candidates, 1):
+              index = int(item["index"])
+              candidate_id = str(item["candidate_id"])
+              slug = candidate_slug(candidate_id)
+              candidate_dir = root / slug
+              candidate_dir.mkdir(parents=True, exist_ok=True)
+              output_dir = candidate_dir / "_work"
+              if output_dir.exists():
+                  shutil.rmtree(output_dir)
+              output_dir.mkdir(parents=True)
+              metadata = {"candidate_id": candidate_id, "candidate_index": index,
+                          "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]}
+              (output_dir / "candidate_metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
+              print(f"::group::Tracing candidate {position}/{total} - {candidate_id}")
+              print(f"Tracing candidate {position}/{total}: {candidate_id}", flush=True)
+              command = [
+                  "nav-intel", "--company", "datascrip", "inventory",
+                  "--source-root", "data/input/datascrip/datascrip.zip",
+                  "--offset", str(index), "--limit", "1",
+                  "--max-depth", "2", "--max-nodes", "150",
+                  "--max-interprocedural-depth", "1",
+                  "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
+                  "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
+                  "--output-dir", str(output_dir)]
+              process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+              for line in process.stdout:
+                  if re.search(r"tracing candidate\s+1/1:", line, flags=re.IGNORECASE):
+                      line = re.sub(r"(tracing candidate\s+)1/1(:)", rf"\g<1>{position}/{total}\g<2>",
+                                    line, count=1, flags=re.IGNORECASE)
+                  print(line, end="", flush=True)
+              return_code = process.wait()
+              if return_code != 0:
+                  raise subprocess.CalledProcessError(return_code, command)
+              for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
+                  if not (output_dir / name).is_file():
+                      raise SystemExit(f"{candidate_id}: missing {name}")
+              data = json.loads((output_dir / "process_inventory.json").read_text())
+              found = data.get("mapping", {}).get("candidates", [])
+              if len(found) != 1 or str(found[0].get("object")) != candidate_id:
+                  raise SystemExit(f"{candidate_id}: identity mismatch")
+              progress = json.loads((output_dir / "candidate_progress.json").read_text())
+              if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+                  raise SystemExit(f"{candidate_id}: trace incomplete")
+              zip_path = candidate_dir / f"{slug}.zip"
+              if zip_path.exists():
+                  zip_path.unlink()
+              with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+                  for file_path in sorted(output_dir.rglob("*")):
+                      if file_path.is_file():
+                          archive.write(file_path, file_path.relative_to(output_dir).as_posix())
+              if not zipfile.is_zipfile(zip_path):
+                  raise SystemExit(f"{candidate_id}: failed to create valid ZIP")
               shutil.rmtree(output_dir)
-          output_dir.mkdir(parents=True)
-          metadata = {"candidate_id": candidate_id, "candidate_index": index,
-                      "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]}
-          (output_dir / "candidate_metadata.json").write_text(
-              json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
-          )
-          print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
-          print(f"Tracing candidate {position}/{shard_candidate_count}: {candidate_id}")
-          command = [
-              "nav-intel", "--company", "datascrip", "inventory",
-              "--source-root", "data/input/datascrip/datascrip.zip",
-              "--offset", str(index), "--limit", "1",
-              "--max-depth", "2", "--max-nodes", "150",
-              "--max-interprocedural-depth", "1",
-              "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
-              "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
-              "--output-dir", str(output_dir)
-          ]
-          # The CLI sees --limit 1 for each isolated candidate and therefore
-          # reports 1/1. Rewrite only that progress line to the shard position,
-          # while streaming all output live so long traces remain observable.
-          process = subprocess.Popen(
-              command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-              text=True, bufsize=1
-          )
-          for line in process.stdout:
-              if re.search(r"tracing candidate\s+1/1:", line, flags=re.IGNORECASE):
-                  line = re.sub(
-                      r"(tracing candidate\s+)1/1(:)",
-                      rf"\g<1>{position}/{shard_candidate_count}\g<2>",
-                      line, count=1, flags=re.IGNORECASE
-                  )
-              print(line, end="", flush=True)
-          return_code = process.wait()
-          if return_code != 0:
-              raise subprocess.CalledProcessError(return_code, command)
-          for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
-              if not (output_dir / name).is_file():
-                  raise SystemExit(f"{candidate_id}: missing {name}")
-          data = json.loads((output_dir / "process_inventory.json").read_text())
-          found = data.get("mapping", {}).get("candidates", [])
-          if len(found) != 1 or str(found[0].get("object")) != candidate_id:
-              raise SystemExit(f"{candidate_id}: identity mismatch")
-          progress = json.loads((output_dir / "candidate_progress.json").read_text())
-          if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
-              raise SystemExit(f"{candidate_id}: trace incomplete")
-          zip_path = candidate_dir / f"{candidate_slug(candidate_id)}.zip"
-          if zip_path.exists():
-              zip_path.unlink()
-          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-              for file_path in sorted(output_dir.rglob("*")):
-                  if file_path.is_file():
-                      archive.write(file_path, file_path.relative_to(output_dir).as_posix())
-          if not zipfile.is_zipfile(zip_path):
-              raise SystemExit(f"{candidate_id}: failed to create valid ZIP")
-          shutil.rmtree(output_dir)
-          print(f"Completed {candidate_id}: {zip_path} ({zip_path.stat().st_size} bytes)")
-          print("::endgroup::")
+              print(f"Completed {candidate_id}: {zip_path} ({zip_path.stat().st_size} bytes)", flush=True)
+              print("::endgroup::", flush=True)
+          print(f"Shard {os.environ['SHARD_INDEX']} completed: {total}/{total} candidates")
           PY
-      - name: Upload candidate result artifact
+      - name: Upload shard candidate ZIPs
         uses: actions/upload-artifact@v4
         with:
-          name: candidate-result-${{ matrix.candidate.artifact_id }}
+          name: candidate-result-shard-${{ github.run_id }}-${{ matrix.shard }}
           path: candidate-output/
           if-no-files-found: error
           retention-days: 30
@@ -567,7 +549,7 @@ jobs:
           extraction_root = Path(tempfile.mkdtemp(prefix="candidate-results-"))
           zip_paths = sorted(Path("candidate-results").rglob("*.zip"))
           for zip_path in zip_paths:
-              extracted = extraction_root / zip_path.parent.name
+              extracted = extraction_root / zip_path.parent.name / zip_path.stem
               extracted.mkdir(parents=True, exist_ok=True)
               with zipfile.ZipFile(zip_path) as archive:
                   for member in archive.infolist():

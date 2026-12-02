@@ -37,7 +37,6 @@ jobs:
       global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
-      existing_candidate_artifacts: ${{ steps.existing.outputs.artifacts }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,7 +107,6 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
-          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.artifacts }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -213,7 +211,6 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
-          VALIDATED_CANDIDATE_ARTIFACT_IDS: ${{ steps.reuse.outputs.count != '0' && '' || '' }}
           EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.artifacts }}
         run: |
           set -euo pipefail

@@ -204,3 +204,48 @@ def test_resume_from_next_offset_is_disjoint_and_contiguous(tmp_path):
         (resume / "candidate_progress.json").read_text(encoding="utf-8")
     )
     assert first_progress["offset"] + first_progress["completed_count"] == resume_progress["offset"]
+
+
+def test_inventory_generates_ui_navigation_report_for_zero_procedure_role_center(tmp_path):
+    graph = make_graph()
+    graph.execute(
+        "INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("Page 60010", "Page", 60010, "Warehouse Role Center", "CUSTOM", 0, 1, 0, 1, 0),
+    )
+    graph.execute(
+        "INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("Page 60011", "Page", 60011, "Warehouse Shipment List", "STANDARD_UNCHANGED", 1, 0, 0, 0, 1),
+    )
+    (tmp_path / "role_center.txt").write_text(
+        """OBJECT Page 60010 Warehouse Role Center
+{
+  PROPERTIES
+  {
+    RunObject=Page 60011;
+  }
+}""",
+        encoding="utf-8",
+    )
+    output = tmp_path / "reports" / "datascrip" / "business_process"
+    result = generate_business_process_inventory(
+        graph, make_symbols(), [str(tmp_path)], output,
+        limit=1, max_depth=2, analyze_conditions=False,
+    )
+
+    candidate = result["mapping"]["candidates"][0]
+    assert candidate["object"] == "Page 60010"
+    assert candidate["reachable_procedure_count"] == 0
+    assert result["trace_success_count"] == 1
+    assert result["trace_failure_count"] == 0
+    trace = result["traces"]["Page 60010"]
+    assert trace["status"] == "generated"
+    assert trace["analysis_kind"] == "ui_navigation"
+    assert trace["navigation_entry_count"] == 1
+    report_path = output / "objects" / "Page_60010.md"
+    report_json_path = output / "objects" / "Page_60010.json"
+    assert report_path.is_file()
+    assert report_json_path.is_file()
+    assert "Page 60011" in report_path.read_text(encoding="utf-8")
+    report = __import__("json").loads(report_json_path.read_text(encoding="utf-8"))
+    assert report["analysis_kind"] == "ui_navigation"
+    assert report["semantics"]["runtime_executed"] is False

@@ -40,10 +40,6 @@ def calculate_fingerprint() -> str:
         entries.append(f"{path}:{blob_sha}")
     payload = "|".join(sorted(entries)) + "|" + CONFIG
     canonical = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-    # Migration alias: this exact semantic-input set produced the existing,
-    # complete Global Analysis artifact. Preserve its artifact/checkpoint ID.
-    if canonical == "f7f72ff45a2d60931d8b00ed3c8942ec6168dc98ac578bb8a1d59c521f11624d":
-        return "d77fa814621e0c82f4a4adcf5cbbe7515686d9909e75a5c68520603ef3d5acad"
     return canonical
 
 

@@ -234,8 +234,8 @@ jobs:
       max-parallel: 6
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     env:
-      CANDIDATE_INDEX: ${{ matrix.index }}
-      CANDIDATE_ID: ${{ matrix.candidate_id }}
+      SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
+      SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
     steps:
       - uses: actions/checkout@v4
@@ -266,41 +266,48 @@ jobs:
           test -x .venv/bin/nav-intel
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
-      - name: Trace exactly one candidate
+      - name: Trace candidates in this shard
         run: |
           set -euo pipefail
-          output_dir="candidate-output"
-          mkdir -p "$output_dir"
-          nav-intel --company datascrip inventory \
-            --source-root "data/input/datascrip/datascrip.zip" \
-            --offset "$CANDIDATE_INDEX" \
-            --limit 1 \
-            --max-depth 2 \
-            --max-nodes 150 \
-            --max-interprocedural-depth 1 \
-            --skip-global-analysis \
-            --global-analysis-dir "global-analysis" \
-            --expected-global-fingerprint "$GLOBAL_FINGERPRINT" \
-            --output-dir "$output_dir"
-          test -s "$output_dir/candidate_progress.json"
-          test -s "$output_dir/process_inventory.json"
-          test -s "$output_dir/process_inventory.md"
           python - <<'PY'
-          import json, os
+          import json, os, subprocess
           from pathlib import Path
-          data = json.loads(Path("candidate-output/process_inventory.json").read_text())
-          candidates = data.get("mapping", {}).get("candidates", [])
-          expected = os.environ["CANDIDATE_ID"]
-          if len(candidates) != 1 or candidates[0].get("object") != expected:
-              raise SystemExit(f"Candidate mismatch: expected {expected}; got {[x.get('object') for x in candidates]}")
-          progress = json.loads(Path("candidate-output/candidate_progress.json").read_text())
-          if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
-              raise SystemExit("Candidate trace did not reach a completed checkpoint")
+          candidates = json.loads(os.environ["SHARD_CANDIDATES"])
+          root = Path("candidate-output")
+          root.mkdir(parents=True, exist_ok=True)
+          for position, item in enumerate(candidates, 1):
+              index = int(item["index"])
+              candidate_id = str(item["candidate_id"])
+              output_dir = root / str(index).zfill(5)
+              output_dir.mkdir(parents=True, exist_ok=True)
+              print(f"::group::[{position}/{len(candidates)}] {candidate_id}")
+              subprocess.run([
+                  "nav-intel", "--company", "datascrip", "inventory",
+                  "--source-root", "data/input/datascrip/datascrip.zip",
+                  "--offset", str(index), "--limit", "1",
+                  "--max-depth", "2", "--max-nodes", "150",
+                  "--max-interprocedural-depth", "1",
+                  "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
+                  "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
+                  "--output-dir", str(output_dir)
+              ], check=True)
+              for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
+                  if not (output_dir / name).is_file():
+                      raise SystemExit(f"{candidate_id}: missing {name}")
+              data = json.loads((output_dir / "process_inventory.json").read_text())
+              found = data.get("mapping", {}).get("candidates", [])
+              if len(found) != 1 or str(found[0].get("object")) != candidate_id:
+                  raise SystemExit(f"{candidate_id}: identity mismatch")
+              progress = json.loads((output_dir / "candidate_progress.json").read_text())
+              if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+                  raise SystemExit(f"{candidate_id}: trace incomplete")
+              print(f"Completed {candidate_id}")
+              print("::endgroup::")
           PY
-      - name: Upload candidate result
+      - name: Upload shard results
         uses: actions/upload-artifact@v4
         with:
-          name: candidate-result-${{ matrix.index }}
+          name: candidate-result-shard-${{ matrix.shard }}
           path: candidate-output/
           if-no-files-found: error
           retention-days: 30
@@ -316,7 +323,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          pattern: candidate-result-*
+          pattern: candidate-result-shard-*
           path: candidate-results
           merge-multiple: false
       - name: Merge candidate results into durable registry
@@ -346,10 +353,8 @@ jobs:
           destination.mkdir(parents=True, exist_ok=True)
           merged = 0
 
-          for artifact in sorted(Path("candidate-results").iterdir()):
-              if not artifact.is_dir():
-                  continue
-              inventory_path = artifact / "process_inventory.json"
+          for inventory_path in sorted(Path("candidate-results").rglob("process_inventory.json")):
+              artifact = inventory_path.parent
               progress_path = artifact / "candidate_progress.json"
               if not inventory_path.is_file() or not progress_path.is_file():
                   raise SystemExit(f"Incomplete candidate artifact: {artifact}")
@@ -360,10 +365,10 @@ jobs:
                   raise SystemExit(f"Candidate artifact failed validation: {artifact}")
               candidate = candidates[0]
               candidate_id = str(candidate["object"])
-              match = re.search(r"(\d+)$", artifact.name)
-              if not match:
-                  raise SystemExit(f"Cannot read candidate index from artifact name: {artifact.name}")
-              index = int(match.group(1))
+              try:
+                  index = int(artifact.name)
+              except ValueError:
+                  raise SystemExit(f"Cannot read candidate index from result directory: {artifact}")
               trace = inventory.get("traces", {}).get(candidate_id, {})
               report_src = artifact / "objects" / ((re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md")
               if not report_src.is_file():

@@ -337,10 +337,10 @@ jobs:
                   text=True, bufsize=1
               )
               for line in process.stdout:
-                  if re.search(r"tracing candidate\\s+1/1:", line, flags=re.IGNORECASE):
+                  if re.search(r"tracing candidate\s+1/1:", line, flags=re.IGNORECASE):
                       line = re.sub(
-                          r"(tracing candidate\\s+)1/1(:)",
-                          rf"\\g<1>{position}/{shard_candidate_count}\\g<2>",
+                          r"(tracing candidate\s+)1/1(:)",
+                          rf"\g<1>{position}/{shard_candidate_count}\g<2>",
                           line, count=1, flags=re.IGNORECASE
                       )
                   print(line, end="", flush=True)

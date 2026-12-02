@@ -177,6 +177,74 @@ jobs:
                   print(line, flush=True)
                   with log_path.open("a", encoding="utf-8") as stream:
                       stream.write(line + "\n")
+          # Instrument the immutable source checkout at runtime for this debug workflow only.
+          # The patch adds phase/procedure timings without changing analysis decisions or persisted Global Analysis.
+          source_file = Path("src/nav_ai/source_discovery.py")
+          source_text = source_file.read_text(encoding="utf-8")
+          replacements = [
+              (
+                  '    wanted_objects: set[tuple[str, int]] = set()\n',
+                  '    trace_log("PHASE COMPLETE: CALL GRAPH BFS")\n'
+                  '    wanted_objects: set[tuple[str, int]] = set()\n'
+              ),
+              (
+                  '    catalog = (\n'
+                  '        source_catalog if source_catalog is not None\n'
+                  '        else build_source_catalog(source_roots, wanted_objects, symbols)\n'
+                  '    )\n',
+                  '    phase_started = time.monotonic()\n'
+                  '    trace_log(f"PHASE START: source catalog; wanted_objects={len(wanted_objects)}")\n'
+                  '    catalog = (\n'
+                  '        source_catalog if source_catalog is not None\n'
+                  '        else build_source_catalog(source_roots, wanted_objects, symbols)\n'
+                  '    )\n'
+                  '    trace_log(f"PHASE COMPLETE: source catalog; catalog_objects={len(catalog)}; elapsed={time.monotonic()-phase_started:.1f}s")\n'
+              ),
+              (
+                  '    interprocedural_analysis = analyze_trace_call_edges(\n'
+                  '        trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth\n'
+                  '    )\n',
+                  '    phase_started = time.monotonic()\n'
+                  '    trace_log(f"PHASE START: interprocedural CALL effects; edges={len(trace_edges)}; depth={max_interprocedural_depth}")\n'
+                  '    interprocedural_analysis = analyze_trace_call_edges(\n'
+                  '        trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth\n'
+                  '    )\n'
+                  '    trace_log(f"PHASE COMPLETE: interprocedural CALL effects; analyzed_edges={len(interprocedural_analysis.get(\'edges\', []))}; elapsed={time.monotonic()-phase_started:.1f}s")\n'
+              ),
+              (
+                  '    filter_interprocedural_analysis = analyze_trace_filter_edges(\n'
+                  '        trace_edges, catalog, symbols, tables,\n'
+                  '        max_call_depth=max_interprocedural_depth,\n'
+                  '    )\n',
+                  '    phase_started = time.monotonic()\n'
+                  '    trace_log(f"PHASE START: interprocedural Record-filter effects; edges={len(trace_edges)}; tables={len(tables)}")\n'
+                  '    filter_interprocedural_analysis = analyze_trace_filter_edges(\n'
+                  '        trace_edges, catalog, symbols, tables,\n'
+                  '        max_call_depth=max_interprocedural_depth,\n'
+                  '    )\n'
+                  '    trace_log(f"PHASE COMPLETE: interprocedural Record-filter effects; analyzed_edges={len(filter_interprocedural_analysis.get(\'edges\', []))}; elapsed={time.monotonic()-phase_started:.1f}s")\n'
+              ),
+              (
+                  '    for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):\n'
+                  '        row = graph.execute(\n',
+                  '    for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):\n'
+                  '        procedure_started = time.monotonic()\n'
+                  '        trace_log(f"PROCEDURE ANALYSIS START: {node}; depth={depth}")\n'
+                  '        row = graph.execute(\n'
+              ),
+              (
+                  '        procedures.append(item)\n',
+                  '        procedures.append(item)\n'
+                  '        trace_log(f"PROCEDURE ANALYSIS COMPLETE: {node}; condition_status={item.get(\'condition_analysis\', {}).get(\'status\', \'not_requested\')}; elapsed={time.monotonic()-procedure_started:.1f}s")\n'
+              ),
+          ]
+          for old, new in replacements:
+              count = source_text.count(old)
+              if count != 1:
+                  raise SystemExit(f"Debug instrumentation anchor mismatch ({count}): {old[:100]!r}")
+              source_text = source_text.replace(old, new, 1)
+          source_file.write_text(source_text, encoding="utf-8")
+          log("DEBUG INSTRUMENTATION APPLIED: source catalog, interprocedural phases and per-procedure timings")
           command = [
               "nav-intel", "--company", "datascrip", "inventory",
               "--source-root", "data/input/datascrip/datascrip.zip",

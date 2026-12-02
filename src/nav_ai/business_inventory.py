@@ -109,9 +109,9 @@ def _write_ui_navigation_report(candidate: dict[str, Any], entries: list[dict[st
         "",
     ]
     slug = _slug(node)
-    (output_dir / f"{slug}.md").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (output_dir / f"{slug}.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     return report
 
@@ -492,9 +492,14 @@ def generate_business_process_inventory(
         candidate_started = time.monotonic()
         write_progress(candidate_index - 1, node)
         try:
+            candidate_navigation_entries = [
+                item for item in entrypoints.get("entries", [])
+                if str(item.get("object", "")).casefold() == node.casefold()
+                and item.get("entry_kind") == "object_launch_property"
+            ] if not candidate.get("reachable_procedure_count") else []
             navigation_report = _write_ui_navigation_report(
-                candidate, entrypoints.get("entries", []), objects_dir
-            ) if not candidate.get("reachable_procedure_count") else None
+                candidate, candidate_navigation_entries, objects_dir
+            ) if candidate_navigation_entries else None
             if navigation_report and navigation_report["summary"]["launch_declaration_count"]:
                 traces[node] = {
                     "status": "generated",

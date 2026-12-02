@@ -619,16 +619,6 @@ jobs:
                       if not (output_dir / name).is_file():
                           raise RuntimeError(f"missing {name}")
 
-                  # Reject incomplete candidate payloads before packaging/uploading.
-                  object_report_dir = output_dir / "objects"
-                  object_reports = (
-                      [path for path in object_report_dir.rglob("*.md") if path.is_file()]
-                      if object_report_dir.is_dir() else []
-                  )
-                  if not object_reports:
-                      raise RuntimeError("missing object report: expected at least one objects/*.md")
-                  stage("VALIDATION: required files present; object reports=%s" % len(object_reports))
-
                   data = json.loads((output_dir / "process_inventory.json").read_text())
                   found = data.get("mapping", {}).get("candidates", [])
                   if len(found) != 1 or str(found[0].get("object")) != candidate_id:
@@ -636,6 +626,82 @@ jobs:
                   progress = json.loads((output_dir / "candidate_progress.json").read_text())
                   if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
                       raise RuntimeError("trace incomplete")
+
+                  # Older immutable source revisions may record an unavailable trace
+                  # without writing its per-object report. Preserve that result as an
+                  # explicit evidence-gap report instead of failing the whole candidate.
+                  object_report_dir = output_dir / "objects"
+                  object_reports = (
+                      [path for path in object_report_dir.rglob("*.md") if path.is_file()]
+                      if object_report_dir.is_dir() else []
+                  )
+                  trace = data.get("traces", {}).get(candidate_id, {})
+                  if not object_reports and trace.get("status") == "unavailable":
+                      object_report_dir.mkdir(parents=True, exist_ok=True)
+                      candidate = found[0]
+                      failure = data.get("trace_failures", {}).get(candidate_id, {})
+                      reason = str(
+                          trace.get("error")
+                          or failure.get("error")
+                          or "The immutable source revision did not provide a detailed trace error."
+                      ).replace("\\r", " ").replace("\\n", " ").strip()
+                      report_name = slug + ".md"
+                      report_path = object_report_dir / report_name
+                      report_path.write_text(
+                          "\\n".join([
+                              f"# NAV Candidate Evidence Unavailable: {candidate_id}",
+                              "",
+                              "> This candidate is retained for auditability. No business process or runtime behavior is inferred.",
+                              "",
+                              "## Candidate",
+                              "",
+                              f"- Object: {candidate_id}",
+                              f"- Name: {candidate.get('name') or 'unknown'}",
+                              f"- Origin: {candidate.get('origin') or 'unknown'}",
+                              f"- Indexed procedures: {candidate.get('procedure_count', 0)}",
+                              f"- Reachable procedures: {candidate.get('reachable_procedure_count', 0)}",
+                              "- Trace status: unavailable",
+                              "",
+                              "## Reason",
+                              "",
+                              reason,
+                              "",
+                              "## Interpretation",
+                              "",
+                              "- No usable object-level trace report was produced by the source revision used for this run.",
+                              "- This is an analysis gap, not proof that the object is unused.",
+                              "- Review source exports, entry-point metadata, and indexing coverage before drawing business-process conclusions.",
+                              "",
+                          ]) + "\\n",
+                          encoding="utf-8"
+                      )
+                      (object_report_dir / (slug + ".json")).write_text(
+                          json.dumps({
+                              "schema_version": 1,
+                              "analysis_kind": "unavailable",
+                              "status": "unavailable",
+                              "candidate": candidate,
+                              "reason": reason,
+                              "trace": trace,
+                              "trace_failure": failure,
+                              "semantics": {
+                                  "runtime_invoked": False,
+                                  "runtime_executed": False,
+                                  "business_process_inferred": False
+                              }
+                          }, ensure_ascii=False, indent=2) + "\\n",
+                          encoding="utf-8"
+                      )
+                      object_reports = [report_path]
+                      stage("VALIDATION: synthesized explicit unavailable-evidence report for " + candidate_id)
+
+                  if not object_reports:
+                      raise RuntimeError(
+                          "missing object report for a non-unavailable trace; expected at least one objects/*.md"
+                      )
+                  stage("VALIDATION: required files present; object reports=%s; trace_status=%s" % (
+                      len(object_reports), trace.get("status", "unknown")
+                  ))
                   stage("VALIDATION COMPLETE: candidate identity and progress confirmed")
 
                   stage("PACKAGING START: creating candidate ZIP")

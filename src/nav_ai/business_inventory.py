@@ -158,8 +158,8 @@ def render_inventory_markdown(inventory: dict[str, Any]) -> str:
     lines += [
         "## Candidate inventory",
         "",
-        "| Candidate | Domain hint | Role hint | Origin | Score | Procedures | Tables | Trace status |",
-        "|---|---|---|---|---:|---:|---:|---|",
+        "| Candidate | Domain hint | Role hint | Origin | Score | Procedures | Tables | Analysis | Trace status |",
+        "|---|---|---|---|---:|---:|---:|---|---|",
     ]
     traces = inventory["traces"]
     for candidate in mapping["candidates"]:
@@ -172,6 +172,7 @@ def render_inventory_markdown(inventory: dict[str, Any]) -> str:
             f"| {candidate['origin']} | {candidate['score']} "
             f"| {candidate.get('reachable_procedure_count', 0)} "
             f"| {len(candidate.get('table_ids', []))} "
+            f"| {trace.get('analysis_kind', 'call_graph' if trace.get('status') == 'generated' else 'unavailable')} "
             f"| {trace.get('status', 'not_traced')} |"
         )
     lines += [

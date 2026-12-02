@@ -128,10 +128,6 @@ jobs:
               const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1";
               const crypto = require("crypto");
               const canonical = crypto.createHash("sha256").update(entries.join("|") + "|" + config).digest("hex");
-              // Keep the already-built artifact usable when its exact semantic inputs are unchanged.
-              if (canonical === "f7f72ff45a2d60931d8b00ed3c8942ec6168dc98ac578bb8a1d59c521f11624d") {
-                return "d77fa814621e0c82f4a4adcf5cbbe7515686d9909e75a5c68520603ef3d5acad";
-              }
               return canonical;
             }
 

@@ -301,9 +301,9 @@ jobs:
               candidate_id = str(item["candidate_id"])
               output_dir = root / str(index).zfill(5)
               output_dir.mkdir(parents=True, exist_ok=True)
-              max_per_shard = int(os.environ["MAX_CANDIDATE_PER_SHARD"])
-              print(f"::group::Tracing candidate {position}/{max_per_shard} - {candidate_id}")
-              print(f"Tracing candidate {position}/{max_per_shard}")
+              shard_candidate_count = len(candidates)
+              print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
+              print(f"Tracing candidate {position}/{shard_candidate_count}")
               subprocess.run([
                   "nav-intel", "--company", "datascrip", "inventory",
                   "--source-root", "data/input/datascrip/datascrip.zip",

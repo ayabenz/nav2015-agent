@@ -25,7 +25,7 @@ jobs:
       - name: Download all inventory-offset artifacts from Run #10
         uses: actions/download-artifact@v4
         with:
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: \${{ github.token }}
           repository: \${{ github.repository }}
           run-id: 46787159027
           pattern: inventory-offset-*
@@ -38,7 +38,6 @@ jobs:
           python - <<'PY'
           import json
           import re
-          import shutil
           import zipfile
           from pathlib import Path
 
@@ -81,8 +80,7 @@ jobs:
               file_count = 0
               with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9, allowZip64=True) as zf:
                   for source_file in sorted(p for p in artifact.rglob("*") if p.is_file()):
-                      relative_name = source_file.relative_to(artifact)
-                      zf.write(source_file, arcname=relative_name)
+                      zf.write(source_file, arcname=source_file.relative_to(artifact))
                       file_count += 1
 
               size = archive.stat().st_size
@@ -94,10 +92,7 @@ jobs:
                   )
 
               restored.append((offset, file_count, size))
-              print(
-                  f"PACKAGED offset={offset} files={file_count} "
-                  f"zip={archive} size_mb={size / 1024 / 1024:.2f}"
-              )
+              print(f"PACKAGED offset={offset} files={file_count} zip={archive} size_mb={size / 1024 / 1024:.2f}")
 
           print(f"RESTORED_ARTIFACT_COUNT={len(restored)}")
           print("RESTORED_OFFSETS=" + ",".join(str(offset) for offset, _, _ in restored))

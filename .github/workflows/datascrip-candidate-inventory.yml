@@ -3,14 +3,6 @@ name: NAV Datascrip Candidate-Level Business Process Inventory
 on:
   workflow_dispatch:
     inputs:
-      global_analysis_run_id:
-        description: "Successful Global Analysis workflow run containing the immutable artifact"
-        required: true
-        type: string
-      global_fingerprint:
-        description: "Expected Global Analysis source/analyzer/configuration fingerprint"
-        required: true
-        type: string
       candidate_limit:
         description: "Maximum pending candidates to schedule in this run (1-50)"
         required: true
@@ -42,24 +34,60 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       source_sha: ${{ steps.plan.outputs.source_sha }}
       candidate_count: ${{ steps.plan.outputs.candidate_count }}
+      global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
+      global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: datascrip
           fetch-depth: 0
+      - name: Discover latest successful Global Analysis run and artifact
+        id: discover
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const workflowId = "datascrip-global-analysis.yml";
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: workflowId,
+              branch: "datascrip",
+              status: "success",
+              per_page: 100
+            });
+            for (const run of runs) {
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                per_page: 100
+              });
+              const artifact = artifacts.find(a =>
+                !a.expired && a.name.startsWith("nav-datascrip-global-")
+              );
+              if (artifact) {
+                const fingerprint = artifact.name.slice("nav-datascrip-global-".length);
+                if (!fingerprint) continue;
+                core.setOutput("run_id", String(run.id));
+                core.setOutput("fingerprint", fingerprint);
+                core.notice(`Using Global Analysis run #${run.run_number} (${run.id}), fingerprint ${fingerprint}`);
+                return;
+              }
+            }
+            core.setFailed("No successful Global Analysis run with a non-expired nav-datascrip-global-* artifact was found on branch datascrip.");
       - name: Download immutable Global Analysis artifact
         uses: actions/download-artifact@v4
         with:
-          name: nav-datascrip-global-${{ inputs.global_fingerprint }}
-          run-id: ${{ inputs.global_analysis_run_id }}
+          name: nav-datascrip-global-${{ steps.discover.outputs.fingerprint }}
+          run-id: ${{ steps.discover.outputs.run_id }}
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           path: global-analysis
       - name: Validate Global Analysis and build pending candidate matrix
         id: plan
         env:
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_LIMIT: ${{ inputs.candidate_limit }}
           RETRY_COMPLETED: ${{ inputs.retry_completed }}
         run: |
@@ -191,7 +219,7 @@ jobs:
     env:
       CANDIDATE_INDEX: ${{ matrix.index }}
       CANDIDATE_ID: ${{ matrix.candidate_id }}
-      GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+      GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -276,7 +304,7 @@ jobs:
           merge-multiple: false
       - name: Merge candidate results into durable registry
         env:
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}

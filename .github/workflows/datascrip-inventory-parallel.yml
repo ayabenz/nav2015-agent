@@ -142,7 +142,7 @@ jobs:
           cache: pip
       - name: Create and install shared virtual environment
         run: |
-          python -m venv .venv
+          python -m venv --copies .venv
           .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install -e ".[dev]"
       - name: Validate Python modules and candidate-only inventory mode once

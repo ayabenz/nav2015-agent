@@ -304,7 +304,7 @@ jobs:
                   and record.get("analysis_fingerprint") == analysis_fingerprint
                   and (report.is_file() or legacy_report.is_file())
               )
-              artifact_name = "candidate-result-" + candidate_id
+              artifact_name = "candidate-result-" + candidate_slug(candidate_id)
               if candidate_id in validated_artifact_ids and not retry:
                   artifact_skipped += 1
                   print(f"Skipping {candidate_id}: validated artifact {artifact_name} matches the current Global Analysis fingerprint; it will be included in aggregation")

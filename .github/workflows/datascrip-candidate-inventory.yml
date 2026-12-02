@@ -326,6 +326,11 @@ jobs:
               raise SystemExit("max_candidate_per_shard must be a positive integer")
           if shard_size < 1:
               raise SystemExit("max_candidate_per_shard must be greater than zero")
+          if shard_size > 10:
+              raise SystemExit(
+                  "max_candidate_per_shard cannot exceed 10 because each candidate is uploaded "
+                  "as a separate GitHub Actions artifact and GitHub limits each job to 10 artifacts."
+              )
           shard_count = (len(pending) + shard_size - 1) // shard_size
           if shard_count > 256:
               raise SystemExit(
@@ -427,8 +432,54 @@ jobs:
           test -x .venv/bin/nav-intel
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+      - name: Prepare per-candidate artifact uploader
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock @actions/artifact@4.6.2
+          cat > upload_candidate_artifact.cjs <<'JS'
+          const path = require("node:path");
+          const { DefaultArtifactClient } = require("@actions/artifact");
+
+          async function main() {
+            const artifactName = process.argv[2];
+            const filePath = path.resolve(process.argv[3]);
+            if (!artifactName || !process.argv[3]) {
+              throw new Error("Usage: node upload_candidate_artifact.cjs <artifact-name> <zip-path>");
+            }
+            const client = new DefaultArtifactClient();
+            const result = await client.uploadArtifact(
+              artifactName,
+              [filePath],
+              path.dirname(filePath),
+              { retentionDays: 30, compressionLevel: 6 }
+            );
+            console.log(`ARTIFACT_UPLOADED name=${artifactName} id=${result.id} size=${result.size}`);
+          }
+
+          main().catch(error => {
+            console.error("ARTIFACT_UPLOAD_FAILED", error);
+            process.exitCode = 1;
+          });
+          JS
+      - name: Export scoped GitHub artifact runtime credentials
+        id: artifact-runtime
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = process.env.ACTIONS_RUNTIME_TOKEN;
+            const resultsUrl = process.env.ACTIONS_RESULTS_URL;
+            if (!token || !resultsUrl) {
+              core.setFailed("GitHub Actions artifact runtime credentials are unavailable.");
+              return;
+            }
+            core.setSecret(token);
+            core.setOutput("runtime_token", token);
+            core.setOutput("results_url", resultsUrl);
       - name: Trace candidates in parallel within this shard (max 5)
         id: trace
+        env:
+          ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
+          ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -482,9 +533,13 @@ jobs:
                   "--output-dir", str(output_dir)
               ]
               try:
+                  command_env = os.environ.copy()
+                  # Do not expose the short-lived artifact credential to NAV source-analysis subprocesses.
+                  for secret_name in ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL", "ACTIONS_RUNTIME_URL"):
+                      command_env.pop(secret_name, None)
                   process = subprocess.Popen(
                       command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                      text=True, bufsize=1
+                      text=True, bufsize=1, env=command_env
                   )
                   for line in process.stdout:
                       line = re.sub(
@@ -520,9 +575,26 @@ jobs:
                               archive.write(file_path, file_path.relative_to(output_dir).as_posix())
                   if not zipfile.is_zipfile(zip_path):
                       raise RuntimeError("failed to create valid ZIP")
+
+                  artifact_name = f"candidate-result-{slug}"
+                  upload = subprocess.run(
+                      ["node", "upload_candidate_artifact.cjs", artifact_name, str(zip_path.resolve())],
+                      check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                      env=os.environ.copy()
+                  )
+                  for upload_line in upload.stdout.splitlines():
+                      log(f"[{position}/{total} {candidate_id}] {upload_line}")
+
                   shutil.rmtree(output_dir)
-                  log(f"[{position}/{total}] COMPLETED {candidate_id} ({zip_path.stat().st_size} bytes)")
-                  return {"candidate_id": candidate_id, "status": "completed"}
+                  log(
+                      f"[{position}/{total}] COMPLETED {candidate_id}; "
+                      f"uploaded {artifact_name} ({zip_path.stat().st_size} bytes)"
+                  )
+                  return {
+                      "candidate_id": candidate_id,
+                      "status": "completed",
+                      "artifact_name": artifact_name
+                  }
               except Exception as exc:
                   shutil.rmtree(output_dir, ignore_errors=True)
                   log(f"[{position}/{total}] FAILED    {candidate_id}: {type(exc).__name__}: {exc}")
@@ -557,15 +629,6 @@ jobs:
           if failed:
               raise SystemExit(f"{len(failed)} candidate(s) failed; successful candidate ZIPs are retained for upload and aggregation.")
           PY
-      - name: Upload each candidate ZIP as its own artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: candidate-result-${{ matrix.shard }}-${{ github.run_id }}
-          path: candidate-output/*/*.zip
-          if-no-files-found: warn
-          retention-days: 30
-
   aggregate:
     needs: [prepare, workers]
     if: always() && needs.prepare.result == 'success' && needs.workers.result != 'skipped'

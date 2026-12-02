@@ -243,6 +243,7 @@ jobs:
           output.mkdir(parents=True, exist_ok=True)
           if valid:
               for name in required: shutil.copy2(source / name, output / name)
+              (output / 'inventory_reused.txt').write_text('fingerprint and content validation passed\n')
               with open(os.environ['GITHUB_ENV'], 'a') as f: f.write('INVENTORY_REUSED=true\n')
               print('REUSE offset=' + str(offset) + ': fingerprint and contents match; tracing skipped.')
           else:
@@ -324,8 +325,8 @@ jobs:
               completed = int(progress["completed_count"])
               if not progress.get("batch_complete") or completed <= 0:
                   raise SystemExit(f"Batch offset {offset} did not complete.")
-              if offset in existing and existing[offset].get("global_analysis_fingerprint") == os.environ.get("EXPECTED_GLOBAL_FINGERPRINT"):
-                  print(f"Preserving already-aggregated offset {offset}; fingerprint matches.")
+              if offset in existing and existing[offset].get("global_analysis_fingerprint") == os.environ.get("EXPECTED_GLOBAL_FINGERPRINT") and (artifact / "inventory_reused.txt").is_file():
+                  print(f"Preserving already-aggregated offset {offset}; fingerprint and stored files match.")
                   continue
               if offset in existing:
                   print(f"Replacing stale manifest entry for offset {offset}; fingerprint differs.")
@@ -355,8 +356,6 @@ jobs:
               for source in (progress_files[0], inventory_files[0], markdown_files[0]):
                   (dest / source.name).write_bytes(source.read_bytes())
               (dest / "worker_artifact.txt").write_text(artifact.name + "\n")
-          if not new_batches:
-              raise SystemExit("No worker artifacts were found.")
           existing.update({int(x["offset"]): x for x in new_batches})
           all_batches = sorted(existing.values(), key=lambda x: int(x["offset"]))
           covered = []

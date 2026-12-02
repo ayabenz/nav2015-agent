@@ -39,8 +39,8 @@ jobs:
               ? false
               : String(context.payload.inputs?.dry_run ?? "true").toLowerCase() !== "false";
             const retentionDays = Number(context.payload.inputs?.retention_days ?? 14);
-            if (!Number.isInteger(retentionDays) || retentionDays < 7 || retentionDays > 365) {
-              core.setFailed("retention_days must be an integer between 7 and 365.");
+            if (!Number.isInteger(retentionDays) || retentionDays < 0 || retentionDays > 365) {
+              core.setFailed("retention_days must be an integer between 0 and 365.");
               return;
             }
 

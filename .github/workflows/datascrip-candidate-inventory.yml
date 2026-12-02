@@ -177,8 +177,11 @@ jobs:
                   raise SystemExit("None of the selected candidates are pending. They may already be complete; set skip_completed_candidate=false to include completed candidates.")
               raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint; set skip_completed_candidate=false to include completed candidates.")
 
+          shard_size = 128
+          shards = [{"shard": n, "candidates": pending[start:start + shard_size]}
+                    for n, start in enumerate(range(0, len(pending), shard_size))]
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write("matrix=" + json.dumps({"include": pending}) + "\n")
+              out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
               out.write("source_sha=" + source_sha + "\n")
               out.write("candidate_count=" + str(len(candidates)) + "\n")
               out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")

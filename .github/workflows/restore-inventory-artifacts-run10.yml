@@ -53,7 +53,7 @@ jobs:
 
           restored = []
           for artifact in artifacts:
-              match = re.fullmatch(r"inventory-offset-(\\d+)", artifact.name)
+              match = re.fullmatch(r"inventory-offset-(\d+)", artifact.name)
               if not match:
                   raise SystemExit(f"Unexpected artifact directory: {artifact}")
               offset = int(match.group(1))

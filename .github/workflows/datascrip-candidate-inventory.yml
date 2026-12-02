@@ -515,7 +515,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import concurrent.futures, hashlib, json, os, re, shutil, subprocess, threading, zipfile
+          import concurrent.futures, datetime, hashlib, json, os, re, shutil, subprocess, threading, time, zipfile
           from pathlib import Path
 
           candidates = json.loads(os.environ["SHARD_CANDIDATES"])
@@ -553,7 +553,15 @@ jobs:
               (output_dir / "candidate_metadata.json").write_text(
                   json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
               )
-              log(f"[{position}/{total}] RUNNING  {candidate_id}")
+              trace_started = time.monotonic()
+              def elapsed():
+                  return time.monotonic() - trace_started
+
+              def stage(message):
+                  timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S")
+                  log(f"[{position}/{total} {candidate_id}] [{timestamp} +{elapsed():.1f}s] {message}")
+
+              stage("START candidate tracing")
               command = [
                   "nav-intel", "--company", "datascrip", "inventory",
                   "--source-root", "data/input/datascrip/datascrip.zip",
@@ -564,26 +572,45 @@ jobs:
                   "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
                   "--output-dir", str(output_dir)
               ]
+              heartbeat_stop = threading.Event()
+              heartbeat_thread = None
               try:
                   command_env = os.environ.copy()
                   # Do not expose the short-lived artifact credential to NAV source-analysis subprocesses.
                   for secret_name in ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL", "ACTIONS_RUNTIME_URL"):
                       command_env.pop(secret_name, None)
+                  stage("TRACE COMMAND START: nav-intel inventory; offset=%s limit=1 max_depth=2 max_nodes=150 max_interprocedural_depth=1" % index)
                   process = subprocess.Popen(
                       command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                       text=True, bufsize=1, env=command_env
                   )
-                  for line in process.stdout:
-                      line = re.sub(
-                          r"(tracing candidate\s+)1/1(:)",
-                          rf"\g<1>{position}/{total}\g<2>",
-                          line, count=1, flags=re.IGNORECASE
-                      )
-                      with print_lock:
-                          print(f"[{position}/{total} {candidate_id}] {line}", end="", flush=True)
-                  return_code = process.wait()
+
+                  def heartbeat():
+                      while not heartbeat_stop.wait(30):
+                          stage("TRACE STILL RUNNING: nav-intel has not emitted a new line")
+
+                  heartbeat_thread = threading.Thread(target=heartbeat, daemon=True)
+                  heartbeat_thread.start()
+                  try:
+                      for line in process.stdout:
+                          line = re.sub(
+                              r"(tracing candidate\s+)1/1(:)",
+                              rf"\g<1>{position}/{total}\g<2>",
+                              line, count=1, flags=re.IGNORECASE
+                          ).rstrip("\r\n")
+                          with print_lock:
+                              timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S")
+                              print(f"[{position}/{total} {candidate_id}] [{timestamp} +{elapsed():.1f}s] NAV-INTEL: {line}", flush=True)
+                      return_code = process.wait()
+                  finally:
+                      heartbeat_stop.set()
+                      if heartbeat_thread:
+                          heartbeat_thread.join(timeout=2)
                   if return_code != 0:
+                      stage("TRACE COMMAND FAILED: nav-intel exit_code=%s" % return_code)
                       raise subprocess.CalledProcessError(return_code, command)
+                  stage("TRACE COMMAND FINISHED successfully")
+                  stage("VALIDATION START: checking required inventory files")
 
                   for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
                       if not (output_dir / name).is_file():
@@ -597,6 +624,7 @@ jobs:
                   )
                   if not object_reports:
                       raise RuntimeError("missing object report: expected at least one objects/*.md")
+                  stage("VALIDATION: required files present; object reports=%s" % len(object_reports))
 
                   data = json.loads((output_dir / "process_inventory.json").read_text())
                   found = data.get("mapping", {}).get("candidates", [])
@@ -605,7 +633,9 @@ jobs:
                   progress = json.loads((output_dir / "candidate_progress.json").read_text())
                   if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
                       raise RuntimeError("trace incomplete")
+                  stage("VALIDATION COMPLETE: candidate identity and progress confirmed")
 
+                  stage("PACKAGING START: creating candidate ZIP")
                   zip_path = candidate_dir / f"{slug}.zip"
                   if zip_path.exists():
                       zip_path.unlink()
@@ -625,6 +655,7 @@ jobs:
                       ):
                           raise RuntimeError("candidate ZIP is missing its object report")
 
+                  stage("PACKAGING COMPLETE: ZIP created; bytes=%s" % zip_path.stat().st_size)
                   artifact_name = f"candidate-result-{slug}"
                   manifest_name = f"candidate-manifest-{slug}"
                   uploaded_size = zip_path.stat().st_size
@@ -633,6 +664,7 @@ jobs:
                       "candidate_metadata.json", "candidate_progress.json",
                       "process_inventory.json", "process_inventory.md"
                   ]
+                  stage("UPLOAD START: %s" % artifact_name)
                   zip_upload = subprocess.run(
                       ["node", "upload_candidate_artifact.mjs", artifact_name, str(zip_path.resolve())],
                       check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -650,6 +682,10 @@ jobs:
                   )
                   if not uploaded_record or not uploaded_record.get("id"):
                       raise RuntimeError("ZIP upload succeeded but did not return an artifact ID")
+                  stage("UPLOAD COMPLETE: %s artifact_id=%s bytes=%s sha256=%s" % (
+                      artifact_name, uploaded_record.get("id"), uploaded_size, zip_sha256
+                  ))
+                  stage("MANIFEST BUILD START: %s" % manifest_name)
 
                   manifest = {
                       "schema_version": 1,
@@ -671,6 +707,8 @@ jobs:
                   }
                   manifest_path = candidate_dir / "candidate-manifest.json"
                   manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+                  stage("MANIFEST BUILD COMPLETE: %s bytes=%s" % (manifest_path.name, manifest_path.stat().st_size))
+                  stage("MANIFEST UPLOAD START: %s" % manifest_name)
                   manifest_upload = subprocess.run(
                       ["node", "upload_candidate_artifact.mjs", manifest_name, str(manifest_path.resolve())],
                       check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -680,6 +718,8 @@ jobs:
                       log(f"[{position}/{total} {candidate_id}] {upload_line}")
                   if manifest_upload.returncode != 0:
                       raise RuntimeError(f"manifest artifact upload failed with code {manifest_upload.returncode}")
+                  stage("MANIFEST UPLOAD COMPLETE: %s" % manifest_name)
+                  stage("CLEANUP START: removing temporary files")
                   shutil.rmtree(output_dir)
                   # The artifact is finalized remotely; keeping the local ZIP wastes runner disk.
                   zip_path.unlink(missing_ok=True)
@@ -687,6 +727,7 @@ jobs:
                       candidate_dir.rmdir()
                   except OSError:
                       pass
+                  stage("CLEANUP COMPLETE")
                   log(
                       f"[{position}/{total}] COMPLETED {candidate_id}; "
                       f"uploaded {artifact_name} ({uploaded_size} bytes) and {manifest_name}; local files cleaned"
@@ -697,7 +738,11 @@ jobs:
                       "artifact_name": artifact_name
                   }
               except Exception as exc:
+                  heartbeat_stop.set()
+                  if heartbeat_thread:
+                      heartbeat_thread.join(timeout=2)
                   shutil.rmtree(output_dir, ignore_errors=True)
+                  stage("FAILED: %s: %s" % (type(exc).__name__, exc))
                   log(f"[{position}/{total}] FAILED    {candidate_id}: {type(exc).__name__}: {exc}")
                   return {"candidate_id": candidate_id, "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
 

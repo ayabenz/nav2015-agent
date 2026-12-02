@@ -379,7 +379,7 @@ jobs:
                 const currentValidation = await validationFingerprint(head);
                 const completedValidation = await validationFingerprint(completed.head_sha);
                 if (completedValidation.fingerprint !== currentValidation.fingerprint) {
-                  await dispatchValidationIfNeeded(head, "tests-completed");
+                  await dispatchValidationIfNeeded(head, "validation-completed-for-stale-fingerprint");
                 return;
                 }
                 const state = await readBatchState();

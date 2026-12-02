@@ -13,6 +13,11 @@ on:
         required: true
         type: boolean
         default: true
+      max_candidate_per_shard:
+        description: "Maximum candidates processed by each worker"
+        required: true
+        type: number
+        default: 10
 
 permissions:
   actions: write
@@ -85,6 +90,7 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
+          MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -177,7 +183,18 @@ jobs:
                   raise SystemExit("None of the selected candidates are pending. They may already be complete; set skip_completed_candidate=false to include completed candidates.")
               raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint; set skip_completed_candidate=false to include completed candidates.")
 
-          shard_size = 128
+          try:
+              shard_size = int(os.environ["MAX_CANDIDATE_PER_SHARD"])
+          except (KeyError, ValueError):
+              raise SystemExit("max_candidate_per_shard must be a positive integer")
+          if shard_size < 1:
+              raise SystemExit("max_candidate_per_shard must be greater than zero")
+          shard_count = (len(pending) + shard_size - 1) // shard_size
+          if shard_count > 256:
+              raise SystemExit(
+                  f"max_candidate_per_shard={shard_size} creates {shard_count} shards; "
+                  "GitHub Actions supports at most 256 matrix jobs. Increase max_candidate_per_shard."
+              )
           shards = [{"shard": n, "candidates": pending[start:start + shard_size]}
                     for n, start in enumerate(range(0, len(pending), shard_size))]
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
@@ -188,6 +205,8 @@ jobs:
           print(f"Candidate catalog: {len(candidates)}")
           print(f"Targeted selection: {requested_ids if requested_ids else 'automatic pending candidates'}")
           print(f"Pending candidates scheduled: {len(pending)}")
+          print(f"Maximum candidates per shard: {shard_size}")
+          print(f"Shard count: {shard_count}")
           print(f"Source commit: {source_sha}")
           print(f"Analysis fingerprint: {analysis_fingerprint}")
           PY
@@ -226,6 +245,7 @@ jobs:
           retention-days: 1
 
   workers:
+    name: worker(${{ matrix.shard }}, ${{ join(matrix.candidates.*.candidate_id, ', ') }})
     needs: [prepare, bootstrap]
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -237,6 +257,7 @@ jobs:
       SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+      MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -280,7 +301,9 @@ jobs:
               candidate_id = str(item["candidate_id"])
               output_dir = root / str(index).zfill(5)
               output_dir.mkdir(parents=True, exist_ok=True)
-              print(f"::group::[{position}/{len(candidates)}] {candidate_id}")
+              max_per_shard = int(os.environ["MAX_CANDIDATE_PER_SHARD"])
+              print(f"::group::Tracing candidate {position}/{max_per_shard} - {candidate_id}")
+              print(f"Tracing candidate {position}/{max_per_shard}")
               subprocess.run([
                   "nav-intel", "--company", "datascrip", "inventory",
                   "--source-root", "data/input/datascrip/datascrip.zip",

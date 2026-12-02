@@ -17,7 +17,7 @@ on:
         description: "Maximum candidates processed by each worker"
         required: true
         type: number
-        default: 10
+        default: 5
 
 permissions:
   actions: write
@@ -95,12 +95,15 @@ jobs:
               per_page: 100
             });
             const candidates = artifacts
-              .filter(a => !a.expired && a.name.startsWith("candidate-result-"))
-              .map(a => ({id: a.id, name: a.name, created_at: a.created_at}))
+              .filter(a => !a.expired && (
+                a.name.startsWith("candidate-result-") ||
+                a.name.startsWith("candidate-manifest-")
+              ))
+              .map(a => ({id: a.id, name: a.name, size_in_bytes: a.size_in_bytes, created_at: a.created_at}))
               .sort((a, b) => b.created_at.localeCompare(a.created_at));
             core.setOutput("artifacts", JSON.stringify(candidates));
-            core.notice(`Found ${candidates.length} non-expired candidate-result artifacts in this repository.`);
-      - name: Download and validate reusable candidate artifacts
+            core.notice(`Found ${candidates.filter(a => a.name.startsWith("candidate-manifest-")).length} reusable manifests and ${candidates.filter(a => a.name.startsWith("candidate-result-")).length} candidate ZIP artifacts.`);
+      - name: Download and validate reusable candidate manifests
         id: reuse
         env:
           GH_TOKEN: ${{ github.token }}
@@ -111,178 +114,122 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import io, json, os, re, shutil, urllib.request, zipfile
+          import io, json, os, re, urllib.request, zipfile
           from pathlib import Path
 
           def slug(value):
               return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "nav_process"
 
+          def download_artifact(artifact_id):
+              url = f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/artifacts/{artifact_id}/zip"
+              request = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "nav2015-candidate-inventory"
+              })
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, req, fp, code, msg, headers, newurl):
+                      return None
+              opener = urllib.request.build_opener(NoRedirect)
+              try:
+                  with opener.open(request, timeout=60) as response:
+                      return response.read()
+              except urllib.error.HTTPError as redirect:
+                  if redirect.code not in (301, 302, 303, 307, 308):
+                      raise
+                  location = redirect.headers.get("Location")
+                  if not location:
+                      raise RuntimeError("artifact API redirect missing Location")
+                  with urllib.request.urlopen(location, timeout=90) as response:
+                      return response.read()
+
           catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
           candidates = catalog.get("candidates", [])
           requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
-          if requested_raw:
-              requested = set(x for x in re.split(r"[,;\s]+", requested_raw) if x)
-              candidate_ids = [str(c["object"]) for c in candidates if str(c["object"]) in requested]
-          else:
-              candidate_ids = [str(c["object"]) for c in candidates]
-
-          artifacts = json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]"))
-          output = Path("candidate-reused-output")
-          if output.exists():
-              shutil.rmtree(output)
-          output.mkdir(parents=True)
-          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
-          repository = os.environ["GH_REPOSITORY"]
-          token = os.environ["GH_TOKEN"]
+          requested = set(x for x in re.split(r"[,;\\s]+", requested_raw) if x) if requested_raw else None
+          candidate_ids = [str(item["object"]) for item in candidates if requested is None or str(item["object"]) in requested]
           wanted = set(candidate_ids)
-          valid_ids = set()
-
-          def validate_candidate_zip(inner_bytes, candidate_id):
-              with zipfile.ZipFile(io.BytesIO(inner_bytes)) as inner:
-                  names = set(inner.namelist())
-                  required = {"candidate_metadata.json", "candidate_progress.json", "process_inventory.json", "process_inventory.md"}
-                  if not required.issubset(names):
-                      raise ValueError("candidate ZIP is missing required inventory files")
-                  metadata = json.loads(inner.read("candidate_metadata.json"))
-                  progress = json.loads(inner.read("candidate_progress.json"))
-                  inventory = json.loads(inner.read("process_inventory.json"))
-                  mapped = inventory.get("mapping", {}).get("candidates", [])
-                  if str(metadata.get("candidate_id")) != candidate_id:
-                      raise ValueError("candidate metadata ID mismatch")
-                  if metadata.get("global_analysis_fingerprint") != fingerprint:
-                      raise ValueError("Global Analysis fingerprint mismatch")
-                  if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
-                      raise ValueError("candidate progress is not complete")
-                  if len(mapped) != 1 or str(mapped[0].get("object")) != candidate_id:
-                      raise ValueError("inventory candidate identity mismatch")
-                  if not any(name.startswith("objects/") and name.endswith(".md") for name in names):
-                      raise ValueError("candidate ZIP is missing its object report")
-
-          # Match artifacts by their deterministic candidate slug first. This avoids
-          # downloading unrelated historical artifacts and does not depend on
-          # extracting the candidate ID before knowing which artifact it belongs to.
+          artifacts = json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]"))
           slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
-          artifacts = sorted(
-              (a for a in artifacts if a.get("name", "").startswith("candidate-result-")),
-              key=lambda a: a.get("created_at", ""), reverse=True
+          result_artifacts = {
+              item["name"]: item for item in artifacts
+              if item.get("name", "").startswith("candidate-result-")
+          }
+          manifests = sorted(
+              (item for item in artifacts if item.get("name", "").startswith("candidate-manifest-")),
+              key=lambda item: item.get("created_at", ""), reverse=True
           )
-          matched_artifacts = 0
-          download_failures = 0
-          for artifact in artifacts:
-              artifact_name = str(artifact.get("name", ""))
-              artifact_slug = artifact_name[len("candidate-result-"):]
-              candidate_id = slug_to_id.get(artifact_slug)
-              if not candidate_id or candidate_id in valid_ids:
+          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          valid = {}
+          checked = rejected = 0
+          for artifact in manifests:
+              name = str(artifact.get("name", ""))
+              candidate_slug = name[len("candidate-manifest-"):]
+              candidate_id = slug_to_id.get(candidate_slug)
+              if not candidate_id or candidate_id in valid:
                   continue
-              matched_artifacts += 1
-              artifact_id = artifact.get("id", "unknown")
-              print(
-                  f"[artifact download] START name={artifact_name} id={artifact_id} "
-                  f"candidate={candidate_id}",
-                  flush=True,
-              )
-              url = f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact_id}/zip"
-              request = urllib.request.Request(url, headers={
-                  "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                  "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "nav2015-candidate-inventory"})
+              checked += 1
+              print(f"[manifest download] START name={name} id={artifact.get('id')} candidate={candidate_id}", flush=True)
               try:
-                  # GitHub's artifact API responds with a short-lived Azure Blob URL.
-                  # Do not forward the GitHub bearer token to that different host.
-                  class NoRedirect(urllib.request.HTTPRedirectHandler):
-                      def redirect_request(self, req, fp, code, msg, headers, newurl):
-                          return None
-                  api_opener = urllib.request.build_opener(NoRedirect)
-                  try:
-                      with api_opener.open(request, timeout=120) as response:
-                          outer_bytes = response.read()
-                      print(
-                          f"[artifact download] COMPLETE name={artifact_name} "
-                          f"source=github-api bytes={len(outer_bytes)}",
-                          flush=True,
-                      )
-                  except urllib.error.HTTPError as redirect:
-                      if redirect.code not in (301, 302, 303, 307, 308):
-                          raise
-                      download_url = redirect.headers.get("Location")
-                      if not download_url:
-                          raise RuntimeError("GitHub artifact API redirect did not include Location")
-                      print(
-                          f"[artifact download] REDIRECT name={artifact_name} "
-                          f"status={redirect.code}; downloading signed blob",
-                          flush=True,
-                      )
-                      with urllib.request.urlopen(
-                          urllib.request.Request(download_url, headers={
-                              "User-Agent": "nav2015-candidate-inventory"
-                          }), timeout=180
-                      ) as response:
-                          outer_bytes = response.read()
-                      print(
-                          f"[artifact download] COMPLETE name={artifact_name} "
-                          f"source=signed-blob bytes={len(outer_bytes)}",
-                          flush=True,
-                      )
-                  candidate_payloads = []
-                  with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
-                      members = [m for m in outer.infolist()
-                                 if not m.is_dir() and m.filename.lower().endswith(".zip")]
-                      if members:
-                          candidate_payloads = [(m.filename, outer.read(m)) for m in members]
-                      elif "candidate_metadata.json" in outer.namelist():
-                          # Backward compatibility: accept an artifact that contains
-                          # the candidate ZIP contents directly rather than nested.
-                          candidate_payloads = [(artifact_name, outer_bytes)]
-                      else:
-                          raise ValueError(
-                              f"artifact ZIP has no nested candidate ZIP; members={outer.namelist()[:8]}"
-                          )
-
-                  accepted = False
-                  for member_name, inner_bytes in candidate_payloads:
-                      try:
-                          validate_candidate_zip(inner_bytes, candidate_id)
-                          candidate_slug = slug(candidate_id)
-                          target = output / candidate_slug
-                          target.mkdir(parents=True, exist_ok=True)
-                          (target / f"{candidate_slug}.zip").write_bytes(inner_bytes)
-                          valid_ids.add(candidate_id)
-                          accepted = True
-                          print(f"Reusable artifact validated: {artifact_name} -> {candidate_id}")
-                          break
-                      except Exception as exc:
-                          print(
-                              f"Candidate artifact rejected: {artifact_name} "
-                              f"(expected {candidate_id}, member {member_name}): {type(exc).__name__}: {exc}"
-                          )
-                  if not accepted:
-                      print(f"No valid candidate payload found in {artifact_name} for {candidate_id}")
+                  payload = download_artifact(artifact["id"])
+                  with zipfile.ZipFile(io.BytesIO(payload)) as outer:
+                      entries = [entry for entry in outer.namelist() if entry.endswith("candidate-manifest.json")]
+                      if len(entries) != 1:
+                          raise ValueError(f"expected one candidate-manifest.json; found {len(entries)}")
+                      manifest = json.loads(outer.read(entries[0]))
+                  expected_zip = "candidate-result-" + candidate_slug
+                  required = {
+                      "candidate_metadata.json", "candidate_progress.json",
+                      "process_inventory.json", "process_inventory.md"
+                  }
+                  if manifest.get("schema_version") != 1 or manifest.get("status") != "completed":
+                      raise ValueError("unsupported schema or incomplete manifest status")
+                  if str(manifest.get("candidate_id")) != candidate_id:
+                      raise ValueError("candidate ID mismatch")
+                  if manifest.get("global_analysis_fingerprint") != fingerprint:
+                      raise ValueError("Global Analysis fingerprint mismatch")
+                  if manifest.get("zip_artifact_name") != expected_zip:
+                      raise ValueError("ZIP artifact name mismatch")
+                  if expected_zip not in result_artifacts:
+                      raise ValueError("referenced ZIP artifact is missing or expired")
+                  if not isinstance(manifest.get("zip_size_bytes"), int) or manifest["zip_size_bytes"] <= 0:
+                      raise ValueError("invalid ZIP size")
+                  if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
+                      raise ValueError("invalid ZIP SHA-256")
+                  if not required.issubset(set(manifest.get("required_files", []))):
+                      raise ValueError("required inventory files are not declared")
+                  reports = manifest.get("object_reports", [])
+                  if not reports or not all(isinstance(p, str) and p.startswith("objects/") and p.endswith(".md") for p in reports):
+                      raise ValueError("object report is not declared")
+                  valid[candidate_id] = {
+                      "candidate_id": candidate_id,
+                      "manifest_artifact_id": artifact["id"],
+                      "manifest_artifact_name": name,
+                      "result_artifact_id": result_artifacts[expected_zip]["id"],
+                      "result_artifact_name": expected_zip,
+                      "zip_size_bytes": manifest["zip_size_bytes"],
+                      "zip_sha256": manifest["zip_sha256"]
+                  }
+                  print(f"[manifest download] VALID name={name} candidate={candidate_id} zip={expected_zip}", flush=True)
               except Exception as exc:
-                  download_failures += 1
-                  print(
-                      f"Candidate artifact download failed: {artifact_name} "
-                      f"(expected {candidate_id}): {type(exc).__name__}: {exc}"
-                  )
-          print(
-              f"Artifact reuse scan: {len(artifacts)} listed, {matched_artifacts} matched "
-              f"candidate IDs, {len(valid_ids)} validated, {download_failures} download failures"
-          )
-          valid_ids = sorted(valid_ids)
-          print(f"Validated reusable candidate artifacts: {len(valid_ids)}")
-          Path("validated_candidate_artifact_ids.json").write_text(
-              json.dumps(valid_ids, ensure_ascii=False, indent=2) + "\n"
-          )
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"count={len(valid_ids)}\n")
-          print(f"Validated reusable candidate artifacts: {len(valid_ids)}")
+                  rejected += 1
+                  print(f"[manifest download] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}", flush=True)
+
+          Path("validated_candidate_artifacts.json").write_text(json.dumps(valid, ensure_ascii=False, indent=2) + "\n")
+          Path("validated_candidate_artifact_ids.json").write_text(json.dumps(sorted(valid), ensure_ascii=False, indent=2) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"count={len(valid)}\n")
+          print(f"Manifest reuse scan: {len(manifests)} listed, {checked} checked, {len(valid)} reusable, {rejected} rejected; candidate ZIPs were not downloaded.")
           PY
-      - name: Upload reusable candidate results for aggregation
+      - name: Upload reusable candidate artifact index
         if: steps.reuse.outputs.count != '0'
         uses: actions/upload-artifact@v4
         with:
-          name: candidate-result-reused-${{ github.run_id }}
-          path: candidate-reused-output/
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: validated_candidate_artifacts.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
       - name: Validate Global Analysis and build pending candidate matrix
         id: plan
         env:
@@ -400,10 +347,10 @@ jobs:
               raise SystemExit("max_candidate_per_shard must be a positive integer")
           if shard_size < 1:
               raise SystemExit("max_candidate_per_shard must be greater than zero")
-          if shard_size > 10:
+          if shard_size > 5:
               raise SystemExit(
-                  "max_candidate_per_shard cannot exceed 10 because each candidate is uploaded "
-                  "as a separate GitHub Actions artifact and GitHub limits each job to 10 artifacts."
+                  "max_candidate_per_shard cannot exceed 5 because each candidate uploads "
+                  "two artifacts (ZIP and manifest), with a maximum of 10 artifacts per worker job."
               )
           shard_count = (len(pending) + shard_size - 1) // shard_size
           if shard_count > 256:
@@ -515,20 +462,21 @@ jobs:
           import { DefaultArtifactClient } from "@actions/artifact";
 
           const artifactName = process.argv[2];
-          const inputPath = process.argv[3];
-
-          if (!artifactName || !inputPath) {
-            throw new Error("Usage: node upload_candidate_artifact.mjs <artifact-name> <zip-path>");
+          const inputPaths = process.argv.slice(3).map(value => path.resolve(value));
+          if (!artifactName || inputPaths.length === 0) {
+            throw new Error("Usage: node upload_candidate_artifact.mjs <artifact-name> <file-path> [file-path ...]");
           }
-
-          const filePath = path.resolve(inputPath);
+          const rootDirectory = path.dirname(inputPaths[0]);
+          if (inputPaths.some(value => path.dirname(value) !== rootDirectory)) {
+            throw new Error("All uploaded files must share the same parent directory");
+          }
           const client = new DefaultArtifactClient();
 
           try {
             const result = await client.uploadArtifact(
               artifactName,
-              [filePath],
-              path.dirname(filePath),
+              inputPaths,
+              rootDirectory,
               { retentionDays: 30, compressionLevel: 6 }
             );
             console.log("ARTIFACT_UPLOADED", JSON.stringify({
@@ -564,7 +512,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import concurrent.futures, json, os, re, shutil, subprocess, threading, zipfile
+          import concurrent.futures, hashlib, json, os, re, shutil, subprocess, threading, zipfile
           from pathlib import Path
 
           candidates = json.loads(os.environ["SHARD_CANDIDATES"])
@@ -675,17 +623,48 @@ jobs:
                           raise RuntimeError("candidate ZIP is missing its object report")
 
                   artifact_name = f"candidate-result-{slug}"
-                  upload = subprocess.run(
-                      ["node", "upload_candidate_artifact.mjs", artifact_name, str(zip_path.resolve())],
-                      check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                      env=os.environ.copy()
-                  )
-                  for upload_line in upload.stdout.splitlines():
-                      log(f"[{position}/{total} {candidate_id}] {upload_line}")
-                  if upload.returncode != 0:
-                      raise RuntimeError(f"artifact uploader exited with code {upload.returncode}; see ARTIFACT_UPLOAD_FAILED details above")
-
+                  manifest_name = f"candidate-manifest-{slug}"
                   uploaded_size = zip_path.stat().st_size
+                  zip_sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+                  required_files = [
+                      "candidate_metadata.json", "candidate_progress.json",
+                      "process_inventory.json", "process_inventory.md"
+                  ]
+                  manifest = {
+                      "schema_version": 1,
+                      "status": "completed",
+                      "candidate_id": candidate_id,
+                      "candidate_index": index,
+                      "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+                      "zip_artifact_name": artifact_name,
+                      "zip_file_name": zip_path.name,
+                      "zip_size_bytes": uploaded_size,
+                      "zip_sha256": zip_sha256,
+                      "required_files": required_files,
+                      "object_reports": sorted(
+                          path.relative_to(output_dir).as_posix() for path in object_reports
+                      ),
+                      "completed_count": 1,
+                      "batch_complete": True
+                  }
+                  manifest_path = candidate_dir / "candidate-manifest.json"
+                  manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+
+                  # Publish the manifest only after the result ZIP upload succeeds.
+                  for upload_name, upload_path in (
+                      (artifact_name, zip_path),
+                      (manifest_name, manifest_path)
+                  ):
+                      upload = subprocess.run(
+                          ["node", "upload_candidate_artifact.mjs", upload_name, str(upload_path.resolve())],
+                          check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          env=os.environ.copy()
+                      )
+                      for upload_line in upload.stdout.splitlines():
+                          log(f"[{position}/{total} {candidate_id}] {upload_line}")
+                      if upload.returncode != 0:
+                          raise RuntimeError(f"artifact uploader failed for {upload_name} with code {upload.returncode}")
+
                   shutil.rmtree(output_dir)
                   # The artifact is finalized remotely; keeping the local ZIP wastes runner disk.
                   zip_path.unlink(missing_ok=True)
@@ -695,7 +674,7 @@ jobs:
                       pass
                   log(
                       f"[{position}/{total}] COMPLETED {candidate_id}; "
-                      f"uploaded {artifact_name} ({uploaded_size} bytes); local files cleaned"
+                      f"uploaded {artifact_name} ({uploaded_size} bytes) and {manifest_name}; local files cleaned"
                   )
                   return {
                       "candidate_id": candidate_id,
@@ -750,6 +729,74 @@ jobs:
           pattern: candidate-result-*
           path: candidate-results
           merge-multiple: false
+      - name: Download reusable candidate artifact index
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: candidate-reuse-index
+          merge-multiple: true
+          continue-on-error: true
+      - name: Download reusable ZIPs referenced by validated manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, io, json, os, re, urllib.request, zipfile
+          from pathlib import Path
+
+          index_path = Path("candidate-reuse-index/validated_candidate_artifacts.json")
+          if not index_path.is_file():
+              print("No reusable artifact index; using this run's candidate ZIPs only.")
+              raise SystemExit(0)
+          records = json.loads(index_path.read_text())
+          root = Path("candidate-results/reused")
+          root.mkdir(parents=True, exist_ok=True)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect)
+          for candidate_id, record in records.items():
+              print(f"[reusable ZIP] START candidate={candidate_id} artifact={record['result_artifact_name']} id={record['result_artifact_id']}", flush=True)
+              request = urllib.request.Request(
+                  f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/artifacts/{record['result_artifact_id']}/zip",
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "nav2015-candidate-inventory"
+                  }
+              )
+              try:
+                  try:
+                      with opener.open(request, timeout=120) as response:
+                          outer_bytes = response.read()
+                  except urllib.error.HTTPError as redirect:
+                      if redirect.code not in (301, 302, 303, 307, 308):
+                          raise
+                      location = redirect.headers.get("Location")
+                      if not location:
+                          raise RuntimeError("artifact API redirect missing Location")
+                      with urllib.request.urlopen(location, timeout=180) as response:
+                          outer_bytes = response.read()
+                  with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+                      members = [name for name in outer.namelist() if name.lower().endswith(".zip")]
+                      if len(members) != 1:
+                          raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
+                      zip_bytes = outer.read(members[0])
+                  if len(zip_bytes) != record["zip_size_bytes"]:
+                      raise ValueError("ZIP size does not match manifest")
+                  if hashlib.sha256(zip_bytes).hexdigest() != record["zip_sha256"]:
+                      raise ValueError("ZIP SHA-256 does not match manifest")
+                  slug = re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
+                  target = root / slug
+                  target.mkdir(parents=True, exist_ok=True)
+                  (target / f"{slug}.zip").write_bytes(zip_bytes)
+                  print(f"[reusable ZIP] COMPLETE candidate={candidate_id} bytes={len(zip_bytes)} checksum=verified", flush=True)
+              except Exception as exc:
+                  raise SystemExit(f"Failed to retrieve reusable ZIP for {candidate_id}: {type(exc).__name__}: {exc}")
+          PY
       - name: Merge candidate results into durable registry
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}

@@ -3,8 +3,13 @@ name: NAV Datascrip Candidate-Level Business Process Inventory
 on:
   workflow_dispatch:
     inputs:
+      candidate_ids:
+        description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
+        required: false
+        type: string
+        default: ""
       candidate_limit:
-        description: "Maximum pending candidates to schedule in this run (1-50)"
+        description: "Maximum pending candidates to schedule in this run (1-50); must cover all selected IDs"
         required: true
         type: number
         default: 50
@@ -89,6 +94,7 @@ jobs:
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_LIMIT: ${{ inputs.candidate_limit }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           RETRY_COMPLETED: ${{ inputs.retry_completed }}
         run: |
           set -euo pipefail
@@ -145,8 +151,33 @@ jobs:
               raise SystemExit("candidate_limit must be between 1 and 50")
           retry = os.environ["RETRY_COMPLETED"].lower() == "true"
 
+          # Optional targeted execution. IDs must exactly match candidate_catalog.json
+          # candidate["object"] values; separators: comma, semicolon, or newline.
+          requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
+          requested_ids = []
+          if requested_raw:
+              import re
+              requested_ids = list(dict.fromkeys(
+                  item for item in re.split(r"[,;\\s]+", requested_raw) if item
+              ))
+              catalog_by_id = {str(item["object"]): i for i, item in enumerate(candidates)}
+              unknown = [item for item in requested_ids if item not in catalog_by_id]
+              if unknown:
+                  raise SystemExit(
+                      "Unknown candidate ID(s): " + ", ".join(unknown)
+                      + ". Use exact object IDs from candidate_catalog.json."
+                  )
+              if len(requested_ids) > limit:
+                  raise SystemExit(
+                      f"{len(requested_ids)} candidate IDs were selected but candidate_limit is {limit}. "
+                      "Increase candidate_limit or reduce candidate_ids."
+                  )
+              selected = [(catalog_by_id[item], candidates[catalog_by_id[item]]) for item in requested_ids]
+          else:
+              selected = list(enumerate(candidates))
+
           pending = []
-          for index, candidate in enumerate(candidates):
+          for index, candidate in selected:
               candidate_id = str(candidate["object"])
               record = records.get(candidate_id, {})
               report = Path("reports/datascrip/business_process") / "candidates" / (str(index).zfill(5) + ".md")
@@ -159,9 +190,11 @@ jobs:
               if reusable and not retry:
                   continue
               pending.append({"index": index, "candidate_id": candidate_id})
-              if len(pending) >= limit:
+              if not requested_ids and len(pending) >= limit:
                   break
           if not pending:
+              if requested_ids:
+                  raise SystemExit("None of the selected candidates are pending. They may already be complete; set retry_completed=true to re-analyze them.")
               raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint.")
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
@@ -170,6 +203,7 @@ jobs:
               out.write("candidate_count=" + str(len(candidates)) + "\n")
               out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
           print(f"Candidate catalog: {len(candidates)}")
+          print(f"Targeted selection: {requested_ids if requested_ids else 'automatic pending candidates'}")
           print(f"Pending candidates scheduled: {len(pending)}")
           print(f"Source commit: {source_sha}")
           print(f"Analysis fingerprint: {analysis_fingerprint}")

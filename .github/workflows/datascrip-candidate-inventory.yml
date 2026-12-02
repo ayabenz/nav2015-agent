@@ -454,6 +454,7 @@ jobs:
             const result = await client.uploadArtifact(
               artifactName,
               [filePath],
+              path.dirname(filePath),
               { retentionDays: 30, compressionLevel: 6 }
             );
             console.log("ARTIFACT_UPLOADED", JSON.stringify({

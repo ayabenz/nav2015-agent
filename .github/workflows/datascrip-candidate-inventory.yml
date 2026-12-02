@@ -94,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, os, subprocess
+          import hashlib, json, os, re, subprocess
           from pathlib import Path
 
           root = Path("global-analysis")
@@ -171,12 +171,14 @@ jobs:
           for index, candidate in selected:
               candidate_id = str(candidate["object"])
               record = records.get(candidate_id, {})
-              report = Path("reports/datascrip/business_process") / "candidates" / (candidate_slug(candidate_id) + ".md")
+              report_dir = Path("reports/datascrip/business_process") / "candidates"
+              report = report_dir / (candidate_slug(candidate_id) + ".md")
+              legacy_report = report_dir / (str(index).zfill(5) + ".md")
               reusable = (
                   record.get("status") in ("completed", "completed_with_gaps")
                   and record.get("global_analysis_fingerprint") == fingerprint
                   and record.get("analysis_fingerprint") == analysis_fingerprint
-                  and report.is_file()
+                  and (report.is_file() or legacy_report.is_file())
               )
               if reusable and not retry:
                   continue
@@ -310,7 +312,7 @@ jobs:
               metadata_path = output_dir / "candidate_metadata.json"
               if metadata_path.exists() and json.loads(metadata_path.read_text()) != metadata:
                   raise SystemExit(f"Candidate folder collision: {output_dir}")
-              metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n")
+              metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
               shard_candidate_count = len(candidates)
               print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
               print(f"Tracing candidate {position}/{shard_candidate_count}")

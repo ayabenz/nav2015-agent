@@ -37,6 +37,7 @@ jobs:
       global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
+      existing_candidate_artifacts: ${{ steps.existing.outputs.names }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,6 +85,21 @@ jobs:
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           path: global-analysis
+      - name: Discover existing per-candidate result artifacts
+        id: existing
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100
+            });
+            const names = [...new Set(artifacts
+              .filter(a => !a.expired && a.name.startsWith("candidate-result-"))
+              .map(a => a.name))];
+            core.setOutput("names", JSON.stringify(names));
+            core.notice(`Found ${names.length} non-expired candidate-result artifacts in this repository.`);
       - name: Validate Global Analysis and build pending candidate matrix
         id: plan
         env:
@@ -91,6 +107,7 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
+          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.names }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -167,7 +184,9 @@ jobs:
           def candidate_slug(candidate_id):
               return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
 
+          existing_artifacts = set(json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]")))
           pending = []
+          artifact_skipped = 0
           for index, candidate in selected:
               candidate_id = str(candidate["object"])
               record = records.get(candidate_id, {})
@@ -180,6 +199,11 @@ jobs:
                   and record.get("analysis_fingerprint") == analysis_fingerprint
                   and (report.is_file() or legacy_report.is_file())
               )
+              artifact_name = "candidate-result-" + candidate_slug(candidate_id)
+              if artifact_name in existing_artifacts and reusable and not retry:
+                  artifact_skipped += 1
+                  print(f"Skipping {candidate_id}: existing artifact {artifact_name} and matching completed manifest record")
+                  continue
               if reusable and not retry:
                   continue
               pending.append({"index": index, "candidate_id": candidate_id})
@@ -200,8 +224,16 @@ jobs:
                   f"max_candidate_per_shard={shard_size} creates {shard_count} shards; "
                   "GitHub Actions supports at most 256 matrix jobs. Increase max_candidate_per_shard."
               )
-          shards = [{"shard": n, "candidates": pending[start:start + shard_size]}
-                    for n, start in enumerate(range(0, len(pending), shard_size))]
+          shards = []
+          for shard, start in enumerate(range(0, len(pending), shard_size)):
+              group = pending[start:start + shard_size]
+              for position, candidate_item in enumerate(group, 1):
+                  shards.append({
+                      "shard": shard,
+                      "position": position,
+                      "shard_candidate_count": len(group),
+                      "candidate": candidate_item,
+                  })
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
               out.write("source_sha=" + source_sha + "\n")
@@ -210,6 +242,7 @@ jobs:
           print(f"Candidate catalog: {len(candidates)}")
           print(f"Targeted selection: {requested_ids if requested_ids else 'automatic pending candidates'}")
           print(f"Pending candidates scheduled: {len(pending)}")
+          print(f"Skipped by existing artifact + matching manifest: {artifact_skipped}")
           print(f"Maximum candidates per shard: {shard_size}")
           print(f"Shard count: {shard_count}")
           print(f"Source commit: {source_sha}")
@@ -250,7 +283,7 @@ jobs:
           retention-days: 1
 
   workers:
-    name: worker(${{ matrix.shard }}, ${{ join(matrix.candidates.*.candidate_id, ', ') }})
+    name: worker(${{ matrix.shard }}, ${{ matrix.position }}/${{ matrix.shard_candidate_count }} - ${{ matrix.candidate.candidate_id }})
     needs: [prepare, bootstrap]
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -259,7 +292,9 @@ jobs:
       max-parallel: 6
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     env:
-      SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
+      CANDIDATE: ${{ toJson(matrix.candidate) }}
+      CANDIDATE_POSITION: ${{ matrix.position }}
+      SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
       MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
@@ -298,25 +333,26 @@ jobs:
           python - <<'PY'
           import json, os, re, shutil, subprocess, zipfile
           from pathlib import Path
-          candidates = json.loads(os.environ["SHARD_CANDIDATES"])
+          item = json.loads(os.environ["CANDIDATE"])
+          position = int(os.environ["CANDIDATE_POSITION"])
+          shard_candidate_count = int(os.environ["SHARD_CANDIDATE_COUNT"])
           root = Path("candidate-output")
           root.mkdir(parents=True, exist_ok=True)
           def candidate_slug(candidate_id):
               return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
-          for position, item in enumerate(candidates, 1):
-              index = int(item["index"])
-              candidate_id = str(item["candidate_id"])
+          index = int(item["index"])
+          candidate_id = str(item["candidate_id"])
               candidate_dir = root / candidate_slug(candidate_id)
               candidate_dir.mkdir(parents=True, exist_ok=True)
               output_dir = candidate_dir / "_work"
               if output_dir.exists():
                   shutil.rmtree(output_dir)
               output_dir.mkdir(parents=True)
-              metadata = {"candidate_id": candidate_id, "candidate_index": index}
+              metadata = {"candidate_id": candidate_id, "candidate_index": index,
+                          "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]}
               (output_dir / "candidate_metadata.json").write_text(
                   json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
               )
-              shard_candidate_count = len(candidates)
               print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
               print(f"Tracing candidate {position}/{shard_candidate_count}: {candidate_id}")
               command = [
@@ -370,10 +406,10 @@ jobs:
               print(f"Completed {candidate_id}: {zip_path} ({zip_path.stat().st_size} bytes)")
               print("::endgroup::")
           PY
-      - name: Upload shard results
+      - name: Upload candidate result artifact
         uses: actions/upload-artifact@v4
         with:
-          name: candidate-result-shard-${{ matrix.shard }}
+          name: candidate-result-${{ matrix.candidate.candidate_id }}
           path: candidate-output/
           if-no-files-found: error
           retention-days: 30
@@ -389,7 +425,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
-          pattern: candidate-result-shard-*
+          pattern: candidate-result-*
           path: candidate-results
           merge-multiple: false
       - name: Merge candidate results into durable registry

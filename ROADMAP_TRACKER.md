@@ -442,17 +442,17 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 66c8ab76a376 ([commit](https://github.com/ayabenz/nav2015-agent/commit/66c8ab76a37618685ed7c1cbe441d1d86dde90e9)).
-- Runner execution ID: 46784497881.
-- Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source e933262a1ea4.
+- Current source HEAD: ee751d4db7e3 ([commit](https://github.com/ayabenz/nav2015-agent/commit/ee751d4db7e323afe2139bf3793db3e79a49c3fa)).
+- Runner execution ID: 46787117703.
+- Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source 66c8ab76a376.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
 | Python tests | completed / success | [#867](https://github.com/ayabenz/nav2015-agent/actions/runs/46781767287) | 25feca44d46b |
 | Extended entry-point validation | completed / success | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46781819591) | 00376bbb8d6f |
-| Global Business Process Analysis | in_progress / pending | [#8](https://github.com/ayabenz/nav2015-agent/actions/runs/46784528317) | 66c8ab76a376 |
-| Parallel Business Process Inventory | completed / cancelled | [#9](https://github.com/ayabenz/nav2015-agent/actions/runs/46766772006) | 56073dce3718 |
+| Global Business Process Analysis | completed / success | [#8](https://github.com/ayabenz/nav2015-agent/actions/runs/46784528317) | 66c8ab76a376 |
+| Parallel Business Process Inventory | in_progress / pending | [#10](https://github.com/ayabenz/nav2015-agent/actions/runs/46787159027) | ee751d4db7e3 |
 | Legacy Serial Inventory (not orchestrated) | completed / cancelled | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46616554813) | 8f83bbfd855f |
 | Autonomous runner | completed / success | [#213](https://github.com/ayabenz/nav2015-agent/actions/runs/46781774036) | be985c1f5749 |
 | OpenCode auto-repair | completed / cancelled | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |

@@ -142,7 +142,7 @@ jobs:
           token = os.environ["GH_TOKEN"]
 
           for candidate_id in candidate_ids:
-              artifact_name = "candidate-result-" + candidate_id
+              artifact_name = "candidate-result-" + slug(candidate_id)
               artifact = latest.get(artifact_name)
               if not artifact:
                   continue
@@ -337,7 +337,10 @@ jobs:
                       "shard": shard,
                       "position": position,
                       "shard_candidate_count": len(group),
-                      "candidate": candidate_item,
+                      "candidate": {
+                      **candidate_item,
+                      "artifact_id": re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_item["candidate_id"]).strip("._-") or "nav_process",
+                  },
                   })
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
@@ -514,7 +517,7 @@ jobs:
       - name: Upload candidate result artifact
         uses: actions/upload-artifact@v4
         with:
-          name: candidate-result-${{ matrix.candidate.candidate_id }}
+          name: candidate-result-${{ matrix.candidate.artifact_id }}
           path: candidate-output/
           if-no-files-found: error
           retention-days: 30

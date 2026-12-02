@@ -237,7 +237,7 @@ def render_inventory_markdown(inventory: dict[str, Any]) -> str:
         "- Table footprints aggregate indexed usage from procedures reached within configured limits.",
         "- A Table shared by multiple candidates does not prove they are one business process.",
         "- Dynamic RUN targets, UI navigation, job queues and external integration triggers may be missing.",
-        "- Each successful candidate trace has a separate Markdown and JSON report with source references and branch effects when requested.",
+        "- Each candidate has a Markdown and JSON evidence report: CALL traces, declared UI navigation, or an explicit unavailable reason.",
         "- Missing or ambiguous source exports are reported; no source object is guessed.",
         "",
         "## Reproduction",
@@ -657,7 +657,7 @@ def generate_business_process_inventory(
         "semantics": {
             "runtime_evaluated": False,
             "process_boundaries_validated": False,
-            "trace_method": "bounded static CALL graph plus source export analysis",
+            "trace_method": "bounded static CALL graph, source-declared UI navigation, and explicit unavailable-candidate reporting",
             "invocation_graph_runtime_invoked": False,
             "invocation_graph_execution_order_proven": False,
             "company_wide_entrypoint_analysis_included": include_global_analysis,

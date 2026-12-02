@@ -427,21 +427,32 @@ jobs:
           test -x .venv/bin/nav-intel
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
-      - name: Trace candidates sequentially within this shard
+      - name: Trace candidates in parallel within this shard (max 5)
+        id: trace
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os, re, shutil, subprocess, zipfile
+          import concurrent.futures, json, os, re, shutil, subprocess, threading, zipfile
           from pathlib import Path
+
           candidates = json.loads(os.environ["SHARD_CANDIDATES"])
           total = int(os.environ["SHARD_CANDIDATE_COUNT"])
           root = Path("candidate-output")
           root.mkdir(parents=True, exist_ok=True)
+          print_lock = threading.Lock()
+          failures = []
+
+          def log(message):
+              with print_lock:
+                  print(message, flush=True)
+
           def candidate_slug(candidate_id):
               return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
+
           if not candidates or len(candidates) != total:
               raise SystemExit(f"Invalid shard payload: expected {total} candidates, received {len(candidates)}")
-          for position, item in enumerate(candidates, 1):
+
+          def trace_one(position, item):
               index = int(item["index"])
               candidate_id = str(item["candidate_id"])
               slug = candidate_slug(candidate_id)
@@ -451,11 +462,15 @@ jobs:
               if output_dir.exists():
                   shutil.rmtree(output_dir)
               output_dir.mkdir(parents=True)
-              metadata = {"candidate_id": candidate_id, "candidate_index": index,
-                          "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]}
-              (output_dir / "candidate_metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
-              print(f"::group::Tracing candidate {position}/{total} - {candidate_id}")
-              print(f"Tracing candidate {position}/{total}: {candidate_id}", flush=True)
+              metadata = {
+                  "candidate_id": candidate_id,
+                  "candidate_index": index,
+                  "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]
+              }
+              (output_dir / "candidate_metadata.json").write_text(
+                  json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
+              )
+              log(f"[{position}/{total}] RUNNING  {candidate_id}")
               command = [
                   "nav-intel", "--company", "datascrip", "inventory",
                   "--source-root", "data/input/datascrip/datascrip.zip",
@@ -464,41 +479,92 @@ jobs:
                   "--max-interprocedural-depth", "1",
                   "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
                   "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
-                  "--output-dir", str(output_dir)]
-              process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-              for line in process.stdout:
-                  if re.search(r"tracing candidate\s+1/1:", line, flags=re.IGNORECASE):
-                      line = re.sub(r"(tracing candidate\s+)1/1(:)", rf"\g<1>{position}/{total}\g<2>",
-                                    line, count=1, flags=re.IGNORECASE)
-                  print(line, end="", flush=True)
-              return_code = process.wait()
-              if return_code != 0:
-                  raise subprocess.CalledProcessError(return_code, command)
-              for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
-                  if not (output_dir / name).is_file():
-                      raise SystemExit(f"{candidate_id}: missing {name}")
-              data = json.loads((output_dir / "process_inventory.json").read_text())
-              found = data.get("mapping", {}).get("candidates", [])
-              if len(found) != 1 or str(found[0].get("object")) != candidate_id:
-                  raise SystemExit(f"{candidate_id}: identity mismatch")
-              progress = json.loads((output_dir / "candidate_progress.json").read_text())
-              if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
-                  raise SystemExit(f"{candidate_id}: trace incomplete")
-              zip_path = candidate_dir / f"{slug}.zip"
-              if zip_path.exists():
-                  zip_path.unlink()
-              with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-                  for file_path in sorted(output_dir.rglob("*")):
-                      if file_path.is_file():
-                          archive.write(file_path, file_path.relative_to(output_dir).as_posix())
-              if not zipfile.is_zipfile(zip_path):
-                  raise SystemExit(f"{candidate_id}: failed to create valid ZIP")
-              shutil.rmtree(output_dir)
-              print(f"Completed {candidate_id}: {zip_path} ({zip_path.stat().st_size} bytes)", flush=True)
-              print("::endgroup::", flush=True)
-          print(f"Shard {os.environ['SHARD_INDEX']} completed: {total}/{total} candidates")
+                  "--output-dir", str(output_dir)
+              ]
+              try:
+                  process = subprocess.Popen(
+                      command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                      text=True, bufsize=1
+                  )
+                  for line in process.stdout:
+                      line = re.sub(
+                          r"(tracing candidate\s+)1/1(:)",
+                          rf"\g<1>{position}/{total}\g<2>",
+                          line, count=1, flags=re.IGNORECASE
+                      )
+                      with print_lock:
+                          print(f"[{position}/{total} {candidate_id}] {line}", end="", flush=True)
+                  return_code = process.wait()
+                  if return_code != 0:
+                      raise subprocess.CalledProcessError(return_code, command)
+
+                  for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
+                      if not (output_dir / name).is_file():
+                          raise RuntimeError(f"missing {name}")
+                  data = json.loads((output_dir / "process_inventory.json").read_text())
+                  found = data.get("mapping", {}).get("candidates", [])
+                  if len(found) != 1 or str(found[0].get("object")) != candidate_id:
+                      raise RuntimeError("candidate identity mismatch")
+                  progress = json.loads((output_dir / "candidate_progress.json").read_text())
+                  if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+                      raise RuntimeError("trace incomplete")
+
+                  zip_path = candidate_dir / f"{slug}.zip"
+                  if zip_path.exists():
+                      zip_path.unlink()
+                  with zipfile.ZipFile(
+                      zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
+                  ) as archive:
+                      for file_path in sorted(output_dir.rglob("*")):
+                          if file_path.is_file():
+                              archive.write(file_path, file_path.relative_to(output_dir).as_posix())
+                  if not zipfile.is_zipfile(zip_path):
+                      raise RuntimeError("failed to create valid ZIP")
+                  shutil.rmtree(output_dir)
+                  log(f"[{position}/{total}] COMPLETED {candidate_id} ({zip_path.stat().st_size} bytes)")
+                  return {"candidate_id": candidate_id, "status": "completed"}
+              except Exception as exc:
+                  shutil.rmtree(output_dir, ignore_errors=True)
+                  log(f"[{position}/{total}] FAILED    {candidate_id}: {type(exc).__name__}: {exc}")
+                  return {"candidate_id": candidate_id, "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
+
+          parallelism = min(5, len(candidates))
+          log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; parallelism={parallelism}")
+          with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
+              futures = {
+                  executor.submit(trace_one, position, item): (position, str(item["candidate_id"]))
+                  for position, item in enumerate(candidates, 1)
+              }
+              results = [future.result() for future in concurrent.futures.as_completed(futures)]
+
+          results.sort(key=lambda item: next(
+              (i for i, candidate in enumerate(candidates, 1)
+               if str(candidate["candidate_id"]) == item["candidate_id"]), 0
+          ))
+          failed = [item for item in results if item["status"] != "completed"]
+          summary = {
+              "shard": int(os.environ["SHARD_INDEX"]),
+              "candidate_count": total,
+              "parallelism": parallelism,
+              "completed_count": total - len(failed),
+              "failed_count": len(failed),
+              "results": results
+          }
+          (root / "_worker_summary.json").write_text(
+              json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
+          )
+          log(f"Shard {os.environ['SHARD_INDEX']} summary: {summary['completed_count']}/{total} completed, {len(failed)} failed")
+          if failed:
+              raise SystemExit(f"{len(failed)} candidate(s) failed; successful candidate ZIPs are retained for upload and aggregation.")
           PY
       - name: Upload shard candidate ZIPs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-result-shard-${{ github.run_id }}-${{ matrix.shard }}
+          path: candidate-output/
+          if-no-files-found: warn
+          retention-days: 30
         uses: actions/upload-artifact@v4
         with:
           name: candidate-result-shard-${{ github.run_id }}-${{ matrix.shard }}
@@ -508,7 +574,7 @@ jobs:
 
   aggregate:
     needs: [prepare, workers]
-    if: always() && needs.prepare.result == 'success' && (needs.workers.result == 'success' || needs.workers.result == 'skipped')
+    if: always() && needs.prepare.result == 'success' && needs.workers.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

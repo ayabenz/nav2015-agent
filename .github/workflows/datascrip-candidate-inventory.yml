@@ -199,7 +199,7 @@ jobs:
                   and record.get("analysis_fingerprint") == analysis_fingerprint
                   and (report.is_file() or legacy_report.is_file())
               )
-              artifact_name = "candidate-result-" + candidate_slug(candidate_id)
+              artifact_name = "candidate-result-" + candidate_id
               if artifact_name in existing_artifacts and reusable and not retry:
                   artifact_skipped += 1
                   print(f"Skipping {candidate_id}: existing artifact {artifact_name} and matching completed manifest record")
@@ -342,69 +342,69 @@ jobs:
               return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
           index = int(item["index"])
           candidate_id = str(item["candidate_id"])
-              candidate_dir = root / candidate_slug(candidate_id)
-              candidate_dir.mkdir(parents=True, exist_ok=True)
-              output_dir = candidate_dir / "_work"
-              if output_dir.exists():
-                  shutil.rmtree(output_dir)
-              output_dir.mkdir(parents=True)
-              metadata = {"candidate_id": candidate_id, "candidate_index": index,
-                          "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]}
-              (output_dir / "candidate_metadata.json").write_text(
-                  json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
-              )
-              print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
-              print(f"Tracing candidate {position}/{shard_candidate_count}: {candidate_id}")
-              command = [
-                  "nav-intel", "--company", "datascrip", "inventory",
-                  "--source-root", "data/input/datascrip/datascrip.zip",
-                  "--offset", str(index), "--limit", "1",
-                  "--max-depth", "2", "--max-nodes", "150",
-                  "--max-interprocedural-depth", "1",
-                  "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
-                  "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
-                  "--output-dir", str(output_dir)
-              ]
-              # The CLI sees --limit 1 for each isolated candidate and therefore
-              # reports 1/1. Rewrite only that progress line to the shard position,
-              # while streaming all output live so long traces remain observable.
-              process = subprocess.Popen(
-                  command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                  text=True, bufsize=1
-              )
-              for line in process.stdout:
-                  if re.search(r"tracing candidate\s+1/1:", line, flags=re.IGNORECASE):
-                      line = re.sub(
-                          r"(tracing candidate\s+)1/1(:)",
-                          rf"\g<1>{position}/{shard_candidate_count}\g<2>",
-                          line, count=1, flags=re.IGNORECASE
-                      )
-                  print(line, end="", flush=True)
-              return_code = process.wait()
-              if return_code != 0:
-                  raise subprocess.CalledProcessError(return_code, command)
-              for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
-                  if not (output_dir / name).is_file():
-                      raise SystemExit(f"{candidate_id}: missing {name}")
-              data = json.loads((output_dir / "process_inventory.json").read_text())
-              found = data.get("mapping", {}).get("candidates", [])
-              if len(found) != 1 or str(found[0].get("object")) != candidate_id:
-                  raise SystemExit(f"{candidate_id}: identity mismatch")
-              progress = json.loads((output_dir / "candidate_progress.json").read_text())
-              if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
-                  raise SystemExit(f"{candidate_id}: trace incomplete")
-              zip_path = candidate_dir / f"{candidate_slug(candidate_id)}.zip"
-              if zip_path.exists():
-                  zip_path.unlink()
-              with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-                  for file_path in sorted(output_dir.rglob("*")):
-                      if file_path.is_file():
-                          archive.write(file_path, file_path.relative_to(output_dir).as_posix())
-              if not zipfile.is_zipfile(zip_path):
-                  raise SystemExit(f"{candidate_id}: failed to create valid ZIP")
+          candidate_dir = root / candidate_slug(candidate_id)
+          candidate_dir.mkdir(parents=True, exist_ok=True)
+          output_dir = candidate_dir / "_work"
+          if output_dir.exists():
               shutil.rmtree(output_dir)
-              print(f"Completed {candidate_id}: {zip_path} ({zip_path.stat().st_size} bytes)")
-              print("::endgroup::")
+          output_dir.mkdir(parents=True)
+          metadata = {"candidate_id": candidate_id, "candidate_index": index,
+                      "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]}
+          (output_dir / "candidate_metadata.json").write_text(
+              json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
+          )
+          print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
+          print(f"Tracing candidate {position}/{shard_candidate_count}: {candidate_id}")
+          command = [
+              "nav-intel", "--company", "datascrip", "inventory",
+              "--source-root", "data/input/datascrip/datascrip.zip",
+              "--offset", str(index), "--limit", "1",
+              "--max-depth", "2", "--max-nodes", "150",
+              "--max-interprocedural-depth", "1",
+              "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
+              "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
+              "--output-dir", str(output_dir)
+          ]
+          # The CLI sees --limit 1 for each isolated candidate and therefore
+          # reports 1/1. Rewrite only that progress line to the shard position,
+          # while streaming all output live so long traces remain observable.
+          process = subprocess.Popen(
+              command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+              text=True, bufsize=1
+          )
+          for line in process.stdout:
+              if re.search(r"tracing candidate\s+1/1:", line, flags=re.IGNORECASE):
+                  line = re.sub(
+                      r"(tracing candidate\s+)1/1(:)",
+                      rf"\g<1>{position}/{shard_candidate_count}\g<2>",
+                      line, count=1, flags=re.IGNORECASE
+                  )
+              print(line, end="", flush=True)
+          return_code = process.wait()
+          if return_code != 0:
+              raise subprocess.CalledProcessError(return_code, command)
+          for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
+              if not (output_dir / name).is_file():
+                  raise SystemExit(f"{candidate_id}: missing {name}")
+          data = json.loads((output_dir / "process_inventory.json").read_text())
+          found = data.get("mapping", {}).get("candidates", [])
+          if len(found) != 1 or str(found[0].get("object")) != candidate_id:
+              raise SystemExit(f"{candidate_id}: identity mismatch")
+          progress = json.loads((output_dir / "candidate_progress.json").read_text())
+          if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+              raise SystemExit(f"{candidate_id}: trace incomplete")
+          zip_path = candidate_dir / f"{candidate_slug(candidate_id)}.zip"
+          if zip_path.exists():
+              zip_path.unlink()
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+              for file_path in sorted(output_dir.rglob("*")):
+                  if file_path.is_file():
+                      archive.write(file_path, file_path.relative_to(output_dir).as_posix())
+          if not zipfile.is_zipfile(zip_path):
+              raise SystemExit(f"{candidate_id}: failed to create valid ZIP")
+          shutil.rmtree(output_dir)
+          print(f"Completed {candidate_id}: {zip_path} ({zip_path.stat().st_size} bytes)")
+          print("::endgroup::")
           PY
       - name: Upload candidate result artifact
         uses: actions/upload-artifact@v4
@@ -490,6 +490,8 @@ jobs:
                   metadata = json.loads(metadata_path.read_text())
                   if str(metadata.get("candidate_id")) != candidate_id:
                       raise SystemExit(f"Candidate metadata identity mismatch: {artifact}")
+                  if metadata.get("global_analysis_fingerprint") != fingerprint:
+                      raise SystemExit(f"Candidate artifact Global Analysis fingerprint mismatch: {artifact}")
                   index = int(metadata["candidate_index"])
               else:
                   # Backward compatibility for pre-metadata numeric-folder artifacts.

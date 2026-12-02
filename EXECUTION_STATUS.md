@@ -339,8 +339,8 @@ The corrected full-source validation completed successfully at run [46528341108]
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 12a74273e1d5 ([commit](https://github.com/ayabenz/nav2015-agent/commit/12a74273e1d5d19468fbf8c009148cfe3855c537)).
-- Runner execution ID: 46939888269.
+- Current source HEAD: 27bba3c95c3b ([commit](https://github.com/ayabenz/nav2015-agent/commit/27bba3c95c3bc992868bd1dd092d9dcb434193b4)).
+- Runner execution ID: 46940178898.
 - Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source 8dde7eb2d53b.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 

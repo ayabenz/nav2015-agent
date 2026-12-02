@@ -249,3 +249,26 @@ def test_inventory_generates_ui_navigation_report_for_zero_procedure_role_center
     report = __import__("json").loads(report_json_path.read_text(encoding="utf-8"))
     assert report["analysis_kind"] == "ui_navigation"
     assert report["semantics"]["runtime_executed"] is False
+
+
+def test_inventory_writes_audit_report_when_candidate_has_no_supported_entrypoint(tmp_path):
+    graph = make_graph()
+    graph.execute(
+        "INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("Page 60012", "Page", 60012, "Unmapped Role Center", "CUSTOM", 0, 1, 0, 0, 0),
+    )
+    output = tmp_path / "reports" / "datascrip" / "business_process"
+    result = generate_business_process_inventory(
+        graph, make_symbols(), [str(tmp_path)], output,
+        limit=1, max_depth=2, analyze_conditions=False,
+    )
+
+    candidate = result["mapping"]["candidates"][0]
+    assert candidate["object"] == "Page 60012"
+    assert result["trace_failure_count"] == 1
+    trace = result["traces"]["Page 60012"]
+    assert trace["status"] == "unavailable"
+    assert trace["analysis_kind"] == "unavailable"
+    assert trace["report"] == "objects/Page_60012.md"
+    assert (output / "objects" / "Page_60012.md").is_file()
+    assert (output / "objects" / "Page_60012.json").is_file()

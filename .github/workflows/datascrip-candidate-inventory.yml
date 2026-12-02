@@ -8,11 +8,11 @@ on:
         required: false
         type: string
         default: ""
-      proses_ulang_meskipun_sudah_completed:
-        description: "Re-analyze candidates even if already completed for the same fingerprint"
+      skip_completed_candidate:
+        description: "Skip candidates already completed for the same fingerprint"
         required: true
         type: boolean
-        default: false
+        default: true
 
 permissions:
   actions: write
@@ -84,7 +84,7 @@ jobs:
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
-          PROSES_ULANG_MESKIPUN_SUDAH_COMPLETED: ${{ inputs.proses_ulang_meskipun_sudah_completed }}
+          SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -135,7 +135,8 @@ jobs:
           state = json.loads(state_path.read_text()) if state_path.exists() else {}
           same_run = state.get("global_analysis_fingerprint") == fingerprint
           records = state.get("candidates", {}) if same_run else {}
-          retry = os.environ["PROSES_ULANG_MESKIPUN_SUDAH_COMPLETED"].lower() == "true"
+          skip_completed = os.environ["SKIP_COMPLETED_CANDIDATE"].lower() == "true"
+          retry = not skip_completed
 
           # Optional targeted execution. IDs must exactly match candidate_catalog.json
           # candidate["object"] values; separators: comma, semicolon, or newline.
@@ -173,8 +174,8 @@ jobs:
               pending.append({"index": index, "candidate_id": candidate_id})
           if not pending:
               if requested_ids:
-                  raise SystemExit("None of the selected candidates are pending. They may already be complete; set proses_ulang_meskipun_sudah_completed=true to re-analyze them.")
-              raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint; set proses_ulang_meskipun_sudah_completed=true to re-analyze them.")
+                  raise SystemExit("None of the selected candidates are pending. They may already be complete; set skip_completed_candidate=false to include completed candidates.")
+              raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint; set skip_completed_candidate=false to include completed candidates.")
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write("matrix=" + json.dumps({"include": pending}) + "\n")

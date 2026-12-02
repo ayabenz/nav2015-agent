@@ -43,6 +43,7 @@ jobs:
       source_sha: ${{ steps.plan.outputs.source_sha }}
       total: ${{ steps.plan.outputs.total }}
       batch_size: ${{ steps.plan.outputs.batch_size }}
+      start_offset: ${{ steps.plan.outputs.start_offset }}
       global_fingerprint: ${{ inputs.global_fingerprint }}
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +79,7 @@ jobs:
           total = int(state.get("total_candidate_count", 0))
           batch = int(os.environ["REQUESTED_BATCH_SIZE"])
           requested = int(os.environ["REQUESTED_OFFSET"])
-          offset = int(state.get("next_offset", 0)) if requested == 0 else requested
+          offset = requested
           if not os.environ.get("GLOBAL_FINGERPRINT"):
               raise SystemExit("A verified Global Analysis fingerprint is required.")
           if state.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]:
@@ -89,10 +90,6 @@ jobs:
               raise SystemExit("Global inventory manifest is missing candidate count; run serial inventory bootstrap first.")
           if state.get("blocked"):
               raise SystemExit("Global inventory manifest is blocked; resolve it before parallel processing.")
-          if state.get("complete"):
-              raise SystemExit("Global inventory is already complete.")
-          if offset != int(state.get("next_offset", 0)):
-              raise SystemExit(f"Resume offset {offset} must equal manifest next_offset {state.get('next_offset')}.")
           source_sha = subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip()
           prior_commit = state.get("source_sha")
           if prior_commit:
@@ -120,12 +117,14 @@ jobs:
           print("source_sha=" + source_sha)
           print("total=" + str(total))
           print("batch_size=" + str(batch))
+          print("start_offset=" + str(offset))
           print("global_fingerprint=" + os.environ["GLOBAL_FINGERPRINT"])
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("matrix=" + json.dumps({"offset": offsets}) + "\n")
               f.write("source_sha=" + source_sha + "\n")
               f.write("total=" + str(total) + "\n")
               f.write("batch_size=" + str(batch) + "\n")
+              f.write("start_offset=" + str(offset) + "\n")
               f.write("global_fingerprint=" + os.environ["GLOBAL_FINGERPRINT"] + "\n")
           PY
 
@@ -200,7 +199,58 @@ jobs:
         run: |
           python -m compileall -q src/nav_ai
           nav-intel inventory --help | grep -q -- "--skip-global-analysis"
+      - name: Reuse existing inventory-offset when fingerprint and contents match
+        env:
+          EXPECTED_OFFSET: ${{ matrix.offset }}
+          EXPECTED_LIMIT: ${{ needs.prepare.outputs.batch_size }}
+          EXPECTED_TOTAL: ${{ needs.prepare.outputs.total }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+        run: |
+          python - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          offset = int(os.environ['EXPECTED_OFFSET'])
+          limit = int(os.environ['EXPECTED_LIMIT'])
+          total = int(os.environ['EXPECTED_TOTAL'])
+          expected_count = min(limit, total - offset)
+          source = Path('reports/datascrip/business_process/batches') / ('offset_' + str(offset))
+          output = Path('reports/datascrip/business_process/parallel_runs') / ('run_' + os.environ['GITHUB_RUN_ID']) / ('offset_' + str(offset))
+          required = ('candidate_progress.json', 'process_inventory.json', 'process_inventory.md')
+          valid = all((source / name).is_file() for name in required)
+          reason = 'missing required inventory files'
+          if valid:
+              try:
+                  progress = json.loads((source / 'candidate_progress.json').read_text())
+                  inventory = json.loads((source / 'process_inventory.json').read_text())
+                  fp = os.environ['EXPECTED_GLOBAL_FINGERPRINT']
+                  checks = {
+                      'offset': int(progress.get('offset', -1)) == offset,
+                      'complete': progress.get('batch_complete') is True,
+                      'completed_count': int(progress.get('completed_count', -1)) == expected_count,
+                      'candidate_count': int(progress.get('candidate_count', -1)) == expected_count,
+                      'total_count': int(progress.get('total_candidate_count', -1)) == total,
+                      'progress_fingerprint': progress.get('global_analysis_fingerprint') == fp,
+                      'inventory_fingerprint': inventory.get('global_analysis_fingerprint') == fp,
+                      'mapping_offset': int(inventory.get('mapping', {}).get('offset', -1)) == offset,
+                      'inventory_candidate_count': int(inventory.get('mapping', {}).get('candidate_count', -1)) == expected_count,
+                      'trace_limits': int(inventory.get('limits', {}).get('limit', -1)) == limit and int(inventory.get('limits', {}).get('max_depth', -1)) == 2 and int(inventory.get('limits', {}).get('max_nodes', -1)) == 150 and int(inventory.get('limits', {}).get('max_interprocedural_depth', -1)) == 1,
+                  }
+                  valid = all(checks.values())
+                  reason = ', '.join(k for k, ok in checks.items() if not ok) or 'all checks passed'
+              except Exception as exc:
+                  valid = False
+                  reason = 'invalid JSON/schema: ' + str(exc)
+          output.mkdir(parents=True, exist_ok=True)
+          if valid:
+              for name in required: shutil.copy2(source / name, output / name)
+              with open(os.environ['GITHUB_ENV'], 'a') as f: f.write('INVENTORY_REUSED=true\n')
+              print('REUSE offset=' + str(offset) + ': fingerprint and contents match; tracing skipped.')
+          else:
+              with open(os.environ['GITHUB_ENV'], 'a') as f: f.write('INVENTORY_REUSED=false\n')
+              print('TRACE offset=' + str(offset) + ': ' + reason)
+          PY
       - name: Run assigned inventory batch
+        if: env.INVENTORY_REUSED != 'true'
         run: |
           output_dir="reports/datascrip/business_process/parallel_runs/run_${GITHUB_RUN_ID}/offset_${INVENTORY_OFFSET}"
           mkdir -p "$output_dir"
@@ -244,6 +294,7 @@ jobs:
           EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_TOTAL: ${{ needs.prepare.outputs.total }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          START_OFFSET: ${{ needs.prepare.outputs.start_offset }}
           GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}
           BATCH_SIZE: ${{ needs.prepare.outputs.batch_size }}
         run: |
@@ -257,7 +308,7 @@ jobs:
           total = int(os.environ["EXPECTED_TOTAL"])
           batch_size = int(os.environ["BATCH_SIZE"])
           existing = {int(x["offset"]): x for x in state.get("batches", [])}
-          starting_offset = int(state.get("next_offset", 0))
+          starting_offset = int(os.environ["START_OFFSET"])
           new_batches = []
           for artifact in sorted(root.iterdir()):
               if not artifact.is_dir():
@@ -273,8 +324,12 @@ jobs:
               completed = int(progress["completed_count"])
               if not progress.get("batch_complete") or completed <= 0:
                   raise SystemExit(f"Batch offset {offset} did not complete.")
+              if offset in existing and existing[offset].get("global_analysis_fingerprint") == os.environ.get("EXPECTED_GLOBAL_FINGERPRINT"):
+                  print(f"Preserving already-aggregated offset {offset}; fingerprint matches.")
+                  continue
               if offset in existing:
-                  raise SystemExit(f"Batch offset {offset} already exists in the global manifest.")
+                  print(f"Replacing stale manifest entry for offset {offset}; fingerprint differs.")
+                  existing.pop(offset)
               if int(progress["total_candidate_count"]) != total:
                   raise SystemExit(f"Candidate catalog mismatch at offset {offset}.")
               if progress.get("global_analysis_fingerprint") != os.environ.get("EXPECTED_GLOBAL_FINGERPRINT"):
@@ -292,6 +347,7 @@ jobs:
                   "run_id": os.environ["GITHUB_RUN_ID"],
                   "run_url": f'{os.environ["GITHUB_SERVER_URL"]}/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}',
                   "worker_artifact": artifact.name,
+                  "global_analysis_fingerprint": os.environ["EXPECTED_GLOBAL_FINGERPRINT"],
               }
               new_batches.append(entry)
               dest = Path("reports/datascrip/business_process/batches") / f"offset_{offset}"
@@ -301,8 +357,8 @@ jobs:
               (dest / "worker_artifact.txt").write_text(artifact.name + "\n")
           if not new_batches:
               raise SystemExit("No worker artifacts were found.")
-          all_batches = list(existing.values()) + new_batches
-          all_batches.sort(key=lambda x: int(x["offset"]))
+          existing.update({int(x["offset"]): x for x in new_batches})
+          all_batches = sorted(existing.values(), key=lambda x: int(x["offset"]))
           covered = []
           for item in all_batches:
               covered.extend(range(int(item["offset"]), int(item["offset"]) + int(item["completed_count"])))
@@ -314,9 +370,11 @@ jobs:
           if ordered_coverage != list(range(len(ordered_coverage))):
               raise SystemExit("Candidate coverage has a gap; refusing to advance the global checkpoint.")
           expected_offsets = list(range(starting_offset, total, batch_size))
+          already_valid = {int(x["offset"]) for x in existing.values() if x.get("global_analysis_fingerprint") == os.environ["EXPECTED_GLOBAL_FINGERPRINT"]}
+          expected_new_offsets = [x for x in expected_offsets if x not in already_valid]
           actual_offsets = sorted(int(x["offset"]) for x in new_batches)
-          if actual_offsets != expected_offsets:
-              raise SystemExit(f"Worker batch set is incomplete: expected {expected_offsets}, received {actual_offsets}.")
+          if actual_offsets != expected_new_offsets:
+              raise SystemExit(f"Worker batch set is incomplete: expected {expected_new_offsets}, received {actual_offsets}.")
           next_offset = len(ordered_coverage)
           complete = next_offset == total
           state.update({

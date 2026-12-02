@@ -7,6 +7,7 @@ matches remain explicit in the result.
 from __future__ import annotations
 
 import sqlite3
+import time
 import zipfile
 from collections import deque
 from pathlib import Path
@@ -228,11 +229,11 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     else:
         adjacency, procedure_nodes = call_graph_index
 
-    trace_started = __import__("time").monotonic()
+    trace_started = time.monotonic()
     traced_object_nodes: set[str] = set()
 
     def trace_log(message: str) -> None:
-        elapsed = __import__("time").monotonic() - trace_started
+        elapsed = time.monotonic() - trace_started
         print(f"[source-trace +{elapsed:.1f}s] {message}", flush=True)
 
     def log_object_discovered(object_node: str, reason: str) -> None:

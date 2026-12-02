@@ -25,6 +25,97 @@ def _slug(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "nav_process"
 
 
+def _write_ui_navigation_report(candidate: dict[str, Any], entries: list[dict[str, Any]], output_dir: Path) -> dict[str, Any]:
+    """Write a source-backed report for candidates whose evidence is UI navigation, not CALL procedures."""
+    node = str(candidate["object"])
+    declarations = [
+        item for item in entries
+        if str(item.get("object", "")).casefold() == node.casefold()
+        and item.get("entry_kind") == "object_launch_property"
+    ]
+    declarations.sort(key=lambda item: (
+        int(item.get("line", 0)), str(item.get("target", "")).casefold()
+    ))
+    targets = sorted({str(item.get("target")) for item in declarations if item.get("target")})
+    report = {
+        "schema_version": 1,
+        "analysis_kind": "ui_navigation",
+        "candidate": {
+            "object": node,
+            "name": candidate.get("name"),
+            "origin": candidate.get("origin"),
+        },
+        "summary": {
+            "launch_declaration_count": len(declarations),
+            "unique_target_count": len(targets),
+            "target_objects": targets,
+        },
+        "declarations": declarations,
+        "semantics": {
+            "runtime_invoked": False,
+            "runtime_executed": False,
+            "meaning": "Static RunObject declarations describe configured UI launch targets; they do not prove user visibility, permission, invocation, or execution.",
+            "limitations": [
+                "Only source-declared RunObject properties are listed; action code and runtime personalization may add other navigation paths.",
+                "Target declarations do not prove the target object exists in the deployed database or is accessible to a user.",
+                "No CALL/procedure trace is available for this candidate.",
+            ],
+        },
+    }
+    lines = [
+        f"# NAV UI Navigation Inventory: {node}",
+        "",
+        "> Static source-declared navigation evidence. This report does not prove user invocation or runtime execution.",
+        "",
+        "## Candidate",
+        "",
+        f"- Object: `{node}`",
+        f"- Name: {candidate.get('name') or 'unknown'}",
+        f"- Origin: {candidate.get('origin') or 'unknown'}",
+        "- Analysis type: UI/navigation-only; no reachable indexed procedures",
+        "",
+        "## Navigation declarations",
+        "",
+        f"- RunObject declarations: {len(declarations)}",
+        f"- Unique target objects: {len(targets)}",
+        "",
+    ]
+    if declarations:
+        lines += [
+            "| Target | Source | Line | Section |",
+            "|---|---|---:|---|",
+        ]
+        for item in declarations:
+            source = item.get("source_label") or item.get("source") or "source unavailable"
+            lines.append(
+                f"| {item.get('target', 'unknown')} | {source} | "
+                f"{item.get('line', 'n/a')} | {item.get('section', 'n/a')} |"
+            )
+    else:
+        lines.append("No RunObject declarations were found.")
+    lines += [
+        "",
+        "## Unique targets",
+        "",
+    ]
+    lines.extend(f"- {target}" for target in targets)
+    lines += [
+        "",
+        "## Evidence limitations",
+        "",
+        "- RunObject properties are declarations, not proof that a user launched the target.",
+        "- User permissions, profile configuration, visibility and runtime personalization are not evaluated.",
+        "- This report is separate from CALL-graph procedure tracing because this object has no reachable indexed procedures.",
+        "",
+    ]
+    slug = _slug(node)
+    (output_dir / f"{slug}.md").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    (output_dir / f"{slug}.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+    )
+    return report
+
+
 def render_inventory_markdown(inventory: dict[str, Any]) -> str:
     mapping = inventory["mapping"]
     lines = [
@@ -401,29 +492,43 @@ def generate_business_process_inventory(
         candidate_started = time.monotonic()
         write_progress(candidate_index - 1, node)
         try:
-            trace = trace_call_graph(
-                graph, node, source_roots, symbols,
-                max_depth=max_depth, max_nodes=max_nodes,
-                analyze_conditions=analyze_conditions,
-                max_interprocedural_depth=max_interprocedural_depth,
-                source_catalog=source_catalog,
-                call_graph_index=call_graph_index,
-            )
-            write_business_process_report(
-                trace, objects_dir / f"{_slug(node)}.md"
-            )
-            resolved_sources = trace.get("process_summary", {}).get("source_status_counts", {}).get("resolved", 0)
-            if resolved_sources:
+            navigation_report = _write_ui_navigation_report(
+                candidate, entrypoints.get("entries", []), objects_dir
+            ) if not candidate.get("reachable_procedure_count") else None
+            if navigation_report and navigation_report["summary"]["launch_declaration_count"]:
                 traces[node] = {
                     "status": "generated",
+                    "analysis_kind": "ui_navigation",
                     "report": f"objects/{_slug(node)}.md",
-                    "procedure_count": trace.get("procedure_count", 0),
-                    "truncated": trace.get("truncated", False),
+                    "procedure_count": 0,
+                    "navigation_entry_count": navigation_report["summary"]["launch_declaration_count"],
+                    "target_object_count": navigation_report["summary"]["unique_target_count"],
                 }
             else:
-                error = "No reachable procedure source exports resolved"
-                failures[node] = {"error": error}
-                traces[node] = {"status": "unavailable", "error": error, "report": f"objects/{_slug(node)}.md"}
+                trace = trace_call_graph(
+                    graph, node, source_roots, symbols,
+                    max_depth=max_depth, max_nodes=max_nodes,
+                    analyze_conditions=analyze_conditions,
+                    max_interprocedural_depth=max_interprocedural_depth,
+                    source_catalog=source_catalog,
+                    call_graph_index=call_graph_index,
+                )
+                write_business_process_report(
+                    trace, objects_dir / f"{_slug(node)}.md"
+                )
+                resolved_sources = trace.get("process_summary", {}).get("source_status_counts", {}).get("resolved", 0)
+                if resolved_sources:
+                    traces[node] = {
+                        "status": "generated",
+                        "analysis_kind": "call_graph",
+                        "report": f"objects/{_slug(node)}.md",
+                        "procedure_count": trace.get("procedure_count", 0),
+                        "truncated": trace.get("truncated", False),
+                    }
+                else:
+                    error = "No reachable procedure source exports resolved"
+                    failures[node] = {"error": error}
+                    traces[node] = {"status": "unavailable", "error": error, "report": f"objects/{_slug(node)}.md"}
         except (ValueError, FileNotFoundError) as exc:
             failures[node] = {"error": str(exc)}
             traces[node] = {"status": "unavailable", "error": str(exc)}

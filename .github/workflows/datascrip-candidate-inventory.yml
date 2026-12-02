@@ -318,7 +318,7 @@ jobs:
               )
               shard_candidate_count = len(candidates)
               print(f"::group::Tracing candidate {position}/{shard_candidate_count} - {candidate_id}")
-              print(f"Tracing candidate {position}/{shard_candidate_count}")
+              print(f"Tracing candidate {position}/{shard_candidate_count}: {candidate_id}")
               subprocess.run([
                   "nav-intel", "--company", "datascrip", "inventory",
                   "--source-root", "data/input/datascrip/datascrip.zip",

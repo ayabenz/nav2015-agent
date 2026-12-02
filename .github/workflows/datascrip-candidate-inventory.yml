@@ -644,11 +644,11 @@ jobs:
                           trace.get("error")
                           or failure.get("error")
                           or "The immutable source revision did not provide a detailed trace error."
-                      ).replace("\\r", " ").replace("\\n", " ").strip()
+                      ).replace("\r", " ").replace("\n", " ").strip()
                       report_name = slug + ".md"
                       report_path = object_report_dir / report_name
                       report_path.write_text(
-                          "\\n".join([
+                          "\n".join([
                               f"# NAV Candidate Evidence Unavailable: {candidate_id}",
                               "",
                               "> This candidate is retained for auditability. No business process or runtime behavior is inferred.",
@@ -672,7 +672,7 @@ jobs:
                               "- This is an analysis gap, not proof that the object is unused.",
                               "- Review source exports, entry-point metadata, and indexing coverage before drawing business-process conclusions.",
                               "",
-                          ]) + "\\n",
+                          ]) + "\n",
                           encoding="utf-8"
                       )
                       (object_report_dir / (slug + ".json")).write_text(
@@ -689,7 +689,7 @@ jobs:
                                   "runtime_executed": False,
                                   "business_process_inferred": False
                               }
-                          }, ensure_ascii=False, indent=2) + "\\n",
+                          }, ensure_ascii=False, indent=2) + "\n",
                           encoding="utf-8"
                       )
                       object_reports = [report_path]

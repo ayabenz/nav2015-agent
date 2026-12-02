@@ -557,12 +557,12 @@ jobs:
           if failed:
               raise SystemExit(f"{len(failed)} candidate(s) failed; successful candidate ZIPs are retained for upload and aggregation.")
           PY
-      - name: Upload shard candidate ZIPs
+      - name: Upload each candidate ZIP as its own artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: candidate-result-shard-${{ github.run_id }}-${{ matrix.shard }}
-          path: candidate-output/
+          name: candidate-result-${{ matrix.shard }}-${{ github.run_id }}
+          path: candidate-output/*/*.zip
           if-no-files-found: warn
           retention-days: 30
 

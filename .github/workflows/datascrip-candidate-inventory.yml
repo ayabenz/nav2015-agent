@@ -152,10 +152,10 @@ jobs:
           wanted = set(candidate_ids)
           artifacts = json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]"))
           slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
-          result_artifacts = {}
-          for item in artifacts:
-              if item.get("name", "").startswith("candidate-result-"):
-                  result_artifacts.setdefault(item["name"], item)
+          result_artifact_ids = {
+              int(item["id"]): item for item in artifacts
+              if item.get("name", "").startswith("candidate-result-")
+          }
           manifests = sorted(
               (item for item in artifacts if item.get("name", "").startswith("candidate-manifest-")),
               key=lambda item: item.get("created_at", ""), reverse=True
@@ -191,10 +191,11 @@ jobs:
                       raise ValueError("Global Analysis fingerprint mismatch")
                   if manifest.get("zip_artifact_name") != expected_zip:
                       raise ValueError("ZIP artifact name mismatch")
-                  if expected_zip not in result_artifacts:
+                  zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
+                  if zip_artifact_id not in result_artifact_ids:
                       raise ValueError("referenced ZIP artifact is missing or expired")
-                  if int(manifest.get("zip_artifact_id", 0)) != int(result_artifacts[expected_zip]["id"]):
-                      raise ValueError("manifest points to a different ZIP artifact ID")
+                  if result_artifact_ids[zip_artifact_id].get("name") != expected_zip:
+                      raise ValueError("manifest ZIP artifact ID has an unexpected name")
                   if not isinstance(manifest.get("zip_size_bytes"), int) or manifest["zip_size_bytes"] <= 0:
                       raise ValueError("invalid ZIP size")
                   if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
@@ -208,7 +209,7 @@ jobs:
                       "candidate_id": candidate_id,
                       "manifest_artifact_id": artifact["id"],
                       "manifest_artifact_name": name,
-                      "result_artifact_id": result_artifacts[expected_zip]["id"],
+                      "result_artifact_id": zip_artifact_id,
                       "result_artifact_name": expected_zip,
                       "zip_size_bytes": manifest["zip_size_bytes"],
                       "zip_sha256": manifest["zip_sha256"]

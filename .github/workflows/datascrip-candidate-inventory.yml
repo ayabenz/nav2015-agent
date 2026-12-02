@@ -157,12 +157,23 @@ jobs:
                   if not any(name.startswith("objects/") and name.endswith(".md") for name in names):
                       raise ValueError("candidate ZIP is missing its object report")
 
-          # Newest valid result wins for each candidate, whether stored individually or in a shard artifact.
-          artifacts = sorted((a for a in artifacts if a["name"].startswith("candidate-result-")),
-                             key=lambda a: a.get("created_at", ""), reverse=True)
+          # Match artifacts by their deterministic candidate slug first. This avoids
+          # downloading unrelated historical artifacts and does not depend on
+          # extracting the candidate ID before knowing which artifact it belongs to.
+          slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
+          artifacts = sorted(
+              (a for a in artifacts if a.get("name", "").startswith("candidate-result-")),
+              key=lambda a: a.get("created_at", ""), reverse=True
+          )
+          matched_artifacts = 0
+          download_failures = 0
           for artifact in artifacts:
-              if wanted.issubset(valid_ids):
-                  break
+              artifact_name = str(artifact.get("name", ""))
+              artifact_slug = artifact_name[len("candidate-result-"):]
+              candidate_id = slug_to_id.get(artifact_slug)
+              if not candidate_id or candidate_id in valid_ids:
+                  continue
+              matched_artifacts += 1
               url = f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact['id']}/zip"
               request = urllib.request.Request(url, headers={
                   "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
@@ -170,28 +181,50 @@ jobs:
               try:
                   with urllib.request.urlopen(request, timeout=120) as response:
                       outer_bytes = response.read()
+                  candidate_payloads = []
                   with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
-                      members = [m for m in outer.infolist() if not m.is_dir() and m.filename.lower().endswith(".zip")]
-                      for member in members:
-                          try:
-                              inner_bytes = outer.read(member)
-                              with zipfile.ZipFile(io.BytesIO(inner_bytes)) as inner:
-                                  if "candidate_metadata.json" not in inner.namelist():
-                                      continue
-                                  candidate_id = str(json.loads(inner.read("candidate_metadata.json")).get("candidate_id", ""))
-                              if candidate_id not in wanted or candidate_id in valid_ids:
-                                  continue
-                              validate_candidate_zip(inner_bytes, candidate_id)
-                              candidate_slug = slug(candidate_id)
-                              target = output / candidate_slug
-                              target.mkdir(parents=True, exist_ok=True)
-                              (target / f"{candidate_slug}.zip").write_bytes(inner_bytes)
-                              valid_ids.add(candidate_id)
-                              print(f"Reusable artifact validated: {artifact['name']} -> {candidate_id}")
-                          except Exception as exc:
-                              print(f"Candidate ZIP in {artifact['name']} is not reusable: {exc}")
+                      members = [m for m in outer.infolist()
+                                 if not m.is_dir() and m.filename.lower().endswith(".zip")]
+                      if members:
+                          candidate_payloads = [(m.filename, outer.read(m)) for m in members]
+                      elif "candidate_metadata.json" in outer.namelist():
+                          # Backward compatibility: accept an artifact that contains
+                          # the candidate ZIP contents directly rather than nested.
+                          candidate_payloads = [(artifact_name, outer_bytes)]
+                      else:
+                          raise ValueError(
+                              f"artifact ZIP has no nested candidate ZIP; members={outer.namelist()[:8]}"
+                          )
+
+                  accepted = False
+                  for member_name, inner_bytes in candidate_payloads:
+                      try:
+                          validate_candidate_zip(inner_bytes, candidate_id)
+                          candidate_slug = slug(candidate_id)
+                          target = output / candidate_slug
+                          target.mkdir(parents=True, exist_ok=True)
+                          (target / f"{candidate_slug}.zip").write_bytes(inner_bytes)
+                          valid_ids.add(candidate_id)
+                          accepted = True
+                          print(f"Reusable artifact validated: {artifact_name} -> {candidate_id}")
+                          break
+                      except Exception as exc:
+                          print(
+                              f"Candidate artifact rejected: {artifact_name} "
+                              f"(expected {candidate_id}, member {member_name}): {type(exc).__name__}: {exc}"
+                          )
+                  if not accepted:
+                      print(f"No valid candidate payload found in {artifact_name} for {candidate_id}")
               except Exception as exc:
-                  print(f"Existing artifact {artifact['name']} could not be reused: {exc}")
+                  download_failures += 1
+                  print(
+                      f"Candidate artifact download failed: {artifact_name} "
+                      f"(expected {candidate_id}): {type(exc).__name__}: {exc}"
+                  )
+          print(
+              f"Artifact reuse scan: {len(artifacts)} listed, {matched_artifacts} matched "
+              f"candidate IDs, {len(valid_ids)} validated, {download_failures} download failures"
+          )
           valid_ids = sorted(valid_ids)
           print(f"Validated reusable candidate artifacts: {len(valid_ids)}")
           Path("validated_candidate_artifact_ids.json").write_text(

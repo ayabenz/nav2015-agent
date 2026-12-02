@@ -37,7 +37,7 @@ jobs:
       global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
-      existing_candidate_artifacts: ${{ steps.existing.outputs.names }}
+      existing_candidate_artifacts: ${{ steps.existing.outputs.artifacts }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -95,11 +95,117 @@ jobs:
               repo: context.repo.repo,
               per_page: 100
             });
-            const names = [...new Set(artifacts
+            const candidates = artifacts
               .filter(a => !a.expired && a.name.startsWith("candidate-result-"))
-              .map(a => a.name))];
-            core.setOutput("names", JSON.stringify(names));
-            core.notice(`Found ${names.length} non-expired candidate-result artifacts in this repository.`);
+              .map(a => ({id: a.id, name: a.name, created_at: a.created_at}))
+              .sort((a, b) => b.created_at.localeCompare(a.created_at));
+            core.setOutput("artifacts", JSON.stringify(candidates));
+            core.notice(`Found ${candidates.length} non-expired candidate-result artifacts in this repository.`);
+      - name: Download and validate reusable candidate artifacts
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.artifacts }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import io, json, os, re, shutil, urllib.request, zipfile
+          from pathlib import Path
+
+          def slug(value):
+              return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "nav_process"
+
+          catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
+          candidates = catalog.get("candidates", [])
+          requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
+          if requested_raw:
+              requested = set(x for x in re.split(r"[,;\\s]+", requested_raw) if x)
+              candidate_ids = [str(c["object"]) for c in candidates if str(c["object"]) in requested]
+          else:
+              candidate_ids = [str(c["object"]) for c in candidates]
+
+          artifacts = json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]"))
+          latest = {}
+          for artifact in artifacts:
+              name = artifact["name"]
+              if name.startswith("candidate-result-") and name not in latest:
+                  latest[name] = artifact
+
+          output = Path("candidate-reused-output")
+          if output.exists():
+              shutil.rmtree(output)
+          output.mkdir(parents=True)
+          valid_ids = []
+          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          repository = os.environ["GH_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+
+          for candidate_id in candidate_ids:
+              artifact_name = "candidate-result-" + candidate_id
+              artifact = latest.get(artifact_name)
+              if not artifact:
+                  continue
+              url = f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact['id']}/zip"
+              request = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "nav2015-candidate-inventory"
+              })
+              try:
+                  with urllib.request.urlopen(request, timeout=120) as response:
+                      outer_bytes = response.read()
+                  with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+                      inner_members = [m for m in outer.infolist()
+                                       if not m.is_dir() and m.filename.lower().endswith(".zip")]
+                      if len(inner_members) != 1:
+                          raise ValueError(f"expected one nested candidate ZIP, found {len(inner_members)}")
+                      inner_bytes = outer.read(inner_members[0])
+                  with zipfile.ZipFile(io.BytesIO(inner_bytes)) as inner:
+                      names = set(inner.namelist())
+                      required = {"candidate_metadata.json", "candidate_progress.json",
+                                  "process_inventory.json", "process_inventory.md"}
+                      if not required.issubset(names):
+                          raise ValueError("candidate ZIP is missing required inventory files")
+                      metadata = json.loads(inner.read("candidate_metadata.json"))
+                      progress = json.loads(inner.read("candidate_progress.json"))
+                      inventory = json.loads(inner.read("process_inventory.json"))
+                      mapped = inventory.get("mapping", {}).get("candidates", [])
+                      if str(metadata.get("candidate_id")) != candidate_id:
+                          raise ValueError("candidate metadata ID does not match artifact name")
+                      if metadata.get("global_analysis_fingerprint") != fingerprint:
+                          raise ValueError("Global Analysis fingerprint mismatch")
+                      if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+                          raise ValueError("candidate progress is not complete")
+                      if len(mapped) != 1 or str(mapped[0].get("object")) != candidate_id:
+                          raise ValueError("inventory candidate identity mismatch")
+                  target_dir = output / slug(candidate_id)
+                  target_dir.mkdir(parents=True, exist_ok=True)
+                  target_zip = target_dir / f"{slug(candidate_id)}.zip"
+                  target_zip.write_bytes(inner_bytes)
+                  valid_ids.append(candidate_id)
+                  print(f"Reusable artifact validated: {artifact_name} (artifact ID {artifact['id']})")
+              except Exception as exc:
+                  raise SystemExit(f"Existing artifact {artifact_name} could not be safely reused: {exc}")
+
+          Path("validated_candidate_artifact_ids.json").write_text(
+              json.dumps(valid_ids, ensure_ascii=False, indent=2) + "\\n"
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"count={len(valid_ids)}\\n")
+          print(f"Validated reusable candidate artifacts: {len(valid_ids)}")
+          PY
+      - name: Upload reusable candidate results for aggregation
+        if: steps.reuse.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-result-reused-${{ github.run_id }}
+          path: candidate-reused-output/
+          if-no-files-found: error
+          retention-days: 30
       - name: Validate Global Analysis and build pending candidate matrix
         id: plan
         env:
@@ -107,7 +213,8 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
-          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.names }}
+          VALIDATED_CANDIDATE_ARTIFACT_IDS: ${{ steps.reuse.outputs.count != '0' && '' || '' }}
+          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.artifacts }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -184,7 +291,7 @@ jobs:
           def candidate_slug(candidate_id):
               return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
 
-          existing_artifacts = set(json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]")))
+          validated_artifact_ids = set(json.loads(Path("validated_candidate_artifact_ids.json").read_text())) if Path("validated_candidate_artifact_ids.json").exists() else set()
           pending = []
           artifact_skipped = 0
           for index, candidate in selected:
@@ -200,9 +307,9 @@ jobs:
                   and (report.is_file() or legacy_report.is_file())
               )
               artifact_name = "candidate-result-" + candidate_id
-              if artifact_name in existing_artifacts and reusable and not retry:
+              if candidate_id in validated_artifact_ids and not retry:
                   artifact_skipped += 1
-                  print(f"Skipping {candidate_id}: existing artifact {artifact_name} and matching completed manifest record")
+                  print(f"Skipping {candidate_id}: validated artifact {artifact_name} matches the current Global Analysis fingerprint; it will be included in aggregation")
                   continue
               if reusable and not retry:
                   continue
@@ -242,7 +349,7 @@ jobs:
           print(f"Candidate catalog: {len(candidates)}")
           print(f"Targeted selection: {requested_ids if requested_ids else 'automatic pending candidates'}")
           print(f"Pending candidates scheduled: {len(pending)}")
-          print(f"Skipped by existing artifact + matching manifest: {artifact_skipped}")
+          print(f"Skipped by validated reusable artifact: {artifact_skipped}")
           print(f"Maximum candidates per shard: {shard_size}")
           print(f"Shard count: {shard_count}")
           print(f"Source commit: {source_sha}")

@@ -14,7 +14,7 @@ on:
         type: boolean
         default: true
       max_candidate_per_shard:
-        description: "Maximum candidates processed by each worker"
+        description: "Maximum candidates processed by each worker (1-5; each candidate uploads a ZIP and a manifest)"
         required: true
         type: number
         default: 5

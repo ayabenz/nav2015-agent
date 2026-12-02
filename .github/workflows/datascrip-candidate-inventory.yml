@@ -186,7 +186,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: ${{ fromJson(inputs.max_parallel) }}
+      max-parallel: ${{ inputs.max_parallel }}
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     env:
       CANDIDATE_INDEX: ${{ matrix.index }}
@@ -320,7 +320,7 @@ jobs:
                   raise SystemExit(f"Cannot read candidate index from artifact name: {artifact.name}")
               index = int(match.group(1))
               trace = inventory.get("traces", {}).get(candidate_id, {})
-              report_src = artifact / "objects" / (re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md"
+              report_src = artifact / "objects" / ((re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md")
               if not report_src.is_file():
                   # Reports are generated under the object's stable slug.
                   objects = list((artifact / "objects").glob("*.md"))

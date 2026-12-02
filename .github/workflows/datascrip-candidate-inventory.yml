@@ -158,7 +158,7 @@ jobs:
           if requested_raw:
               import re
               requested_ids = list(dict.fromkeys(
-                  item for item in re.split(r"[,;\\s]+", requested_raw) if item
+                  item for item in re.split(r"[,;\s]+", requested_raw) if item
               ))
               catalog_by_id = {str(item["object"]): i for i, item in enumerate(candidates)}
               unknown = [item for item in requested_ids if item not in catalog_by_id]

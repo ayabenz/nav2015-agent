@@ -107,6 +107,7 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.artifacts }}
         run: |
           set -euo pipefail
           python - <<'PY'

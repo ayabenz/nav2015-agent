@@ -37,7 +37,7 @@ jobs:
             const repo = context.repo.repo;
             const dryRun = context.eventName === "schedule"
               ? false
-              : (context.payload.inputs?.dry_run ?? "true") === "true";
+              : String(context.payload.inputs?.dry_run ?? "true").toLowerCase() !== "false";
             const retentionDays = Number(context.payload.inputs?.retention_days ?? 14);
             if (!Number.isInteger(retentionDays) || retentionDays < 7 || retentionDays > 365) {
               core.setFailed("retention_days must be an integer between 7 and 365.");

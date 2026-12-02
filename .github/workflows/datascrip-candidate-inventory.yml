@@ -101,8 +101,9 @@ jobs:
               ))
               .map(a => ({id: a.id, name: a.name, size_in_bytes: a.size_in_bytes, created_at: a.created_at}))
               .sort((a, b) => b.created_at.localeCompare(a.created_at));
-            core.setOutput("artifacts", JSON.stringify(candidates));
-            core.notice(`Found ${candidates.filter(a => a.name.startsWith("candidate-manifest-")).length} reusable manifests and ${candidates.filter(a => a.name.startsWith("candidate-result-")).length} candidate ZIP artifacts.`);
+            const fs = require("node:fs");
+            fs.writeFileSync("existing_candidate_artifacts.json", JSON.stringify(candidates));
+            core.notice(`Found ${candidates.filter(a => a.name.startsWith("candidate-manifest-")).length} reusable manifests and ${candidates.filter(a => a.name.startsWith("candidate-result-")).length} candidate ZIP artifacts; index written to existing_candidate_artifacts.json.`);
       - name: Download and validate reusable candidate manifests
         id: reuse
         env:
@@ -110,7 +111,6 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
-          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.artifacts }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -150,7 +150,10 @@ jobs:
           requested = set(x for x in re.split(r"[,;\\s]+", requested_raw) if x) if requested_raw else None
           candidate_ids = [str(item["object"]) for item in candidates if requested is None or str(item["object"]) in requested]
           wanted = set(candidate_ids)
-          artifacts = json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]"))
+          artifact_index_path = Path("existing_candidate_artifacts.json")
+          if not artifact_index_path.is_file():
+              raise SystemExit("Existing candidate artifact index file is missing")
+          artifacts = json.loads(artifact_index_path.read_text())
           slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
           result_artifact_ids = {
               int(item["id"]): item for item in artifacts

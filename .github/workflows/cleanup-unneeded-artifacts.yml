@@ -115,8 +115,25 @@ jobs:
               "- Failed: " + failed,
               "- Reclaimed: " + (reclaimedBytes / 1024 / 1024).toFixed(2) + " MiB",
               "",
+              "## Eligible artifact list",
+              "",
+              eligible.length === 0
+                ? "_No eligible artifacts._"
+                : [
+                    "| Artifact | Artifact ID | Created (UTC) | Age (days) | Size (MiB) |",
+                    "|---|---:|---|---:|---:|",
+                    ...eligible.map(artifact => {
+                      const created = Date.parse(artifact.created_at);
+                      const ageDays = Math.floor((Date.now() - created) / 86400000);
+                      const sizeMiB = (Number(artifact.size_in_bytes || 0) / 1024 / 1024).toFixed(2);
+                      const safeName = String(artifact.name).replace(/\\|/g, "\\\\|");
+                      return "| " + safeName + " | " + artifact.id + " | " +
+                        new Date(created).toISOString() + " | " + ageDays + " | " + sizeMiB + " |";
+                    })
+                  ].join("\\n"),
+              "",
               "Protected prefixes: " + protectedPrefixes.join(", ")
-            ].join("\n");
+            ].join("\\n");
             await core.summary.addRaw(summary).write();
 
             if (failed > 0) core.setFailed(failed + " artifact deletion(s) failed.");

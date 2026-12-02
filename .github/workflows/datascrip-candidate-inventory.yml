@@ -435,7 +435,7 @@ jobs:
       - name: Prepare per-candidate artifact uploader
         run: |
           set -euo pipefail
-          npm install --no-save --no-package-lock @actions/artifact@4.6.2
+          npm install --no-save --no-package-lock @actions/artifact@6.3.1
           cat > upload_candidate_artifact.cjs <<'JS'
           const path = require("node:path");
           const { DefaultArtifactClient } = require("@actions/artifact");
@@ -450,7 +450,6 @@ jobs:
             const result = await client.uploadArtifact(
               artifactName,
               [filePath],
-              path.dirname(filePath),
               { retentionDays: 30, compressionLevel: 6 }
             );
             console.log(`ARTIFACT_UPLOADED name=${artifactName} id=${result.id} size=${result.size}`);

@@ -152,10 +152,10 @@ jobs:
           wanted = set(candidate_ids)
           artifacts = json.loads(os.environ.get("EXISTING_CANDIDATE_ARTIFACTS", "[]"))
           slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
-          result_artifacts = {
-              item["name"]: item for item in artifacts
-              if item.get("name", "").startswith("candidate-result-")
-          }
+          result_artifacts = {}
+          for item in artifacts:
+              if item.get("name", "").startswith("candidate-result-"):
+                  result_artifacts.setdefault(item["name"], item)
           manifests = sorted(
               (item for item in artifacts if item.get("name", "").startswith("candidate-manifest-")),
               key=lambda item: item.get("created_at", ""), reverse=True
@@ -193,6 +193,8 @@ jobs:
                       raise ValueError("ZIP artifact name mismatch")
                   if expected_zip not in result_artifacts:
                       raise ValueError("referenced ZIP artifact is missing or expired")
+                  if int(manifest.get("zip_artifact_id", 0)) != int(result_artifacts[expected_zip]["id"]):
+                      raise ValueError("manifest points to a different ZIP artifact ID")
                   if not isinstance(manifest.get("zip_size_bytes"), int) or manifest["zip_size_bytes"] <= 0:
                       raise ValueError("invalid ZIP size")
                   if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
@@ -630,6 +632,24 @@ jobs:
                       "candidate_metadata.json", "candidate_progress.json",
                       "process_inventory.json", "process_inventory.md"
                   ]
+                  zip_upload = subprocess.run(
+                      ["node", "upload_candidate_artifact.mjs", artifact_name, str(zip_path.resolve())],
+                      check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                      env=os.environ.copy()
+                  )
+                  for upload_line in zip_upload.stdout.splitlines():
+                      log(f"[{position}/{total} {candidate_id}] {upload_line}")
+                  if zip_upload.returncode != 0:
+                      raise RuntimeError(f"ZIP artifact upload failed with code {zip_upload.returncode}")
+                  uploaded_record = next(
+                      (json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
+                       for line in zip_upload.stdout.splitlines()
+                       if "ARTIFACT_UPLOADED" in line),
+                      None
+                  )
+                  if not uploaded_record or not uploaded_record.get("id"):
+                      raise RuntimeError("ZIP upload succeeded but did not return an artifact ID")
+
                   manifest = {
                       "schema_version": 1,
                       "status": "completed",
@@ -637,6 +657,7 @@ jobs:
                       "candidate_index": index,
                       "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
                       "zip_artifact_name": artifact_name,
+                      "zip_artifact_id": int(uploaded_record["id"]),
                       "zip_file_name": zip_path.name,
                       "zip_size_bytes": uploaded_size,
                       "zip_sha256": zip_sha256,
@@ -648,23 +669,16 @@ jobs:
                       "batch_complete": True
                   }
                   manifest_path = candidate_dir / "candidate-manifest.json"
-                  manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
-
-                  # Publish the manifest only after the result ZIP upload succeeds.
-                  for upload_name, upload_path in (
-                      (artifact_name, zip_path),
-                      (manifest_name, manifest_path)
-                  ):
-                      upload = subprocess.run(
-                          ["node", "upload_candidate_artifact.mjs", upload_name, str(upload_path.resolve())],
-                          check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          env=os.environ.copy()
-                      )
-                      for upload_line in upload.stdout.splitlines():
-                          log(f"[{position}/{total} {candidate_id}] {upload_line}")
-                      if upload.returncode != 0:
-                          raise RuntimeError(f"artifact uploader failed for {upload_name} with code {upload.returncode}")
-
+                  manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n")
+                  manifest_upload = subprocess.run(
+                      ["node", "upload_candidate_artifact.mjs", manifest_name, str(manifest_path.resolve())],
+                      check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                      env=os.environ.copy()
+                  )
+                  for upload_line in manifest_upload.stdout.splitlines():
+                      log(f"[{position}/{total} {candidate_id}] {upload_line}")
+                  if manifest_upload.returncode != 0:
+                      raise RuntimeError(f"manifest artifact upload failed with code {manifest_upload.returncode}")
                   shutil.rmtree(output_dir)
                   # The artifact is finalized remotely; keeping the local ZIP wastes runner disk.
                   zip_path.unlink(missing_ok=True)

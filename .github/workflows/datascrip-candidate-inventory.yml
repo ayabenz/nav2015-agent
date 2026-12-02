@@ -120,7 +120,7 @@ jobs:
           candidates = catalog.get("candidates", [])
           requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
           if requested_raw:
-              requested = set(x for x in re.split(r"[,;\\s]+", requested_raw) if x)
+              requested = set(x for x in re.split(r"[,;\s]+", requested_raw) if x)
               candidate_ids = [str(c["object"]) for c in candidates if str(c["object"]) in requested]
           else:
               candidate_ids = [str(c["object"]) for c in candidates]
@@ -187,7 +187,7 @@ jobs:
                   valid_ids.append(candidate_id)
                   print(f"Reusable artifact validated: {artifact_name} (artifact ID {artifact['id']})")
               except Exception as exc:
-                  raise SystemExit(f"Existing artifact {artifact_name} could not be safely reused: {exc}")
+                  print(f"Existing artifact {artifact_name} is not reusable and will be retraced: {exc}")
 
           Path("validated_candidate_artifact_ids.json").write_text(
               json.dumps(valid_ids, ensure_ascii=False, indent=2) + "\n"
@@ -310,7 +310,7 @@ jobs:
               if reusable and not retry:
                   continue
               pending.append({"index": index, "candidate_id": candidate_id})
-          if not pending:
+          if not pending and not validated_artifact_ids:
               if requested_ids:
                   raise SystemExit("None of the selected candidates are pending. They may already be complete; set skip_completed_candidate=false to include completed candidates.")
               raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint; set skip_completed_candidate=false to include completed candidates.")
@@ -519,7 +519,7 @@ jobs:
 
   aggregate:
     needs: [prepare, workers]
-    if: always() && needs.prepare.result == 'success' && needs.workers.result == 'success'
+    if: always() && needs.prepare.result == 'success' && (needs.workers.result == 'success' || needs.workers.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -669,7 +669,7 @@ jobs:
                       "batch_complete": True
                   }
                   manifest_path = candidate_dir / "candidate-manifest.json"
-                  manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n")
+                  manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
                   manifest_upload = subprocess.run(
                       ["node", "upload_candidate_artifact.mjs", manifest_name, str(manifest_path.resolve())],
                       check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

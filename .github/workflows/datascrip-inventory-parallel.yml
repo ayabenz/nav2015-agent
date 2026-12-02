@@ -271,17 +271,17 @@ jobs:
                   reason = 'invalid JSON/schema: ' + str(exc)
           output.mkdir(parents=True, exist_ok=True)
           with open(os.environ['GITHUB_ENV'], 'a') as f:
-              f.write('INVENTORY_OUTPUT_DIR=' + str(output) + '\\n')
+              f.write('INVENTORY_OUTPUT_DIR=' + str(output) + '\n')
           if valid:
               for name in required:
                   (output / name).write_bytes(payload[name])
-              (output / 'inventory_reused.txt').write_text('ZIP fingerprint and content validation passed\\n')
+              (output / 'inventory_reused.txt').write_text('ZIP fingerprint and content validation passed\n')
               with open(os.environ['GITHUB_ENV'], 'a') as f:
-                  f.write('INVENTORY_REUSED=true\\n')
+                  f.write('INVENTORY_REUSED=true\n')
               print(f'REUSE offset={offset}: {archive if archive.is_file() else source}; fingerprint and contents match; tracing skipped.')
           else:
               with open(os.environ['GITHUB_ENV'], 'a') as f:
-                  f.write('INVENTORY_REUSED=false\\n')
+                  f.write('INVENTORY_REUSED=false\n')
               print(f'TRACE offset={offset}: {reason}')
           PY
       - name: Run assigned inventory batch

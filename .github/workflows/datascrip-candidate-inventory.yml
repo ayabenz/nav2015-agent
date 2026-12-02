@@ -436,29 +436,36 @@ jobs:
         run: |
           set -euo pipefail
           npm install --no-save --no-package-lock @actions/artifact@6.3.1
-          cat > upload_candidate_artifact.cjs <<'JS'
-          const path = require("node:path");
-          const { DefaultArtifactClient } = require("@actions/artifact");
+          cat > upload_candidate_artifact.mjs <<'JS'
+          import path from "node:path";
+          import { DefaultArtifactClient } from "@actions/artifact";
 
-          async function main() {
-            const artifactName = process.argv[2];
-            const filePath = path.resolve(process.argv[3]);
-            if (!artifactName || !process.argv[3]) {
-              throw new Error("Usage: node upload_candidate_artifact.cjs <artifact-name> <zip-path>");
-            }
-            const client = new DefaultArtifactClient();
+          const artifactName = process.argv[2];
+          const inputPath = process.argv[3];
+
+          if (!artifactName || !inputPath) {
+            throw new Error("Usage: node upload_candidate_artifact.mjs <artifact-name> <zip-path>");
+          }
+
+          const filePath = path.resolve(inputPath);
+          const client = new DefaultArtifactClient();
+
+          try {
             const result = await client.uploadArtifact(
               artifactName,
               [filePath],
               { retentionDays: 30, compressionLevel: 6 }
             );
-            console.log(`ARTIFACT_UPLOADED name=${artifactName} id=${result.id} size=${result.size}`);
-          }
-
-          main().catch(error => {
-            console.error("ARTIFACT_UPLOAD_FAILED", error);
+            console.log("ARTIFACT_UPLOADED", JSON.stringify({
+              name: artifactName,
+              id: result.id ?? result.artifactId ?? null,
+              size: result.size ?? null
+            }));
+          } catch (error) {
+            console.error("ARTIFACT_UPLOAD_FAILED");
+            console.error(error?.stack || error);
             process.exitCode = 1;
-          });
+          }
           JS
       - name: Export scoped GitHub artifact runtime credentials
         id: artifact-runtime
@@ -577,12 +584,14 @@ jobs:
 
                   artifact_name = f"candidate-result-{slug}"
                   upload = subprocess.run(
-                      ["node", "upload_candidate_artifact.cjs", artifact_name, str(zip_path.resolve())],
-                      check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                      ["node", "upload_candidate_artifact.mjs", artifact_name, str(zip_path.resolve())],
+                      check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                       env=os.environ.copy()
                   )
                   for upload_line in upload.stdout.splitlines():
                       log(f"[{position}/{total} {candidate_id}] {upload_line}")
+                  if upload.returncode != 0:
+                      raise RuntimeError(f"artifact uploader exited with code {upload.returncode}; see ARTIFACT_UPLOAD_FAILED details above")
 
                   shutil.rmtree(output_dir)
                   log(

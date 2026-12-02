@@ -637,6 +637,16 @@ jobs:
                   for name in ("candidate_progress.json", "process_inventory.json", "process_inventory.md"):
                       if not (output_dir / name).is_file():
                           raise RuntimeError(f"missing {name}")
+
+                  # Reject incomplete candidate payloads before packaging/uploading.
+                  object_report_dir = output_dir / "objects"
+                  object_reports = (
+                      [path for path in object_report_dir.rglob("*.md") if path.is_file()]
+                      if object_report_dir.is_dir() else []
+                  )
+                  if not object_reports:
+                      raise RuntimeError("missing object report: expected at least one objects/*.md")
+
                   data = json.loads((output_dir / "process_inventory.json").read_text())
                   found = data.get("mapping", {}).get("candidates", [])
                   if len(found) != 1 or str(found[0].get("object")) != candidate_id:
@@ -656,6 +666,13 @@ jobs:
                               archive.write(file_path, file_path.relative_to(output_dir).as_posix())
                   if not zipfile.is_zipfile(zip_path):
                       raise RuntimeError("failed to create valid ZIP")
+                  with zipfile.ZipFile(zip_path) as candidate_archive:
+                      packaged_names = candidate_archive.namelist()
+                      if not any(
+                          name.startswith("objects/") and name.endswith(".md")
+                          for name in packaged_names
+                      ):
+                          raise RuntimeError("candidate ZIP is missing its object report")
 
                   artifact_name = f"candidate-result-{slug}"
                   upload = subprocess.run(

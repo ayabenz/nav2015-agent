@@ -180,6 +180,8 @@ jobs:
                           raise ValueError("candidate progress is not complete")
                       if len(mapped) != 1 or str(mapped[0].get("object")) != candidate_id:
                           raise ValueError("inventory candidate identity mismatch")
+                      if not any(name.startswith("objects/") and name.endswith(".md") for name in names):
+                          raise ValueError("candidate ZIP is missing its object report")
                   target_dir = output / slug(candidate_id)
                   target_dir.mkdir(parents=True, exist_ok=True)
                   target_zip = target_dir / f"{slug(candidate_id)}.zip"

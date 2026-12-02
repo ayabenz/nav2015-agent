@@ -228,6 +228,29 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     else:
         adjacency, procedure_nodes = call_graph_index
 
+    trace_started = __import__("time").monotonic()
+    traced_object_nodes: set[str] = set()
+
+    def trace_log(message: str) -> None:
+        elapsed = __import__("time").monotonic() - trace_started
+        print(f"[source-trace +{elapsed:.1f}s] {message}", flush=True)
+
+    def log_object_discovered(object_node: str, reason: str) -> None:
+        if object_node in traced_object_nodes:
+            return
+        traced_object_nodes.add(object_node)
+        object_row = graph.execute(
+            "SELECT type,id,name FROM objects WHERE node=? COLLATE NOCASE",
+            (object_node,),
+        ).fetchone()
+        if object_row:
+            trace_log(
+                f"OBJECT DISCOVERED: {object_node} "
+                f"(name={object_row['name'] or '-'}; via={reason})"
+            )
+        else:
+            trace_log(f"OBJECT DISCOVERED: {object_node} (via={reason})")
+
     depth_by_node: dict[str, int] = {}
     parent_by_node: dict[str, str] = {}
     queue = deque()
@@ -237,8 +260,14 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             queue.append(node)
     truncated = False
     unresolved_call_targets: set[tuple[str, str]] = set()
+    trace_log(
+        f"CALL GRAPH START: {start_label}; roots={len(starts)}; "
+        f"max_depth={max_depth}; max_nodes={max_nodes}"
+    )
     while queue:
         node = queue.popleft()
+        current_object = node.rsplit(".", 1)[0] if "." in node else node
+        log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")
         depth = depth_by_node[node]
         if depth >= max_depth:
             continue
@@ -254,6 +283,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                 break
             depth_by_node[target] = depth + 1
             parent_by_node[target] = node
+            target_object = target.rsplit(".", 1)[0] if "." in target else target
+            log_object_discovered(target_object, f"CALL from {node}")
+            trace_log(f"PROCEDURE REACHED: {target} (depth={depth + 1}; caller={node})")
             queue.append(target)
 
     wanted_objects: set[tuple[str, int]] = set()
@@ -382,6 +414,17 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                 "object_node": key,
                 "source": source,
             }
+            if source.get("status") == "resolved":
+                trace_log(
+                    f"SOURCE RESOLVED: {key}; "
+                    f"name={source.get('object_name') or '-'}; "
+                    f"file={source.get('source_path')}"
+                )
+            else:
+                trace_log(
+                    f"SOURCE {str(source.get('status', 'unknown')).upper()}: "
+                    f"{key}; candidates={source.get('candidate_count', 0)}"
+                )
         source = object_cache[key]["source"]
         source_public = {
             key: value for key, value in source.items() if key != "raw_block"
@@ -567,6 +610,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             })
 
     reached_objects = sorted({item["object_node"] for item in procedures})
+    trace_log(
+        f"CALL GRAPH COMPLETE: {len(reached_objects)} objects; "
+        f"{len(procedures)} procedures; {len(trace_edges)} CALL edges; "
+        f"truncated={truncated}"
+    )
+    trace_log("REACHED OBJECTS: " + (", ".join(reached_objects) if reached_objects else "(none)"))
     aggregate_table_usage: list[dict[str, Any]] = []
     if reached_objects:
         placeholders = ",".join("?" for _ in reached_objects)

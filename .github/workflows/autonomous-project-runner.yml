@@ -209,6 +209,40 @@ jobs:
               core.notice("Persisted extended-validation checkpoint: " + state.status + " " + state.fingerprint.slice(0, 12));
             }
 
+
+            // Idempotent validation handoff; serialized runner plus durable checkpoint
+            // closes the check/dispatch visibility gap between workflow runs.
+            async function dispatchValidationIfNeeded(ref, reason) {
+              const result = await validationFingerprint(ref);
+              const checkpoint = await readValidationCheckpoint();
+              const state = checkpoint.state;
+              if (state && state.fingerprint === result.fingerprint) {
+                if (state.status === "success" || state.status === "failed") {
+                  core.notice("Validation checkpoint is " + state.status + " for " + result.fingerprint.slice(0, 12) + "; no dispatch.");
+                  return false;
+                }
+                if (state.status === "dispatching") {
+                  const age = Date.now() - Date.parse(state.updated_at || "");
+                  if (!Number.isFinite(age) || age < 2 * 60 * 60 * 1000) {
+                    core.notice("Validation dispatch already recorded for " + result.fingerprint.slice(0, 12) + "; suppressing duplicate.");
+                    return false;
+                  }
+                }
+              }
+              if (await isActive(workflows.validation)) {
+                core.notice("Extended Validation is active; suppressing duplicate dispatch.");
+                return false;
+              }
+              await writeValidationCheckpoint({
+                workflow: "NAV Extended Entry-point Runtime Validation",
+                head_sha: ref, fingerprint: result.fingerprint, file_count: result.file_count,
+                status: "dispatching", dispatch_reason: reason, updated_at: new Date().toISOString()
+              });
+              await dispatch(workflows.validation);
+              core.notice("Dispatched Extended Validation for " + result.fingerprint.slice(0, 12) + ".");
+              return true;
+            }
+
             async function isActive(file) {
               const runs = await latestRuns(file);
               const staleAfterMs = file === workflows.inventory ? 4 * 60 * 60 * 1000 :
@@ -299,8 +333,9 @@ jobs:
                       : path => inventoryRelevantPaths.some(pattern => pattern.test(path));
                   if (changedSinceRun.some(relevantFailure)) {
                     core.notice(`Ignoring superseded failure for ${completed.name}; relevant source changed after that run.`);
-                    if (completed.name === "NAV Extended Entry-point Runtime Validation" && !(await isActive(workflows.validation))) {
-                      await dispatch(workflows.validation);
+                    if (completed.name === "NAV Extended Entry-point Runtime Validation") {
+                      const current = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                      await dispatchValidationIfNeeded(current, "superseded-validation-completion");
                     }
                     return;
                   }
@@ -336,7 +371,7 @@ jobs:
                   core.warning("Extended validation previously failed for this fingerprint; automatic retry is paused.");
                   return;
                 }
-                if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
+                await dispatchValidationIfNeeded(head, "tests-completed");
                 return;
               }
               if (completed.name === "NAV Extended Entry-point Runtime Validation") {
@@ -344,8 +379,8 @@ jobs:
                 const currentValidation = await validationFingerprint(head);
                 const completedValidation = await validationFingerprint(completed.head_sha);
                 if (completedValidation.fingerprint !== currentValidation.fingerprint) {
-                  if (!(await isActive(workflows.validation))) await dispatch(workflows.validation);
-                  return;
+                  await dispatchValidationIfNeeded(head, "tests-completed");
+                return;
                 }
                 const state = await readBatchState();
                 if (state && state.blocked) { await reportBatchBlocked(completed, state); core.setFailed("Inventory checkpoint is blocked."); return; }
@@ -425,18 +460,15 @@ jobs:
                 return;
               }
               if (stage === "validation") {
-                const currentFingerprint = await validationFingerprint(head);
+                const dispatched = await dispatchValidationIfNeeded(head, "scheduled-recovery");
+                if (dispatched) return;
                 const checkpoint = await readValidationCheckpoint();
+                const currentFingerprint = await validationFingerprint(head);
                 if (checkpoint.state && checkpoint.state.fingerprint === currentFingerprint.fingerprint) {
-                  if (checkpoint.state.status === "success") {
-                    core.notice("Extended validation already succeeded for the current relevant-source fingerprint; skipping duplicate dispatch.");
-                    continue;
-                  }
-                  if (checkpoint.state.status === "failed") {
-                    core.warning("Extended validation failed for the current relevant-source fingerprint; automatic redispatch is paused pending a relevant source change or manual intervention.");
-                    return;
-                  }
+                  if (checkpoint.state.status === "success") continue;
+                  if (checkpoint.state.status === "failed" || checkpoint.state.status === "dispatching") return;
                 }
+                if (await isActive(workflows.validation)) return;
               }
               if (stage === "inventory" && !(await hasCurrentRelevantSuccess(workflows.validation, "validation"))) {
                 core.notice("Inventory is gated until extended entry-point validation succeeds for the current relevant source revision.");
@@ -458,6 +490,10 @@ jobs:
                   await dispatchParallelInventory(state, artifact.run_id, fingerprint);
                   return;
                 }
+              if (stage === "validation") {
+                core.notice("Validation dispatch decision completed by fingerprint idempotency guard.");
+                continue;
+              }
               if (!(await hasCurrentRelevantSuccess(file, stage))) {
                 await dispatch(file);
                 return;

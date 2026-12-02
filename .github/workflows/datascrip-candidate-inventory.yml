@@ -525,6 +525,8 @@ jobs:
           total = int(os.environ["SHARD_CANDIDATE_COUNT"])
           root = Path("candidate-output")
           root.mkdir(parents=True, exist_ok=True)
+          logs_root = root / "_logs"
+          logs_root.mkdir(parents=True, exist_ok=True)
           print_lock = threading.Lock()
           failures = []
 
@@ -557,12 +559,21 @@ jobs:
                   json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
               )
               trace_started = time.monotonic()
+              trace_log_path = logs_root / (slug + ".log")
+              trace_log_path.write_text("", encoding="utf-8")
               def elapsed():
                   return time.monotonic() - trace_started
 
+              def persist_log(message):
+                  timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                  with trace_log_path.open("a", encoding="utf-8") as stream:
+                      stream.write(f"[{timestamp} +{elapsed():.1f}s] {message}\\n")
+
               def stage(message):
                   timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S")
-                  log(f"[{position}/{total} {candidate_id}] [{timestamp} +{elapsed():.1f}s] {message}")
+                  formatted = f"[{position}/{total} {candidate_id}] [{timestamp} +{elapsed():.1f}s] {message}"
+                  persist_log(message)
+                  log(formatted)
 
               stage("START candidate tracing")
               command = [
@@ -601,8 +612,9 @@ jobs:
                               rf"\g<1>{position}/{total}\g<2>",
                               line, count=1, flags=re.IGNORECASE
                           ).rstrip("\r\n")
+                          timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S")
+                          persist_log("NAV-INTEL: " + line)
                           with print_lock:
-                              timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S")
                               print(f"[{position}/{total} {candidate_id}] [{timestamp} +{elapsed():.1f}s] NAV-INTEL: {line}", flush=True)
                       return_code = process.wait()
                   finally:
@@ -820,6 +832,8 @@ jobs:
                       heartbeat_thread.join(timeout=2)
                   shutil.rmtree(output_dir, ignore_errors=True)
                   stage("FAILED: %s: %s" % (type(exc).__name__, exc))
+                  with (logs_root / (slug + ".error.txt")).open("w", encoding="utf-8") as stream:
+                      stream.write(f"{type(exc).__name__}: {exc}\\n")
                   log(f"[{position}/{total}] FAILED    {candidate_id}: {type(exc).__name__}: {exc}")
                   return {"candidate_id": candidate_id, "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
 
@@ -852,6 +866,16 @@ jobs:
           if failed:
               raise SystemExit(f"{len(failed)} candidate(s) failed; successful candidate ZIPs are retained for upload and aggregation.")
           PY
+      - name: Upload worker diagnostics (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-worker-diagnostics-${{ github.run_id }}-shard-${{ matrix.shard }}
+          path: |
+            candidate-output/_worker_summary.json
+            candidate-output/_logs/
+          if-no-files-found: warn
+          retention-days: 14
   aggregate:
     needs: [prepare, workers]
     if: always() && needs.prepare.result == 'success' && needs.workers.result != 'skipped'

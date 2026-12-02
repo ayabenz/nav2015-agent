@@ -1,0 +1,396 @@
+name: NAV Datascrip Candidate-Level Business Process Inventory
+
+on:
+  workflow_dispatch:
+    inputs:
+      global_analysis_run_id:
+        description: "Successful Global Analysis workflow run containing the immutable artifact"
+        required: true
+        type: string
+      global_fingerprint:
+        description: "Expected Global Analysis source/analyzer/configuration fingerprint"
+        required: true
+        type: string
+      candidate_limit:
+        description: "Maximum pending candidates to schedule in this run (1-50)"
+        required: true
+        type: number
+        default: 50
+      max_parallel:
+        description: "Maximum concurrent candidate workers (1-12)"
+        required: true
+        type: number
+        default: 6
+      retry_completed:
+        description: "Re-analyze candidates already completed for the same fingerprint"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: datascrip-candidate-inventory
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      source_sha: ${{ steps.plan.outputs.source_sha }}
+      candidate_count: ${{ steps.plan.outputs.candidate_count }}
+      analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+          fetch-depth: 0
+      - name: Download immutable Global Analysis artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nav-datascrip-global-${{ inputs.global_fingerprint }}
+          run-id: ${{ inputs.global_analysis_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+      - name: Validate Global Analysis and build pending candidate matrix
+        id: plan
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          REQUESTED_LIMIT: ${{ inputs.candidate_limit }}
+          RETRY_COMPLETED: ${{ inputs.retry_completed }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+
+          root = Path("global-analysis")
+          manifest = json.loads((root / "manifest.json").read_text())
+          if manifest.get("complete") is not True:
+              raise SystemExit("Global Analysis artifact is incomplete")
+          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          if manifest.get("source_fingerprint") != fingerprint:
+              raise SystemExit("Global Analysis fingerprint mismatch")
+          required = ("candidate_catalog.json", "call_graph_index.json",
+                      "entrypoints.json", "entrypoint_bodies.json",
+                      "entrypoint_call_mapping.json", "extended_entrypoints.json",
+                      "invocation_graph.json", "invocation_coverage.json",
+                      "object_entrypoint_coverage.json", "entrypoint_traces.json")
+          for name in required:
+              expected = manifest.get("files", {}).get(name)
+              path = root / name
+              if not expected or not path.is_file():
+                  raise SystemExit(f"Missing Global Analysis artifact/checksum: {name}")
+              if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                  raise SystemExit(f"Global Analysis checksum mismatch: {name}")
+
+          catalog = json.loads((root / "candidate_catalog.json").read_text())
+          candidates = catalog.get("candidates", [])
+          if not candidates:
+              raise SystemExit("Candidate catalog is empty")
+          source_sha = manifest.get("source_commit_sha")
+          if not source_sha:
+              raise SystemExit("Global Analysis manifest has no source_commit_sha")
+          subprocess.run(["git", "cat-file", "-e", f"{source_sha}^{{commit}}"], check=True)
+
+          config = {
+              "global_fingerprint": fingerprint,
+              "max_depth": 2,
+              "max_nodes": 150,
+              "max_interprocedural_depth": 1,
+              "analyze_conditions": True,
+              "include_standard": False,
+          }
+          analysis_fingerprint = hashlib.sha256(
+              json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+          ).hexdigest()
+          state_path = Path("reports/datascrip/business_process/candidate_manifest.json")
+          state = json.loads(state_path.read_text()) if state_path.exists() else {}
+          same_run = state.get("global_analysis_fingerprint") == fingerprint
+          records = state.get("candidates", {}) if same_run else {}
+          limit = int(os.environ["REQUESTED_LIMIT"])
+          if not 1 <= limit <= 50:
+              raise SystemExit("candidate_limit must be between 1 and 50")
+          retry = os.environ["RETRY_COMPLETED"].lower() == "true"
+
+          pending = []
+          for index, candidate in enumerate(candidates):
+              candidate_id = str(candidate["object"])
+              record = records.get(candidate_id, {})
+              report = Path("reports/datascrip/business_process") / "candidates" / (str(index).zfill(5) + ".md")
+              reusable = (
+                  record.get("status") in ("completed", "completed_with_gaps")
+                  and record.get("global_analysis_fingerprint") == fingerprint
+                  and record.get("analysis_fingerprint") == analysis_fingerprint
+                  and report.is_file()
+              )
+              if reusable and not retry:
+                  continue
+              pending.append({"index": index, "candidate_id": candidate_id})
+              if len(pending) >= limit:
+                  break
+          if not pending:
+              raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("matrix=" + json.dumps({"include": pending}) + "\n")
+              out.write("source_sha=" + source_sha + "\n")
+              out.write("candidate_count=" + str(len(candidates)) + "\n")
+              out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
+          print(f"Candidate catalog: {len(candidates)}")
+          print(f"Pending candidates scheduled: {len(pending)}")
+          print(f"Source commit: {source_sha}")
+          print(f"Analysis fingerprint: {analysis_fingerprint}")
+          PY
+      - name: Upload verified Global Analysis files for workers
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis/
+          if-no-files-found: error
+          retention-days: 1
+
+  bootstrap:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Build shared Python environment once
+        run: |
+          python -m venv --copies .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m compileall -q src/nav_ai
+          .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
+          tar -czf nav-candidate-python-env.tar.gz .venv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-python-env-${{ github.run_id }}
+          path: nav-candidate-python-env.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  workers:
+    needs: [prepare, bootstrap]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJson(inputs.max_parallel) }}
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    env:
+      CANDIDATE_INDEX: ${{ matrix.index }}
+      CANDIDATE_ID: ${{ matrix.candidate_id }}
+      GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          fetch-depth: 0
+      - name: Verify exact immutable source revision
+        env:
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$EXPECTED_SOURCE_SHA"
+          git checkout --detach "$EXPECTED_SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          test -s data/input/datascrip/datascrip.zip
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-python-env-${{ github.run_id }}
+          path: bootstrap-env
+      - name: Restore shared Python environment
+        run: |
+          tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
+          test -x .venv/bin/python
+          test -x .venv/bin/nav-intel
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+      - name: Trace exactly one candidate
+        run: |
+          set -euo pipefail
+          output_dir="candidate-output"
+          mkdir -p "$output_dir"
+          nav-intel --company datascrip inventory \
+            --source-root "data/input/datascrip/datascrip.zip" \
+            --offset "$CANDIDATE_INDEX" \
+            --limit 1 \
+            --max-depth 2 \
+            --max-nodes 150 \
+            --max-interprocedural-depth 1 \
+            --skip-global-analysis \
+            --global-analysis-dir "global-analysis" \
+            --expected-global-fingerprint "$GLOBAL_FINGERPRINT" \
+            --output-dir "$output_dir"
+          test -s "$output_dir/candidate_progress.json"
+          test -s "$output_dir/process_inventory.json"
+          test -s "$output_dir/process_inventory.md"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads(Path("candidate-output/process_inventory.json").read_text())
+          candidates = data.get("mapping", {}).get("candidates", [])
+          expected = os.environ["CANDIDATE_ID"]
+          if len(candidates) != 1 or candidates[0].get("object") != expected:
+              raise SystemExit(f"Candidate mismatch: expected {expected}; got {[x.get('object') for x in candidates]}")
+          progress = json.loads(Path("candidate-output/candidate_progress.json").read_text())
+          if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+              raise SystemExit("Candidate trace did not reach a completed checkpoint")
+          PY
+      - name: Upload candidate result
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-result-${{ matrix.index }}
+          path: candidate-output/
+          if-no-files-found: error
+          retention-days: 30
+
+  aggregate:
+    needs: [prepare, workers]
+    if: always() && needs.prepare.result == 'success' && needs.workers.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate-result-*
+          path: candidate-results
+          merge-multiple: false
+      - name: Merge candidate results into durable registry
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+          EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re, shutil
+          from pathlib import Path
+
+          base = Path("reports/datascrip/business_process")
+          manifest_path = base / "candidate_manifest.json"
+          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          analysis_fp = os.environ["ANALYSIS_FINGERPRINT"]
+          state = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+          if state.get("global_analysis_fingerprint") != fingerprint:
+              state = {"schema_version": 1, "global_analysis_fingerprint": fingerprint,
+                       "analysis_fingerprint": analysis_fp, "source_sha": os.environ["SOURCE_SHA"],
+                       "total_candidate_count": int(os.environ["EXPECTED_CANDIDATE_COUNT"]),
+                       "candidates": {}}
+          records = state.setdefault("candidates", {})
+          destination = base / "candidates"
+          destination.mkdir(parents=True, exist_ok=True)
+          merged = 0
+
+          for artifact in sorted(Path("candidate-results").iterdir()):
+              if not artifact.is_dir():
+                  continue
+              inventory_path = artifact / "process_inventory.json"
+              progress_path = artifact / "candidate_progress.json"
+              if not inventory_path.is_file() or not progress_path.is_file():
+                  raise SystemExit(f"Incomplete candidate artifact: {artifact}")
+              inventory = json.loads(inventory_path.read_text())
+              progress = json.loads(progress_path.read_text())
+              candidates = inventory.get("mapping", {}).get("candidates", [])
+              if len(candidates) != 1 or progress.get("batch_complete") is not True or int(progress.get("completed_count", 0)) != 1:
+                  raise SystemExit(f"Candidate artifact failed validation: {artifact}")
+              candidate = candidates[0]
+              candidate_id = str(candidate["object"])
+              match = re.search(r"(\d+)$", artifact.name)
+              if not match:
+                  raise SystemExit(f"Cannot read candidate index from artifact name: {artifact.name}")
+              index = int(match.group(1))
+              trace = inventory.get("traces", {}).get(candidate_id, {})
+              report_src = artifact / "objects" / (re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md"
+              if not report_src.is_file():
+                  # Reports are generated under the object's stable slug.
+                  objects = list((artifact / "objects").glob("*.md"))
+                  if len(objects) != 1:
+                      raise SystemExit(f"Expected one candidate report in {artifact}, found {len(objects)}")
+                  report_src = objects[0]
+              report_name = str(index).zfill(5) + ".md"
+              shutil.copy2(report_src, destination / report_name)
+              status = "completed" if trace.get("status") == "generated" else "completed_with_gaps"
+              records[candidate_id] = {
+                  "candidate_id": candidate_id,
+                  "candidate_index": index,
+                  "status": status,
+                  "global_analysis_fingerprint": fingerprint,
+                  "analysis_fingerprint": analysis_fp,
+                  "report": f"candidates/{report_name}",
+                  "trace_status": trace.get("status", "unknown"),
+                  "procedure_count": trace.get("procedure_count", 0),
+                  "truncated": trace.get("truncated", False),
+                  "completed_run_id": os.environ["GITHUB_RUN_ID"],
+                  "source_sha": os.environ["SOURCE_SHA"],
+              }
+              merged += 1
+
+          if merged == 0:
+              raise SystemExit("No candidate results were found to aggregate")
+          state.update({
+              "schema_version": 1,
+              "global_analysis_fingerprint": fingerprint,
+              "analysis_fingerprint": analysis_fp,
+              "source_sha": os.environ["SOURCE_SHA"],
+              "total_candidate_count": int(os.environ["EXPECTED_CANDIDATE_COUNT"]),
+              "completed_candidate_count": sum(1 for x in records.values() if x.get("status") in ("completed", "completed_with_gaps") and x.get("global_analysis_fingerprint") == fingerprint and x.get("analysis_fingerprint") == analysis_fp),
+              "remaining_candidate_count": int(os.environ["EXPECTED_CANDIDATE_COUNT"]) - sum(1 for x in records.values() if x.get("status") in ("completed", "completed_with_gaps") and x.get("global_analysis_fingerprint") == fingerprint and x.get("analysis_fingerprint") == analysis_fp),
+              "last_updated_run_id": os.environ["GITHUB_RUN_ID"],
+          })
+          manifest_path.parent.mkdir(parents=True, exist_ok=True)
+          manifest_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps({k:v for k,v in state.items() if k != "candidates"}, indent=2))
+          print(f"Updated candidate records: {merged}")
+          PY
+      - name: Commit candidate registry and reports
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process/candidate_manifest.json reports/datascrip/business_process/candidates/
+          if git diff --cached --quiet; then
+            echo "No candidate changes to commit."
+            exit 0
+          fi
+          git commit -m "Update Datascrip candidate-level business process inventory"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip
+      - name: Dispatch Autonomous Runner after successful candidate aggregation
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "autonomous-project-runner.yml",
+              ref: "main"
+            });
+            core.notice("Candidate-level inventory checkpoint updated; Autonomous Runner may schedule remaining candidates.");
+
+  report-failure:
+    needs: [prepare, workers, aggregate]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::warning::Candidate-level inventory did not complete. Only successfully aggregated candidate results are marked complete; unaggregated candidates remain eligible for retry."

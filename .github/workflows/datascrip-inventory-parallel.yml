@@ -128,8 +128,36 @@ jobs:
               f.write("global_fingerprint=" + os.environ["GLOBAL_FINGERPRINT"] + "\n")
           PY
 
-  workers:
+  bootstrap:
     needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install NAV AI project once
+        run: python -m pip install -e ".[dev]"
+      - name: Validate Python modules and candidate-only inventory mode once
+        run: |
+          python -m compileall -q src/nav_ai
+          nav-intel inventory --help | grep -q -- "--skip-global-analysis"
+      - name: Package shared Python environment
+        run: tar -czf nav-inventory-python-env.tar.gz .venv
+      - name: Upload shared Python environment
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-inventory-python-env-${{ github.run_id }}
+          path: nav-inventory-python-env.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  workers:
+    needs: [prepare, bootstrap]
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -189,16 +217,18 @@ jobs:
                   raise SystemExit(f"Global Analysis artifact checksum mismatch: {name}")
           print(f"Verified Global Analysis artifact: {manifest['source_fingerprint']}")
           PY
-      - uses: actions/setup-python@v5
+      - name: Download shared Python environment
+        uses: actions/download-artifact@v4
         with:
-          python-version: "3.11"
-          cache: pip
-      - name: Install NAV AI project
-        run: python -m pip install -e ".[dev]"
-      - name: Validate Python modules and candidate-only inventory mode
+          name: nav-inventory-python-env-${{ github.run_id }}
+          path: bootstrap-env
+      - name: Restore shared Python environment
         run: |
-          python -m compileall -q src/nav_ai
-          nav-intel inventory --help | grep -q -- "--skip-global-analysis"
+          tar -xzf bootstrap-env/nav-inventory-python-env.tar.gz
+          test -x .venv/bin/python
+          test -x .venv/bin/nav-intel
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
       - name: Reuse existing inventory-offset ZIP when fingerprint and contents match
         env:
           EXPECTED_OFFSET: ${{ matrix.offset }}

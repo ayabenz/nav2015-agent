@@ -45,7 +45,8 @@ def calculate_fingerprint() -> str:
             ["git", "rev-parse", f"HEAD:{path}"], text=True
         ).strip()
         entries.append(f"{path}:{blob_sha}")
-    entries.extend(STABLE_TOKENS)\n    payload = "|".join(sorted(entries)) + "|" + CONFIG
+    entries.extend(STABLE_TOKENS)
+    payload = "|".join(sorted(entries)) + "|" + CONFIG
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 

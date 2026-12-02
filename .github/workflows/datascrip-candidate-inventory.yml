@@ -190,10 +190,10 @@ jobs:
                   raise SystemExit(f"Existing artifact {artifact_name} could not be safely reused: {exc}")
 
           Path("validated_candidate_artifact_ids.json").write_text(
-              json.dumps(valid_ids, ensure_ascii=False, indent=2) + "\\n"
+              json.dumps(valid_ids, ensure_ascii=False, indent=2) + "\n"
           )
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"count={len(valid_ids)}\\n")
+              out.write(f"count={len(valid_ids)}\n")
           print(f"Validated reusable candidate artifacts: {len(valid_ids)}")
           PY
       - name: Upload reusable candidate results for aggregation
@@ -211,7 +211,6 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
-          EXISTING_CANDIDATE_ARTIFACTS: ${{ steps.existing.outputs.artifacts }}
         run: |
           set -euo pipefail
           python - <<'PY'

@@ -10,7 +10,7 @@
 - Procedures discovered: `10`
 - CALL edges: `11`
 - Procedures with condition analysis: `10`
-- Table metadata loaded: `0`
+- Table metadata loaded: `23`
 - Traversal truncated: `False`
 
 ## 2. Process summary
@@ -425,82 +425,84 @@ IF condition: (ProductGroupFilter <> '')
 IF condition: ProductGroup.ISEMPTY
 - Source: AllObjects.txt:2422433
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True
+  - Incoming path 1: CASE 
     - Unresolved incoming values: ProductGroup.ISEMPTY
-  - Incoming path 2: IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True
+  - Incoming path 2: CASE 
     - Unresolved incoming values: ProductGroup.ISEMPTY
-  - Incoming path 3: IF (AreaFilter = '') = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True
+  - Incoming path 3: CASE 
     - Unresolved incoming values: ProductGroup.ISEMPTY
-  - 177 additional incoming paths omitted.
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProductGroupFilter = ''
 - Source: AllObjects.txt:2422436
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = False
+  - Incoming path 1: CASE  -> IF (ProductGroup.ISEMPTY) = False
     - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 2422424)
-  - Incoming path 2: IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = False
+  - Incoming path 2: CASE  -> IF (ProductGroup.ISEMPTY) = False
     - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 2422424)
-  - Incoming path 3: IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = False
+  - Incoming path 3: CASE  -> IF (ProductGroup.ISEMPTY) = False
     - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 2422424)
-  - 177 additional incoming paths omitted.
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTERS <> ''
 - Source: AllObjects.txt:2422445
+- Table field references:
+  - Item.GETFILTERS: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True
+  - Incoming path 1: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE 
     - Unresolved incoming values: Item.GETFILTERS
-  - Incoming path 2: IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True
+  - Incoming path 2: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE 
     - Unresolved incoming values: Item.GETFILTERS
-  - Incoming path 3: IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True
+  - Incoming path 3: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE 
     - Unresolved incoming values: Item.GETFILTERS
-  - 537 additional incoming paths omitted.
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("No.") <> ''
 - Source: AllObjects.txt:2422447
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True
-  - Incoming path 2: IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True
-  - Incoming path 3: IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True
-  - 537 additional incoming paths omitted.
+  - Incoming path 1: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True
+  - Incoming path 2: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True
+  - Incoming path 3: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
 - Source: AllObjects.txt:2422449
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True
-  - Incoming path 2: IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True
-  - Incoming path 3: IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True
-  - 1077 additional incoming paths omitted.
+  - Incoming path 1: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE 
+  - Incoming path 2: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE 
+  - Incoming path 3: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE 
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Item Category Code") <> ''
 - Source: AllObjects.txt:2422451
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True
-  - Incoming path 2: IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True
-  - Incoming path 3: IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True -> IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True
-  - 2157 additional incoming paths omitted.
+  - Incoming path 1: CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE 
+  - Incoming path 2: CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE 
+  - Incoming path 3: CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE 
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Product Group Code") <> ''
 - Source: AllObjects.txt:2422453
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True
-  - Incoming path 2: IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True
-  - Incoming path 3: IF ((ProductGroupFilter <> '')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True
-  - 4317 additional incoming paths omitted.
+  - Incoming path 1: IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE  -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> CASE 
+  - Incoming path 2: IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE  -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> CASE 
+  - Incoming path 3: IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE  -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> CASE 
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
 - Source: AllObjects.txt:2422461
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> IF (Item.GETFILTER("Product Group Code") <> '') = True
-  - Incoming path 2: IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> IF (Item.GETFILTER("Product Group Code") <> '') = True
-  - Incoming path 3: IF (ProductGroup.ISEMPTY) = True -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> IF (Item.GETFILTER("Product Group Code") <> '') = True
-  - 9177 additional incoming paths omitted.
+  - Incoming path 1: CASE  -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> CASE  -> IF (Item.GETFILTER("Product Group Code") <> '') = True -> CASE  -> CASE 
+  - Incoming path 2: CASE  -> CASE 
+  - Incoming path 3: CASE  -> CASE 
+  - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 41.MakeDateFilter

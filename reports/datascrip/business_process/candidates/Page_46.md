@@ -10,7 +10,7 @@
 - Procedures discovered: `93`
 - CALL edges: `115`
 - Procedures with condition analysis: `93`
-- Table metadata loaded: `0`
+- Table metadata loaded: `152`
 - Traversal truncated: `False`
 
 ## 2. Process summary
@@ -2098,6 +2098,8 @@
 
 IF condition: "Prepmt. Amt. Inv." <> 0
 - Source: AllObjects.txt:3068075
+- Table field references:
+  - Rec -> Table 37 (Sales Line).Prepmt. Amt. Inv. [Field 111, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
@@ -2111,6 +2113,8 @@ IF condition: TransferExtendedText.SalesCheckIfAnyExtText(Rec,Unconditionally)
 
 IF condition: TransferExtendedText.MakeUpdate
 - Source: AllObjects.txt:3068120
+- Table field references:
+  - TransferExtendedText.MakeUpdate: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TransferExtendedText.SalesCheckIfAnyExtText(Rec,Unconditionally)) = True
     - Unresolved incoming values: TransferExtendedText.MakeUpdate
@@ -2122,6 +2126,11 @@ IF condition: TransferExtendedText.MakeUpdate
 
 IF condition: (Reserve = Reserve::Always) AND          ("Outstanding Qty. (Base)" <> 0) AND          ("Location Code" <> xRec."Location Code")
 - Source: AllObjects.txt:3068213
+- Table field references:
+  - xRec.Location Code: unresolved (record_variable_not_found)
+  - Rec -> Table 37 (Sales Line).Outstanding Qty. (Base) [Field 5416, Decimal]
+  - Rec -> Table 37 (Sales Line).Location Code [Field 7, Code10]
+- Option member: Reserve::Always - resolved; allowed values: Never, Optional, Always
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Reserve, xRec."Location Code"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2130,12 +2139,17 @@ IF condition: (Reserve = Reserve::Always) AND          ("Outstanding Qty. (Base)
 
 IF condition: (Type = Type::"Charge (Item)") AND ("No." <> xRec."No.") AND          (xRec."No." <> '')
 - Source: AllObjects.txt:3068183
+- Table field references:
+  - xRec.No.: unresolved (record_variable_not_found)
+  - Rec -> Table 37 (Sales Line).No. [Field 6, Code20]
+- Option member: Type::Charge (Item) - unverified; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Reserve = Reserve::Always
 - Source: AllObjects.txt:3068190
+- Option member: Reserve::Always - resolved; allowed values: Never, Optional, Always
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((Type = Type::"Charge (Item)") AND ("No." <> xRec."No.") AND          (xRec."No." <> '')) = True
     - Unresolved incoming values: Reserve
@@ -2145,6 +2159,10 @@ IF condition: Reserve = Reserve::Always
 
 IF condition: ("Outstanding Qty. (Base)" <> 0) AND ("No." <> xRec."No.")
 - Source: AllObjects.txt:3068192
+- Table field references:
+  - xRec.No.: unresolved (record_variable_not_found)
+  - Rec -> Table 37 (Sales Line).Outstanding Qty. (Base) [Field 5416, Decimal]
+  - Rec -> Table 37 (Sales Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((Type = Type::"Charge (Item)") AND ("No." <> xRec."No.") AND          (xRec."No." <> '')) = True -> IF (Reserve = Reserve::Always) = True
   - Incoming path 2: IF ((Type = Type::"Charge (Item)") AND ("No." <> xRec."No.") AND          (xRec."No." <> '')) = False -> IF (Reserve = Reserve::Always) = True
@@ -2169,6 +2187,7 @@ IF condition: PurchRcptHeader.COUNT = 1
 
 IF condition: Reserve = Reserve::Always
 - Source: AllObjects.txt:3068263
+- Option member: Reserve::Always - resolved; allowed values: Never, Optional, Always
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Reserve
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2177,6 +2196,7 @@ IF condition: Reserve = Reserve::Always
 
 IF condition: Type = Type::Item
 - Source: AllObjects.txt:3068236
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2188,6 +2208,8 @@ CASE condition: Reserve
 
 IF condition: (Quantity < xRec.Quantity) AND (xRec.Quantity > 0)
 - Source: AllObjects.txt:3068246
+- Table field references:
+  - xRec.Quantity: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Type = Type::Item) = True -> CASE Reserve IN (Reserve::Optional)
     - Unresolved incoming values: Quantity, xRec.Quantity
@@ -2195,6 +2217,9 @@ IF condition: (Quantity < xRec.Quantity) AND (xRec.Quantity > 0)
 
 IF condition: (Type = Type::Item) AND          (Quantity <> xRec.Quantity) AND          NOT UpdateIsDone
 - Source: AllObjects.txt:3068253
+- Table field references:
+  - xRec.Quantity: unresolved (record_variable_not_found)
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Type = Type::Item) = True -> CASE Reserve IN (Reserve::Always)
     - UpdateIsDone := TRUE (source line 3068243)
@@ -2219,6 +2244,9 @@ IF condition: DocumentTotals.SalesCheckNumberOfLinesLimit(SalesHeader)
 
 IF condition: (Reserve = Reserve::Always) AND ("Outstanding Qty. (Base)" <> 0)
 - Source: AllObjects.txt:3068225
+- Table field references:
+  - Rec -> Table 37 (Sales Line).Outstanding Qty. (Base) [Field 5416, Decimal]
+- Option member: Reserve::Always - resolved; allowed values: Never, Optional, Always
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Reserve
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2227,6 +2255,7 @@ IF condition: (Reserve = Reserve::Always) AND ("Outstanding Qty. (Base)" <> 0)
 
 IF condition: (Type = Type::Item) AND IsAsmToOrderRequired
 - Source: AllObjects.txt:3068291
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type, IsAsmToOrderRequired
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2235,6 +2264,11 @@ IF condition: (Type = Type::Item) AND IsAsmToOrderRequired
 
 IF condition: (Reserve = Reserve::Always) AND          ("Outstanding Qty. (Base)" <> 0) AND          ("Shipment Date" <> xRec."Shipment Date")
 - Source: AllObjects.txt:3068279
+- Table field references:
+  - xRec.Shipment Date: unresolved (record_variable_not_found)
+  - Rec -> Table 37 (Sales Line).Outstanding Qty. (Base) [Field 5416, Decimal]
+  - Rec -> Table 37 (Sales Line).Shipment Date [Field 10, Date]
+- Option member: Reserve::Always - resolved; allowed values: Never, Optional, Always
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Reserve, xRec."Shipment Date"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2243,6 +2277,7 @@ IF condition: (Reserve = Reserve::Always) AND          ("Outstanding Qty. (Base)
 
 IF condition: Reserve = Reserve::Always
 - Source: AllObjects.txt:3068270
+- Option member: Reserve::Always - resolved; allowed values: Never, Optional, Always
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Reserve
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2324,6 +2359,8 @@ IF condition: TmpExtTextLine.FIND('-')
 
 IF condition: SalesLine."Line No." <> 0
 - Source: AllObjects.txt:2794627
+- Table field references:
+  - SalesLine -> Table 37 (Sales Line).Line No. [Field 4, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesLine."Line No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2339,11 +2376,15 @@ IF condition: Unconditionally
 
 CASE condition: SalesLine.Type
 - Source: AllObjects.txt:2794635
+- Table field references:
+  - SalesLine -> Table 37 (Sales Line).Type [Field 5, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc.GET(SalesLine."No.")
 - Source: AllObjects.txt:2794640
+- Table field references:
+  - SalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLine."Line No." <> 0) = False -> IF (Unconditionally) = False -> CASE SalesLine.Type IN (SalesLine.Type::"G/L Account")
     - Unresolved incoming values: SalesLine."No."
@@ -2351,6 +2392,8 @@ IF condition: GLAcc.GET(SalesLine."No.")
 
 IF condition: Item.GET(SalesLine."No.")
 - Source: AllObjects.txt:2794645
+- Table field references:
+  - SalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLine."Line No." <> 0) = False -> IF (Unconditionally) = False -> CASE SalesLine.Type IN (SalesLine.Type::Item)
     - Unresolved incoming values: SalesLine."No."
@@ -2358,6 +2401,8 @@ IF condition: Item.GET(SalesLine."No.")
 
 IF condition: Res.GET(SalesLine."No.")
 - Source: AllObjects.txt:2794650
+- Table field references:
+  - SalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLine."Line No." <> 0) = False -> IF (Unconditionally) = False -> CASE SalesLine.Type IN (SalesLine.Type::Resource)
     - Unresolved incoming values: SalesLine."No."
@@ -2377,6 +2422,8 @@ IF condition: AutoText
 
 CASE condition: SalesLine."Document Type"
 - Source: AllObjects.txt:2794660
+- Table field references:
+  - SalesLine -> Table 37 (Sales Line).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
@@ -2432,6 +2479,8 @@ IF condition: "Recalculate Invoice Disc."
 
 IF condition: CurrentSalesLine."Document No." = ''
 - Source: AllObjects.txt:2763122
+- Table field references:
+  - CurrentSalesLine -> Table 37 (Sales Line).Document No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrentSalesLine."Document No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2463,12 +2512,17 @@ IF condition: RefreshMessageEnabled
 
 IF condition: NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")
 - Source: AllObjects.txt:2937483
+- Table field references:
+  - TempSalesLineDisc -> Table 7004 (Sales Line Discount).Unit of Measure Code [Field 5400, Code10]
+  - TempSalesLineDisc -> Table 7004 (Sales Line Discount).Minimum Quantity [Field 14, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TempSalesLineDisc."Unit of Measure Code", TempSalesLineDisc."Minimum Quantity"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])
 - Source: AllObjects.txt:2937489
+- Table field references:
+  - TempSalesLineDisc -> Table 7004 (Sales Line Discount).Currency Code [Field 3, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True
     - Unresolved incoming values: TempSalesLineDisc."Currency Code"
@@ -2478,6 +2532,8 @@ IF condition: NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])
 
 IF condition: NOT (TempSalesLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])
 - Source: AllObjects.txt:2937495
+- Table field references:
+  - TempSalesLineDisc -> Table 7004 (Sales Line Discount).Unit of Measure Code [Field 5400, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = True
     - Unresolved incoming values: TempSalesLineDisc."Unit of Measure Code"
@@ -2490,6 +2546,8 @@ IF condition: NOT (TempSalesLineDisc."Unit of Measure Code" IN ["Unit of Measure
 
 IF condition: TempSalesLineDisc."Starting Date" > SalesHeaderStartDate(SalesHeader,DateCaption)
 - Source: AllObjects.txt:2937501
+- Table field references:
+  - TempSalesLineDisc -> Table 7004 (Sales Line Discount).Starting Date [Field 4, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsInMinQty(TempSalesLineDisc."Unit of Measure Code",TempSalesLineDisc."Minimum Quantity")) = True -> IF (NOT (TempSalesLineDisc."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
     - Unresolved incoming values: TempSalesLineDisc."Starting Date", SalesHeader, DateCaption
@@ -2504,12 +2562,17 @@ IF condition: TempSalesLineDisc."Starting Date" > SalesHeaderStartDate(SalesHead
 
 IF condition: NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")
 - Source: AllObjects.txt:2937433
+- Table field references:
+  - TempSalesPrice -> Table 7002 (Sales Price).Unit of Measure Code [Field 5400, Code10]
+  - TempSalesPrice -> Table 7002 (Sales Price).Minimum Quantity [Field 14, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TempSalesPrice."Unit of Measure Code", TempSalesPrice."Minimum Quantity"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])
 - Source: AllObjects.txt:2937439
+- Table field references:
+  - TempSalesPrice -> Table 7002 (Sales Price).Currency Code [Field 3, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True
     - Unresolved incoming values: TempSalesPrice."Currency Code"
@@ -2519,6 +2582,8 @@ IF condition: NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])
 
 IF condition: NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])
 - Source: AllObjects.txt:2937445
+- Table field references:
+  - TempSalesPrice -> Table 7002 (Sales Price).Unit of Measure Code [Field 5400, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True
     - Unresolved incoming values: TempSalesPrice."Unit of Measure Code"
@@ -2531,6 +2596,8 @@ IF condition: NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Co
 
 IF condition: TempSalesPrice."Starting Date" > SalesHeaderStartDate(SalesHeader,DateCaption)
 - Source: AllObjects.txt:2937451
+- Table field references:
+  - TempSalesPrice -> Table 7002 (Sales Price).Starting Date [Field 4, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsInMinQty(TempSalesPrice."Unit of Measure Code",TempSalesPrice."Minimum Quantity")) = True -> IF (NOT (TempSalesPrice."Currency Code" IN ["Currency Code",''])) = True -> IF (NOT (TempSalesPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) = True
     - Unresolved incoming values: TempSalesPrice."Starting Date", SalesHeader, DateCaption
@@ -2599,6 +2666,8 @@ IF condition: DeleteItemTracking
 
 IF condition: ReservMgt.DeleteItemTrackingConfirm
 - Source: AllObjects.txt:3004693
+- Table field references:
+  - ReservMgt.DeleteItemTrackingConfirm: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ReservMgt.DeleteItemTrackingConfirm
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2613,6 +2682,8 @@ IF condition: FieldCaption <> ''
 
 IF condition: ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK
 - Source: AllObjects.txt:2791007
+- Table field references:
+  - ItemAvailByPeriods.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True
     - Unresolved incoming values: ItemAvailByPeriods.RUNMODAL, ACTION
@@ -2674,6 +2745,8 @@ IF condition: ForecastName <> ''
 
 IF condition: ItemAvailByEvent.RUNMODAL = ACTION::LookupOK
 - Source: AllObjects.txt:2790973
+- Table field references:
+  - ItemAvailByEvent.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True
     - Unresolved incoming values: ItemAvailByEvent.RUNMODAL, ACTION
@@ -2730,6 +2803,8 @@ IF condition: FieldCaption <> ''
 
 IF condition: ItemAvailByLoc.RUNMODAL = ACTION::LookupOK
 - Source: AllObjects.txt:2790990
+- Table field references:
+  - ItemAvailByLoc.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True
     - Unresolved incoming values: ItemAvailByLoc.RUNMODAL, ACTION
@@ -2815,6 +2890,8 @@ IF condition: FieldCaption <> ''
 
 IF condition: ItemAvailByVariant.RUNMODAL = ACTION::LookupOK
 - Source: AllObjects.txt:2791024
+- Table field references:
+  - ItemAvailByVariant.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True
     - Unresolved incoming values: ItemAvailByVariant.RUNMODAL, ACTION
@@ -2894,12 +2971,18 @@ IF condition: ExtTextLine.FIND('-')
 
 IF condition: NOT SalesHeader."Recalculate Invoice Disc."
 - Source: AllObjects.txt:2762984
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Recalculate Invoice Disc. [Field 56, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesHeader."Recalculate Invoice Disc."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::Amount) AND          (SalesHeader."Invoice Discount Value" = 0)
 - Source: AllObjects.txt:2762988
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Invoice Discount Calculation [Field 121, Option]
+  - SalesHeader -> Table 36 (Sales Header).Invoice Discount Value [Field 122, Decimal]
+- Option member: Invoice Discount Calculation::Amount - unverified; allowed values: None, %, Amoun
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT SalesHeader."Recalculate Invoice Disc.") = True
     - Unresolved incoming values: SalesHeader."Invoice Discount Calculation", SalesHeader."Invoice Discount Value"
@@ -2909,6 +2992,10 @@ IF condition: (SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice
 
 IF condition: (NOT SalesReceivablesSetup."Calc. Inv. Discount") AND          (SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::None)
 - Source: AllObjects.txt:2762993
+- Table field references:
+  - SalesReceivablesSetup -> Table 311 (Sales & Receivables Setup).Calc. Inv. Discount [Field 24, Boolean]
+  - SalesHeader -> Table 36 (Sales Header).Invoice Discount Calculation [Field 121, Option]
+- Option member: Invoice Discount Calculation::None - resolved; allowed values: None, %, Amoun
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT SalesHeader."Recalculate Invoice Disc.") = True -> IF ((SalesHeader."Invoice Discount Calculation" = SalesHeader."Invoice Discount Calculation"::Amount) A…) = True
     - Unresolved incoming values: SalesReceivablesSetup."Calc. Inv. Discount", SalesHeader."Invoice Discount Calculation"
@@ -2941,12 +3028,18 @@ IF condition: CurrencyCode <> ''
 
 IF condition: SalesHeader.GET(TempCurrentSalesLine."Document Type",TempCurrentSalesLine."Document No.")
 - Source: AllObjects.txt:2763171
+- Table field references:
+  - TempCurrentSalesLine -> Table 37 (Sales Line).Document Type [Field 1, Option]
+  - TempCurrentSalesLine -> Table 37 (Sales Line).Document No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TempCurrentSalesLine."Document Type", TempCurrentSalesLine."Document No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PreviousTotalSalesHeader."No." <> TempCurrentSalesLine."Document No."
 - Source: AllObjects.txt:2763178
+- Table field references:
+  - PreviousTotalSalesHeader -> Table 36 (Sales Header).No. [Field 3, Code20]
+  - TempCurrentSalesLine -> Table 37 (Sales Line).Document No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (SalesHeader.GET(TempCurrentSalesLine."Document Type",TempCurrentSalesLine."Document No.")) = True
     - Unresolved incoming values: PreviousTotalSalesHeader."No.", TempCurrentSalesLine."Document No."
@@ -3001,6 +3094,8 @@ IF condition: FromPricesInclVAT
 
 CASE condition: VATPostingSetup."VAT Calculation Type"
 - Source: AllObjects.txt:2937364
+- Table field references:
+  - VATPostingSetup -> Table 325 (VAT Posting Setup).VAT Calculation Type [Field 3, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
@@ -3051,6 +3146,8 @@ IF condition: PricesInCurrency
 
 IF condition: CurrentSalesLine."Qty. Shipped (Base)" <> 0
 - Source: AllObjects.txt:2995482
+- Table field references:
+  - CurrentSalesLine -> Table 37 (Sales Line).Qty. Shipped (Base) [Field 5460, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrentSalesLine."Qty. Shipped (Base)"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3094,6 +3191,9 @@ IF condition: NOT ItemTrackingExist(CalcReservEntry2)
 
 IF condition: CONFIRM(Text011,FALSE,CalcReservEntry2."Item No.",CalcReservEntry2.TextCaption)
 - Source: AllObjects.txt:3013562
+- Table field references:
+  - CalcReservEntry2 -> Table 337 (Reservation Entry).Item No. [Field 2, Code20]
+  - CalcReservEntry2.TextCaption: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ItemTrackingExist(CalcReservEntry2)) = True
     - Unresolved incoming values: Text011, CalcReservEntry2."Item No.", CalcReservEntry2.TextCaption
@@ -3105,6 +3205,10 @@ IF condition: CONFIRM(Text011,FALSE,CalcReservEntry2."Item No.",CalcReservEntry2
 
 IF condition: ((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Order Type" = ForReqLine."Ref. Order Type"::Transfer))
 - Source: AllObjects.txt:3012034
+- Table field references:
+  - CalcReservEntry -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+  - ForReqLine -> Table 246 (Requisition Line).Ref. Order Type [Field 99000905, Option]
+- Option member: Ref. Order Type::Transfer - resolved; allowed values: [, Purchase, Prod. Order, Transfer, Assembly]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE, ForReqLine."Ref. Order Type"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3120,6 +3224,10 @@ IF condition: DeleteAll
 
 IF condition: ((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ")) OR            (CalcReservEntry."Source Type" = DATABASE::"Planning Component")
 - Source: AllObjects.txt:3012044
+- Table field references:
+  - CalcReservEntry -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+  - ForReqLine -> Table 246 (Requisition Line).Planning Line Origin [Field 99000915, Option]
+- Option member: Planning Line Origin:: - unverified; allowed values: [, Action Message, Planning, Order Planning]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND           (ForReqLine."Ref. Ord…) = True -> IF (DeleteAll) = True
     - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE, ForReqLine."Planning Line Origin"
@@ -3168,6 +3276,8 @@ IF condition: NOT CalcReservEntry4.ISEMPTY
 
 IF condition: CalcReservEntry."Source Type" = DATABASE::"Planning Component"
 - Source: AllObjects.txt:3012063
+- Table field references:
+  - CalcReservEntry -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DeleteAll) = True -> IF (((CalcReservEntry."Source Type" = DATABASE::"Requisition Line") AND             (ForReqLine."Planni…) = True -> IF (TrackingMgt.DerivePlanningFilter(CalcReservEntry2,CalcReservEntry4)) = True -> IF (CalcReservEntry4.FINDFIRST) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True -> IF (NOT CalcReservEntry4.ISEMPTY) = True
     - Unresolved incoming values: CalcReservEntry."Source Type", DATABASE
@@ -3182,6 +3292,9 @@ IF condition: CalcReservEntry."Source Type" = DATABASE::"Planning Component"
 
 IF condition: NewSalesLine.Type = NewSalesLine.Type::Item
 - Source: AllObjects.txt:3010312
+- Table field references:
+  - NewSalesLine -> Table 37 (Sales Line).Type [Field 5, Option]
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewSalesLine.Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3190,6 +3303,8 @@ IF condition: NewSalesLine.Type = NewSalesLine.Type::Item
 
 IF condition: SalesHeader."Currency Code" = ''
 - Source: AllObjects.txt:18682
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Currency Code [Field 32, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesHeader."Currency Code"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3267,6 +3382,9 @@ IF condition: "Allow Invoice Disc."
 
 IF condition: SalesHeader."Invoice Discount Calculation" <> SalesHeader."Invoice Discount Calculation"::Amount
 - Source: AllObjects.txt:18766
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Invoice Discount Calculation [Field 121, Option]
+- Option member: Invoice Discount Calculation::Amount - unverified; allowed values: None, %, Amoun
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Shipment No." = '') = True -> IF ("Allow Invoice Disc.") = True
     - Unresolved incoming values: SalesHeader."Invoice Discount Calculation"
@@ -3310,14 +3428,16 @@ IF condition: "Prepayment Line"
 
 IF condition: SalesHeader."Prices Including VAT"
 - Source: AllObjects.txt:18817
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE 
     - Unresolved incoming values: SalesHeader."Prices Including VAT"
-  - Incoming path 2: IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = False -> IF ("Prepayment Line") = True
+  - Incoming path 2: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::Invoicing) -> CASE 
     - Unresolved incoming values: SalesHeader."Prices Including VAT"
-  - Incoming path 3: IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = False
+  - Incoming path 3: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::Invoicing) -> CASE 
     - Unresolved incoming values: SalesHeader."Prices Including VAT"
-  - 845 additional incoming paths omitted.
+  - 119 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "VAT Calculation Type"
@@ -3328,14 +3448,14 @@ CASE condition: "VAT Calculation Type"
 IF condition: Positive
 - Source: AllObjects.txt:18834
 - Assignment provenance: path_specific; symbolic only, not evaluated
-  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
+  - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
     - Unresolved incoming values: Positive
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Base" = 0
 - Source: AllObjects.txt:18862
 - Assignment provenance: path_specific; symbolic only, not evaluated
-  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
+  - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "VAT Calculation Type"
@@ -3346,62 +3466,67 @@ CASE condition: "VAT Calculation Type"
 IF condition: Positive
 - Source: AllObjects.txt:18881
 - Assignment provenance: path_specific; symbolic only, not evaluated
-  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
+  - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
     - Unresolved incoming values: Positive
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT "Includes Prepayment"
 - Source: AllObjects.txt:18884
 - Assignment provenance: path_specific; symbolic only, not evaluated
-  - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False
+  - Incoming path 1: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Base" = 0
 - Source: AllObjects.txt:18906
 - Assignment provenance: path_specific; symbolic only, not evaluated
-  - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
+  - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (SalesHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RoundingLineInserted
 - Source: AllObjects.txt:18917
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = True
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE 
     - Unresolved incoming values: RoundingLineInserted
-  - Incoming path 2: CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False
+  - Incoming path 2: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::Invoicing) -> CASE  -> IF (SalesHeader."Prices Including VAT") = True -> CASE  -> CASE 
     - Unresolved incoming values: RoundingLineInserted
-  - Incoming path 3: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Full VAT")
+  - Incoming path 3: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE QtyType IN (QtyType::Invoicing) -> CASE  -> IF (SalesHeader."Prices Including VAT") = True -> CASE  -> CASE 
     - Unresolved incoming values: RoundingLineInserted
-  - 11021 additional incoming paths omitted.
+  - 119 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RoundingLineInserted AND (TotalVATAmount <> 0)
 - Source: AllObjects.txt:18923
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = True -> IF (RoundingLineInserted) = True
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE 
     - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 18918)
       - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 18918
     - Unresolved incoming values: RoundingLineInserted
-  - Incoming path 2: IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False -> IF (RoundingLineInserted) = True
+  - Incoming path 2: CASE 
     - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 18918)
       - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 18918
     - Unresolved incoming values: RoundingLineInserted
-  - Incoming path 3: CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Full VAT") -> IF (RoundingLineInserted) = True
+  - Incoming path 3: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE 
     - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 18918)
       - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 18918
     - Unresolved incoming values: RoundingLineInserted
-  - 22045 additional incoming paths omitted.
+  - 119 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATAmountLine.GET(SalesLine."VAT Identifier",SalesLine."VAT Calculation Type",              SalesLine."Tax Group Code",FALSE,SalesLine."Line Amount" >= 0)
 - Source: AllObjects.txt:18924
+- Table field references:
+  - SalesLine -> Table 37 (Sales Line).VAT Identifier [Field 106, Code10]
+  - SalesLine -> Table 37 (Sales Line).VAT Calculation Type [Field 77, Option]
+  - SalesLine -> Table 37 (Sales Line).Tax Group Code [Field 87, Code10]
+  - SalesLine -> Table 37 (Sales Line).Line Amount [Field 103, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = True -> IF (RoundingLineInserted) = True -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
+  - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE  -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
     - Unresolved incoming values: SalesLine."VAT Identifier", SalesLine."VAT Calculation Type", SalesLine."Tax Group Code", SalesLine."Line Amount"
-  - Incoming path 2: IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False -> IF (RoundingLineInserted) = True -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
+  - Incoming path 2: CASE  -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
     - Unresolved incoming values: SalesLine."VAT Identifier", SalesLine."VAT Calculation Type", SalesLine."Tax Group Code", SalesLine."Line Amount"
-  - Incoming path 3: IF ("Allow Invoice Disc.") = True -> IF ("Prepayment Line") = True -> IF (SalesHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Full VAT") -> IF (RoundingLineInserted) = True -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
+  - Incoming path 3: IF (SalesHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE  -> IF (RoundingLineInserted AND (TotalVATAmount <> 0)) = True
     - Unresolved incoming values: SalesLine."VAT Identifier", SalesLine."VAT Calculation Type", SalesLine."Tax Group Code", SalesLine."Line Amount"
-  - 22045 additional incoming paths omitted.
+  - 119 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 37.UpdateVATOnLines
@@ -3414,6 +3539,8 @@ IF condition: QtyType = QtyType::Shipping
 
 IF condition: SalesHeader."Currency Code" = ''
 - Source: AllObjects.txt:18540
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Currency Code [Field 32, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyType = QtyType::Shipping) = True
     - Unresolved incoming values: SalesHeader."Currency Code"
@@ -3435,6 +3562,8 @@ IF condition: FINDSET
 
 IF condition: VATAmountLine.Modified
 - Source: AllObjects.txt:18555
+- Table field references:
+  - VATAmountLine -> Table 290 (VAT Amount Line).Modified [Field 12, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True
     - Unresolved incoming values: VATAmountLine.Modified
@@ -3477,6 +3606,8 @@ IF condition: "Allow Invoice Disc."
 
 IF condition: (VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)
 - Source: AllObjects.txt:18571
+- Table field references:
+  - VATAmountLine -> Table 290 (VAT Amount Line).Inv. Disc. Base Amount [Field 7, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True
     - LineAmountToInvoice := "Line Amount" (source line 18565)
@@ -3505,106 +3636,116 @@ IF condition: QtyType = QtyType::General
 IF condition: QtyType = QtyType::General
 - Source: AllObjects.txt:18593
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 1: CASE 
     - Unresolved incoming values: QtyType
-  - Incoming path 2: IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 2: CASE 
     - Unresolved incoming values: QtyType
-  - Incoming path 3: IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 3: CASE 
     - Unresolved incoming values: QtyType
-  - 157 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesHeader."Prices Including VAT"
 - Source: AllObjects.txt:18594
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = True
     - Unresolved incoming values: SalesHeader."Prices Including VAT"
-  - Incoming path 2: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = True
     - Unresolved incoming values: SalesHeader."Prices Including VAT"
-  - Incoming path 3: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 3: CASE  -> IF (QtyType = QtyType::General) = True
     - Unresolved incoming values: SalesHeader."Prices Including VAT"
-  - 157 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                        ("Line Amount" = 0)
 - Source: AllObjects.txt:18595
+- Table field references:
+  - VATAmountLine -> Table 290 (VAT Amount Line).Line Amount [Field 6, Decimal]
+  - VATAmountLine -> Table 290 (VAT Amount Line).Invoice Discount Amount [Field 8, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
+  - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
     - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
-  - Incoming path 2: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
+  - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
     - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
-  - Incoming path 3: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
+  - Incoming path 3: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True
     - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
-  - 157 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Full VAT"
 - Source: AllObjects.txt:18620
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
-  - Incoming path 2: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
-  - Incoming path 3: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
-  - 157 additional incoming paths omitted.
+  - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
+  - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
+  - Incoming path 3: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATAmountLine."VAT Base" = 0
 - Source: AllObjects.txt:18630
+- Table field references:
+  - VATAmountLine -> Table 290 (VAT Amount Line).VAT Base [Field 2, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
+  - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
     - Unresolved incoming values: VATAmountLine."VAT Base"
-  - Incoming path 2: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
+  - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
     - Unresolved incoming values: VATAmountLine."VAT Base"
-  - Incoming path 3: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
+  - Incoming path 3: CASE  -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = False
     - Unresolved incoming values: VATAmountLine."VAT Base"
-  - 157 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0
 - Source: AllObjects.txt:18640
+- Table field references:
+  - VATAmountLine -> Table 290 (VAT Amount Line).Line Amount [Field 6, Decimal]
+  - VATAmountLine -> Table 290 (VAT Amount Line).Invoice Discount Amount [Field 8, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False
+  - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = False
     - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
-  - Incoming path 2: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False
+  - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = False
     - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
-  - Incoming path 3: IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False
+  - Incoming path 3: CASE  -> IF (QtyType = QtyType::General) = False
     - Unresolved incoming values: VATAmountLine."Line Amount", VATAmountLine."Invoice Discount Amount"
-  - 157 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LineAmountToInvoice = 0
 - Source: AllObjects.txt:18647
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True
+  - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True -> CASE 
     - LineAmountToInvoice := "Line Amount" (source line 18565)
-  - Incoming path 2: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True
+  - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True -> CASE 
     - LineAmountToInvoice := "Line Amount" (source line 18565)
-  - Incoming path 3: IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True
+  - Incoming path 3: CASE  -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True -> CASE 
     - LineAmountToInvoice := "Line Amount" (source line 18565)
-  - 317 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyType = QtyType::General
 - Source: AllObjects.txt:18652
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True
+  - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE 
     - Unresolved incoming values: QtyType
-  - Incoming path 2: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True
+  - Incoming path 2: IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE 
     - Unresolved incoming values: QtyType
-  - Incoming path 3: IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True
+  - Incoming path 3: IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE 
     - Unresolved incoming values: QtyType
-  - 1437 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Type = Type::"Charge (Item)"
 - Source: AllObjects.txt:18658
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 1: IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE  -> IF (QtyType = QtyType::General) = True -> CASE 
     - Unresolved incoming values: Type
-  - Incoming path 2: IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 2: IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE  -> IF (QtyType = QtyType::General) = True -> CASE 
     - Unresolved incoming values: Type
-  - Incoming path 3: IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True -> IF (QtyType = QtyType::General) = True -> IF (QtyType = QtyType::General) = True -> IF (SalesHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> IF (QtyType = QtyType::General) = True
+  - Incoming path 3: IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE  -> IF (QtyType = QtyType::General) = True -> CASE 
     - Unresolved incoming values: Type
-  - 2877 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

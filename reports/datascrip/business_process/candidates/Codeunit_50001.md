@@ -1,0 +1,1435 @@
+# NAV Business Process: Codeunit 50001
+
+> Static source and dependency-graph analysis. This report does not prove runtime execution,
+> transaction commit, or actual business outcome.
+
+## 1. Analysis scope
+
+- Start: `Codeunit 50001`
+- Maximum call depth: `2`
+- Procedures discovered: `23`
+- CALL edges: `32`
+- Procedures with condition analysis: `23`
+- Table metadata loaded: `14`
+- Traversal truncated: `False`
+
+## 2. Process summary
+
+| Metric | Value |
+|---|---:|
+| Procedures | 23 |
+| Call edges | 32 |
+| Tables referenced | 12 |
+| Unresolved call targets | 0 |
+| Table usage READ | 51 |
+| Table usage VAR | 20 |
+| Table usage WRITE | 12 |
+| Source effect commit | 3 |
+| Source effect exit | 15 |
+| Source effect record_filter | 33 |
+| Source effect record_lookup | 6 |
+| Source effect record_validation | 1 |
+| Source effect record_write | 19 |
+
+## 3. Procedure call paths
+
+### Codeunit 50001.CalculatePeriodStart
+
+- Depth: 0
+- Call path: Codeunit 50001.CalculatePeriodStart
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 50 | READ | 2 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (PostingDate = CLOSINGDATE(PostingDate)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975691` — `EXIT(PostingDate);`
+- **record_filter** — CASE (DateCompression) = AnalysisView."Date Compression"::Period → IF (PostingDate <> PrevPostingDate) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975706` — `AccountingPeriod.SETRANGE("Starting Date",0D,PostingDate);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975715` — `EXIT(PostingDate);`
+
+---
+
+### Codeunit 50001.DimSetIDInFilter
+
+- Depth: 0
+- Call path: Codeunit 50001.DimSetIDInFilter
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 8
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 364 | READ | 4 |
+| Table 480 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — IF (NOT FilterIsInitialized) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975884` — `TempDimEntryBuffer.DELETEALL;`
+- **record_filter** — IF (NOT FilterIsInitialized) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975886` — `AnalysisViewFilter.SETRANGE("Analysis View Code",AnalysisView.Code);`
+- **record_lookup** — IF (NOT FilterIsInitialized) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975887` — `FiltersExist := NOT AnalysisViewFilter.ISEMPTY;`
+- **exit** — IF (NOT FiltersExist) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975890` — `EXIT(TRUE);`
+- **exit** — IF (TempDimEntryBuffer.GET(DimSetID)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975893` — `EXIT(TempDimEntryBuffer."Dimension Entry No." <> 0);`
+- **record_lookup** — IF (AnalysisViewFilter.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975897-2975900` — `REPEAT
+          IF DimSetEntry.GET(DimSetID,AnalysisViewFilter."Dimension Code") THEN
+            InFilters :=
+              InFilters AND IsValueIncludedInFilter(DimSetEntry."Dimension Value Code",AnalysisViewFilter."Dimension Value Filter")`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975910` — `TempDimEntryBuffer.INSERT;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975911` — `EXIT(InFilters);`
+
+---
+
+### Codeunit 50001.FlushAnalysisViewBudgetEntry
+
+- Depth: 0
+- Call path: Codeunit 50001.FlushAnalysisViewBudgetEntry
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 366 | READ | 1 |
+| Table 366 | WRITE | 2 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT AnalysisViewBudgetEntry.INSERT) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975776` — `AnalysisViewBudgetEntry.FIND;`
+- **record_write** — IF (NOT AnalysisViewBudgetEntry.INSERT) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975779` — `AnalysisViewBudgetEntry.MODIFY;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975782` — `TempAnalysisViewBudgetEntry.DELETEALL;`
+
+---
+
+### Codeunit 50001.FlushAnalysisViewEntry
+
+- Depth: 0
+- Call path: Codeunit 50001.FlushAnalysisViewEntry
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 365 | READ | 1 |
+| Table 365 | WRITE | 2 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT AnalysisViewEntry.INSERT) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975727` — `AnalysisViewEntry.FIND;`
+- **record_write** — IF (NOT AnalysisViewEntry.INSERT) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975758` — `AnalysisViewEntry.MODIFY;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975761` — `TempAnalysisViewEntry.DELETEALL;`
+
+---
+
+### Codeunit 50001.GetDimVal
+
+- Depth: 0
+- Call path: Codeunit 50001.GetDimVal
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (TempDimSetEntry.GET(DimSetID,DimCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975791` — `EXIT(TempDimSetEntry."Dimension Value Code");`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975799` — `TempDimSetEntry.INSERT;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975800` — `EXIT(TempDimSetEntry."Dimension Value Code");`
+
+---
+
+### Codeunit 50001.InitLastEntryNo
+
+- Depth: 0
+- Call path: Codeunit 50001.InitLastEntryNo
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975320` — `GLEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975321` — `GLBudgetEntry.RESET;`
+- **exit** — IF (LastEntryNoIsInitialized) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975323` — `EXIT;`
+- **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975325` — `COMMIT;`
+- **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975330` — `COMMIT;`
+- **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975336` — `COMMIT;`
+
+---
+
+### Codeunit 50001.InitWindow
+
+- Depth: 0
+- Call path: Codeunit 50001.InitWindow
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 50001.isEliminatedCust
+
+- Depth: 0
+- Call path: Codeunit 50001.isEliminatedCust
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 50058 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2976015` — `lRec_SetupEliminated.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2976016` — `lRec_SetupEliminated.SETRANGE("Analysis View Code",AnalysisView.Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2976017` — `lRec_SetupEliminated.SETRANGE("Eliminated Type",lRec_SetupEliminated."Eliminated Type"::Customer);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2976018` — `lRec_SetupEliminated.SETRANGE("Eliminated No.",pVar_SourceNo);`
+- **exit** — IF (NOT lRec_SetupEliminated.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2976020` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2976022` — `EXIT(FALSE);`
+
+---
+
+### Codeunit 50001.IsValueIncludedInFilter
+
+- Depth: 0
+- Call path: Codeunit 50001.IsValueIncludedInFilter
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975875` — `EXIT(FINDFIRST);`
+
+---
+
+### Codeunit 50001.SetLastBudgetEntryNo
+
+- Depth: 0
+- Call path: Codeunit 50001.SetLastBudgetEntryNo
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 363 | READ | 4 |
+| Table 363 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975856` — `AnalysisView.SETRANGE("Last Budget Entry No.",NewLastBudgetEntryNo + 1,2147483647);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975857` — `AnalysisView.SETRANGE("Include Budgets",TRUE);`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975862` — `AnalysisView2.MODIFY;`
+
+---
+
+### Codeunit 50001.Update
+
+- Depth: 0
+- Call path: Codeunit 50001.Update
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 363 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975367` — `NewAnalysisView.FIND;`
+
+---
+
+### Codeunit 50001.UpdateAll
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateAll
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 363 | READ | 6 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975344` — `AnalysisView2.SETRANGE(Blocked,FALSE);`
+- **record_filter** — IF (DirectlyFromPosting) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975346` — `AnalysisView2.SETRANGE("Update on Posting",TRUE);`
+- **exit** — IF (AnalysisView2.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975349` — `EXIT;`
+- **record_filter** — IF (DirectlyFromPosting) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975354` — `AnalysisView2.SETFILTER("Last Entry No.",'<%1',LastGLEntryNo);`
+
+---
+
+### Codeunit 50001.UpdateAnalysisViewBudgetEntry
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateAnalysisViewBudgetEntry
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **record_write** — IF (TempAnalysisViewBudgetEntry.FIND) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975676` — `TempAnalysisViewBudgetEntry.MODIFY;`
+- **record_write** — IF (TempAnalysisViewBudgetEntry.FIND) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975679` — `TempAnalysisViewBudgetEntry.INSERT;`
+
+---
+
+### Codeunit 50001.UpdateAnalysisViewEntry
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateAnalysisViewEntry
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **record_write** — IF (TempAnalysisViewEntry.FIND) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975639` — `TempAnalysisViewEntry.MODIFY;`
+- **record_write** — IF (TempAnalysisViewEntry.FIND) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975647` — `TempAnalysisViewEntry.INSERT;`
+
+---
+
+### Codeunit 50001.UpdateAnalysisViewEntryGL
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateAnalysisViewEntryGL
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **record_write** — IF (TempAnalysisViewEntry.FIND) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975969` — `TempAnalysisViewEntry.MODIFY;`
+- **record_write** — IF (TempAnalysisViewEntry.FIND) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2976001` — `TempAnalysisViewEntry.INSERT;`
+
+---
+
+### Codeunit 50001.UpdateBudgetEntries
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateBudgetEntries
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 7
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 366 | READ | 2 |
+| Table 96 | READ | 4 |
+| Table 366 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975580` — `AnalysisViewBudgetEntry.SETRANGE("Analysis View Code",AnalysisView.Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975581` — `AnalysisViewBudgetEntry.SETFILTER("Entry No.",'>%1',DeleteFromEntry);`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975582` — `AnalysisViewBudgetEntry.DELETEALL;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975583` — `AnalysisViewBudgetEntry.RESET;`
+- **record_filter** — IF (AnalysisView."Account Filter" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975586` — `GLBudgetEntry.SETFILTER("G/L Account No.",AnalysisView."Account Filter");`
+- **record_filter** — IF (AnalysisView."Business Unit Filter" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975588` — `GLBudgetEntry.SETFILTER("Business Unit Code",AnalysisView."Business Unit Filter");`
+- **exit** — IF (NOT GLBudgetEntry.FINDSET(TRUE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975590` — `EXIT;`
+
+---
+
+### Codeunit 50001.UpdateEntries
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateEntries
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 98 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975442` — `GLSetup.GET;`
+
+---
+
+### Codeunit 50001.UpdateEntriesForCFAccount
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateEntriesForCFAccount
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 8
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 364 | READ | 2 |
+| Table 365 | READ | 1 |
+| Table 847 | READ | 6 |
+| Table 365 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975536` — `AnalysisViewEntry.SETRANGE("Analysis View Code",AnalysisView.Code);`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975537` — `AnalysisViewEntry.DELETEALL;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975538` — `AnalysisViewEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975540` — `CFForecastEntry.SETFILTER("Cash Flow Account No.",'<>%1','');`
+- **record_filter** — IF (AnalysisView."Account Filter" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975543` — `CFForecastEntry.SETFILTER("Cash Flow Account No.",AnalysisView."Account Filter");`
+- **record_filter** — IF (GLSetup."Global Dimension 1 Code" <> '') THEN → IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) THEN → IF (AnalysisViewFilter."Dimension Value Filter" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975548` — `CFForecastEntry.SETFILTER("Global Dimension 1 Code",AnalysisViewFilter."Dimension Value Filter");`
+- **record_filter** — IF (GLSetup."Global Dimension 2 Code" <> '') THEN → IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")) THEN → IF (AnalysisViewFilter."Dimension Value Filter" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975552` — `CFForecastEntry.SETFILTER("Global Dimension 2 Code",AnalysisViewFilter."Dimension Value Filter");`
+- **exit** — IF (NOT CFForecastEntry.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975555` — `EXIT;`
+
+---
+
+### Codeunit 50001.UpdateEntriesForGLAccount
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateEntriesForGLAccount
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 7
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 17 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975459` — `EXIT;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975462` — `AnalysisViewGLQry.SETRANGE(AnalysisViewCode,AnalysisView.Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975463` — `AnalysisViewGLQry.SETRANGE(EntryNo,AnalysisView."Last Entry No." + 1,LastGLEntryNo);`
+- **record_filter** — IF (AnalysisView."Account Filter" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975465` — `AnalysisViewGLQry.SETFILTER(GLAccNo,'>%1','')`
+- **record_filter** — IF (AnalysisView."Account Filter" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975467` — `AnalysisViewGLQry.SETFILTER(GLAccNo,AnalysisView."Account Filter");`
+- **record_filter** — IF (AnalysisView."Business Unit Filter" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975469` — `AnalysisViewGLQry.SETFILTER(BusinessUnitCode,AnalysisView."Business Unit Filter");`
+- **record_filter** — IF ((AnalysisView."Starting Date" <> 0D)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975472` — `GLEntry.SETFILTER("Posting Date",'%1..',AnalysisView."Starting Date");`
+
+---
+
+### Codeunit 50001.UpdateEntriesForGLAccountDetailed
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateEntriesForGLAccountDetailed
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 50001.UpdateOne
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateOne
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 7
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 96 | READ | 1 |
+| Table 363 | WRITE | 3 |
+
+**Source-level effects by branch**
+
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975376` — `AnalysisView.TESTFIELD(Blocked,FALSE);`
+- **record_write** — IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") THEN → IF (Which IN [Which::"Ledger Entries",Which::Both]) THEN → IF (LastGLEntryNo > AnalysisView."Last Entry No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975401` — `AnalysisView.MODIFY;`
+- **record_filter** — IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975405` — `CFForecastEntry.RESET;`
+- **record_write** — IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975412` — `AnalysisView.MODIFY;`
+- **record_filter** — IF ((Which IN [Which::"Budget Entries",Which::Both]) AND
+         NewAnalysisView."Include Budgets") THEN → IF (LastBudgetEntryNo > AnalysisView."Last Budget Entry No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975421` — `GLBudgetEntry.RESET;`
+- **record_filter** — IF ((Which IN [Which::"Budget Entries",Which::Both]) AND
+         NewAnalysisView."Include Budgets") THEN → IF (LastBudgetEntryNo > AnalysisView."Last Budget Entry No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975422` — `GLBudgetEntry.SETRANGE("Entry No.",AnalysisView."Last Budget Entry No." + 1,LastBudgetEntryNo);`
+- **record_write** — IF ((Which IN [Which::"Budget Entries",Which::Both]) AND
+         NewAnalysisView."Include Budgets") THEN → IF (LastBudgetEntryNo > AnalysisView."Last Budget Entry No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2975427` — `AnalysisView.MODIFY;`
+
+---
+
+### Codeunit 50001.UpdateWindowCounter
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateWindowCounter
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 50001.UpdateWindowHeader
+
+- Depth: 0
+- Call path: Codeunit 50001.UpdateWindowHeader
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+## 4. Condition-to-data lineage
+
+### Codeunit 50001.CalculatePeriodStart
+
+IF condition: PostingDate = CLOSINGDATE(PostingDate)
+- Source: AllObjects.txt:2975690
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: PostingDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: DateCompression
+- Source: AllObjects.txt:2975693
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostingDate <> PrevPostingDate
+- Source: AllObjects.txt:2975704
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate = CLOSINGDATE(PostingDate)) = False -> CASE DateCompression IN (AnalysisView."Date Compression"::Period)
+    - Unresolved incoming values: PostingDate, PrevPostingDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AccountingPeriod.FINDLAST
+- Source: AllObjects.txt:2975707
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate = CLOSINGDATE(PostingDate)) = False -> CASE DateCompression IN (AnalysisView."Date Compression"::Period) -> IF (PostingDate <> PrevPostingDate) = True
+    - Unresolved incoming values: AccountingPeriod.FINDLAST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.DimSetIDInFilter
+
+IF condition: NOT FilterIsInitialized
+- Source: AllObjects.txt:2975883
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FilterIsInitialized
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT FiltersExist
+- Source: AllObjects.txt:2975889
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT FilterIsInitialized) = True
+    - FiltersExist := NOT AnalysisViewFilter.ISEMPTY (source line 2975887)
+      - Upstream AnalysisViewFilter.ISEMPTY has no tracked assignment on this path
+  - Incoming path 2: IF (NOT FilterIsInitialized) = False
+    - Unresolved incoming values: FiltersExist
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDimEntryBuffer.GET(DimSetID)
+- Source: AllObjects.txt:2975892
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = True
+    - Unresolved incoming values: DimSetID
+  - Incoming path 2: IF (NOT FilterIsInitialized) = False -> IF (NOT FiltersExist) = True
+    - Unresolved incoming values: DimSetID
+  - Incoming path 3: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = False
+    - Unresolved incoming values: DimSetID
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisViewFilter.FINDSET
+- Source: AllObjects.txt:2975896
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = True -> IF (TempDimEntryBuffer.GET(DimSetID)) = True
+    - Unresolved incoming values: AnalysisViewFilter.FINDSET
+  - Incoming path 2: IF (NOT FilterIsInitialized) = False -> IF (NOT FiltersExist) = True -> IF (TempDimEntryBuffer.GET(DimSetID)) = True
+    - Unresolved incoming values: AnalysisViewFilter.FINDSET
+  - Incoming path 3: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = False -> IF (TempDimEntryBuffer.GET(DimSetID)) = True
+    - Unresolved incoming values: AnalysisViewFilter.FINDSET
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: InFilters
+- Source: AllObjects.txt:2975906
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = True -> IF (TempDimEntryBuffer.GET(DimSetID)) = True -> IF (AnalysisViewFilter.FINDSET) = True
+    - Unresolved incoming values: InFilters
+  - Incoming path 2: IF (NOT FilterIsInitialized) = False -> IF (NOT FiltersExist) = True -> IF (TempDimEntryBuffer.GET(DimSetID)) = True -> IF (AnalysisViewFilter.FINDSET) = True
+    - Unresolved incoming values: InFilters
+  - Incoming path 3: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = False -> IF (TempDimEntryBuffer.GET(DimSetID)) = True -> IF (AnalysisViewFilter.FINDSET) = True
+    - Unresolved incoming values: InFilters
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.FlushAnalysisViewBudgetEntry
+
+IF condition: TempAnalysisViewBudgetEntry.FINDSET
+- Source: AllObjects.txt:2975771
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TempAnalysisViewBudgetEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT AnalysisViewBudgetEntry.INSERT
+- Source: AllObjects.txt:2975775
+- Table field references:
+  - AnalysisViewBudgetEntry.INSERT: unresolved (field_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempAnalysisViewBudgetEntry.FINDSET) = True
+    - Unresolved incoming values: AnalysisViewBudgetEntry.INSERT
+  - Incoming path 2: IF (TempAnalysisViewBudgetEntry.FINDSET) = False
+    - Unresolved incoming values: AnalysisViewBudgetEntry.INSERT
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.FlushAnalysisViewEntry
+
+IF condition: TempAnalysisViewEntry.FINDSET
+- Source: AllObjects.txt:2975722
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TempAnalysisViewEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT AnalysisViewEntry.INSERT
+- Source: AllObjects.txt:2975726
+- Table field references:
+  - AnalysisViewEntry.INSERT: unresolved (field_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempAnalysisViewEntry.FINDSET) = True
+    - Unresolved incoming values: AnalysisViewEntry.INSERT
+  - Incoming path 2: IF (TempAnalysisViewEntry.FINDSET) = False
+    - Unresolved incoming values: AnalysisViewEntry.INSERT
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.GetDimVal
+
+IF condition: TempDimSetEntry.GET(DimSetID,DimCode)
+- Source: AllObjects.txt:2975790
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetID, DimCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimSetEntry.GET(DimSetID,DimCode)
+- Source: AllObjects.txt:2975792
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempDimSetEntry.GET(DimSetID,DimCode)) = True
+    - Unresolved incoming values: DimSetID, DimCode
+  - Incoming path 2: IF (TempDimSetEntry.GET(DimSetID,DimCode)) = False
+    - Unresolved incoming values: DimSetID, DimCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.InitLastEntryNo
+
+IF condition: LastEntryNoIsInitialized
+- Source: AllObjects.txt:2975322
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: LastEntryNoIsInitialized
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FINDLAST
+- Source: AllObjects.txt:2975328
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (LastEntryNoIsInitialized) = True
+    - Unresolved incoming values: FINDLAST
+  - Incoming path 2: IF (LastEntryNoIsInitialized) = False
+    - Unresolved incoming values: FINDLAST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FINDLAST
+- Source: AllObjects.txt:2975334
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (LastEntryNoIsInitialized) = True -> IF (FINDLAST) = True
+    - Unresolved incoming values: FINDLAST
+  - Incoming path 2: IF (LastEntryNoIsInitialized) = False -> IF (FINDLAST) = True
+    - Unresolved incoming values: FINDLAST
+  - Incoming path 3: IF (LastEntryNoIsInitialized) = True -> IF (FINDLAST) = False
+    - Unresolved incoming values: FINDLAST
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.isEliminatedCust
+
+IF condition: NOT lRec_SetupEliminated.ISEMPTY
+- Source: AllObjects.txt:2976019
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: lRec_SetupEliminated.ISEMPTY
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.SetLastBudgetEntryNo
+
+IF condition: AnalysisView.FINDSET(TRUE,TRUE)
+- Source: AllObjects.txt:2975858
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateAll
+
+IF condition: DirectlyFromPosting
+- Source: AllObjects.txt:2975345
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DirectlyFromPosting
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView2.ISEMPTY
+- Source: AllObjects.txt:2975348
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DirectlyFromPosting) = True
+    - Unresolved incoming values: AnalysisView2.ISEMPTY
+  - Incoming path 2: IF (DirectlyFromPosting) = False
+    - Unresolved incoming values: AnalysisView2.ISEMPTY
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DirectlyFromPosting
+- Source: AllObjects.txt:2975353
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DirectlyFromPosting) = True -> IF (AnalysisView2.ISEMPTY) = True
+    - Unresolved incoming values: DirectlyFromPosting
+  - Incoming path 2: IF (DirectlyFromPosting) = False -> IF (AnalysisView2.ISEMPTY) = True
+    - Unresolved incoming values: DirectlyFromPosting
+  - Incoming path 3: IF (DirectlyFromPosting) = True -> IF (AnalysisView2.ISEMPTY) = False
+    - Unresolved incoming values: DirectlyFromPosting
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView2.FINDSET
+- Source: AllObjects.txt:2975357
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DirectlyFromPosting) = True -> IF (AnalysisView2.ISEMPTY) = True -> IF (DirectlyFromPosting) = True
+    - Unresolved incoming values: AnalysisView2.FINDSET
+  - Incoming path 2: IF (DirectlyFromPosting) = False -> IF (AnalysisView2.ISEMPTY) = True -> IF (DirectlyFromPosting) = True
+    - Unresolved incoming values: AnalysisView2.FINDSET
+  - Incoming path 3: IF (DirectlyFromPosting) = True -> IF (AnalysisView2.ISEMPTY) = False -> IF (DirectlyFromPosting) = True
+    - Unresolved incoming values: AnalysisView2.FINDSET
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateAnalysisViewBudgetEntry
+
+IF condition: GLBudgetEntry.Date < AnalysisView."Starting Date"
+- Source: AllObjects.txt:2975660
+- Table field references:
+  - GLBudgetEntry -> Table 96 (G/L Budget Entry).Date [Field 4, Date]
+  - AnalysisView -> Table 363 (Analysis View).Starting Date [Field 11, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GLBudgetEntry.Date, AnalysisView."Starting Date"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempAnalysisViewBudgetEntry."Posting Date" < AnalysisView."Starting Date"
+- Source: AllObjects.txt:2975665
+- Table field references:
+  - TempAnalysisViewBudgetEntry -> Table 366 (Analysis View Budget Entry).Posting Date [Field 9, Date]
+  - AnalysisView -> Table 363 (Analysis View).Starting Date [Field 11, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (GLBudgetEntry.Date < AnalysisView."Starting Date") = False
+    - TempAnalysisViewBudgetEntry."Posting Date" := CalculatePeriodStart(GLBudgetEntry.Date,AnalysisView."Date Compression") (source line 2975663)
+      - Upstream GLBudgetEntry.Date has no tracked assignment on this path
+      - Upstream AnalysisView."Date Compression" has no tracked assignment on this path
+    - Unresolved incoming values: AnalysisView."Starting Date"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempAnalysisViewBudgetEntry.FIND
+- Source: AllObjects.txt:2975674
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLBudgetEntry.Date < AnalysisView."Starting Date") = True
+    - Unresolved incoming values: TempAnalysisViewBudgetEntry.FIND
+  - Incoming path 2: IF (GLBudgetEntry.Date < AnalysisView."Starting Date") = False -> IF (TempAnalysisViewBudgetEntry."Posting Date" < AnalysisView."Starting Date") = True
+    - Unresolved incoming values: TempAnalysisViewBudgetEntry.FIND
+  - Incoming path 3: IF (GLBudgetEntry.Date < AnalysisView."Starting Date") = False -> IF (TempAnalysisViewBudgetEntry."Posting Date" < AnalysisView."Starting Date") = False
+    - Unresolved incoming values: TempAnalysisViewBudgetEntry.FIND
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoOfEntries >= 10000
+- Source: AllObjects.txt:2975682
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLBudgetEntry.Date < AnalysisView."Starting Date") = True -> IF (TempAnalysisViewBudgetEntry.FIND) = True
+    - Unresolved incoming values: NoOfEntries
+  - Incoming path 2: IF (GLBudgetEntry.Date < AnalysisView."Starting Date") = False -> IF (TempAnalysisViewBudgetEntry."Posting Date" < AnalysisView."Starting Date") = True -> IF (TempAnalysisViewBudgetEntry.FIND) = True
+    - Unresolved incoming values: NoOfEntries
+  - Incoming path 3: IF (GLBudgetEntry.Date < AnalysisView."Starting Date") = False -> IF (TempAnalysisViewBudgetEntry."Posting Date" < AnalysisView."Starting Date") = False -> IF (TempAnalysisViewBudgetEntry.FIND) = True
+    - Unresolved incoming values: NoOfEntries
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateAnalysisViewEntry
+
+IF condition: PostingDate < AnalysisView."Starting Date"
+- Source: AllObjects.txt:2975609
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Starting Date [Field 11, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: PostingDate, AnalysisView."Starting Date"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None
+- Source: AllObjects.txt:2975611
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Date Compression [Field 12, Option]
+- Option member: Date Compression::None - resolved; allowed values: None, Day, Week, Month, Quarter, Year, Period
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True
+    - Unresolved incoming values: AnalysisView."Date Compression"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostingDate < AnalysisView."Starting Date"
+- Source: AllObjects.txt:2975615
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Starting Date [Field 11, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = False
+    - PostingDate := CalculatePeriodStart(PostingDate,AnalysisView."Date Compression") (source line 2975614)
+      - Depends on PostingDate assigned CalculatePeriodStart(PostingDate,AnalysisView."Date Compression") at line 2975614
+      - Upstream AnalysisView."Date Compression" has no tracked assignment on this path
+    - Unresolved incoming values: AnalysisView."Starting Date"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None
+- Source: AllObjects.txt:2975617
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Date Compression [Field 12, Option]
+- Option member: Date Compression::None - resolved; allowed values: None, Day, Week, Month, Quarter, Year, Period
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = True
+    - Unresolved incoming values: AnalysisView."Date Compression"
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = False
+    - Unresolved incoming values: AnalysisView."Date Compression"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempAnalysisViewEntry.FIND
+- Source: AllObjects.txt:2975632
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True
+    - Unresolved incoming values: TempAnalysisViewEntry.FIND
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = False
+    - Unresolved incoming values: TempAnalysisViewEntry.FIND
+  - Incoming path 3: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True
+    - Unresolved incoming values: TempAnalysisViewEntry.FIND
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoOfEntries >= 10000
+- Source: AllObjects.txt:2975650
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = True
+    - Unresolved incoming values: NoOfEntries
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = False -> IF (TempAnalysisViewEntry.FIND) = True
+    - Unresolved incoming values: NoOfEntries
+  - Incoming path 3: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = True
+    - Unresolved incoming values: NoOfEntries
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateAnalysisViewEntryGL
+
+IF condition: PostingDate < AnalysisView."Starting Date"
+- Source: AllObjects.txt:2975918
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Starting Date [Field 11, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: PostingDate, AnalysisView."Starting Date"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None
+- Source: AllObjects.txt:2975920
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Date Compression [Field 12, Option]
+- Option member: Date Compression::None - resolved; allowed values: None, Day, Week, Month, Quarter, Year, Period
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True
+    - Unresolved incoming values: AnalysisView."Date Compression"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostingDate < AnalysisView."Starting Date"
+- Source: AllObjects.txt:2975924
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Starting Date [Field 11, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = False
+    - PostingDate := CalculatePeriodStart(PostingDate,AnalysisView."Date Compression") (source line 2975923)
+      - Depends on PostingDate assigned CalculatePeriodStart(PostingDate,AnalysisView."Date Compression") at line 2975923
+      - Upstream AnalysisView."Date Compression" has no tracked assignment on this path
+    - Unresolved incoming values: AnalysisView."Starting Date"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None
+- Source: AllObjects.txt:2975926
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Date Compression [Field 12, Option]
+- Option member: Date Compression::None - resolved; allowed values: None, Day, Week, Month, Quarter, Year, Period
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = True
+    - Unresolved incoming values: AnalysisView."Date Compression"
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = False
+    - Unresolved incoming values: AnalysisView."Date Compression"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempAnalysisViewEntry.FIND
+- Source: AllObjects.txt:2975944
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True
+    - Unresolved incoming values: TempAnalysisViewEntry.FIND
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = False
+    - Unresolved incoming values: TempAnalysisViewEntry.FIND
+  - Incoming path 3: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True
+    - Unresolved incoming values: TempAnalysisViewEntry.FIND
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: IsEliminated
+- Source: AllObjects.txt:2975953
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = True
+    - IsEliminated := isEliminatedCust(SourceNo) (source line 2975930)
+      - Upstream SourceNo has no tracked assignment on this path
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = False -> IF (TempAnalysisViewEntry.FIND) = True
+    - IsEliminated := isEliminatedCust(SourceNo) (source line 2975930)
+      - Upstream SourceNo has no tracked assignment on this path
+  - Incoming path 3: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = True
+    - IsEliminated := isEliminatedCust(SourceNo) (source line 2975930)
+      - Upstream SourceNo has no tracked assignment on this path
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: SubGroupType
+- Source: AllObjects.txt:2975978
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: IsEliminated
+- Source: AllObjects.txt:2975985
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = False -> CASE SubGroupType IN ('1')
+    - Unresolved incoming values: IsEliminated
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = False -> CASE SubGroupType IN ('2')
+    - Unresolved incoming values: IsEliminated
+  - Incoming path 3: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = False -> CASE SubGroupType IN ('3')
+    - Unresolved incoming values: IsEliminated
+  - 27 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoOfEntries >= 10000
+- Source: AllObjects.txt:2976004
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = True -> IF (IsEliminated) = True
+    - Unresolved incoming values: NoOfEntries
+  - Incoming path 2: IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = False -> IF (TempAnalysisViewEntry.FIND) = True -> IF (IsEliminated) = True
+    - Unresolved incoming values: NoOfEntries
+  - Incoming path 3: IF (PostingDate < AnalysisView."Starting Date") = False -> IF (PostingDate < AnalysisView."Starting Date") = True -> IF (AnalysisView."Date Compression" <> AnalysisView."Date Compression"::None) = True -> IF (TempAnalysisViewEntry.FIND) = True -> IF (IsEliminated) = True
+    - Unresolved incoming values: NoOfEntries
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateBudgetEntries
+
+IF condition: AnalysisView."Account Filter" <> ''
+- Source: AllObjects.txt:2975585
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Account Filter [Field 9, Code250]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: AnalysisView."Account Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Business Unit Filter" <> ''
+- Source: AllObjects.txt:2975587
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Business Unit Filter [Field 10, Code250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True
+    - Unresolved incoming values: AnalysisView."Business Unit Filter"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False
+    - Unresolved incoming values: AnalysisView."Business Unit Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT GLBudgetEntry.FINDSET(TRUE)
+- Source: AllObjects.txt:2975589
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True -> IF (AnalysisView."Business Unit Filter" <> '') = True
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False -> IF (AnalysisView."Business Unit Filter" <> '') = True
+  - Incoming path 3: IF (AnalysisView."Account Filter" <> '') = True -> IF (AnalysisView."Business Unit Filter" <> '') = False
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateEntries
+
+IF condition: AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account"
+- Source: AllObjects.txt:2975444
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Account Source [Field 3, Option]
+- Option member: Account Source::G/L Account - resolved; allowed values: G/L Account, Cash Flow Accoun
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: AnalysisView."Account Source"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateEntriesForCFAccount
+
+IF condition: AnalysisView."Account Filter" <> ''
+- Source: AllObjects.txt:2975542
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Account Filter [Field 9, Code250]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: AnalysisView."Account Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GLSetup."Global Dimension 1 Code" <> ''
+- Source: AllObjects.txt:2975545
+- Table field references:
+  - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 1 Code [Field 79, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True
+    - Unresolved incoming values: GLSetup."Global Dimension 1 Code"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False
+    - Unresolved incoming values: GLSetup."Global Dimension 1 Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")
+- Source: AllObjects.txt:2975546
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Code [Field 1, Code10]
+  - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 1 Code [Field 79, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True
+    - Unresolved incoming values: AnalysisView.Code, GLSetup."Global Dimension 1 Code"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False -> IF (GLSetup."Global Dimension 1 Code" <> '') = True
+    - Unresolved incoming values: AnalysisView.Code, GLSetup."Global Dimension 1 Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisViewFilter."Dimension Value Filter" <> ''
+- Source: AllObjects.txt:2975547
+- Table field references:
+  - AnalysisViewFilter -> Table 364 (Analysis View Filter).Dimension Value Filter [Field 3, Code250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True
+    - Unresolved incoming values: AnalysisViewFilter."Dimension Value Filter"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True
+    - Unresolved incoming values: AnalysisViewFilter."Dimension Value Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GLSetup."Global Dimension 2 Code" <> ''
+- Source: AllObjects.txt:2975549
+- Table field references:
+  - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 2 Code [Field 80, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True
+    - Unresolved incoming values: GLSetup."Global Dimension 2 Code"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True
+    - Unresolved incoming values: GLSetup."Global Dimension 2 Code"
+  - Incoming path 3: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = False
+    - Unresolved incoming values: GLSetup."Global Dimension 2 Code"
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")
+- Source: AllObjects.txt:2975550
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Code [Field 1, Code10]
+  - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 2 Code [Field 80, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True -> IF (GLSetup."Global Dimension 2 Code" <> '') = True
+    - Unresolved incoming values: AnalysisView.Code, GLSetup."Global Dimension 2 Code"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True -> IF (GLSetup."Global Dimension 2 Code" <> '') = True
+    - Unresolved incoming values: AnalysisView.Code, GLSetup."Global Dimension 2 Code"
+  - Incoming path 3: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = False -> IF (GLSetup."Global Dimension 2 Code" <> '') = True
+    - Unresolved incoming values: AnalysisView.Code, GLSetup."Global Dimension 2 Code"
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisViewFilter."Dimension Value Filter" <> ''
+- Source: AllObjects.txt:2975551
+- Table field references:
+  - AnalysisViewFilter -> Table 364 (Analysis View Filter).Dimension Value Filter [Field 3, Code250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True -> IF (GLSetup."Global Dimension 2 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")) = True
+    - Unresolved incoming values: AnalysisViewFilter."Dimension Value Filter"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True -> IF (GLSetup."Global Dimension 2 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")) = True
+    - Unresolved incoming values: AnalysisViewFilter."Dimension Value Filter"
+  - Incoming path 3: IF (AnalysisView."Account Filter" <> '') = True -> IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = False -> IF (GLSetup."Global Dimension 2 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")) = True
+    - Unresolved incoming values: AnalysisViewFilter."Dimension Value Filter"
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT CFForecastEntry.FIND('-')
+- Source: AllObjects.txt:2975554
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True -> IF (GLSetup."Global Dimension 2 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True
+  - Incoming path 2: IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True -> IF (GLSetup."Global Dimension 2 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True
+  - Incoming path 3: IF (GLSetup."Global Dimension 1 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 1 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = False -> IF (GLSetup."Global Dimension 2 Code" <> '') = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,GLSetup."Global Dimension 2 Code")) = True -> IF (AnalysisViewFilter."Dimension Value Filter" <> '') = True
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateEntriesForGLAccount
+
+IF condition: AnalysisView."Date Compression" = AnalysisView."Date Compression"::None
+- Source: AllObjects.txt:2975457
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Date Compression [Field 12, Option]
+- Option member: Date Compression::None - resolved; allowed values: None, Day, Week, Month, Quarter, Year, Period
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: AnalysisView."Date Compression"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Account Filter" = ''
+- Source: AllObjects.txt:2975464
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Account Filter [Field 9, Code250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = True
+    - Unresolved incoming values: AnalysisView."Account Filter"
+  - Incoming path 2: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = False
+    - Unresolved incoming values: AnalysisView."Account Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Business Unit Filter" <> ''
+- Source: AllObjects.txt:2975468
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Business Unit Filter [Field 10, Code250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = True -> IF (AnalysisView."Account Filter" = '') = True
+    - Unresolved incoming values: AnalysisView."Business Unit Filter"
+  - Incoming path 2: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = False -> IF (AnalysisView."Account Filter" = '') = True
+    - Unresolved incoming values: AnalysisView."Business Unit Filter"
+  - Incoming path 3: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = True -> IF (AnalysisView."Account Filter" = '') = False
+    - Unresolved incoming values: AnalysisView."Business Unit Filter"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (AnalysisView."Starting Date" <> 0D)
+- Source: AllObjects.txt:2975471
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Starting Date [Field 11, Date]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = True -> IF (AnalysisView."Account Filter" = '') = True -> IF (AnalysisView."Business Unit Filter" <> '') = True
+    - Unresolved incoming values: AnalysisView."Starting Date"
+  - Incoming path 2: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = False -> IF (AnalysisView."Account Filter" = '') = True -> IF (AnalysisView."Business Unit Filter" <> '') = True
+    - Unresolved incoming values: AnalysisView."Starting Date"
+  - Incoming path 3: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = True -> IF (AnalysisView."Account Filter" = '') = False -> IF (AnalysisView."Business Unit Filter" <> '') = True
+    - Unresolved incoming values: AnalysisView."Starting Date"
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateEntriesForGLAccountDetailed
+
+IF condition: AnalysisView."Account Filter" <> ''
+- Source: AllObjects.txt:2975509
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Account Filter [Field 9, Code250]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: AnalysisView."Account Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Business Unit Filter" <> ''
+- Source: AllObjects.txt:2975511
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Business Unit Filter [Field 10, Code250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True
+    - Unresolved incoming values: AnalysisView."Business Unit Filter"
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False
+    - Unresolved incoming values: AnalysisView."Business Unit Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FINDSET
+- Source: AllObjects.txt:2975514
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (AnalysisView."Account Filter" <> '') = True -> IF (AnalysisView."Business Unit Filter" <> '') = True
+    - Unresolved incoming values: FINDSET
+  - Incoming path 2: IF (AnalysisView."Account Filter" <> '') = False -> IF (AnalysisView."Business Unit Filter" <> '') = True
+    - Unresolved incoming values: FINDSET
+  - Incoming path 3: IF (AnalysisView."Account Filter" <> '') = True -> IF (AnalysisView."Business Unit Filter" <> '') = False
+    - Unresolved incoming values: FINDSET
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateOne
+
+CASE condition: TRUE
+- Source: AllObjects.txt:2975379
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account"
+- Source: AllObjects.txt:2975392
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Account Source [Field 3, Option]
+- Option member: Account Source::G/L Account - resolved; allowed values: G/L Account, Cash Flow Accoun
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE TRUE IN ((AnalysisView."Dimension 1 Code" = 'SUBGROUP'))
+    - Unresolved incoming values: AnalysisView."Account Source"
+  - Incoming path 2: CASE TRUE IN ((AnalysisView."Dimension 2 Code" = 'SUBGROUP'))
+    - Unresolved incoming values: AnalysisView."Account Source"
+  - Incoming path 3: CASE TRUE IN ((AnalysisView."Dimension 3 Code" = 'SUBGROUP'))
+    - Unresolved incoming values: AnalysisView."Account Source"
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Which IN [Which::"Ledger Entries",Which::Both]
+- Source: AllObjects.txt:2975393
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE TRUE IN ((AnalysisView."Dimension 1 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True
+    - Unresolved incoming values: Which
+  - Incoming path 2: CASE TRUE IN ((AnalysisView."Dimension 2 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True
+    - Unresolved incoming values: Which
+  - Incoming path 3: CASE TRUE IN ((AnalysisView."Dimension 3 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True
+    - Unresolved incoming values: Which
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: LastGLEntryNo > AnalysisView."Last Entry No."
+- Source: AllObjects.txt:2975394
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Last Entry No. [Field 4, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE TRUE IN ((AnalysisView."Dimension 1 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True
+    - Unresolved incoming values: LastGLEntryNo, AnalysisView."Last Entry No."
+  - Incoming path 2: CASE TRUE IN ((AnalysisView."Dimension 2 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True
+    - Unresolved incoming values: LastGLEntryNo, AnalysisView."Last Entry No."
+  - Incoming path 3: CASE TRUE IN ((AnalysisView."Dimension 3 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True
+    - Unresolved incoming values: LastGLEntryNo, AnalysisView."Last Entry No."
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (Which IN [Which::"Budget Entries",Which::Both]) AND          NewAnalysisView."Include Budgets"
+- Source: AllObjects.txt:2975415
+- Table field references:
+  - NewAnalysisView -> Table 363 (Analysis View).Include Budgets [Field 17, Boolean]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE TRUE IN ((AnalysisView."Dimension 1 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True -> IF (LastGLEntryNo > AnalysisView."Last Entry No.") = True
+    - Unresolved incoming values: Which, NewAnalysisView."Include Budgets"
+  - Incoming path 2: CASE TRUE IN ((AnalysisView."Dimension 2 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True -> IF (LastGLEntryNo > AnalysisView."Last Entry No.") = True
+    - Unresolved incoming values: Which, NewAnalysisView."Include Budgets"
+  - Incoming path 3: CASE TRUE IN ((AnalysisView."Dimension 3 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True -> IF (LastGLEntryNo > AnalysisView."Last Entry No.") = True
+    - Unresolved incoming values: Which, NewAnalysisView."Include Budgets"
+  - 17 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: LastBudgetEntryNo > AnalysisView."Last Budget Entry No."
+- Source: AllObjects.txt:2975418
+- Table field references:
+  - AnalysisView -> Table 363 (Analysis View).Last Budget Entry No. [Field 5, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE TRUE IN ((AnalysisView."Dimension 1 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True -> IF (LastGLEntryNo > AnalysisView."Last Entry No.") = True -> IF ((Which IN [Which::"Budget Entries",Which::Both]) AND          NewAnalysisView."Include Budgets") = True
+    - Unresolved incoming values: LastBudgetEntryNo, AnalysisView."Last Budget Entry No."
+  - Incoming path 2: CASE TRUE IN ((AnalysisView."Dimension 2 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True -> IF (LastGLEntryNo > AnalysisView."Last Entry No.") = True -> IF ((Which IN [Which::"Budget Entries",Which::Both]) AND          NewAnalysisView."Include Budgets") = True
+    - Unresolved incoming values: LastBudgetEntryNo, AnalysisView."Last Budget Entry No."
+  - Incoming path 3: CASE TRUE IN ((AnalysisView."Dimension 3 Code" = 'SUBGROUP')) -> IF (AnalysisView."Account Source" = AnalysisView."Account Source"::"G/L Account") = True -> IF (Which IN [Which::"Ledger Entries",Which::Both]) = True -> IF (LastGLEntryNo > AnalysisView."Last Entry No.") = True -> IF ((Which IN [Which::"Budget Entries",Which::Both]) AND          NewAnalysisView."Include Budgets") = True
+    - Unresolved incoming values: LastBudgetEntryNo, AnalysisView."Last Budget Entry No."
+  - 17 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 50001.UpdateWindowCounter
+
+IF condition: (WinTime2 > WinTime1 + 1000) OR (EntryNo = WinLastEntryNo)
+- Source: AllObjects.txt:2975819
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - WinTime2 := TIME (source line 2975818)
+      - Upstream TIME has no tracked assignment on this path
+    - Unresolved incoming values: WinTime1, EntryNo, WinLastEntryNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WinLastEntryNo <> 0
+- Source: AllObjects.txt:2975820
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((WinTime2 > WinTime1 + 1000) OR (EntryNo = WinLastEntryNo)) = True
+    - Unresolved incoming values: WinLastEntryNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WinTime2 <> WinTime1
+- Source: AllObjects.txt:2975824
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((WinTime2 > WinTime1 + 1000) OR (EntryNo = WinLastEntryNo)) = True -> IF (WinLastEntryNo <> 0) = True
+    - Unresolved incoming values: WinTime2, WinTime1
+  - Incoming path 2: IF ((WinTime2 > WinTime1 + 1000) OR (EntryNo = WinLastEntryNo)) = True -> IF (WinLastEntryNo <> 0) = False
+    - WinTime2 := TIME (source line 2975818)
+      - Upstream TIME has no tracked assignment on this path
+    - Unresolved incoming values: WinTime1
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WinTime2 <> WinTime0
+- Source: AllObjects.txt:2975826
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((WinTime2 > WinTime1 + 1000) OR (EntryNo = WinLastEntryNo)) = True -> IF (WinLastEntryNo <> 0) = True -> IF (WinTime2 <> WinTime1) = True
+    - Unresolved incoming values: WinTime2, WinTime0
+  - Incoming path 2: IF ((WinTime2 > WinTime1 + 1000) OR (EntryNo = WinLastEntryNo)) = True -> IF (WinLastEntryNo <> 0) = False -> IF (WinTime2 <> WinTime1) = True
+    - Unresolved incoming values: WinTime2, WinTime0
+  - Incoming path 3: IF ((WinTime2 > WinTime1 + 1000) OR (EntryNo = WinLastEntryNo)) = True -> IF (WinLastEntryNo <> 0) = True -> IF (WinTime2 <> WinTime1) = False
+    - Unresolved incoming values: WinTime2, WinTime0
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+
+This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
+
+## 5. Aggregate table usage
+
+| Table | Usage | Count | New vs original |
+|---|---|---:|---:|
+| Table 17 — G/L Entry | READ | 1 | 1 |
+| Table 352 — Default Dimension | READ | 3 | 1 |
+| Table 363 — Analysis View | READ | 14 | 1 |
+| Table 364 — Analysis View Filter | READ | 6 | 1 |
+| Table 365 — Analysis View Entry | READ | 2 | 1 |
+| Table 366 — Analysis View Budget Entry | READ | 3 | 1 |
+| Table 480 — Dimension Set Entry | READ | 2 | 1 |
+| Table 50 — Accounting Period | READ | 2 | 1 |
+| Table 50058 — Eliminated Setup Analys. View | READ | 4 | 1 |
+| Table 847 — Cash Flow Forecast Entry | READ | 6 | 1 |
+| Table 96 — G/L Budget Entry | READ | 5 | 1 |
+| Table 98 — General Ledger Setup | READ | 3 | 1 |
+| Table 17 — G/L Entry | VAR | 2 | 1 |
+| Table 352 — Default Dimension | VAR | 1 | 1 |
+| Table 363 — Analysis View | VAR | 7 | 1 |
+| Table 364 — Analysis View Filter | VAR | 1 | 1 |
+| Table 365 — Analysis View Entry | VAR | 1 | 1 |
+| Table 366 — Analysis View Budget Entry | VAR | 1 | 1 |
+| Table 480 — Dimension Set Entry | VAR | 1 | 1 |
+| Table 50 — Accounting Period | VAR | 1 | 1 |
+| Table 50058 — Eliminated Setup Analys. View | VAR | 1 | 1 |
+| Table 847 — Cash Flow Forecast Entry | VAR | 1 | 1 |
+| Table 96 — G/L Budget Entry | VAR | 1 | 1 |
+| Table 98 — General Ledger Setup | VAR | 2 | 1 |
+| Table 352 — Default Dimension | WRITE | 1 | 1 |
+| Table 363 — Analysis View | WRITE | 4 | 1 |
+| Table 365 — Analysis View Entry | WRITE | 3 | 1 |
+| Table 366 — Analysis View Budget Entry | WRITE | 3 | 1 |
+| Table 98 — General Ledger Setup | WRITE | 1 | 1 |
+
+## 6. Unresolved call targets
+
+No unresolved object-level CALL targets were reported.
+
+## 7. Custom/standard NAV boundaries
+
+No cross-origin procedure CALL transitions were found in the traced subgraph.
+
+## 8. Evidence limitations
+
+- Only CALL edges already present in the dependency graph are traversed.
+- CALL edges targeting object nodes (for example Var.RUN) are reported as unresolved targets, not expanded into guessed procedures.
+- Calls absent from the graph, dynamic dispatch, triggers and implicit side effects are not discovered.
+- Missing or ambiguous source exports are reported rather than inferred.
+- Depth is measured in procedure-call edges; starting all procedures of an object begins at depth zero.
+- Each procedure has one shortest first-discovered call_path; alternate paths are retained in call_edges, not collapsed into a single asserted execution path.
+- Branch-effect counts are syntactic source occurrences, not execution counts.
+- A source-level MODIFY/INSERT/DELETE is not proof that the database change committed.
+- Record filter and snapshot conclusions require explicit supported input values; absent values remain unknown.
+- Assignment provenance reports visible symbolic assignments only; unknown calls, VAR side effects, and implicit NAV behavior may make values unresolved.
+
+## 9. Reproducibility
+
+The companion JSON file contains the full trace payload, including source-resolution status,
+condition trees, assignment/filter analysis, graph edges, and branch-effect evidence.

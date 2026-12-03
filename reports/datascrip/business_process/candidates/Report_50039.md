@@ -10,7 +10,7 @@
 - Procedures discovered: `8`
 - CALL edges: `8`
 - Procedures with condition analysis: `8`
-- Table metadata loaded: `0`
+- Table metadata loaded: `13`
 - Traversal truncated: `False`
 
 ## 2. Process summary
@@ -411,34 +411,34 @@ IF condition: LResource.FIND('-')
 IF condition: ValueEntryPostingDateFilter <> ''
 - Source: AllObjects.txt:1939933
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True
+  - Incoming path 1: CASE 
     - Unresolved incoming values: ValueEntryPostingDateFilter
-  - Incoming path 2: IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True
+  - Incoming path 2: CASE 
     - Unresolved incoming values: ValueEntryPostingDateFilter
-  - Incoming path 3: IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True
+  - Incoming path 3: CASE 
     - Unresolved incoming values: ValueEntryPostingDateFilter
-  - 253 additional incoming paths omitted.
+  - 125 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResLedgerEntry.FIND('-')
 - Source: AllObjects.txt:1939935
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True -> IF (ValueEntryPostingDateFilter <> '') = True
-  - Incoming path 2: IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True -> IF (ValueEntryPostingDateFilter <> '') = True
-  - Incoming path 3: IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True -> IF (ValueEntryPostingDateFilter <> '') = True
-  - 509 additional incoming paths omitted.
+  - Incoming path 1: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE 
+  - Incoming path 2: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE 
+  - Incoming path 3: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE 
+  - 125 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LTotalQty <> 0)
 - Source: AllObjects.txt:1939940
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LResLedgerEntry.FIND('-')) = True
+  - Incoming path 1: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE  -> IF (LResLedgerEntry.FIND('-')) = True -> CASE 
     - Unresolved incoming values: LTotalQty
-  - Incoming path 2: IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LResLedgerEntry.FIND('-')) = True
+  - Incoming path 2: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE  -> IF (LResLedgerEntry.FIND('-')) = True -> CASE 
     - Unresolved incoming values: LTotalQty
-  - Incoming path 3: IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LResource.FIND('-')) = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LResLedgerEntry.FIND('-')) = True
+  - Incoming path 3: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE  -> IF (LResLedgerEntry.FIND('-')) = True -> CASE 
     - Unresolved incoming values: LTotalQty
-  - 1021 additional incoming paths omitted.
+  - 125 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5700.GetSalesFilter2
@@ -458,6 +458,8 @@ IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
 
 IF condition: UserSetup."Sales Resp. Ctr. Filter" <> ''
 - Source: AllObjects.txt:2881342
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Sales Resp. Ctr. Filter [Field 5700, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
     - Unresolved incoming values: UserSetup."Sales Resp. Ctr. Filter"

@@ -10,7 +10,7 @@
 - Procedures discovered: `8`
 - CALL edges: `6`
 - Procedures with condition analysis: `8`
-- Table metadata loaded: `0`
+- Table metadata loaded: `15`
 - Traversal truncated: `False`
 
 ## 2. Process summary
@@ -155,6 +155,9 @@
 
 IF condition: recSubGroup.GET(ItemGroupTotBuffer."Item Category Code",ItemGroupTotBuffer."Product Group Code")
 - Source: AllObjects.txt:2089773
+- Table field references:
+  - ItemGroupTotBuffer -> Table 50000 (Item Group Total Buffer).Item Category Code [Field 2, Code10]
+  - ItemGroupTotBuffer -> Table 50000 (Item Group Total Buffer).Product Group Code [Field 3, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemGroupTotBuffer."Item Category Code", ItemGroupTotBuffer."Product Group Code"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -184,6 +187,8 @@ IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
 
 IF condition: UserSetup."Sales Resp. Ctr. Filter" <> ''
 - Source: AllObjects.txt:2881342
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Sales Resp. Ctr. Filter [Field 5700, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
     - Unresolved incoming values: UserSetup."Sales Resp. Ctr. Filter"

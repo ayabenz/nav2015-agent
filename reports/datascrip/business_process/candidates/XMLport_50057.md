@@ -1,0 +1,638 @@
+# NAV Business Process: XMLport 50057
+
+> Static source and dependency-graph analysis. This report does not prove runtime execution,
+> transaction commit, or actual business outcome.
+
+## 1. Analysis scope
+
+- Start: `XMLport 50057`
+- Maximum call depth: `2`
+- Procedures discovered: `12`
+- CALL edges: `7`
+- Procedures with condition analysis: `12`
+- Table metadata loaded: `92`
+- Traversal truncated: `False`
+
+## 2. Process summary
+
+| Metric | Value |
+|---|---:|
+| Procedures | 12 |
+| Call edges | 7 |
+| Tables referenced | 94 |
+| Unresolved call targets | 0 |
+| Table usage READ | 663 |
+| Table usage REF | 35 |
+| Table usage SOURCE | 3 |
+| Table usage VAR | 399 |
+| Table usage WRITE | 105 |
+| Source effect error | 2 |
+| Source effect exit | 5 |
+| Source effect record_calculation | 3 |
+| Source effect record_filter | 16 |
+| Source effect record_lookup | 1 |
+| Source effect record_write | 2 |
+
+## 3. Procedure call paths
+
+### XMLport 50057.CalcCreditLimitLCY
+
+- Depth: 0
+- Call path: XMLport 50057.CalcCreditLimitLCY
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 18 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF ((NoCust <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3030956` — `recCust.SETRANGE("No.",NoCust);`
+- **record_filter** — IF ((NoCust <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3030957` — `recCust.SETFILTER("Date Filter",'..%1',WORKDATE);`
+- **record_calculation** — IF ((NoCust <> '')) THEN → IF (recCust.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3030960` — `recCust.CALCFIELDS("Balance (LCY)","Outstanding Orders (LCY)","Shipped Not Invoiced (LCY)");`
+- **error** — IF ((NoCust <> '')) THEN → IF (recCust.FINDFIRST) THEN → IF (recCust."Credit Limit (LCY)" > 0) THEN → IF (CustCreditAmountLCY > recCust."Credit Limit (LCY)") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3030989-3030996` — `ERROR('COS Melebihi Kredit Limit...'
+                     + '\Balance (LCY) : '+ FORMAT(recCust."Balance (LCY)")
+                     + '\Outstanding Amt. LCY : '+ FORMAT(OrderAmountTotalLCY)
+                     + '\Shipped/Ret.Rcd. Not : '+ FORMAT((recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY))
+                     + '\Current Amount (LCY) : '+ FORMAT(OrderAmountThisOrderLCY)
+                     + '\Total Amount (LCY)   : '+ FORMAT(CustCreditAmountLCY)
+                     + '\Credit Limit (LCY)   : '+ FORMAT(recCust."Credit Limit (LCY)")
+                     );`
+
+---
+
+### XMLport 50057.CalcOverdueBalanceLCY
+
+- Depth: 0
+- Call path: XMLport 50057.CalcOverdueBalanceLCY
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### XMLport 50057.CalcReturnAmounts
+
+- Depth: 0
+- Call path: XMLport 50057.CalcReturnAmounts
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3031013` — `SalesLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3031014` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3031015` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3031016` — `SalesLine.SETRANGE("Bill-to Customer No.",NoCust);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3031017` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
+
+---
+
+### XMLport 50057.SalesLineShowWarning
+
+- Depth: 0
+- Call path: XMLport 50057.SalesLineShowWarning
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### XMLport 50057.SelectStr2
+
+- Depth: 0
+- Call path: XMLport 50057.SelectStr2
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (SplitCounter = number) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3031055` — `ExitValue += FORMAT(options[i]);`
+
+---
+
+### XMLport 50057.SetNomorSO
+
+- Depth: 0
+- Call path: XMLport 50057.SetNomorSO
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### XMLport 50057.strReplace
+
+- Depth: 0
+- Call path: XMLport 50057.strReplace
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3030948` — `EXIT (st)`
+
+---
+
+### Codeunit 312.SalesLineManualCheck
+
+- Depth: 1
+- Call path: XMLport 50057 → Codeunit 312.SalesLineManualCheck
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 7600.CheckDateStatus
+
+- Depth: 1
+- Call path: XMLport 50057 → Codeunit 7600.CheckDateStatus
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 7601 | READ | 3 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2961291` — `BaseCalChange.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2961292` — `BaseCalChange.SETRANGE("Base Calendar Code",CalendarCode);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2961299` — `EXIT(BaseCalChange.Nonworking);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2961304` — `EXIT(BaseCalChange.Nonworking);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2961311` — `EXIT(BaseCalChange.Nonworking);`
+
+---
+
+### Codeunit 80.CalcInsentifTambahanLineAmt2
+
+- Depth: 1
+- Call path: XMLport 50057 → Codeunit 80.CalcInsentifTambahanLineAmt2
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 7
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 36 | READ | 1 |
+| Table 37 | READ | 5 |
+| Table 36 | WRITE | 1 |
+| Table 37 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2772316` — `SalesLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2772317` — `SalesLine.SETRANGE(SalesLine."Document Type", RecSlsHeader."Document Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2772318` — `SalesLine.SETFILTER(SalesLine."Document No.", RecSlsHeader."No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2772320` — `SalesLine.SETFILTER(SalesLine.Type, '<>%1', SalesLine.Type::" ");`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2772332` — `SalesLine.MODIFY;`
+- **record_lookup** — IF (tipe = 2) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2772340` — `SalesHeader.GET(RecSlsHeader."Document Type", RecSlsHeader."No.");`
+- **record_write** — IF (tipe = 2) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2772342` — `SalesHeader.MODIFY;`
+
+---
+
+### Codeunit 312.CalcReturnAmounts
+
+- Depth: 2
+- Call path: XMLport 50057 → Codeunit 312.SalesLineManualCheck → Codeunit 312.CalcReturnAmounts
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2788214` — `SalesLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2788215` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2788216` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2788217` — `SalesLine.SETRANGE("Bill-to Customer No.",NoCust);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:2788218` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
+
+---
+
+### Page 343.SalesLineShowError
+
+- Depth: 2
+- Call path: XMLport 50057 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — IF (SalesLineShowWarning(SalesLine)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3113541-3113548` — `ERROR('COS Melebihi Kredit Limit...'
+             + '\\Balance (LCY) : '+ FORMAT("Balance (LCY)")
+             + '\Outstanding Amt. LCY : '+ FORMAT(OrderAmountTotalLCY)
+             + '\Shipped/Ret.Rcd. Not : '+ FORMAT(ShippedRetRcdNotIndLCY)
+             + '\Current Amount (LCY) : '+ FORMAT(OrderAmountThisOrderLCY)
+             + '\Total Amount (LCY)   : '+ FORMAT(CustCreditAmountLCY)
+             + '\Credit Limit (LCY)   : '+ FORMAT("Credit Limit (LCY)")
+             );`
+
+---
+
+## 4. Condition-to-data lineage
+
+### XMLport 50057.CalcCreditLimitLCY
+
+IF condition: (NoCust <> '')
+- Source: AllObjects.txt:3030955
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NoCust
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: recCust.FINDFIRST
+- Source: AllObjects.txt:3030958
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((NoCust <> '')) = True
+    - Unresolved incoming values: recCust.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (OrderAmountTotalLCY > 0)
+- Source: AllObjects.txt:3030969
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True
+    - Unresolved incoming values: OrderAmountTotalLCY
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: recCust."Credit Limit (LCY)" > 0
+- Source: AllObjects.txt:3030987
+- Table field references:
+  - recCust -> Table 18 (Customer).Credit Limit (LCY) [Field 20, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True -> IF ((OrderAmountTotalLCY > 0)) = True
+    - Unresolved incoming values: recCust."Credit Limit (LCY)"
+  - Incoming path 2: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True -> IF ((OrderAmountTotalLCY > 0)) = False
+    - Unresolved incoming values: recCust."Credit Limit (LCY)"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustCreditAmountLCY > recCust."Credit Limit (LCY)"
+- Source: AllObjects.txt:3030988
+- Table field references:
+  - recCust -> Table 18 (Customer).Credit Limit (LCY) [Field 20, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True -> IF ((OrderAmountTotalLCY > 0)) = True -> IF (recCust."Credit Limit (LCY)" > 0) = True
+    - CustCreditAmountLCY := recCust."Balance (LCY)" +               (recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY) +               OrderAmountTotalLCY + OrderAmountThisOrderLCY (source line 3030974)
+      - Upstream recCust."Balance (LCY)" has no tracked assignment on this path
+      - Upstream recCust."Shipped Not Invoiced (LCY)" has no tracked assignment on this path
+    - Unresolved incoming values: recCust."Credit Limit (LCY)"
+  - Incoming path 2: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True -> IF ((OrderAmountTotalLCY > 0)) = False -> IF (recCust."Credit Limit (LCY)" > 0) = True
+    - CustCreditAmountLCY := recCust."Balance (LCY)" +               (recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY) +               OrderAmountTotalLCY + OrderAmountThisOrderLCY (source line 3030974)
+      - Upstream recCust."Balance (LCY)" has no tracked assignment on this path
+      - Upstream recCust."Shipped Not Invoiced (LCY)" has no tracked assignment on this path
+    - Unresolved incoming values: recCust."Credit Limit (LCY)"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### XMLport 50057.SelectStr2
+
+IF condition: SplitCounter = number
+- Source: AllObjects.txt:3031054
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SplitCounter, number
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 7600.CheckDateStatus
+
+IF condition: BaseCalChange.FINDSET
+- Source: AllObjects.txt:2961293
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: BaseCalChange.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 80.CalcInsentifTambahanLineAmt2
+
+IF condition: SalesLine.FIND('-')
+- Source: AllObjects.txt:2772322
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: tipe = 2
+- Source: AllObjects.txt:2772339
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesLine.FIND('-')) = True
+    - Unresolved incoming values: tipe
+  - Incoming path 2: IF (SalesLine.FIND('-')) = False
+    - Unresolved incoming values: tipe
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.SalesLineShowError
+
+IF condition: SalesLineShowWarning(SalesLine)
+- Source: AllObjects.txt:3113539
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesLine
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+
+This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
+
+## 5. Aggregate table usage
+
+| Table | Usage | Count | New vs original |
+|---|---|---:|---:|
+| Table 110 — Sales Shipment Header | READ | 1 | 0 |
+| Table 111 — Sales Shipment Line | READ | 18 | 0 |
+| Table 112 — Sales Invoice Header | READ | 5 | 1 |
+| Table 113 — Sales Invoice Line | READ | 10 | 1 |
+| Table 114 — Sales Cr.Memo Header | READ | 3 | 1 |
+| Table 115 — Sales Cr.Memo Line | READ | 10 | 1 |
+| Table 14 — Location | READ | 5 | 0 |
+| Table 15 — G/L Account | READ | 2 | 0 |
+| Table 156 — Resource | READ | 1 | 1 |
+| Table 17 — G/L Entry | READ | 13 | 1 |
+| Table 18 — Customer | READ | 33 | 1 |
+| Table 21 — Cust. Ledger Entry | READ | 4 | 0 |
+| Table 222 — Ship-to Address | READ | 1 | 0 |
+| Table 23 — Vendor | READ | 6 | 0 |
+| Table 230 — Source Code | READ | 1 | 0 |
+| Table 242 — Source Code Setup | READ | 2 | 0 |
+| Table 252 — General Posting Setup | READ | 2 | 0 |
+| Table 27 — Item | READ | 6 | 1 |
+| Table 308 — No. Series | READ | 2 | 1 |
+| Table 309 — No. Series Line | READ | 8 | 1 |
+| Table 311 — Sales & Receivables Setup | READ | 10 | 0 |
+| Table 312 — Purchases & Payables Setup | READ | 1 | 0 |
+| Table 313 — Inventory Setup | READ | 1 | 0 |
+| Table 32 — Item Ledger Entry | READ | 26 | 1 |
+| Table 325 — VAT Posting Setup | READ | 1 | 0 |
+| Table 336 — Tracking Specification | READ | 3 | 0 |
+| Table 337 — Reservation Entry | READ | 16 | 0 |
+| Table 36 — Sales Header | READ | 29 | 1 |
+| Table 37 — Sales Line | READ | 232 | 1 |
+| Table 38 — Purchase Header | READ | 4 | 0 |
+| Table 39 — Purchase Line | READ | 4 | 0 |
+| Table 4 — Currency | READ | 2 | 0 |
+| Table 409 — SMTP Mail Setup | READ | 1 | 1 |
+| Table 410 — IC G/L Account | READ | 1 | 0 |
+| Table 413 — IC Partner | READ | 3 | 0 |
+| Table 420 — Handled IC Inbox Trans. | READ | 3 | 0 |
+| Table 43 — Purch. Comment Line | READ | 4 | 0 |
+| Table 44 — Sales Comment Line | READ | 7 | 0 |
+| Table 454 — Approval Entry | READ | 5 | 0 |
+| Table 50002 — Stamp Duty Setup | READ | 3 | 1 |
+| Table 50010 — External Document Line | READ | 5 | 1 |
+| Table 50016 — Sales Item Customer Register | READ | 1 | 1 |
+| Table 50031 — Penerimaan Barang Header | READ | 2 | 1 |
+| Table 5092 — Opportunity | READ | 5 | 0 |
+| Table 5093 — Opportunity Entry | READ | 4 | 0 |
+| Table 5600 — Fixed Asset | READ | 1 | 0 |
+| Table 5611 — Depreciation Book | READ | 1 | 0 |
+| Table 5765 — Warehouse Request | READ | 5 | 0 |
+| Table 5769 — Warehouse Setup | READ | 1 | 0 |
+| Table 5770 — Warehouse Comment Line | READ | 5 | 1 |
+| Table 5790 — Shipping Agent Services | READ | 4 | 0 |
+| Table 5802 — Value Entry | READ | 10 | 1 |
+| Table 5809 — Item Charge Assignment (Sales) | READ | 27 | 0 |
+| Table 5900 — Service Header | READ | 1 | 0 |
+| Table 5902 — Service Line | READ | 8 | 0 |
+| Table 5911 — Service Mgt. Setup | READ | 3 | 0 |
+| Table 5941 — Service Item Component | READ | 1 | 0 |
+| Table 6502 — Item Tracking Code | READ | 1 | 0 |
+| Table 6507 — Item Entry Relation | READ | 2 | 0 |
+| Table 6661 — Return Receipt Line | READ | 13 | 0 |
+| Table 7316 — Warehouse Receipt Header | READ | 2 | 0 |
+| Table 7317 — Warehouse Receipt Line | READ | 14 | 0 |
+| Table 7320 — Warehouse Shipment Header | READ | 3 | 0 |
+| Table 7321 — Warehouse Shipment Line | READ | 14 | 0 |
+| Table 7601 — Base Calendar Change | READ | 10 | 1 |
+| Table 7602 — Customized Calendar Change | READ | 11 | 0 |
+| Table 79 — Company Information | READ | 5 | 0 |
+| Table 900 — Assembly Header | READ | 1 | 0 |
+| Table 904 — Assemble-to-Order Link | READ | 1 | 0 |
+| Table 91 — User Setup | READ | 2 | 1 |
+| Table 914 — Posted Assemble-to-Order Link | READ | 1 | 0 |
+| Table 92 — Customer Posting Group | READ | 7 | 1 |
+| Table 98 — General Ledger Setup | READ | 3 | 1 |
+| Table 110 — Sales Shipment Header | REF | 1 | 0 |
+| Table 111 — Sales Shipment Line | REF | 1 | 0 |
+| Table 112 — Sales Invoice Header | REF | 1 | 0 |
+| Table 113 — Sales Invoice Line | REF | 1 | 0 |
+| Table 114 — Sales Cr.Memo Header | REF | 1 | 0 |
+| Table 120 — Purch. Rcpt. Header | REF | 1 | 0 |
+| Table 121 — Purch. Rcpt. Line | REF | 1 | 0 |
+| Table 13 — Salesperson/Purchaser | REF | 1 | 0 |
+| Table 167 — Job | REF | 1 | 0 |
+| Table 18 — Customer | REF | 1 | 0 |
+| Table 36 — Sales Header | REF | 2 | 0 |
+| Table 37 — Sales Line | REF | 17 | 0 |
+| Table 39 — Purchase Line | REF | 2 | 0 |
+| Table 5071 — Campaign | REF | 1 | 0 |
+| Table 5714 — Responsibility Center | REF | 1 | 0 |
+| Table 6660 — Return Receipt Header | REF | 1 | 0 |
+| Table 6661 — Return Receipt Line | REF | 1 | 0 |
+| Table 18 — Customer | SOURCE | 1 | 0 |
+| Table 36 — Sales Header | SOURCE | 1 | 0 |
+| Table 37 — Sales Line | SOURCE | 1 | 1 |
+| Table 110 — Sales Shipment Header | VAR | 5 | 0 |
+| Table 111 — Sales Shipment Line | VAR | 13 | 0 |
+| Table 112 — Sales Invoice Header | VAR | 10 | 0 |
+| Table 113 — Sales Invoice Line | VAR | 4 | 0 |
+| Table 114 — Sales Cr.Memo Header | VAR | 7 | 0 |
+| Table 115 — Sales Cr.Memo Line | VAR | 3 | 0 |
+| Table 120 — Purch. Rcpt. Header | VAR | 1 | 0 |
+| Table 121 — Purch. Rcpt. Line | VAR | 1 | 0 |
+| Table 130 — Incoming Document | VAR | 1 | 0 |
+| Table 14 — Location | VAR | 2 | 0 |
+| Table 15 — G/L Account | VAR | 2 | 0 |
+| Table 156 — Resource | VAR | 1 | 1 |
+| Table 17 — G/L Entry | VAR | 3 | 0 |
+| Table 18 — Customer | VAR | 17 | 1 |
+| Table 207 — Res. Journal Line | VAR | 1 | 0 |
+| Table 21 — Cust. Ledger Entry | VAR | 5 | 0 |
+| Table 222 — Ship-to Address | VAR | 1 | 0 |
+| Table 23 — Vendor | VAR | 2 | 0 |
+| Table 230 — Source Code | VAR | 1 | 0 |
+| Table 242 — Source Code Setup | VAR | 1 | 0 |
+| Table 252 — General Posting Setup | VAR | 1 | 0 |
+| Table 27 — Item | VAR | 3 | 0 |
+| Table 308 — No. Series | VAR | 1 | 1 |
+| Table 309 — No. Series Line | VAR | 2 | 1 |
+| Table 311 — Sales & Receivables Setup | VAR | 4 | 1 |
+| Table 312 — Purchases & Payables Setup | VAR | 1 | 0 |
+| Table 313 — Inventory Setup | VAR | 1 | 0 |
+| Table 32 — Item Ledger Entry | VAR | 8 | 0 |
+| Table 325 — VAT Posting Setup | VAR | 1 | 0 |
+| Table 330 — Currency Exchange Rate | VAR | 2 | 0 |
+| Table 336 — Tracking Specification | VAR | 9 | 0 |
+| Table 337 — Reservation Entry | VAR | 3 | 0 |
+| Table 36 — Sales Header | VAR | 40 | 1 |
+| Table 37 — Sales Line | VAR | 130 | 1 |
+| Table 38 — Purchase Header | VAR | 1 | 0 |
+| Table 39 — Purchase Line | VAR | 2 | 0 |
+| Table 4 — Currency | VAR | 1 | 0 |
+| Table 409 — SMTP Mail Setup | VAR | 1 | 1 |
+| Table 410 — IC G/L Account | VAR | 1 | 0 |
+| Table 413 — IC Partner | VAR | 2 | 0 |
+| Table 420 — Handled IC Inbox Trans. | VAR | 1 | 0 |
+| Table 43 — Purch. Comment Line | VAR | 3 | 0 |
+| Table 44 — Sales Comment Line | VAR | 3 | 0 |
+| Table 454 — Approval Entry | VAR | 1 | 0 |
+| Table 49 — Invoice Post. Buffer | VAR | 1 | 0 |
+| Table 50002 — Stamp Duty Setup | VAR | 1 | 1 |
+| Table 50010 — External Document Line | VAR | 2 | 1 |
+| Table 50016 — Sales Item Customer Register | VAR | 1 | 1 |
+| Table 50031 — Penerimaan Barang Header | VAR | 1 | 1 |
+| Table 5092 — Opportunity | VAR | 1 | 0 |
+| Table 5093 — Opportunity Entry | VAR | 1 | 0 |
+| Table 5600 — Fixed Asset | VAR | 1 | 0 |
+| Table 5611 — Depreciation Book | VAR | 1 | 0 |
+| Table 5765 — Warehouse Request | VAR | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | VAR | 1 | 0 |
+| Table 5769 — Warehouse Setup | VAR | 1 | 0 |
+| Table 5770 — Warehouse Comment Line | VAR | 1 | 1 |
+| Table 5790 — Shipping Agent Services | VAR | 1 | 0 |
+| Table 5802 — Value Entry | VAR | 1 | 1 |
+| Table 5809 — Item Charge Assignment (Sales) | VAR | 7 | 0 |
+| Table 5900 — Service Header | VAR | 3 | 0 |
+| Table 5902 — Service Line | VAR | 3 | 0 |
+| Table 5911 — Service Mgt. Setup | VAR | 2 | 0 |
+| Table 5941 — Service Item Component | VAR | 1 | 0 |
+| Table 6502 — Item Tracking Code | VAR | 2 | 0 |
+| Table 6507 — Item Entry Relation | VAR | 5 | 0 |
+| Table 6508 — Value Entry Relation | VAR | 1 | 0 |
+| Table 6660 — Return Receipt Header | VAR | 3 | 0 |
+| Table 6661 — Return Receipt Line | VAR | 4 | 0 |
+| Table 7316 — Warehouse Receipt Header | VAR | 2 | 0 |
+| Table 7317 — Warehouse Receipt Line | VAR | 1 | 0 |
+| Table 7318 — Posted Whse. Receipt Header | VAR | 1 | 0 |
+| Table 7319 — Posted Whse. Receipt Line | VAR | 1 | 0 |
+| Table 7320 — Warehouse Shipment Header | VAR | 2 | 0 |
+| Table 7321 — Warehouse Shipment Line | VAR | 4 | 0 |
+| Table 7322 — Posted Whse. Shipment Header | VAR | 1 | 0 |
+| Table 7323 — Posted Whse. Shipment Line | VAR | 1 | 0 |
+| Table 7601 — Base Calendar Change | VAR | 2 | 1 |
+| Table 7602 — Customized Calendar Change | VAR | 1 | 0 |
+| Table 7604 — Where Used Base Calendar | VAR | 1 | 0 |
+| Table 780 — Certificate of Supply | VAR | 1 | 0 |
+| Table 79 — Company Information | VAR | 1 | 0 |
+| Table 81 — Gen. Journal Line | VAR | 7 | 0 |
+| Table 83 — Item Journal Line | VAR | 7 | 0 |
+| Table 900 — Assembly Header | VAR | 7 | 0 |
+| Table 904 — Assemble-to-Order Link | VAR | 2 | 0 |
+| Table 91 — User Setup | VAR | 1 | 1 |
+| Table 914 — Posted Assemble-to-Order Link | VAR | 3 | 0 |
+| Table 92 — Customer Posting Group | VAR | 2 | 0 |
+| Table 98 — General Ledger Setup | VAR | 1 | 0 |
+| Table 110 — Sales Shipment Header | WRITE | 2 | 0 |
+| Table 111 — Sales Shipment Line | WRITE | 2 | 0 |
+| Table 112 — Sales Invoice Header | WRITE | 7 | 0 |
+| Table 113 — Sales Invoice Line | WRITE | 7 | 0 |
+| Table 114 — Sales Cr.Memo Header | WRITE | 7 | 0 |
+| Table 115 — Sales Cr.Memo Line | WRITE | 7 | 0 |
+| Table 120 — Purch. Rcpt. Header | WRITE | 1 | 0 |
+| Table 121 — Purch. Rcpt. Line | WRITE | 1 | 0 |
+| Table 32 — Item Ledger Entry | WRITE | 2 | 0 |
+| Table 336 — Tracking Specification | WRITE | 2 | 0 |
+| Table 36 — Sales Header | WRITE | 8 | 1 |
+| Table 37 — Sales Line | WRITE | 19 | 1 |
+| Table 38 — Purchase Header | WRITE | 2 | 0 |
+| Table 39 — Purchase Line | WRITE | 2 | 0 |
+| Table 420 — Handled IC Inbox Trans. | WRITE | 1 | 0 |
+| Table 43 — Purch. Comment Line | WRITE | 1 | 0 |
+| Table 44 — Sales Comment Line | WRITE | 3 | 0 |
+| Table 50010 — External Document Line | WRITE | 2 | 1 |
+| Table 50016 — Sales Item Customer Register | WRITE | 2 | 1 |
+| Table 5092 — Opportunity | WRITE | 1 | 0 |
+| Table 5093 — Opportunity Entry | WRITE | 1 | 0 |
+| Table 5765 — Warehouse Request | WRITE | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | WRITE | 4 | 0 |
+| Table 5941 — Service Item Component | WRITE | 1 | 0 |
+| Table 6507 — Item Entry Relation | WRITE | 3 | 0 |
+| Table 6508 — Value Entry Relation | WRITE | 1 | 0 |
+| Table 6660 — Return Receipt Header | WRITE | 2 | 0 |
+| Table 6661 — Return Receipt Line | WRITE | 3 | 0 |
+| Table 7604 — Where Used Base Calendar | WRITE | 7 | 0 |
+| Table 900 — Assembly Header | WRITE | 1 | 0 |
+| Table 904 — Assemble-to-Order Link | WRITE | 1 | 0 |
+| Table 914 — Posted Assemble-to-Order Link | WRITE | 1 | 0 |
+
+## 6. Unresolved call targets
+
+No unresolved object-level CALL targets were reported.
+
+## 7. Custom/standard NAV boundaries
+
+No cross-origin procedure CALL transitions were found in the traced subgraph.
+
+## 8. Evidence limitations
+
+- Only CALL edges already present in the dependency graph are traversed.
+- CALL edges targeting object nodes (for example Var.RUN) are reported as unresolved targets, not expanded into guessed procedures.
+- Calls absent from the graph, dynamic dispatch, triggers and implicit side effects are not discovered.
+- Missing or ambiguous source exports are reported rather than inferred.
+- Depth is measured in procedure-call edges; starting all procedures of an object begins at depth zero.
+- Each procedure has one shortest first-discovered call_path; alternate paths are retained in call_edges, not collapsed into a single asserted execution path.
+- Branch-effect counts are syntactic source occurrences, not execution counts.
+- A source-level MODIFY/INSERT/DELETE is not proof that the database change committed.
+- Record filter and snapshot conclusions require explicit supported input values; absent values remain unknown.
+- Assignment provenance reports visible symbolic assignments only; unknown calls, VAR side effects, and implicit NAV behavior may make values unresolved.
+
+## 9. Reproducibility
+
+The companion JSON file contains the full trace payload, including source-resolution status,
+condition trees, assignment/filter analysis, graph edges, and branch-effect evidence.

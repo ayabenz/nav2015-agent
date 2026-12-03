@@ -10,7 +10,7 @@
 - Procedures discovered: `6`
 - CALL edges: `5`
 - Procedures with condition analysis: `6`
-- Table metadata loaded: `0`
+- Table metadata loaded: `11`
 - Traversal truncated: `False`
 
 ## 2. Process summary
@@ -333,6 +333,8 @@ IF condition: NOT LPurchInvHeaderTemp.FINDFIRST
 
 IF condition: LPurchInvHeader."Currency Factor"<>0
 - Source: AllObjects.txt:1930683
+- Table field references:
+  - LPurchInvHeader -> Table 122 (Purch. Inv. Header).Currency Factor [Field 33, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LPurchRcptHdr.FINDFIRST) = True -> IF (LItemLedgerEntry.FINDFIRST) = True -> IF (LValueEntry.FINDFIRST) = True -> IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True
     - Unresolved incoming values: LPurchInvHeader."Currency Factor"
@@ -370,85 +372,87 @@ IF condition: j=0
 IF condition: LPurchCrMemoHeader.FINDFIRST
 - Source: AllObjects.txt:1930717
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (LValueEntry.FINDFIRST) = True -> IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True
+  - Incoming path 1: CASE 
     - Unresolved incoming values: LPurchCrMemoHeader.FINDFIRST
-  - Incoming path 2: IF (LValueEntry.FINDFIRST) = True -> IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True
+  - Incoming path 2: CASE 
     - Unresolved incoming values: LPurchCrMemoHeader.FINDFIRST
-  - Incoming path 3: IF (LValueEntry.FINDFIRST) = True -> IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True
+  - Incoming path 3: CASE 
     - Unresolved incoming values: LPurchCrMemoHeader.FINDFIRST
-  - 157 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT LPurchCrMemoHeaderTemp.FIND('-')
 - Source: AllObjects.txt:1930721
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True
-  - Incoming path 2: IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True
-  - Incoming path 3: IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True
-  - 317 additional incoming paths omitted.
+  - Incoming path 1: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE 
+  - Incoming path 2: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE 
+  - Incoming path 3: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE 
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LPurchCrMemoHeader."Currency Factor"<>0
 - Source: AllObjects.txt:1930729
+- Table field references:
+  - LPurchCrMemoHeader -> Table 124 (Purch. Cr. Memo Hdr.).Currency Factor [Field 33, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True
+  - Incoming path 1: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE  -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True
     - Unresolved incoming values: LPurchCrMemoHeader."Currency Factor"
-  - Incoming path 2: IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True
+  - Incoming path 2: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE  -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True
     - Unresolved incoming values: LPurchCrMemoHeader."Currency Factor"
-  - Incoming path 3: IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True
+  - Incoming path 3: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE  -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True
     - Unresolved incoming values: LPurchCrMemoHeader."Currency Factor"
-  - 317 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LValueEntry2.FINDFIRST
 - Source: AllObjects.txt:1930734
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True
+  - Incoming path 1: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE  -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE 
     - Unresolved incoming values: LValueEntry2.FINDFIRST
-  - Incoming path 2: IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True
+  - Incoming path 2: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE  -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE 
     - Unresolved incoming values: LValueEntry2.FINDFIRST
-  - Incoming path 3: IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True
+  - Incoming path 3: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE  -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE 
     - Unresolved incoming values: LValueEntry2.FINDFIRST
-  - 637 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: j=0
 - Source: AllObjects.txt:1930749
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True
+  - Incoming path 1: IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE 
     - Unresolved incoming values: j
-  - Incoming path 2: IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True
+  - Incoming path 2: IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE 
     - Unresolved incoming values: j
-  - Incoming path 3: IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True
+  - Incoming path 3: IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE 
     - Unresolved incoming values: j
-  - 1597 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BM2 > 0
 - Source: AllObjects.txt:1930758
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True
+  - Incoming path 1: CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE  -> IF (j=0) = True -> CASE 
     - BM2 := UnitCost (source line 1930749)
       - Upstream UnitCost has no tracked assignment on this path
-  - Incoming path 2: IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True
+  - Incoming path 2: CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE  -> IF (j=0) = True -> CASE 
     - BM2 := UnitCost (source line 1930749)
       - Upstream UnitCost has no tracked assignment on this path
-  - Incoming path 3: IF (j=0) = True -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True
+  - Incoming path 3: CASE  -> CASE 
     - BM2 := UnitCost (source line 1930749)
       - Upstream UnitCost has no tracked assignment on this path
-  - 3197 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RateBM
 - Source: AllObjects.txt:1930759
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (BM2 > 0) = True
+  - Incoming path 1: IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE  -> IF (j=0) = True -> CASE  -> IF (BM2 > 0) = True
     - Unresolved incoming values: RateBM
-  - Incoming path 2: IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (BM2 > 0) = True
+  - Incoming path 2: IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE  -> IF (j=0) = True -> CASE  -> IF (BM2 > 0) = True
     - Unresolved incoming values: RateBM
-  - Incoming path 3: IF (LPurchCrMemoHeader.FINDFIRST) = True -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True -> IF (j=0) = True -> IF (BM2 > 0) = True
+  - Incoming path 3: CASE  -> CASE  -> IF (BM2 > 0) = True
     - Unresolved incoming values: RateBM
-  - 3197 additional incoming paths omitted.
+  - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Report 50036.GetMultiplicatorItem
@@ -461,6 +465,8 @@ IF condition: LValueEntry.FINDFIRST
 
 IF condition: PurchRcptLine."Unit Cost" <= 0
 - Source: AllObjects.txt:1930790
+- Table field references:
+  - PurchRcptLine -> Table 121 (Purch. Rcpt. Line).Unit Cost [Field 100, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LValueEntry.FINDFIRST) = True
     - Unresolved incoming values: PurchRcptLine."Unit Cost"
@@ -477,6 +483,8 @@ IF condition: LItem.FIND('-')
 
 IF condition: LItem."Base Unit of Measure" <> PBaseUnitMeasure
 - Source: AllObjects.txt:1930842
+- Table field references:
+  - LItem -> Table 27 (Item).Base Unit of Measure [Field 8, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.FIND('-')) = True
     - Unresolved incoming values: LItem."Base Unit of Measure", PBaseUnitMeasure
@@ -504,6 +512,8 @@ IF condition: LItemPrice.FIND('+')
 
 IF condition: LItemPrice."Currency Code" <> ''
 - Source: AllObjects.txt:1930880
+- Table field references:
+  - LItemPrice -> Table 7002 (Sales Price).Currency Code [Field 3, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LItemPrice.FIND('+')) = True
     - Unresolved incoming values: LItemPrice."Currency Code"

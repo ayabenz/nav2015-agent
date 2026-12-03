@@ -10,7 +10,7 @@
 - Procedures discovered: `32`
 - CALL edges: `33`
 - Procedures with condition analysis: `32`
-- Table metadata loaded: `0`
+- Table metadata loaded: `55`
 - Traversal truncated: `False`
 
 ## 2. Process summary
@@ -883,12 +883,16 @@ CASE condition: nTableID
 
 IF condition: (nTableID=DATABASE::Item) AND (pfrField.NUMBER=8)
 - Source: AllObjects.txt:3032598
+- Table field references:
+  - pfrField.NUMBER: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: nTableID, DATABASE, pfrField.NUMBER
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: lrecItemUOM.INSERT
 - Source: AllObjects.txt:3032602
+- Table field references:
+  - lrecItemUOM.INSERT: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((nTableID=DATABASE::Item) AND (pfrField.NUMBER=8)) = True
     - Unresolved incoming values: lrecItemUOM.INSERT
@@ -896,6 +900,8 @@ IF condition: lrecItemUOM.INSERT
 
 IF condition: (nTableID=DATABASE::Resource) AND (pfrField.NUMBER=18)
 - Source: AllObjects.txt:3032604
+- Table field references:
+  - pfrField.NUMBER: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((nTableID=DATABASE::Item) AND (pfrField.NUMBER=8)) = False
     - Unresolved incoming values: nTableID, DATABASE, pfrField.NUMBER
@@ -903,6 +909,8 @@ IF condition: (nTableID=DATABASE::Resource) AND (pfrField.NUMBER=18)
 
 IF condition: lrecResourceUOM.INSERT
 - Source: AllObjects.txt:3032608
+- Table field references:
+  - lrecResourceUOM.INSERT: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((nTableID=DATABASE::Item) AND (pfrField.NUMBER=8)) = False -> IF ((nTableID=DATABASE::Resource) AND (pfrField.NUMBER=18)) = True
     - Unresolved incoming values: lrecResourceUOM.INSERT
@@ -910,6 +918,8 @@ IF condition: lrecResourceUOM.INSERT
 
 IF condition: (nTableID=DATABASE::Contact) AND (pfrField.NUMBER=1) AND (ptxtValue='')
 - Source: AllObjects.txt:3032610
+- Table field references:
+  - pfrField.NUMBER: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((nTableID=DATABASE::Item) AND (pfrField.NUMBER=8)) = False -> IF ((nTableID=DATABASE::Resource) AND (pfrField.NUMBER=18)) = False
     - Unresolved incoming values: nTableID, DATABASE, pfrField.NUMBER, ptxtValue
@@ -990,6 +1000,8 @@ IF condition: lnStrPos = 0
 
 IF condition: NOT CONFIRM(ltcBadOption, TRUE, ptxtValue, nRecNum, pfrFieldRef.NAME)
 - Source: AllObjects.txt:3032575
+- Table field references:
+  - pfrFieldRef.NAME: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT EVALUATE(rnOptionVal, ptxtValue)) = True -> IF (lnStrPos = 0) = True
     - Unresolved incoming values: ltcBadOption, ptxtValue, nRecNum, pfrFieldRef.NAME
@@ -1032,6 +1044,8 @@ CASE condition: anFieldRefIDs[lnFileFldIndex]
 
 CASE condition: FORMAT(lfrField.TYPE)
 - Source: AllObjects.txt:3032485
+- Table field references:
+  - lfrField.TYPE: unresolved (record_variable_not_found)
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
@@ -1104,6 +1118,8 @@ IF condition: abFieldValidate[lnFileFldIndex]
 
 IF condition: DialagResult.CompareTo(DialagResult.OK) = 0
 - Source: AllObjects.txt:2804011
+- Table field references:
+  - DialagResult.OK: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DialagResult.OK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1118,6 +1134,8 @@ IF condition: Status < Status::Surplus
 
 IF condition: InsertReservEntry."Quantity (Base)" = 0
 - Source: AllObjects.txt:3002047
+- Table field references:
+  - InsertReservEntry -> Table 337 (Reservation Entry).Quantity (Base) [Field 4, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Status < Status::Surplus) = True
     - Unresolved incoming values: InsertReservEntry."Quantity (Base)"
@@ -1125,6 +1143,9 @@ IF condition: InsertReservEntry."Quantity (Base)" = 0
 
 IF condition: (ReservEntry."Quantity (Base)" <> 0) AND (ReservEntry.Quantity = 0)
 - Source: AllObjects.txt:3002064
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Quantity (Base) [Field 4, Decimal]
+  - ReservEntry -> Table 337 (Reservation Entry).Quantity [Field 30, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Status < Status::Surplus) = True -> IF (InsertReservEntry."Quantity (Base)" = 0) = True
     - Unresolved incoming values: ReservEntry."Quantity (Base)", ReservEntry.Quantity
@@ -1221,31 +1242,31 @@ IF condition: TransferredFromEntryNo = 0
 IF condition: TrackingSpecificationExists
 - Source: AllObjects.txt:3002117
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (Status < Status::Surplus) = True -> IF (NOT QtyToHandleAndInvoiceIsSet) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True
+  - Incoming path 1: CASE 
     - TrackingSpecificationExists := TrackingSpecificationExists OR             ReservMgt.CollectTrackingSpecification(TempTrkgSpec1) (source line 3002113)
       - Depends on TrackingSpecificationExists assigned TrackingSpecificationExists OR             ReservMgt.CollectTrackingSpecification(TempTrkgSpec1) at line 3002113
       - Upstream TempTrkgSpec1 has no tracked assignment on this path
-  - Incoming path 2: IF (Status < Status::Surplus) = True -> IF (NOT QtyToHandleAndInvoiceIsSet) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True
+  - Incoming path 2: CASE 
     - TrackingSpecificationExists := TrackingSpecificationExists OR             ReservMgt.CollectTrackingSpecification(TempTrkgSpec1) (source line 3002113)
       - Depends on TrackingSpecificationExists assigned TrackingSpecificationExists OR             ReservMgt.CollectTrackingSpecification(TempTrkgSpec1) at line 3002113
       - Upstream TempTrkgSpec1 has no tracked assignment on this path
-  - Incoming path 3: IF (Status < Status::Surplus) = True -> IF (NOT QtyToHandleAndInvoiceIsSet) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True
+  - Incoming path 3: CASE  -> CASE 
     - TrackingSpecificationExists := TrackingSpecificationExists OR             ReservMgt.CollectTrackingSpecification(TempTrkgSpec1) (source line 3002113)
       - Depends on TrackingSpecificationExists assigned TrackingSpecificationExists OR             ReservMgt.CollectTrackingSpecification(TempTrkgSpec1) at line 3002113
       - Upstream TempTrkgSpec1 has no tracked assignment on this path
-  - 249 additional incoming paths omitted.
+  - 81 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Status < Status::Surplus
 - Source: AllObjects.txt:3002125
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NOT QtyToHandleAndInvoiceIsSet) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (TrackingSpecificationExists) = True
+  - Incoming path 1: CASE  -> IF (TrackingSpecificationExists) = True -> CASE 
     - Unresolved incoming values: Status
-  - Incoming path 2: IF (NOT QtyToHandleAndInvoiceIsSet) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (TrackingSpecificationExists) = True
+  - Incoming path 2: CASE 
     - Unresolved incoming values: Status
-  - Incoming path 3: IF (NOT QtyToHandleAndInvoiceIsSet) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (Status = Status::Reservation) = True -> IF (TransferredFromEntryNo = 0) = True -> IF (TrackingSpecificationExists) = True
+  - Incoming path 3: CASE 
     - Unresolved incoming values: Status
-  - 501 additional incoming paths omitted.
+  - 81 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 396.GetNextNo3
@@ -1258,6 +1279,8 @@ IF condition: SeriesDate = 0D
 
 IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
 - Source: AllObjects.txt:2797048
+- Table field references:
+  - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True
     - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
@@ -1312,6 +1335,9 @@ IF condition: NOT NoSeriesLine.ISEMPTY
 
 IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")
 - Source: AllObjects.txt:2797068
+- Table field references:
+  - NoSeries -> Table 308 (No. Series).Date Order [Field 5, Boolean]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last Date Used [Field 10, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
     - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
@@ -1336,6 +1362,8 @@ IF condition: NoErrorsOrWarnings
 
 IF condition: NoSeriesLine."Last No. Used" = ''
 - Source: AllObjects.txt:2797076
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
     - Unresolved incoming values: NoSeriesLine."Last No. Used"
@@ -1348,6 +1376,8 @@ IF condition: NoSeriesLine."Last No. Used" = ''
 
 IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
 - Source: AllObjects.txt:2797077
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Starting No. [Field 4, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
     - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
@@ -1360,6 +1390,8 @@ IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
 
 IF condition: NoSeriesLine."Increment-by No." <= 1
 - Source: AllObjects.txt:2797082
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Increment-by No. [Field 7, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
     - Unresolved incoming values: NoSeriesLine."Increment-by No."
@@ -1372,68 +1404,75 @@ IF condition: NoSeriesLine."Increment-by No." <= 1
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")
 - Source: AllObjects.txt:2797086
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True
+  - Incoming path 1: CASE  -> CASE 
     - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
-  - Incoming path 2: IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True
+  - Incoming path 2: CASE  -> CASE 
     - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
-  - Incoming path 3: IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True
+  - Incoming path 3: CASE  -> CASE 
     - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
-  - 261 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
 - Source: AllObjects.txt:2797089
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 2: IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 3: IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - 261 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND          (NoSeriesCode <> WarningNoSeriesCode) AND          (TryNoSeriesCode = …
 - Source: AllObjects.txt:2797095
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Warning No. [Field 6, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
-  - Incoming path 2: IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
-  - Incoming path 3: IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
-  - 789 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
 - Source: AllObjects.txt:2797101
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+  - Incoming path 1: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 2: IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+  - Incoming path 2: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 3: IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+  - Incoming path 3: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - 789 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries
 - Source: AllObjects.txt:2797110
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
-  - Incoming path 2: IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
-  - Incoming path 3: IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
-  - 2373 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 419.GetDirectoryName
@@ -1476,12 +1515,16 @@ IF condition: OutExt = ''
 
 IF condition: ReservEntry."Source Type" = DATABASE::"Item Ledger Entry"
 - Source: AllObjects.txt:3002532
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ReservEntry."Source Type", DATABASE
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReservEntry."Quantity (Base)" > 0
 - Source: AllObjects.txt:3002533
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Quantity (Base) [Field 4, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ReservEntry."Source Type" = DATABASE::"Item Ledger Entry") = True
     - Unresolved incoming values: ReservEntry."Quantity (Base)"
@@ -1491,12 +1534,17 @@ IF condition: ReservEntry."Quantity (Base)" > 0
 
 IF condition: ReservEntry."Reservation Status" <> ReservEntry."Reservation Status"::Reservation
 - Source: AllObjects.txt:3002482
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Reservation Status [Field 5, Option]
+- Option member: Reservation Status::Reservation - resolved; allowed values: Reservation, Tracking, Surplus, Prospec
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ReservEntry."Reservation Status"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ReservEntry."Source Type"
 - Source: AllObjects.txt:3002485
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
@@ -1536,6 +1584,8 @@ IF condition: NonReleasedQty <> 0
 
 IF condition: TempTrkgSpec1."Source Type" <> DATABASE::"Item Ledger Entry"
 - Source: AllObjects.txt:3002556
+- Table field references:
+  - TempTrkgSpec1 -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempTrkgSpec1.FINDSET) = True -> IF (NonReleasedQty <> 0) = True
     - Unresolved incoming values: TempTrkgSpec1."Source Type", DATABASE
@@ -1545,6 +1595,9 @@ IF condition: TempTrkgSpec1."Source Type" <> DATABASE::"Item Ledger Entry"
 
 IF condition: NOT (ReservEntry."Reservation Status" < ReservEntry."Reservation Status"::Surplus)
 - Source: AllObjects.txt:3002563
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Reservation Status [Field 5, Option]
+- Option member: Reservation Status::Surplus - resolved; allowed values: Reservation, Tracking, Surplus, Prospec
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempTrkgSpec1.FINDSET) = True -> IF (NonReleasedQty <> 0) = True -> IF (TempTrkgSpec1."Source Type" <> DATABASE::"Item Ledger Entry") = True
     - Unresolved incoming values: ReservEntry."Reservation Status"
@@ -1581,6 +1634,8 @@ IF condition: NonReleasedQty <> 0
 
 IF condition: TempTrkgSpec2."Source Type" <> DATABASE::"Item Ledger Entry"
 - Source: AllObjects.txt:3002576
+- Table field references:
+  - TempTrkgSpec2 -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempTrkgSpec1.FINDSET) = True -> IF (NonReleasedQty <> 0) = True -> IF (TempTrkgSpec1."Source Type" <> DATABASE::"Item Ledger Entry") = True -> IF (NOT (ReservEntry."Reservation Status" < ReservEntry."Reservation Status"::Surplus)) = True -> IF (TempTrkgSpec2.FINDSET) = True -> IF (NonReleasedQty <> 0) = True
     - Unresolved incoming values: TempTrkgSpec2."Source Type", DATABASE
@@ -1595,11 +1650,15 @@ IF condition: TempTrkgSpec2."Source Type" <> DATABASE::"Item Ledger Entry"
 
 CASE condition: ReservEntry."Source Type"
 - Source: AllObjects.txt:3002425
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReservEntry."Source Subtype" IN [3,5]
 - Source: AllObjects.txt:3002427
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ReservEntry."Source Type" IN (DATABASE::"Sales Line")
     - Unresolved incoming values: ReservEntry."Source Subtype"
@@ -1607,6 +1666,8 @@ IF condition: ReservEntry."Source Subtype" IN [3,5]
 
 IF condition: ReservEntry."Source Subtype" = 1
 - Source: AllObjects.txt:3002432
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ReservEntry."Source Type" IN (DATABASE::"Requisition Line")
     - Unresolved incoming values: ReservEntry."Source Subtype"
@@ -1614,6 +1675,8 @@ IF condition: ReservEntry."Source Subtype" = 1
 
 IF condition: ReservEntry."Source Subtype" IN [3,5]
 - Source: AllObjects.txt:3002437
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ReservEntry."Source Type" IN (DATABASE::"Purchase Line")
     - Unresolved incoming values: ReservEntry."Source Subtype"
@@ -1621,6 +1684,8 @@ IF condition: ReservEntry."Source Subtype" IN [3,5]
 
 IF condition: (ReservEntry."Source Subtype" = 4) AND Inbound
 - Source: AllObjects.txt:3002442
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ReservEntry."Source Type" IN (DATABASE::"Item Journal Line")
     - Unresolved incoming values: ReservEntry."Source Subtype", Inbound
@@ -1628,6 +1693,8 @@ IF condition: (ReservEntry."Source Subtype" = 4) AND Inbound
 
 IF condition: ReservEntry."Source Subtype" IN [1,3,4,5]
 - Source: AllObjects.txt:3002445
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ReservEntry."Source Type" IN (DATABASE::"Item Journal Line") -> IF ((ReservEntry."Source Subtype" = 4) AND Inbound) = False
     - Unresolved incoming values: ReservEntry."Source Subtype"
@@ -1635,6 +1702,8 @@ IF condition: ReservEntry."Source Subtype" IN [1,3,4,5]
 
 IF condition: ReservEntry."Source Subtype" = 0
 - Source: AllObjects.txt:3002464
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ReservEntry."Source Type" IN (DATABASE::"Transfer Line")
     - Unresolved incoming values: ReservEntry."Source Subtype"
@@ -1642,6 +1711,8 @@ IF condition: ReservEntry."Source Subtype" = 0
 
 IF condition: ReservEntry."Source Subtype" IN [3]
 - Source: AllObjects.txt:3002469
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ReservEntry."Source Type" IN (DATABASE::"Service Line")
     - Unresolved incoming values: ReservEntry."Source Subtype"
@@ -1675,6 +1746,8 @@ IF condition: NOT TempTrkgSpec1.FINDFIRST
 
 IF condition: ABS(ReservEntry.Quantity - OldReservEntryQty) <= 0.00001
 - Source: AllObjects.txt:3002740
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Quantity [Field 30, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TrackingSpecificationExists) = True -> IF (NOT FirstSplit) = True -> IF (NOT TempTrkgSpec1.FINDFIRST) = True
     - Unresolved incoming values: ReservEntry.Quantity, OldReservEntryQty
@@ -1687,6 +1760,9 @@ IF condition: ABS(ReservEntry.Quantity - OldReservEntryQty) <= 0.00001
 
 IF condition: ReservEntry."Reservation Status" < ReservEntry."Reservation Status"::Surplus
 - Source: AllObjects.txt:3002744
+- Table field references:
+  - ReservEntry -> Table 337 (Reservation Entry).Reservation Status [Field 5, Option]
+- Option member: Reservation Status::Surplus - resolved; allowed values: Reservation, Tracking, Surplus, Prospec
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TrackingSpecificationExists) = True -> IF (NOT FirstSplit) = True -> IF (NOT TempTrkgSpec1.FINDFIRST) = True -> IF (ABS(ReservEntry.Quantity - OldReservEntryQty) <= 0.00001) = True
     - Unresolved incoming values: ReservEntry."Reservation Status"
@@ -1699,6 +1775,8 @@ IF condition: ReservEntry."Reservation Status" < ReservEntry."Reservation Status
 
 IF condition: ABS(ReservEntry2.Quantity - OldReservEntryQty) <= 0.00001
 - Source: AllObjects.txt:3002752
+- Table field references:
+  - ReservEntry2 -> Table 337 (Reservation Entry).Quantity [Field 30, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TrackingSpecificationExists) = True -> IF (NOT FirstSplit) = True -> IF (NOT TempTrkgSpec1.FINDFIRST) = True -> IF (ABS(ReservEntry.Quantity - OldReservEntryQty) <= 0.00001) = True -> IF (ReservEntry."Reservation Status" < ReservEntry."Reservation Status"::Surplus) = True
     - Unresolved incoming values: ReservEntry2.Quantity, OldReservEntryQty
@@ -1711,6 +1789,8 @@ IF condition: ABS(ReservEntry2.Quantity - OldReservEntryQty) <= 0.00001
 
 IF condition: ReservEntry2.Positive AND SalesSetup."Exact Cost Reversing Mandatory"
 - Source: AllObjects.txt:3002754
+- Table field references:
+  - ReservEntry2.Positive AND SalesSetup: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TrackingSpecificationExists) = True -> IF (NOT FirstSplit) = True -> IF (NOT TempTrkgSpec1.FINDFIRST) = True -> IF (ABS(ReservEntry.Quantity - OldReservEntryQty) <= 0.00001) = True -> IF (ReservEntry."Reservation Status" < ReservEntry."Reservation Status"::Surplus) = True -> IF (ABS(ReservEntry2.Quantity - OldReservEntryQty) <= 0.00001) = True
     - Unresolved incoming values: ReservEntry2.Positive AND NAVFIELDREF0

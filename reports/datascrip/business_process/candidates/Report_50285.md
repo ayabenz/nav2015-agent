@@ -10,7 +10,7 @@
 - Procedures discovered: `16`
 - CALL edges: `16`
 - Procedures with condition analysis: `16`
-- Table metadata loaded: `0`
+- Table metadata loaded: `69`
 - Traversal truncated: `False`
 
 ## 2. Process summary
@@ -400,6 +400,8 @@ IF condition: ItemJnlBatch.FIND('-')
 
 IF condition: ItemJnlBatch."No. Series" <> ''
 - Source: AllObjects.txt:2365370
+- Table field references:
+  - ItemJnlBatch -> Table 233 (Item Journal Batch).No. Series [Field 5, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlBatch.FIND('-')) = True
     - Unresolved incoming values: ItemJnlBatch."No. Series"
@@ -413,6 +415,9 @@ IF condition: ItemJnlLine.FIND('+')
 
 IF condition: ItemJnlLine."Order No." <> TransRcptHeader."Transfer Order No."
 - Source: AllObjects.txt:2365379
+- Table field references:
+  - ItemJnlLine -> Table 83 (Item Journal Line).Order No. [Field 91, Code20]
+  - TransRcptHeader -> Table 5746 (Transfer Receipt Header).Transfer Order No. [Field 25, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlBatch.FIND('-')) = True -> IF (ItemJnlBatch."No. Series" <> '') = True -> IF (ItemJnlLine.FIND('+')) = True
     - Unresolved incoming values: ItemJnlLine."Order No.", TransRcptHeader."Transfer Order No."
@@ -420,6 +425,8 @@ IF condition: ItemJnlLine."Order No." <> TransRcptHeader."Transfer Order No."
 
 IF condition: NoSeriesLine."Increment-by No." <= 1
 - Source: AllObjects.txt:2365381
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Increment-by No. [Field 7, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlBatch.FIND('-')) = True -> IF (ItemJnlBatch."No. Series" <> '') = True -> IF (ItemJnlLine.FIND('+')) = True -> IF (ItemJnlLine."Order No." <> TransRcptHeader."Transfer Order No.") = True
     - Unresolved incoming values: NoSeriesLine."Increment-by No."
@@ -571,6 +578,8 @@ IF condition: AverageCost < 0
 
 IF condition: (GLSetup."Additional Reporting Currency" = '') OR (AverageCostACY < 0)
 - Source: AllObjects.txt:2894295
+- Table field references:
+  - GLSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CalledFromAdjustment) = True -> IF (AverageQty <> 0) = True -> IF (AverageCost < 0) = True
     - AverageCostACY := (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty (source line 2894293)
@@ -612,6 +621,8 @@ IF condition: SeriesDate = 0D
 
 IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
 - Source: AllObjects.txt:2797048
+- Table field references:
+  - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True
     - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
@@ -666,6 +677,9 @@ IF condition: NOT NoSeriesLine.ISEMPTY
 
 IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")
 - Source: AllObjects.txt:2797068
+- Table field references:
+  - NoSeries -> Table 308 (No. Series).Date Order [Field 5, Boolean]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last Date Used [Field 10, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
     - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
@@ -690,6 +704,8 @@ IF condition: NoErrorsOrWarnings
 
 IF condition: NoSeriesLine."Last No. Used" = ''
 - Source: AllObjects.txt:2797076
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
     - Unresolved incoming values: NoSeriesLine."Last No. Used"
@@ -702,6 +718,8 @@ IF condition: NoSeriesLine."Last No. Used" = ''
 
 IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
 - Source: AllObjects.txt:2797077
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Starting No. [Field 4, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
     - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
@@ -714,6 +732,8 @@ IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
 
 IF condition: NoSeriesLine."Increment-by No." <= 1
 - Source: AllObjects.txt:2797082
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Increment-by No. [Field 7, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
     - Unresolved incoming values: NoSeriesLine."Increment-by No."
@@ -726,68 +746,75 @@ IF condition: NoSeriesLine."Increment-by No." <= 1
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")
 - Source: AllObjects.txt:2797086
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True
+  - Incoming path 1: CASE  -> CASE 
     - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
-  - Incoming path 2: IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True
+  - Incoming path 2: CASE  -> CASE 
     - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
-  - Incoming path 3: IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True
+  - Incoming path 3: CASE  -> CASE 
     - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
-  - 261 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
 - Source: AllObjects.txt:2797089
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 2: IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 3: IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - 261 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND          (NoSeriesCode <> WarningNoSeriesCode) AND          (TryNoSeriesCode = …
 - Source: AllObjects.txt:2797095
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Warning No. [Field 6, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
-  - Incoming path 2: IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
-  - Incoming path 3: IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
-  - 789 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
 - Source: AllObjects.txt:2797101
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+  - Incoming path 1: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 2: IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+  - Incoming path 2: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - Incoming path 3: IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+  - Incoming path 3: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
-  - 789 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries
 - Source: AllObjects.txt:2797110
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
-  - Incoming path 1: IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
-  - Incoming path 2: IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
-  - Incoming path 3: IF (NoSeriesLine."Last No. Used" = '') = True -> IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
-  - 2373 additional incoming paths omitted.
+  - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5804.CalculateCostAmt

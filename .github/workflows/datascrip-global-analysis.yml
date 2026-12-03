@@ -2,22 +2,13 @@ name: NAV Datascrip Global Business Process Analysis
 
 on:
   workflow_dispatch:
-    inputs:
-      source_sha:
-        description: "Immutable Git commit to analyze"
-        required: true
-        type: string
-      source_fingerprint:
-        description: "Fingerprint of source archive, dependency graph, analyzer and analysis configuration"
-        required: true
-        type: string
 
 permissions:
   actions: write
   contents: write
 
 concurrency:
-  group: nav-datascrip-global-analysis-${{ inputs.source_fingerprint }}
+  group: nav-datascrip-global-analysis-datascrip
   cancel-in-progress: false
 
 jobs:
@@ -25,26 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - name: Checkout exact source revision
+      - name: Checkout latest datascrip source
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_sha }}
+          ref: datascrip
           fetch-depth: 0
-      - name: Ensure requested source commit belongs to datascrip
-        env:
-          EXPECTED_SOURCE_SHA: ${{ inputs.source_sha }}
-        run: |
-          set -euo pipefail
-          git fetch origin datascrip --no-tags
-          git merge-base --is-ancestor "$EXPECTED_SOURCE_SHA" origin/datascrip || { echo "::error::source_sha is not reachable from origin/datascrip"; exit 1; }
       - name: Pin immutable source commit
         id: source
         run: |
           set -euo pipefail
           SOURCE_SHA="$(git rev-parse HEAD)"
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-          echo "Analyzing immutable commit: $SOURCE_SHA"
-          test "$SOURCE_SHA" = "${{ inputs.source_sha }}"
+          echo "Analyzing latest datascrip commit: $SOURCE_SHA"
       - name: Verify immutable revision and source archive
         env:
           EXPECTED_SOURCE_SHA: ${{ steps.source.outputs.sha }}
@@ -60,7 +43,6 @@ jobs:
           FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
-          test "$FINGERPRINT" = "${{ inputs.source_fingerprint }}"
       - name: Verify computed Global Analysis source fingerprint
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}

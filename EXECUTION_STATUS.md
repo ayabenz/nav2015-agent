@@ -339,14 +339,14 @@ The corrected full-source validation completed successfully at run [46528341108]
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: f89618d37547 ([commit](https://github.com/ayabenz/nav2015-agent/commit/f89618d37547846974cb218f772ebc4cb30df8c8)).
-- Runner execution ID: 47039046448.
+- Current source HEAD: 4a145621958c ([commit](https://github.com/ayabenz/nav2015-agent/commit/4a145621958cda52eaeb4fa5ab819ec5b3bb6495)).
+- Runner execution ID: 47039127202.
 - Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source 8dde7eb2d53b.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | in_progress / pending | [#915](https://github.com/ayabenz/nav2015-agent/actions/runs/47039034076) | 628af6992f1d |
+| Python tests | completed / failure | [#915](https://github.com/ayabenz/nav2015-agent/actions/runs/47039034076) | 628af6992f1d |
 | Extended entry-point validation | completed / success | [#58](https://github.com/ayabenz/nav2015-agent/actions/runs/47037484575) | 6b5fa9947c50 |
 | Global Business Process Analysis | completed / success | [#9](https://github.com/ayabenz/nav2015-agent/actions/runs/46867238192) | 8dde7eb2d53b |
 | Parallel Business Process Inventory | completed / failure | [#15](https://github.com/ayabenz/nav2015-agent/actions/runs/46870347698) | 78c75a5da03a |

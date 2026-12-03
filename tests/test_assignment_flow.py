@@ -117,3 +117,18 @@ def test_condition_context_does_not_treat_method_name_as_variable():
     context = nodes[0]["assignment_context"]["alternatives"][0]
     assert "PeriodFormMgt.FindDate" not in context["unresolved_references"]
     assert "NOT" not in context["unresolved_references"]
+
+
+def test_sequential_branches_are_compacted_at_configured_path_limit():
+    source = "\\n".join(
+        f"IF Flag{i} THEN Value{i} := {i};"
+        for i in range(20)
+    )
+    nodes, result = run(source)
+    assert result["retained_path_state_count"] <= 128
+    assert result["max_path_states"] == 128
+    assert result["path_compaction_count"] > 0
+    assert result["final_path_count"] == 2 ** 20
+    assert result["compacted_path_count"] > 0
+    last_context = nodes[-1]["assignment_context"]
+    assert len(last_context["alternatives"]) <= 128

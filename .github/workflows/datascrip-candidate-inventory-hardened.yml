@@ -1,0 +1,866 @@
+name: NAV Datascrip Candidate-Level Business Process Inventory - Hardened
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_ids:
+        description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
+        required: false
+        type: string
+        default: ""
+      skip_completed_candidate:
+        description: "Skip candidates already completed for the same fingerprint"
+        required: true
+        type: boolean
+        default: true
+      max_candidate_per_shard:
+        description: "Maximum candidates processed by each worker (1-5; each candidate uploads a ZIP and a manifest)"
+        required: true
+        type: number
+        default: 5
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: datascrip-candidate-inventory
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      source_sha: ${{ steps.plan.outputs.source_sha }}
+      candidate_count: ${{ steps.plan.outputs.candidate_count }}
+      global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
+      global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
+      analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+          fetch-depth: 0
+      - name: Discover latest successful Global Analysis run and artifact
+        id: discover
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const workflowId = "datascrip-global-analysis.yml";
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: workflowId,
+              branch: "datascrip",
+              status: "success",
+              per_page: 100
+            });
+            for (const run of runs) {
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                per_page: 100
+              });
+              const artifact = artifacts.find(a =>
+                !a.expired && a.name.startsWith("nav-datascrip-global-")
+              );
+              if (artifact) {
+                const fingerprint = artifact.name.slice("nav-datascrip-global-".length);
+                if (!fingerprint) continue;
+                core.setOutput("run_id", String(run.id));
+                core.setOutput("fingerprint", fingerprint);
+                core.notice(`Using Global Analysis run #${run.run_number} (${run.id}), fingerprint ${fingerprint}`);
+                return;
+              }
+            }
+            core.setFailed("No successful Global Analysis run with a non-expired nav-datascrip-global-* artifact was found on branch datascrip.");
+      - name: Download immutable Global Analysis artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nav-datascrip-global-${{ steps.discover.outputs.fingerprint }}
+          run-id: ${{ steps.discover.outputs.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+      - name: Discover existing per-candidate result artifacts
+        id: existing
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100
+            });
+            const candidates = artifacts
+              .filter(a => !a.expired && (
+                a.name.startsWith("candidate-result-") ||
+                a.name.startsWith("candidate-manifest-")
+              ))
+              .map(a => ({id: a.id, name: a.name, size_in_bytes: a.size_in_bytes, created_at: a.created_at}))
+              .sort((a, b) => b.created_at.localeCompare(a.created_at));
+            const fs = require("node:fs");
+            fs.writeFileSync("existing_candidate_artifacts.json", JSON.stringify(candidates));
+            core.notice(`Found ${candidates.filter(a => a.name.startsWith("candidate-manifest-")).length} reusable manifests and ${candidates.filter(a => a.name.startsWith("candidate-result-")).length} candidate ZIP artifacts; index written to existing_candidate_artifacts.json.`);
+      - name: Download and validate reusable candidate manifests
+        id: reuse
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, io, json, os, re, urllib.request, zipfile
+          from pathlib import Path
+
+          def slug(value):
+              return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "nav_process"
+
+          def download_artifact(artifact_id):
+              url = f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/artifacts/{artifact_id}/zip"
+              request = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "nav2015-candidate-inventory"
+              })
+              class NoRedirect(urllib.request.HTTPRedirectHandler):
+                  def redirect_request(self, req, fp, code, msg, headers, newurl):
+                      return None
+              opener = urllib.request.build_opener(NoRedirect)
+              try:
+                  with opener.open(request, timeout=60) as response:
+                      return response.read()
+              except urllib.error.HTTPError as redirect:
+                  if redirect.code not in (301, 302, 303, 307, 308):
+                      raise
+                  location = redirect.headers.get("Location")
+                  if not location:
+                      raise RuntimeError("artifact API redirect missing Location")
+                  with urllib.request.urlopen(location, timeout=90) as response:
+                      return response.read()
+
+          catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
+          candidates = catalog.get("candidates", [])
+          requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
+          requested = set(x for x in re.split(r"[,;\\s]+", requested_raw) if x) if requested_raw else None
+          candidate_ids = [str(item["object"]) for item in candidates if requested is None or str(item["object"]) in requested]
+          wanted = set(candidate_ids)
+          artifact_index_path = Path("existing_candidate_artifacts.json")
+          if not artifact_index_path.is_file():
+              raise SystemExit("Existing candidate artifact index file is missing")
+          artifacts = json.loads(artifact_index_path.read_text())
+          slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
+          result_artifact_ids = {
+              int(item["id"]): item for item in artifacts
+              if item.get("name", "").startswith("candidate-result-")
+          }
+          manifests = sorted(
+              (item for item in artifacts if item.get("name", "").startswith("candidate-manifest-")),
+              key=lambda item: item.get("created_at", ""), reverse=True
+          )
+          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          analysis_config = {
+              "global_fingerprint": fingerprint,
+              "max_depth": 2,
+              "max_nodes": 150,
+              "max_interprocedural_depth": 2,
+              "analyze_conditions": True,
+              "include_standard": False,
+          }
+          analysis_fingerprint = hashlib.sha256(
+              json.dumps(analysis_config, sort_keys=True, separators=(",", ":")).encode()
+          ).hexdigest()
+          checkpoint_path = Path("reports/datascrip/business_process/candidate_manifest.json")
+          if checkpoint_path.is_file():
+              checkpoint = json.loads(checkpoint_path.read_text())
+              checkpoint_matches = (
+                  checkpoint.get("global_analysis_fingerprint") == fingerprint
+                  and checkpoint.get("analysis_fingerprint") == analysis_fingerprint
+              )
+              if not checkpoint_matches:
+                  Path("validated_candidate_artifacts.json").write_text("{}\n")
+                  Path("validated_candidate_artifact_ids.json").write_text("[]\n")
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                      output.write("count=0\n")
+                  print(
+                      "Skipping historical manifest downloads: the committed candidate checkpoint "
+                      "has a different Global Analysis or candidate analysis fingerprint. "
+                      "All candidates will be planned from the current catalog and re-traced as needed.",
+                      flush=True
+                  )
+                  raise SystemExit(0)
+          valid = {}
+          seen_candidates = set()
+          checked = rejected = 0
+          for artifact in manifests:
+              name = str(artifact.get("name", ""))
+              candidate_slug = name[len("candidate-manifest-"):]
+              candidate_id = slug_to_id.get(candidate_slug)
+              # Artifacts are newest-first. Inspect only the newest manifest for
+              # each candidate; older versions cannot supersede a newer result.
+              if not candidate_id or candidate_id in seen_candidates:
+                  continue
+              seen_candidates.add(candidate_id)
+              checked += 1
+              print(f"[manifest download] START name={name} id={artifact.get('id')} candidate={candidate_id}", flush=True)
+              try:
+                  payload = download_artifact(artifact["id"])
+                  with zipfile.ZipFile(io.BytesIO(payload)) as outer:
+                      entries = [entry for entry in outer.namelist() if entry.endswith("candidate-manifest.json")]
+                      if len(entries) != 1:
+                          raise ValueError(f"expected one candidate-manifest.json; found {len(entries)}")
+                      manifest = json.loads(outer.read(entries[0]))
+                  expected_zip = "candidate-result-" + candidate_slug
+                  required = {
+                      "candidate_metadata.json", "candidate_progress.json",
+                      "process_inventory.json", "process_inventory.md"
+                  }
+                  if manifest.get("schema_version") != 1 or manifest.get("status") != "completed":
+                      raise ValueError("unsupported schema or incomplete manifest status")
+                  if str(manifest.get("candidate_id")) != candidate_id:
+                      raise ValueError("candidate ID mismatch")
+                  if manifest.get("global_analysis_fingerprint") != fingerprint:
+                      raise ValueError("Global Analysis fingerprint mismatch")
+                  if manifest.get("analysis_fingerprint") != analysis_fingerprint:
+                      raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+                  if manifest.get("zip_artifact_name") != expected_zip:
+                      raise ValueError("ZIP artifact name mismatch")
+                  zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
+                  if zip_artifact_id not in result_artifact_ids:
+                      raise ValueError("referenced ZIP artifact is missing or expired")
+                  if result_artifact_ids[zip_artifact_id].get("name") != expected_zip:
+                      raise ValueError("manifest ZIP artifact ID has an unexpected name")
+                  if not isinstance(manifest.get("zip_size_bytes"), int) or manifest["zip_size_bytes"] <= 0:
+                      raise ValueError("invalid ZIP size")
+                  if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
+                      raise ValueError("invalid ZIP SHA-256")
+                  if not required.issubset(set(manifest.get("required_files", []))):
+                      raise ValueError("required inventory files are not declared")
+                  reports = manifest.get("object_reports", [])
+                  if not reports or not all(isinstance(p, str) and p.startswith("objects/") and p.endswith(".md") for p in reports):
+                      raise ValueError("object report is not declared")
+                  valid[candidate_id] = {
+                      "candidate_id": candidate_id,
+                      "manifest_artifact_id": artifact["id"],
+                      "manifest_artifact_name": name,
+                      "result_artifact_id": zip_artifact_id,
+                      "result_artifact_name": expected_zip,
+                      "zip_size_bytes": manifest["zip_size_bytes"],
+                      "zip_sha256": manifest["zip_sha256"]
+                  }
+                  print(f"[manifest download] VALID name={name} candidate={candidate_id} zip={expected_zip}", flush=True)
+              except Exception as exc:
+                  rejected += 1
+                  print(f"[manifest download] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}", flush=True)
+
+          Path("validated_candidate_artifacts.json").write_text(json.dumps(valid, ensure_ascii=False, indent=2) + "\n")
+          Path("validated_candidate_artifact_ids.json").write_text(json.dumps(sorted(valid), ensure_ascii=False, indent=2) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"count={len(valid)}\n")
+          print(f"Manifest reuse scan: {len(manifests)} listed, {checked} checked, {len(valid)} reusable, {rejected} rejected; candidate ZIPs were not downloaded.")
+          PY
+      - name: Upload reusable candidate artifact index
+        if: steps.reuse.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: validated_candidate_artifacts.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Validate Global Analysis and build pending candidate matrix
+        id: plan
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+          SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
+          MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+
+          root = Path("global-analysis")
+          manifest = json.loads((root / "manifest.json").read_text())
+          if manifest.get("complete") is not True:
+              raise SystemExit("Global Analysis artifact is incomplete")
+          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          if manifest.get("source_fingerprint") != fingerprint:
+              raise SystemExit("Global Analysis fingerprint mismatch")
+          required = ("candidate_catalog.json", "call_graph_index.json",
+                      "entrypoints.json", "entrypoint_bodies.json",
+                      "entrypoint_call_mapping.json", "extended_entrypoints.json",
+                      "invocation_graph.json", "invocation_coverage.json",
+                      "object_entrypoint_coverage.json", "entrypoint_traces.json")
+          for name in required:
+              expected = manifest.get("files", {}).get(name)
+              path = root / name
+              if not expected or not path.is_file():
+                  raise SystemExit(f"Missing Global Analysis artifact/checksum: {name}")
+              if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                  raise SystemExit(f"Global Analysis checksum mismatch: {name}")
+
+          catalog = json.loads((root / "candidate_catalog.json").read_text())
+          candidates = catalog.get("candidates", [])
+          if not candidates:
+              raise SystemExit("Candidate catalog is empty")
+          source_sha = manifest.get("source_commit_sha")
+          if not source_sha:
+              raise SystemExit("Global Analysis manifest has no source_commit_sha")
+          subprocess.run(["git", "cat-file", "-e", f"{source_sha}^{{commit}}"], check=True)
+
+          config = {
+              "global_fingerprint": fingerprint,
+              "max_depth": 2,
+              "max_nodes": 150,
+              "max_interprocedural_depth": 2,
+              "analyze_conditions": True,
+              "include_standard": False,
+          }
+          analysis_fingerprint = hashlib.sha256(
+              json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+          ).hexdigest()
+          state_path = Path("reports/datascrip/business_process/candidate_manifest.json")
+          state = json.loads(state_path.read_text()) if state_path.exists() else {}
+          same_run = state.get("global_analysis_fingerprint") == fingerprint
+          records = state.get("candidates", {}) if same_run else {}
+          skip_completed = os.environ["SKIP_COMPLETED_CANDIDATE"].lower() == "true"
+          retry = not skip_completed
+
+          # Optional targeted execution. IDs must exactly match candidate_catalog.json
+          # candidate["object"] values; separators: comma, semicolon, or newline.
+          requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
+          requested_ids = []
+          if requested_raw:
+              import re
+              requested_ids = list(dict.fromkeys(
+                  item for item in re.split(r"[,;\s]+", requested_raw) if item
+              ))
+              catalog_by_id = {str(item["object"]): i for i, item in enumerate(candidates)}
+              unknown = [item for item in requested_ids if item not in catalog_by_id]
+              if unknown:
+                  raise SystemExit(
+                      "Unknown candidate ID(s): " + ", ".join(unknown)
+                      + ". Use exact object IDs from candidate_catalog.json."
+                  )
+              selected = [(catalog_by_id[item], candidates[catalog_by_id[item]]) for item in requested_ids]
+          else:
+              selected = list(enumerate(candidates))
+
+          def candidate_slug(candidate_id):
+              return re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
+
+          validated_artifact_ids = set(json.loads(Path("validated_candidate_artifact_ids.json").read_text())) if Path("validated_candidate_artifact_ids.json").exists() else set()
+          pending = []
+          artifact_skipped = 0
+          for index, candidate in selected:
+              candidate_id = str(candidate["object"])
+              record = records.get(candidate_id, {})
+              report_dir = Path("reports/datascrip/business_process") / "candidates"
+              report = report_dir / (candidate_slug(candidate_id) + ".md")
+              legacy_report = report_dir / (str(index).zfill(5) + ".md")
+              reusable = (
+                  record.get("status") in ("completed", "completed_with_gaps")
+                  and record.get("global_analysis_fingerprint") == fingerprint
+                  and record.get("analysis_fingerprint") == analysis_fingerprint
+                  and (report.is_file() or legacy_report.is_file())
+              )
+              artifact_name = "candidate-result-" + candidate_slug(candidate_id)
+              if candidate_id in validated_artifact_ids and not retry:
+                  artifact_skipped += 1
+                  print(f"Skipping {candidate_id}: validated artifact {artifact_name} matches the current Global Analysis fingerprint; it will be included in aggregation")
+                  continue
+              if reusable and not retry:
+                  continue
+              pending.append({"index": index, "candidate_id": candidate_id})
+          if not pending and not validated_artifact_ids:
+              if requested_ids:
+                  raise SystemExit("None of the selected candidates are pending. They may already be complete; set skip_completed_candidate=false to include completed candidates.")
+              raise SystemExit("No pending candidates. All candidates are already complete for this fingerprint; set skip_completed_candidate=false to include completed candidates.")
+
+          try:
+              shard_size = int(os.environ["MAX_CANDIDATE_PER_SHARD"])
+          except (KeyError, ValueError):
+              raise SystemExit("max_candidate_per_shard must be a positive integer")
+          if shard_size < 1:
+              raise SystemExit("max_candidate_per_shard must be greater than zero")
+          if shard_size > 5:
+              raise SystemExit(
+                  "max_candidate_per_shard cannot exceed 5 because each candidate uploads "
+                  "two artifacts (ZIP and manifest), with a maximum of 10 artifacts per worker job."
+              )
+          shard_count = (len(pending) + shard_size - 1) // shard_size
+          if shard_count > 256:
+              raise SystemExit(
+                  f"max_candidate_per_shard={shard_size} creates {shard_count} shards; "
+                  "GitHub Actions supports at most 256 matrix jobs. Increase max_candidate_per_shard."
+              )
+          shards = []
+          for shard, start in enumerate(range(0, len(pending), shard_size)):
+              group = pending[start:start + shard_size]
+              shards.append({"shard": shard, "shard_candidate_count": len(group), "candidates": group})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
+              out.write("source_sha=" + source_sha + "\n")
+              out.write("candidate_count=" + str(len(candidates)) + "\n")
+              out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
+          print(f"Candidate catalog: {len(candidates)}")
+          print(f"Targeted selection: {requested_ids if requested_ids else 'automatic pending candidates'}")
+          print(f"Pending candidates scheduled: {len(pending)}")
+          print(f"Skipped by validated reusable artifact: {artifact_skipped}")
+          print(f"Maximum candidates per shard: {shard_size}")
+          print(f"Shard count: {shard_count}")
+          print(f"Source commit: {source_sha}")
+          print(f"Analysis fingerprint: {analysis_fingerprint}")
+          PY
+      - name: Upload verified Global Analysis files for workers
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis/
+          if-no-files-found: error
+          retention-days: 1
+
+  bootstrap:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Build shared Python environment once
+        run: |
+          python -m venv --copies .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m compileall -q src/nav_ai
+          .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
+          tar -czf nav-candidate-python-env.tar.gz .venv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-python-env-${{ github.run_id }}
+          path: nav-candidate-python-env.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  workers:
+    name: worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} candidates)
+    needs: [prepare, bootstrap]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    env:
+      SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
+      SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
+      SHARD_INDEX: ${{ matrix.shard }}
+      GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+      ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          fetch-depth: 0
+      - name: Verify exact immutable source revision
+        env:
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$EXPECTED_SOURCE_SHA"
+          git checkout --detach "$EXPECTED_SOURCE_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          test -s data/input/datascrip/datascrip.zip
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-python-env-${{ github.run_id }}
+          path: bootstrap-env
+      - name: Restore shared Python environment
+        run: |
+          tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
+          test -x .venv/bin/python
+          test -x .venv/bin/nav-intel
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+      - name: Checkout latest candidate tracing fixes
+        uses: actions/checkout@v6
+        with:
+          ref: datascrip
+          path: .trace-fixes
+          fetch-depth: 1
+          sparse-checkout: |
+            src/nav_ai/assignment_flow.py
+            src/nav_ai/interprocedural.py
+            src/nav_ai/record_filters.py
+            src/nav_ai/semantic_conditions.py
+            src/nav_ai/source_discovery.py
+            src/nav_ai/trace_interprocedural.py
+            src/nav_ai/trace_filters.py
+            scripts/apply_trace_instrumentation.py
+          sparse-checkout-cone-mode: false
+      - name: Apply latest semantic and interprocedural tracing fixes
+        run: |
+          set -euo pipefail
+          for module in assignment_flow interprocedural record_filters semantic_conditions source_discovery trace_interprocedural trace_filters; do
+            test -s ".trace-fixes/src/nav_ai/$module.py"
+            cp ".trace-fixes/src/nav_ai/$module.py" "src/nav_ai/$module.py"
+          done
+          test -s .trace-fixes/scripts/apply_trace_instrumentation.py
+          python -m compileall -q src/nav_ai
+          python .trace-fixes/scripts/apply_trace_instrumentation.py
+          python -m compileall -q src/nav_ai/source_discovery.py
+          echo "Applied latest TEMPORARY Record parsing, CALL binding, bounded interprocedural Record-filter propagation, and detailed trace instrumentation."
+      - name: Lint and syntax-check candidate tracing runner
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check "ruff>=0.11"
+          python -m ruff check --select E,F scripts/run_candidate_inventory_shard.py
+          python -m compileall -q scripts/run_candidate_inventory_shard.py
+      - name: Prepare per-candidate artifact uploader
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock @actions/artifact@6.3.1
+          cat > upload_candidate_artifact.mjs <<'JS'
+          import path from "node:path";
+          import { DefaultArtifactClient } from "@actions/artifact";
+
+          const artifactName = process.argv[2];
+          const inputPaths = process.argv.slice(3).map(value => path.resolve(value));
+          if (!artifactName || inputPaths.length === 0) {
+            throw new Error("Usage: node upload_candidate_artifact.mjs <artifact-name> <file-path> [file-path ...]");
+          }
+          const rootDirectory = path.dirname(inputPaths[0]);
+          if (inputPaths.some(value => path.dirname(value) !== rootDirectory)) {
+            throw new Error("All uploaded files must share the same parent directory");
+          }
+          const client = new DefaultArtifactClient();
+
+          try {
+            const result = await client.uploadArtifact(
+              artifactName,
+              inputPaths,
+              rootDirectory,
+              { retentionDays: 30, compressionLevel: 6 }
+            );
+            console.log("ARTIFACT_UPLOADED", JSON.stringify({
+              name: artifactName,
+              id: result.id ?? result.artifactId ?? null,
+              size: result.size ?? null
+            }));
+          } catch (error) {
+            console.error("ARTIFACT_UPLOAD_FAILED");
+            console.error(error?.stack || error);
+            process.exitCode = 1;
+          }
+          JS
+      - name: Export scoped GitHub artifact runtime credentials
+        id: artifact-runtime
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = process.env.ACTIONS_RUNTIME_TOKEN;
+            const resultsUrl = process.env.ACTIONS_RESULTS_URL;
+            if (!token || !resultsUrl) {
+              core.setFailed("GitHub Actions artifact runtime credentials are unavailable.");
+              return;
+            }
+            core.setSecret(token);
+            core.setOutput("runtime_token", token);
+            core.setOutput("results_url", resultsUrl);
+      - name: Trace candidates in parallel within this shard (max 2)
+        id: trace
+        env:
+          ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
+          ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
+        run: |
+          set -euo pipefail
+          python scripts/run_candidate_inventory_shard.py
+      - name: Upload worker diagnostics (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-worker-diagnostics-${{ github.run_id }}-shard-${{ matrix.shard }}
+          path: |
+            candidate-output/_worker_summary.json
+            candidate-output/_logs/
+          if-no-files-found: warn
+          retention-days: 14
+  aggregate:
+    needs: [prepare, workers]
+    if: always() && needs.prepare.result == 'success' && needs.workers.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate-result-*
+          path: candidate-results
+          merge-multiple: false
+      - name: Download reusable candidate artifact index
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: candidate-reuse-index
+          merge-multiple: true
+          continue-on-error: true
+      - name: Download reusable ZIPs referenced by validated manifests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, io, json, os, re, urllib.request, zipfile
+          from pathlib import Path
+
+          index_path = Path("candidate-reuse-index/validated_candidate_artifacts.json")
+          if not index_path.is_file():
+              print("No reusable artifact index; using this run's candidate ZIPs only.")
+              raise SystemExit(0)
+          records = json.loads(index_path.read_text())
+          root = Path("candidate-results/reused")
+          root.mkdir(parents=True, exist_ok=True)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect)
+          for candidate_id, record in records.items():
+              print(f"[reusable ZIP] START candidate={candidate_id} artifact={record['result_artifact_name']} id={record['result_artifact_id']}", flush=True)
+              request = urllib.request.Request(
+                  f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/artifacts/{record['result_artifact_id']}/zip",
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "nav2015-candidate-inventory"
+                  }
+              )
+              try:
+                  try:
+                      with opener.open(request, timeout=120) as response:
+                          outer_bytes = response.read()
+                  except urllib.error.HTTPError as redirect:
+                      if redirect.code not in (301, 302, 303, 307, 308):
+                          raise
+                      location = redirect.headers.get("Location")
+                      if not location:
+                          raise RuntimeError("artifact API redirect missing Location")
+                      with urllib.request.urlopen(location, timeout=180) as response:
+                          outer_bytes = response.read()
+                  with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+                      members = [name for name in outer.namelist() if name.lower().endswith(".zip")]
+                      if len(members) != 1:
+                          raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
+                      zip_bytes = outer.read(members[0])
+                  if len(zip_bytes) != record["zip_size_bytes"]:
+                      raise ValueError("ZIP size does not match manifest")
+                  if hashlib.sha256(zip_bytes).hexdigest() != record["zip_sha256"]:
+                      raise ValueError("ZIP SHA-256 does not match manifest")
+                  slug = re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process"
+                  target = root / slug
+                  target.mkdir(parents=True, exist_ok=True)
+                  (target / f"{slug}.zip").write_bytes(zip_bytes)
+                  print(f"[reusable ZIP] COMPLETE candidate={candidate_id} bytes={len(zip_bytes)} checksum=verified", flush=True)
+              except Exception as exc:
+                  raise SystemExit(f"Failed to retrieve reusable ZIP for {candidate_id}: {type(exc).__name__}: {exc}")
+          PY
+      - name: Merge candidate results into durable registry
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+          EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re, shutil, tempfile, zipfile
+          from pathlib import Path
+
+          base = Path("reports/datascrip/business_process")
+          manifest_path = base / "candidate_manifest.json"
+          fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          analysis_fp = os.environ["ANALYSIS_FINGERPRINT"]
+          state = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+          if state.get("global_analysis_fingerprint") != fingerprint:
+              state = {"schema_version": 1, "global_analysis_fingerprint": fingerprint,
+                       "analysis_fingerprint": analysis_fp, "source_sha": os.environ["SOURCE_SHA"],
+                       "total_candidate_count": int(os.environ["EXPECTED_CANDIDATE_COUNT"]),
+                       "candidates": {}}
+          records = state.setdefault("candidates", {})
+          destination = base / "candidates"
+          destination.mkdir(parents=True, exist_ok=True)
+          merged = 0
+
+          result_roots = []
+          extraction_root = Path(tempfile.mkdtemp(prefix="candidate-results-"))
+          zip_paths = sorted(Path("candidate-results").rglob("*.zip"))
+          for zip_path in zip_paths:
+              extracted = extraction_root / zip_path.parent.name / zip_path.stem
+              extracted.mkdir(parents=True, exist_ok=True)
+              with zipfile.ZipFile(zip_path) as archive:
+                  for member in archive.infolist():
+                      member_path = Path(member.filename)
+                      if member_path.is_absolute() or ".." in member_path.parts:
+                          raise SystemExit(f"Unsafe path in candidate ZIP {zip_path}: {member.filename}")
+                  archive.extractall(extracted)
+              result_roots.append(extracted)
+          # Backward compatibility: accept uncompressed artifacts from older workflow runs.
+          result_roots.extend(
+              path.parent for path in Path("candidate-results").rglob("process_inventory.json")
+          )
+
+          for artifact in result_roots:
+              inventory_path = artifact / "process_inventory.json"
+              progress_path = artifact / "candidate_progress.json"
+              if not inventory_path.is_file() or not progress_path.is_file():
+                  raise SystemExit(f"Incomplete candidate artifact: {artifact}")
+              inventory = json.loads(inventory_path.read_text())
+              progress = json.loads(progress_path.read_text())
+              candidates = inventory.get("mapping", {}).get("candidates", [])
+              if len(candidates) != 1 or progress.get("batch_complete") is not True or int(progress.get("completed_count", 0)) != 1:
+                  raise SystemExit(f"Candidate artifact failed validation: {artifact}")
+              candidate = candidates[0]
+              candidate_id = str(candidate["object"])
+              metadata_path = artifact / "candidate_metadata.json"
+              if metadata_path.is_file():
+                  metadata = json.loads(metadata_path.read_text())
+                  if str(metadata.get("candidate_id")) != candidate_id:
+                      raise SystemExit(f"Candidate metadata identity mismatch: {artifact}")
+                  if metadata.get("global_analysis_fingerprint") != fingerprint:
+                      raise SystemExit(f"Candidate artifact Global Analysis fingerprint mismatch: {artifact}")
+                  index = int(metadata["candidate_index"])
+              else:
+                  # Backward compatibility for pre-metadata numeric-folder artifacts.
+                  try:
+                      index = int(artifact.name)
+                  except ValueError:
+                      raise SystemExit(f"Missing candidate metadata: {artifact}")
+              trace = inventory.get("traces", {}).get(candidate_id, {})
+              report_src = artifact / "objects" / ((re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md")
+              if not report_src.is_file():
+                  objects = list((artifact / "objects").glob("*.md"))
+                  if len(objects) != 1:
+                      raise SystemExit(f"Expected one candidate report in {artifact}, found {len(objects)}")
+                  report_src = objects[0]
+              report_name = (re.sub(r"[^A-Za-z0-9._-]+", "_", candidate_id).strip("._-") or "nav_process") + ".md"
+              shutil.copy2(report_src, destination / report_name)
+              status = "completed" if trace.get("status") == "generated" else "completed_with_gaps"
+              records[candidate_id] = {
+                  "candidate_id": candidate_id,
+                  "candidate_index": index,
+                  "status": status,
+                  "global_analysis_fingerprint": fingerprint,
+                  "analysis_fingerprint": analysis_fp,
+                  "report": f"candidates/{report_name}",
+                  "trace_status": trace.get("status", "unknown"),
+                  "procedure_count": trace.get("procedure_count", 0),
+                  "truncated": trace.get("truncated", False),
+                  "completed_run_id": os.environ["GITHUB_RUN_ID"],
+                  "source_sha": os.environ["SOURCE_SHA"],
+              }
+              merged += 1
+          shutil.rmtree(extraction_root, ignore_errors=True)
+
+          if merged == 0:
+              raise SystemExit("No candidate results were found to aggregate")
+          state.update({
+              "schema_version": 1,
+              "global_analysis_fingerprint": fingerprint,
+              "analysis_fingerprint": analysis_fp,
+              "source_sha": os.environ["SOURCE_SHA"],
+              "total_candidate_count": int(os.environ["EXPECTED_CANDIDATE_COUNT"]),
+              "completed_candidate_count": sum(1 for x in records.values() if x.get("status") in ("completed", "completed_with_gaps") and x.get("global_analysis_fingerprint") == fingerprint and x.get("analysis_fingerprint") == analysis_fp),
+              "remaining_candidate_count": int(os.environ["EXPECTED_CANDIDATE_COUNT"]) - sum(1 for x in records.values() if x.get("status") in ("completed", "completed_with_gaps") and x.get("global_analysis_fingerprint") == fingerprint and x.get("analysis_fingerprint") == analysis_fp),
+              "last_updated_run_id": os.environ["GITHUB_RUN_ID"],
+          })
+          manifest_path.parent.mkdir(parents=True, exist_ok=True)
+          manifest_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps({k:v for k,v in state.items() if k != "candidates"}, indent=2))
+          print(f"Updated candidate records: {merged}")
+          PY
+      - name: Commit candidate registry and reports
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process/candidate_manifest.json reports/datascrip/business_process/candidates/
+          if git diff --cached --quiet; then
+            echo "No candidate changes to commit."
+            exit 0
+          fi
+          git commit -m "Update Datascrip candidate-level business process inventory"
+          git pull --rebase origin datascrip
+          git push origin HEAD:datascrip
+      - name: Dispatch Autonomous Runner after successful candidate aggregation
+        if: success()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "autonomous-project-runner.yml",
+              ref: "main"
+            });
+            core.notice("Candidate-level inventory checkpoint updated; Autonomous Runner may schedule remaining candidates.");
+
+
+  finalize:
+    name: Finalize candidate inventory run status
+    if: ${{ always() }}
+    needs: [prepare, workers, aggregate]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Publish authoritative run and job status
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const run = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId
+            });
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId, per_page: 100
+            });
+            const report = {
+              run_id: context.runId,
+              run_attempt: run.data.run_attempt,
+              run_status_at_finalize: run.data.status,
+              run_conclusion_at_finalize: run.data.conclusion,
+              finalized_at_utc: new Date().toISOString(),
+              jobs: jobs.map(job => ({
+                name: job.name, status: job.status, conclusion: job.conclusion,
+                steps: (job.steps || []).map(step => ({
+                  name: step.name, status: step.status, conclusion: step.conclusion
+                }))
+              }))
+            };
+            await core.summary.addHeading('Candidate inventory finalization')
+              .addRaw('Run: ' + context.runId + '\n\n')
+              .addRaw('Aggregate: ' + (jobs.find(job => job.name === 'aggregate')?.conclusion || 'not completed') + '\n\n')
+              .addRaw('Unfinished candidates remain eligible for retry; finalizer does not mark them complete.\n')
+              .write();
+            core.info(JSON.stringify(report, null, 2));
+
+  report-failure:
+    needs: [prepare, workers, aggregate]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::warning::Candidate-level inventory did not complete. Only successfully aggregated candidate results are marked complete; unaggregated candidates remain eligible for retry."

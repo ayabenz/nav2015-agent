@@ -500,7 +500,7 @@ def trace_one(position, item):
         log(f"[{position}/{total}] FAILED    {candidate_id}: {type(exc).__name__}: {exc}")
         return {"candidate_id": candidate_id, "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
 
-parallelism = min(1, len(candidates))
+parallelism = min(2, len(candidates))
 log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; parallelism={parallelism}")
 with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
     futures = {

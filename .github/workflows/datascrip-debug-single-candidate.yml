@@ -339,13 +339,6 @@ jobs:
                   "    for edge_index, edge in enumerate(edges, 1):\n        src, dst = edge[\"src\"], edge[\"dst\"]\n        edge_started = time.monotonic()\n        report(f\"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; {src} -> {dst}\")"
               ),
               (
-                  """                    caller["source_path"], callee["source_path"],
-              )""",
-                  """                    caller["source_path"], callee["source_path"],
-                  _parsed_cache=parsed_source_cache, _calls_cache=parsed_call_cache,
-              )"""
-              ),
-              (
                   """        edge_info.append(item)""",
                   """        edge_info.append(item)
               report(
@@ -389,47 +382,7 @@ jobs:
               interproc_text = interproc_text.replace(old, new, 1)
           interproc_file.write_text(interproc_text, encoding="utf-8")
 
-          binding_file = Path("src/nav_ai/interprocedural.py")
-          binding_text = binding_file.read_text(encoding="utf-8")
-          binding_replacements = [
-              (
-                  """    caller_file: str = "<caller>",
-              callee_file: str = "<callee>",
-          ) -> dict[str, Any]:""",
-                  """    caller_file: str = "<caller>",
-              callee_file: str = "<callee>",
-              _parsed_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] | None = None,
-              _calls_cache: dict[tuple[str, int], list[tuple[re.Match, list[str]]]] | None = None,
-          ) -> dict[str, Any]:"""
-              ),
-              (
-                  """    caller, caller_block = _object(caller_source, caller_file)
-          callee, _ = _object(callee_source, callee_file)""",
-                  """    parsed_cache = _parsed_cache if _parsed_cache is not None else {}
-          caller_key = (caller_file, hash(caller_source))
-          callee_key = (callee_file, hash(callee_source))
-          if caller_key not in parsed_cache:
-              parsed_cache[caller_key] = _object(caller_source, caller_file)
-          if callee_key not in parsed_cache:
-              parsed_cache[callee_key] = _object(callee_source, callee_file)
-          caller, caller_block = parsed_cache[caller_key]
-          callee, _ = parsed_cache[callee_key]"""
-              ),
-              (
-                  """    for match, actuals in _calls(caller_block):""",
-                  """    calls_cache = _calls_cache if _calls_cache is not None else {}
-          calls_key = (caller_file, hash(caller_block))
-          if calls_key not in calls_cache:
-              calls_cache[calls_key] = list(_calls(caller_block))
-          for match, actuals in calls_cache[calls_key]:"""
-              )
-          ]
-          for old, new in binding_replacements:
-              if binding_text.count(old) != 1:
-                  raise SystemExit(f"Binding cache instrumentation anchor mismatch: {old[:80]!r}")
-              binding_text = binding_text.replace(old, new, 1)
-          binding_file.write_text(binding_text, encoding="utf-8")
-          log("DEBUG INSTRUMENTATION APPLIED: CALL graph, edge progress, VAR summaries, composition rounds, source/call caches and phase timings")
+          log("DEBUG INSTRUMENTATION APPLIED: CALL graph, edge progress, VAR summaries, composition rounds and phase timings")
           command = [
               "nav-intel", "--company", "datascrip", "inventory",
               "--source-root", "data/input/datascrip/datascrip.zip",

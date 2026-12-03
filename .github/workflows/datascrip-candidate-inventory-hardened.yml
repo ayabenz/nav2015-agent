@@ -117,7 +117,7 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
         run: |
           set -euo pipefail
-          python scripts/workflow/validate_reusable_manifests.py
+          python scripts/workflows/validate_reusable_manifests.py
 
       - name: Upload reusable candidate artifact index
         if: steps.reuse.outputs.count != '0'
@@ -137,7 +137,7 @@ jobs:
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
         run: |
           set -euo pipefail
-          python scripts/workflow/plan_candidate_matrix.py
+          python scripts/workflows/plan_candidate_matrix.py
 
       - name: Upload verified Global Analysis files for workers
         uses: actions/upload-artifact@v4
@@ -366,7 +366,7 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          python scripts/workflow/download_reusable_zips.py
+          python scripts/workflows/download_reusable_zips.py
 
       - name: Merge candidate results into durable registry
         env:
@@ -376,7 +376,7 @@ jobs:
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
-          python scripts/workflow/merge_candidate_results.py
+          python scripts/workflows/merge_candidate_results.py
 
       - name: Commit candidate registry and reports
         run: |

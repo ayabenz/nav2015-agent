@@ -1,22 +1,70 @@
-# NAV Candidate Evidence Unavailable: XMLport 50010
+# NAV Object Structure Inventory: XMLport 50010
 
-> This candidate is retained for auditability. No business process or runtime behavior is inferred.
+> Exact-source structural inventory. This is not a confirmed business-process trace.
 
-## Candidate
+## Source provenance
 
-- Object: XMLport 50010
-- Name: Import Tax Invoice No
-- Origin: CUSTOM
-- Indexed procedures on object: 0
-- Reachable procedures: 0
+- Source: AllObjects.txt
+- Evidence class: structural_source_evidence
+- Object name: Import Tax Invoice No
 
-## Reason
+## Structural summary
 
-Object has no indexed procedures or object-scope calls: XMLport 50010
+| Element | Count |
+|---|---:|
+| Property Count | 4 |
+| Field Count | 0 |
+| Key Count | 0 |
+| Control Count | 0 |
+| Action Count | 0 |
+| Trigger Declaration Count | 1 |
+| Variable Count | 1 |
+| Procedure Count | 0 |
+| Dependency Count | 1 |
+| Section Count | 5 |
 
-## Interpretation
+## Properties
 
-- No CALL-graph procedure report was generated.
-- No source-declared RunObject navigation report was available.
-- This is not proof that the object is unused; runtime configuration, UI metadata, or unindexed entry points may still exist.
+- Direction: {'value': 'Import', 'line': 12}
+- PreserveWhiteSpace: {'value': 'Yes', 'line': 13}
+- OnPostXMLport: {'value': 'BEGIN', 'line': 14}
+- Format: {'value': 'Variable Text', 'line': 18}
+
+## Fields
+
+- None extracted
+
+## Keys
+
+- None extracted
+
+## Controls
+
+- None extracted
+
+## Actions
+
+- None extracted
+
+## Trigger declarations
+
+- {"line": 14, "name": "OnPostXMLport", "raw": "OnPostXMLport=BEGIN", "section": "PROPERTIES"}
+
+## Variables
+
+- {"data_type": "Record 112", "line": 60, "name": "SIH", "nav_id": 1000, "raw": "SIH@1000 : Record 112;"}
+
+## Procedures
+
+- None extracted
+
+## Object dependencies
+
+- {"confidence": "static", "evidence": [60], "evidence_kind": ["variable_declaration"], "object_id": 112, "object_type": "Table"}
+
+## Interpretation limits
+
+- Static declarations do not prove invocation or runtime execution.
+- No business-process sequence is asserted from object structure alone.
+- Branch outcomes and field values are not evaluated.
 

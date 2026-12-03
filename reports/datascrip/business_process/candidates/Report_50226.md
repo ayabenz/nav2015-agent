@@ -1,22 +1,76 @@
-# NAV Candidate Evidence Unavailable: Report 50226
+# NAV Object Structure Inventory: Report 50226
 
-> This candidate is retained for auditability. No business process or runtime behavior is inferred.
+> Exact-source structural inventory. This is not a confirmed business-process trace.
 
-## Candidate
+## Source provenance
 
-- Object: Report 50226
-- Name: Report PO (Gudang)
-- Origin: CUSTOM
-- Indexed procedures on object: 0
-- Reachable procedures: 0
+- Source: AllObjects.txt
+- Evidence class: metadata_only
+- Object name: Report PO (Gudang)
 
-## Reason
+## Structural summary
 
-Object has no indexed procedures or object-scope calls: Report 50226
+| Element | Count |
+|---|---:|
+| Property Count | 9 |
+| Field Count | 0 |
+| Key Count | 0 |
+| Control Count | 0 |
+| Action Count | 0 |
+| Trigger Declaration Count | 0 |
+| Variable Count | 2 |
+| Procedure Count | 0 |
+| Dependency Count | 0 |
+| Section Count | 4 |
 
-## Interpretation
+## Properties
 
-- No CALL-graph procedure report was generated.
-- No source-declared RunObject navigation report was available.
-- This is not proof that the object is unused; runtime configuration, UI metadata, or unindexed entry points may still exist.
+- DataItemTable: {'value': 'Table39', 'line': 39}
+- DataItemTableView: {'value': 'SORTING(Document Type,Document No.,Line No.)', 'line': 40}
+- WHERE(Document Type: {'value': 'CONST(Order))', 'line': 19}
+- PrintOnlyIfDetail: {'value': 'Yes', 'line': 20}
+- ReqFilterFields: {'value': 'No.,Location Code,Responsibility Center', 'line': 43}
+- SourceExpr: {'value': '"Outstanding Quantity" }', 'line': 69}
+- WHERE(Type: {'value': 'CONST(Item))', 'line': 42}
+- DataItemLink: {'value': 'Document Type=FIELD(Document Type),', 'line': 44}
+- Document No.: {'value': 'FIELD(No.) }', 'line': 45}
+
+## Fields
+
+- None extracted
+
+## Keys
+
+- None extracted
+
+## Controls
+
+- None extracted
+
+## Actions
+
+- None extracted
+
+## Trigger declarations
+
+- None extracted
+
+## Variables
+
+- {"data_type": "TextConst 'ENU=Report PO (Gudang)'", "line": 87, "name": "ReportPO_GudangLbl", "nav_id": 1001, "raw": "ReportPO_GudangLbl@1001 : TextConst 'ENU=Report PO (Gudang)';"}
+- {"data_type": "TextConst 'ENU=Page'", "line": 88, "name": "CurrReport_PAGENOCaptionLbl", "nav_id": 1000, "raw": "CurrReport_PAGENOCaptionLbl@1000 : TextConst 'ENU=Page';"}
+
+## Procedures
+
+- None extracted
+
+## Object dependencies
+
+- None extracted
+
+## Interpretation limits
+
+- Static declarations do not prove invocation or runtime execution.
+- No business-process sequence is asserted from object structure alone.
+- Branch outcomes and field values are not evaluated.
 

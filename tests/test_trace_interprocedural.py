@@ -158,3 +158,46 @@ def test_trace_interprocedural_depth_zero_keeps_direct_effects_only():
     a_to_b = next(edge for edge in result["edges"]
                   if edge["src"] == "Codeunit 50010.Run")
     assert a_to_b.get("caller_state_effect_map", {}) == {}
+
+
+def test_object_to_entry_procedure_edge_is_classified_not_failed():
+    result = analyze_trace_call_edges(
+        [{"src": "Codeunit 50000", "dst": "Codeunit 50000.Run"}],
+        {},
+    )
+    assert result["edge_count"] == 1
+    assert result["edges"][0]["status"] == "object_entrypoint"
+    assert result["unresolved_edge_count"] == 0
+    assert result["runtime_evaluated"] is False
+
+
+def test_same_object_unqualified_call_is_joined_to_graph_edge():
+    source = """OBJECT Codeunit 50020 Local Calls
+    {
+      CODE
+      {
+        VAR
+          Header@1 : Record 36;
+
+        PROCEDURE Run@2();
+        BEGIN
+          MutateHeader(Header);
+        END;
+
+        PROCEDURE MutateHeader@3(VAR SalesHeader@4 : Record 36);
+        BEGIN
+          SalesHeader."No." := '1000';
+        END;
+      }
+    }"""
+    catalog = {
+        ("codeunit", 50020): [_source(source, "local.txt", "Run")],
+    }
+    result = analyze_trace_call_edges(
+        [{"src": "Codeunit 50020.Run", "dst": "Codeunit 50020.MutateHeader"}],
+        catalog,
+    )
+    edge = result["edges"][0]
+    assert edge["status"] == "analyzed"
+    assert edge["call_binding"]["call_sites"][0]["evidence"] == "same_object_unqualified_call_syntax"
+    assert edge["caller_state_effect_map"]

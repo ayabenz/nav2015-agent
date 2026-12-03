@@ -1,11 +1,51 @@
 #!/usr/bin/env python3
+import concurrent.futures
 import hashlib
 import io
 import json
+import os
 import zipfile
 from pathlib import Path
 
 from inventory_utils import download_artifact, slug
+
+
+def download_one(item: tuple[str, dict], root: Path) -> tuple[str, int]:
+    candidate_id, record = item
+    print(
+        f"[reusable ZIP] START candidate={candidate_id} "
+        f"artifact={record['result_artifact_name']} id={record['result_artifact_id']}",
+        flush=True,
+    )
+    outer_bytes = download_artifact(
+        int(record["result_artifact_id"]),
+        api_timeout=120,
+        redirect_timeout=180,
+    )
+    with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+        members = [
+            name for name in outer.namelist() if name.lower().endswith(".zip")
+        ]
+        if len(members) != 1:
+            raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
+        zip_bytes = outer.read(members[0])
+
+    if len(zip_bytes) != record["zip_size_bytes"]:
+        raise ValueError("ZIP size does not match manifest")
+    if hashlib.sha256(zip_bytes).hexdigest() != record["zip_sha256"]:
+        raise ValueError("ZIP SHA-256 does not match manifest")
+
+    candidate_key = slug(candidate_id)
+    target = root / candidate_key
+    target.mkdir(parents=True, exist_ok=True)
+    output = target / f"{candidate_key}.zip"
+    output.write_bytes(zip_bytes)
+    print(
+        f"[reusable ZIP] COMPLETE candidate={candidate_id} "
+        f"bytes={len(zip_bytes)} checksum=verified",
+        flush=True,
+    )
+    return candidate_id, len(zip_bytes)
 
 
 def main() -> None:
@@ -17,44 +57,57 @@ def main() -> None:
     records = json.loads(index_path.read_text())
     root = Path("candidate-results/reused")
     root.mkdir(parents=True, exist_ok=True)
+    if not records:
+        print("[reusable ZIP] No reusable ZIPs to download.")
+        return
 
-    for candidate_id, record in records.items():
-        print(
-            f"[reusable ZIP] START candidate={candidate_id} "
-            f"artifact={record['result_artifact_name']} id={record['result_artifact_id']}",
-            flush=True,
+    max_workers = max(1, min(16, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "12"))))
+    print(
+        f"[reusable ZIP] Downloading {len(records)} artifacts concurrently; "
+        f"max_workers={max_workers}",
+        flush=True,
+    )
+    failures = []
+    completed = 0
+    total_bytes = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {
+            executor.submit(download_one, item, root): item[0]
+            for item in records.items()
+        }
+        for future in concurrent.futures.as_completed(futures):
+            candidate_id = futures[future]
+            try:
+                _, size = future.result()
+                completed += 1
+                total_bytes += size
+                if completed == 1 or completed % 25 == 0 or completed == len(records):
+                    print(
+                        f"[reusable ZIP] PROGRESS {completed}/{len(records)} "
+                        f"bytes={total_bytes}",
+                        flush=True,
+                    )
+            except Exception as exc:
+                failures.append((candidate_id, exc))
+                print(
+                    f"[reusable ZIP] FAILED candidate={candidate_id}: "
+                    f"{type(exc).__name__}: {exc}",
+                    flush=True,
+                )
+
+    if failures:
+        details = "; ".join(
+            f"{candidate_id}: {type(exc).__name__}: {exc}"
+            for candidate_id, exc in failures[:10]
         )
-        try:
-            outer_bytes = download_artifact(
-                int(record["result_artifact_id"]),
-                api_timeout=120,
-                redirect_timeout=180,
-            )
-            with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
-                members = [
-                    name for name in outer.namelist() if name.lower().endswith(".zip")
-                ]
-                if len(members) != 1:
-                    raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
-                zip_bytes = outer.read(members[0])
-
-            if len(zip_bytes) != record["zip_size_bytes"]:
-                raise ValueError("ZIP size does not match manifest")
-            if hashlib.sha256(zip_bytes).hexdigest() != record["zip_sha256"]:
-                raise ValueError("ZIP SHA-256 does not match manifest")
-
-            candidate_key = slug(candidate_id)
-            target = root / candidate_key
-            target.mkdir(parents=True, exist_ok=True)
-            (target / f"{candidate_key}.zip").write_bytes(zip_bytes)
-            print(
-                f"[reusable ZIP] COMPLETE candidate={candidate_id} bytes={len(zip_bytes)} checksum=verified",
-                flush=True,
-            )
-        except Exception as exc:
-            raise SystemExit(
-                f"Failed to retrieve reusable ZIP for {candidate_id}: {type(exc).__name__}: {exc}"
-            )
+        raise SystemExit(
+            f"{len(failures)} of {len(records)} reusable ZIP downloads failed. {details}"
+        )
+    print(
+        f"[reusable ZIP] COMPLETE {completed}/{len(records)}; "
+        f"verified_bytes={total_bytes}",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

@@ -173,11 +173,11 @@ def test_object_to_entry_procedure_edge_is_classified_not_failed():
 
 def test_same_object_unqualified_call_is_joined_to_graph_edge():
     source = """OBJECT Codeunit 50020 Local Calls
-    {
-      CODE
-      {
-        VAR
-          Header@1 : Record 36;
+{
+  CODE
+  {
+    VAR
+      Header@1 : Record 36;
 
         PROCEDURE Run@2();
         BEGIN

@@ -129,10 +129,19 @@ def analyze_direct_call_bindings(
     callee_procedure: str,
     caller_file: str = "<caller>",
     callee_file: str = "<callee>",
+    _parsed_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] | None = None,
+    _calls_cache: dict[tuple[str, int], list[tuple[re.Match, list[str]]]] | None = None,
 ) -> dict[str, Any]:
     """Bind caller actual arguments to one callee procedure's formal parameters."""
-    caller, caller_block = _object(caller_source, caller_file)
-    callee, _ = _object(callee_source, callee_file)
+    parsed_cache = _parsed_cache if _parsed_cache is not None else {}
+    caller_key = (caller_file, hash(caller_source))
+    callee_key = (callee_file, hash(callee_source))
+    if caller_key not in parsed_cache:
+        parsed_cache[caller_key] = _object(caller_source, caller_file)
+    if callee_key not in parsed_cache:
+        parsed_cache[callee_key] = _object(callee_source, callee_file)
+    caller, caller_block = parsed_cache[caller_key]
+    callee, _ = parsed_cache[callee_key]
     targets = [p for p in callee.get("procedures", [])
                if p["name"].casefold() == callee_procedure.casefold()]
     if len(targets) != 1:
@@ -149,7 +158,11 @@ def analyze_direct_call_bindings(
             )
     target_object = f"{callee['object']['type']} {callee['object']['id']}"
     bindings = []
-    for match, actuals in _calls(caller_block):
+    calls_cache = _calls_cache if _calls_cache is not None else {}
+    calls_key = (caller_file, hash(caller_block))
+    if calls_key not in calls_cache:
+        calls_cache[calls_key] = list(_calls(caller_block))
+    for match, actuals in calls_cache[calls_key]:
         if match.group("procedure").strip('"').casefold() != callee_procedure.casefold():
             continue
         receiver_type = receiver_types.get(match.group("receiver").strip('"').casefold())

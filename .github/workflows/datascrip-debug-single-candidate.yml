@@ -290,11 +290,11 @@ jobs:
                   log("PROCESS GROUP SIGNALLED: SIGTERM")
               except ProcessLookupError:
                   log("PROCESS GROUP ALREADY EXITED before SIGTERM")
-              deadline = time.monotonic() + 15
+              deadline = time.monotonic() + 5
               while process.poll() is None and time.monotonic() < deadline:
                   time.sleep(0.25)
               if process.poll() is None:
-                  log("TERMINATION ESCALATION: process group did not exit after 15s; sending SIGKILL")
+                  log("TERMINATION ESCALATION: process group did not exit after 5s; sending SIGKILL")
                   try:
                       os.killpg(process.pid, signal.SIGKILL)
                   except ProcessLookupError:

@@ -349,11 +349,14 @@ jobs:
           ref: datascrip
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: candidate-result-*
-          path: candidate-results
-          merge-multiple: false
+      - name: Download all current-run candidate ZIPs with explicit API pagination
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/download_current_run_candidate_zips.py
 
       - name: Download reusable candidate artifact index
         if: needs.prepare.outputs.reuse_count != '0'

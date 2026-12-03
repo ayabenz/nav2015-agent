@@ -1,9 +1,9 @@
 {
   "workflow": "NAV Extended Entry-point Runtime Validation",
-  "head_sha": "fb3f67cb05007569924c1e09a981bd8396c97f5c",
+  "head_sha": "bf0e0dc457728d886a82b9fa90273d8027f3e44c",
   "fingerprint": "763ae220887b7fecf5d5d91348bcf3b56afabec41aea30f0b8512c06d0c82238",
   "file_count": 15,
   "status": "dispatching",
   "dispatch_reason": "scheduled-recovery",
-  "updated_at": "2026-12-03T13:21:16.333Z"
+  "updated_at": "2026-12-03T15:34:54.779Z"
 }

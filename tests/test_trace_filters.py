@@ -68,3 +68,19 @@ def test_same_object_unqualified_call_propagates_record_filter_and_lookup():
     assert lookup["record_variable"] == "Header"
     assert lookup["operation"] == "FINDFIRST"
     assert lookup["runtime_evaluated"] is False
+
+
+
+def test_edge_status_counts_distinguish_analyzed_unmatched_and_entrypoint():
+    result = analyze_trace_filter_edges(
+        [
+            {"src": "Codeunit 50020", "dst": "Codeunit 50020.Run"},
+            {"src": "Codeunit 50020.Run", "dst": "Codeunit 50020.Missing"},
+        ],
+        {},
+    )
+    assert result["edge_count"] == 2
+    assert result["analyzed_edge_count"] == 0
+    assert result["object_entrypoint_count"] == 1
+    assert result["no_matching_direct_call_count"] == 0
+    assert result["status_counts"] == {"object_entrypoint": 1, "unavailable": 1}

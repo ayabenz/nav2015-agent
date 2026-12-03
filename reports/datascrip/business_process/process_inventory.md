@@ -1,5 +1,7 @@
 # NAV Business Process Inventory
 
+> **Legacy snapshot:** this report describes the old sequential inventory batch (offset 0, 10 candidates). It is retained for historical reference and is superseded by [`candidate_manifest.json`](candidate_manifest.json) from Hardened Inventory run [#47139467286](https://github.com/ayabenz/nav2015-agent/actions/runs/47139467286). Do not interpret this 10-candidate report as the aggregate 785-candidate result.
+
 > Automatically generated from ranked object candidates, static CALL dependencies,
 > source exports and indexed Table usage. Candidate groups are heuristic, not confirmed
 > business processes or proof of runtime execution.

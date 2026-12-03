@@ -532,7 +532,7 @@ jobs:
               }
             }
             const batchLine = batch
-              ? "- Legacy sequential batch checkpoint (not authoritative for Hardened Inventory): " + (batch.complete ? "COMPLETE" : batch.blocked ? "BLOCKED" : "IN PROGRESS") + "; " + (batch.total_candidate_count ?? "?") + " candidates; next offset " + (batch.next_offset ?? "?") + "; batch size " + (batch.batch_size ?? "?") + "; source " + String(batch.source_sha || "unknown").slice(0, 12) + "."
+              ? "- Legacy sequential batch checkpoint: " + (batch.legacy_checkpoint_status === "superseded_by_hardened_inventory" ? "SUPERSEDED by Hardened Inventory run #" + batch.superseded_by.run_id : batch.complete ? "COMPLETE" : batch.blocked ? "BLOCKED" : "IN PROGRESS") + "; " + (batch.total_candidate_count ?? "?") + " candidates; next offset " + (batch.next_offset ?? "?") + "; batch size " + (batch.batch_size ?? "?") + "; source " + String(batch.source_sha || "unknown").slice(0, 12) + "."
               : "- Legacy sequential batch checkpoint: batch_state.json not found; Hardened Inventory status is reported in the workflow table.";
             const snapshot = [
               "<!-- AUTO-EXECUTION-SNAPSHOT:START -->",

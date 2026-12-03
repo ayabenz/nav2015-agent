@@ -11,7 +11,7 @@ from scripts.workflows.build_candidate_inventory_summary import (
 )
 
 
-def _write_candidate_zip(path: Path, candidate_id: str, trace: dict):
+def _write_candidate_zip(path: Path, candidate_id: str, trace: dict, detail: dict | None = None):
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(
@@ -22,6 +22,11 @@ def _write_candidate_zip(path: Path, candidate_id: str, trace: dict):
             "process_inventory.json",
             json.dumps({"traces": {candidate_id: trace}}),
         )
+        if detail is not None:
+            archive.writestr(
+                f"objects/{candidate_id.replace(' ', '_')}.json",
+                json.dumps(detail),
+            )
 
 
 def test_similarity_components_exposes_transitive_cluster_sensitivity():
@@ -115,10 +120,42 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
         "status": "generated", "analysis_kind": "object_structure",
         "evidence_class": "metadata_only", "procedure_count": 0,
     })
-    _write_candidate_zip(results_dir / "Codeunit_2" / "Codeunit_2.zip", "Codeunit 2", {
-        "status": "generated", "analysis_kind": "candidate_trace",
-        "procedure_count": 1,
-    })
+    _write_candidate_zip(
+        results_dir / "Codeunit_2" / "Codeunit_2.zip",
+        "Codeunit 2",
+        {
+            "status": "generated", "analysis_kind": "call_graph",
+            "procedure_count": 1,
+        },
+        {
+            "procedure_count": 1,
+            "condition_analysis_count": 1,
+            "procedures": [{
+                "condition_analysis": {
+                    "status": "analyzed",
+                    "nodes": [{
+                        "type": "if",
+                        "condition_resolution": {
+                            "field_references": [{
+                                "resolution": "resolved",
+                                "table_id": 36,
+                                "table_name": "Sales Header",
+                                "field": "Status",
+                            }],
+                            "option_members": [{
+                                "resolution": "resolved",
+                                "field": "Document Type",
+                                "allowed_values": ["Order", "Invoice"],
+                            }],
+                        },
+                    }],
+                },
+            }],
+            "process_summary": {
+                "branch_effect_counts": {"record_filter": 2},
+            },
+        },
+    )
 
     summary = build_inventory_summary(
         global_dir, manifest_path, tmp_path / "candidate-results", output_dir
@@ -127,8 +164,13 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert summary["total_candidate_count"] == 2
     assert summary["trace_status_counts"] == {"generated": 2}
     assert summary["analysis_kind_counts"] == {
-        "candidate_trace": 1, "object_structure": 1
+        "call_graph": 1, "object_structure": 1
     }
+    assert summary["conditional_logic"]["call_graph_candidate_count"] == 1
+    assert summary["conditional_logic"]["if_node_count"] == 1
+    assert summary["conditional_logic"]["field_reference_resolution_counts"] == {"resolved": 1}
+    assert summary["conditional_logic"]["option_member_resolution_counts"] == {"resolved": 1}
+    assert summary["conditional_logic"]["branch_effect_counts"] == {"record_filter": 2}
     assert summary["evidence_class_counts"] == {"metadata_only": 1, "not_specified": 1}
     assert summary["quality"]["trace_procedure_count_zero"] == 1
     assert summary["cluster_analysis"]["default_largest_cluster_size"] == 2

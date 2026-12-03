@@ -10,6 +10,41 @@ from pathlib import Path
 from inventory_utils import download_artifact, slug
 
 
+def _download_reusable_artifact(artifact_id: int) -> bytes:
+    """Retry transient GitHub artifact/API/blob-storage failures with a fresh URL."""
+    retryable_statuses = {403, 408, 429, 500, 502, 503, 504}
+    for attempt in range(5):
+        try:
+            # download_artifact requests a fresh API redirect on every attempt.
+            return download_artifact(
+                artifact_id,
+                api_timeout=120,
+                redirect_timeout=180,
+            )
+        except urllib.error.HTTPError as exc:
+            if exc.code not in retryable_statuses or attempt == 4:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            delay = min(30, int(retry_after)) if retry_after and retry_after.isdigit() else min(30, 2 ** (attempt + 1))
+            print(
+                f"[reusable ZIP] RETRY artifact_id={artifact_id} "
+                f"attempt={attempt + 2}/5 http={exc.code} wait={delay}s",
+                flush=True,
+            )
+            time.sleep(delay)
+        except (TimeoutError, OSError) as exc:
+            if attempt == 4:
+                raise
+            delay = min(30, 2 ** (attempt + 1))
+            print(
+                f"[reusable ZIP] RETRY artifact_id={artifact_id} "
+                f"attempt={attempt + 2}/5 error={type(exc).__name__} wait={delay}s",
+                flush=True,
+            )
+            time.sleep(delay)
+    raise RuntimeError(f"artifact {artifact_id} exhausted retry attempts")
+
+
 def download_one(item: tuple[str, dict], root: Path) -> tuple[str, int]:
     candidate_id, record = item
     print(
@@ -17,11 +52,7 @@ def download_one(item: tuple[str, dict], root: Path) -> tuple[str, int]:
         f"artifact={record['result_artifact_name']} id={record['result_artifact_id']}",
         flush=True,
     )
-    outer_bytes = download_artifact(
-        int(record["result_artifact_id"]),
-        api_timeout=120,
-        redirect_timeout=180,
-    )
+    outer_bytes = _download_reusable_artifact(int(record["result_artifact_id"]))
     with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
         members = [
             name for name in outer.namelist() if name.lower().endswith(".zip")
@@ -61,7 +92,9 @@ def main() -> None:
         print("[reusable ZIP] No reusable ZIPs to download.")
         return
 
-    max_workers = max(1, min(10, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "10"))))
+    # Cross-run artifact downloads are served through short-lived signed URLs.
+    # Keep concurrency conservative to avoid intermittent blob-storage HTTP 403s.
+    max_workers = max(1, min(5, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "4"))))
     print(
         f"[reusable ZIP] Downloading {len(records)} artifacts concurrently; "
         f"max_workers={max_workers}",

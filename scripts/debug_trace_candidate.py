@@ -334,51 +334,76 @@ if var_text.count(var_old) != 1:
     raise SystemExit("VAR mutation parse anchor mismatch")
 var_file.write_text(var_text.replace(var_old, var_new, 1), encoding="utf-8")
 
-
 # Emit sub-phase timings inside a single VAR summary.
 var_text = var_file.read_text(encoding="utf-8")
 var_import = "from __future__ import annotations\n"
 if var_text.count(var_import) != 1:
     raise SystemExit("VAR detail import anchor mismatch")
 var_text = var_text.replace(var_import, var_import + "\nimport time\n", 1)
+
 var_anchor = "    procedure = matches[0]\n"
 var_replacement = (
     "    procedure = matches[0]\n"
     "    _var_started = time.monotonic()\n"
-    "    print(f'VAR DETAIL: PROCEDURE MATCHED {procedure_name}; '\n"
-    "          f'lines={len(procedure[\"raw\"].splitlines())}', flush=True)\n"
+    '    _proc_lines = len(procedure["raw"].splitlines())\n'
+    "    print(\n"
+    '        f"VAR DETAIL: PROCEDURE MATCHED {procedure_name}; "\n'
+    '        f"lines={_proc_lines}",\n'
+    "        flush=True,\n"
+    "    )\n"
 )
 if var_text.count(var_anchor) != 1:
     raise SystemExit("VAR detail procedure anchor mismatch")
 var_text = var_text.replace(var_anchor, var_replacement, 1)
+
 flow_anchor = (
     "    tree = analyze_control_flow(body, source_file=source_file,\n"
-    "                                line_offset=procedure[\"line_start\"] + begin - 1)\n"
-    "    flow = analyze_assignment_flow(tree[\"nodes\"], source_file, call_effects=call_effects)"
+    '                                line_offset=procedure["line_start"] + begin - 1)\n'
+    "    flow = analyze_assignment_flow("
+    'tree["nodes"], source_file, call_effects=call_effects)'
 )
 flow_replacement = (
     "    _phase_started = time.monotonic()\n"
-    "    print(f'VAR DETAIL: CONTROL FLOW START {procedure_name}; '\n"
-    "          f'body_lines={len(raw_lines)-begin}', flush=True)\n"
-    "    tree = analyze_control_flow(body, source_file=source_file,\n"
-    "                                line_offset=procedure[\"line_start\"] + begin - 1)\n"
-    "    print(f'VAR DETAIL: CONTROL FLOW COMPLETE {procedure_name}; '\n"
-    "          f'nodes={len(tree.get(\"nodes\", []))}; '\n"
-    "          f'elapsed={time.monotonic()-_phase_started:.2f}s', flush=True)\n"
+    "    _body_lines = len(raw_lines) - begin\n"
+    "    print(\n"
+    '        f"VAR DETAIL: CONTROL FLOW START {procedure_name}; "\n'
+    '        f"body_lines={_body_lines}",\n'
+    "        flush=True,\n"
+    "    )\n"
+    "    tree = analyze_control_flow(\n"
+    "        body,\n"
+    "        source_file=source_file,\n"
+    '        line_offset=procedure["line_start"] + begin - 1,\n'
+    "    )\n"
+    '    _tree_nodes = tree.get("nodes", [])\n'
+    "    print(\n"
+    '        f"VAR DETAIL: CONTROL FLOW COMPLETE {procedure_name}; "\n'
+    '        f"nodes={len(_tree_nodes)}; "\n'
+    '        f"elapsed={time.monotonic()-_phase_started:.2f}s",\n'
+    "        flush=True,\n"
+    "    )\n"
     "    _phase_started = time.monotonic()\n"
-    "    print(f'VAR DETAIL: ASSIGNMENT FLOW START {procedure_name}; '\n"
-    "          f'nodes={len(tree.get(\"nodes\", []))}', flush=True)\n"
-    "    flow = analyze_assignment_flow(tree[\"nodes\"], source_file, call_effects=call_effects)\n"
-    "    print(f'VAR DETAIL: ASSIGNMENT FLOW COMPLETE {procedure_name}; '\n"
-    "          f'events={len(flow.get(\"events\", []))}; '\n"
-    "          f'elapsed={time.monotonic()-_phase_started:.2f}s; '\n"
-    "          f'total={time.monotonic()-_var_started:.2f}s', flush=True)"
+    "    print(\n"
+    '        f"VAR DETAIL: ASSIGNMENT FLOW START {procedure_name}; "\n'
+    '        f"nodes={len(_tree_nodes)}",\n'
+    "        flush=True,\n"
+    "    )\n"
+    "    flow = analyze_assignment_flow(\n"
+    "        _tree_nodes, source_file, call_effects=call_effects\n"
+    "    )\n"
+    '    _flow_events = flow.get("events", [])\n'
+    "    print(\n"
+    '        f"VAR DETAIL: ASSIGNMENT FLOW COMPLETE {procedure_name}; "\n'
+    '        f"events={len(_flow_events)}; "\n'
+    '        f"elapsed={time.monotonic()-_phase_started:.2f}s; "\n'
+    '        f"total={time.monotonic()-_var_started:.2f}s",\n'
+    "        flush=True,\n"
+    "    )"
 )
 if var_text.count(flow_anchor) != 1:
     raise SystemExit("VAR detail flow anchor mismatch")
 var_text = var_text.replace(flow_anchor, flow_replacement, 1)
 var_file.write_text(var_text, encoding="utf-8")
-
 
 # Cache parsed objects in interprocedural analysis and emit procedure
 # level timings so the next slow candidate cannot become a silent phase.

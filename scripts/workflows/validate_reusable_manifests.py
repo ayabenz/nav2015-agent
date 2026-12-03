@@ -59,7 +59,7 @@ def main() -> None:
             newest_manifests.append(item)
 
     manifest_ids = [int(item["id"]) for item in newest_manifests]
-    max_workers = max(1, min(16, int(os.environ.get("MANIFEST_DOWNLOAD_WORKERS", "12"))))
+    max_workers = max(1, min(10, int(os.environ.get("MANIFEST_DOWNLOAD_WORKERS", "10"))))
     print(
         f"[manifest-only] Downloading {len(manifest_ids)} newest candidate manifests "
         f"concurrently; max_workers={max_workers}",

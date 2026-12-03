@@ -6,6 +6,7 @@ propagated. Results are symbolic static evidence, never runtime execution.
 from __future__ import annotations
 
 from copy import deepcopy
+import time
 from typing import Any
 
 from .interprocedural import analyze_direct_call_bindings, build_caller_var_effect_map
@@ -17,6 +18,7 @@ def analyze_trace_call_edges(
     catalog: dict[tuple[str, int], list[dict[str, Any]]],
     symbols: Any = None,
     max_call_depth: int = 2,
+    progress_callback: Any = None,
 ) -> dict[str, Any]:
     """Compose explicit VAR effects across a bounded number of discovered edges.
 
@@ -32,6 +34,11 @@ def analyze_trace_call_edges(
     object_cache: dict[str, dict[str, Any]] = {}
     node_info: dict[str, dict[str, Any]] = {}
     edge_info: list[dict[str, Any]] = []
+    analysis_started = time.monotonic()
+
+    def report(message: str) -> None:
+        if progress_callback is not None:
+            progress_callback(message)
 
     def source_for(node: str) -> tuple[str, str, dict[str, Any]]:
         object_node, procedure = node.split(".", 1)
@@ -48,8 +55,10 @@ def analyze_trace_call_edges(
         }
         return object_node, procedure, source
 
-    for edge in edges:
+    for edge_index, edge in enumerate(edges, 1):
         src, dst = edge["src"], edge["dst"]
+        edge_started = time.monotonic()
+        report(f"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; {src} -> {dst}")
         item = {**edge, "status": "pending"}
         try:
             caller_object, caller_proc, caller = source_for(src)
@@ -79,19 +88,30 @@ def analyze_trace_call_edges(
         except (ValueError, KeyError, OSError) as exc:
             item.update({"status": "analysis_unavailable", "reason": str(exc)})
         edge_info.append(item)
+        report(
+            f"INTERPROC CALL EDGE COMPLETE: {edge_index}/{len(edges)}; "
+            f"{src} -> {dst}; status={item.get('status')}; "
+            f"elapsed={time.monotonic()-edge_started:.2f}s; "
+            f"total_elapsed={time.monotonic()-analysis_started:.1f}s"
+        )
+
+    report(f"INTERPROC CALL EDGE BINDING COMPLETE: edges={len(edge_info)}; nodes={len(node_info)}")
 
     # Seed each procedure with its own explicit, local VAR assignments.
     summaries: dict[str, dict[str, Any]] = {}
-    for node, info in node_info.items():
+    for seed_index, (node, info) in enumerate(node_info.items(), 1):
         source = info["source"]
+        report(f"INTERPROC VAR SUMMARY START: {seed_index}/{len(node_info)}; {node}")
         if source.get("status") != "resolved":
             continue
         try:
             summaries[node] = analyze_var_parameter_mutations(
                 source["raw_block"], info["procedure"], source["source_path"]
             )
-        except (ValueError, KeyError, OSError):
+        except (ValueError, KeyError, OSError) as exc:
+            report(f"INTERPROC VAR SUMMARY UNAVAILABLE: {node}; {type(exc).__name__}: {exc}")
             continue
+        report(f"INTERPROC VAR SUMMARY COMPLETE: {node}; elapsed={time.monotonic()-analysis_started:.1f}s")
 
     def binding_with_summary(binding: dict[str, Any],
                              summary: dict[str, Any]) -> dict[str, Any]:
@@ -135,7 +155,9 @@ def analyze_trace_call_edges(
         return effects_by_caller
 
     propagated_hops = 0
-    for _ in range(max_call_depth):
+    for round_index in range(max_call_depth):
+        round_started = time.monotonic()
+        report(f"INTERPROC COMPOSITION ROUND START: {round_index + 1}/{max_call_depth}")
         effects_by_caller = compose_one_round()
         updated: dict[str, dict[str, Any]] = {}
         for node, call_effects in effects_by_caller.items():
@@ -154,6 +176,10 @@ def analyze_trace_call_edges(
             break
         summaries.update(updated)
         propagated_hops += 1
+        report(
+            f"INTERPROC COMPOSITION ROUND COMPLETE: {round_index + 1}/{max_call_depth}; "
+            f"updated={len(updated)}; elapsed={time.monotonic()-round_started:.1f}s"
+        )
 
     final_edges: list[dict[str, Any]] = []
     unresolved = 0

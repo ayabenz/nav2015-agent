@@ -49,11 +49,16 @@ def main() -> None:
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
     analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
 
-    manifest_ids = [
-        int(item["id"])
-        for item in manifests
-        if slug_to_id.get(str(item.get("name", ""))[len("candidate-manifest-"):])
-    ]
+    newest_manifests = []
+    newest_candidate_ids = set()
+    for item in manifests:
+        name = str(item.get("name", ""))
+        candidate_id = slug_to_id.get(name[len("candidate-manifest-"):])
+        if candidate_id and candidate_id not in newest_candidate_ids:
+            newest_candidate_ids.add(candidate_id)
+            newest_manifests.append(item)
+
+    manifest_ids = [int(item["id"]) for item in newest_manifests]
     max_workers = max(1, min(16, int(os.environ.get("MANIFEST_DOWNLOAD_WORKERS", "12"))))
     print(
         f"[manifest-only] Downloading {len(manifest_ids)} newest candidate manifests "
@@ -77,14 +82,10 @@ def main() -> None:
     seen_candidates = set()
     checked = rejected = 0
 
-    for artifact in manifests:
+    for artifact in newest_manifests:
         name = str(artifact.get("name", ""))
         candidate_slug = name[len("candidate-manifest-") :]
         candidate_id = slug_to_id.get(candidate_slug)
-        # Artifacts are newest-first. Inspect only the newest manifest for
-        # each candidate; older versions cannot supersede a newer result.
-        if not candidate_id or candidate_id in seen_candidates:
-            continue
         seen_candidates.add(candidate_id)
         checked += 1
         print(

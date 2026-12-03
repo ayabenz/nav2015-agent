@@ -194,6 +194,39 @@ jobs:
           source_text = source_file.read_text(encoding="utf-8")
           replacements = [
               (
+                  '    while queue:\n'
+                  '        node = queue.popleft()\n'
+                  '        current_object = node.rsplit(".", 1)[0] if "." in node else node\n'
+                  '        log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")\n'
+                  '        depth = depth_by_node[node]\n'
+                  '        if depth >= max_depth:\n'
+                  '            continue\n'
+                  '        for target in adjacency.get(node, []):\n',
+                  '    queue_processed = 0\n'
+                  '    while queue:\n'
+                  '        node = queue.popleft()\n'
+                  '        queue_processed += 1\n'
+                  '        depth = depth_by_node[node]\n'
+                  '        targets = adjacency.get(node, [])\n'
+                  '        trace_log(f"CALL GRAPH NODE START: {node}; depth={depth}; processed={queue_processed}; queue_remaining={len(queue)}; outgoing_calls={len(targets)}")\n'
+                  '        current_object = node.rsplit(".", 1)[0] if "." in node else node\n'
+                  '        log_object_discovered(current_object, f"CALL depth {depth}")\n'
+                  '        if depth >= max_depth:\n'
+                  '            trace_log(f"CALL GRAPH NODE COMPLETE: {node}; skipped_expansion=max_depth")\n'
+                  '            continue\n'
+                  '        for target in targets:\n'
+              ),
+              (
+                  '            queue.append(target)\n'
+                  '\n'
+                  '    wanted_objects: set[tuple[str, int]] = set()\n',
+                  '            queue.append(target)\n'
+                  '        trace_log(f"CALL GRAPH NODE COMPLETE: {node}; discovered_nodes={len(depth_by_node)}; queue_remaining={len(queue)}")\n'
+                  '    trace_log(f"CALL GRAPH BFS COMPLETE: processed_nodes={queue_processed}; discovered_nodes={len(depth_by_node)}; unresolved_targets={len(unresolved_call_targets)}; truncated={truncated}")\n'
+                  '\n'
+                  '    wanted_objects: set[tuple[str, int]] = set()\n'
+              ),
+              (
                   '    wanted_objects: set[tuple[str, int]] = set()\n',
                   '    trace_log("PHASE COMPLETE: CALL GRAPH BFS")\n'
                   '    wanted_objects: set[tuple[str, int]] = set()\n'

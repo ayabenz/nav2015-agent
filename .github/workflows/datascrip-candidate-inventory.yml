@@ -1161,7 +1161,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: "autonomous-project-runner.yml",
-              ref: "main"
+              ref: "datascrip"
             });
             core.notice("Candidate-level inventory checkpoint updated; Autonomous Runner may schedule remaining candidates.");
 

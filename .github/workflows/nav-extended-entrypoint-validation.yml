@@ -114,6 +114,33 @@ jobs:
             echo "Validation summary was not generated." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Dispatch Autonomous Project Runner
+        if: success()
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { data } = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "autonomous-project-runner.yml",
+              branch: "datascrip",
+              per_page: 10
+            });
+            const active = (data.workflow_runs || []).some(run =>
+              ["queued", "in_progress", "waiting", "requested", "pending"].includes(run.status)
+            );
+            if (active) {
+              core.notice("Autonomous Project Runner is already active on datascrip; no duplicate dispatch.");
+              return;
+            }
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "autonomous-project-runner.yml",
+              ref: "datascrip"
+            });
+            core.notice("Dispatched Autonomous Project Runner on datascrip after successful validation.");
+
       - name: Upload full validation evidence
         if: always()
         uses: actions/upload-artifact@v6

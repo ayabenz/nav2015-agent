@@ -128,6 +128,8 @@ jobs:
           sparse-checkout: |
             scripts/debug_trace_candidate.py
             src/nav_ai/assignment_flow.py
+            src/nav_ai/record_filters.py
+            src/nav_ai/trace_filters.py
           sparse-checkout-cone-mode: false
 
       - name: Overlay bounded assignment-flow fix from datascrip branch
@@ -135,7 +137,9 @@ jobs:
           set -euo pipefail
           test -s .debug-tools/src/nav_ai/assignment_flow.py
           cp .debug-tools/src/nav_ai/assignment_flow.py src/nav_ai/assignment_flow.py
-          echo "Applied bounded assignment-flow implementation from datascrip branch"
+          cp .debug-tools/src/nav_ai/record_filters.py src/nav_ai/record_filters.py
+          cp .debug-tools/src/nav_ai/trace_filters.py src/nav_ai/trace_filters.py
+          echo "Applied bounded assignment-flow and record-filter implementations from datascrip branch"
 
       - name: Verify immutable source revision
         run: |

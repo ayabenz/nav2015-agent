@@ -362,9 +362,13 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         for src, targets in adjacency.items() if src in depth_by_node
         for dst in targets if dst in depth_by_node
     ]
+    phase_started = time.monotonic()
+    trace_log(f"PHASE START: interprocedural CALL effects; edges={len(trace_edges)}; depth={max_interprocedural_depth}")
     interprocedural_analysis = analyze_trace_call_edges(
-        trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth
+        trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth,
+        progress_callback=trace_log,
     )
+    trace_log(f"PHASE COMPLETE: interprocedural CALL effects; analyzed_edges={interprocedural_analysis.get('analyzed_edge_count', 0)}; elapsed={time.monotonic()-phase_started:.1f}s")
     call_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}
     for edge_result in interprocedural_analysis.get("edges", []):
         if edge_result.get("status") != "analyzed":

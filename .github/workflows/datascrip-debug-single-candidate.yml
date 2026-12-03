@@ -366,7 +366,7 @@ jobs:
           var_file = Path("src/nav_ai/var_mutation.py")
           var_text = var_file.read_text(encoding="utf-8")
           var_old = """    call_effects: dict[int, list[dict[str, Any]]] | None = None,
-) -> dict[str, Any]:"""
+          ) -> dict[str, Any]:"""
           var_new = """    call_effects: dict[int, list[dict[str, Any]]] | None = None,
     parsed_data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:"""

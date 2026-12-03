@@ -57,3 +57,41 @@ def test_extracts_action_bodies_from_combined_export_with_absolute_lines(tmp_pat
     assert action["action_id"] == 7
     assert action["line_start"] == 9
     assert action["line_end"] == 11
+
+
+
+def test_extracts_page_control_trigger_bodies_with_control_identity(tmp_path):
+    source = tmp_path / "page_controls.txt"
+    source.write_text(
+        """OBJECT Page 50003 Item Card
+  CONTROLS
+    { 10 ;0; Field;
+      SourceExpr=Item."No.";
+      OnValidate=BEGIN
+        CheckItem;
+        CODEUNIT.RUN(CODEUNIT::Worker);
+      END;
+    }
+    { 20 ;0; Field;
+      SourceExpr=Item.Description;
+      OnLookup=LookupDescription;
+    }
+  CODE
+    PROCEDURE CheckItem()
+    BEGIN
+      MESSAGE('checked');
+    END;
+""",
+        encoding="utf-8",
+    )
+
+    result = discover_entrypoint_bodies([str(source)])
+    controls = [item for item in result["entries"] if item["entry_kind"] == "page_control_trigger_body"]
+
+    assert [item["control_id"] for item in controls] == [10, 20]
+    assert [item["trigger"] for item in controls] == ["OnValidate", "OnLookup"]
+    assert "CheckItem" in controls[0]["body"]
+    assert "CODEUNIT.RUN" in controls[0]["body"]
+    assert "LookupDescription" in controls[1]["body"]
+    assert all(item["runtime_invoked"] is False for item in controls)
+    assert controls[0]["entry_id"] == "Page 50003.Control[10].OnValidate"

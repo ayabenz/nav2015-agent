@@ -14,6 +14,8 @@ SECTION_RE = re.compile(r"^  ([A-Z][A-Z0-9 -]*)\s*$")
 ACTION_START_RE = re.compile(r"^\s*\{\s*(\d+)\s*;\s*(\d+)\s*;\s*Action(?:Container|Group|)?\s*;?", re.I)
 ACTION_ID_RE = re.compile(r"^\s*\{\s*(\d+)\s*;\s*(?:(\d+))?\s*;\s*Action\s*;?", re.I)
 ON_ACTION_RE = re.compile(r"^\s*OnAction\s*=\s*(.*)$", re.I)
+CONTROL_ID_RE = re.compile(r"^\s*\{\s*(\d+)\s*;\s*(?:\d+)?\s*;\s*([^;]+?)\s*;", re.I)
+CONTROL_TRIGGER_RE = re.compile(r"^\s*(OnValidate|OnLookup|OnDrillDown|OnAssistEdit)\s*=\s*(.*)$", re.I)
 TRIGGER_RE = re.compile(
     r"^\s*(OnRun|OnInsert|OnModify|OnDelete|OnRename|OnValidate|OnLookup|"
     r"OnDrillDown|OnAssistEdit|OnOpenPage|OnClosePage|OnAfterGetRecord|"
@@ -74,6 +76,7 @@ def discover_entrypoint_bodies(source_roots: list[str]) -> dict[str, Any]:
                 lines = block.splitlines()
                 section = ""
                 current_action: dict[str, Any] | None = None
+                current_control: dict[str, Any] | None = None
                 idx = 0
                 while idx < len(lines):
                     line = lines[idx]
@@ -81,7 +84,33 @@ def discover_entrypoint_bodies(source_roots: list[str]) -> dict[str, Any]:
                     if section_match:
                         section = section_match.group(1).strip()
                         current_action = None
+                        current_control = None
                         idx += 1
+                        continue
+                    control = CONTROL_ID_RE.match(line) if section == "CONTROLS" else None
+                    if control:
+                        current_control = {"id": int(control.group(1)), "type": control.group(2).strip()}
+                        idx += 1
+                        continue
+                    control_trigger = CONTROL_TRIGGER_RE.match(line) if section == "CONTROLS" else None
+                    if control_trigger:
+                        body, end_idx = _capture_body(lines, idx, property_mode=True)
+                        trigger_name = control_trigger.group(1)
+                        control_id = current_control["id"] if current_control else "unknown"
+                        results.append({
+                            "entry_id": f"{object_node}.Control[{control_id}].{trigger_name}",
+                            "object": object_node, "object_name": object_name,
+                            "entry_kind": "page_control_trigger_body",
+                            "control_id": current_control["id"] if current_control else None,
+                            "control_type": current_control["type"] if current_control else None,
+                            "trigger": trigger_name, "source": display_path,
+                            "source_label": source_label,
+                            "line_start": idx + 1 + offset, "line_end": end_idx + 1 + offset,
+                            "body": body, "body_extracted": bool(body.strip()),
+                            "runtime_invoked": False,
+                            "evidence": "source_page_control_trigger_body",
+                        })
+                        idx = max(idx + 1, end_idx + 1)
                         continue
                     action = ACTION_ID_RE.match(line) if section == "ACTIONS" else None
                     if action:
@@ -136,6 +165,7 @@ def discover_entrypoint_bodies(source_roots: list[str]) -> dict[str, Any]:
                 "C/AL body extraction is syntax-oriented and may be incomplete for unusual formatting or malformed exports.",
                 "CALL target resolution and interprocedural reachability are separate evidence stages.",
                 "Action visibility, permissions, user invocation and runtime order are not evaluated.",
+                "Page control trigger bodies are extracted as static declarations and are not evidence that a user changed, looked up or drilled into a control.",
             ],
         },
     }

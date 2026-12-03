@@ -52,7 +52,7 @@ jobs:
             const workflows = {
               tests: "python-tests.yml",
               validation: "nav-extended-entrypoint-validation.yml",
-              inventory: "datascrip-inventory-parallel.yml",
+              inventory: "datascrip-candidate-inventory.yml",
               globalAnalysis: "datascrip-global-analysis.yml"
             };
             const validationRelevantPaths = [
@@ -149,17 +149,12 @@ jobs:
               await dispatch(workflows.globalAnalysis);
             }
 
-            async function dispatchParallelInventory(state, artifactRunId, fingerprint) {
+            async function dispatchCandidateInventory() {
               if (await isActive(workflows.inventory)) {
-                core.notice("Parallel inventory workers are already active; leaving them undisturbed.");
+                core.notice("Candidate-Level Business Process Inventory is already active; leaving it undisturbed.");
                 return;
               }
-              await dispatch(workflows.inventory, {
-                start_offset: String(state.next_offset || 0),
-                batch_size: String(state.batch_size || 10),
-                global_analysis_run_id: String(artifactRunId),
-                global_fingerprint: fingerprint
-              });
+              await dispatch(workflows.inventory);
             }
 
             // Persistent idempotency checkpoint for the extended source validation.
@@ -312,7 +307,7 @@ jobs:
                 comparisonTooLarge = Boolean(comparison.data.too_large);
                 const inventoryOutputOnly = [
                   "NAV Datascrip Global Business Process Analysis",
-                  "NAV Datascrip Business Process Inventory (6 workers)"
+                  "NAV Datascrip Candidate-Level Business Process Inventory"
                 ].includes(completed.name) && !comparisonTooLarge &&
                   !changedSinceRun.some(path => inventoryRelevantPaths.some(pattern => pattern.test(path)));
                 if (inventoryOutputOnly) {
@@ -394,24 +389,13 @@ jobs:
                 if (completedFingerprint !== fingerprint) { await dispatchGlobalAnalysis(head, fingerprint); return; }
                 const artifact = await findGlobalArtifact(fingerprint);
                 if (!artifact) throw new Error("Global Analysis succeeded but its immutable artifact is missing or expired.");
-                const state = await readBatchState();
-                if (!state || state.global_analysis_fingerprint !== fingerprint) throw new Error("Global Analysis checkpoint is missing or stale.");
-                if (state.blocked) { core.setFailed("Inventory checkpoint is blocked; refusing to start workers."); return; }
-                if (state.complete) { core.notice("Inventory is already complete for this fingerprint."); return; }
-                await dispatchParallelInventory(state, artifact.run_id, fingerprint);
+                await dispatchCandidateInventory();
                 return;
               }
-              if (completed.name === "NAV Datascrip Business Process Inventory (6 workers)") {
-                const state = await readBatchState();
-                if (!state) throw new Error("Parallel inventory completed without a batch checkpoint.");
-                if (state.blocked) { core.setFailed("Parallel inventory checkpoint is blocked; automatic progression paused."); return; }
-                if (state.complete) { core.notice("Business Process Inventory is complete."); return; }
-                const head = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
-                const fingerprint = await inventoryFingerprint(head);
-                if (state.global_analysis_fingerprint !== fingerprint) { await dispatchGlobalAnalysis(head, fingerprint); return; }
-                const artifact = await findGlobalArtifact(fingerprint);
-                if (!artifact) { await dispatchGlobalAnalysis(head, fingerprint); return; }
-                await dispatchParallelInventory(state, artifact.run_id, fingerprint);
+              if (completed.name === "NAV Datascrip Candidate-Level Business Process Inventory") {
+                core.notice(completed.conclusion === "success"
+                  ? "Candidate-Level Business Process Inventory completed; candidate manifests and reports are the source of truth."
+                  : "Candidate-Level Business Process Inventory did not complete; unfinished candidates remain eligible for retry.");
                 return;
               }
             }
@@ -470,19 +454,14 @@ jobs:
                 return;
               }
               if (stage === "inventory") {
-                  const state = await readBatchState();
-                  if (state && state.blocked) {
-                    const latestInventoryRun = (await latestRuns(file))[0];
-                    if (latestInventoryRun) await reportBatchBlocked(latestInventoryRun, state);
-                    core.warning("Inventory checkpoint is blocked; an issue has been created for diagnosis.");
+                  if (await isActive(workflows.inventory)) {
+                    core.notice("Candidate-Level Business Process Inventory is already active; leaving it undisturbed.");
                     return;
                   }
                   const fingerprint = await inventoryFingerprint(head);
-                  if (!state || state.global_analysis_fingerprint !== fingerprint) { await dispatchGlobalAnalysis(head, fingerprint); return; }
-                  if (state.complete) { core.notice("Business Process Inventory is complete for the current fingerprint."); continue; }
                   const artifact = await findGlobalArtifact(fingerprint);
                   if (!artifact) { await dispatchGlobalAnalysis(head, fingerprint); return; }
-                  await dispatchParallelInventory(state, artifact.run_id, fingerprint);
+                  await dispatchCandidateInventory();
                   return;
                 }
               if (stage === "validation") {
@@ -518,7 +497,8 @@ jobs:
               { id: "python-tests.yml", label: "Python tests" },
               { id: "nav-extended-entrypoint-validation.yml", label: "Extended entry-point validation" },
               { id: "datascrip-global-analysis.yml", label: "Global Business Process Analysis" },
-              { id: "datascrip-inventory-parallel.yml", label: "Parallel Business Process Inventory" },
+              { id: "datascrip-candidate-inventory.yml", label: "Candidate-Level Business Process Inventory" },
+              { id: "datascrip-inventory-parallel.yml", label: "Legacy Parallel Inventory (not orchestrated)" },
               { id: "datascrip-inventory.yml", label: "Legacy Serial Inventory (not orchestrated)" },
               { id: "autonomous-project-runner.yml", label: "Autonomous runner" },
               { id: "opencode-auto-repair.yml", label: "OpenCode auto-repair" }

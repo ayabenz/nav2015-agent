@@ -123,6 +123,53 @@ def _record_types(parsed: dict[str, Any], block: str) -> dict[str, str]:
     return result
 
 
+def _unqualified_procedure_calls(source: str, procedure_name: str) -> list[dict[str, Any]]:
+    """Find exact unqualified calls to a same-object C/AL procedure."""
+    token = procedure_name.strip('"')
+    pattern = re.compile(
+        rf'(?<![\\w.@"])("?{re.escape(token)}"?) (?![\\w@"])'.replace(" ", ""),
+        re.I,
+    )
+    masked = _mask_non_code(source)
+    results: list[dict[str, Any]] = []
+    for match in pattern.finditer(masked):
+        line_start = masked.rfind("\\n", 0, match.start()) + 1
+        prefix = masked[line_start:match.start()]
+        if re.search(r"\\b(?:LOCAL\\s+)?PROCEDURE\\s*$", prefix, re.I):
+            continue
+        cursor = match.end()
+        while cursor < len(masked) and masked[cursor].isspace():
+            cursor += 1
+        actuals: list[str] = []
+        if cursor < len(masked) and masked[cursor] == "(":
+            depth, index = 1, cursor + 1
+            while index < len(masked) and depth:
+                if masked[index] == "(":
+                    depth += 1
+                elif masked[index] == ")":
+                    depth -= 1
+                index += 1
+            if depth:
+                continue
+            actuals = _split_args(source[cursor + 1:index - 1])
+        else:
+            tail = masked[cursor:cursor + 16]
+            if not (
+                cursor == len(masked)
+                or masked[cursor] in ";\\r\\n"
+                or re.match(r"(?:THEN|ELSE|DO)\\b", tail, re.I)
+            ):
+                continue
+        results.append({
+            "procedure": token,
+            "receiver": None,
+            "actuals": actuals,
+            "start": match.start(),
+            "evidence": "same_object_unqualified_call_syntax",
+        })
+    return results
+
+
 def analyze_direct_call_bindings(
     caller_source: str,
     callee_source: str,
@@ -162,12 +209,37 @@ def analyze_direct_call_bindings(
     calls_key = (caller_file, hash(caller_block))
     if calls_key not in calls_cache:
         calls_cache[calls_key] = list(_calls(caller_block))
-    for match, actuals in calls_cache[calls_key]:
-        if match.group("procedure").strip('"').casefold() != callee_procedure.casefold():
+    call_candidates = [
+        {
+            "procedure": match.group("procedure").strip('"'),
+            "receiver": match.group("receiver").strip('"'),
+            "actuals": actuals,
+            "start": match.start(),
+            "evidence": "direct_static_call_syntax",
+        }
+        for match, actuals in calls_cache[calls_key]
+    ]
+    # NAV C/AL permits unqualified calls to procedures in the same object,
+    # including no-parentheses statements such as GetLocation;.
+    # Cross-object unqualified/WITH calls are deliberately not inferred.
+    same_object = (
+        caller["object"]["type"].casefold() == callee["object"]["type"].casefold()
+        and int(caller["object"]["id"]) == int(callee["object"]["id"])
+    )
+    if same_object:
+        call_candidates.extend(_unqualified_procedure_calls(caller_block, callee_procedure))
+
+    for candidate in call_candidates:
+        if candidate["procedure"].casefold() != callee_procedure.casefold():
             continue
-        receiver_type = receiver_types.get(match.group("receiver").strip('"').casefold())
-        if receiver_type != target_object:
+        receiver = candidate.get("receiver")
+        if receiver:
+            receiver_type = receiver_types.get(receiver.casefold())
+            if receiver_type != target_object:
+                continue
+        elif not same_object:
             continue
+        actuals = candidate["actuals"]
         formals = target.get("parameters", [])
         mapped = []
         for index, formal in enumerate(formals):
@@ -180,7 +252,7 @@ def analyze_direct_call_bindings(
             actual = actuals[index]
             record_type = receiver_types.get(actual.strip('"').casefold())
             literal = actual.upper() in {"TRUE", "FALSE"}
-            formal_record = re.search(r"Record\s+(\d+)", formal["data_type"], re.I)
+            formal_record = re.search(r"\\bRecord\\s+(\\d+)", formal["data_type"], re.I)
             mapped.append({
                 "parameter": formal["name"],
                 "formal_type": formal["data_type"],
@@ -202,11 +274,11 @@ def analyze_direct_call_bindings(
             "caller_object": f"{caller['object']['type']} {caller['object']['id']}",
             "caller_object_name": caller["object"]["name"],
             "callee_procedure": target["name"],
-            "receiver": match.group("receiver").strip('"'),
-            "line": caller_block.count("\n", 0, match.start()) + 1,
+            "receiver": receiver,
+            "line": caller_block.count("\\n", 0, candidate["start"]) + 1,
             "arguments": mapped,
             "source_file": caller_file,
-            "evidence": "direct_static_call_syntax",
+            "evidence": candidate["evidence"],
             "runtime_evaluated": False,
         })
     return {

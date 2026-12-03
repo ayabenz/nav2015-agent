@@ -63,6 +63,22 @@ def analyze_trace_call_edges(
         report(f"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; {src} -> {dst}")
         item = {**edge, "status": "pending"}
         try:
+            # The dependency graph includes a synthetic object -> entry-procedure
+            # edge. It is an entrypoint relationship, not a source CALL site.
+            if "." not in src or "." not in dst:
+                item.update({
+                    "status": "object_entrypoint",
+                    "reason": "object_level_graph_node_is_not_a_procedure_callsite",
+                    "runtime_evaluated": False,
+                })
+                edge_info.append(item)
+                report(
+                    f"INTERPROC CALL EDGE COMPLETE: {edge_index}/{len(edges)}; "
+                    f"{src} -> {dst}; status=object_entrypoint; "
+                    f"elapsed={time.monotonic()-edge_started:.2f}s; "
+                    f"total_elapsed={time.monotonic()-analysis_started:.1f}s"
+                )
+                continue
             caller_object, caller_proc, caller = source_for(src)
             callee_object, callee_proc, callee = source_for(dst)
             item.update({
@@ -207,7 +223,7 @@ def analyze_trace_call_edges(
             else:
                 result["call_binding"] = binding
                 result["status"] = "callee_summary_unavailable"
-        if result["status"] not in {"analyzed"}:
+        if result["status"] not in {"analyzed", "object_entrypoint"}:
             unresolved += 1
         result["runtime_evaluated"] = False
         final_edges.append(result)

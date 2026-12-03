@@ -34,6 +34,7 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       source_sha: ${{ steps.plan.outputs.source_sha }}
       candidate_count: ${{ steps.plan.outputs.candidate_count }}
+      pending_count: ${{ steps.plan.outputs.pending_count }}
       global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
@@ -178,6 +179,7 @@ jobs:
           retention-days: 1
 
   workers:
+    if: needs.prepare.outputs.pending_count != '0'
     name: worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} candidates)
     needs: [prepare, bootstrap]
     runs-on: ubuntu-24.04
@@ -339,7 +341,7 @@ jobs:
 
   aggregate:
     needs: [prepare, workers]
-    if: always() && needs.prepare.result == 'success' && needs.workers.result != 'skipped'
+    if: always() && needs.prepare.result == 'success' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result != 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -444,7 +446,12 @@ jobs:
 
   report-failure:
     needs: [prepare, workers, aggregate]
-    if: failure()
+    if: >-
+      always() && (
+        needs.prepare.result == 'failure' ||
+        needs.aggregate.result == 'failure' ||
+        (needs.prepare.outputs.pending_count != '0' && needs.workers.result == 'failure')
+      )
     runs-on: ubuntu-latest
     steps:
       - run: echo "::warning::Candidate-level inventory did not complete. Only successfully aggregated candidate results are marked complete; unaggregated candidates remain eligible for retry."

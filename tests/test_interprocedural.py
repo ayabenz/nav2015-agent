@@ -330,3 +330,35 @@ def test_unqualified_call_is_not_bound_across_different_objects():
         caller, callee, "UpdateHeader", "caller.txt", "callee.txt"
     )
     assert result["call_sites"] == []
+
+
+def test_direct_call_binds_qualified_no_argument_procedure_without_parentheses():
+    caller = """OBJECT Codeunit 50092 Caller
+    {
+      CODE
+      {
+        VAR
+          DimMgt@1 : Codeunit 50093;
+
+        PROCEDURE Run@2();
+        BEGIN
+          ERROR(DimMgt.GetDimCombErr);
+        END;
+      }
+    }"""
+    callee = """OBJECT Codeunit 50093 Dimension Management
+    {
+      CODE
+      {
+        PROCEDURE GetDimCombErr@1() : Text[250];
+        BEGIN
+          EXIT('blocked');
+        END;
+      }
+    }"""
+    result = analyze_direct_call_bindings(
+        caller, callee, "GetDimCombErr", "caller.txt", "callee.txt"
+    )
+    assert len(result["call_sites"]) == 1
+    assert result["call_sites"][0]["receiver"] == "DimMgt"
+    assert result["call_sites"][0]["arguments"] == []

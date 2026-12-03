@@ -322,13 +322,23 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                         parse_record_variables(declarations + "\n" + procedure["raw"]).values()
                     )
         table_keys = {("Table", table_id) for table_id in required_table_ids}
-        if source_catalog is not None:
-            table_catalog = {
-                key: catalog[key] for key in table_keys if key in catalog
-            }
-        else:
-            table_catalog = build_source_catalog(source_roots, table_keys, symbols) if table_keys else {}
-            catalog.update(table_catalog)
+        # The caller's source_catalog is intentionally limited to graph-reachable
+        # objects. Table definitions referenced by Record variables are usually
+        # outside that set, so resolve them independently from the same source
+        # roots instead of silently treating the partial catalog as complete.
+        table_catalog = (
+            build_source_catalog(source_roots, table_keys, symbols)
+            if table_keys else {}
+        )
+        for table_key, candidates in table_catalog.items():
+            catalog.setdefault(table_key, candidates)
+        for table_id in sorted(required_table_ids):
+            if ("table", table_id) not in table_catalog:
+                table_source_status.append({
+                    "table_id": table_id,
+                    "status": "missing",
+                    "candidates": [],
+                })
         for object_type, object_id in table_catalog:
             if object_type != "table":
                 continue
@@ -351,6 +361,18 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                 table_source_status.append({
                     "table_id": object_id, "status": "parse_error", "error": str(exc)
                 })
+        if required_table_ids:
+            table_status_counts: dict[str, int] = {}
+            for status_item in table_source_status:
+                status_name = str(status_item.get("status", "unknown"))
+                table_status_counts[status_name] = table_status_counts.get(status_name, 0) + 1
+            trace_log(
+                f"TABLE METADATA RESOLUTION: required={len(required_table_ids)}; "
+                f"loaded={len(tables)}; unavailable={len(table_source_status)}; "
+                f"status_counts={table_status_counts}"
+            )
+        else:
+            trace_log("TABLE METADATA RESOLUTION: required=0; loaded=0")
     trace_edges = [
         {
             "src": src,
@@ -664,6 +686,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "conditions_analyzed": bool(analyze_conditions),
         "condition_analysis_count": condition_analysis_count,
         "table_metadata_count": len(tables),
+        "table_source_status": table_source_status,
         "procedures": procedures,
         "business_flow": business_flow,
         "origin_transitions": origin_transitions,

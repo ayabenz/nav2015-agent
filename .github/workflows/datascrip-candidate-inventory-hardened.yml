@@ -216,10 +216,15 @@ jobs:
                           raise ValueError(f"expected one candidate-manifest.json; found {len(entries)}")
                       manifest = json.loads(outer.read(entries[0]))
                   expected_zip = "candidate-result-" + candidate_slug
+                  # Keep legacy artifacts reusable; newly produced manifests also
+                  # declare debug_metadata.json and the worker packages it in the ZIP.
                   required = {
                       "candidate_metadata.json", "candidate_progress.json",
                       "process_inventory.json", "process_inventory.md"
                   }
+                  declared_files = set(manifest.get("required_files", []))
+                  if "debug_metadata.json" in declared_files:
+                      required.add("debug_metadata.json")
                   if manifest.get("schema_version") != 1 or manifest.get("status") != "completed":
                       raise ValueError("unsupported schema or incomplete manifest status")
                   if str(manifest.get("candidate_id")) != candidate_id:
@@ -529,8 +534,8 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check "ruff>=0.11"
-          python -m ruff check --select E,F .trace-fixes/scripts/run_candidate_inventory_shard.py
-          python -m compileall -q .trace-fixes/scripts/run_candidate_inventory_shard.py
+          python -m ruff check --select E,F .trace-fixes/scripts/run_candidate_inventory_shard.py .trace-fixes/scripts/apply_trace_instrumentation.py
+          python -m compileall -q .trace-fixes/scripts/run_candidate_inventory_shard.py .trace-fixes/scripts/apply_trace_instrumentation.py
       - name: Prepare per-candidate artifact uploader
         run: |
           set -euo pipefail

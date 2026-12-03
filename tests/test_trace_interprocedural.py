@@ -190,6 +190,11 @@ def test_same_object_unqualified_call_is_joined_to_graph_edge():
         END;
       }
     }"""
+    from nav_ai.var_mutation import analyze_var_parameter_mutations
+
+    direct_summary = analyze_var_parameter_mutations(source, "MutateHeader", "local.txt")
+    assert direct_summary["var_parameters"]
+
     catalog = {
         ("codeunit", 50020): [_source(source, "local.txt", "Run")],
     }

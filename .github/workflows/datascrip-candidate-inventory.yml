@@ -176,13 +176,17 @@ jobs:
               json.dumps(analysis_config, sort_keys=True, separators=(",", ":")).encode()
           ).hexdigest()
           valid = {}
+          seen_candidates = set()
           checked = rejected = 0
           for artifact in manifests:
               name = str(artifact.get("name", ""))
               candidate_slug = name[len("candidate-manifest-"):]
               candidate_id = slug_to_id.get(candidate_slug)
-              if not candidate_id or candidate_id in valid:
+              # Artifacts are newest-first. Inspect only the newest manifest for
+              # each candidate; older versions cannot supersede a newer result.
+              if not candidate_id or candidate_id in seen_candidates:
                   continue
+              seen_candidates.add(candidate_id)
               checked += 1
               print(f"[manifest download] START name={name} id={artifact.get('id')} candidate={candidate_id}", flush=True)
               try:

@@ -37,9 +37,11 @@ def analyze_trace_filter_edges(
             return contexts[node]
         object_node, procedure_name = node.split(".", 1)
         object_type, object_id = object_node.rsplit(" ", 1)
-        source = source_cache.setdefault(
-            object_node, _resolve_source(catalog, symbols, object_type, int(object_id))
-        )
+        if object_node not in source_cache:
+            source_cache[object_node] = _resolve_source(
+                catalog, symbols, object_type, int(object_id)
+            )
+        source = source_cache[object_node]
         context: dict[str, Any] = {"object_node": object_node, "procedure": procedure_name, "source": source}
         if source.get("status") == "resolved":
             parsed, _ = _object(source["raw_block"], source["source_path"])

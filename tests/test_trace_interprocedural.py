@@ -186,7 +186,7 @@ def test_same_object_unqualified_call_is_joined_to_graph_edge():
 
         PROCEDURE MutateHeader@3(VAR SalesHeader@4 : Record 36);
         BEGIN
-          SalesHeader."No." := '1000';
+          SalesHeader.Status := SalesHeader.Status::Released;
         END;
       }
     }"""

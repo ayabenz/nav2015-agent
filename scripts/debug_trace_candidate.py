@@ -84,7 +84,8 @@ replacements = [
         '        log_object_discovered(current_object, f"CALL depth {depth}")\n'
         '        if depth >= max_depth:\n'
         '            trace_log(\n'
-        '                f"CALL GRAPH NODE COMPLETE: {node}; skipped_expansion=max_depth"\n'
+        '                f"CALL GRAPH NODE COMPLETE: {node}; "\n'
+        '                "skipped_expansion=max_depth"\n'
         '            )\n'
         '            continue\n'
         '        for target_index, target in enumerate(targets, 1):\n'
@@ -101,7 +102,8 @@ replacements = [
         '    wanted_objects: set[tuple[str, int]] = set()\n',
         '            queue.append(target)\n'
         '        trace_log(\n'
-        '            f"CALL GRAPH NODE COMPLETE: {node}; scanned_edges={len(targets)}; "\n'
+        '            f"CALL GRAPH NODE COMPLETE: {node}; "\n'
+        '            f"scanned_edges={len(targets)}; "\n'
         '            f"discovered_nodes={len(depth_by_node)}; "\n'
         '            f"queue_remaining={len(queue)}; "\n'
         '            f"elapsed={time.monotonic()-node_started:.2f}s"\n'
@@ -240,8 +242,12 @@ interproc_replacements = [
     (
         "    edge_info: list[dict[str, Any]] = []",
         "    edge_info: list[dict[str, Any]] = []\n"
-        "    parsed_source_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] = {}\n"
-        "    parsed_call_cache: dict[tuple[str, int], list[tuple[Any, list[str]]]] = {}\n"
+        "    parsed_source_cache: dict[\n"
+        "        tuple[str, int], tuple[dict[str, Any], str]\n"
+        "    ] = {}\n"
+        "    parsed_call_cache: dict[\n"
+        "        tuple[str, int], list[tuple[Any, list[str]]]\n"
+        "    ] = {}\n"
         "    analysis_started = time.monotonic()\n\n"
         "    def report(message: str) -> None:\n"
         "        if progress_callback is not None:\n"
@@ -253,7 +259,8 @@ interproc_replacements = [
         '        src, dst = edge["src"], edge["dst"]\n'
         '        edge_started = time.monotonic()\n'
         '        report(\n'
-        '            f"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; {src} -> {dst}"\n'
+        '            f"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; "\n'
+        '            f"{src} -> {dst}"\n'
         '        )',
     ),
     (
@@ -314,9 +321,10 @@ var_new = (
     "    if parsed_data is None:\n"
     "        objects = split_objects(callee_source)\n"
     "        if len(objects) != 1:\n"
-    '            raise ValueError(\n'
-    '                f"{source_file}: expected exactly one NAV object, found {len(objects)}"\n'
-    '            )\n'
+    "            raise ValueError(\n"
+    '                f"{source_file}: expected exactly one NAV object, "\n'
+    '                f"found {len(objects)}"\n'
+    "            )\n"
     "        _, block = objects[0]\n"
     "        parsed = parse_nav_text(block, source_file)\n"
     "    else:\n"
@@ -368,9 +376,9 @@ interproc_new = (
     "            parsed_data = parsed_object_cache.get(object_node)\n"
     "            if parsed_data is None:\n"
     "                parse_started = time.monotonic()\n"
-    '                parsed_data = parse_nav_text(\n'
+    "                parsed_data = parse_nav_text(\n"
     '                    source["raw_block"], source["source_path"]\n'
-    '                )\n'
+    "                )\n"
     "                parsed_object_cache[object_node] = parsed_data\n"
     '                proc_count = len(parsed_data.get("procedures", []))\n'
     "                report(\n"

@@ -267,6 +267,6 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: "autonomous-project-runner.yml",
-              ref: "main"
+              ref: "datascrip"
             });
             core.notice("Dispatched Autonomous Runner to validate and distribute the Global Analysis artifact.");

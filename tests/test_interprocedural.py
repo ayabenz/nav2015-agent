@@ -298,6 +298,12 @@ def test_direct_call_binds_same_object_unqualified_procedure_call():
     assert [arg["argument"] for arg in site["arguments"]] == ["Header", "TRUE"]
     assert site["arguments"][0]["argument_record_type"] == "Table 36"
     assert site["arguments"][1]["type_match"] == "compatible_literal"
+    no_arg = analyze_direct_call_bindings(
+        source, source, "GetLocation", "same.txt", "same.txt"
+    )
+    assert len(no_arg["call_sites"]) == 1
+    assert no_arg["call_sites"][0]["arguments"] == []
+    assert no_arg["call_sites"][0]["evidence"] == "same_object_unqualified_call_syntax"
 
 
 def test_unqualified_call_is_not_bound_across_different_objects():

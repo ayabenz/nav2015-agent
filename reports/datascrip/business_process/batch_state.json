@@ -16,5 +16,17 @@
   "restart_reason": "Explicit full restart from offset 0 using six parallel workers; previous checkpoint archived.",
   "previous_checkpoint_archive": "reports/datascrip/business_process/recovery_archive/batch_state_before_six_worker_restart_20261202.json",
   "global_analysis_fingerprint": "5c0fa0959416f3826333f995f05aefc23384e14b50879cf212f5aac5a543836a",
-  "global_analysis_run_id": "47114640454"
+  "global_analysis_run_id": "47114640454",
+  "legacy_checkpoint_status": "superseded_by_hardened_inventory",
+  "superseded_by": {
+    "workflow": "NAV Datascrip Candidate-Level Business Process Inventory - Hardened",
+    "run_id": 47139467286,
+    "manifest": "reports/datascrip/business_process/candidate_manifest.json",
+    "total_candidates": 785,
+    "trace_generated": 604,
+    "trace_unavailable": 181,
+    "global_analysis_fingerprint": "5c0fa0959416f3826333f995f05aefc23384e14b50879cf212f5aac5a543836a",
+    "source_sha": "00a0fc821435ce17e68d9f0b1eb678ec39a08a88",
+    "note": "The legacy sequential batch controller did not execute this inventory. Keep complete=false and batches=[]; use candidate_manifest.json as the authoritative candidate-level result."
+  }
 }

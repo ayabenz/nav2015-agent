@@ -154,7 +154,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e .
           python -m pip install "ruff>=0.11"
-          python -m ruff check .debug-tools/scripts/debug_trace_candidate.py
+          python -m ruff check --select E,F .debug-tools/scripts/debug_trace_candidate.py
           python -m compileall -q .debug-tools/scripts/debug_trace_candidate.py
           nav-intel inventory --help | grep -q -- "--skip-global-analysis"
 

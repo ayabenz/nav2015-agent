@@ -272,3 +272,61 @@ def test_inventory_writes_audit_report_when_candidate_has_no_supported_entrypoin
     assert trace["report"] == "objects/Page_60012.md"
     assert (output / "objects" / "Page_60012.md").is_file()
     assert (output / "objects" / "Page_60012.json").is_file()
+
+
+def test_entrypoint_evidence_report_fills_gap_without_procedure_trace(tmp_path):
+    from nav_ai.business_inventory import _write_entrypoint_evidence_report
+
+    candidate = {
+        "object": "Page 60003",
+        "name": "Sales Review",
+        "origin": "CHANGED",
+        "procedure_count": 0,
+    }
+    bodies = {"entries": [{
+        "object": "Page 60003",
+        "entry_id": "Page 60003.Action[10].OnAction",
+        "entry_kind": "page_action_body",
+        "source": "page.txt",
+        "source_label": "page.txt",
+        "line_start": 20,
+        "line_end": 24,
+        "body": "BEGIN MESSAGE('Review'); END;",
+        "runtime_invoked": False,
+    }]}
+    mapping = {"entries": [{
+        "object": "Page 60003",
+        "entry_id": "Page 60003.Action[10].OnAction",
+        "direct_targets": [{
+            "target": "Codeunit 60004.Run",
+            "kind": "local_procedure_name_match",
+            "confidence": "source_identifier_match",
+        }],
+        "downstream_table_usage": [],
+    }]}
+    extended = {"table_field_triggers": [], "typed_variable_calls": [],
+                "dynamic_run_targets": [], "event_subscribers": [],
+                "event_publishers": [], "job_queue_evidence": []}
+
+    report = _write_entrypoint_evidence_report(
+        candidate, bodies, mapping, extended, tmp_path
+    )
+
+    assert report is not None
+    assert report["analysis_kind"] == "source_entrypoint_evidence"
+    assert report["summary"]["entrypoint_body_count"] == 1
+    assert report["entrypoint_call_mapping"][0]["direct_targets"][0]["target"] == "Codeunit 60004.Run"
+    markdown = (tmp_path / "Page_60003.md").read_text(encoding="utf-8")
+    assert "Page 60003.Action[10].OnAction" in markdown
+    assert "Codeunit 60004.Run" in markdown
+    assert "does not prove runtime invocation" in markdown
+
+
+def test_entrypoint_evidence_report_returns_none_without_supported_evidence(tmp_path):
+    from nav_ai.business_inventory import _write_entrypoint_evidence_report
+
+    result = _write_entrypoint_evidence_report(
+        {"object": "Report 60005"}, {"entries": []}, {"entries": []},
+        {}, tmp_path,
+    )
+    assert result is None

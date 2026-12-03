@@ -12,6 +12,7 @@ file_lock = threading.Lock()
 shutdown_event = threading.Event()
 active_process_lock = threading.Lock()
 active_processes = set()
+active_debug_writers = {}
 failures = []
 
 def log(message):
@@ -25,6 +26,13 @@ def terminate_active_processes(signum, frame):
     log(f"SHUTDOWN REQUESTED: signal={signum}; bounded_grace_seconds=8")
     with active_process_lock:
         processes = list(active_processes)
+        debug_writers = list(active_debug_writers.values())
+    for debug_state, write_debug_metadata in debug_writers:
+        debug_state["status"] = "cancelled"
+        debug_state["phase"] = "terminating_after_signal"
+        debug_state["termination_signal"] = signal.Signals(signum).name
+        debug_state["finished_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        write_debug_metadata()
     for process in processes:
         if process.poll() is None:
             try:
@@ -177,6 +185,7 @@ def trace_one(position, item):
         write_debug_metadata()
         with active_process_lock:
             active_processes.add(process)
+            active_debug_writers[process.pid] = (debug_state, write_debug_metadata)
 
         def heartbeat():
             while not heartbeat_stop.wait(30):
@@ -212,6 +221,7 @@ def trace_one(position, item):
                 heartbeat_thread.join(timeout=2)
             with active_process_lock:
                 active_processes.discard(process)
+                active_debug_writers.pop(process.pid, None)
         if return_code != 0:
             stage("TRACE COMMAND FAILED: nav-intel exit_code=%s" % return_code)
             raise subprocess.CalledProcessError(return_code, command)
@@ -466,7 +476,6 @@ def trace_one(position, item):
         heartbeat_stop.set()
         if heartbeat_thread:
             heartbeat_thread.join(timeout=2)
-        shutil.rmtree(output_dir, ignore_errors=True)
         with debug_lock:
             debug_state["status"] = "failed"
             debug_state["phase"] = "failed"
@@ -480,6 +489,7 @@ def trace_one(position, item):
         stage("FAILED: %s: %s" % (type(exc).__name__, exc))
         with (logs_root / (slug + ".error.txt")).open("w", encoding="utf-8") as stream:
             stream.write(f"{type(exc).__name__}: {exc}\n")
+        shutil.rmtree(output_dir, ignore_errors=True)
         log(f"[{position}/{total}] FAILED    {candidate_id}: {type(exc).__name__}: {exc}")
         return {"candidate_id": candidate_id, "status": "failed", "error": f"{type(exc).__name__}: {exc}"}
 

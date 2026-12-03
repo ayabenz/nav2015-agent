@@ -146,15 +146,14 @@ jobs:
               return null;
             }
 
-            async function dispatchGlobalAnalysis(sourceSha, fingerprint) {
+            async function dispatchGlobalAnalysis() {
               if (await isActive(workflows.globalAnalysis)) {
                 core.notice("A Global Analysis run is already active; waiting for its artifact.");
                 return;
               }
-              await dispatch(workflows.globalAnalysis, {
-                source_sha: sourceSha,
-                source_fingerprint: fingerprint
-              });
+              // Global Analysis checks out the latest datascrip HEAD itself and
+              // computes its immutable source fingerprint from that checkout.
+              await dispatch(workflows.globalAnalysis);
             }
 
             async function dispatchCandidateInventory() {
@@ -383,7 +382,7 @@ jobs:
                 }
                 const fingerprint = await inventoryFingerprint(head);
                 const artifact = await findGlobalArtifact(fingerprint);
-                if (!artifact) { await dispatchGlobalAnalysis(head, fingerprint); return; }
+                if (!artifact) { await dispatchGlobalAnalysis(); return; }
                 await dispatchCandidateInventory();
                 return;
               }
@@ -391,7 +390,7 @@ jobs:
                 const head = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
                 const fingerprint = await inventoryFingerprint(head);
                 const completedFingerprint = await inventoryFingerprint(completed.head_sha);
-                if (completedFingerprint !== fingerprint) { await dispatchGlobalAnalysis(head, fingerprint); return; }
+                if (completedFingerprint !== fingerprint) { await dispatchGlobalAnalysis(); return; }
                 const artifact = await findGlobalArtifact(fingerprint);
                 if (!artifact) throw new Error("Global Analysis succeeded but its immutable artifact is missing or expired.");
                 await dispatchCandidateInventory();
@@ -500,7 +499,7 @@ jobs:
                     return;
                   }
                   const artifact = await findGlobalArtifact(fingerprint);
-                  if (!artifact) { await dispatchGlobalAnalysis(head, fingerprint); return; }
+                  if (!artifact) { await dispatchGlobalAnalysis(); return; }
                   await dispatchCandidateInventory();
                   return;
                 }

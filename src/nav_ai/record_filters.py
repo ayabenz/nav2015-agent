@@ -167,13 +167,59 @@ def analyze_record_filter_paths(
     tables: dict[int, dict[str, Any]],
     source_file: str = "<memory>",
     call_effects: dict[int, list[dict[str, Any]]] | None = None,
+    max_path_states: int = 128,
 ) -> dict[str, Any]:
     """Interpret filter mutations over the extracted IF/CASE tree, keeping path states separate."""
     from copy import deepcopy
 
+    if max_path_states < 1:
+        raise ValueError("max_path_states must be at least 1")
+
     lookups: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
     next_path_id = 1
+    max_observed_path_states = 1
+    path_compaction_count = 0
+    compacted_path_count = 0
+
+    def compact(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        nonlocal max_observed_path_states, path_compaction_count, compacted_path_count
+        max_observed_path_states = max(max_observed_path_states, len(states))
+        if len(states) <= max_path_states:
+            return states
+        from math import ceil
+        chunk_size = ceil(len(states) / max_path_states)
+        merged_states: list[dict[str, Any]] = []
+        for offset in range(0, len(states), chunk_size):
+            group = states[offset:offset + chunk_size]
+            common_filters: dict[str, dict[str, Any]] = {}
+            if group:
+                for record_key, filters in group[0]["filters"].items():
+                    shared = {
+                        field_key: deepcopy(detail)
+                        for field_key, detail in filters.items()
+                        if all(state["filters"].get(record_key, {}).get(field_key) == detail
+                               for state in group[1:])
+                    }
+                    if shared:
+                        common_filters[record_key] = shared
+            common_path = list(group[0]["path"]) if group else []
+            for state in group[1:]:
+                limit = 0
+                while (limit < min(len(common_path), len(state["path"]))
+                       and common_path[limit] == state["path"][limit]):
+                    limit += 1
+                common_path = common_path[:limit]
+            represented = sum(state.get("path_count", 1) for state in group)
+            merged_states.append({
+                "filters": common_filters,
+                "path": common_path + [{"merged_paths": represented,
+                                        "reason": "path_state_limit"}],
+                "path_count": represented,
+            })
+        path_compaction_count += 1
+        compacted_path_count += len(states) - len(merged_states)
+        return merged_states
 
     def scan_statement(source: str, line_start: int, state: dict[str, Any]) -> None:
         tokens = tokenize(source)
@@ -339,7 +385,7 @@ def analyze_record_filter_paths(
                 false_states.append(false_state)
             after_true = walk(node.get("true_branch"), true_states)
             after_false = walk(node.get("false_branch"), false_states) if node.get("false_branch") is not None else false_states
-            return after_true + after_false
+            return compact(after_true + after_false)
         if kind == "case":
             expression = str(node.get("expression", ""))
             outcomes = [(f"{expression} IN ({arm.get('labels', '')})", arm.get("body"))
@@ -356,23 +402,29 @@ def analyze_record_filter_paths(
                     branch_state = deepcopy(state)
                     branch_state["path"].append({"case": predicate})
                     branched.extend(walk(body, [branch_state]))
-            return branched
+            return compact(branched)
         # Unknown node types are not interpreted as executable filter operations.
         return states
 
-    initial = [{"filters": {}, "path": []}]
+    initial = [{"filters": {}, "path": [], "path_count": 1}]
     final_states = walk(nodes, initial)
     return {
         "analysis": "path_sensitive_static_record_filter_flow",
         "runtime_evaluated": False,
         "events": events,
         "lookups": lookups,
-        "final_path_count": len(final_states),
+        "final_path_count": sum(state.get("path_count", 1) for state in final_states),
+        "retained_path_state_count": len(final_states),
+        "max_path_states": max_path_states,
+        "max_observed_path_states": max_observed_path_states,
+        "path_compaction_count": path_compaction_count,
+        "compacted_path_count": compacted_path_count,
         "limitations": [
             "Paths represent syntactic IF/CASE alternatives, not evaluated runtime conditions.",
             "Boolean predicates are preserved as source text; values and SETFILTER placeholders are not evaluated.",
             "Only operations represented by parsed statement nodes are interpreted; opaque or unsupported C/AL constructs may be omitted.",
             "Only explicitly mapped direct-call VAR Record filter effects are modeled; nested calls, WITH scopes, RecordRef/FieldRef and database state are not modeled.",
             "Every lookup result remains unknown_static.",
+            "When path counts exceed max_path_states, states are conservatively merged and only identical active filters are retained.",
         ],
     }

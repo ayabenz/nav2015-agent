@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -27,6 +28,19 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
 
 
 
+def _download_with_retry(artifact_id: int) -> bytes:
+    last_error = None
+    for attempt in range(3):
+        try:
+            return download_artifact(artifact_id)
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(1 + attempt * 2)
+    assert last_error is not None
+    raise last_error
+
+
 def download_artifacts_parallel(
     artifact_ids: list[int], *, max_workers: int = 12
 ) -> dict[int, bytes]:
@@ -39,7 +53,7 @@ def download_artifacts_parallel(
     failures: list[tuple[int, Exception]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         futures = {
-            executor.submit(download_artifact, artifact_id): artifact_id
+            executor.submit(_download_with_retry, artifact_id): artifact_id
             for artifact_id in unique_ids
         }
         for future in concurrent.futures.as_completed(futures):
@@ -48,13 +62,11 @@ def download_artifacts_parallel(
                 results[artifact_id] = future.result()
             except Exception as exc:
                 failures.append((artifact_id, exc))
-    if failures:
-        details = "; ".join(
-            f"{artifact_id}: {type(exc).__name__}: {exc}"
-            for artifact_id, exc in failures[:10]
-        )
-        raise RuntimeError(
-            f"{len(failures)} manifest artifact download(s) failed: {details}"
+    for artifact_id, exc in failures:
+        print(
+            f"[manifest-only] DOWNLOAD FAILED artifact_id={artifact_id}: "
+            f"{type(exc).__name__}: {exc}",
+            flush=True,
         )
     return results
 

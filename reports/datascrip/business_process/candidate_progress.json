@@ -70,5 +70,9 @@
   "trace_failures": {},
   "batch_complete": true,
   "complete": false,
-  "runtime_evaluated": false
+  "runtime_evaluated": false,
+  "checkpoint_status": "superseded_by_hardened_inventory",
+  "superseded_by_run_id": 47139467286,
+  "authoritative_manifest": "candidate_manifest.json",
+  "note": "This is the old sequential offset-0 batch snapshot; it is retained for history and does not represent the 785-candidate Hardened Inventory result."
 }

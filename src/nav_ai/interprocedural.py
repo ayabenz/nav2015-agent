@@ -301,8 +301,8 @@ def analyze_direct_call_bindings(
         "call_sites": bindings,
         "runtime_evaluated": False,
         "limitations": [
-            "Only direct receiver.Procedure(...) call syntax is recognized.",
-            "WITH-scoped calls, unqualified calls, dynamic dispatch and indirect callbacks are not resolved.",
+            "Direct receiver.Procedure(...) calls, qualified no-argument calls, and same-object unqualified procedure calls are recognized.",
+            "Cross-object WITH-scoped or unqualified calls, dynamic dispatch and indirect callbacks are not resolved.",
             "Argument expressions are preserved symbolically; no runtime value is inferred.",
             "VAR parameters are marked by-reference; conditional and nested side effects are not fully propagated.",
             "Source line numbers are relative to the supplied caller export.",

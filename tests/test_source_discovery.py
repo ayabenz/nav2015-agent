@@ -121,3 +121,33 @@ def test_table_metadata_is_loaded_outside_prebuilt_candidate_catalog(monkeypatch
     assert condition["field_references"][0]["table_id"] == 36
     assert condition["field_references"][0]["field_id"] == 1
     assert check["condition_analysis"]["semantic_resolution"]["table_ids_loaded"] == [36]
+
+
+def test_source_catalog_fallback_finds_zero_procedure_object_without_symbol_label(tmp_path):
+    (tmp_path / "indexed_codeunit.txt").write_text(
+        "OBJECT Codeunit 60020 Indexed\n{\n  CODE\n  {\n    PROCEDURE Run()\n    BEGIN\n      MESSAGE('ok');\n    END;\n  }\n}\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "unindexed_page.txt").write_text(
+        "OBJECT Page 60021 Warehouse Card\n{\n  PROPERTIES\n  {\n    SourceTable=27;\n  }\n  CONTROLS\n  {\n    { 1; 0; Group }\n    {\n      CaptionML=ENU=General;\n    }\n  }\n}\n",
+        encoding="utf-8",
+    )
+    symbols = sqlite3.connect(":memory:")
+    symbols.execute(
+        "CREATE TABLE symbols(kind TEXT,name TEXT,num INT,object_type TEXT,object_id INT,"
+        "object_name TEXT,detail TEXT,source_file TEXT,line INT,line_end INT)"
+    )
+    symbols.execute(
+        "INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("procedure", "Run", None, "Codeunit", 60020, "Indexed", "Run()", "indexed_codeunit.txt", 5, 8),
+    )
+
+    catalog = source_discovery.build_source_catalog(
+        [str(tmp_path)],
+        {("Codeunit", 60020), ("Page", 60021)},
+        symbols,
+    )
+
+    assert ("page", 60021) in catalog
+    assert catalog[("page", 60021)][0]["object_name"] == "Warehouse Card"
+    assert catalog[("page", 60021)][0]["procedures"] == {}

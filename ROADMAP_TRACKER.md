@@ -442,16 +442,16 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: b5ac66294ed3 ([commit](https://github.com/ayabenz/nav2015-agent/commit/b5ac66294ed35896e3b7a1fae52eeca27a8592e4)).
-- Runner execution ID: 47051748547.
-- Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source 8dde7eb2d53b.
+- Current source HEAD: 5d7c841e1320 ([commit](https://github.com/ayabenz/nav2015-agent/commit/5d7c841e1320e7ada1a7daa48d218e246151c944)).
+- Runner execution ID: 47054733091.
+- Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source 7ddc5130f9bf.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
 | Python tests | completed / success | [#938](https://github.com/ayabenz/nav2015-agent/actions/runs/47051619399) | d3c1d5caf8a7 |
-| Extended entry-point validation | in_progress / pending | [#64](https://github.com/ayabenz/nav2015-agent/actions/runs/47051733034) | b5ac66294ed3 |
-| Global Business Process Analysis | completed / cancelled | [#10](https://github.com/ayabenz/nav2015-agent/actions/runs/47049461750) | 4faf1a8eb86d |
+| Extended entry-point validation | completed / success | [#64](https://github.com/ayabenz/nav2015-agent/actions/runs/47051733034) | b5ac66294ed3 |
+| Global Business Process Analysis | completed / success | [#11](https://github.com/ayabenz/nav2015-agent/actions/runs/47051938850) | 7ddc5130f9bf |
 | Parallel Business Process Inventory | completed / failure | [#15](https://github.com/ayabenz/nav2015-agent/actions/runs/46870347698) | 78c75a5da03a |
 | Legacy Serial Inventory (not orchestrated) | completed / cancelled | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46616554813) | 8f83bbfd855f |
 | Autonomous runner | completed / success | [#354](https://github.com/ayabenz/nav2015-agent/actions/runs/47051649409) | 3d8783aa425b |

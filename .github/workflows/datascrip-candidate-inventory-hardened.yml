@@ -511,6 +511,7 @@ jobs:
             src/nav_ai/trace_interprocedural.py
             src/nav_ai/trace_filters.py
             scripts/apply_trace_instrumentation.py
+            scripts/run_candidate_inventory_shard.py
           sparse-checkout-cone-mode: false
       - name: Apply latest semantic and interprocedural tracing fixes
         run: |
@@ -528,8 +529,8 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check "ruff>=0.11"
-          python -m ruff check --select E,F scripts/run_candidate_inventory_shard.py
-          python -m compileall -q scripts/run_candidate_inventory_shard.py
+          python -m ruff check --select E,F .trace-fixes/scripts/run_candidate_inventory_shard.py
+          python -m compileall -q .trace-fixes/scripts/run_candidate_inventory_shard.py
       - name: Prepare per-candidate artifact uploader
         run: |
           set -euo pipefail
@@ -588,7 +589,7 @@ jobs:
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |
           set -euo pipefail
-          python scripts/run_candidate_inventory_shard.py
+          python .trace-fixes/scripts/run_candidate_inventory_shard.py
       - name: Upload worker diagnostics (always)
         if: always()
         uses: actions/upload-artifact@v4

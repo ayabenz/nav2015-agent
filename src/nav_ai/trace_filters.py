@@ -273,6 +273,20 @@ def analyze_trace_filter_edges(
         "analysis": "bounded_interprocedural_record_filter_effect_composition",
         "edge_count": len(final_edges),
         "analyzed_edge_count": sum(e["status"] == "analyzed" for e in final_edges),
+        "no_matching_direct_call_count": sum(
+            e["status"] == "no_matching_direct_call" for e in final_edges
+        ),
+        "object_entrypoint_count": sum(
+            e["status"] == "object_entrypoint" for e in final_edges
+        ),
+        "source_unavailable_count": sum(
+            e["status"] in {"source_unavailable", "analysis_unavailable",
+                            "callee_summary_unavailable"} for e in final_edges
+        ),
+        "status_counts": {
+            status: sum(e["status"] == status for e in final_edges)
+            for status in sorted({e["status"] for e in final_edges})
+        },
         "max_call_depth": max_call_depth,
         "propagated_hops": propagated_hops,
         "edges": final_edges,

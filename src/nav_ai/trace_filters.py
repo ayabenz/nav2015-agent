@@ -282,11 +282,11 @@ def analyze_trace_filter_edges(
         ],
         "runtime_evaluated": False,
         "limitations": [
-            "Only discovered direct CALL edges and simple typed VAR Record arguments are composed.",
+            "Only discovered CALL edges with a supported direct or same-object unqualified call-site binding and simple typed VAR Record arguments are composed.",
             "Only explicit RESET, SETRANGE, SETFILTER and field-clearing SETRANGE operations are propagated.",
             "Conditional effects require supported Boolean literal arguments at each call boundary.",
             "Composition is bounded by max_call_depth; cycles cannot cause unbounded traversal.",
             "Filter expressions and placeholders remain symbolic; no filter is executed and no row existence is inferred.",
-            "Complex actual arguments, non-VAR Records, WITH scopes, RecordRef/FieldRef and implicit effects remain unresolved.",
+            "Complex actual arguments, non-VAR Records, cross-object WITH scopes, RecordRef/FieldRef and implicit effects remain unresolved.",
         ],
     }

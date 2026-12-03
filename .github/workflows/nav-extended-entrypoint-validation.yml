@@ -42,13 +42,46 @@ jobs:
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir reports/datascrip/runtime_validation/extended_entrypoints
 
+      - name: Compute extended validation cache key
+        id: validation-cache-key
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_hash="$(sha256sum data/input/datascrip/datascrip.zip | cut -d' ' -f1)"
+          graph_hash="$(sha256sum data/depgraph/datascrip/depgraph.db | cut -d' ' -f1)"
+          validator_hash="$(sha256sum scripts/validate_extended_entrypoints.py | cut -d' ' -f1)"
+          modules_hash="$(find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
+          project_hash="$(sha256sum pyproject.toml | cut -d' ' -f1)"
+          echo "key=extended-entrypoints-v2-${source_hash}-${graph_hash}-${validator_hash}-${modules_hash}-${project_hash}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore extended validation result
+        id: validation-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: reports/datascrip/runtime_validation/extended_entrypoints/
+          key: ${{ steps.validation-cache-key.outputs.key }}
+
       - name: Validate full Datascrip source archive
+        if: steps.validation-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           python scripts/validate_extended_entrypoints.py \
             --source data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir reports/datascrip/runtime_validation/extended_entrypoints
+
+      - name: Save extended validation result
+        if: steps.validation-cache.outputs.cache-hit != 'true' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: reports/datascrip/runtime_validation/extended_entrypoints/
+          key: ${{ steps.validation-cache-key.outputs.key }}
+
+      - name: Package and verify validation evidence
+        if: success()
+        run: |
+          set -euo pipefail
+          test -s reports/datascrip/runtime_validation/extended_entrypoints/runtime_validation_summary.md
           mkdir -p reports/datascrip/runtime_validation
           cd reports/datascrip/runtime_validation
           zip -9 -r extended-entrypoint-validation.zip extended_entrypoints

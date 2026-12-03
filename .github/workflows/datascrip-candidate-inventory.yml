@@ -38,13 +38,13 @@ jobs:
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: datascrip
           fetch-depth: 0
       - name: Discover latest successful Global Analysis run and artifact
         id: discover
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const workflowId = "datascrip-global-analysis.yml";
@@ -77,7 +77,7 @@ jobs:
             }
             core.setFailed("No successful Global Analysis run with a non-expired nav-datascrip-global-* artifact was found on branch datascrip.");
       - name: Download immutable Global Analysis artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v6
         with:
           name: nav-datascrip-global-${{ steps.discover.outputs.fingerprint }}
           run-id: ${{ steps.discover.outputs.run_id }}
@@ -86,7 +86,7 @@ jobs:
           path: global-analysis
       - name: Discover existing per-candidate result artifacts
         id: existing
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
@@ -266,7 +266,7 @@ jobs:
           PY
       - name: Upload reusable candidate artifact index
         if: steps.reuse.outputs.count != '0'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: candidate-reuse-index-${{ github.run_id }}
           path: validated_candidate_artifacts.json
@@ -419,7 +419,7 @@ jobs:
           print(f"Analysis fingerprint: {analysis_fingerprint}")
           PY
       - name: Upload verified Global Analysis files for workers
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis/
@@ -430,10 +430,10 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ needs.prepare.outputs.source_sha }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -445,7 +445,7 @@ jobs:
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -czf nav-candidate-python-env.tar.gz .venv
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: candidate-python-env-${{ github.run_id }}
           path: nav-candidate-python-env.tar.gz
@@ -468,7 +468,7 @@ jobs:
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
       ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ needs.prepare.outputs.source_sha }}
           fetch-depth: 0
@@ -481,11 +481,11 @@ jobs:
           git checkout --detach "$EXPECTED_SOURCE_SHA"
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           test -s data/input/datascrip/datascrip.zip
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: candidate-python-env-${{ github.run_id }}
           path: bootstrap-env
@@ -563,7 +563,7 @@ jobs:
           JS
       - name: Export scoped GitHub artifact runtime credentials
         id: artifact-runtime
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const token = process.env.ACTIONS_RUNTIME_TOKEN;
@@ -935,7 +935,7 @@ jobs:
           PY
       - name: Upload worker diagnostics (always)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: candidate-worker-diagnostics-${{ github.run_id }}-shard-${{ matrix.shard }}
           path: |
@@ -948,17 +948,17 @@ jobs:
     if: always() && needs.prepare.result == 'success' && needs.workers.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: datascrip
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           pattern: candidate-result-*
           path: candidate-results
           merge-multiple: false
       - name: Download reusable candidate artifact index
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v6
         with:
           name: candidate-reuse-index-${{ github.run_id }}
           path: candidate-reuse-index
@@ -1154,7 +1154,7 @@ jobs:
           git push origin HEAD:datascrip
       - name: Dispatch Autonomous Runner after successful candidate aggregation
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             await github.rest.actions.createWorkflowDispatch({

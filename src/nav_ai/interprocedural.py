@@ -17,6 +17,13 @@ _CALL = re.compile(
     r'(?P<procedure>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\s*\(',
     re.I,
 )
+
+_CALL_NO_ARGS = re.compile(
+    r'(?P<receiver>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
+    r'(?P<procedure>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)'
+    r'(?=\\s*(?:[;,\\)\\]\\r\\n]|$|THEN\\b|ELSE\\b|DO\\b))',
+    re.I,
+)
 _VAR = re.compile(
     r'(?m)^\s*(?:"(?P<quoted>[^"]+)"|(?P<name>[A-Za-z_][A-Za-z0-9_ ./-]*?))'
     r'(?:@\d+)?\s*:\s*(?P<type>Record\s+\d+|Boolean|Integer|Codeunit\s+\d+)\s*;',
@@ -77,8 +84,9 @@ def _mask_non_code(source: str) -> str:
 
 
 def _calls(source: str):
-    """Yield call matches from masked code and arguments from original source."""
+    """Yield qualified calls, including NAV no-argument calls without parentheses."""
     masked = _mask_non_code(source)
+    qualified_spans: set[tuple[int, int]] = set()
     for match in _CALL.finditer(masked):
         depth, i = 1, match.end()
         while i < len(masked) and depth:
@@ -88,7 +96,12 @@ def _calls(source: str):
                 depth -= 1
             i += 1
         if depth == 0:
+            qualified_spans.add((match.start(), match.end()))
             yield match, _split_args(source[match.end():i - 1])
+    for match in _CALL_NO_ARGS.finditer(masked):
+        if any(start <= match.start() < end for start, end in qualified_spans):
+            continue
+        yield match, []
 
 
 def _object(source: str, source_file: str) -> tuple[dict[str, Any], str]:

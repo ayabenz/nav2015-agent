@@ -13,6 +13,8 @@ on:
       - ".github/workflows/datascrip-candidate-inventory-hardened.yml"
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
+      - "scripts/run_candidate_inventory_shard.py"
+      - "scripts/workflows/**"
       - "tests/**"
       - "pyproject.toml"
       - "data/input/datascrip/datascrip.zip"
@@ -530,8 +532,8 @@ jobs:
               }
             }
             const batchLine = batch
-              ? "- Inventory: " + (batch.complete ? "COMPLETE" : batch.blocked ? "BLOCKED" : "IN PROGRESS") + "; " + (batch.total_candidate_count ?? "?") + " candidates; next offset " + (batch.next_offset ?? "?") + "; batch size " + (batch.batch_size ?? "?") + "; source " + String(batch.source_sha || "unknown").slice(0, 12) + "."
-              : "- Inventory: batch_state.json not found; completion is unverified.";
+              ? "- Legacy sequential batch checkpoint (not authoritative for Hardened Inventory): " + (batch.complete ? "COMPLETE" : batch.blocked ? "BLOCKED" : "IN PROGRESS") + "; " + (batch.total_candidate_count ?? "?") + " candidates; next offset " + (batch.next_offset ?? "?") + "; batch size " + (batch.batch_size ?? "?") + "; source " + String(batch.source_sha || "unknown").slice(0, 12) + "."
+              : "- Legacy sequential batch checkpoint: batch_state.json not found; Hardened Inventory status is reported in the workflow table.";
             const snapshot = [
               "<!-- AUTO-EXECUTION-SNAPSHOT:START -->",
               "## Automated execution snapshot",

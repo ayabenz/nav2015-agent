@@ -288,7 +288,7 @@ def analyze_direct_call_bindings(
             "caller_object_name": caller["object"]["name"],
             "callee_procedure": target["name"],
             "receiver": receiver,
-            "line": caller_block.count("\\n", 0, candidate["start"]) + 1,
+            "line": caller_block.count("\n", 0, candidate["start"]) + 1,
             "arguments": mapped,
             "source_file": caller_file,
             "evidence": candidate["evidence"],

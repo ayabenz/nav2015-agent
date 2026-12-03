@@ -17,12 +17,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout Datascrip branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: datascrip
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -56,7 +56,7 @@ jobs:
 
       - name: Restore extended validation result
         id: validation-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .cache/extended_entrypoint_validation/
           key: ${{ steps.validation-cache-key.outputs.key }}
@@ -82,7 +82,7 @@ jobs:
 
       - name: Save extended validation result
         if: steps.validation-cache.outputs.cache-hit != 'true' && success()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .cache/extended_entrypoint_validation/
           key: ${{ steps.validation-cache-key.outputs.key }}
@@ -116,7 +116,7 @@ jobs:
 
       - name: Upload full validation evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: nav-extended-entrypoint-runtime-validation
           path: |

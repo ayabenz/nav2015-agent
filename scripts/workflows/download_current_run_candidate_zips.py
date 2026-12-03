@@ -16,7 +16,10 @@ import zipfile
 from pathlib import Path
 from typing import Callable
 
-from inventory_utils import download_artifact, slug
+try:
+    from .inventory_utils import download_artifact, slug
+except ImportError:  # direct script execution from the workflow runner
+    from inventory_utils import download_artifact, slug
 
 
 def collect_candidate_artifacts(

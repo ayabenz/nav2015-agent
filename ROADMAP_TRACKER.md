@@ -442,8 +442,8 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 4005b35f4c4a ([commit](https://github.com/ayabenz/nav2015-agent/commit/4005b35f4c4a184e1ddba4776ac1545575edc98b)).
-- Runner execution ID: 47048669801.
+- Current source HEAD: 8e9524ab2e53 ([commit](https://github.com/ayabenz/nav2015-agent/commit/8e9524ab2e5361add6fe17b136d3be2aba74cbbe)).
+- Runner execution ID: 47048708262.
 - Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source 8dde7eb2d53b.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 

@@ -1,6 +1,6 @@
 {
   "total_candidate_count": 785,
-  "source_sha": "8dde7eb2d53b18cd16df56263fda8b9eed4a44b0",
+  "source_sha": "7ddc5130f9bfe39784e4ae43b1b85357c1ec0a77",
   "source_archive_sha": "e4736a303d2b1a46cda30da8d642d5394c6ae338",
   "batch_size": 10,
   "last_offset": -1,
@@ -15,6 +15,6 @@
   "worker_limit": 6,
   "restart_reason": "Explicit full restart from offset 0 using six parallel workers; previous checkpoint archived.",
   "previous_checkpoint_archive": "reports/datascrip/business_process/recovery_archive/batch_state_before_six_worker_restart_20261202.json",
-  "global_analysis_fingerprint": "800d0b0b3ac04ef2e89daff842f2e9e1605f043d500846e4775fbbd5305b58a5",
-  "global_analysis_run_id": "46867238192"
+  "global_analysis_fingerprint": "5c0fa0959416f3826333f995f05aefc23384e14b50879cf212f5aac5a543836a",
+  "global_analysis_run_id": "47051938850"
 }

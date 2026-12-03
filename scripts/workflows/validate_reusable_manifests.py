@@ -49,26 +49,11 @@ def main() -> None:
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
     analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
 
-    checkpoint_path = Path("reports/datascrip/business_process/candidate_manifest.json")
-    if checkpoint_path.is_file():
-        checkpoint = json.loads(checkpoint_path.read_text())
-        checkpoint_matches = (
-            checkpoint.get("global_analysis_fingerprint") == fingerprint
-            and checkpoint.get("analysis_fingerprint") == analysis_fingerprint
-        )
-        if not checkpoint_matches:
-            Path("validated_candidate_artifacts.json").write_text("{}\n")
-            Path("validated_candidate_artifact_ids.json").write_text("[]\n")
-            with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                output.write("count=0\n")
-            print(
-                "Skipping historical manifest downloads: the committed candidate checkpoint "
-                "has a different Global Analysis or candidate analysis fingerprint. "
-                "All candidates will be planned from the current catalog and re-traced as needed.",
-                flush=True,
-            )
-            raise SystemExit(0)
-
+    # The committed checkpoint is only an aggregation snapshot. It must not
+    # gate artifact reuse: each candidate manifest is independently validated
+    # against the current Global Analysis and candidate analysis fingerprints.
+    # Only manifest artifacts are downloaded here; candidate result ZIPs are
+    # checked using repository artifact metadata and are not downloaded here.
     valid = {}
     seen_candidates = set()
     checked = rejected = 0
@@ -84,7 +69,7 @@ def main() -> None:
         seen_candidates.add(candidate_id)
         checked += 1
         print(
-            f"[manifest download] START name={name} id={artifact.get('id')} candidate={candidate_id}",
+            f"[manifest-only] START name={name} id={artifact.get('id')} candidate={candidate_id}",
             flush=True,
         )
         try:
@@ -157,13 +142,13 @@ def main() -> None:
                 "zip_sha256": manifest["zip_sha256"],
             }
             print(
-                f"[manifest download] VALID name={name} candidate={candidate_id} zip={expected_zip}",
+                f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",
                 flush=True,
             )
         except Exception as exc:
             rejected += 1
             print(
-                f"[manifest download] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}",
+                f"[manifest-only] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}",
                 flush=True,
             )
 
@@ -176,8 +161,8 @@ def main() -> None:
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         output.write(f"count={len(valid)}\n")
     print(
-        f"Manifest reuse scan: {len(manifests)} listed, {checked} checked, "
-        f"{len(valid)} reusable, {rejected} rejected; candidate ZIPs were not downloaded."
+        f"Manifest-only reuse scan: {len(manifests)} listed, {checked} checked, "
+        f"{len(valid)} reusable, {rejected} rejected; candidate result ZIPs were not downloaded during validation."
     )
 
 

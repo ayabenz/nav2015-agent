@@ -9,7 +9,7 @@ on:
       - ".github/workflows/autonomous-project-runner.yml"
       - ".github/workflows/nav-extended-entrypoint-validation.yml"
       - ".github/workflows/datascrip-global-analysis.yml"
-      - ".github/workflows/datascrip-inventory-parallel.yml"
+      - ".github/workflows/datascrip-candidate-inventory.yml"
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
       - "tests/**"
@@ -372,14 +372,10 @@ jobs:
                   await dispatchValidationIfNeeded(head, "validation-completed-for-stale-fingerprint");
                 return;
                 }
-                const state = await readBatchState();
-                if (state && state.blocked) { await reportBatchBlocked(completed, state); core.setFailed("Inventory checkpoint is blocked."); return; }
                 const fingerprint = await inventoryFingerprint(head);
-                if (!state || state.global_analysis_fingerprint !== fingerprint) { await dispatchGlobalAnalysis(head, fingerprint); return; }
-                if (state.complete) { core.notice("Inventory is complete for the current fingerprint."); return; }
                 const artifact = await findGlobalArtifact(fingerprint);
                 if (!artifact) { await dispatchGlobalAnalysis(head, fingerprint); return; }
-                await dispatchParallelInventory(state, artifact.run_id, fingerprint);
+                await dispatchCandidateInventory();
                 return;
               }
               if (completed.name === "NAV Datascrip Global Business Process Analysis") {

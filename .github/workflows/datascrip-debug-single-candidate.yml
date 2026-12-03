@@ -130,6 +130,7 @@ jobs:
             src/nav_ai/assignment_flow.py
             src/nav_ai/interprocedural.py
             src/nav_ai/record_filters.py
+            src/nav_ai/source_discovery.py
             src/nav_ai/trace_interprocedural.py
             src/nav_ai/trace_filters.py
           sparse-checkout-cone-mode: false
@@ -137,11 +138,12 @@ jobs:
       - name: Overlay latest tracing and interprocedural fixes from datascrip branch
         run: |
           set -euo pipefail
-          for module in assignment_flow interprocedural record_filters trace_interprocedural trace_filters; do
+          for module in assignment_flow interprocedural record_filters source_discovery trace_interprocedural trace_filters; do
             test -s ".debug-tools/src/nav_ai/$module.py"
             cp ".debug-tools/src/nav_ai/$module.py" "src/nav_ai/$module.py"
           done
-          echo "Applied bounded flow analysis, same-object unqualified CALL binding, and object-entrypoint handling from datascrip branch"
+          python -m compileall -q src/nav_ai/source_discovery.py
+          echo "Applied latest source discovery, Table metadata resolution, bounded flow analysis, CALL binding, and object-entrypoint handling from datascrip branch"
 
       - name: Verify immutable source revision
         run: |

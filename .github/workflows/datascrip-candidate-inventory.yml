@@ -175,6 +175,25 @@ jobs:
           analysis_fingerprint = hashlib.sha256(
               json.dumps(analysis_config, sort_keys=True, separators=(",", ":")).encode()
           ).hexdigest()
+          checkpoint_path = Path("reports/datascrip/business_process/candidate_manifest.json")
+          if checkpoint_path.is_file():
+              checkpoint = json.loads(checkpoint_path.read_text())
+              checkpoint_matches = (
+                  checkpoint.get("global_analysis_fingerprint") == fingerprint
+                  and checkpoint.get("analysis_fingerprint") == analysis_fingerprint
+              )
+              if not checkpoint_matches:
+                  Path("validated_candidate_artifacts.json").write_text("{}\\n")
+                  Path("validated_candidate_artifact_ids.json").write_text("[]\\n")
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                      output.write("count=0\\n")
+                  print(
+                      "Skipping historical manifest downloads: the committed candidate checkpoint "
+                      "has a different Global Analysis or candidate analysis fingerprint. "
+                      "All candidates will be planned from the current catalog and re-traced as needed.",
+                      flush=True
+                  )
+                  raise SystemExit(0)
           valid = {}
           seen_candidates = set()
           checked = rejected = 0

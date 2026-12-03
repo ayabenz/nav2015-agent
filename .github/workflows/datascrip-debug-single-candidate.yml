@@ -360,7 +360,98 @@ jobs:
               interproc_text = interproc_text.replace(old, new, 1)
           interproc_file.write_text(interproc_text, encoding="utf-8")
 
-          log("DEBUG INSTRUMENTATION APPLIED: CALL graph, edge progress, phase timings")
+          # Reuse one parsed NAV object across all procedures in the same object.
+          # The previous implementation reparsed the complete object for every
+          # procedure and again during each VAR-effect propagation round.
+          var_file = Path("src/nav_ai/var_mutation.py")
+          var_text = var_file.read_text(encoding="utf-8")
+          var_old = """    call_effects: dict[int, list[dict[str, Any]]] | None = None,
+) -> dict[str, Any]:"""
+          var_new = """    call_effects: dict[int, list[dict[str, Any]]] | None = None,
+    parsed_data: dict[str, Any] | None = None,
+) -> dict[str, Any]:"""
+          if var_text.count(var_old) != 1:
+              raise SystemExit("VAR mutation signature anchor mismatch")
+          var_text = var_text.replace(var_old, var_new, 1)
+          var_old = """    objects = split_objects(callee_source)
+    if len(objects) != 1:
+        raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
+    _, block = objects[0]
+    parsed = parse_nav_text(block, source_file)"""
+          var_new = """    if parsed_data is None:
+        objects = split_objects(callee_source)
+        if len(objects) != 1:
+            raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
+        _, block = objects[0]
+        parsed = parse_nav_text(block, source_file)
+    else:
+        parsed = parsed_data"""
+          if var_text.count(var_old) != 1:
+              raise SystemExit("VAR mutation parse anchor mismatch")
+          var_file.write_text(var_text.replace(var_old, var_new, 1), encoding="utf-8")
+
+          # Cache parsed objects in interprocedural analysis and emit procedure
+          # level timings so the next slow candidate cannot become a silent phase.
+          interproc_text = interproc_file.read_text(encoding="utf-8")
+          interproc_old = "from typing import Any\n"
+          interproc_new = "from typing import Any\nimport time\n\nfrom .parser import parse_nav_text\n"
+          if interproc_text.count(interproc_old) != 1:
+              raise SystemExit("Interprocedural import anchor mismatch")
+          interproc_text = interproc_text.replace(interproc_old, interproc_new, 1)
+          interproc_old = """    summaries: dict[str, dict[str, Any]] = {}
+    for node, info in node_info.items():
+        source = info["source"]
+        if source.get("status") != "resolved":
+            continue
+        try:
+            summaries[node] = analyze_var_parameter_mutations(
+                source["raw_block"], info["procedure"], source["source_path"]
+            )
+        except (ValueError, KeyError, OSError):
+            continue"""
+          interproc_new = """    summaries: dict[str, dict[str, Any]] = {}
+    parsed_object_cache: dict[str, dict[str, Any]] = {}
+    report(f"VAR SUMMARY PHASE START: nodes={len(node_info)}")
+    var_phase_started = time.monotonic()
+    for procedure_index, (node, info) in enumerate(node_info.items(), 1):
+        source = info["source"]
+        if source.get("status") != "resolved":
+            report(f"VAR SUMMARY SKIP: {procedure_index}/{len(node_info)}; {node}; source_status={source.get('status')}")
+            continue
+        procedure_started = time.monotonic()
+        object_node = info["object_node"]
+        try:
+            parsed_data = parsed_object_cache.get(object_node)
+            if parsed_data is None:
+                parse_started = time.monotonic()
+                parsed_data = parse_nav_text(source["raw_block"], source["source_path"])
+                parsed_object_cache[object_node] = parsed_data
+                report(f"VAR OBJECT PARSED: {object_node}; procedures={len(parsed_data.get('procedures', []))}; elapsed={time.monotonic()-parse_started:.2f}s; cache_objects={len(parsed_object_cache)}")
+            summaries[node] = analyze_var_parameter_mutations(
+                source["raw_block"], info["procedure"], source["source_path"],
+                parsed_data=parsed_data,
+            )
+            report(f"VAR SUMMARY COMPLETE: {procedure_index}/{len(node_info)}; {node}; var_parameters={len(summaries[node].get('var_parameters', []))}; elapsed={time.monotonic()-procedure_started:.2f}s")
+        except (ValueError, KeyError, OSError) as exc:
+            report(f"VAR SUMMARY UNAVAILABLE: {node}; error={type(exc).__name__}: {exc}; elapsed={time.monotonic()-procedure_started:.2f}s")
+            continue
+    report(f"VAR SUMMARY PHASE COMPLETE: summaries={len(summaries)}; parsed_objects={len(parsed_object_cache)}; elapsed={time.monotonic()-var_phase_started:.2f}s")"""
+          if interproc_text.count(interproc_old) != 1:
+              raise SystemExit("VAR summary loop anchor mismatch")
+          interproc_text = interproc_text.replace(interproc_old, interproc_new, 1)
+          interproc_old = """    for _ in range(max_call_depth):
+        effects_by_caller = compose_one_round()"""
+          interproc_new = """    for propagation_round in range(1, max_call_depth + 1):
+        round_started = time.monotonic()
+        report(f"VAR PROPAGATION ROUND START: {propagation_round}/{max_call_depth}; edges={len(edge_info)}")
+        effects_by_caller = compose_one_round()
+        report(f"VAR PROPAGATION MAP COMPLETE: round={propagation_round}; callers={len(effects_by_caller)}; elapsed={time.monotonic()-round_started:.2f}s")"""
+          if interproc_text.count(interproc_old) != 1:
+              raise SystemExit("VAR propagation round anchor mismatch")
+          interproc_text = interproc_text.replace(interproc_old, interproc_new, 1)
+          interproc_file.write_text(interproc_text, encoding="utf-8")
+
+          log("DEBUG INSTRUMENTATION APPLIED: CALL graph, per-procedure VAR timings, parsed-object cache, propagation timings, phase timings")
           command = [
               "nav-intel", "--company", "datascrip", "inventory",
               "--source-root", "data/input/datascrip/datascrip.zip",

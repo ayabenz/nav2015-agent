@@ -116,6 +116,137 @@ def _write_ui_navigation_report(candidate: dict[str, Any], entries: list[dict[st
     return report
 
 
+def _write_entrypoint_evidence_report(
+    candidate: dict[str, Any],
+    entrypoint_bodies: dict[str, Any],
+    entrypoint_call_mapping: dict[str, Any],
+    extended_entrypoints: dict[str, Any],
+    output_dir: Path,
+) -> dict[str, Any] | None:
+    """Write a candidate report from individual source bodies when CALL indexing is absent."""
+    node = str(candidate["object"])
+    same_object = lambda item: str(item.get("object", "")).casefold() == node.casefold()
+    bodies = [item for item in entrypoint_bodies.get("entries", []) if same_object(item)]
+    mapped = [item for item in entrypoint_call_mapping.get("entries", []) if same_object(item)]
+    fields = [item for item in extended_entrypoints.get("table_field_triggers", []) if same_object(item)]
+    typed = [item for item in extended_entrypoints.get("typed_variable_calls", []) if same_object(item)]
+    runs = [item for item in extended_entrypoints.get("dynamic_run_targets", []) if same_object(item)]
+    subscribers = [item for item in extended_entrypoints.get("event_subscribers", []) if same_object(item)]
+    publishers = [item for item in extended_entrypoints.get("event_publishers", []) if same_object(item)]
+    launches = [item for item in extended_entrypoints.get("job_queue_evidence", []) if same_object(item)]
+    if not any((bodies, fields, typed, runs, subscribers, publishers, launches)):
+        return None
+
+    report = {
+        "schema_version": 1,
+        "analysis_kind": "source_entrypoint_evidence",
+        "candidate": {
+            "object": node, "name": candidate.get("name"),
+            "origin": candidate.get("origin"),
+        },
+        "summary": {
+            "entrypoint_body_count": len(bodies),
+            "mapped_entrypoint_count": len(mapped),
+            "table_field_trigger_count": len(fields),
+            "typed_variable_call_count": len(typed),
+            "dynamic_run_count": len(runs),
+            "event_subscriber_count": len(subscribers),
+            "event_publisher_count": len(publishers),
+            "job_queue_evidence_count": len(launches),
+        },
+        "entrypoint_bodies": bodies,
+        "entrypoint_call_mapping": mapped,
+        "table_field_triggers": fields,
+        "typed_variable_calls": typed,
+        "dynamic_run_targets": runs,
+        "event_subscribers": subscribers,
+        "event_publishers": publishers,
+        "job_queue_evidence": launches,
+        "semantics": {
+            "runtime_invoked": False, "runtime_executed": False,
+            "meaning": "Source bodies, trigger declarations and static call mappings are evidence of possible entry points, not proof of invocation.",
+            "limitations": [
+                "CALL mapping is conservative and may miss typed, indirect, dynamic or event-driven calls.",
+                "Table field trigger execution depends on the NAV validation/lookup path and is not proven.",
+                "Branch effects are source-level possibilities; no branch is selected without supported runtime values.",
+                "Job Queue source evidence does not prove a configured or executed schedule.",
+            ],
+        },
+    }
+    lines = [
+        f"# NAV Source Entry-point Evidence: {node}", "",
+        "> Static source evidence only. This report does not prove runtime invocation or execution.", "",
+        "## Candidate", "", f"- Object: `{node}`",
+        f"- Name: {candidate.get('name') or 'unknown'}",
+        f"- Origin: {candidate.get('origin') or 'unknown'}",
+        f"- Indexed procedures: {candidate.get('procedure_count', 0)}",
+        "", "## Evidence summary", "",
+        "| Evidence type | Count |", "|---|---:|",
+        f"| Individual action/trigger bodies | {len(bodies)} |",
+        f"| Body-to-CALL mappings | {len(mapped)} |",
+        f"| Table field triggers | {len(fields)} |",
+        f"| Typed object-variable calls | {len(typed)} |",
+        f"| Dynamic RUN targets | {len(runs)} |",
+        f"| Event subscribers / publishers | {len(subscribers)} / {len(publishers)} |",
+        f"| Job Queue source evidence | {len(launches)} |",
+    ]
+    mapped_by_id = {str(item.get("entry_id")): item for item in mapped}
+    if bodies:
+        lines += ["", "## Individual entry-point bodies", ""]
+        for item in bodies:
+            entry_id = str(item.get("entry_id", "unknown"))
+            mapping = mapped_by_id.get(entry_id, {})
+            lines += [
+                f"### {entry_id}", "",
+                f"- Kind: {item.get('entry_kind', 'unknown')}",
+                f"- Source: `{item.get('source_label') or item.get('source') or 'unknown'}:{item.get('line_start', 'n/a')}-{item.get('line_end', 'n/a')}`",
+                f"- Direct static targets: {len(mapping.get('direct_targets', []))}",
+            ]
+            for target in mapping.get("direct_targets", []):
+                lines.append(f"  - {target.get('target')} ({target.get('kind')}, {target.get('confidence')})")
+            for usage in mapping.get("downstream_table_usage", []):
+                lines.append(f"- Possible downstream Table usage: {usage.get('table_node')} {usage.get('usages', {})}")
+    if fields:
+        lines += ["", "## Table field triggers and branch effects", ""]
+        for item in fields:
+            meta = item.get("table_field_metadata") or {}
+            lines += [
+                f"### {item.get('entry_id')}", "",
+                f"- Field: {item.get('field_name')} (ID {item.get('field_id')})",
+                f"- Type: {meta.get('type', 'unknown')}",
+                f"- Trigger: {item.get('trigger')}",
+                f"- Source: `{item.get('source')}:{item.get('line_start')}-{item.get('line_end')}`",
+            ]
+            for effect in item.get("branch_effects", [])[:100]:
+                branch = " -> ".join(effect.get("branch_path", [])) or "unconditional"
+                lines.append(f"- {effect.get('action')} — {branch}; runtime executed: False")
+            for branch in item.get("branch_call_mapping", [])[:100]:
+                lines.append(f"- Branch calls: {branch.get('entry_id')} -> " +
+                             ", ".join(x.get("target", "") for x in branch.get("direct_targets", [])))
+    for section, items, label in (
+        ("Typed object-variable calls", typed, "method"),
+        ("Dynamic RUN targets", runs, "run_kind"),
+        ("Event subscribers", subscribers, "event_name"),
+        ("Event publishers", publishers, "event_name"),
+        ("Job Queue source evidence", launches, "kind"),
+    ):
+        if items:
+            lines += ["", f"## {section}", ""]
+            for item in items[:200]:
+                lines.append(f"- {item.get(label, 'evidence')} — source {item.get('source', 'unknown')}:{item.get('line', 'n/a')}")
+    lines += [
+        "", "## Interpretation", "",
+        "- This report fills a source-entry-point evidence gap; it is not a validated end-to-end business process.",
+        "- Conditions remain symbolic unless explicit supported values or a runtime snapshot are supplied.",
+        "- Static CALL edges do not establish invocation order, UI visibility, permission, or transaction commit.",
+        "",
+    ]
+    slug = _slug(node)
+    (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (output_dir / f"{slug}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
 def _write_unavailable_candidate_report(
     candidate: dict[str, Any], error: str, output_dir: Path
 ) -> None:
@@ -586,9 +717,22 @@ def generate_business_process_inventory(
                         "truncated": trace.get("truncated", False),
                     }
                 else:
-                    error = "No reachable procedure source exports resolved"
-                    failures[node] = {"error": error}
-                    traces[node] = {"status": "unavailable", "error": error, "report": f"objects/{_slug(node)}.md"}
+                    entrypoint_report = _write_entrypoint_evidence_report(
+                        candidate, entrypoint_bodies, entrypoint_call_mapping,
+                        extended_entrypoints, objects_dir,
+                    )
+                    if entrypoint_report:
+                        traces[node] = {
+                            "status": "generated",
+                            "analysis_kind": "source_entrypoint_evidence",
+                            "report": f"objects/{_slug(node)}.md",
+                            "procedure_count": trace.get("procedure_count", 0),
+                            "entrypoint_evidence_count": sum(entrypoint_report["summary"].values()),
+                        }
+                    else:
+                        error = "No reachable procedure source exports or supported source entry-point bodies resolved"
+                        failures[node] = {"error": error}
+                        traces[node] = {"status": "unavailable", "error": error, "report": f"objects/{_slug(node)}.md"}
         except (ValueError, FileNotFoundError) as exc:
             failures[node] = {"error": str(exc)}
             _write_unavailable_candidate_report(candidate, str(exc), objects_dir)

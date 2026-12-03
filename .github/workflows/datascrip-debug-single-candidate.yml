@@ -399,28 +399,28 @@ jobs:
               raise SystemExit("Interprocedural import anchor mismatch")
           interproc_text = interproc_text.replace(interproc_old, interproc_new, 1)
           interproc_old = """    summaries: dict[str, dict[str, Any]] = {}
-    for node, info in node_info.items():
-        source = info["source"]
-        if source.get("status") != "resolved":
+              for node, info in node_info.items():
+                  source = info["source"]
+                  if source.get("status") != "resolved":
             continue
-        try:
+                  try:
             summaries[node] = analyze_var_parameter_mutations(
                 source["raw_block"], info["procedure"], source["source_path"]
             )
-        except (ValueError, KeyError, OSError):
+                  except (ValueError, KeyError, OSError):
             continue"""
           interproc_new = """    summaries: dict[str, dict[str, Any]] = {}
-    parsed_object_cache: dict[str, dict[str, Any]] = {}
-    report(f"VAR SUMMARY PHASE START: nodes={len(node_info)}")
-    var_phase_started = time.monotonic()
-    for procedure_index, (node, info) in enumerate(node_info.items(), 1):
-        source = info["source"]
-        if source.get("status") != "resolved":
+              parsed_object_cache: dict[str, dict[str, Any]] = {}
+              report(f"VAR SUMMARY PHASE START: nodes={len(node_info)}")
+              var_phase_started = time.monotonic()
+              for procedure_index, (node, info) in enumerate(node_info.items(), 1):
+                  source = info["source"]
+                  if source.get("status") != "resolved":
             report(f"VAR SUMMARY SKIP: {procedure_index}/{len(node_info)}; {node}; source_status={source.get('status')}")
             continue
-        procedure_started = time.monotonic()
-        object_node = info["object_node"]
-        try:
+                  procedure_started = time.monotonic()
+                  object_node = info["object_node"]
+                  try:
             parsed_data = parsed_object_cache.get(object_node)
             if parsed_data is None:
                 parse_started = time.monotonic()
@@ -432,20 +432,20 @@ jobs:
                 parsed_data=parsed_data,
             )
             report(f"VAR SUMMARY COMPLETE: {procedure_index}/{len(node_info)}; {node}; var_parameters={len(summaries[node].get('var_parameters', []))}; elapsed={time.monotonic()-procedure_started:.2f}s")
-        except (ValueError, KeyError, OSError) as exc:
+                  except (ValueError, KeyError, OSError) as exc:
             report(f"VAR SUMMARY UNAVAILABLE: {node}; error={type(exc).__name__}: {exc}; elapsed={time.monotonic()-procedure_started:.2f}s")
             continue
-    report(f"VAR SUMMARY PHASE COMPLETE: summaries={len(summaries)}; parsed_objects={len(parsed_object_cache)}; elapsed={time.monotonic()-var_phase_started:.2f}s")"""
+              report(f"VAR SUMMARY PHASE COMPLETE: summaries={len(summaries)}; parsed_objects={len(parsed_object_cache)}; elapsed={time.monotonic()-var_phase_started:.2f}s")"""
           if interproc_text.count(interproc_old) != 1:
               raise SystemExit("VAR summary loop anchor mismatch")
           interproc_text = interproc_text.replace(interproc_old, interproc_new, 1)
           interproc_old = """    for _ in range(max_call_depth):
-        effects_by_caller = compose_one_round()"""
+                  effects_by_caller = compose_one_round()"""
           interproc_new = """    for propagation_round in range(1, max_call_depth + 1):
-        round_started = time.monotonic()
-        report(f"VAR PROPAGATION ROUND START: {propagation_round}/{max_call_depth}; edges={len(edge_info)}")
-        effects_by_caller = compose_one_round()
-        report(f"VAR PROPAGATION MAP COMPLETE: round={propagation_round}; callers={len(effects_by_caller)}; elapsed={time.monotonic()-round_started:.2f}s")"""
+                  round_started = time.monotonic()
+                  report(f"VAR PROPAGATION ROUND START: {propagation_round}/{max_call_depth}; edges={len(edge_info)}")
+                  effects_by_caller = compose_one_round()
+                  report(f"VAR PROPAGATION MAP COMPLETE: round={propagation_round}; callers={len(effects_by_caller)}; elapsed={time.monotonic()-round_started:.2f}s")"""
           if interproc_text.count(interproc_old) != 1:
               raise SystemExit("VAR propagation round anchor mismatch")
           interproc_text = interproc_text.replace(interproc_old, interproc_new, 1)

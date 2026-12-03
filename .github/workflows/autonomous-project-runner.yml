@@ -397,9 +397,36 @@ jobs:
                 return;
               }
               if (completed.name === "NAV Datascrip Candidate-Level Business Process Inventory - Hardened") {
-                core.notice(completed.conclusion === "success"
-                  ? "Candidate-Level Business Process Inventory completed; candidate manifests and reports are the source of truth."
-                  : "Candidate-Level Business Process Inventory did not complete; unfinished candidates remain eligible for retry.");
+                if (completed.conclusion !== "success") {
+                  core.warning("Candidate-Level Business Process Inventory did not complete; inspect worker diagnostics before retrying.");
+                  return;
+                }
+                const { data: manifestFile } = await github.rest.repos.getContent({
+                  owner, repo,
+                  path: "reports/datascrip/business_process/candidate_manifest.json",
+                  ref: branch
+                });
+                const manifest = JSON.parse(Buffer.from(manifestFile.content, "base64").toString("utf8"));
+                const total = Number(manifest.total_candidate_count);
+                const completedCount = Number(manifest.completed_candidate_count);
+                const remaining = Number(manifest.remaining_candidate_count);
+                const newlyCompleted = Number(manifest.last_run_newly_completed_count || 0);
+                const fingerprint = await inventoryFingerprint((await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha);
+                if (manifest.global_analysis_fingerprint !== fingerprint) {
+                  core.notice("Inventory manifest belongs to an older Global Analysis fingerprint; normal orchestration will reconcile it.");
+                  await dispatchGlobalAnalysis();
+                  return;
+                }
+                if (Number.isFinite(total) && total > 0 && remaining > 0 && newlyCompleted > 0) {
+                  core.notice("Inventory checkpoint advanced: " + completedCount + "/" + total + "; " + remaining + " remain. Dispatching the next pending batch.");
+                  await dispatchCandidateInventory();
+                  return;
+                }
+                if (remaining > 0) {
+                  core.warning("Inventory made no progress in its last run: " + completedCount + "/" + total + "; " + remaining + " remain. Automatic retry paused to avoid an infinite loop; inspect worker diagnostics.");
+                  return;
+                }
+                core.notice("Candidate-Level Business Process Inventory is complete: " + completedCount + "/" + total + ".");
                 return;
               }
             }

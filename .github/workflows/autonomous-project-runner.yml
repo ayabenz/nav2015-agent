@@ -10,6 +10,7 @@ on:
       - ".github/workflows/nav-extended-entrypoint-validation.yml"
       - ".github/workflows/datascrip-global-analysis.yml"
       - ".github/workflows/datascrip-candidate-inventory.yml"
+      - ".github/workflows/datascrip-candidate-inventory-hardened.yml"
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
       - "tests/**"
@@ -24,7 +25,7 @@ on:
       - NAV Agent Tests
       - NAV Extended Entry-point Runtime Validation
       - NAV Datascrip Global Business Process Analysis
-      - NAV Datascrip Business Process Inventory (6 workers)
+      - NAV Datascrip Candidate-Level Business Process Inventory - Hardened
     types: [completed]
     branches: [datascrip]
 
@@ -52,7 +53,7 @@ jobs:
             const workflows = {
               tests: "python-tests.yml",
               validation: "nav-extended-entrypoint-validation.yml",
-              inventory: "datascrip-candidate-inventory.yml",
+              inventory: "datascrip-candidate-inventory-hardened.yml",
               globalAnalysis: "datascrip-global-analysis.yml"
             };
             const validationRelevantPaths = [
@@ -70,7 +71,9 @@ jobs:
               /^data\/input\/datascrip\/datascrip\.zip$/,
               /^data\/depgraph\/datascrip\/depgraph\.db$/,
               /^scripts\/verify_inventory_fingerprint\.py$/,
-              /^\.github\/workflows\/datascrip-(global-analysis|inventory-parallel)\.yml$/,
+              /^\.github\/workflows\/datascrip-(global-analysis|inventory-parallel|candidate-inventory-hardened)\.yml$/,
+              /^scripts\/run_candidate_inventory_shard\.py$/,
+              /^scripts\/workflows\/(plan_candidate_matrix|validate_reusable_manifests|download_reusable_zips|merge_candidate_results|inventory_utils)\.py$/,
             ];
             const event = context.eventName;
             const completed = context.payload.workflow_run;
@@ -307,7 +310,8 @@ jobs:
                 comparisonTooLarge = Boolean(comparison.data.too_large);
                 const inventoryOutputOnly = [
                   "NAV Datascrip Global Business Process Analysis",
-                  "NAV Datascrip Candidate-Level Business Process Inventory"
+                  "NAV Datascrip Candidate-Level Business Process Inventory",
+                  "NAV Datascrip Candidate-Level Business Process Inventory - Hardened"
                 ].includes(completed.name) && !comparisonTooLarge &&
                   !changedSinceRun.some(path => inventoryRelevantPaths.some(pattern => pattern.test(path)));
                 if (inventoryOutputOnly) {
@@ -388,7 +392,7 @@ jobs:
                 await dispatchCandidateInventory();
                 return;
               }
-              if (completed.name === "NAV Datascrip Candidate-Level Business Process Inventory") {
+              if (completed.name === "NAV Datascrip Candidate-Level Business Process Inventory - Hardened") {
                 core.notice(completed.conclusion === "success"
                   ? "Candidate-Level Business Process Inventory completed; candidate manifests and reports are the source of truth."
                   : "Candidate-Level Business Process Inventory did not complete; unfinished candidates remain eligible for retry.");
@@ -493,7 +497,8 @@ jobs:
               { id: "python-tests.yml", label: "Python tests" },
               { id: "nav-extended-entrypoint-validation.yml", label: "Extended entry-point validation" },
               { id: "datascrip-global-analysis.yml", label: "Global Business Process Analysis" },
-              { id: "datascrip-candidate-inventory.yml", label: "Candidate-Level Business Process Inventory" },
+              { id: "datascrip-candidate-inventory-hardened.yml", label: "Hardened Candidate-Level Business Process Inventory" },
+              { id: "datascrip-candidate-inventory.yml", label: "Legacy Candidate-Level Business Process Inventory (not orchestrated)" },
               { id: "datascrip-inventory-parallel.yml", label: "Legacy Parallel Inventory (not orchestrated)" },
               { id: "datascrip-inventory.yml", label: "Legacy Serial Inventory (not orchestrated)" },
               { id: "autonomous-project-runner.yml", label: "Autonomous runner" },

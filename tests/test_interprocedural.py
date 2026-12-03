@@ -262,3 +262,65 @@ def test_graph_call_binding_keeps_unresolved_source_edges_explicit():
     assert result["resolved_call_edge_count"] == 0
     assert result["unresolved_edges"][0]["status"] == "missing_or_ambiguous_source"
     assert result["runtime_evaluated"] is False
+
+
+def test_direct_call_binds_same_object_unqualified_procedure_call():
+    source = """OBJECT Codeunit 50090 Same Object
+    {
+      CODE
+      {
+        VAR
+          Header@1 : Record 36;
+
+        PROCEDURE Run@2();
+        BEGIN
+          UpdateHeader(Header, TRUE);
+          GetLocation;
+        END;
+
+        PROCEDURE UpdateHeader@3(VAR SalesHeader@4 : Record 36;DoUpdate@5 : Boolean);
+        BEGIN
+          SalesHeader.SETRANGE("No.", '1000');
+        END;
+
+        PROCEDURE GetLocation@6();
+        BEGIN
+        END;
+      }
+    }"""
+    result = analyze_direct_call_bindings(
+        source, source, "UpdateHeader", "same.txt", "same.txt"
+    )
+    assert len(result["call_sites"]) == 1
+    site = result["call_sites"][0]
+    assert site["evidence"] == "same_object_unqualified_call_syntax"
+    assert site["receiver"] is None
+    assert [arg["argument"] for arg in site["arguments"]] == ["Header", "TRUE"]
+    assert site["arguments"][0]["argument_record_type"] == "Table 36"
+    assert site["arguments"][1]["type_match"] == "compatible_literal"
+
+
+def test_unqualified_call_is_not_bound_across_different_objects():
+    caller = """OBJECT Codeunit 50090 Caller
+    {
+      CODE
+      {
+        PROCEDURE Run@1();
+        BEGIN
+          UpdateHeader(Header, TRUE);
+        END;
+      }
+    }"""
+    callee = """OBJECT Codeunit 50091 Callee
+    {
+      CODE
+      {
+        PROCEDURE UpdateHeader@1(VAR Header@2 : Record 36;DoUpdate@3 : Boolean);
+        BEGIN
+        END;
+      }
+    }"""
+    result = analyze_direct_call_bindings(
+        caller, callee, "UpdateHeader", "caller.txt", "callee.txt"
+    )
+    assert result["call_sites"] == []

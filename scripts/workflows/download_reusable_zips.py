@@ -4,23 +4,83 @@ import hashlib
 import io
 import json
 import os
+import time
+import urllib.error
 import zipfile
 from pathlib import Path
+from typing import Callable
+from urllib.parse import urlsplit
 
-from inventory_utils import download_artifact, slug
+try:
+    from .inventory_utils import download_artifact, slug
+except ImportError:  # direct script execution from the workflow runner
+    from inventory_utils import download_artifact, slug
 
 
-def download_one(item: tuple[str, dict], root: Path) -> tuple[str, int]:
+RETRYABLE_HTTP_CODES = {403, 408, 425, 429, 500, 502, 503, 504}
+
+
+def download_artifact_with_retry(
+    artifact_id: int,
+    *,
+    downloader: Callable[[int], bytes] | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    max_attempts: int = 6,
+) -> bytes:
+    """Retry transient artifact API/blob failures, refreshing the signed URL each time."""
+    if downloader is None:
+        downloader = lambda value: download_artifact(
+            value, api_timeout=120, redirect_timeout=180
+        )
+    last_error: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return downloader(artifact_id)
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code not in RETRYABLE_HTTP_CODES or attempt == max_attempts:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = max(1.0, float(retry_after)) if retry_after else min(30.0, 2.0 ** attempt)
+            except (TypeError, ValueError):
+                delay = min(30.0, 2.0 ** attempt)
+            host = urlsplit(exc.url).hostname or "unknown"
+            print(
+                f"[reusable ZIP] RETRY artifact={artifact_id} "
+                f"attempt={attempt}/{max_attempts} HTTP={exc.code} "
+                f"host={host} wait={delay:g}s",
+                flush=True,
+            )
+            sleep(delay)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+            last_error = exc
+            if attempt == max_attempts:
+                raise
+            delay = min(30.0, 2.0 ** attempt)
+            print(
+                f"[reusable ZIP] RETRY artifact={artifact_id} "
+                f"attempt={attempt}/{max_attempts} "
+                f"error={type(exc).__name__} wait={delay:g}s",
+                flush=True,
+            )
+            sleep(delay)
+    assert last_error is not None
+    raise last_error
+
+
+def download_one(
+    item: tuple[str, dict], root: Path, max_attempts: int = 6
+) -> tuple[str, int]:
     candidate_id, record = item
     print(
         f"[reusable ZIP] START candidate={candidate_id} "
         f"artifact={record['result_artifact_name']} id={record['result_artifact_id']}",
         flush=True,
     )
-    outer_bytes = download_artifact(
+    outer_bytes = download_artifact_with_retry(
         int(record["result_artifact_id"]),
-        api_timeout=120,
-        redirect_timeout=180,
+        max_attempts=max_attempts,
     )
     with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
         members = [
@@ -61,7 +121,8 @@ def main() -> None:
         print("[reusable ZIP] No reusable ZIPs to download.")
         return
 
-    max_workers = max(1, min(10, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "10"))))
+    max_workers = max(1, min(6, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "4"))))
+    max_attempts = max(1, min(8, int(os.environ.get("REUSABLE_DOWNLOAD_ATTEMPTS", "6"))))
     print(
         f"[reusable ZIP] Downloading {len(records)} artifacts concurrently; "
         f"max_workers={max_workers}",
@@ -72,7 +133,7 @@ def main() -> None:
     total_bytes = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            executor.submit(download_one, item, root): item[0]
+            executor.submit(download_one, item, root, max_attempts): item[0]
             for item in records.items()
         }
         for future in concurrent.futures.as_completed(futures):

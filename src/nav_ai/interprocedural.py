@@ -127,15 +127,15 @@ def _unqualified_procedure_calls(source: str, procedure_name: str) -> list[dict[
     """Find exact unqualified calls to a same-object C/AL procedure."""
     token = procedure_name.strip('"')
     pattern = re.compile(
-        rf'(?<![\\w.@"])("?{re.escape(token)}"?) (?![\\w@"])'.replace(" ", ""),
+        rf'(?<![\w.@"])("?{re.escape(token)}"?) (?![\w@"])'.replace(" ", ""),
         re.I,
     )
     masked = _mask_non_code(source)
     results: list[dict[str, Any]] = []
     for match in pattern.finditer(masked):
-        line_start = masked.rfind("\\n", 0, match.start()) + 1
+        line_start = masked.rfind("\n", 0, match.start()) + 1
         prefix = masked[line_start:match.start()]
-        if re.search(r"\\b(?:LOCAL\\s+)?PROCEDURE\\s*$", prefix, re.I):
+        if re.search(r"\b(?:LOCAL\s+)?PROCEDURE\s*$", prefix, re.I):
             continue
         cursor = match.end()
         while cursor < len(masked) and masked[cursor].isspace():
@@ -156,8 +156,8 @@ def _unqualified_procedure_calls(source: str, procedure_name: str) -> list[dict[
             tail = masked[cursor:cursor + 16]
             if not (
                 cursor == len(masked)
-                or masked[cursor] in ";\\r\\n"
-                or re.match(r"(?:THEN|ELSE|DO)\\b", tail, re.I)
+                or masked[cursor] in ";\r\n"
+                or re.match(r"(?:THEN|ELSE|DO)\b", tail, re.I)
             ):
                 continue
         results.append({

@@ -73,8 +73,44 @@ def trace_one(position, item):
     trace_started = time.monotonic()
     trace_log_path = logs_root / (slug + ".log")
     trace_log_path.write_text("", encoding="utf-8")
+    debug_metadata_path = output_dir / "debug_metadata.json"
+    debug_lock = threading.RLock()
+    debug_state = {
+        "candidate_id": candidate_id,
+        "candidate_index": index,
+        "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+        "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+        "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "finished_at_utc": None,
+        "status": "starting",
+        "phase": "wrapper_initialization",
+        "elapsed_seconds": 0.0,
+        "exit_code": None,
+        "termination_signal": None,
+        "last_output_at_utc": None,
+        "process": {"pid": None, "process_group": None, "started_at_utc": None,
+                    "finished_at_utc": None, "return_code": None},
+        "phase_timings_seconds": {},
+        "phase_events": [],
+    }
+    last_phase_tick = trace_started
     def elapsed():
         return time.monotonic() - trace_started
+
+    def write_debug_metadata():
+        try:
+            with debug_lock:
+                debug_state["elapsed_seconds"] = round(elapsed(), 2)
+                temp = debug_metadata_path.with_suffix(".json.tmp")
+                temp.write_text(
+                    json.dumps(debug_state, ensure_ascii=False, indent=2) + "\\n",
+                    encoding="utf-8"
+                )
+                temp.replace(debug_metadata_path)
+        except Exception as metadata_error:
+            log(f"[{position}/{total} {candidate_id}] DEBUG METADATA WRITE WARNING: {metadata_error}")
+
+    write_debug_metadata()
 
     def persist_log(message):
         timestamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -83,7 +119,25 @@ def trace_one(position, item):
                 stream.write(f"[{timestamp} +{elapsed():.1f}s] {message}\n")
 
     def stage(message):
+        nonlocal last_phase_tick
+        now = time.monotonic()
         timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%S")
+        phase = message.split(":", 1)[0].strip().lower().replace(" ", "_")
+        with debug_lock:
+            previous_phase = debug_state.get("phase", "unknown")
+            debug_state["phase_timings_seconds"][previous_phase] = round(
+                debug_state["phase_timings_seconds"].get(previous_phase, 0.0)
+                + max(0.0, now - last_phase_tick), 3
+            )
+            debug_state["phase"] = phase
+            debug_state["phase_events"].append({
+                "at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                "elapsed_seconds": round(now - trace_started, 2),
+                "phase": phase,
+                "message": message[:500],
+            })
+            last_phase_tick = now
+        write_debug_metadata()
         formatted = f"[{position}/{total} {candidate_id}] [{timestamp} +{elapsed():.1f}s] {message}"
         persist_log(message)
         log(formatted)
@@ -113,6 +167,14 @@ def trace_one(position, item):
             command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, bufsize=1, env=command_env, start_new_session=True
         )
+        with debug_lock:
+            debug_state["status"] = "running"
+            debug_state["process"].update({
+                "pid": process.pid,
+                "process_group": process.pid,
+                "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            })
+        write_debug_metadata()
         with active_process_lock:
             active_processes.add(process)
 
@@ -124,6 +186,8 @@ def trace_one(position, item):
         heartbeat_thread.start()
         try:
             for line in process.stdout:
+                with debug_lock:
+                    debug_state["last_output_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
                 line = re.sub(
                     r"(tracing candidate\s+)1/1(:)",
                     rf"\g<1>{position}/{total}\g<2>",
@@ -134,6 +198,14 @@ def trace_one(position, item):
                 with print_lock:
                     print(f"[{position}/{total} {candidate_id}] [{timestamp} +{elapsed():.1f}s] NAV-INTEL: {line}", flush=True)
             return_code = process.wait()
+            with debug_lock:
+                debug_state["process"].update({
+                    "finished_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    "return_code": return_code,
+                })
+                debug_state["exit_code"] = return_code
+                debug_state["status"] = "process_succeeded" if return_code == 0 else "process_failed"
+            write_debug_metadata()
         finally:
             heartbeat_stop.set()
             if heartbeat_thread:
@@ -243,6 +315,50 @@ def trace_one(position, item):
         ))
         stage("VALIDATION COMPLETE: candidate identity and progress confirmed")
 
+        # Match Debug Single Candidate output compaction: retain candidate-level
+        # trace evidence and reports, while the immutable Global Analysis artifact
+        # remains authoritative for global indexes and invocation-wide sections.
+        stage("OUTPUT COMPACTION START: removing duplicated Global Analysis sections")
+        global_sections = (
+            "entrypoints", "entrypoint_bodies", "entrypoint_call_mapping",
+            "extended_entrypoints", "entrypoint_traces", "object_coverage",
+            "invocation_graph", "invocation_coverage",
+        )
+        compact = dict(data)
+        removed_sizes = {}
+        for key in global_sections:
+            value = compact.pop(key, None)
+            if value is not None:
+                removed_sizes[key] = len(
+                    json.dumps(value, ensure_ascii=False).encode("utf-8")
+                )
+        compact["debug_artifact"] = {
+            "kind": "candidate_inventory",
+            "candidate_id": candidate_id,
+            "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+            "omitted_global_sections": sorted(removed_sizes),
+            "omitted_global_section_bytes": removed_sizes,
+            "global_analysis_artifact_is_authoritative_for_omitted_sections": True,
+            "candidate_trace_evidence_retained": True,
+        }
+        inventory_path = output_dir / "process_inventory.json"
+        inventory_path.write_text(
+            json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\\n",
+            encoding="utf-8",
+        )
+        stage(
+            "OUTPUT COMPACTION COMPLETE: removed_sections=%s; removed_bytes=%s; "
+            "remaining_bytes=%s" % (
+                len(removed_sizes), sum(removed_sizes.values()), inventory_path.stat().st_size
+            )
+        )
+        with debug_lock:
+            debug_state["status"] = "completed"
+            debug_state["phase"] = "output_validated"
+            debug_state["finished_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            debug_state["elapsed_seconds"] = round(elapsed(), 2)
+        write_debug_metadata()
+
         stage("PACKAGING START: creating candidate ZIP")
         zip_path = candidate_dir / f"{slug}.zip"
         if zip_path.exists():
@@ -269,8 +385,8 @@ def trace_one(position, item):
         uploaded_size = zip_path.stat().st_size
         zip_sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
         required_files = [
-            "candidate_metadata.json", "candidate_progress.json",
-            "process_inventory.json", "process_inventory.md"
+            "candidate_metadata.json", "debug_metadata.json",
+            "candidate_progress.json", "process_inventory.json", "process_inventory.md"
         ]
         stage("UPLOAD START: %s" % artifact_name)
         zip_upload = subprocess.run(
@@ -351,6 +467,16 @@ def trace_one(position, item):
         if heartbeat_thread:
             heartbeat_thread.join(timeout=2)
         shutil.rmtree(output_dir, ignore_errors=True)
+        with debug_lock:
+            debug_state["status"] = "failed"
+            debug_state["phase"] = "failed"
+            debug_state["error"] = f"{type(exc).__name__}: {exc}"
+            debug_state["finished_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            debug_state["exit_code"] = debug_state.get("exit_code")
+            debug_state["elapsed_seconds"] = round(elapsed(), 2)
+        write_debug_metadata()
+        if debug_metadata_path.is_file():
+            shutil.copy2(debug_metadata_path, logs_root / (slug + ".debug_metadata.json"))
         stage("FAILED: %s: %s" % (type(exc).__name__, exc))
         with (logs_root / (slug + ".error.txt")).open("w", encoding="utf-8") as stream:
             stream.write(f"{type(exc).__name__}: {exc}\n")

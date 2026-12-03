@@ -69,75 +69,82 @@ def build_source_catalog(
     wanted_keys: set[tuple[str, int]] | None = None,
     symbols: sqlite3.Connection | None = None,
 ) -> dict[tuple[str, int], list[dict[str, Any]]]:
-    """Index exported objects by exact NAV type/id without guessing duplicates.
+    """Index exact NAV objects, including objects absent from the procedure symbol index.
 
-    When symbol-index source labels are available, scan only those TXT members/files.
-    Objects without a source label remain unresolved rather than forcing a full scan.
+    First scan symbol-labelled files for the fast path. If that does not resolve every
+    requested object, perform one bounded fallback scan over source roots, parsing only
+    the still-missing object type/id keys. This is essential for Pages, Reports and
+    XMLports whose executable logic may live outside indexed PROCEDURE declarations.
     """
     catalog: dict[tuple[str, int], list[dict[str, Any]]] = {}
-    source_labels: set[str] | None = None
-    if wanted_keys:
-        labels: set[str] = set()
-        for object_type, object_id in wanted_keys:
-            labels.update(_symbol_source_labels(symbols, object_type, object_id))
-        # Use every available label even when some graph objects have no symbol
-        # entry. Those objects remain explicitly missing instead of forcing a
-        # potentially expensive full export scan.
-        if labels:
-            source_labels = labels
     wanted_key_set = (
         {(kind.casefold(), object_id) for kind, object_id in wanted_keys}
         if wanted_keys is not None else None
     )
-    seen: set[tuple[str, str]] = set()
-    for root in source_roots:
-        for display_path, source_label, text in _iter_source_texts(root, source_labels):
-            identity_key = (display_path.casefold(), source_label.casefold())
-            if identity_key in seen:
-                continue
-            seen.add(identity_key)
-            normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
-            # Advance line offsets incrementally. Counting from byte zero for
-            # every object made a monolithic 164 MB export quadratic in size.
-            previous_object_start = 0
-            line_offset = 0
-            for object_match, block in split_objects(normalized_text):
-                line_offset += normalized_text.count(
-                    "\n", previous_object_start, object_match.start()
-                )
-                previous_object_start = object_match.start()
-                # A source label may identify one monolithic export containing
-                # thousands of objects. Filter by the lightweight OBJECT header
-                # before invoking the expensive full C/AL parser.
-                header = OBJECT_RE.match(object_match.group(0).strip())
-                if not header:
-                    continue
-                header_key = (header.group(1).casefold(), int(header.group(2)))
-                if wanted_key_set is not None and header_key not in wanted_key_set:
-                    continue
-                try:
-                    parsed = parse_nav_text(block, display_path)
-                except ValueError:
-                    continue
-                obj = parsed["object"]
-                key = (obj["type"].casefold(), int(obj["id"]))
-                catalog.setdefault(key, []).append({
-                    "source_path": display_path,
-                    "source_label": source_label,
-                    "object_name": obj["name"],
-                    "object_line_offset": line_offset,
-                    "raw_block": block,
-                    "procedures": {
-                        p["name"].casefold(): {
-                            "name": p["name"],
-                            "line_start": line_offset + p["line_start"],
-                            "line_end": line_offset + p["line_end"],
-                        }
-                        for p in parsed["procedures"]
-                    },
-                })
-    return catalog
+    labels: set[str] = set()
+    if wanted_keys:
+        for object_type, object_id in wanted_keys:
+            labels.update(_symbol_source_labels(symbols, object_type, object_id))
 
+    seen: set[tuple[str, str]] = set()
+
+    def scan(source_labels: set[str] | None, only_keys: set[tuple[str, int]] | None) -> None:
+        for root in source_roots:
+            for display_path, source_label, text in _iter_source_texts(root, source_labels):
+                identity_key = (display_path.casefold(), source_label.casefold())
+                if identity_key in seen:
+                    continue
+                seen.add(identity_key)
+                normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+                previous_object_start = 0
+                line_offset = 0
+                for object_match, block in split_objects(normalized_text):
+                    line_offset += normalized_text.count(
+                        "\n", previous_object_start, object_match.start()
+                    )
+                    previous_object_start = object_match.start()
+                    header = OBJECT_RE.match(object_match.group(0).strip())
+                    if not header:
+                        continue
+                    header_key = (header.group(1).casefold(), int(header.group(2)))
+                    if only_keys is not None and header_key not in only_keys:
+                        continue
+                    try:
+                        parsed = parse_nav_text(block, display_path)
+                    except ValueError:
+                        continue
+                    obj = parsed["object"]
+                    key = (obj["type"].casefold(), int(obj["id"]))
+                    catalog.setdefault(key, []).append({
+                        "source_path": display_path,
+                        "source_label": source_label,
+                        "object_name": obj["name"],
+                        "object_line_offset": line_offset,
+                        "raw_block": block,
+                        "procedures": {
+                            p["name"].casefold(): {
+                                "name": p["name"],
+                                "line_start": line_offset + p["line_start"],
+                                "line_end": line_offset + p["line_end"],
+                            }
+                            for p in parsed["procedures"]
+                        },
+                    })
+
+    # Fast path: use symbol-index labels where available.
+    scan(labels if labels else None, wanted_key_set)
+
+    # Completeness path: the procedure symbol index cannot name source files for
+    # objects with no indexed procedures. Search only unresolved requested objects.
+    if wanted_key_set is not None:
+        unresolved = {
+            key for key in wanted_key_set
+            if not catalog.get(key)
+        }
+        if unresolved and labels:
+            scan(None, unresolved)
+
+    return catalog
 
 def _symbol_source_labels(symbols: sqlite3.Connection | None,
                           object_type: str, object_id: int) -> list[str]:

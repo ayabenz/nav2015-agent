@@ -1,61 +1,91 @@
-# NAV Business Process: Page 668
+# NAV Object Structure Inventory: Page 668
 
-> Static source and dependency-graph analysis. This report does not prove runtime execution,
-> transaction commit, or actual business outcome.
+> Exact-source structural inventory. This is not a confirmed business-process trace.
 
-## 1. Analysis scope
+## Source provenance
 
-- Start: `Page 668`
-- Maximum call depth: `2`
-- Procedures discovered: `0`
-- CALL edges: `0`
-- Procedures with condition analysis: `0`
-- Table metadata loaded: `1`
-- Traversal truncated: `False`
+- Source: AllObjects.txt
+- Evidence class: structural_source_evidence
+- Object name: Approval Templates
 
-## 2. Process summary
+## Structural summary
 
-| Metric | Value |
+| Element | Count |
 |---|---:|
-| Procedures | 0 |
-| Call edges | 0 |
-| Tables referenced | 0 |
-| Unresolved call targets | 1 |
+| Property Count | 10 |
+| Field Count | 0 |
+| Key Count | 0 |
+| Control Count | 13 |
+| Action Count | 2 |
+| Trigger Declaration Count | 1 |
+| Variable Count | 2 |
+| Procedure Count | 0 |
+| Dependency Count | 2 |
+| Section Count | 4 |
 
-## 3. Procedure call paths
+## Properties
 
-## 4. Condition-to-data lineage
+- CaptionML: {'value': 'ENU=&Additional Appr.', 'line': 21}
+- SourceTable: {'value': 'Table464', 'line': 13}
+- PageType: {'value': 'List', 'line': 14}
+- ActionList: {'value': 'ACTIONS', 'line': 15}
+- ActionContainerType: {'value': 'ActionItems }', 'line': 18}
+- Name: {'value': 'AdditionalAppr', 'line': 20}
+- Promoted: {'value': 'Yes', 'line': 22}
+- Image: {'value': 'Approval', 'line': 23}
+- PromotedCategory: {'value': 'Process', 'line': 24}
+- OnAction: {'value': 'BEGIN', 'line': 25}
 
-No parsed IF/CASE conditions with provenance metadata were available in this trace.
+## Fields
 
-This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
+- None extracted
 
-## 5. Aggregate table usage
+## Keys
 
-No table-usage rows were returned by the dependency graph.
+- None extracted
 
-## 6. Unresolved call targets
+## Controls
 
-- `Page 668` → `Page 667`: CALL edge targets an object/non-procedure graph node
+- {"control_type": "Container", "id": 1900000001, "indent": 0, "line": 39, "raw": "{ 1900000001;0;Container;"}
+- {"control_type": "Group", "id": 1, "indent": 1, "line": 42, "raw": "{ 1   ;1   ;Group     ;"}
+- {"control_type": "Field", "id": 3, "indent": 2, "line": 45, "raw": "{ 3   ;2   ;Field     ;"}
+- {"control_type": "Field", "id": 2, "indent": 2, "line": 48, "raw": "{ 2   ;2   ;Field     ;"}
+- {"control_type": "Field", "id": 4, "indent": 2, "line": 51, "raw": "{ 4   ;2   ;Field     ;"}
+- {"control_type": "Field", "id": 6, "indent": 2, "line": 54, "raw": "{ 6   ;2   ;Field     ;"}
+- {"control_type": "Field", "id": 8, "indent": 2, "line": 57, "raw": "{ 8   ;2   ;Field     ;"}
+- {"control_type": "Field", "id": 10, "indent": 2, "line": 60, "raw": "{ 10  ;2   ;Field     ;"}
+- {"control_type": "Field", "id": 12, "indent": 2, "line": 63, "raw": "{ 12  ;2   ;Field     ;"}
+- {"control_type": "Field", "id": 14, "indent": 2, "line": 66, "raw": "{ 14  ;2   ;Field     ;"}
+- {"control_type": "Container", "id": 1900000007, "indent": 0, "line": 69, "raw": "{ 1900000007;0;Container;"}
+- {"control_type": "Part", "id": 1900383207, "indent": 1, "line": 72, "raw": "{ 1900383207;1;Part   ;"}
+- {"control_type": "Part", "id": 1905767507, "indent": 1, "line": 77, "raw": "{ 1905767507;1;Part   ;"}
 
-## 7. Custom/standard NAV boundaries
+## Actions
 
-No cross-origin procedure CALL transitions were found in the traced subgraph.
+- {"control_type": "ActionContainer", "id": 1900000004, "indent": 0, "line": 17, "raw": "{ 1900000004;0 ;ActionContainer;"}
+- {"control_type": "Action", "id": 21, "indent": 1, "line": 19, "raw": "{ 21      ;1   ;Action    ;"}
 
-## 8. Evidence limitations
+## Trigger declarations
 
-- Only CALL edges already present in the dependency graph are traversed.
-- CALL edges targeting object nodes (for example Var.RUN) are reported as unresolved targets, not expanded into guessed procedures.
-- Calls absent from the graph, dynamic dispatch, triggers and implicit side effects are not discovered.
-- Missing or ambiguous source exports are reported rather than inferred.
-- Depth is measured in procedure-call edges; starting all procedures of an object begins at depth zero.
-- Each procedure has one shortest first-discovered call_path; alternate paths are retained in call_edges, not collapsed into a single asserted execution path.
-- Branch-effect counts are syntactic source occurrences, not execution counts.
-- A source-level MODIFY/INSERT/DELETE is not proof that the database change committed.
-- Record filter and snapshot conclusions require explicit supported input values; absent values remain unknown.
-- Assignment provenance reports visible symbolic assignments only; unknown calls, VAR side effects, and implicit NAV behavior may make values unresolved.
+- {"line": 25, "name": "OnAction", "raw": "OnAction=BEGIN", "section": "PROPERTIES"}
 
-## 9. Reproducibility
+## Variables
 
-The companion JSON file contains the full trace payload, including source-resolution status,
-condition trees, assignment/filter analysis, graph edges, and branch-effect evidence.
+- {"data_type": "Record 465", "line": 86, "name": "AddApprovers", "nav_id": 1001, "raw": "AddApprovers@1001 : Record 465;"}
+- {"data_type": "Page 667", "line": 87, "name": "AddApproverForm", "nav_id": 1002, "raw": "AddApproverForm@1002 : Page 667;"}
+
+## Procedures
+
+- None extracted
+
+## Object dependencies
+
+- {"confidence": "static", "evidence": [87], "evidence_kind": ["variable_declaration"], "object_id": 667, "object_type": "Page"}
+- {"confidence": "static", "evidence": [86], "evidence_kind": ["variable_declaration"], "object_id": 465, "object_type": "Table"}
+
+## Interpretation limits
+
+- Static declarations do not prove invocation or runtime execution.
+- No business-process sequence is asserted from object structure alone.
+- Branch outcomes and field values are not evaluated.
+

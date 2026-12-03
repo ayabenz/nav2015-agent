@@ -89,12 +89,12 @@ def test_many_sequential_ifs_compact_record_filter_paths():
     for index in range(20):
         branches.append(
             f"IF Flag{index} THEN BEGIN\n"
-            "  StocktakeRule.SETRANGE(\\\"Jenis Transaksi\\\", 'IN');\n"
+            "  StocktakeRule.SETRANGE(\"Jenis Transaksi\", 'IN');\n"
             "END ELSE BEGIN\n"
-            "  StocktakeRule.SETRANGE(\\\"Jenis Transaksi\\\", 'OUT');\n"
+            "  StocktakeRule.SETRANGE(\"Jenis Transaksi\", 'OUT');\n"
             "END;"
         )
-    result = _analyze("BEGIN\\n" + "\\n".join(branches) + "\\nEND;" )
+    result = _analyze("BEGIN\n" + "\n".join(branches) + "\nEND;" )
 
     assert result["retained_path_state_count"] <= 128
     assert result["final_path_count"] == 2 ** 20

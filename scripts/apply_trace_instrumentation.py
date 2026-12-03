@@ -56,11 +56,7 @@ replacements = [
         '            f"elapsed={time.monotonic()-node_started:.2f}s"\n'
         '        )\n'
         '    trace_log(\n'
-        '        f"CALL GRAPH BFS COMPLETE: processed_nodes={queue_processed}; "
-'
-        '        f"discovered_nodes={len(depth_by_node)}; "
-'
-        '        f"unresolved_targets={len(unresolved_call_targets)}; truncated={truncated}"\n'
+        '        f"CALL GRAPH BFS COMPLETE: processed_nodes={queue_processed}; discovered_nodes={len(depth_by_node)}; unresolved_targets={len(unresolved_call_targets)}; truncated={truncated}"\n'
         '    )\n'
         '\n'
         '    wanted_objects: set[tuple[str, int]] = set()\n',

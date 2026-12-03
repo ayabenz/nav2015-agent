@@ -292,8 +292,8 @@ All current counts are static source/graph evidence. They do not prove runtime i
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: d08083aa631f ([commit](https://github.com/ayabenz/nav2015-agent/commit/d08083aa631fbd04291a061ddeac79158805d933)).
-- Runner execution ID: 47077405230.
+- Current source HEAD: 8af8df28f6e9 ([commit](https://github.com/ayabenz/nav2015-agent/commit/8af8df28f6e944e3700f4ff92cc621c4ba4a2731)).
+- Runner execution ID: 47077714302.
 - Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source ee86259b368a.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 

@@ -2,11 +2,223 @@
 import json
 import os
 import shutil
-import tempfile
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from inventory_utils import slug
+
+
+def _safe_member_name(name: str) -> str:
+    normalized = name.replace("\\", "/")
+    path = PurePosixPath(normalized)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"Unsafe path in candidate ZIP: {name}")
+    return str(path)
+
+
+def _matching_members(names: list[str], suffix: str) -> list[str]:
+    suffix = suffix.lstrip("/")
+    return [name for name in names if name == suffix or name.endswith("/" + suffix)]
+
+
+def _read_zip_json(archive, names: list[str], suffix: str, artifact: Path):
+    matches = _matching_members(names, suffix)
+    if len(matches) != 1:
+        raise SystemExit(
+            f"Expected exactly one {suffix} in {artifact}, found {len(matches)}"
+        )
+    try:
+        with archive.open(matches[0]) as stream:
+            return json.load(stream)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(
+            f"Invalid {suffix} in {artifact}: {type(exc).__name__}: {exc}"
+        ) from exc
+
+
+def _process_zip(
+    zip_path: Path,
+    destination: Path,
+    records: dict,
+    fingerprint: str,
+    analysis_fp: str,
+    source_sha: str,
+    run_id: str,
+) -> str:
+    try:
+        with zipfile.ZipFile(zip_path) as archive:
+            names = []
+            for member in archive.infolist():
+                if member.is_dir():
+                    continue
+                names.append(_safe_member_name(member.filename))
+
+            inventory = _read_zip_json(
+                archive, names, "process_inventory.json", zip_path
+            )
+            progress = _read_zip_json(
+                archive, names, "candidate_progress.json", zip_path
+            )
+            candidates = inventory.get("mapping", {}).get("candidates", [])
+            if (
+                len(candidates) != 1
+                or progress.get("batch_complete") is not True
+                or int(progress.get("completed_count", 0)) != 1
+            ):
+                raise SystemExit(f"Candidate artifact failed validation: {zip_path}")
+
+            candidate = candidates[0]
+            candidate_id = str(candidate["object"])
+            metadata_matches = _matching_members(names, "candidate_metadata.json")
+            if metadata_matches:
+                if len(metadata_matches) != 1:
+                    raise SystemExit(
+                        f"Expected one candidate_metadata.json in {zip_path}"
+                    )
+                with archive.open(metadata_matches[0]) as stream:
+                    metadata = json.load(stream)
+                if str(metadata.get("candidate_id")) != candidate_id:
+                    raise SystemExit(
+                        f"Candidate metadata identity mismatch: {zip_path}"
+                    )
+                if metadata.get("global_analysis_fingerprint") != fingerprint:
+                    raise SystemExit(
+                        "Candidate artifact Global Analysis fingerprint mismatch: "
+                        f"{zip_path}"
+                    )
+                index = int(metadata["candidate_index"])
+            else:
+                # Backward compatibility for pre-metadata numeric-folder artifacts.
+                try:
+                    index = int(zip_path.stem)
+                except ValueError:
+                    raise SystemExit(f"Missing candidate metadata: {zip_path}")
+
+            trace = inventory.get("traces", {}).get(candidate_id, {})
+            report_name = f"{slug(candidate_id)}.md"
+            expected_report = f"objects/{report_name}"
+            report_matches = _matching_members(names, expected_report)
+            if len(report_matches) == 1:
+                report_member = report_matches[0]
+            elif not report_matches:
+                report_matches = [
+                    name
+                    for name in names
+                    if name.lower().endswith(".md")
+                    and PurePosixPath(name).parent.name == "objects"
+                ]
+                if len(report_matches) != 1:
+                    raise SystemExit(
+                        f"Expected one candidate report in {zip_path}, "
+                        f"found {len(report_matches)}"
+                    )
+                report_member = report_matches[0]
+            else:
+                raise SystemExit(
+                    f"Expected one {expected_report} in {zip_path}, "
+                    f"found {len(report_matches)}"
+                )
+
+            # Stream only the report needed by the durable registry. Do not extract
+            # the candidate ZIP: the full reusable set can exceed several GiB.
+            report_target = destination / report_name
+            with archive.open(report_member) as source, report_target.open("wb") as target:
+                shutil.copyfileobj(source, target)
+
+            records[candidate_id] = {
+                "candidate_id": candidate_id,
+                "candidate_index": index,
+                "status": (
+                    "completed"
+                    if trace.get("status") == "generated"
+                    else "completed_with_gaps"
+                ),
+                "global_analysis_fingerprint": fingerprint,
+                "analysis_fingerprint": analysis_fp,
+                "report": f"candidates/{report_name}",
+                "trace_status": trace.get("status", "unknown"),
+                "procedure_count": trace.get("procedure_count", 0),
+                "truncated": trace.get("truncated", False),
+                "completed_run_id": run_id,
+                "source_sha": source_sha,
+            }
+            return candidate_id
+    except zipfile.BadZipFile as exc:
+        raise SystemExit(f"Invalid candidate ZIP {zip_path}: {exc}") from exc
+
+
+def _process_directory(
+    artifact: Path,
+    destination: Path,
+    records: dict,
+    fingerprint: str,
+    analysis_fp: str,
+    source_sha: str,
+    run_id: str,
+) -> str:
+    inventory_path = artifact / "process_inventory.json"
+    progress_path = artifact / "candidate_progress.json"
+    if not inventory_path.is_file() or not progress_path.is_file():
+        raise SystemExit(f"Incomplete candidate artifact: {artifact}")
+
+    inventory = json.loads(inventory_path.read_text())
+    progress = json.loads(progress_path.read_text())
+    candidates = inventory.get("mapping", {}).get("candidates", [])
+    if (
+        len(candidates) != 1
+        or progress.get("batch_complete") is not True
+        or int(progress.get("completed_count", 0)) != 1
+    ):
+        raise SystemExit(f"Candidate artifact failed validation: {artifact}")
+
+    candidate = candidates[0]
+    candidate_id = str(candidate["object"])
+    metadata_path = artifact / "candidate_metadata.json"
+    if metadata_path.is_file():
+        metadata = json.loads(metadata_path.read_text())
+        if str(metadata.get("candidate_id")) != candidate_id:
+            raise SystemExit(f"Candidate metadata identity mismatch: {artifact}")
+        if metadata.get("global_analysis_fingerprint") != fingerprint:
+            raise SystemExit(
+                f"Candidate artifact Global Analysis fingerprint mismatch: {artifact}"
+            )
+        index = int(metadata["candidate_index"])
+    else:
+        try:
+            index = int(artifact.name)
+        except ValueError:
+            raise SystemExit(f"Missing candidate metadata: {artifact}")
+
+    trace = inventory.get("traces", {}).get(candidate_id, {})
+    report_name = f"{slug(candidate_id)}.md"
+    report_src = artifact / "objects" / report_name
+    if not report_src.is_file():
+        objects = list((artifact / "objects").glob("*.md"))
+        if len(objects) != 1:
+            raise SystemExit(
+                f"Expected one candidate report in {artifact}, found {len(objects)}"
+            )
+        report_src = objects[0]
+
+    shutil.copy2(report_src, destination / report_name)
+    records[candidate_id] = {
+        "candidate_id": candidate_id,
+        "candidate_index": index,
+        "status": (
+            "completed"
+            if trace.get("status") == "generated"
+            else "completed_with_gaps"
+        ),
+        "global_analysis_fingerprint": fingerprint,
+        "analysis_fingerprint": analysis_fp,
+        "report": f"candidates/{report_name}",
+        "trace_status": trace.get("status", "unknown"),
+        "procedure_count": trace.get("procedure_count", 0),
+        "truncated": trace.get("truncated", False),
+        "completed_run_id": run_id,
+        "source_sha": source_sha,
+    }
+    return candidate_id
 
 
 def main() -> None:
@@ -15,6 +227,8 @@ def main() -> None:
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
     analysis_fp = os.environ["ANALYSIS_FINGERPRINT"]
     expected_count = int(os.environ["EXPECTED_CANDIDATE_COUNT"])
+    source_sha = os.environ["SOURCE_SHA"]
+    run_id = os.environ["GITHUB_RUN_ID"]
 
     state = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     if state.get("global_analysis_fingerprint") != fingerprint:
@@ -22,7 +236,7 @@ def main() -> None:
             "schema_version": 1,
             "global_analysis_fingerprint": fingerprint,
             "analysis_fingerprint": analysis_fp,
-            "source_sha": os.environ["SOURCE_SHA"],
+            "source_sha": source_sha,
             "total_candidate_count": expected_count,
             "candidates": {},
         }
@@ -30,119 +244,71 @@ def main() -> None:
     records = state.setdefault("candidates", {})
     destination = base / "candidates"
     destination.mkdir(parents=True, exist_ok=True)
-    merged = 0
-
-    result_roots = []
-    extraction_root = Path(tempfile.mkdtemp(prefix="candidate-results-"))
     zip_paths = sorted(Path("candidate-results").rglob("*.zip"))
-    for zip_path in zip_paths:
-        extracted = extraction_root / zip_path.parent.name / zip_path.stem
-        extracted.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(zip_path) as archive:
-            for member in archive.infolist():
-                member_path = Path(member.filename)
-                if member_path.is_absolute() or ".." in member_path.parts:
-                    raise SystemExit(
-                        f"Unsafe path in candidate ZIP {zip_path}: {member.filename}"
-                    )
-            archive.extractall(extracted)
-        result_roots.append(extracted)
-
-    # Backward compatibility: accept uncompressed artifacts from older workflow runs.
-    result_roots.extend(
-        path.parent for path in Path("candidate-results").rglob("process_inventory.json")
+    directory_roots = [
+        path.parent
+        for path in Path("candidate-results").rglob("process_inventory.json")
+    ]
+    total = len(zip_paths) + len(directory_roots)
+    merged = 0
+    print(
+        f"[aggregate] streaming {total} candidate artifacts without extracting ZIP contents",
+        flush=True,
     )
 
-    for artifact in result_roots:
-        inventory_path = artifact / "process_inventory.json"
-        progress_path = artifact / "candidate_progress.json"
-        if not inventory_path.is_file() or not progress_path.is_file():
-            raise SystemExit(f"Incomplete candidate artifact: {artifact}")
-
-        inventory = json.loads(inventory_path.read_text())
-        progress = json.loads(progress_path.read_text())
-        candidates = inventory.get("mapping", {}).get("candidates", [])
-        if (
-            len(candidates) != 1
-            or progress.get("batch_complete") is not True
-            or int(progress.get("completed_count", 0)) != 1
-        ):
-            raise SystemExit(f"Candidate artifact failed validation: {artifact}")
-
-        candidate = candidates[0]
-        candidate_id = str(candidate["object"])
-        metadata_path = artifact / "candidate_metadata.json"
-        if metadata_path.is_file():
-            metadata = json.loads(metadata_path.read_text())
-            if str(metadata.get("candidate_id")) != candidate_id:
-                raise SystemExit(f"Candidate metadata identity mismatch: {artifact}")
-            if metadata.get("global_analysis_fingerprint") != fingerprint:
-                raise SystemExit(
-                    f"Candidate artifact Global Analysis fingerprint mismatch: {artifact}"
-                )
-            index = int(metadata["candidate_index"])
-        else:
-            # Backward compatibility for pre-metadata numeric-folder artifacts.
-            try:
-                index = int(artifact.name)
-            except ValueError:
-                raise SystemExit(f"Missing candidate metadata: {artifact}")
-
-        trace = inventory.get("traces", {}).get(candidate_id, {})
-        report_name = f"{slug(candidate_id)}.md"
-        report_src = artifact / "objects" / report_name
-        if not report_src.is_file():
-            objects = list((artifact / "objects").glob("*.md"))
-            if len(objects) != 1:
-                raise SystemExit(
-                    f"Expected one candidate report in {artifact}, found {len(objects)}"
-                )
-            report_src = objects[0]
-
-        shutil.copy2(report_src, destination / report_name)
-        status = (
-            "completed"
-            if trace.get("status") == "generated"
-            else "completed_with_gaps"
+    for number, zip_path in enumerate(zip_paths, start=1):
+        candidate_id = _process_zip(
+            zip_path,
+            destination,
+            records,
+            fingerprint,
+            analysis_fp,
+            source_sha,
+            run_id,
         )
-        records[candidate_id] = {
-            "candidate_id": candidate_id,
-            "candidate_index": index,
-            "status": status,
-            "global_analysis_fingerprint": fingerprint,
-            "analysis_fingerprint": analysis_fp,
-            "report": f"candidates/{report_name}",
-            "trace_status": trace.get("status", "unknown"),
-            "procedure_count": trace.get("procedure_count", 0),
-            "truncated": trace.get("truncated", False),
-            "completed_run_id": os.environ["GITHUB_RUN_ID"],
-            "source_sha": os.environ["SOURCE_SHA"],
-        }
         merged += 1
+        if number == 1 or number % 25 == 0 or number == total:
+            print(
+                f"[aggregate] processed={number}/{total} candidate={candidate_id}",
+                flush=True,
+            )
 
-    shutil.rmtree(extraction_root, ignore_errors=True)
+    for directory in directory_roots:
+        candidate_id = _process_directory(
+            directory,
+            destination,
+            records,
+            fingerprint,
+            analysis_fp,
+            source_sha,
+            run_id,
+        )
+        merged += 1
+        print(
+            f"[aggregate] processed={merged}/{total} candidate={candidate_id} source=directory",
+            flush=True,
+        )
 
     if merged == 0:
         raise SystemExit("No candidate results were found to aggregate")
 
     completed_count = sum(
         1
-        for x in records.values()
-        if x.get("status") in ("completed", "completed_with_gaps")
-        and x.get("global_analysis_fingerprint") == fingerprint
-        and x.get("analysis_fingerprint") == analysis_fp
+        for item in records.values()
+        if item.get("status") in ("completed", "completed_with_gaps")
+        and item.get("global_analysis_fingerprint") == fingerprint
+        and item.get("analysis_fingerprint") == analysis_fp
     )
-
     state.update(
         {
             "schema_version": 1,
             "global_analysis_fingerprint": fingerprint,
             "analysis_fingerprint": analysis_fp,
-            "source_sha": os.environ["SOURCE_SHA"],
+            "source_sha": source_sha,
             "total_candidate_count": expected_count,
             "completed_candidate_count": completed_count,
             "remaining_candidate_count": expected_count - completed_count,
-            "last_updated_run_id": os.environ["GITHUB_RUN_ID"],
+            "last_updated_run_id": run_id,
         }
     )
     manifest_path.parent.mkdir(parents=True, exist_ok=True)

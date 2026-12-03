@@ -157,7 +157,8 @@ replacements = [
         '    filter_edges = filter_interprocedural_analysis.get("edges", [])\n'
         '    trace_log(\n'
         '        f"PHASE COMPLETE: interprocedural Record-filter effects; "\n'
-        '        f"analyzed_edges={len(filter_edges)}; "\n'
+        '        f"analyzed_edges={filter_interprocedural_analysis.get(\'analyzed_edge_count\', 0)}; "\n'
+        '        f"status_counts={filter_interprocedural_analysis.get(\'status_counts\', {})}; "\n'
         '        f"elapsed={time.monotonic()-phase_started:.1f}s"\n'
         '    )\n',
     ),

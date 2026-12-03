@@ -242,6 +242,13 @@ def main() -> None:
         }
 
     records = state.setdefault("candidates", {})
+    previous_completed_count = sum(
+        1
+        for item in records.values()
+        if item.get("status") in ("completed", "completed_with_gaps")
+        and item.get("global_analysis_fingerprint") == fingerprint
+        and item.get("analysis_fingerprint") == analysis_fp
+    )
     destination = base / "candidates"
     destination.mkdir(parents=True, exist_ok=True)
     zip_paths = sorted(Path("candidate-results").rglob("*.zip"))
@@ -292,13 +299,6 @@ def main() -> None:
     if merged == 0:
         raise SystemExit("No candidate results were found to aggregate")
 
-    previous_completed_count = sum(
-        1
-        for item in (state.get("candidates", {}) or {}).values()
-        if item.get("status") in ("completed", "completed_with_gaps")
-        and item.get("global_analysis_fingerprint") == fingerprint
-        and item.get("analysis_fingerprint") == analysis_fp
-    )
     completed_count = sum(
         1
         for item in records.values()

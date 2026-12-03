@@ -154,11 +154,14 @@ replacements = [
         '        trace_edges, catalog, symbols, tables,\n'
         '        max_call_depth=max_interprocedural_depth,\n'
         '    )\n'
-        '    filter_edges = filter_interprocedural_analysis.get("edges", [])\n'
+        '    analyzed_cnt = filter_interprocedural_analysis.get(\n'
+        '        "analyzed_edge_count", 0\n'
+        '    )\n'
+        '    status_cnts = filter_interprocedural_analysis.get("status_counts", {})\n'
         '    trace_log(\n'
         '        f"PHASE COMPLETE: interprocedural Record-filter effects; "\n'
-        '        f"analyzed_edges={filter_interprocedural_analysis.get(\'analyzed_edge_count\', 0)}; "\n'
-        '        f"status_counts={filter_interprocedural_analysis.get(\'status_counts\', {})}; "\n'
+        '        f"analyzed_edges={analyzed_cnt}; "\n'
+        '        f"status_counts={status_cnts}; "\n'
         '        f"elapsed={time.monotonic()-phase_started:.1f}s"\n'
         '    )\n',
     ),
@@ -391,16 +394,22 @@ if progress.get("completed_count") != 1 or progress.get("batch_complete") is not
 # graph and entrypoint indexes. Keep selected candidate evidence and provenance;
 # the immutable Global Analysis artifact remains authoritative for global data.
 global_sections = (
-    "entrypoints", "entrypoint_bodies", "entrypoint_call_mapping",
-    "extended_entrypoints", "entrypoint_traces", "object_coverage",
-    "invocation_graph", "invocation_coverage",
+    "entrypoints",
+    "entrypoint_bodies",
+    "entrypoint_call_mapping",
+    "extended_entrypoints",
+    "entrypoint_traces",
+    "object_coverage",
+    "invocation_graph",
+    "invocation_coverage",
 )
 compact = dict(data)
 removed_sizes = {}
 for key in global_sections:
     value = compact.pop(key, None)
     if value is not None:
-        removed_sizes[key] = len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
+        encoded = json.dumps(value, ensure_ascii=False).encode("utf-8")
+        removed_sizes[key] = len(encoded)
 compact["debug_artifact"] = {
     "kind": "single_candidate",
     "candidate_id": candidate_id,

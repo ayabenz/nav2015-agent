@@ -431,6 +431,19 @@ jobs:
             exit 1
           fi
 
+      - name: Dispatch Autonomous Runner after successful inventory aggregation
+        if: success()
+        uses: actions/github-script@v8
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "autonomous-project-runner.yml",
+              ref: "main"
+            });
+            core.notice("Dispatched Autonomous Project Runner on main after candidate inventory aggregation succeeded.");
+
   finalize:
     name: Finalize candidate inventory run status
     if: ${{ always() }}

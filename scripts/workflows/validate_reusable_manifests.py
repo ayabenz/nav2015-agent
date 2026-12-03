@@ -6,7 +6,7 @@ import re
 import zipfile
 from pathlib import Path
 
-from inventory_utils import compute_analysis_fingerprint, download_artifact, slug
+from inventory_utils import compute_analysis_fingerprint, download_artifacts_parallel, slug
 
 
 def main() -> None:
@@ -49,6 +49,25 @@ def main() -> None:
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
     analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
 
+    manifest_ids = [
+        int(item["id"])
+        for item in manifests
+        if slug_to_id.get(str(item.get("name", ""))[len("candidate-manifest-"):])
+    ]
+    max_workers = max(1, min(16, int(os.environ.get("MANIFEST_DOWNLOAD_WORKERS", "12"))))
+    print(
+        f"[manifest-only] Downloading {len(manifest_ids)} newest candidate manifests "
+        f"concurrently; max_workers={max_workers}",
+        flush=True,
+    )
+    manifest_payloads = download_artifacts_parallel(
+        manifest_ids, max_workers=max_workers
+    )
+    print(
+        f"[manifest-only] Download complete: {len(manifest_payloads)} manifests",
+        flush=True,
+    )
+
     # The committed checkpoint is only an aggregation snapshot. It must not
     # gate artifact reuse: each candidate manifest is independently validated
     # against the current Global Analysis and candidate analysis fingerprints.
@@ -73,7 +92,7 @@ def main() -> None:
             flush=True,
         )
         try:
-            payload = download_artifact(int(artifact["id"]))
+            payload = manifest_payloads[int(artifact["id"])]
             with zipfile.ZipFile(io.BytesIO(payload)) as outer:
                 entries = [
                     entry

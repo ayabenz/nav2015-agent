@@ -442,8 +442,8 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 26d3f3965372 ([commit](https://github.com/ayabenz/nav2015-agent/commit/26d3f39653728a440dc34e0cd37d39240be9f9fb)).
-- Runner execution ID: 47060339702.
+- Current source HEAD: 5ca65e0db182 ([commit](https://github.com/ayabenz/nav2015-agent/commit/5ca65e0db18283575cfa6c2fa4d88df1b0fb7701)).
+- Runner execution ID: 47060394075.
 - Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source ee86259b368a.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
@@ -452,7 +452,7 @@ These are separate historical runs with different collection scopes. They must n
 | Python tests | completed / success | [#940](https://github.com/ayabenz/nav2015-agent/actions/runs/47060133757) | 33cd7b4d27e9 |
 | Extended entry-point validation | completed / success | [#65](https://github.com/ayabenz/nav2015-agent/actions/runs/47060242727) | dee2afccd2de |
 | Global Business Process Analysis | completed / success | [#12](https://github.com/ayabenz/nav2015-agent/actions/runs/47058177085) | ee86259b368a |
-| Candidate-Level Business Process Inventory | completed / cancelled | [#30](https://github.com/ayabenz/nav2015-agent/actions/runs/47059557892) | f81ca9ba6935 |
+| Candidate-Level Business Process Inventory | in_progress / pending | [#31](https://github.com/ayabenz/nav2015-agent/actions/runs/47060452215) | 5ca65e0db182 |
 | Legacy Parallel Inventory (not orchestrated) | completed / cancelled | [#16](https://github.com/ayabenz/nav2015-agent/actions/runs/47058835016) | 4afe9d43d409 |
 | Legacy Serial Inventory (not orchestrated) | completed / cancelled | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46616554813) | 8f83bbfd855f |
 | Autonomous runner | completed / cancelled | [#370](https://github.com/ayabenz/nav2015-agent/actions/runs/47060371055) | 26d3f3965372 |

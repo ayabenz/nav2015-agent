@@ -427,6 +427,29 @@ jobs:
               core.notice(`${stage}: last successful run ${successful.head_sha.slice(0, 8)}; relevant changes since then: ${needsRun}`);
               return !needsRun;
             }
+
+            async function hasCompleteCandidateManifest(fingerprint) {
+              try {
+                const { data } = await github.rest.repos.getContent({
+                  owner, repo,
+                  path: "reports/datascrip/business_process/candidate_manifest.json",
+                  ref: branch
+                });
+                if (Array.isArray(data) || !data.content) return false;
+                const manifest = JSON.parse(Buffer.from(data.content, "base64").toString("utf8"));
+                const total = Number(manifest.total_candidate_count);
+                const completed = Number(manifest.completed_candidate_count);
+                const remaining = Number(manifest.remaining_candidate_count);
+                const complete = manifest.global_analysis_fingerprint === fingerprint &&
+                  Number.isFinite(total) && total > 0 &&
+                  completed === total && remaining === 0;
+                core.notice(`Candidate manifest: ${completed}/${total} completed, ${remaining} remaining; fingerprint match: ${manifest.global_analysis_fingerprint === fingerprint}`);
+                return complete;
+              } catch (error) {
+                if (error.status === 404) return false;
+                throw error;
+              }
+            }
             for (const [stage, file] of [
               ["tests", workflows.tests],
               ["validation", workflows.validation],
@@ -471,6 +494,11 @@ jobs:
                     return;
                   }
                   const fingerprint = await inventoryFingerprint(head);
+                  if (await hasCurrentRelevantSuccess(workflows.inventory, "inventory") &&
+                      await hasCompleteCandidateManifest(fingerprint)) {
+                    core.notice("Candidate-Level Business Process Inventory already succeeded for the current relevant source and Global Analysis fingerprint; skipping duplicate dispatch.");
+                    return;
+                  }
                   const artifact = await findGlobalArtifact(fingerprint);
                   if (!artifact) { await dispatchGlobalAnalysis(head, fingerprint); return; }
                   await dispatchCandidateInventory();

@@ -114,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import io, json, os, re, urllib.request, zipfile
+          import hashlib, io, json, os, re, urllib.request, zipfile
           from pathlib import Path
 
           def slug(value):

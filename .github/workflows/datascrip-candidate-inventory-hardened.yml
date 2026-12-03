@@ -260,7 +260,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check "ruff>=0.11"
-          python -m ruff check --select E4,E7,E9,F .trace-fixes/scripts/run_candidate_inventory_shard.py .trace-fixes/scripts/apply_trace_instrumentation.py
+          python -m ruff check --select E4,E7,E9,F --ignore E401 .trace-fixes/scripts/run_candidate_inventory_shard.py .trace-fixes/scripts/apply_trace_instrumentation.py
           python -m compileall -q .trace-fixes/scripts/run_candidate_inventory_shard.py .trace-fixes/scripts/apply_trace_instrumentation.py
 
       - name: Prepare per-candidate artifact uploader

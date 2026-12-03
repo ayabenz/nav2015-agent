@@ -8,8 +8,28 @@ on:
         required: true
         type: boolean
         default: true
+      delete_global_analysis:
+        description: "Delete Global Analysis artifacts"
+        required: true
+        type: boolean
+        default: true
+      delete_candidate_inventory:
+        description: "Delete candidate inventory and parallel inventory artifacts"
+        required: true
+        type: boolean
+        default: true
+      delete_debug:
+        description: "Delete Debug Single Candidate artifacts"
+        required: true
+        type: boolean
+        default: true
+      delete_all_artifacts:
+        description: "Delete ALL repository artifacts, including unrelated workflows (overrides group checkboxes)"
+        required: true
+        type: boolean
+        default: false
       confirmation:
-        description: 'Required only when dry_run is false: enter DELETE'
+        description: 'Enter DELETE for selected groups, or DELETE ALL when deleting all repository artifacts'
         required: false
         type: string
         default: ""
@@ -35,32 +55,50 @@ jobs:
             const repo = context.repo.repo;
             const dryRun = String(context.payload.inputs?.dry_run ?? "true").toLowerCase() !== "false";
             const confirmation = String(context.payload.inputs?.confirmation ?? "").trim();
+            const selected = {
+              global: String(context.payload.inputs?.delete_global_analysis ?? "false").toLowerCase() === "true",
+              inventory: String(context.payload.inputs?.delete_candidate_inventory ?? "false").toLowerCase() === "true",
+              debug: String(context.payload.inputs?.delete_debug ?? "false").toLowerCase() === "true",
+              all: String(context.payload.inputs?.delete_all_artifacts ?? "false").toLowerCase() === "true"
+            };
+            const anyGroup = selected.global || selected.inventory || selected.debug;
 
-            if (!dryRun && confirmation !== "DELETE") {
-              core.setFailed('Deletion blocked. Set dry_run=false and enter exactly "DELETE" in confirmation.');
+            if (!selected.all && !anyGroup) {
+              core.setFailed("Select at least one artifact group, or enable delete_all_artifacts.");
               return;
             }
+            if (!dryRun) {
+              const requiredConfirmation = selected.all ? "DELETE ALL" : "DELETE";
+              if (confirmation !== requiredConfirmation) {
+                core.setFailed('Deletion blocked. Enter exactly "' + requiredConfirmation + '" in confirmation.');
+                return;
+              }
+            }
 
-            // Scope is intentionally limited to artifacts created by the
-            // Datascrip Global Analysis, candidate inventory, and debug flows.
-            const prefixes = [
-              "nav-datascrip-global-",
-              "candidate-global-analysis-",
-              "candidate-python-env-",
-              "candidate-result-",
-              "candidate-manifest-",
-              "candidate-reuse-index-",
-              "candidate-worker-diagnostics-",
-              "nav-datascrip-debug-trace-",
-              "nav-datascrip-debug-finalization-",
-              "nav-inventory-python-env-",
-              "inventory-offset-"
-            ];
-            const exactNames = new Set([
-              "nav-datascrip-global-analysis",
-              "datascrip-business-process-inventory",
-              "datascrip-parallel-inventory-aggregate"
-            ]);
+            const groups = {
+              global: {
+                label: "Global Analysis",
+                prefixes: ["nav-datascrip-global-", "candidate-global-analysis-"],
+                exactNames: ["nav-datascrip-global-analysis"]
+              },
+              inventory: {
+                label: "Candidate and parallel inventory",
+                prefixes: [
+                  "candidate-python-env-", "candidate-result-", "candidate-manifest-",
+                  "candidate-reuse-index-", "candidate-worker-diagnostics-",
+                  "nav-inventory-python-env-", "inventory-offset-"
+                ],
+                exactNames: [
+                  "datascrip-business-process-inventory",
+                  "datascrip-parallel-inventory-aggregate"
+                ]
+              },
+              debug: {
+                label: "Debug Single Candidate",
+                prefixes: ["nav-datascrip-debug-trace-", "nav-datascrip-debug-finalization-"],
+                exactNames: []
+              }
+            };
 
             core.notice("Listing all repository artifacts (paginated)...");
             const artifacts = await github.paginate(
@@ -68,18 +106,31 @@ jobs:
               { owner, repo, per_page: 100 }
             );
 
-            const matches = artifacts.filter(artifact =>
-              exactNames.has(artifact.name) ||
-              prefixes.some(prefix => artifact.name.startsWith(prefix))
+            const matches = selected.all ? artifacts : artifacts.filter(artifact =>
+              Object.entries(groups).some(([key, group]) =>
+                selected[key] && (
+                  group.exactNames.includes(artifact.name) ||
+                  group.prefixes.some(prefix => artifact.name.startsWith(prefix))
+                )
+              )
             );
+            const groupCounts = Object.fromEntries(Object.entries(groups).map(([key, group]) => [
+              group.label,
+              matches.filter(artifact =>
+                group.exactNames.includes(artifact.name) ||
+                group.prefixes.some(prefix => artifact.name.startsWith(prefix))
+              ).length
+            ]));
 
             const totalBytes = matches.reduce(
               (sum, artifact) => sum + Number(artifact.size_in_bytes || 0), 0
             );
 
             core.notice("Mode: " + (dryRun ? "DRY RUN - no deletion" : "DELETE"));
+            core.notice("Scope: " + (selected.all ? "ALL repository artifacts" : Object.entries(selected).filter(([key, value]) => value && key !== "all").map(([key]) => groups[key].label).join(", ")));
             core.notice("Artifacts scanned: " + artifacts.length);
-            core.notice("Matching Datascrip artifacts: " + matches.length);
+            core.notice("Matching artifacts: " + matches.length);
+            core.notice("Selected group counts: " + JSON.stringify(groupCounts));
             core.notice("Matching artifact size: " + (totalBytes / 1024 / 1024).toFixed(2) + " MiB");
 
             let deleted = 0;
@@ -145,10 +196,11 @@ jobs:
               "|---|---:|---:|",
               ...(rows.length ? rows : ["| _No matching artifacts_ | - | - |"]),
               "",
-              "## Scope",
+              "## Selected groups",
               "",
-              "- Prefixes: " + prefixes.join(", "),
-              "- Exact names: " + Array.from(exactNames).join(", "),
+              ...Object.entries(groupCounts).map(([name, count]) => "- " + name + ": " + count),
+              "",
+              "- Delete all repository artifacts: " + (selected.all ? "yes" : "no"),
               "- GitHub Actions caches are not artifacts and are not deleted by this workflow."
             ].join("\n");
 
@@ -157,7 +209,7 @@ jobs:
             if (failed > 0) {
               core.setFailed(failed + " artifact deletion(s) failed.");
             } else if (dryRun) {
-              core.notice('Preview complete. Review the workflow summary, then rerun with dry_run=false and confirmation="DELETE".');
+              core.notice('Preview complete. Review the workflow summary, then rerun with dry_run=false and the required confirmation ("DELETE" for selected groups or "DELETE ALL" for all artifacts).');
             } else {
               core.notice("Cleanup complete. Deleted " + deleted + " artifacts.");
             }

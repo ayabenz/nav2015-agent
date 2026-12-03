@@ -120,7 +120,7 @@ def test_condition_context_does_not_treat_method_name_as_variable():
 
 
 def test_sequential_branches_are_compacted_at_configured_path_limit():
-    source = "\\n".join(
+    source = "\n".join(
         f"IF Flag{i} THEN Value{i} := {i};"
         for i in range(20)
     )

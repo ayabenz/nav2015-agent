@@ -353,28 +353,6 @@ jobs:
                   """    report(f"INTERPROC CALL EDGE BINDING COMPLETE: edges={len(edge_info)}; nodes={len(node_info)}")
               # Seed each procedure with its own explicit, local VAR assignments."""
               ),
-              (
-                  """    for node, info in node_info.items():
-              source = info["source"]""",
-                  """    for seed_index, (node, info) in enumerate(node_info.items(), 1):
-              source = info["source"]
-              report(f"INTERPROC VAR SUMMARY START: {seed_index}/{len(node_info)}; {node}")"""
-              ),
-              (
-                  """    for _ in range(max_call_depth):
-              effects_by_caller = compose_one_round()""",
-                  """    for round_index in range(max_call_depth):
-              round_started = time.monotonic()
-              report(f"INTERPROC COMPOSITION ROUND START: {round_index + 1}/{max_call_depth}")
-              effects_by_caller = compose_one_round()"""
-              ),
-              (
-                  """        summaries.update(updated)
-              propagated_hops += 1""",
-                  """        summaries.update(updated)
-              propagated_hops += 1
-              report(f"INTERPROC COMPOSITION ROUND COMPLETE: {round_index + 1}/{max_call_depth}; updated={len(updated)}; elapsed={time.monotonic()-round_started:.1f}s")"""
-              )
           ]
           for old, new in interproc_replacements:
               if interproc_text.count(old) != 1:
@@ -382,7 +360,7 @@ jobs:
               interproc_text = interproc_text.replace(old, new, 1)
           interproc_file.write_text(interproc_text, encoding="utf-8")
 
-          log("DEBUG INSTRUMENTATION APPLIED: CALL graph, edge progress, VAR summaries, composition rounds and phase timings")
+          log("DEBUG INSTRUMENTATION APPLIED: CALL graph, edge progress, phase timings")
           command = [
               "nav-intel", "--company", "datascrip", "inventory",
               "--source-root", "data/input/datascrip/datascrip.zip",

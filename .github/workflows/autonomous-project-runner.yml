@@ -444,6 +444,13 @@ jobs:
                 return;
               }
               if (stage === "validation") {
+                // workflow_run notifications can be delayed or missed. A successful
+                // validation for the current relevant source revision is authoritative;
+                // do not redispatch it just because its checkpoint was not persisted.
+                if (await hasCurrentRelevantSuccess(file, "validation")) {
+                  core.notice("Extended Validation already succeeded for the current relevant source revision; continuing to Global Analysis.");
+                  continue;
+                }
                 const dispatched = await dispatchValidationIfNeeded(head, "scheduled-recovery");
                 if (dispatched) return;
                 const checkpoint = await readValidationCheckpoint();

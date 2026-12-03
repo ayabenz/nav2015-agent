@@ -156,20 +156,28 @@ jobs:
           set -uo pipefail
           mkdir -p debug-output debug-logs
           python - <<'PY'
-          import datetime, json, os, subprocess, threading, time
+          import datetime, json, os, signal, subprocess, threading, time
           from pathlib import Path
           candidate_id = os.environ["CANDIDATE_ID"]
           index = int(os.environ["CANDIDATE_INDEX"])
           output_dir = Path("debug-output")
           log_path = Path("debug-logs/trace.log")
           started = time.monotonic()
-          lock = threading.Lock()
+          lock = threading.RLock()
+          state = {"phase": "wrapper_initialization", "last_output_at": None, "signal": None}
           metadata = {
               "candidate_id": candidate_id, "candidate_index": index,
               "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
-              "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()
+              "started_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "status": "starting", "phase": state["phase"]
           }
-          (output_dir / "debug_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+          def write_metadata():
+              metadata["phase"] = state["phase"]
+              metadata["last_output_at_utc"] = state["last_output_at"]
+              metadata["termination_signal"] = state["signal"]
+              temp = output_dir / "debug_metadata.json.tmp"
+              temp.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+              temp.replace(output_dir / "debug_metadata.json")
           def log(message):
               stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
               line = f"[{stamp} +{time.monotonic()-started:.1f}s] {message}"
@@ -177,6 +185,9 @@ jobs:
                   print(line, flush=True)
                   with log_path.open("a", encoding="utf-8") as stream:
                       stream.write(line + "\n")
+                      stream.flush()
+                      os.fsync(stream.fileno())
+          write_metadata()
           # Instrument the immutable source checkout at runtime for this debug workflow only.
           # The patch adds phase/procedure timings without changing analysis decisions or persisted Global Analysis.
           source_file = Path("src/nav_ai/source_discovery.py")
@@ -259,27 +270,108 @@ jobs:
           log("candidate_id=" + candidate_id)
           log("catalog_offset=" + str(index))
           log("command=" + " ".join(command))
-          process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+          state["phase"] = "launching_nav_intel"
+          write_metadata()
+          process = subprocess.Popen(
+              command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+              text=True, bufsize=1, start_new_session=True
+          )
+          log(f"PROCESS STARTED: pid={process.pid}; process_group={process.pid}; isolated_session=true")
           stop = threading.Event()
+          def terminate_process(signum, frame):
+              if state["signal"] is not None:
+                  return
+              state["signal"] = signal.Signals(signum).name
+              state["phase"] = "terminating_after_signal"
+              log(f"TERMINATION REQUESTED: signal={state['signal']}; pid={process.pid}")
+              write_metadata()
+              try:
+                  os.killpg(process.pid, signal.SIGTERM)
+                  log("PROCESS GROUP SIGNALLED: SIGTERM")
+              except ProcessLookupError:
+                  log("PROCESS GROUP ALREADY EXITED before SIGTERM")
+              deadline = time.monotonic() + 15
+              while process.poll() is None and time.monotonic() < deadline:
+                  time.sleep(0.25)
+              if process.poll() is None:
+                  log("TERMINATION ESCALATION: process group did not exit after 15s; sending SIGKILL")
+                  try:
+                      os.killpg(process.pid, signal.SIGKILL)
+                  except ProcessLookupError:
+                      pass
+              else:
+                  log(f"PROCESS EXITED DURING TERMINATION: return_code={process.returncode}")
+          signal.signal(signal.SIGTERM, terminate_process)
+          signal.signal(signal.SIGINT, terminate_process)
           def heartbeat():
               while not stop.wait(30):
-                  log("HEARTBEAT: tracing process still running; waiting for next output")
-          thread = threading.Thread(target=heartbeat, daemon=True)
+                  elapsed = time.monotonic() - started
+                  log(
+                      f"HEARTBEAT: pid={process.pid}; child_status={process.poll()}; "
+                      f"phase={state['phase']}; elapsed={elapsed:.1f}s; "
+                      f"last_child_output={state['last_output_at'] or 'none'}"
+                  )
+                  write_metadata()
+          thread = threading.Thread(target=heartbeat, name="trace-heartbeat", daemon=True)
           thread.start()
+          return_code = None
+          state["phase"] = "nav_intel_running"
+          metadata["status"] = "running"
+          write_metadata()
           try:
-              for line in process.stdout:
-                  log("NAV-INTEL: " + line.rstrip("\r\n"))
+              if process.stdout is not None:
+                  for line in process.stdout:
+                      state["last_output_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                      log("NAV-INTEL: " + line.rstrip("\r\n"))
               return_code = process.wait()
+          except BaseException as exc:
+              log(f"WRAPPER EXCEPTION: {type(exc).__name__}: {exc}")
+              if process.poll() is None:
+                  try:
+                      os.killpg(process.pid, signal.SIGTERM)
+                  except ProcessLookupError:
+                      pass
+                  try:
+                      process.wait(timeout=15)
+                  except subprocess.TimeoutExpired:
+                      try:
+                          os.killpg(process.pid, signal.SIGKILL)
+                      except ProcessLookupError:
+                          pass
+                      process.wait()
+              raise
           finally:
+              if process.poll() is None:
+                  log("FINALIZER: child still running; terminating process group")
+                  try:
+                      os.killpg(process.pid, signal.SIGTERM)
+                  except ProcessLookupError:
+                      pass
+                  try:
+                      process.wait(timeout=15)
+                  except subprocess.TimeoutExpired:
+                      try:
+                          os.killpg(process.pid, signal.SIGKILL)
+                      except ProcessLookupError:
+                          pass
+                      process.wait()
+              if process.stdout is not None:
+                  process.stdout.close()
               stop.set()
-              thread.join(timeout=3)
-          log(f"PROCESS EXIT: {return_code}")
-          metadata.update({
-              "finished_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              "elapsed_seconds": round(time.monotonic()-started, 2),
-              "exit_code": return_code
-          })
-          (output_dir / "debug_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+              thread.join(timeout=5)
+              if return_code is None:
+                  return_code = process.returncode
+              metadata.update({
+                  "finished_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "elapsed_seconds": round(time.monotonic()-started, 2),
+                  "exit_code": return_code,
+                  "status": "cancelled" if state["signal"] else ("succeeded" if return_code == 0 else "failed")
+              })
+              state["phase"] = "finalized"
+              write_metadata()
+              log(f"PROCESS FINALIZED: return_code={return_code}; signal={state['signal']}")
+          if state["signal"]:
+              raise SystemExit(128 + (signal.SIGTERM if state["signal"] == "SIGTERM" else signal.SIGINT))
           if return_code != 0:
               raise SystemExit(return_code)
           required = ["candidate_progress.json", "process_inventory.json", "process_inventory.md"]
@@ -293,7 +385,10 @@ jobs:
               raise SystemExit("Output candidate identity mismatch")
           if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
               raise SystemExit("Candidate trace progress is incomplete")
+          state["phase"] = "output_validated"
           log("TRACE OUTPUT VALIDATED")
+          metadata["status"] = "succeeded"
+          write_metadata()
           PY
 
       - name: Publish debug summary

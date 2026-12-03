@@ -34,6 +34,8 @@ def analyze_trace_call_edges(
     object_cache: dict[str, dict[str, Any]] = {}
     node_info: dict[str, dict[str, Any]] = {}
     edge_info: list[dict[str, Any]] = []
+    parsed_source_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] = {}
+    parsed_call_cache: dict[tuple[str, int], list[tuple[Any, list[str]]]] = {}
     analysis_started = time.monotonic()
 
     def report(message: str) -> None:
@@ -80,6 +82,8 @@ def analyze_trace_call_edges(
                 item["binding"] = analyze_direct_call_bindings(
                     caller["raw_block"], callee["raw_block"], callee_proc,
                     caller["source_path"], callee["source_path"],
+                    _parsed_cache=parsed_source_cache,
+                    _calls_cache=parsed_call_cache,
                 )
                 item["status"] = (
                     "analyzed" if item["binding"].get("call_sites")

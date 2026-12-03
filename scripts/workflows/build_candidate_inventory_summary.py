@@ -106,6 +106,64 @@ def _read_trace(candidate_zip: Path, candidate_id: str) -> dict[str, Any]:
         return trace
 
 
+
+
+def _read_candidate_detail(candidate_zip: Path, candidate_id: str) -> dict[str, Any]:
+    """Read the detailed per-object trace JSON from a candidate ZIP."""
+    expected = f"objects/{_slug(candidate_id)}.json"
+    with zipfile.ZipFile(candidate_zip) as archive:
+        if expected not in archive.namelist():
+            raise ValueError(f"{candidate_id}: detailed trace JSON is missing ({expected})")
+        detail = json.loads(archive.read(expected))
+    if not isinstance(detail, dict):
+        raise ValueError(f"{candidate_id}: detailed trace JSON is not an object")
+    return detail
+
+
+def _walk_condition_nodes(value: Any):
+    if isinstance(value, list):
+        for child in value:
+            yield from _walk_condition_nodes(child)
+    elif isinstance(value, dict):
+        if value.get("type") in {"if", "case"}:
+            yield value
+        for child in value.values():
+            if isinstance(child, (dict, list)):
+                yield from _walk_condition_nodes(child)
+
+
+def _accumulate_condition_metrics(detail: dict[str, Any], metrics: dict[str, Any]) -> None:
+    metrics["call_graph_candidate_count"] += 1
+    metrics["procedure_count"] += int(detail.get("procedure_count") or 0)
+    metrics["condition_analysis_count"] += int(detail.get("condition_analysis_count") or 0)
+    process_summary = detail.get("process_summary") or {}
+    for effect, count in (process_summary.get("branch_effect_counts") or {}).items():
+        metrics["branch_effect_counts"][str(effect)] += int(count or 0)
+
+    for procedure in detail.get("procedures", []):
+        analysis = procedure.get("condition_analysis") or {}
+        if analysis.get("status") == "analyzed":
+            metrics["procedures_with_condition_analysis"] += 1
+        for node in _walk_condition_nodes(analysis.get("nodes", [])):
+            kind = str(node.get("type"))
+            metrics["if_node_count" if kind == "if" else "case_node_count"] += 1
+            resolution_key = "condition_resolution" if kind == "if" else "expression_resolution"
+            resolution = node.get(resolution_key) or {}
+            for reference in resolution.get("field_references", []):
+                state = str(reference.get("resolution") or "unknown")
+                metrics["field_reference_resolution_counts"][state] += 1
+                field_key = (
+                    str(reference.get("table_id") or "unresolved"),
+                    str(reference.get("table_name") or "unknown"),
+                    str(reference.get("field") or "unknown"),
+                )
+                metrics["field_references"][field_key] += 1
+            for option in resolution.get("option_members", []):
+                state = str(option.get("resolution") or "unknown")
+                metrics["option_member_resolution_counts"][state] += 1
+                metrics["option_allowed_value_count"] += len(option.get("allowed_values", []))
+
+
 def _top_tables(candidates: list[dict[str, Any]], member_ids: list[str]) -> list[dict[str, Any]]:
     members = set(member_ids)
     counts: Counter[str] = Counter()
@@ -171,6 +229,19 @@ def build_inventory_summary(
     trace_statuses: Counter[str] = Counter()
     analysis_kinds: Counter[str] = Counter()
     evidence_classes: Counter[str] = Counter()
+    condition_metrics: dict[str, Any] = {
+        "call_graph_candidate_count": 0,
+        "procedure_count": 0,
+        "condition_analysis_count": 0,
+        "procedures_with_condition_analysis": 0,
+        "if_node_count": 0,
+        "case_node_count": 0,
+        "field_reference_resolution_counts": Counter(),
+        "field_references": Counter(),
+        "option_member_resolution_counts": Counter(),
+        "option_allowed_value_count": 0,
+        "branch_effect_counts": Counter(),
+    }
     mismatches: list[str] = []
     for candidate_id in sorted(catalog_by_id, key=lambda value: value.casefold()):
         candidate = catalog_by_id[candidate_id]
@@ -196,6 +267,11 @@ def build_inventory_summary(
         trace_statuses[trace_status] += 1
         analysis_kinds[analysis_kind] += 1
         evidence_classes[evidence_class] += 1
+        if analysis_kind == "call_graph":
+            _accumulate_condition_metrics(
+                _read_candidate_detail(zip_matches[0], candidate_id),
+                condition_metrics,
+            )
 
         classification = candidate.get("domain_classification") or {}
         operational = classification.get("operational_profile") or {}
@@ -247,6 +323,23 @@ def build_inventory_summary(
         rows,
         key=lambda row: (-int(row["score"] or 0), row["object"].casefold()),
     )
+    conditional_logic = {
+        "call_graph_candidate_count": condition_metrics["call_graph_candidate_count"],
+        "procedure_count": condition_metrics["procedure_count"],
+        "condition_analysis_count": condition_metrics["condition_analysis_count"],
+        "procedures_with_condition_analysis": condition_metrics["procedures_with_condition_analysis"],
+        "if_node_count": condition_metrics["if_node_count"],
+        "case_node_count": condition_metrics["case_node_count"],
+        "field_reference_resolution_counts": dict(sorted(condition_metrics["field_reference_resolution_counts"].items())),
+        "field_references": [
+            {"table_id": key[0], "table_name": key[1], "field": key[2], "reference_count": count}
+            for key, count in condition_metrics["field_references"].most_common(30)
+        ],
+        "option_member_resolution_counts": dict(sorted(condition_metrics["option_member_resolution_counts"].items())),
+        "option_allowed_value_count": condition_metrics["option_allowed_value_count"],
+        "branch_effect_counts": dict(sorted(condition_metrics["branch_effect_counts"].items())),
+        "runtime_evaluated": False,
+    }
     summary = {
         "schema_version": 1,
         "company": "PT DATASCRIP",
@@ -263,6 +356,7 @@ def build_inventory_summary(
         "candidate_origin_counts": dict(sorted(by_origin.items())),
         "domain_hint_counts": dict(sorted(by_domain.items())),
         "role_hint_counts": dict(sorted(by_role.items())),
+        "conditional_logic": conditional_logic,
         "quality": {
             "indexed_procedure_count_zero": zero_indexed,
             "reachable_procedure_count_zero": zero_reachable,
@@ -338,6 +432,44 @@ def build_inventory_summary(
         f"| Unresolved CALL targets across candidates | {unresolved_calls} |",
         "",
         "A generated structural inventory is not equivalent to a procedure trace. Check the analysis kind and evidence class before treating an object as executable business logic.",
+        "",
+        "## Conditional logic evidence coverage",
+        "",
+        "| Measure | Count |",
+        "|---|---:|",
+        f"| Candidate traces with CALL-graph analysis | {conditional_logic['call_graph_candidate_count']} |",
+        f"| Procedures in those traces | {conditional_logic['procedure_count']} |",
+        f"| Procedures with condition analysis | {conditional_logic['procedures_with_condition_analysis']} |",
+        f"| IF nodes | {conditional_logic['if_node_count']} |",
+        f"| CASE nodes | {conditional_logic['case_node_count']} |",
+        f"| Resolved Table-field references | {conditional_logic['field_reference_resolution_counts'].get('resolved', 0)} |",
+        f"| Unresolved Table-field references | {conditional_logic['field_reference_resolution_counts'].get('unresolved', 0)} |",
+        f"| Resolved option members | {conditional_logic['option_member_resolution_counts'].get('resolved', 0)} |",
+        f"| Unverified option members | {conditional_logic['option_member_resolution_counts'].get('unverified', 0)} |",
+        f"| Allowed option values extracted | {conditional_logic['option_allowed_value_count']} |",
+        "",
+        "### Most referenced condition fields",
+        "",
+        "| Table | Table name | Field | References |",
+        "|---|---|---|---:|",
+    ]
+    for field in conditional_logic["field_references"][:20]:
+        lines.append(
+            f"| {_cell(field['table_id'])} | {_cell(field['table_name'])} | "
+            f"{_cell(field['field'])} | {field['reference_count']} |"
+        )
+    lines += [
+        "",
+        "### Branch effect categories",
+        "",
+        "| Effect | Count |",
+        "|---|---:|",
+    ]
+    for effect, count in sorted(conditional_logic["branch_effect_counts"].items()):
+        lines.append(f"| {_cell(effect)} | {count} |")
+    lines += [
+        "",
+        "Condition expressions and field references are static source evidence. The analyzer does not choose IF/ELSE or CASE outcomes; actual field values remain unknown without a matching runtime snapshot.",
         "",
         "## Heuristic cluster sensitivity",
         "",

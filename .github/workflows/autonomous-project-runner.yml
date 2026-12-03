@@ -4,7 +4,7 @@ name: NAV Autonomous Project Runner
 on:
   workflow_dispatch:
   push:
-    branches: [datascrip, main]
+    branches: [datascrip]
     paths:
       - ".github/workflows/autonomous-project-runner.yml"
       - ".github/workflows/nav-extended-entrypoint-validation.yml"
@@ -151,7 +151,10 @@ jobs:
                 core.notice("A Global Analysis run is already active; waiting for its artifact.");
                 return;
               }
-              await dispatch(workflows.globalAnalysis);
+              await dispatch(workflows.globalAnalysis, {
+                source_sha: sourceSha,
+                source_fingerprint: fingerprint
+              });
             }
 
             async function dispatchCandidateInventory() {

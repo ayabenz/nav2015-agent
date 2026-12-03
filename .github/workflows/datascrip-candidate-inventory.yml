@@ -164,6 +164,17 @@ jobs:
               key=lambda item: item.get("created_at", ""), reverse=True
           )
           fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          analysis_config = {
+              "global_fingerprint": fingerprint,
+              "max_depth": 2,
+              "max_nodes": 150,
+              "max_interprocedural_depth": 2,
+              "analyze_conditions": True,
+              "include_standard": False,
+          }
+          analysis_fingerprint = hashlib.sha256(
+              json.dumps(analysis_config, sort_keys=True, separators=(",", ":")).encode()
+          ).hexdigest()
           valid = {}
           checked = rejected = 0
           for artifact in manifests:
@@ -192,6 +203,8 @@ jobs:
                       raise ValueError("candidate ID mismatch")
                   if manifest.get("global_analysis_fingerprint") != fingerprint:
                       raise ValueError("Global Analysis fingerprint mismatch")
+                  if manifest.get("analysis_fingerprint") != analysis_fingerprint:
+                      raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
                   if manifest.get("zip_artifact_name") != expected_zip:
                       raise ValueError("ZIP artifact name mismatch")
                   zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
@@ -430,6 +443,7 @@ jobs:
       SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+      ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -581,7 +595,8 @@ jobs:
               metadata = {
                   "candidate_id": candidate_id,
                   "candidate_index": index,
-                  "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"]
+                  "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+                  "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"]
               }
               (output_dir / "candidate_metadata.json").write_text(
                   json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
@@ -810,6 +825,7 @@ jobs:
                       "candidate_id": candidate_id,
                       "candidate_index": index,
                       "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+                      "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
                       "zip_artifact_name": artifact_name,
                       "zip_artifact_id": int(uploaded_record["id"]),
                       "zip_file_name": zip_path.name,

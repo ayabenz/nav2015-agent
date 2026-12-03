@@ -120,6 +120,15 @@ jobs:
           ref: ${{ needs.prepare.outputs.source_sha }}
           fetch-depth: 0
 
+      - name: Checkout debug tooling from datascrip branch
+        uses: actions/checkout@v6
+        with:
+          ref: datascrip
+          path: .debug-tools
+          sparse-checkout: |
+            scripts/debug_trace_candidate.py
+          sparse-checkout-cone-mode: false
+
       - name: Verify immutable source revision
         run: |
           set -euo pipefail
@@ -145,8 +154,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e .
           python -m pip install "ruff>=0.11"
-          python -m ruff check scripts/debug_trace_candidate.py
-          python -m compileall -q scripts/debug_trace_candidate.py
+          python -m ruff check .debug-tools/scripts/debug_trace_candidate.py
+          python -m compileall -q .debug-tools/scripts/debug_trace_candidate.py
           nav-intel inventory --help | grep -q -- "--skip-global-analysis"
 
       - name: Trace exactly one candidate with live logs
@@ -158,7 +167,7 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p debug-output debug-logs
-          python scripts/debug_trace_candidate.py
+          python .debug-tools/scripts/debug_trace_candidate.py
 
       - name: Publish debug summary
         if: always()

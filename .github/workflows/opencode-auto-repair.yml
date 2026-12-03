@@ -25,7 +25,7 @@ on:
       - NAV Extended Entry-point Runtime Validation
       - NAV Datascrip Business Process Inventory
     types: [completed]
-    branches: [datascrip, main]
+    branches: [datascrip]
 
 # OpenCode edits a disposable workspace. The publisher validates the patch and
 # applies it to the latest datascrip HEAD. NVIDIA_API_KEY never reaches publisher.

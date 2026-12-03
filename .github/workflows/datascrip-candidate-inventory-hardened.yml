@@ -37,6 +37,7 @@ jobs:
       global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
+      reuse_count: ${{ steps.reuse.outputs.count }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -353,12 +354,12 @@ jobs:
           merge-multiple: false
 
       - name: Download reusable candidate artifact index
+        if: needs.prepare.outputs.reuse_count != '0'
         uses: actions/download-artifact@v7
         with:
           name: candidate-reuse-index-${{ github.run_id }}
           path: candidate-reuse-index
           merge-multiple: true
-          continue-on-error: true
 
       - name: Download reusable ZIPs referenced by validated manifests
         env:

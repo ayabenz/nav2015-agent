@@ -392,8 +392,30 @@ jobs:
             exit 0
           fi
           git commit -m "Update Datascrip candidate-level business process inventory"
-          git pull --rebase origin datascrip
-          git push origin HEAD:datascrip
+
+          pushed=false
+          for attempt in 1 2 3 4 5 6 7 8; do
+            echo "Push attempt $attempt/8: synchronize with latest origin/datascrip."
+            git fetch --no-tags origin datascrip
+            if ! git rebase origin/datascrip; then
+              git rebase --abort || true
+              echo "::error::Inventory commit conflicts with the latest datascrip branch; refusing to overwrite remote changes."
+              exit 1
+            fi
+            if git push origin HEAD:refs/heads/datascrip; then
+              pushed=true
+              echo "Inventory commit pushed successfully on attempt $attempt."
+              break
+            fi
+            if [ "$attempt" -lt 8 ]; then
+              sleep "$((attempt < 4 ? attempt : 4))"
+            fi
+          done
+
+          if [ "$pushed" != true ]; then
+            echo "::error::Could not push inventory commit after 8 concurrency-safe attempts; another workflow kept advancing datascrip."
+            exit 1
+          fi
 
       - name: Dispatch Autonomous Runner after successful candidate aggregation
         if: success()

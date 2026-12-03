@@ -130,9 +130,9 @@ def main() -> None:
         raise SystemExit("max_candidate_per_shard must be a positive integer")
     if shard_size < 1:
         raise SystemExit("max_candidate_per_shard must be greater than zero")
-    if shard_size > 10:
+    if shard_size > 25:
         raise SystemExit(
-            "max_candidate_per_shard cannot exceed 10; each worker uploads at most 20 candidate artifacts (ZIP and manifest)."
+            "max_candidate_per_shard cannot exceed 25; each worker uploads at most 50 candidate artifacts (ZIP and manifest)."
         )
 
     shard_count = (len(pending) + shard_size - 1) // shard_size

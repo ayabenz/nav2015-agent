@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import zipfile
+from pathlib import Path
+
+from scripts.workflows.build_candidate_inventory_summary import (
+    build_inventory_summary,
+    similarity_components,
+)
+
+
+def _write_candidate_zip(path: Path, candidate_id: str, trace: dict):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(
+            "candidate_metadata.json",
+            json.dumps({"candidate_id": candidate_id}),
+        )
+        archive.writestr(
+            "process_inventory.json",
+            json.dumps({"traces": {candidate_id: trace}}),
+        )
+
+
+def test_similarity_components_exposes_transitive_cluster_sensitivity():
+    nodes = ["Page 1", "Page 2", "Page 3", "Page 4"]
+    edges = [
+        {"left": "Page 1", "right": "Page 2", "jaccard_similarity": 0.8},
+        {"left": "Page 2", "right": "Page 3", "jaccard_similarity": 0.6},
+        {"left": "Page 3", "right": "Page 4", "jaccard_similarity": 0.3},
+    ]
+
+    result = similarity_components(nodes, edges, thresholds=(0.25, 0.7))
+
+    assert result[0]["cluster_count"] == 1
+    assert result[0]["largest_component_size"] == 4
+    assert result[1]["cluster_count"] == 1
+    assert result[1]["largest_component_size"] == 2
+
+
+def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
+    global_dir = tmp_path / "global-analysis"
+    results_dir = tmp_path / "candidate-results" / "reused"
+    output_dir = tmp_path / "reports"
+    global_dir.mkdir(parents=True)
+
+    catalog = {
+        "candidate_count": 2,
+        "total_candidate_count": 2,
+        "min_similarity": 0.25,
+        "candidates": [
+            {
+                "object": "Page 1", "type": "Page", "name": "Order Card",
+                "origin": "CUSTOM", "score": 90, "procedure_count": 0,
+                "reachable_procedure_count": 0, "table_ids": [],
+                "tables": [], "truncated": False, "unresolved_call_targets": [],
+                "domain_classification": {
+                    "primary_domain": "sales", "confidence": "moderate_heuristic",
+                    "operational_profile": {"role_hint": "read_or_inquiry_candidate"},
+                },
+            },
+            {
+                "object": "Codeunit 2", "type": "Codeunit", "name": "Posting",
+                "origin": "MODIFIED_STANDARD", "score": 80, "procedure_count": 1,
+                "reachable_procedure_count": 1, "table_ids": ["Table 36"],
+                "tables": [{"table": "Table 36", "name": "Sales Header"}],
+                "truncated": False, "unresolved_call_targets": [],
+                "domain_classification": {
+                    "primary_domain": "sales", "confidence": "moderate_heuristic",
+                    "operational_profile": {"role_hint": "posting_or_transaction_candidate"},
+                },
+            },
+        ],
+        "similarities": [
+            {"left": "Page 1", "right": "Codeunit 2", "jaccard_similarity": 0.8}
+        ],
+        "clusters": [{
+            "members": ["Page 1", "Codeunit 2"],
+            "shared_table_universe": ["Table 36"],
+        }],
+    }
+    catalog_bytes = json.dumps(catalog).encode()
+    (global_dir / "candidate_catalog.json").write_bytes(catalog_bytes)
+    (global_dir / "manifest.json").write_text(json.dumps({
+        "complete": True,
+        "source_fingerprint": "fingerprint-1",
+        "files": {"candidate_catalog.json": hashlib.sha256(catalog_bytes).hexdigest()},
+    }), encoding="utf-8")
+
+    manifest = {
+        "global_analysis_fingerprint": "fingerprint-1",
+        "source_sha": "source-1",
+        "analysis_fingerprint": "analysis-1",
+        "total_candidate_count": 2,
+        "completed_candidate_count": 2,
+        "remaining_candidate_count": 0,
+        "candidates": {
+            "Page 1": {
+                "candidate_id": "Page 1", "status": "completed",
+                "trace_status": "generated", "procedure_count": 0,
+                "report": "candidates/Page_1.md",
+            },
+            "Codeunit 2": {
+                "candidate_id": "Codeunit 2", "status": "completed",
+                "trace_status": "generated", "procedure_count": 1,
+                "report": "candidates/Codeunit_2.md",
+            },
+        },
+    }
+    manifest_path = tmp_path / "candidate_manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    _write_candidate_zip(results_dir / "Page_1" / "Page_1.zip", "Page 1", {
+        "status": "generated", "analysis_kind": "object_structure",
+        "evidence_class": "metadata_only", "procedure_count": 0,
+    })
+    _write_candidate_zip(results_dir / "Codeunit_2" / "Codeunit_2.zip", "Codeunit 2", {
+        "status": "generated", "analysis_kind": "candidate_trace",
+        "procedure_count": 1,
+    })
+
+    summary = build_inventory_summary(
+        global_dir, manifest_path, tmp_path / "candidate-results", output_dir
+    )
+
+    assert summary["total_candidate_count"] == 2
+    assert summary["trace_status_counts"] == {"generated": 2}
+    assert summary["analysis_kind_counts"] == {
+        "candidate_trace": 1, "object_structure": 1
+    }
+    assert summary["evidence_class_counts"] == {"metadata_only": 1, "not_specified": 1}
+    assert summary["quality"]["trace_procedure_count_zero"] == 1
+    assert summary["cluster_analysis"]["default_largest_cluster_size"] == 2
+    assert (output_dir / "candidate_inventory_summary.md").is_file()
+    assert (output_dir / "candidate_inventory_summary.json").is_file()

@@ -75,7 +75,7 @@ jobs:
               /^scripts\/verify_inventory_fingerprint\.py$/,
               /^\.github\/workflows\/datascrip-(global-analysis|inventory-parallel|candidate-inventory-hardened)\.yml$/,
               /^scripts\/run_candidate_inventory_shard\.py$/,
-              /^scripts\/workflows\/(plan_candidate_matrix|validate_reusable_manifests|download_reusable_zips|merge_candidate_results|inventory_utils)\.py$/,
+              /^scripts\/workflows\/(plan_candidate_matrix|validate_reusable_manifests|download_reusable_zips|download_current_run_candidate_zips|merge_candidate_results|inventory_utils|build_candidate_inventory_summary)\.py$/,
             ];
             const event = context.eventName;
             const completed = context.payload.workflow_run;

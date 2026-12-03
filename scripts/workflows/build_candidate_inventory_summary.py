@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Build a consolidated, evidence-qualified index of all candidate traces."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import zipfile
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+DEFAULT_THRESHOLDS = (0.25, 0.35, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)
+
+
+def _slug(value: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "nav_process"
+
+
+def _cell(value: Any) -> str:
+    return str(value if value is not None else "").replace("|", "\\|").replace("\n", " ")
+
+
+def similarity_components(
+    candidate_nodes: list[str],
+    similarities: list[dict[str, Any]],
+    thresholds: tuple[float, ...] = DEFAULT_THRESHOLDS,
+) -> list[dict[str, Any]]:
+    """Measure connected-component sensitivity without asserting process boundaries."""
+    node_set = set(candidate_nodes)
+    results = []
+    for threshold in thresholds:
+        parent = {node: node for node in candidate_nodes}
+
+        def find(node: str) -> str:
+            while parent[node] != node:
+                parent[node] = parent[parent[node]]
+                node = parent[node]
+            return node
+
+        edge_count = 0
+        for edge in similarities:
+            left, right = str(edge.get("left", "")), str(edge.get("right", ""))
+            if left not in node_set or right not in node_set:
+                continue
+            try:
+                score = float(edge.get("jaccard_similarity", 0.0))
+            except (TypeError, ValueError):
+                continue
+            if score < threshold:
+                continue
+            edge_count += 1
+            left_root, right_root = find(left), find(right)
+            if left_root != right_root:
+                parent[right_root] = left_root
+
+        groups: dict[str, list[str]] = {}
+        for node in candidate_nodes:
+            groups.setdefault(find(node), []).append(node)
+        sizes = sorted((len(members) for members in groups.values()), reverse=True)
+        non_singletons = [size for size in sizes if size >= 2]
+        results.append({
+            "threshold": threshold,
+            "pairwise_edge_count": edge_count,
+            "component_count": len(groups),
+            "cluster_count": len(non_singletons),
+            "clustered_candidate_count": sum(non_singletons),
+            "largest_component_size": max(sizes, default=0),
+            "largest_component_sizes": sizes[:10],
+        })
+    return results
+
+
+def _read_trace(candidate_zip: Path, candidate_id: str) -> dict[str, Any]:
+    with zipfile.ZipFile(candidate_zip) as archive:
+        matches = [
+            name for name in archive.namelist()
+            if not name.endswith("/") and name.endswith("process_inventory.json")
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                f"{candidate_id}: expected one process_inventory.json in {candidate_zip}; "
+                f"found {len(matches)}"
+            )
+        payload = json.loads(archive.read(matches[0]))
+        traces = payload.get("traces", {})
+        trace = traces.get(candidate_id)
+        if trace is None:
+            for key, value in traces.items():
+                if str(key).casefold() == candidate_id.casefold():
+                    trace = value
+                    break
+        if not isinstance(trace, dict):
+            raise ValueError(f"{candidate_id}: trace entry is missing from {candidate_zip}")
+        metadata_names = [
+            name for name in archive.namelist()
+            if not name.endswith("/") and name.endswith("candidate_metadata.json")
+        ]
+        if len(metadata_names) == 1:
+            metadata = json.loads(archive.read(metadata_names[0]))
+            metadata_id = metadata.get("candidate_id")
+            if metadata_id and str(metadata_id).casefold() != candidate_id.casefold():
+                raise ValueError(
+                    f"{candidate_id}: candidate ZIP metadata identifies {metadata_id}"
+                )
+        return trace
+
+
+def _top_tables(candidates: list[dict[str, Any]], member_ids: list[str]) -> list[dict[str, Any]]:
+    members = set(member_ids)
+    counts: Counter[str] = Counter()
+    names: dict[str, str] = {}
+    for candidate in candidates:
+        if candidate["object"] not in members:
+            continue
+        for table in candidate.get("tables", []):
+            table_id = str(table.get("table") or "")
+            if not table_id:
+                continue
+            counts[table_id] += 1
+            if table.get("name"):
+                names[table_id] = str(table["name"])
+    return [
+        {"table": table_id, "name": names.get(table_id, "unknown"), "candidate_count": count}
+        for table_id, count in counts.most_common(20)
+    ]
+
+
+def build_inventory_summary(
+    global_analysis_dir: Path,
+    candidate_manifest_path: Path,
+    candidate_results_dir: Path,
+    output_dir: Path,
+) -> dict[str, Any]:
+    global_manifest_path = global_analysis_dir / "manifest.json"
+    catalog_path = global_analysis_dir / "candidate_catalog.json"
+    if not global_manifest_path.is_file() or not catalog_path.is_file():
+        raise FileNotFoundError("Verified Global Analysis manifest/catalog are required")
+
+    global_manifest = json.loads(global_manifest_path.read_text(encoding="utf-8"))
+    catalog_digest = hashlib.sha256(catalog_path.read_bytes()).hexdigest()
+    expected_digest = global_manifest.get("files", {}).get("candidate_catalog.json")
+    if global_manifest.get("complete") is not True or catalog_digest != expected_digest:
+        raise ValueError("Global Analysis candidate catalog is incomplete or checksum-invalid")
+
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    manifest = json.loads(candidate_manifest_path.read_text(encoding="utf-8"))
+    fingerprint = str(manifest.get("global_analysis_fingerprint") or "")
+    if not fingerprint or fingerprint != str(global_manifest.get("source_fingerprint") or ""):
+        raise ValueError("Candidate manifest and Global Analysis fingerprints do not match")
+
+    catalog_candidates = catalog.get("candidates", [])
+    manifest_candidates = manifest.get("candidates", {})
+    catalog_by_id = {str(item["object"]): item for item in catalog_candidates}
+    if len(catalog_by_id) != len(catalog_candidates):
+        raise ValueError("Global Analysis candidate catalog contains duplicate object IDs")
+    if set(catalog_by_id) != set(manifest_candidates):
+        missing_catalog = sorted(set(manifest_candidates) - set(catalog_by_id))
+        missing_manifest = sorted(set(catalog_by_id) - set(manifest_candidates))
+        raise ValueError(
+            "Candidate coverage mismatch; "
+            f"missing_catalog={missing_catalog[:10]}, missing_manifest={missing_manifest[:10]}"
+        )
+    total = int(manifest.get("total_candidate_count", 0))
+    if total != len(catalog_candidates) or total != len(manifest_candidates):
+        raise ValueError(
+            f"Candidate total mismatch: manifest={total}, catalog={len(catalog_candidates)}"
+        )
+
+    rows: list[dict[str, Any]] = []
+    trace_statuses: Counter[str] = Counter()
+    analysis_kinds: Counter[str] = Counter()
+    evidence_classes: Counter[str] = Counter()
+    mismatches: list[str] = []
+    for candidate_id in sorted(catalog_by_id, key=lambda value: value.casefold()):
+        candidate = catalog_by_id[candidate_id]
+        record = manifest_candidates[candidate_id]
+        if record.get("status") != "completed":
+            raise ValueError(f"{candidate_id}: candidate registry status is not completed")
+        candidate_slug = _slug(candidate_id)
+        zip_matches = list(candidate_results_dir.rglob(f"{candidate_slug}.zip"))
+        if len(zip_matches) != 1:
+            raise ValueError(
+                f"{candidate_id}: expected one reusable/current candidate ZIP; "
+                f"found {len(zip_matches)}"
+            )
+        trace = _read_trace(zip_matches[0], candidate_id)
+        trace_status = str(trace.get("status") or "unknown")
+        manifest_trace_status = str(record.get("trace_status") or "unknown")
+        if trace_status != manifest_trace_status:
+            mismatches.append(
+                f"{candidate_id}: ZIP trace={trace_status}, manifest={manifest_trace_status}"
+            )
+        analysis_kind = str(trace.get("analysis_kind") or "not_specified")
+        evidence_class = str(trace.get("evidence_class") or "not_specified")
+        trace_statuses[trace_status] += 1
+        analysis_kinds[analysis_kind] += 1
+        evidence_classes[evidence_class] += 1
+
+        classification = candidate.get("domain_classification") or {}
+        operational = classification.get("operational_profile") or {}
+        rows.append({
+            "object": candidate_id,
+            "name": candidate.get("name"),
+            "type": candidate.get("type"),
+            "origin": candidate.get("origin"),
+            "score": candidate.get("score"),
+            "domain": classification.get("primary_domain") or "unclassified",
+            "domain_confidence": classification.get("confidence") or "unknown",
+            "role_hint": operational.get("role_hint") or "undetermined",
+            "indexed_procedure_count": int(candidate.get("procedure_count") or 0),
+            "reachable_procedure_count": int(candidate.get("reachable_procedure_count") or 0),
+            "trace_procedure_count": int(record.get("procedure_count") or 0),
+            "table_count": len(candidate.get("table_ids", [])),
+            "truncated": bool(candidate.get("truncated", False)),
+            "unresolved_call_target_count": len(candidate.get("unresolved_call_targets", [])),
+            "trace_status": trace_status,
+            "analysis_kind": analysis_kind,
+            "evidence_class": evidence_class,
+            "report": record.get("report"),
+        })
+
+    if mismatches:
+        raise ValueError("Candidate trace/manifest status mismatches: " + "; ".join(mismatches[:10]))
+
+    by_type = Counter(row["type"] for row in rows)
+    by_origin = Counter(row["origin"] for row in rows)
+    by_domain = Counter(row["domain"] for row in rows)
+    by_role = Counter(row["role_hint"] for row in rows)
+    by_status = Counter(row["trace_status"] for row in rows)
+    zero_indexed = sum(row["indexed_procedure_count"] == 0 for row in rows)
+    zero_reachable = sum(row["reachable_procedure_count"] == 0 for row in rows)
+    zero_trace = sum(row["trace_procedure_count"] == 0 for row in rows)
+    truncated = sum(row["truncated"] for row in rows)
+    unresolved_calls = sum(row["unresolved_call_target_count"] for row in rows)
+
+    candidate_nodes = [str(item["object"]) for item in catalog_candidates]
+    similarities = catalog.get("similarities", [])
+    sensitivity = similarity_components(candidate_nodes, similarities)
+    default_threshold = float(catalog.get("min_similarity", 0.25))
+    stored_clusters = catalog.get("clusters", [])
+    largest_cluster = max(stored_clusters, key=lambda item: len(item.get("members", [])), default={})
+    largest_members = [str(item) for item in largest_cluster.get("members", [])]
+    shared_tables = _top_tables(catalog_candidates, largest_members)
+
+    ranked = sorted(
+        rows,
+        key=lambda row: (-int(row["score"] or 0), row["object"].casefold()),
+    )
+    summary = {
+        "schema_version": 1,
+        "company": "PT DATASCRIP",
+        "global_analysis_fingerprint": fingerprint,
+        "source_sha": manifest.get("source_sha"),
+        "analysis_fingerprint": manifest.get("analysis_fingerprint"),
+        "total_candidate_count": total,
+        "completed_candidate_count": int(manifest.get("completed_candidate_count", 0)),
+        "remaining_candidate_count": int(manifest.get("remaining_candidate_count", 0)),
+        "trace_status_counts": dict(sorted(by_status.items())),
+        "analysis_kind_counts": dict(sorted(analysis_kinds.items())),
+        "evidence_class_counts": dict(sorted(evidence_classes.items())),
+        "candidate_type_counts": dict(sorted(by_type.items())),
+        "candidate_origin_counts": dict(sorted(by_origin.items())),
+        "domain_hint_counts": dict(sorted(by_domain.items())),
+        "role_hint_counts": dict(sorted(by_role.items())),
+        "quality": {
+            "indexed_procedure_count_zero": zero_indexed,
+            "reachable_procedure_count_zero": zero_reachable,
+            "trace_procedure_count_zero": zero_trace,
+            "truncated_candidate_count": truncated,
+            "unresolved_call_target_count": unresolved_calls,
+            "trace_manifest_mismatch_count": len(mismatches),
+        },
+        "cluster_analysis": {
+            "method": "connected components of pairwise Jaccard similarity between bounded CALL-reachable Table sets",
+            "default_threshold": default_threshold,
+            "default_cluster_count": len(stored_clusters),
+            "default_largest_cluster_size": len(largest_members),
+            "default_largest_cluster_members_sample": largest_members[:20],
+            "default_largest_cluster_shared_tables": shared_tables,
+            "sensitivity": sensitivity,
+            "semantics": "heuristic related-candidate groups only; not confirmed business-process boundaries",
+        },
+        "candidates": rows,
+        "top_ranked_candidates": ranked[:50],
+        "semantics": {
+            "evidence": "static NAV source declarations and dependency-graph relationships",
+            "runtime_executed": False,
+            "business_process_validated": False,
+            "domain_and_role_hints": "heuristic source vocabulary and indexed Table usage",
+            "candidate_clusters": "heuristic connected components; shared master Tables can merge unrelated workflows",
+        },
+    }
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    json_path = output_dir / "candidate_inventory_summary.json"
+    markdown_path = output_dir / "candidate_inventory_summary.md"
+    json_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    lines = [
+        "# Datascrip — Consolidated Candidate Inventory",
+        "",
+        "> Static source/dependency analysis. This report consolidates candidate traces; it does not confirm runtime execution or end-to-end business-process boundaries.",
+        "",
+        "## Coverage",
+        "",
+        f"- Global Analysis fingerprint: {fingerprint}",
+        f"- Candidates: {total}",
+        f"- Completed: {summary['completed_candidate_count']}",
+        f"- Remaining: {summary['remaining_candidate_count']}",
+        f"- Trace statuses: {', '.join(f'{key}={value}' for key, value in sorted(by_status.items()))}",
+        "",
+        "## Candidate distribution",
+        "",
+        "| Dimension | Count |",
+        "|---|---:|",
+    ]
+    for title, counts in (
+        ("Object type", by_type),
+        ("Company origin", by_origin),
+        ("Domain hint", by_domain),
+        ("Role hint", by_role),
+        ("Analysis kind", analysis_kinds),
+        ("Evidence class", evidence_classes),
+    ):
+        for key, value in sorted(counts.items()):
+            lines.append(f"| {title}: {_cell(key)} | {value} |")
+    lines += [
+        "",
+        "## Trace coverage quality",
+        "",
+        "| Measure | Count |",
+        "|---|---:|",
+        f"| Zero indexed procedures | {zero_indexed} |",
+        f"| Zero reachable procedures | {zero_reachable} |",
+        f"| Zero procedures in candidate trace | {zero_trace} |",
+        f"| Truncated candidate traversals | {truncated} |",
+        f"| Unresolved CALL targets across candidates | {unresolved_calls} |",
+        "",
+        "A generated structural inventory is not equivalent to a procedure trace. Check the analysis kind and evidence class before treating an object as executable business logic.",
+        "",
+        "## Heuristic cluster sensitivity",
+        "",
+        "| Jaccard threshold | Pairwise links | Clusters (2+ members) | Candidates in clusters | Largest component |",
+        "|---:|---:|---:|---:|---:|",
+    ]
+    for item in sensitivity:
+        lines.append(
+            f"| {item['threshold']:.2f} | {item['pairwise_edge_count']} | "
+            f"{item['cluster_count']} | {item['clustered_candidate_count']} | "
+            f"{item['largest_component_size']} |"
+        )
+    lines += [
+        "",
+        f"At the configured threshold of {default_threshold:.2f}, the largest connected component contains {len(largest_members)} candidates. This is a transitive similarity component, not a single business process.",
+        "",
+        "### Most common Tables inside the largest component",
+        "",
+        "| Table | Name | Candidate count |",
+        "|---|---|---:|",
+    ]
+    for table in shared_tables[:15]:
+        lines.append(
+            f"| {_cell(table['table'])} | {_cell(table['name'])} | {table['candidate_count']} |"
+        )
+    lines += [
+        "",
+        "## Highest-ranked candidates",
+        "",
+        "| Candidate | Origin | Score | Domain hint | Role hint | Reachable procedures | Tables | Trace | Report |",
+        "|---|---|---:|---|---|---:|---:|---|---|",
+    ]
+    for row in ranked[:50]:
+        report = str(row.get("report") or "")
+        report_cell = f"[open]({report})" if report else "not available"
+        lines.append(
+            f"| {_cell(row['object'])} — {_cell(row.get('name'))} | "
+            f"{_cell(row.get('origin'))} | {row.get('score') or 0} | "
+            f"{_cell(row['domain'])} | {_cell(row['role_hint'])} | "
+            f"{row['reachable_procedure_count']} | {row['table_count']} | "
+            f"{_cell(row['trace_status'])} | {report_cell} |"
+        )
+    lines += [
+        "",
+        "## Interpretation limits",
+        "",
+        "- Candidate scores, domain hints and role hints prioritize investigation; they are not confirmed business classifications.",
+        "- Shared Table usage and connected components do not prove that candidates belong to one end-to-end workflow.",
+        "- Static CALL edges do not prove runtime invocation; dynamic RUN, UI actions, event dispatch, Job Queue execution and field-trigger firing need separate evidence.",
+        "- Zero-procedure candidates may still have structural, UI-navigation, trigger or other entry-point evidence; inspect their analysis kind and evidence class.",
+        "- Runtime field values and IF/ELSE/CASE outcomes remain unknown without a matching runtime snapshot.",
+        "",
+        "## Candidate-level index",
+        "",
+        "All candidate rows, evidence classifications, trace status and report paths are available in the companion candidate_inventory_summary.json.",
+        "",
+    ]
+    markdown_path.write_text("\n".join(lines), encoding="utf-8")
+    print(
+        f"Consolidated candidate inventory: {total} candidates; "
+        f"{summary['completed_candidate_count']} completed; "
+        f"{len(stored_clusters)} default heuristic clusters; "
+        f"largest component={len(largest_members)}.",
+        flush=True,
+    )
+    return summary
+
+
+def main() -> None:
+    root = Path("reports/datascrip/business_process")
+    build_inventory_summary(
+        Path("global-analysis"),
+        root / "candidate_manifest.json",
+        Path("candidate-results"),
+        root,
+    )
+
+
+if __name__ == "__main__":
+    main()

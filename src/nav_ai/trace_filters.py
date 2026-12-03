@@ -71,6 +71,16 @@ def analyze_trace_filter_edges(
 
     for edge in edges:
         item = {**edge, "status": "unavailable", "caller_filter_effect_map": {}}
+        # Object-level -> procedure-level edges are synthetic trace entrypoints,
+        # not procedure CALL sites and must not be parsed as Object.Procedure.
+        if "." not in edge["src"] or "." not in edge["dst"]:
+            item.update({
+                "status": "object_entrypoint",
+                "reason": "object_level_graph_node_is_not_a_procedure_callsite",
+                "runtime_evaluated": False,
+            })
+            edge_info.append(item)
+            continue
         try:
             caller = context_for(edge["src"])
             callee = context_for(edge["dst"])

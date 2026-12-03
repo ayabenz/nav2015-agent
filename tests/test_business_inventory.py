@@ -376,3 +376,46 @@ def test_object_structure_report_preserves_zero_procedure_page_metadata(tmp_path
     assert (tmp_path / "Page_60030.md").is_file()
     assert (tmp_path / "Page_60030.json").is_file()
     assert "Warehouse Card" in (tmp_path / "Page_60030.md").read_text(encoding="utf-8")
+
+
+def test_inventory_uses_structural_source_fallback_for_zero_procedure_page(tmp_path):
+    graph = make_graph()
+    graph.executescript("DELETE FROM edges; DELETE FROM table_usage; DELETE FROM procedures; DELETE FROM objects;")
+    graph.execute(
+        "INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("Page 60031", "Page", 60031, "Warehouse Card", "CUSTOM", 0, 1, 0, 0, 0),
+    )
+    (tmp_path / "page60031.txt").write_text(
+        """OBJECT Page 60031 Warehouse Card
+{
+  PROPERTIES
+  {
+    SourceTable=27;
+  }
+  CONTROLS
+  {
+    { 1; 0; Group }
+    {
+      CaptionML=ENU=General;
+    }
+  }
+}
+""",
+        encoding="utf-8",
+    )
+    output = tmp_path / "reports" / "datascrip" / "business_process"
+
+    result = generate_business_process_inventory(
+        graph, make_symbols(), [str(tmp_path)], output,
+        limit=1, max_depth=2, analyze_conditions=False,
+    )
+
+    trace = result["traces"]["Page 60031"]
+    assert trace["status"] == "generated"
+    assert trace["analysis_kind"] == "object_structure"
+    assert trace["evidence_class"] in {"structural_source_evidence", "metadata_only"}
+    report = __import__("json").loads(
+        (output / "objects" / "Page_60031.json").read_text(encoding="utf-8")
+    )
+    assert report["semantics"]["business_process_confirmed"] is False
+    assert report["object"]["id"] == 60031

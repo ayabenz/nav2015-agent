@@ -157,6 +157,7 @@ def main() -> None:
         out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
         out.write("source_sha=" + source_sha + "\n")
         out.write("candidate_count=" + str(len(candidates)) + "\n")
+        out.write("pending_count=" + str(len(pending)) + "\n")
         out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
 
     print(f"Candidate catalog: {len(candidates)}")

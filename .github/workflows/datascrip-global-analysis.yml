@@ -48,7 +48,15 @@ jobs:
           cache: pip
       - name: Install NAV AI project
         run: python -m pip install -e ".[dev]"
+      - name: Restore immutable Global Analysis computation cache
+        id: global_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: global-analysis/
+          key: nav-datascrip-global-analysis-${{ inputs.source_fingerprint }}
+
       - name: Build company-wide analysis exactly once
+        if: steps.global_cache.outputs.cache-hit != 'true'
         run: |
           nav-intel --company datascrip inventory \
             --source-root "data/input/datascrip/datascrip.zip" \
@@ -57,6 +65,31 @@ jobs:
             --max-interprocedural-depth 1 \
             --global-analysis-only \
             --output-dir "global-analysis"
+
+      - name: Validate cached or freshly built Global Analysis outputs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          required = [
+              "entrypoints.json", "entrypoint_bodies.json", "entrypoint_call_mapping.json",
+              "extended_entrypoints.json", "invocation_graph.json", "invocation_coverage.json",
+              "object_entrypoint_coverage.json", "entrypoint_traces.json", "call_graph_index.json",
+              "global_analysis_summary.json", "candidate_catalog.json",
+          ]
+          root = Path("global-analysis")
+          missing = [name for name in required if not (root / name).is_file() or (root / name).stat().st_size == 0]
+          if missing:
+              raise SystemExit("Global Analysis cache/output is incomplete: " + ", ".join(missing))
+          print(f"Validated {len(required)} Global Analysis files.")
+          PY
+
+      - name: Save immutable Global Analysis computation cache
+        if: steps.global_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: global-analysis/
+          key: nav-datascrip-global-analysis-${{ inputs.source_fingerprint }}
+
       - name: Write immutable artifact manifest and checksums
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}

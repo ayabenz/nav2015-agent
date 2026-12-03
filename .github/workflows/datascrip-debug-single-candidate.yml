@@ -207,6 +207,7 @@ jobs:
                   '        node = queue.popleft()\n'
                   '        queue_processed += 1\n'
                   '        depth = depth_by_node[node]\n'
+                  '        node_started = time.monotonic()\n'
                   '        targets = adjacency.get(node, [])\n'
                   '        trace_log(f"CALL GRAPH NODE START: {node}; depth={depth}; processed={queue_processed}; queue_remaining={len(queue)}; outgoing_calls={len(targets)}")\n'
                   '        current_object = node.rsplit(".", 1)[0] if "." in node else node\n'
@@ -214,14 +215,16 @@ jobs:
                   '        if depth >= max_depth:\n'
                   '            trace_log(f"CALL GRAPH NODE COMPLETE: {node}; skipped_expansion=max_depth")\n'
                   '            continue\n'
-                  '        for target in targets:\n'
+                  '        for target_index, target in enumerate(targets, 1):\n'
+                  '            if target_index == 1 or target_index % 1000 == 0:\n'
+                  '                trace_log(f"CALL GRAPH EDGE SCAN: {node}; scanned={target_index}/{len(targets)}; discovered_nodes={len(depth_by_node)}")\n'
               ),
               (
                   '            queue.append(target)\n'
                   '\n'
                   '    wanted_objects: set[tuple[str, int]] = set()\n',
                   '            queue.append(target)\n'
-                  '        trace_log(f"CALL GRAPH NODE COMPLETE: {node}; discovered_nodes={len(depth_by_node)}; queue_remaining={len(queue)}")\n'
+                  '        trace_log(f"CALL GRAPH NODE COMPLETE: {node}; scanned_edges={len(targets)}; discovered_nodes={len(depth_by_node)}; queue_remaining={len(queue)}; elapsed={time.monotonic()-node_started:.2f}s")\n'
                   '    trace_log(f"CALL GRAPH BFS COMPLETE: processed_nodes={queue_processed}; discovered_nodes={len(depth_by_node)}; unresolved_targets={len(unresolved_call_targets)}; truncated={truncated}")\n'
                   '\n'
                   '    wanted_objects: set[tuple[str, int]] = set()\n'

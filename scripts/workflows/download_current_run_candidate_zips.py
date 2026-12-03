@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Download every candidate-result artifact produced by the current workflow run.
+
+The GitHub download-artifact action's pattern-based aggregate download did not
+reliably surface every candidate ZIP in large runs. This downloader explicitly
+paginates the run-artifact API and verifies the expected pending-candidate count.
+"""
+from __future__ import annotations
+
+import concurrent.futures
+import io
+import json
+import os
+import urllib.request
+import zipfile
+from pathlib import Path
+from typing import Callable
+
+try:
+    from .inventory_utils import download_artifact, slug
+except ImportError:  # direct script execution from the workflow runner
+    from inventory_utils import download_artifact, slug
+
+
+def collect_candidate_artifacts(
+    fetch_page: Callable[[int], dict], *, per_page: int = 100
+) -> list[dict]:
+    """Collect all non-expired candidate-result artifacts across API pages."""
+    if per_page < 1:
+        raise ValueError("per_page must be positive")
+
+    selected: list[dict] = []
+    seen_ids: set[int] = set()
+    page = 1
+    while True:
+        payload = fetch_page(page)
+        artifacts = payload.get("artifacts", [])
+        if not isinstance(artifacts, list):
+            raise ValueError(f"Invalid artifact list on page {page}")
+        for artifact in artifacts:
+            name = str(artifact.get("name", ""))
+            if not name.startswith("candidate-result-") or artifact.get("expired"):
+                continue
+            artifact_id = int(artifact["id"])
+            if artifact_id in seen_ids:
+                continue
+            seen_ids.add(artifact_id)
+            selected.append(artifact)
+        if len(artifacts) < per_page:
+            break
+        page += 1
+
+    selected.sort(key=lambda item: str(item["name"]))
+    names = [str(item["name"]) for item in selected]
+    if len(names) != len(set(names)):
+        raise ValueError("Duplicate candidate-result artifact names in current run")
+    return selected
+
+
+def _download_one(
+    artifact: dict, destination: Path, downloader: Callable[[int], bytes]
+) -> tuple[str, int]:
+    name = str(artifact["name"])
+    candidate_slug = name.removeprefix("candidate-result-")
+    if not candidate_slug or slug(candidate_slug) != candidate_slug:
+        raise ValueError(f"Unsafe candidate artifact name: {name}")
+
+    outer_bytes = downloader(int(artifact["id"]))
+    with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+        members = [
+            member
+            for member in outer.namelist()
+            if not member.endswith("/") and member.lower().endswith(".zip")
+        ]
+        if len(members) != 1:
+            raise ValueError(
+                f"{name}: expected exactly one nested candidate ZIP; found {members[:5]}"
+            )
+        candidate_zip = outer.read(members[0])
+
+    target_dir = destination / candidate_slug
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / f"{candidate_slug}.zip"
+    target.write_bytes(candidate_zip)
+    return name, len(candidate_zip)
+
+
+def download_candidate_artifacts(
+    artifacts: list[dict],
+    destination: Path,
+    *,
+    expected_count: int,
+    downloader: Callable[[int], bytes] = download_artifact,
+    max_workers: int = 10,
+) -> int:
+    if len(artifacts) != expected_count:
+        raise RuntimeError(
+            "Current-run candidate artifact count mismatch: "
+            f"expected={expected_count}, discovered={len(artifacts)}. "
+            "Refusing to publish a partial candidate registry."
+        )
+    if not artifacts:
+        print("[current-run ZIP] No pending candidates produced artifacts.")
+        return 0
+
+    destination.mkdir(parents=True, exist_ok=True)
+    workers = max(1, min(max_workers, len(artifacts)))
+    completed = 0
+    failures: list[tuple[str, Exception]] = []
+    total_bytes = 0
+    print(
+        f"[current-run ZIP] Downloading {len(artifacts)} artifacts; "
+        f"max_workers={workers}",
+        flush=True,
+    )
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = {
+            executor.submit(_download_one, artifact, destination, downloader): artifact
+            for artifact in artifacts
+        }
+        for future in concurrent.futures.as_completed(futures):
+            artifact = futures[future]
+            name = str(artifact["name"])
+            try:
+                _, size = future.result()
+                completed += 1
+                total_bytes += size
+                if completed == 1 or completed % 25 == 0 or completed == len(artifacts):
+                    print(
+                        f"[current-run ZIP] PROGRESS {completed}/{len(artifacts)} "
+                        f"verified_bytes={total_bytes}",
+                        flush=True,
+                    )
+            except Exception as exc:
+                failures.append((name, exc))
+                print(
+                    f"[current-run ZIP] FAILED {name}: {type(exc).__name__}: {exc}",
+                    flush=True,
+                )
+
+    if failures:
+        details = "; ".join(
+            f"{name}: {type(exc).__name__}: {exc}" for name, exc in failures[:10]
+        )
+        raise RuntimeError(
+            f"{len(failures)} of {len(artifacts)} candidate ZIP downloads failed. {details}"
+        )
+    print(
+        f"[current-run ZIP] COMPLETE {completed}/{len(artifacts)}; "
+        f"verified_bytes={total_bytes}",
+        flush=True,
+    )
+    return completed
+
+
+def _fetch_artifact_page(page: int) -> dict:
+    repository = os.environ["GH_REPOSITORY"]
+    run_id = os.environ["GITHUB_RUN_ID"]
+    token = os.environ["GH_TOKEN"]
+    url = (
+        f"https://api.github.com/repos/{repository}/actions/runs/{run_id}/artifacts"
+        f"?per_page=100&page={page}"
+    )
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "nav2015-candidate-inventory",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"Invalid artifact API response on page {page}")
+    return payload
+
+
+def main() -> None:
+    expected_count = int(os.environ["EXPECTED_PENDING_COUNT"])
+    artifacts = collect_candidate_artifacts(_fetch_artifact_page)
+    print(
+        f"[current-run ZIP] discovered={len(artifacts)} "
+        f"expected_pending={expected_count}",
+        flush=True,
+    )
+    download_candidate_artifacts(
+        artifacts,
+        Path("candidate-results/current-run"),
+        expected_count=expected_count,
+    )
+
+
+if __name__ == "__main__":
+    main()

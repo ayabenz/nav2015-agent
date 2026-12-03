@@ -1,0 +1,163 @@
+name: Cleanup Datascrip Global Analysis and Inventory Artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview matching artifacts without deleting them"
+        required: true
+        type: boolean
+        default: true
+      confirmation:
+        description: 'Required only when dry_run is false: enter DELETE'
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cleanup-datascrip-analysis-inventory-artifacts
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Preview and delete Datascrip analysis and inventory artifacts
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const dryRun = String(context.payload.inputs?.dry_run ?? "true").toLowerCase() !== "false";
+            const confirmation = String(context.payload.inputs?.confirmation ?? "").trim();
+
+            if (!dryRun && confirmation !== "DELETE") {
+              core.setFailed('Deletion blocked. Set dry_run=false and enter exactly "DELETE" in confirmation.');
+              return;
+            }
+
+            // Scope is intentionally limited to artifacts created by the
+            // Datascrip Global Analysis, candidate inventory, and debug flows.
+            const prefixes = [
+              "nav-datascrip-global-",
+              "candidate-global-analysis-",
+              "candidate-python-env-",
+              "candidate-result-",
+              "candidate-manifest-",
+              "candidate-reuse-index-",
+              "candidate-worker-diagnostics-",
+              "nav-datascrip-debug-trace-",
+              "nav-datascrip-debug-finalization-",
+              "nav-inventory-python-env-",
+              "inventory-offset-"
+            ];
+            const exactNames = new Set([
+              "nav-datascrip-global-analysis",
+              "datascrip-business-process-inventory",
+              "datascrip-parallel-inventory-aggregate"
+            ]);
+
+            core.notice("Listing all repository artifacts (paginated)...");
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner, repo, per_page: 100 }
+            );
+
+            const matches = artifacts.filter(artifact =>
+              exactNames.has(artifact.name) ||
+              prefixes.some(prefix => artifact.name.startsWith(prefix))
+            );
+
+            const totalBytes = matches.reduce(
+              (sum, artifact) => sum + Number(artifact.size_in_bytes || 0), 0
+            );
+
+            core.notice("Mode: " + (dryRun ? "DRY RUN - no deletion" : "DELETE"));
+            core.notice("Artifacts scanned: " + artifacts.length);
+            core.notice("Matching Datascrip artifacts: " + matches.length);
+            core.notice("Matching artifact size: " + (totalBytes / 1024 / 1024).toFixed(2) + " MiB");
+
+            let deleted = 0;
+            let failed = 0;
+            let alreadyGone = 0;
+
+            for (let index = 0; index < matches.length; index++) {
+              const artifact = matches[index];
+              const size = Number(artifact.size_in_bytes || 0);
+              const line = (dryRun ? "[DRY RUN]" : "[DELETE]") +
+                " " + artifact.name +
+                " | id=" + artifact.id +
+                " | bytes=" + size +
+                " | created=" + artifact.created_at;
+              core.info(line);
+
+              if (dryRun) continue;
+
+              try {
+                await github.rest.actions.deleteArtifact({
+                  owner,
+                  repo,
+                  artifact_id: artifact.id
+                });
+                deleted++;
+                core.info("[DELETED] " + artifact.name + " | id=" + artifact.id);
+              } catch (error) {
+                if (error.status === 404) {
+                  alreadyGone++;
+                  core.warning("[ALREADY GONE] " + artifact.name + " | id=" + artifact.id);
+                } else {
+                  failed++;
+                  core.error("[DELETE FAILED] " + artifact.name + " | id=" + artifact.id +
+                    " | " + (error.message || String(error)));
+                }
+              }
+
+              if ((index + 1) % 50 === 0) {
+                core.notice("Deletion progress: " + (index + 1) + "/" + matches.length);
+              }
+            }
+
+            const rows = matches.map(artifact => {
+              const safeName = String(artifact.name).replace(/\|/g, "\\|");
+              const sizeMiB = (Number(artifact.size_in_bytes || 0) / 1024 / 1024).toFixed(2);
+              return "| " + safeName + " | " + artifact.id + " | " + sizeMiB + " |";
+            });
+
+            const summary = [
+              "# Datascrip Global Analysis and Inventory Artifact Cleanup",
+              "",
+              "- Mode: **" + (dryRun ? "DRY RUN" : "DELETE") + "**",
+              "- Artifacts scanned: " + artifacts.length,
+              "- Matching artifacts: " + matches.length,
+              "- Matching size: " + (totalBytes / 1024 / 1024).toFixed(2) + " MiB",
+              "- Deleted: " + deleted,
+              "- Already gone: " + alreadyGone,
+              "- Failed: " + failed,
+              "",
+              "## Matching artifacts",
+              "",
+              "| Artifact | Artifact ID | Size (MiB) |",
+              "|---|---:|---:|",
+              ...(rows.length ? rows : ["| _No matching artifacts_ | - | - |"]),
+              "",
+              "## Scope",
+              "",
+              "- Prefixes: " + prefixes.join(", "),
+              "- Exact names: " + Array.from(exactNames).join(", "),
+              "- GitHub Actions caches are not artifacts and are not deleted by this workflow."
+            ].join("\n");
+
+            await core.summary.addRaw(summary).write();
+
+            if (failed > 0) {
+              core.setFailed(failed + " artifact deletion(s) failed.");
+            } else if (dryRun) {
+              core.notice('Preview complete. Review the workflow summary, then rerun with dry_run=false and confirmation="DELETE".');
+            } else {
+              core.notice("Cleanup complete. Deleted " + deleted + " artifacts.");
+            }

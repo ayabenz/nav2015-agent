@@ -5,52 +5,44 @@ import hashlib
 import subprocess
 
 # Only semantic analysis inputs are read from the checked-out revision.
-REQUIRED_PATHS = (
+FIXED_PATHS = (
     "data/input/datascrip/datascrip.zip",
     "data/depgraph/datascrip/depgraph.db",
-    "src/nav_ai/business_inventory.py",
-    "src/nav_ai/source_discovery.py",
-    "src/nav_ai/process_mapping.py",
-    "src/nav_ai/process_discovery.py",
-    "src/nav_ai/intelligence.py",
-    "src/nav_ai/object_coverage.py",
-    "src/nav_ai/invocation_graph.py",
-    "src/nav_ai/entrypoint_extended.py",
-    "src/nav_ai/entrypoint_intelligence.py",
-    "src/nav_ai/entrypoint_call_mapping.py",
-    "src/nav_ai/entrypoint_bodies.py",
-    "src/nav_ai/entrypoint_tracing.py",
-    "src/nav_ai/process_classification.py",
-    "src/nav_ai/business_docs.py",
-    "src/nav_ai/branch_effects.py",
-    "src/nav_ai/control_flow.py",
-    "src/nav_ai/semantic_conditions.py",
     "pyproject.toml",
 )
+
 
 CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
 
 
 def calculate_fingerprint() -> str:
+    tracked = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", "HEAD"], text=True
+    ).splitlines()
+    paths = sorted(set(FIXED_PATHS).union(
+        path for path in tracked if path.startswith("src/nav_ai/") and path.endswith(".py")
+    ))
     entries = []
-    for path in REQUIRED_PATHS:
-        blob_sha = subprocess.check_output(
-            ["git", "rev-parse", f"HEAD:{path}"], text=True
-        ).strip()
+    for path in paths:
+        try:
+            blob_sha = subprocess.check_output(
+                ["git", "rev-parse", f"HEAD:{path}"], text=True, stderr=subprocess.DEVNULL
+            ).strip()
+        except subprocess.CalledProcessError as exc:
+            raise SystemExit(f"Required Global Analysis input is missing: {path}") from exc
         entries.append(f"{path}:{blob_sha}")
     payload = "|".join(sorted(entries)) + "|" + CONFIG
-    canonical = hashlib.sha256(payload.encode("utf-8")).hexdigest()
-    return canonical
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--expected", required=True)
+    parser.add_argument("--expected")
     args = parser.parse_args()
     actual = calculate_fingerprint()
-    if actual != args.expected:
+    if args.expected and actual != args.expected:
         raise SystemExit(f"Inventory fingerprint mismatch: expected {args.expected}, computed {actual}")
-    print(f"Verified Datascrip inventory fingerprint: {actual}")
+    print(actual)
     return 0
 
 

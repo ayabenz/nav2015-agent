@@ -19,11 +19,124 @@ from .entrypoint_call_mapping import map_entrypoint_calls
 from .entrypoint_extended import discover_extended_entrypoints, map_job_queue_snapshot
 from .object_coverage import build_object_entrypoint_coverage
 from .invocation_graph import build_invocation_graph, summarize_invocation_coverage
+from .parser import parse_nav_text
 
 
 def _slug(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "nav_process"
 
+
+
+def _write_object_structure_report(
+    candidate: dict[str, Any],
+    source_catalog: dict[tuple[str, int], list[dict[str, Any]]],
+    output_dir: Path,
+) -> dict[str, Any] | None:
+    """Write an exact-source structural inventory when no executable trace is available."""
+    node = str(candidate["object"])
+    try:
+        object_type, object_id = node.rsplit(" ", 1)
+        matches = source_catalog.get((object_type.casefold(), int(object_id)), [])
+    except (ValueError, TypeError):
+        return None
+    if len(matches) != 1:
+        return None
+    source = matches[0]
+    try:
+        parsed = parse_nav_text(source["raw_block"], source["source_path"])
+    except (ValueError, KeyError):
+        return None
+
+    counts = {
+        "property_count": len(parsed.get("properties", {})),
+        "field_count": len(parsed.get("fields", [])),
+        "key_count": len(parsed.get("keys", [])),
+        "control_count": len(parsed.get("controls", [])),
+        "action_count": len(parsed.get("actions", [])),
+        "trigger_declaration_count": len(parsed.get("triggers", [])),
+        "variable_count": len(parsed.get("variables", [])),
+        "procedure_count": len(parsed.get("procedures", [])),
+        "dependency_count": len(parsed.get("dependencies", [])),
+        "section_count": len(parsed.get("sections", {})),
+    }
+    executable_declarations = (
+        counts["action_count"] + counts["trigger_declaration_count"]
+        + counts["procedure_count"]
+    )
+    evidence_class = "structural_source_evidence" if executable_declarations else "metadata_only"
+    report = {
+        "schema_version": 1,
+        "analysis_kind": "object_structure",
+        "evidence_class": evidence_class,
+        "candidate": {
+            "object": node, "name": parsed["object"].get("name"),
+            "origin": candidate.get("origin"),
+        },
+        "source": {
+            "path": source.get("source_path"), "label": source.get("source_label"),
+            "object_line_offset": source.get("object_line_offset", 0),
+            "sha256": parsed.get("source", {}).get("sha256"),
+        },
+        "summary": counts,
+        "object": parsed["object"],
+        "sections": parsed.get("sections", {}),
+        "properties": parsed.get("properties", {}),
+        "fields": parsed.get("fields", []),
+        "keys": parsed.get("keys", []),
+        "controls": parsed.get("controls", []),
+        "actions": parsed.get("actions", []),
+        "trigger_declarations": parsed.get("triggers", []),
+        "variables": parsed.get("variables", []),
+        "procedures": parsed.get("procedures", []),
+        "dependencies": parsed.get("dependencies", []),
+        "semantics": {
+            "runtime_invoked": False, "runtime_executed": False,
+            "business_process_confirmed": False,
+            "meaning": "Exact-source NAV object structure was parsed. This is metadata/structural evidence, not proof of an executed business process.",
+            "limitations": [
+                "Trigger declarations are not proof that NAV invoked those triggers.",
+                "A declaration without an extracted body is not interpreted as executable behavior.",
+                "Object properties, fields, controls and dependencies do not establish runtime workflow order.",
+                "No branch outcome or runtime field value is inferred.",
+            ],
+        },
+    }
+    lines = [
+        f"# NAV Object Structure Inventory: {node}", "",
+        "> Exact-source structural inventory. This is not a confirmed business-process trace.", "",
+        "## Source provenance", "",
+        f"- Source: {source.get('source_label') or source.get('source_path')}",
+        f"- Evidence class: {evidence_class}",
+        f"- Object name: {parsed['object'].get('name') or 'unknown'}",
+        "", "## Structural summary", "",
+        "| Element | Count |", "|---|---:|",
+    ]
+    lines.extend(f"| {name.replace('_', ' ').title()} | {count} |" for name, count in counts.items())
+    for title, key in (
+        ("Properties", "properties"), ("Fields", "fields"), ("Keys", "keys"),
+        ("Controls", "controls"), ("Actions", "actions"),
+        ("Trigger declarations", "triggers"), ("Variables", "variables"),
+        ("Procedures", "procedures"), ("Object dependencies", "dependencies"),
+    ):
+        values = parsed.get(key, {})
+        if isinstance(values, dict):
+            entries = [f"- {name}: {value}" for name, value in values.items()]
+        else:
+            entries = [f"- {json.dumps(value, ensure_ascii=False, sort_keys=True)}" for value in values]
+        lines += ["", f"## {title}", ""]
+        lines.extend(entries or ["- None extracted"])
+    lines += [
+        "", "## Interpretation limits", "",
+        "- Static declarations do not prove invocation or runtime execution.",
+        "- No business-process sequence is asserted from object structure alone.",
+        "- Branch outcomes and field values are not evaluated.", "",
+    ]
+    slug = _slug(node)
+    (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (output_dir / f"{slug}.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return report
 
 def _write_ui_navigation_report(candidate: dict[str, Any], entries: list[dict[str, Any]], output_dir: Path) -> dict[str, Any]:
     """Write a source-backed report for candidates whose evidence is UI navigation, not CALL procedures."""
@@ -730,18 +843,55 @@ def generate_business_process_inventory(
                             "entrypoint_evidence_count": sum(entrypoint_report["summary"].values()),
                         }
                     else:
-                        error = "No reachable procedure source exports or supported source entry-point bodies resolved"
-                        failures[node] = {"error": error}
-                        traces[node] = {"status": "unavailable", "error": error, "report": f"objects/{_slug(node)}.md"}
+                        structure_report = _write_object_structure_report(
+                            candidate, source_catalog, objects_dir
+                        )
+                        if structure_report:
+                            traces[node] = {
+                                "status": "generated",
+                                "analysis_kind": "object_structure",
+                                "evidence_class": structure_report["evidence_class"],
+                                "report": f"objects/{_slug(node)}.md",
+                                "procedure_count": 0,
+                            }
+                        else:
+                            error = "No reachable procedure source exports or supported source entry-point bodies resolved"
+                            failures[node] = {"error": error}
+                            traces[node] = {"status": "unavailable", "error": error, "report": f"objects/{_slug(node)}.md"}
         except (ValueError, FileNotFoundError) as exc:
-            failures[node] = {"error": str(exc)}
-            _write_unavailable_candidate_report(candidate, str(exc), objects_dir)
-            traces[node] = {
-                "status": "unavailable",
-                "analysis_kind": "unavailable",
-                "error": str(exc),
-                "report": f"objects/{_slug(node)}.md",
-            }
+            entrypoint_report = _write_entrypoint_evidence_report(
+                candidate, entrypoint_bodies, entrypoint_call_mapping,
+                extended_entrypoints, objects_dir,
+            )
+            structure_report = (
+                None if entrypoint_report else
+                _write_object_structure_report(candidate, source_catalog, objects_dir)
+            )
+            if entrypoint_report:
+                traces[node] = {
+                    "status": "generated",
+                    "analysis_kind": "source_entrypoint_evidence",
+                    "report": f"objects/{_slug(node)}.md",
+                    "procedure_count": 0,
+                    "entrypoint_evidence_count": sum(entrypoint_report["summary"].values()),
+                }
+            elif structure_report:
+                traces[node] = {
+                    "status": "generated",
+                    "analysis_kind": "object_structure",
+                    "evidence_class": structure_report["evidence_class"],
+                    "report": f"objects/{_slug(node)}.md",
+                    "procedure_count": 0,
+                }
+            else:
+                failures[node] = {"error": str(exc)}
+                _write_unavailable_candidate_report(candidate, str(exc), objects_dir)
+                traces[node] = {
+                    "status": "unavailable",
+                    "analysis_kind": "unavailable",
+                    "error": str(exc),
+                    "report": f"objects/{_slug(node)}.md",
+                }
         duration = round(time.monotonic() - candidate_started, 2)
         candidate_timings[node] = {"duration_seconds": duration, "status": traces.get(node, {}).get("status", "unknown")}
         progress(f"candidate finished {candidate_index}/{len(mapping['candidates'])}: {node}; duration={duration:.2f}s; status={candidate_timings[node]['status']}")

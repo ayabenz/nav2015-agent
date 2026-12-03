@@ -128,18 +128,20 @@ jobs:
           sparse-checkout: |
             scripts/debug_trace_candidate.py
             src/nav_ai/assignment_flow.py
+            src/nav_ai/interprocedural.py
             src/nav_ai/record_filters.py
+            src/nav_ai/trace_interprocedural.py
             src/nav_ai/trace_filters.py
           sparse-checkout-cone-mode: false
 
-      - name: Overlay bounded assignment-flow fix from datascrip branch
+      - name: Overlay latest tracing and interprocedural fixes from datascrip branch
         run: |
           set -euo pipefail
-          test -s .debug-tools/src/nav_ai/assignment_flow.py
-          cp .debug-tools/src/nav_ai/assignment_flow.py src/nav_ai/assignment_flow.py
-          cp .debug-tools/src/nav_ai/record_filters.py src/nav_ai/record_filters.py
-          cp .debug-tools/src/nav_ai/trace_filters.py src/nav_ai/trace_filters.py
-          echo "Applied bounded assignment-flow and record-filter implementations from datascrip branch"
+          for module in assignment_flow interprocedural record_filters trace_interprocedural trace_filters; do
+            test -s ".debug-tools/src/nav_ai/$module.py"
+            cp ".debug-tools/src/nav_ai/$module.py" "src/nav_ai/$module.py"
+          done
+          echo "Applied bounded flow analysis, same-object unqualified CALL binding, and object-entrypoint handling from datascrip branch"
 
       - name: Verify immutable source revision
         run: |

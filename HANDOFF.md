@@ -292,8 +292,8 @@ All current counts are static source/graph evidence. They do not prove runtime i
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 08a055e27cc8 ([commit](https://github.com/ayabenz/nav2015-agent/commit/08a055e27cc83833dd51769e6e2d5ae7c86e56ad)).
-- Runner execution ID: 47114773036.
+- Current source HEAD: 14bc0f00307c ([commit](https://github.com/ayabenz/nav2015-agent/commit/14bc0f00307c07180fb324db7e054f82865590ff)).
+- Runner execution ID: 47114797627.
 - Inventory: IN PROGRESS; 785 candidates; next offset 0; batch size 10; source 00a0fc821435.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
@@ -302,7 +302,7 @@ All current counts are static source/graph evidence. They do not prove runtime i
 | Python tests | completed / success | [#952](https://github.com/ayabenz/nav2015-agent/actions/runs/47093712096) | 4e753ce54a6a |
 | Extended entry-point validation | in_progress / pending | [#78](https://github.com/ayabenz/nav2015-agent/actions/runs/47114814230) | 08a055e27cc8 |
 | Global Business Process Analysis | completed / success | [#13](https://github.com/ayabenz/nav2015-agent/actions/runs/47114640454) | 00a0fc821435 |
-| Candidate-Level Business Process Inventory | completed / failure | [#32](https://github.com/ayabenz/nav2015-agent/actions/runs/47060786366) | 2ec07826ef51 |
+| Candidate-Level Business Process Inventory | in_progress / pending | [#33](https://github.com/ayabenz/nav2015-agent/actions/runs/47114899127) | 14bc0f00307c |
 | Legacy Parallel Inventory (not orchestrated) | completed / cancelled | [#16](https://github.com/ayabenz/nav2015-agent/actions/runs/47058835016) | 4afe9d43d409 |
 | Legacy Serial Inventory (not orchestrated) | completed / cancelled | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/46616554813) | 8f83bbfd855f |
 | Autonomous runner | completed / success | [#393](https://github.com/ayabenz/nav2015-agent/actions/runs/47088523736) | f686eb46882f |

@@ -33,6 +33,10 @@ def terminate_active_processes(signum, frame):
         debug_state["termination_signal"] = signal.Signals(signum).name
         debug_state["finished_at_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         write_debug_metadata()
+        metadata_path = Path(debug_state.get("metadata_path", ""))
+        if metadata_path.is_file():
+            metadata_slug = metadata_path.parent.parent.name
+            shutil.copy2(metadata_path, logs_root / (metadata_slug + ".debug_metadata.json"))
     for process in processes:
         if process.poll() is None:
             try:
@@ -84,6 +88,7 @@ def trace_one(position, item):
     debug_metadata_path = output_dir / "debug_metadata.json"
     debug_lock = threading.RLock()
     debug_state = {
+        "metadata_path": str(debug_metadata_path),
         "candidate_id": candidate_id,
         "candidate_index": index,
         "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],

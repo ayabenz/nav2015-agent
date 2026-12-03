@@ -1,4 +1,4 @@
-name: Debug Single Candidate Tracing
+name: NAV Datascrip Debug Single Candidate Tracing
 
 on:
   workflow_dispatch:

@@ -335,12 +335,8 @@ jobs:
                       progress_callback(message)"""
               ),
               (
-                  """    for edge in edges:
-              src, dst = edge["src"], edge["dst"]""",
-                  """    for edge_index, edge in enumerate(edges, 1):
-              src, dst = edge["src"], edge["dst"]
-              edge_started = time.monotonic()
-              report(f"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; {src} -> {dst}")"""
+                  "    for edge in edges:\\n        src, dst = edge[\\"src\\"], edge[\\"dst\\"]",
+                  "    for edge_index, edge in enumerate(edges, 1):\\n        src, dst = edge[\\"src\\"], edge[\\"dst\\"]\\n        edge_started = time.monotonic()\\n        report(f\\"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; {src} -> {dst}\\")"
               ),
               (
                   """                    caller["source_path"], callee["source_path"],

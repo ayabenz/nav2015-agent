@@ -235,7 +235,7 @@ var_file.write_text(var_text.replace(var_old, var_new, 1), encoding="utf-8")
 # level timings so the next slow candidate cannot become a silent phase.
 interproc_text = interproc_file.read_text(encoding="utf-8")
 interproc_old = "from typing import Any\n"
-interproc_new = "from typing import Any\nimport time\n\nfrom .parser import parse_nav_text\n"
+interproc_new = "from typing import Any\n\nfrom .parser import parse_nav_text\n"
 if interproc_text.count(interproc_old) != 1:
     raise SystemExit("Interprocedural import anchor mismatch")
 interproc_text = interproc_text.replace(interproc_old, interproc_new, 1)

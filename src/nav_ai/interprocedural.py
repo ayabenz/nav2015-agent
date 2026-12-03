@@ -19,9 +19,9 @@ _CALL = re.compile(
 )
 
 _CALL_NO_ARGS = re.compile(
-    r'(?P<receiver>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\\s*\\.\\s*'
+    r'(?P<receiver>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
     r'(?P<procedure>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)'
-    r'(?=\\s*(?:[;,\\)\\]\\r\\n]|$|THEN\\b|ELSE\\b|DO\\b))',
+    r'(?=\s*(?:[;,\)\]\r\n]|$|THEN\b|ELSE\b|DO\b))',
     re.I,
 )
 _VAR = re.compile(

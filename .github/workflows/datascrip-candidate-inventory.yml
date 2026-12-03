@@ -183,10 +183,10 @@ jobs:
                   and checkpoint.get("analysis_fingerprint") == analysis_fingerprint
               )
               if not checkpoint_matches:
-                  Path("validated_candidate_artifacts.json").write_text("{}\\n")
-                  Path("validated_candidate_artifact_ids.json").write_text("[]\\n")
+                  Path("validated_candidate_artifacts.json").write_text("{}\n")
+                  Path("validated_candidate_artifact_ids.json").write_text("[]\n")
                   with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                      output.write("count=0\\n")
+                      output.write("count=0\n")
                   print(
                       "Skipping historical manifest downloads: the committed candidate checkpoint "
                       "has a different Global Analysis or candidate analysis fingerprint. "

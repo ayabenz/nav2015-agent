@@ -386,6 +386,39 @@ if len(found) != 1 or str(found[0].get("object")) != candidate_id:
 if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
     raise SystemExit("Candidate trace progress is incomplete")
 
+# A single-candidate debug artifact must not duplicate the global invocation
+# graph and entrypoint indexes. Keep selected candidate evidence and provenance;
+# the immutable Global Analysis artifact remains authoritative for global data.
+global_sections = (
+    "entrypoints", "entrypoint_bodies", "entrypoint_call_mapping",
+    "extended_entrypoints", "entrypoint_traces", "object_coverage",
+    "invocation_graph", "invocation_coverage",
+)
+compact = dict(data)
+removed_sizes = {}
+for key in global_sections:
+    value = compact.pop(key, None)
+    if value is not None:
+        removed_sizes[key] = len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
+compact["debug_artifact"] = {
+    "kind": "single_candidate",
+    "candidate_id": candidate_id,
+    "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+    "omitted_global_sections": sorted(removed_sizes),
+    "omitted_global_section_bytes": removed_sizes,
+    "global_analysis_artifact_is_authoritative_for_omitted_sections": True,
+}
+inventory_path = output_dir / "process_inventory.json"
+inventory_path.write_text(
+    json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\n",
+    encoding="utf-8",
+)
+log(
+    "DEBUG ARTIFACT COMPACTED: "
+    f"removed_sections={len(removed_sizes)}; "
+    f"remaining_bytes={inventory_path.stat().st_size}"
+)
+
 state["phase"] = "output_validated"
 log("TRACE OUTPUT VALIDATED")
 metadata["status"] = "succeeded"

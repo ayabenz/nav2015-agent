@@ -215,7 +215,7 @@ command = [
     "--offset",
     str(index),
     "--limit",
-    "1",
+    "2",
     "--max-depth",
     "2",
     "--max-nodes",

@@ -61,7 +61,7 @@ def main() -> None:
         print("[reusable ZIP] No reusable ZIPs to download.")
         return
 
-    max_workers = max(1, min(16, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "12"))))
+    max_workers = max(1, min(8, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "4"))))
     print(
         f"[reusable ZIP] Downloading {len(records)} artifacts concurrently; "
         f"max_workers={max_workers}",

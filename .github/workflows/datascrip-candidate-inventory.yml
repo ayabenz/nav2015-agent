@@ -282,7 +282,7 @@ jobs:
               "global_fingerprint": fingerprint,
               "max_depth": 2,
               "max_nodes": 150,
-              "max_interprocedural_depth": 1,
+              "max_interprocedural_depth": 2,
               "analyze_conditions": True,
               "include_standard": False,
           }
@@ -459,6 +459,34 @@ jobs:
           test -x .venv/bin/nav-intel
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+      - name: Checkout latest candidate tracing fixes
+        uses: actions/checkout@v6
+        with:
+          ref: datascrip
+          path: .trace-fixes
+          fetch-depth: 1
+          sparse-checkout: |
+            src/nav_ai/assignment_flow.py
+            src/nav_ai/interprocedural.py
+            src/nav_ai/record_filters.py
+            src/nav_ai/semantic_conditions.py
+            src/nav_ai/source_discovery.py
+            src/nav_ai/trace_interprocedural.py
+            src/nav_ai/trace_filters.py
+            scripts/apply_trace_instrumentation.py
+          sparse-checkout-cone-mode: false
+      - name: Apply latest semantic and interprocedural tracing fixes
+        run: |
+          set -euo pipefail
+          for module in assignment_flow interprocedural record_filters semantic_conditions source_discovery trace_interprocedural trace_filters; do
+            test -s ".trace-fixes/src/nav_ai/$module.py"
+            cp ".trace-fixes/src/nav_ai/$module.py" "src/nav_ai/$module.py"
+          done
+          test -s .trace-fixes/scripts/apply_trace_instrumentation.py
+          python -m compileall -q src/nav_ai
+          python .trace-fixes/scripts/apply_trace_instrumentation.py
+          python -m compileall -q src/nav_ai/source_discovery.py
+          echo "Applied latest TEMPORARY Record parsing, CALL binding, bounded interprocedural Record-filter propagation, and detailed trace instrumentation."
       - name: Prepare per-candidate artifact uploader
         run: |
           set -euo pipefail
@@ -581,7 +609,7 @@ jobs:
                   "--source-root", "data/input/datascrip/datascrip.zip",
                   "--offset", str(index), "--limit", "1",
                   "--max-depth", "2", "--max-nodes", "150",
-                  "--max-interprocedural-depth", "1",
+                  "--max-interprocedural-depth", "2",
                   "--skip-global-analysis", "--global-analysis-dir", "global-analysis",
                   "--expected-global-fingerprint", os.environ["GLOBAL_FINGERPRINT"],
                   "--output-dir", str(output_dir)
@@ -593,7 +621,7 @@ jobs:
                   # Do not expose the short-lived artifact credential to NAV source-analysis subprocesses.
                   for secret_name in ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL", "ACTIONS_RUNTIME_URL"):
                       command_env.pop(secret_name, None)
-                  stage("TRACE COMMAND START: nav-intel inventory; offset=%s limit=1 max_depth=2 max_nodes=150 max_interprocedural_depth=1" % index)
+                  stage("TRACE COMMAND START: nav-intel inventory; offset=%s limit=1 max_depth=2 max_nodes=150 max_interprocedural_depth=2" % index)
                   process = subprocess.Popen(
                       command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                       text=True, bufsize=1, env=command_env

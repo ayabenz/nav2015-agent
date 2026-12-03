@@ -58,7 +58,7 @@ jobs:
         id: validation-cache
         uses: actions/cache/restore@v4
         with:
-          path: reports/datascrip/runtime_validation/extended_entrypoints/
+          path: .cache/extended_entrypoint_validation/
           key: ${{ steps.validation-cache-key.outputs.key }}
 
       - name: Validate full Datascrip source archive
@@ -70,12 +70,29 @@ jobs:
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir reports/datascrip/runtime_validation/extended_entrypoints
 
+      - name: Stage extended validation result for cache
+        if: steps.validation-cache.outputs.cache-hit != 'true' && success()
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/extended_entrypoint_validation
+          cp reports/datascrip/runtime_validation/extended_entrypoints/extended_entrypoints.json .cache/extended_entrypoint_validation/
+          cp reports/datascrip/runtime_validation/extended_entrypoints/runtime_validation_summary.json .cache/extended_entrypoint_validation/
+          cp reports/datascrip/runtime_validation/extended_entrypoints/runtime_validation_summary.md .cache/extended_entrypoint_validation/
+          cp reports/datascrip/runtime_validation/extended_entrypoints/SHA256SUMS.txt .cache/extended_entrypoint_validation/
+
       - name: Save extended validation result
         if: steps.validation-cache.outputs.cache-hit != 'true' && success()
         uses: actions/cache/save@v4
         with:
-          path: reports/datascrip/runtime_validation/extended_entrypoints/
+          path: .cache/extended_entrypoint_validation/
           key: ${{ steps.validation-cache-key.outputs.key }}
+
+      - name: Restore cached validation files to report directory
+        if: steps.validation-cache.outputs.cache-hit == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p reports/datascrip/runtime_validation/extended_entrypoints
+          cp .cache/extended_entrypoint_validation/* reports/datascrip/runtime_validation/extended_entrypoints/
 
       - name: Package and verify validation evidence
         if: success()

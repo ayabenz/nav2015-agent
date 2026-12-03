@@ -238,9 +238,6 @@ def build_inventory_summary(
     similarities = catalog.get("similarities", [])
     sensitivity = similarity_components(candidate_nodes, similarities)
     default_threshold = float(catalog.get("min_similarity", 0.25))
-    default_sensitivity = min(
-        sensitivity, key=lambda item: abs(item["threshold"] - default_threshold)
-    )
     stored_clusters = catalog.get("clusters", [])
     largest_cluster = max(stored_clusters, key=lambda item: len(item.get("members", [])), default={})
     largest_members = [str(item) for item in largest_cluster.get("members", [])]

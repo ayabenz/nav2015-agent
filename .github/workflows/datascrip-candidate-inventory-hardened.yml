@@ -14,10 +14,10 @@ on:
         type: boolean
         default: true
       max_candidate_per_shard:
-        description: "Maximum candidates processed by each worker (1-5; each candidate uploads a ZIP and a manifest)"
+        description: "Maximum candidates processed by each worker (1-10; each candidate uploads a ZIP and a manifest)"
         required: true
         type: number
-        default: 5
+        default: 10
 
 permissions:
   actions: write
@@ -394,10 +394,9 @@ jobs:
               raise SystemExit("max_candidate_per_shard must be a positive integer")
           if shard_size < 1:
               raise SystemExit("max_candidate_per_shard must be greater than zero")
-          if shard_size > 5:
+          if shard_size > 10:
               raise SystemExit(
-                  "max_candidate_per_shard cannot exceed 5 because each candidate uploads "
-                  "two artifacts (ZIP and manifest), with a maximum of 10 artifacts per worker job."
+                  "max_candidate_per_shard cannot exceed 10; each worker uploads at most 20 candidate artifacts (ZIP and manifest)."
               )
           shard_count = (len(pending) + shard_size - 1) // shard_size
           if shard_count > 256:
@@ -464,7 +463,7 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 6
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     env:
       SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}

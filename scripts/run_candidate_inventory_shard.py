@@ -111,7 +111,7 @@ def trace_one(position, item):
                 debug_state["elapsed_seconds"] = round(elapsed(), 2)
                 temp = debug_metadata_path.with_suffix(".json.tmp")
                 temp.write_text(
-                    json.dumps(debug_state, ensure_ascii=False, indent=2) + "\\n",
+                    json.dumps(debug_state, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8"
                 )
                 temp.replace(debug_metadata_path)
@@ -353,7 +353,7 @@ def trace_one(position, item):
         }
         inventory_path = output_dir / "process_inventory.json"
         inventory_path.write_text(
-            json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\\n",
+            json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
         stage(
@@ -395,9 +395,11 @@ def trace_one(position, item):
         uploaded_size = zip_path.stat().st_size
         zip_sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
         required_files = [
-            "candidate_metadata.json", "debug_metadata.json",
-            "candidate_progress.json", "process_inventory.json", "process_inventory.md"
+            "candidate_metadata.json", "candidate_progress.json",
+            "process_inventory.json", "process_inventory.md"
         ]
+        if debug_metadata_path.is_file():
+            required_files.append("debug_metadata.json")
         stage("UPLOAD START: %s" % artifact_name)
         zip_upload = subprocess.run(
             ["node", "upload_candidate_artifact.mjs", artifact_name, str(zip_path.resolve())],

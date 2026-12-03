@@ -83,4 +83,4 @@ def test_edge_status_counts_distinguish_analyzed_unmatched_and_entrypoint():
     assert result["analyzed_edge_count"] == 0
     assert result["object_entrypoint_count"] == 1
     assert result["no_matching_direct_call_count"] == 0
-    assert result["status_counts"] == {"object_entrypoint": 1, "unavailable": 1}
+    assert result["status_counts"] == {"object_entrypoint": 1, "source_unavailable": 1}

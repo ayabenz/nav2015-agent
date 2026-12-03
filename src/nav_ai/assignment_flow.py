@@ -124,10 +124,59 @@ def _assignment(source: str, line: int, source_file: str) -> dict[str, Any] | No
     }
 
 
-def analyze_assignment_flow(nodes: list[dict[str, Any]], source_file: str = "<memory>",
-                            call_effects: dict[int, list[dict[str, Any]]] | None = None) -> dict[str, Any]:
-    """Attach incoming assignment alternatives to IF nodes without evaluating them."""
+def analyze_assignment_flow(
+    nodes: list[dict[str, Any]],
+    source_file: str = "<memory>",
+    call_effects: dict[int, list[dict[str, Any]]] | None = None,
+    max_path_states: int = 128,
+) -> dict[str, Any]:
+    """Attach bounded incoming assignment alternatives without evaluating them.
+
+    C/AL branches can produce exponentially many syntactic paths. When the
+    configured limit is exceeded, adjacent paths are conservatively merged:
+    only assignments identical on every path in a group survive.
+    """
+    if max_path_states < 1:
+        raise ValueError("max_path_states must be at least 1")
     events: list[dict[str, Any]] = []
+    max_observed_states = 1
+    compaction_count = 0
+    compacted_path_count = 0
+
+    def compact(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        nonlocal max_observed_states, compaction_count, compacted_path_count
+        max_observed_states = max(max_observed_states, len(states))
+        if len(states) <= max_path_states:
+            return states
+        group_size = (len(states) + max_path_states - 1) // max_path_states
+        merged_states = []
+        for start in range(0, len(states), group_size):
+            group = states[start:start + group_size]
+            common_values = dict(group[0]["values"])
+            for state in group[1:]:
+                common_values = {
+                    key: value for key, value in common_values.items()
+                    if state["values"].get(key) == value
+                }
+            common_prefix = list(group[0]["path"])
+            for state in group[1:]:
+                prefix_len = 0
+                while (prefix_len < min(len(common_prefix), len(state["path"]))
+                       and common_prefix[prefix_len] == state["path"][prefix_len]):
+                    prefix_len += 1
+                common_prefix = common_prefix[:prefix_len]
+            represented_paths = sum(state.get("path_count", 1) for state in group)
+            merged_states.append({
+                "values": common_values,
+                "path": common_prefix + [{
+                    "merged_paths": represented_paths,
+                    "reason": "path_state_limit",
+                }],
+                "path_count": represented_paths,
+            })
+        compaction_count += 1
+        compacted_path_count += len(states) - len(merged_states)
+        return merged_states
 
     def walk(node: Any, states: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if node is None:
@@ -259,7 +308,7 @@ def analyze_assignment_flow(nodes: list[dict[str, Any]], source_file: str = "<me
                 false_states.append(f)
             after_true = walk(node.get("true_branch"), true_states)
             after_false = walk(node.get("false_branch"), false_states) if node.get("false_branch") is not None else false_states
-            return after_true + after_false
+            return compact(after_true + after_false)
         if kind == "case":
             arms = [(f'{node.get("expression", "")} IN ({a.get("labels", "")})', a.get("body"))
                     for a in node.get("arms", [])]
@@ -273,20 +322,26 @@ def analyze_assignment_flow(nodes: list[dict[str, Any]], source_file: str = "<me
                     branch = deepcopy(state)
                     branch["path"].append({"case": predicate})
                     branched.extend(walk(body, [branch]))
-            return branched or states
+            return compact(branched or states)
         return states
 
-    final_states = walk(nodes, [{"values": {}, "path": []}])
+    final_states = walk(nodes, [{"values": {}, "path": [], "path_count": 1}])
     return {
         "analysis": "path_sensitive_static_assignment_flow",
         "runtime_evaluated": False,
         "events": events,
-        "final_path_count": len(final_states),
+        "final_path_count": sum(state.get("path_count", 1) for state in final_states),
+        "retained_path_state_count": len(final_states),
+        "max_path_states": max_path_states,
+        "max_observed_path_states": max_observed_states,
+        "path_compaction_count": compaction_count,
+        "compacted_path_count": compacted_path_count,
         "limitations": [
             "Only simple explicit := statements in parsed statement nodes are tracked.",
             "Assignment expressions are preserved symbolically and are never evaluated.",
             "Unknown procedure calls invalidate all tracked values because VAR mutation cannot be ruled out; recognized calls restore only explicitly mapped VAR effects.",
             "Interprocedural parameter/return flow, WITH scope, implicit database changes and trigger side effects are not modeled.",
             "A static path is a syntactic possibility, not proof that NAV executed it.",
+            "When path counts exceed max_path_states, groups of paths are merged and only assignments common to every path in a group are retained.",
         ],
     }

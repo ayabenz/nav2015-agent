@@ -247,11 +247,11 @@ def analyze_trace_call_edges(
         "edges": final_edges,
         "runtime_evaluated": False,
         "limitations": [
-            "Only discovered CALL edges with resolved source and direct receiver.Procedure(...) syntax are bound.",
+            "Discovered CALL edges are bound using direct receiver.Procedure(...) syntax, qualified no-argument calls, or same-object unqualified procedure calls.",
             "Only explicit assignments to callee VAR parameters and their qualified fields are summarized.",
             "Boolean path specialization is applied only when Boolean literals are present at the call site.",
             "Composition is bounded by max_call_depth; cycles cannot cause unbounded traversal.",
             "Effects remain symbolic; expressions, database state, triggers, implicit writes and NAV execution are not evaluated.",
-            "WITH-scoped/unqualified calls, dynamic dispatch, indirect callbacks and complex actual arguments remain unresolved.",
+            "Cross-object WITH-scoped/unqualified calls, dynamic dispatch, indirect callbacks and complex actual arguments remain unresolved.",
         ],
     }

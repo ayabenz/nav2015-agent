@@ -1,4 +1,4 @@
-name: NAV Datascrip Debug Single Candidate Tracing
+name: Debug Single Candidate Tracing
 
 on:
   workflow_dispatch:
@@ -368,24 +368,24 @@ jobs:
           var_old = """    call_effects: dict[int, list[dict[str, Any]]] | None = None,
           ) -> dict[str, Any]:"""
           var_new = """    call_effects: dict[int, list[dict[str, Any]]] | None = None,
-    parsed_data: dict[str, Any] | None = None,
-) -> dict[str, Any]:"""
+          parsed_data: dict[str, Any] | None = None,
+      ) -> dict[str, Any]:"""
           if var_text.count(var_old) != 1:
               raise SystemExit("VAR mutation signature anchor mismatch")
           var_text = var_text.replace(var_old, var_new, 1)
           var_old = """    objects = split_objects(callee_source)
-    if len(objects) != 1:
-        raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
-    _, block = objects[0]
-    parsed = parse_nav_text(block, source_file)"""
-          var_new = """    if parsed_data is None:
-        objects = split_objects(callee_source)
-        if len(objects) != 1:
-            raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
-        _, block = objects[0]
-        parsed = parse_nav_text(block, source_file)
-    else:
-        parsed = parsed_data"""
+          if len(objects) != 1:
+              raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
+          _, block = objects[0]
+          parsed = parse_nav_text(block, source_file)"""
+                var_new = """    if parsed_data is None:
+              objects = split_objects(callee_source)
+              if len(objects) != 1:
+                  raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
+              _, block = objects[0]
+              parsed = parse_nav_text(block, source_file)
+          else:
+              parsed = parsed_data"""
           if var_text.count(var_old) != 1:
               raise SystemExit("VAR mutation parse anchor mismatch")
           var_file.write_text(var_text.replace(var_old, var_new, 1), encoding="utf-8")

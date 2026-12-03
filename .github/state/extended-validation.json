@@ -1,10 +1,9 @@
 {
   "workflow": "NAV Extended Entry-point Runtime Validation",
-  "run_id": 47048119458,
-  "head_sha": "e25acbf319efd7417da4d362b88a89d0205adee1",
-  "fingerprint": "96ac0393d279fbabb17fc3f3c56705e5c0464a2883116276c000b5a4ac97dc6c",
+  "head_sha": "13f91514d4dc601e3a8315979ab25efd16b15e8a",
+  "fingerprint": "763ae220887b7fecf5d5d91348bcf3b56afabec41aea30f0b8512c06d0c82238",
   "file_count": 15,
-  "status": "success",
-  "updated_at": "2026-12-03T06:21:49.534Z",
-  "run_url": "https://github.com/ayabenz/nav2015-agent/actions/runs/47048119458"
+  "status": "dispatching",
+  "dispatch_reason": "scheduled-recovery",
+  "updated_at": "2026-12-03T09:31:59.570Z"
 }

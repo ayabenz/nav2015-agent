@@ -78,6 +78,14 @@ def test_condition_explanation_keeps_unknown_operands_explicit():
 
 
 
+def test_temporary_record_variable_declarations_are_resolved():
+    variables = parse_record_variables(
+        'TempDimBuf1@1000000000 : TEMPORARY Record 360;\n'
+        '"Temp Dimension Buffer" : TEMPORARY Record 360;'
+    )
+    assert variables == {"tempdimbuf1": 360, "temp dimension buffer": 360}
+
+
 def test_record_parameter_declarations_are_resolved():
     variables = parse_record_variables(
         'PROCEDURE CheckHeader@1(SalesHeader@1003 : Record 36; CreateWhseShipment : Boolean);'

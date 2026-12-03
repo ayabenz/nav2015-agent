@@ -127,7 +127,15 @@ jobs:
           path: .debug-tools
           sparse-checkout: |
             scripts/debug_trace_candidate.py
+            src/nav_ai/assignment_flow.py
           sparse-checkout-cone-mode: false
+
+      - name: Overlay bounded assignment-flow fix from datascrip branch
+        run: |
+          set -euo pipefail
+          test -s .debug-tools/src/nav_ai/assignment_flow.py
+          cp .debug-tools/src/nav_ai/assignment_flow.py src/nav_ai/assignment_flow.py
+          echo "Applied bounded assignment-flow implementation from datascrip branch"
 
       - name: Verify immutable source revision
         run: |

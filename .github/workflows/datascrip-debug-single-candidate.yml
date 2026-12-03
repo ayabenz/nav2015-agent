@@ -291,7 +291,111 @@ jobs:
                   raise SystemExit(f"Debug instrumentation anchor mismatch ({count}): {old[:100]!r}")
               source_text = source_text.replace(old, new, 1)
           source_file.write_text(source_text, encoding="utf-8")
-          log("DEBUG INSTRUMENTATION APPLIED: source catalog, interprocedural phases and per-procedure timings")
+
+          # Instrument and optimize interprocedural CALL analysis in this isolated
+          # debug checkout. The immutable Global Analysis source revision is preserved.
+          source_file_text = source_file.read_text(encoding="utf-8")
+          call_anchor = (
+              '    interprocedural_analysis = analyze_trace_call_edges(\\n'
+              '        trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth\\n'
+              '    )'
+          )
+          call_replacement = (
+              '    phase_started = time.monotonic()\\n'
+              '    trace_log(f"PHASE START: interprocedural CALL effects; edges={len(trace_edges)}; depth={max_interprocedural_depth}")\\n'
+              '    interprocedural_analysis = analyze_trace_call_edges(\\n'
+              '        trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth,\\n'
+              '        progress_callback=trace_log,\\n'
+              '    )\\n'
+              '    trace_log(f"PHASE COMPLETE: interprocedural CALL effects; analyzed_edges={interprocedural_analysis.get(\\'analyzed_edge_count\\', 0)}; elapsed={time.monotonic()-phase_started:.1f}s")'
+          )
+          if source_file_text.count(call_anchor) != 1:
+              raise SystemExit("Interprocedural source-discovery instrumentation anchor mismatch")
+          source_file.write_text(source_file_text.replace(call_anchor, call_replacement, 1), encoding="utf-8")
+
+          interproc_file = Path("src/nav_ai/trace_interprocedural.py")
+          interproc_text = interproc_file.read_text(encoding="utf-8")
+          interproc_replacements = [
+              ("from copy import deepcopy\\n", "from copy import deepcopy\\nimport time\\n"),
+              (
+                  "    max_call_depth: int = 2,\\n) -> dict[str, Any]:",
+                  "    max_call_depth: int = 2,\\n    progress_callback: Any = None,\\n) -> dict[str, Any]:"
+              ),
+              (
+                  "    edge_info: list[dict[str, Any]] = []",
+                  "    edge_info: list[dict[str, Any]] = []\\n"
+                  "    parsed_source_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] = {}\\n"
+                  "    parsed_call_cache: dict[tuple[str, int], list[tuple[Any, list[str]]]] = {}\\n"
+                  "    analysis_started = time.monotonic()\\n"
+                  "    def report(message: str) -> None:\\n"
+                  "        if progress_callback is not None:\\n"
+                  "            progress_callback(message)"
+              ),
+              (
+                  "    for edge in edges:\\n        src, dst = edge[\\\"src\\\"], edge[\\\"dst\\\"]",
+                  "    for edge_index, edge in enumerate(edges, 1):\\n"
+                  "        src, dst = edge[\\\"src\\\"], edge[\\\"dst\\\"]\\n"
+                  "        edge_started = time.monotonic()\\n"
+                  "        report(f\\\"INTERPROC CALL EDGE START: {edge_index}/{len(edges)}; {src} -> {dst}\\\")"
+              ),
+              (
+                  "                    caller[\\\"source_path\\\"], callee[\\\"source_path\\\"],\\n"
+                  "                )",
+                  "                    caller[\\\"source_path\\\"], callee[\\\"source_path\\\"],\\n"
+                  "                    _parsed_cache=parsed_source_cache, _calls_cache=parsed_call_cache,\\n"
+                  "                )"
+              ),
+              (
+                  "        edge_info.append(item)",
+                  "        edge_info.append(item)\\n"
+                  "        report(f\\\"INTERPROC CALL EDGE COMPLETE: {edge_index}/{len(edges)}; {src} -> {dst}; status={item.get('status')}; elapsed={time.monotonic()-edge_started:.2f}s; total_elapsed={time.monotonic()-analysis_started:.1f}s\\\")"
+              ),
+              (
+                  "    # Seed each procedure with its own explicit, local VAR assignments.",
+                  "    report(f\\\"INTERPROC CALL EDGE BINDING COMPLETE: edges={len(edge_info)}; nodes={len(node_info)}\\\")\\n"
+                  "    # Seed each procedure with its own explicit, local VAR assignments."
+              )
+          ]
+          for old, new in interproc_replacements:
+              if interproc_text.count(old) != 1:
+                  raise SystemExit(f"Interprocedural trace instrumentation anchor mismatch: {old[:90]!r}")
+              interproc_text = interproc_text.replace(old, new, 1)
+          interproc_file.write_text(interproc_text, encoding="utf-8")
+
+          binding_file = Path("src/nav_ai/interprocedural.py")
+          binding_text = binding_file.read_text(encoding="utf-8")
+          binding_replacements = [
+              (
+                  '    caller_file: str = "<caller>",\\n    callee_file: str = "<callee>",\\n) -> dict[str, Any]:',
+                  '    caller_file: str = "<caller>",\\n    callee_file: str = "<callee>",\\n'
+                  '    _parsed_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] | None = None,\\n'
+                  '    _calls_cache: dict[tuple[str, int], list[tuple[re.Match, list[str]]]] | None = None,\\n'
+                  ') -> dict[str, Any]:'
+              ),
+              (
+                  '    caller, caller_block = _object(caller_source, caller_file)\\n    callee, _ = _object(callee_source, callee_file)',
+                  '    parsed_cache = _parsed_cache if _parsed_cache is not None else {}\\n'
+                  '    caller_key = (caller_file, hash(caller_source))\\n'
+                  '    callee_key = (callee_file, hash(callee_source))\\n'
+                  '    if caller_key not in parsed_cache:\\n        parsed_cache[caller_key] = _object(caller_source, caller_file)\\n'
+                  '    if callee_key not in parsed_cache:\\n        parsed_cache[callee_key] = _object(callee_source, callee_file)\\n'
+                  '    caller, caller_block = parsed_cache[caller_key]\\n'
+                  '    callee, _ = parsed_cache[callee_key]'
+              ),
+              (
+                  '    for match, actuals in _calls(caller_block):',
+                  '    calls_cache = _calls_cache if _calls_cache is not None else {}\\n'
+                  '    calls_key = (caller_file, hash(caller_block))\\n'
+                  '    if calls_key not in calls_cache:\\n        calls_cache[calls_key] = list(_calls(caller_block))\\n'
+                  '    for match, actuals in calls_cache[calls_key]:'
+              )
+          ]
+          for old, new in binding_replacements:
+              if binding_text.count(old) != 1:
+                  raise SystemExit(f"Binding cache instrumentation anchor mismatch: {old[:90]!r}")
+              binding_text = binding_text.replace(old, new, 1)
+          binding_file.write_text(binding_text, encoding="utf-8")
+          log("DEBUG INSTRUMENTATION APPLIED: CALL graph, per-edge interprocedural progress, parsed-source caches, phase and procedure timings")
           command = [
               "nav-intel", "--company", "datascrip", "inventory",
               "--source-root", "data/input/datascrip/datascrip.zip",

@@ -96,7 +96,27 @@ def test_table_metadata_is_loaded_outside_prebuilt_candidate_catalog(monkeypatch
     assert result["table_metadata_count"] == 1
     assert result["table_source_status"] == []
     check = next(item for item in result["procedures"] if item["node"].endswith(".Check"))
-    condition = check["condition_analysis"]["nodes"][0]["condition_resolution"]
+
+    def find_if(nodes):
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            if node.get("type") == "if":
+                return node
+            found = find_if(node.get("children", []))
+            if found is not None:
+                return found
+            for branch in ("true_branch", "false_branch"):
+                child = node.get(branch)
+                if isinstance(child, dict):
+                    found = find_if([child])
+                    if found is not None:
+                        return found
+        return None
+
+    if_node = find_if(check["condition_analysis"]["nodes"])
+    assert if_node is not None
+    condition = if_node["condition_resolution"]
     assert condition["field_references"][0]["resolution"] == "resolved"
     assert condition["field_references"][0]["table_id"] == 36
     assert condition["field_references"][0]["field_id"] == 1

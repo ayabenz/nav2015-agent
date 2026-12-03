@@ -172,12 +172,13 @@ jobs:
               "status": "starting", "phase": state["phase"]
           }
           def write_metadata():
-              metadata["phase"] = state["phase"]
-              metadata["last_output_at_utc"] = state["last_output_at"]
-              metadata["termination_signal"] = state["signal"]
-              temp = output_dir / "debug_metadata.json.tmp"
-              temp.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-              temp.replace(output_dir / "debug_metadata.json")
+              with lock:
+                  metadata["phase"] = state["phase"]
+                  metadata["last_output_at_utc"] = state["last_output_at"]
+                  metadata["termination_signal"] = state["signal"]
+                  temp = output_dir / "debug_metadata.json.tmp"
+                  temp.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+                  temp.replace(output_dir / "debug_metadata.json")
           def log(message):
               stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
               line = f"[{stamp} +{time.monotonic()-started:.1f}s] {message}"
@@ -186,7 +187,6 @@ jobs:
                   with log_path.open("a", encoding="utf-8") as stream:
                       stream.write(line + "\n")
                       stream.flush()
-                      os.fsync(stream.fileno())
           write_metadata()
           # Instrument the immutable source checkout at runtime for this debug workflow only.
           # The patch adds phase/procedure timings without changing analysis decisions or persisted Global Analysis.

@@ -52,7 +52,18 @@ jobs:
         id: global_cache
         uses: actions/cache/restore@v4
         with:
-          path: global-analysis/
+          path: |
+            global-analysis/entrypoints.json
+            global-analysis/entrypoint_bodies.json
+            global-analysis/entrypoint_call_mapping.json
+            global-analysis/extended_entrypoints.json
+            global-analysis/invocation_graph.json
+            global-analysis/invocation_coverage.json
+            global-analysis/object_entrypoint_coverage.json
+            global-analysis/entrypoint_traces.json
+            global-analysis/call_graph_index.json
+            global-analysis/global_analysis_summary.json
+            global-analysis/candidate_catalog.json
           key: nav-datascrip-global-analysis-${{ inputs.source_fingerprint }}
 
       - name: Build company-wide analysis exactly once
@@ -87,7 +98,18 @@ jobs:
         if: steps.global_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: global-analysis/
+          path: |
+            global-analysis/entrypoints.json
+            global-analysis/entrypoint_bodies.json
+            global-analysis/entrypoint_call_mapping.json
+            global-analysis/extended_entrypoints.json
+            global-analysis/invocation_graph.json
+            global-analysis/invocation_coverage.json
+            global-analysis/object_entrypoint_coverage.json
+            global-analysis/entrypoint_traces.json
+            global-analysis/call_graph_index.json
+            global-analysis/global_analysis_summary.json
+            global-analysis/candidate_catalog.json
           key: nav-datascrip-global-analysis-${{ inputs.source_fingerprint }}
 
       - name: Write immutable artifact manifest and checksums

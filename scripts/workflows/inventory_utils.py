@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import concurrent.futures
 import hashlib
 import json
 import os
@@ -23,6 +24,39 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     return hashlib.sha256(
         json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+
+def download_artifacts_parallel(
+    artifact_ids: list[int], *, max_workers: int = 12
+) -> dict[int, bytes]:
+    """Download small manifest artifacts concurrently, with bounded fan-out."""
+    unique_ids = list(dict.fromkeys(int(value) for value in artifact_ids))
+    if not unique_ids:
+        return {}
+    workers = max(1, min(max_workers, len(unique_ids)))
+    results: dict[int, bytes] = {}
+    failures: list[tuple[int, Exception]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = {
+            executor.submit(download_artifact, artifact_id): artifact_id
+            for artifact_id in unique_ids
+        }
+        for future in concurrent.futures.as_completed(futures):
+            artifact_id = futures[future]
+            try:
+                results[artifact_id] = future.result()
+            except Exception as exc:
+                failures.append((artifact_id, exc))
+    if failures:
+        details = "; ".join(
+            f"{artifact_id}: {type(exc).__name__}: {exc}"
+            for artifact_id, exc in failures[:10]
+        )
+        raise RuntimeError(
+            f"{len(failures)} manifest artifact download(s) failed: {details}"
+        )
+    return results
 
 
 def download_artifact(

@@ -292,6 +292,13 @@ def main() -> None:
     if merged == 0:
         raise SystemExit("No candidate results were found to aggregate")
 
+    previous_completed_count = sum(
+        1
+        for item in (state.get("candidates", {}) or {}).values()
+        if item.get("status") in ("completed", "completed_with_gaps")
+        and item.get("global_analysis_fingerprint") == fingerprint
+        and item.get("analysis_fingerprint") == analysis_fp
+    )
     completed_count = sum(
         1
         for item in records.values()
@@ -309,6 +316,7 @@ def main() -> None:
             "completed_candidate_count": completed_count,
             "remaining_candidate_count": expected_count - completed_count,
             "last_updated_run_id": run_id,
+            "last_run_newly_completed_count": max(0, completed_count - previous_completed_count),
         }
     )
     manifest_path.parent.mkdir(parents=True, exist_ok=True)

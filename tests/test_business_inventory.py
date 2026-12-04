@@ -1,6 +1,25 @@
 import sqlite3
 
-from nav_ai.business_inventory import generate_business_process_inventory
+from nav_ai.business_inventory import (
+    _matches_global_analysis_fingerprint,
+    generate_business_process_inventory,
+)
+
+
+def test_global_analysis_validation_uses_artifact_fingerprint_not_source_only():
+    expected = "global-artifact-fingerprint"
+    manifest = {
+        "source_fingerprint": "source-only-fingerprint",
+        "global_analysis_fingerprint": expected,
+    }
+    assert _matches_global_analysis_fingerprint(manifest, expected)
+    assert not _matches_global_analysis_fingerprint(manifest, "source-only-fingerprint")
+
+
+def test_global_analysis_validation_supports_legacy_manifest_fallback():
+    manifest = {"source_fingerprint": "legacy-global-fingerprint"}
+    assert _matches_global_analysis_fingerprint(manifest, "legacy-global-fingerprint")
+
 
 
 def make_graph():

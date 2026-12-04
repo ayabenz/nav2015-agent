@@ -1,4 +1,12 @@
-from nav_ai import validate_procedure_index as validation
+import importlib.util
+from pathlib import Path
+
+
+SCRIPT = Path("scripts/validate_procedure_index.py")
+SPEC = importlib.util.spec_from_file_location("validate_procedure_index", SCRIPT)
+assert SPEC is not None and SPEC.loader is not None
+validation = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(validation)
 
 
 def test_procedure_names_normalize_quotes_and_case():

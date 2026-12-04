@@ -37,33 +37,59 @@ jobs:
       - name: Install project dependencies
         run: python -m pip install --disable-pip-version-check -e .
 
-      - name: Resolve comparison base from latest Datascrip commit
+      - name: Resolve source revisions using processing checkpoint
         id: base
         run: |
           set -euo pipefail
           git fetch origin datascrip
           git checkout -B datascrip origin/datascrip
           BRANCH_TIP="$(git rev-parse HEAD)"
-          mapfile -t SOURCE_COMMITS < <(git log --format=%H -n 2 "$BRANCH_TIP" -- data/input/datascrip/datascrip.zip)
-          if [ "${#SOURCE_COMMITS[@]}" -lt 2 ]; then
-            echo "::error::At least two commits changing data/input/datascrip/datascrip.zip are required for source-to-source comparison."
+          HEAD_SOURCE_COMMIT="$(git log -n 1 --format=%H "$BRANCH_TIP" -- data/input/datascrip/datascrip.zip)"
+          if [ -z "$HEAD_SOURCE_COMMIT" ]; then
+            echo "::error::No commit changing data/input/datascrip/datascrip.zip was found."
             exit 1
           fi
-          HEAD_SOURCE_COMMIT="${SOURCE_COMMITS[0]}"
-          BASE_SOURCE_COMMIT="${SOURCE_COMMITS[1]}"
+          STATE_FILE="reports/datascrip/selective_regeneration_state.json"
+          if [ -f "$STATE_FILE" ]; then
+            BASE_SOURCE_COMMIT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("last_processed_source_commit", ""))' "$STATE_FILE")"
+            if [ -z "$BASE_SOURCE_COMMIT" ]; then
+              echo "::error::Checkpoint exists but has no last_processed_source_commit."
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor "$BASE_SOURCE_COMMIT" "$HEAD_SOURCE_COMMIT"; then
+              echo "::error::Checkpoint commit is not an ancestor of the latest source commit. Manual checkpoint recovery is required."
+              exit 1
+            fi
+            git cat-file -e "$BASE_SOURCE_COMMIT:data/input/datascrip/datascrip.zip"
+            if [ "$BASE_SOURCE_COMMIT" = "$HEAD_SOURCE_COMMIT" ]; then
+              echo "Latest source revision was already processed: $HEAD_SOURCE_COMMIT"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            mapfile -t SOURCE_COMMITS < <(git log --format=%H -n 2 "$HEAD_SOURCE_COMMIT" -- data/input/datascrip/datascrip.zip)
+            if [ "${#SOURCE_COMMITS[@]}" -lt 2 ]; then
+              echo "::error::No processing checkpoint exists and two source-changing commits are not available for initial comparison."
+              exit 1
+            fi
+            BASE_SOURCE_COMMIT="${SOURCE_COMMITS[1]}"
+            echo "No checkpoint found; bootstrapping from previous source-changing commit."
+          fi
           git cat-file -e "$HEAD_SOURCE_COMMIT:data/input/datascrip/datascrip.zip"
           git cat-file -e "$BASE_SOURCE_COMMIT:data/input/datascrip/datascrip.zip"
           mkdir -p .selective
           git show "$BASE_SOURCE_COMMIT:data/input/datascrip/datascrip.zip" > .selective/base-datascrip.zip
           git show "$HEAD_SOURCE_COMMIT:data/input/datascrip/datascrip.zip" > .selective/head-datascrip.zip
+          echo "skip=false" >> "$GITHUB_OUTPUT"
           echo "branch_tip=$BRANCH_TIP" >> "$GITHUB_OUTPUT"
           echo "head_source_commit=$HEAD_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           echo "base_source_commit=$BASE_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           echo "Comparing latest source-changing commit: $HEAD_SOURCE_COMMIT"
-          echo "Against previous source-changing commit: $BASE_SOURCE_COMMIT"
+          echo "Against last successfully processed source commit: $BASE_SOURCE_COMMIT"
           echo "Branch tip (not used as comparison input): $BRANCH_TIP"
 
       - name: Build fresh dependency graph for this source revision
+        if: steps.base.outputs.skip != 'true'
         run: |
           set -euo pipefail
           python -m nav_ai.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
@@ -71,6 +97,7 @@ jobs:
           test -s data/depgraph/datascrip/depgraph.db
 
       - name: Plan and execute only impacted object snapshots
+        if: steps.base.outputs.skip != 'true'
         run: |
           set -euo pipefail
           python scripts/selective_report_regeneration.py \
@@ -79,11 +106,30 @@ jobs:
             --depgraph data/depgraph/datascrip/depgraph.db \
             --execute
 
-      - name: Persist selective regeneration plan and outputs
+      - name: Persist selective regeneration plan, checkpoint, and outputs
+        if: steps.base.outputs.skip != 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          STATE_FILE="reports/datascrip/selective_regeneration_state.json"
+          mkdir -p reports/datascrip
+          SOURCE_SHA256="$(sha256sum .selective/head-datascrip.zip | awk '{print $1}')"
+          python - "$STATE_FILE" "$SOURCE_SHA256" "${{ steps.base.outputs.head_source_commit }}" "${{ steps.base.outputs.base_source_commit }}" "${{ github.run_id }}" "${{ github.run_attempt }}" <<'PY'
+          import datetime, json, pathlib, sys
+          path, source_sha, head, base, run_id, attempt = sys.argv[1:]
+          state = {
+              "schema": 1,
+              "last_processed_source_commit": head,
+              "base_source_commit": base,
+              "source_archive_sha256": source_sha,
+              "processed_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "workflow_run_id": run_id,
+              "workflow_run_attempt": int(attempt),
+          }
+          pathlib.Path(path).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(state, indent=2))
+          PY
           git add reports/datascrip data/depgraph/datascrip/depgraph.db
           if git diff --cached --quiet; then
             echo "No report outputs changed."

@@ -2,6 +2,7 @@
 """Run a persistent shard coordinator with up to ten concurrent candidate workers."""
 
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
@@ -12,72 +13,55 @@ import time
 from pathlib import Path
 
 
-def cached_shard_is_valid(
-    output: Path,
-    shard: int,
-    offset: int,
-    candidate_ids: list[str],
-    global_fingerprint: str,
-    source_commit_sha: str,
+def cached_candidate_is_valid(
+    candidate_dir: Path, candidate_id: str, global_fingerprint: str
 ) -> tuple[bool, str]:
-    summary_path = output / "_persistent_worker_summary.json"
-    if not summary_path.is_file():
-        return False, "missing shard summary"
+    status_path = candidate_dir / "_candidate_status.json"
+    progress_path = candidate_dir / "candidate_progress.json"
+    inventory_path = candidate_dir / "process_inventory.json"
+    markdown_path = candidate_dir / "process_inventory.md"
     try:
-        summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        if summary.get("complete") is not True:
-            return False, "summary is not complete"
-        expected = {
-            "shard": shard,
-            "offset": offset,
-            "limit": len(candidate_ids),
-            "candidate_ids": candidate_ids,
-            "global_analysis_fingerprint": global_fingerprint,
-            "source_commit_sha": source_commit_sha,
-        }
-        for key, value in expected.items():
-            if summary.get(key) != value:
-                return False, f"summary mismatch for {key}"
-        results = summary.get("candidate_results", [])
-        if len(results) != len(candidate_ids):
-            return False, "candidate result count mismatch"
-        for position, candidate_id in enumerate(candidate_ids, 1):
-            result = results[position - 1]
-            if (
-                result.get("position") != position
-                or result.get("candidate_id") != candidate_id
-                or result.get("status") != "completed"
-            ):
-                return False, f"candidate result invalid at position {position}"
-            candidate_dir = output / "candidates" / f"{position:03d}-{slug(candidate_id)}"
-            status_path = candidate_dir / "_candidate_status.json"
-            progress_path = candidate_dir / "candidate_progress.json"
-            inventory_path = candidate_dir / "process_inventory.json"
-            markdown_path = candidate_dir / "process_inventory.md"
-            if not all(path.is_file() for path in (status_path, progress_path, inventory_path, markdown_path)):
-                return False, f"candidate {candidate_id} has missing output"
-            status = json.loads(status_path.read_text(encoding="utf-8"))
-            progress = json.loads(progress_path.read_text(encoding="utf-8"))
-            inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
-            actual = [
-                str(item.get("object"))
-                for item in inventory.get("mapping", {}).get("candidates", [])
-            ]
-            debug = inventory.get("debug_artifact", {})
-            reports = list((candidate_dir / "objects").rglob("*.md")) if (candidate_dir / "objects").is_dir() else []
-            if status.get("status") != "completed" or status.get("candidate_id") != candidate_id:
-                return False, f"candidate {candidate_id} status is invalid"
-            if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
-                return False, f"candidate {candidate_id} progress is incomplete"
-            if actual != [candidate_id]:
-                return False, f"candidate {candidate_id} inventory identity mismatch"
-            if debug.get("global_analysis_fingerprint") != global_fingerprint:
-                return False, f"candidate {candidate_id} Global Analysis fingerprint mismatch"
-            if not reports:
-                return False, f"candidate {candidate_id} has no object report"
+        if not all(path.is_file() for path in (status_path, progress_path, inventory_path, markdown_path)):
+            return False, "candidate cache is missing required output"
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+        progress = json.loads(progress_path.read_text(encoding="utf-8"))
+        inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+        actual = [
+            str(item.get("object"))
+            for item in inventory.get("mapping", {}).get("candidates", [])
+        ]
+        debug = inventory.get("debug_artifact", {})
+        reports = list((candidate_dir / "objects").rglob("*.md")) if (candidate_dir / "objects").is_dir() else []
+        if status.get("status") != "completed" or status.get("candidate_id") != candidate_id:
+            return False, "candidate status is invalid"
+        if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+            return False, "candidate progress is incomplete"
+        if actual != [candidate_id]:
+            return False, "candidate inventory identity mismatch"
+        if debug.get("global_analysis_fingerprint") != global_fingerprint:
+            return False, "candidate Global Analysis fingerprint mismatch"
+        if not reports:
+            return False, "candidate has no object report"
     except (OSError, ValueError, TypeError, KeyError) as exc:
         return False, f"cache validation error: {type(exc).__name__}: {exc}"
-    return True, "all candidate outputs verified"
+    return True, "candidate outputs verified"
+
+
+def candidate_cache_key(candidate_id: str) -> str:
+    prefix = os.environ["CANDIDATE_CACHE_PREFIX"]
+    digest = hashlib.sha256(candidate_id.encode("utf-8")).hexdigest()
+    return f"{prefix}-{digest}"
+
+
+def candidate_cache_operation(operation: str, candidate_dir: Path, key: str) -> str:
+    completed = subprocess.run(
+        ["node", ".github/cache-client/cache.mjs", operation, str(candidate_dir), key],
+        env=os.environ.copy(),
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    return completed.stdout.strip()
 
 
 def slug(value: str) -> str:
@@ -97,23 +81,6 @@ def main() -> int:
     output = Path("candidate-output") / f"shard-{shard}"
     global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
     source_commit_sha = os.environ["SOURCE_COMMIT_SHA"]
-    cache_hit = os.environ.get("SHARD_CACHE_HIT", "").lower() == "true"
-    if cache_hit:
-        valid, reason = cached_shard_is_valid(
-            output, shard, offset, candidate_ids, global_fingerprint, source_commit_sha
-        )
-        if valid:
-            print(
-                f"[persistent-worker shard={shard}] CACHE_HIT verified; "
-                f"skipping {len(candidate_ids)} candidate processes",
-                flush=True,
-            )
-            return 0
-        print(
-            f"[persistent-worker shard={shard}] CACHE_REJECTED reason={reason}; recomputing",
-            flush=True,
-        )
-
     if output.exists():
         import shutil
         shutil.rmtree(output)
@@ -142,6 +109,33 @@ def main() -> int:
     def run_candidate(position: int, candidate_id: str) -> dict:
         candidate_offset = offset + position - 1
         candidate_dir = candidates_root / f"{position:03d}-{slug(candidate_id)}"
+        candidate_dir.mkdir(parents=True, exist_ok=True)
+        cache_key = candidate_cache_key(candidate_id)
+        try:
+            cache_result = candidate_cache_operation("restore", candidate_dir, cache_key)
+            if cache_result == "HIT":
+                valid, reason = cached_candidate_is_valid(
+                    candidate_dir, candidate_id, global_fingerprint
+                )
+                if valid:
+                    cached_status = json.loads(
+                        (candidate_dir / "_candidate_status.json").read_text(encoding="utf-8")
+                    )
+                    cached_status["cache_hit"] = True
+                    with print_lock:
+                        print(f"{prefix} CACHE_HIT verified; skipping inventory process", flush=True)
+                    return cached_status
+                with print_lock:
+                    print(f"{prefix} CACHE_REJECTED reason={reason}; recomputing", flush=True)
+            elif cache_result != "MISS":
+                with print_lock:
+                    print(f"{prefix} CACHE_UNKNOWN result={cache_result!r}; recomputing", flush=True)
+        except (subprocess.CalledProcessError, OSError) as exc:
+            with print_lock:
+                print(f"{prefix} CACHE_RESTORE_WARNING {type(exc).__name__}: {exc}", flush=True)
+        if candidate_dir.exists():
+            import shutil
+            shutil.rmtree(candidate_dir)
         candidate_dir.mkdir(parents=True, exist_ok=True)
         command = [
             "nav-intel", "--company", "datascrip", "inventory",
@@ -281,6 +275,22 @@ def main() -> int:
                 json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
+            if result.get("status") == "completed" and not result.get("cache_hit"):
+                try:
+                    cache_result = candidate_cache_operation(
+                        "save", candidate_dir, candidate_cache_key(candidate_id)
+                    )
+                    print(
+                        f"[shard={shard} candidate={position}/{limit} {candidate_id}] "
+                        f"CACHE_{cache_result}",
+                        flush=True,
+                    )
+                except (subprocess.CalledProcessError, OSError) as exc:
+                    print(
+                        f"[shard={shard} candidate={position}/{limit} {candidate_id}] "
+                        f"CACHE_SAVE_WARNING {type(exc).__name__}: {exc}",
+                        flush=True,
+                    )
 
     results.sort(key=lambda item: item["position"])
     failed = [item for item in results if item["status"] != "completed"]
@@ -298,7 +308,7 @@ def main() -> int:
         "candidate_results": results,
         "trace_success_count": sum(item.get("trace_status") == "generated" for item in results),
         "trace_failure_count": sum(item.get("trace_status") == "unavailable" for item in results),
-        "process_invocations": limit,
+        "process_invocations": sum(not item.get("cache_hit", False) for item in results),
         "complete": not failed,
     }
     (output / "_persistent_worker_summary.json").write_text(
@@ -307,6 +317,7 @@ def main() -> int:
     print(
         f"[persistent-worker shard={shard}] "
         f"{len(results) - len(failed)}/{limit} candidates completed "
+        f"cache_hits={sum(bool(item.get('cache_hit')) for item in results)} "
         f"duration_seconds={duration} parallelism={parallelism}",
         flush=True,
     )

@@ -102,6 +102,18 @@ jobs:
           print("Fingerprint, checksums, SQLite integrity and required schemas validated.")
           PY
 
+      - name: Verify object-level six-worker benchmark entrypoint
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = "datascrip"
+          test -s scripts/benchmark_global_analysis_object_parallel.py
+          echo "Checked-out branch: $(git branch --show-current)"
+          echo "Checked-out commit: $(git rev-parse HEAD)"
+          echo "Benchmark script: scripts/benchmark_global_analysis_object_parallel.py"
+          sha256sum scripts/benchmark_global_analysis_object_parallel.py
+          grep -n "ProcessPoolExecutor(max_workers=WORKER_COUNT)" scripts/benchmark_global_analysis_object_parallel.py
+          grep -n "split_objects(member_text)" scripts/benchmark_global_analysis_object_parallel.py
+
       - name: Read source archive once and process six disjoint shards
         env:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}

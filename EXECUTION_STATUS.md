@@ -592,3 +592,11 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Incremental Source Analysis run [47298094362](https://github.com/ayabenz/nav2015-agent/actions/runs/47298094362) is still running on prior workflow commit `f23618c`; its fingerprint is not the final fingerprint after `a2ccc354`.
 - Autonomous Runner run [47298448864](https://github.com/ayabenz/nav2015-agent/actions/runs/47298448864) is queued on the new HEAD and should reconcile the active incremental run before dispatching the required current-fingerprint rebuild.
 - Do not use either old fingerprint artifact for Global Analysis on the new HEAD.
+
+## Pipeline status refresh — 2026-12-04 15:34 WIB
+
+- Autonomous Runner [47298448864](https://github.com/ayabenz/nav2015-agent/actions/runs/47298448864) is now completed/success on commit `a2ccc354`.
+- It correctly left the existing Incremental Source Analysis run 47298094362 undisturbed while that run remained active.
+- Incremental Source Analysis 47298094362 has completed regression tests, ingestion, symbol index, semantic diff and source change audit; dependency graph rebuild is currently running.
+- Because 47298094362 checked out `f23618c` and current workflow HEAD is now `a2ccc354`, its eventual artifact is an intermediate fingerprint. The workflow_run recovery must verify the current fingerprint and schedule another Incremental Analysis if no exact artifact exists.
+- No current-fingerprint Global Analysis or 500-node candidate inventory is yet verified.

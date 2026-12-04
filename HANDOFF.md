@@ -528,3 +528,10 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 
 ### Branch synchronization
 - The earlier statement in this file that main was not modified is superseded. The user had requested main be synchronized with datascrip; the control-plane workflow files (Autonomous Runner, Incremental Analysis, Global Analysis, Extended Validation, Candidate Inventory, and Python Tests) are now identical on both branches. Application source and reports remain on datascrip.
+
+### Workflow cleanup
+- Removed three obsolete workflows from both datascrip and main:
+  - archive-datascrip-inventory.yml: one-time archival workflow with a hard-coded historical artifact ID; the resulting ZIP is already present in the repository.
+  - nav-transfer-callers.yml: duplicates transfer-caller regeneration already handled by selective report regeneration.
+  - opencode-auto-repair.yml: legacy OpenCode/NVIDIA auto-publisher, no longer appropriate after selecting the ChatGPT Autonomous Runner approach.
+- Twelve workflows remain. The generic manual object extractor, debug-single-candidate tool, selective regeneration, cleanup workflows, and validation-artifact persistence remain available because they still serve distinct purposes.

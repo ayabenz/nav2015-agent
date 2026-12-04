@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Run one persistent candidate-inventory batch in a single nav-intel process."""
 
-import hashlib
 import json
 import os
 import subprocess
@@ -108,6 +107,39 @@ def main() -> int:
         raise SystemExit(
             f"Expected at least {limit} candidate reports; found {report_count}"
         )
+
+    # Keep the authoritative Global Analysis artifact as the sole copy of
+    # company-wide evidence; do not repeat those large sections per shard.
+    global_sections = (
+        "entrypoints",
+        "entrypoint_bodies",
+        "entrypoint_call_mapping",
+        "extended_entrypoints",
+        "entrypoint_traces",
+        "object_coverage",
+        "invocation_graph",
+        "invocation_coverage",
+    )
+    removed_sizes = {}
+    for key in global_sections:
+        value = inventory.pop(key, None)
+        if value is not None:
+            removed_sizes[key] = len(
+                json.dumps(value, ensure_ascii=False).encode("utf-8")
+            )
+    inventory["debug_artifact"] = {
+        "kind": "persistent_candidate_inventory_shard",
+        "shard": shard,
+        "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+        "omitted_global_sections": sorted(removed_sizes),
+        "omitted_global_section_bytes": removed_sizes,
+        "global_analysis_artifact_is_authoritative_for_omitted_sections": True,
+        "candidate_trace_evidence_retained": True,
+    }
+    inventory_path.write_text(
+        json.dumps(inventory, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        encoding="utf-8",
+    )
 
     summary = {
         "experiment": "persistent_candidate_inventory_worker_v1",

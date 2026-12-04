@@ -1,4 +1,4 @@
-name: NAV Extended Entry-point Validation - Single Read Experiment
+name: NAV Extended Entry-point Validation - Single Read + Six Workers Experiment
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nav-extended-entrypoint-single-read-experiment
+  group: nav-extended-entrypoint-single-read-six-worker-experiment
   cancel-in-progress: false
 
 jobs:
@@ -107,15 +107,15 @@ jobs:
       - name: Run focused validator tests
         run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py tests/test_codeunit_audit.py tests/test_procedure_index_validation.py tests/test_control_flow.py tests/test_condition_expression.py tests/test_semantic_conditions.py
 
-      - name: Run single-read full-source experiment
+      - name: Run single-read, six-worker full-source experiment
         run: |
           set -euo pipefail
-          python scripts/tests/validate_extended_entrypoints_single_read.py             --source data/input/datascrip/datascrip.zip             --graph-db data/depgraph/datascrip/depgraph.db             --output-dir reports/datascrip/runtime_validation/single_read_experiment
+          python scripts/tests/validate_extended_entrypoints_single_read.py             --source data/input/datascrip/datascrip.zip             --graph-db data/depgraph/datascrip/depgraph.db             --output-dir reports/datascrip/runtime_validation/single_read_six_worker_experiment
 
       - name: Publish experiment summary
         if: always()
         run: |
-          echo "## Single-read experiment" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Single-read + six-worker experiment" >> "$GITHUB_STEP_SUMMARY"
           if [ -f reports/datascrip/runtime_validation/single_read_experiment/single_read_experiment_metrics.json ]; then
             cat reports/datascrip/runtime_validation/single_read_experiment/single_read_experiment_metrics.json >> "$GITHUB_STEP_SUMMARY"
             echo >> "$GITHUB_STEP_SUMMARY"

@@ -103,7 +103,9 @@ jobs:
           python scripts/selective_report_regeneration.py \
             --base-zip .selective/base-datascrip.zip \
             --head-zip .selective/head-datascrip.zip \
-            --depgraph data/depgraph/datascrip/depgraph.db \
+            --depgraph data/depgraph/datascrip/depgraph.db \\
+            --base-source-commit "${{ steps.base.outputs.base_source_commit }}" \\
+            --head-source-commit "${{ steps.base.outputs.head_source_commit }}" \\
             --execute
 
       - name: Persist selective regeneration plan, checkpoint, and outputs

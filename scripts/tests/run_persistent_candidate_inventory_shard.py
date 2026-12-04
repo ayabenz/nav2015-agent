@@ -137,7 +137,7 @@ def main() -> int:
         "candidate_trace_evidence_retained": True,
     }
     inventory_path.write_text(
-        json.dumps(inventory, ensure_ascii=False, separators=(",", ":")) + "\\n",
+        json.dumps(inventory, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
 

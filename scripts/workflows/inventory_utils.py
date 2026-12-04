@@ -17,6 +17,17 @@ def slug(value: str) -> str:
 
 
 def compute_analysis_fingerprint(global_fingerprint: str) -> str:
+    root = Path(__file__).resolve().parents[2]
+    code_paths = [
+        root / "scripts/run_candidate_inventory_shard.py",
+        root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+        *sorted((root / "scripts/workflows").glob("*.py")),
+    ]
+    code_hashes = {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in code_paths
+        if path.is_file()
+    }
     config = {
         "global_fingerprint": global_fingerprint,
         "max_depth": 2,
@@ -24,6 +35,7 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
         "max_interprocedural_depth": 2,
         "analyze_conditions": True,
         "include_standard": False,
+        "candidate_pipeline_code": code_hashes,
     }
     return hashlib.sha256(
         json.dumps(config, sort_keys=True, separators=(",", ":")).encode()

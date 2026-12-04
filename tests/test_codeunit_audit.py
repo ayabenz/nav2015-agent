@@ -46,6 +46,7 @@ def test_audits_codeunit_9180_against_original_and_graph(tmp_path):
     assert result["comparison"]["datascrip_vs_original"]["original_only"] == ["legacymethod"]
     assert result["comparison"]["datascrip_vs_graph"]["source_not_indexed"] == []
     assert result["comparison"]["datascrip_vs_graph"]["graph_not_in_source"] == ["graphonly"]
+    assert result["graph_matches_source"] is False
     assert result["runtime_invoked"] is False
 
     markdown = render_codeunit_9180_markdown(result)

@@ -85,3 +85,11 @@ A historical failure remains recorded. It is considered superseded only when a l
 - Repair commit: `f23618c906cd37f6e423a63c77f4a303f93d963d`. Global Analysis now runs manifest/database validation whenever `cache-hit` is non-empty (exact or restore-key hit), and reports a miss only when the output is empty. SHA-256, source fingerprint, SQLite integrity and required-table checks remain mandatory.
 - This is a workflow-control defect, not a parser/index defect. The previously verified index artifact remains valid for fingerprint `4cd4bdb8...`.
 - Pending: confirm the runner dispatches Global Analysis against the repaired workflow; then verify company-wide outputs, immutable manifest and artifact. Do not mark Global Analysis complete until its run succeeds.
+
+### Follow-up hardening — cache-hit output is not a miss detector
+
+- The first repair `f23618c` changed the validation condition to run on non-empty `cache-hit`. Further review found this is not sufficient: `cache-hit` is an exact-primary-key indicator, so `false` can represent either a restore-key match or no cache.
+- Corrective commit: `a2ccc35497d362536e7b616a7cf398e6a21dbe21`.
+- The Global Analysis workflow now validates the restored manifest unconditionally after the restore action. It explicitly checks that the manifest exists, then verifies the expected fingerprint, per-database SHA-256, SQLite integrity and required tables. The separate guard based on `cache-hit` was removed.
+- A missing cache now fails at the manifest-presence check; a prefix-restored valid cache passes all integrity/provenance checks.
+- This changes the canonical fingerprint again. Incremental run 47298094362 is still building against the preceding commit and must not be treated as the final artifact for current HEAD. Autonomous Runner push run 47298448864 is queued for the new HEAD and must be inspected after it starts.

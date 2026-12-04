@@ -32,8 +32,9 @@ def build(source: Path, cache_dir: Path, expected_sha: str, commit_sha: str) -> 
         log("SOURCE_MEMBER_LIST_READY", txt_member_count=len(members))
         for member_index, info in enumerate(members, start=1):
             raw = archive.read(info); text = raw.decode("utf-8-sig", errors="replace")
+            normalized = text.replace("\r\n", "\n").replace("\r", "\n")
             txt_members += 1; decoded_bytes += len(raw); found_in_member = 0
-            for match, block in split_objects(text):
+            for match, block in split_objects(normalized):
                 header = OBJECT_RE.match(match.group(0).strip())
                 if not header: continue
                 object_type = header.group(1).title().replace("Xmlport", "XMLport")
@@ -44,7 +45,7 @@ def build(source: Path, cache_dir: Path, expected_sha: str, commit_sha: str) -> 
                 relative = Path("objects") / safe_type / f"{object_id}.txt"
                 target = cache_dir / relative; target.parent.mkdir(parents=True, exist_ok=True)
                 payload = block.encode("utf-8"); target.write_bytes(payload)
-                records.append({"type": object_type, "id": object_id, "name": header.group(3).strip(), "path": relative.as_posix(), "source_member": info.filename, "source_line": text.count("\n", 0, match.start()) + 1, "size_bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()})
+                records.append({"type": object_type, "id": object_id, "name": header.group(3).strip(), "path": relative.as_posix(), "source_member": info.filename, "source_line": normalized.count("\n", 0, match.start()) + 1, "size_bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()})
                 counts[object_type] += 1; object_number += 1; found_in_member += 1
             if member_index == 1 or member_index % 25 == 0 or member_index == len(members):
                 log("SOURCE_MEMBER_PROGRESS", members_read=member_index, total_members=len(members), objects_extracted=object_number, decoded_mb=round(decoded_bytes / 1048576, 2), latest_member=info.filename, objects_in_member=found_in_member)

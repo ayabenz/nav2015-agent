@@ -11,6 +11,8 @@ SPEC.loader.exec_module(validation)
 
 def test_procedure_names_normalize_quotes_and_case():
     assert validation.normalize_procedure_name('"Quoted Procedure"') == "quoted procedure"
+    assert validation.normalize_procedure_name('"Quoted Procedure"(Value : Text)') == "quoted procedure"
+    assert validation.normalize_procedure_name("@5(ploc@1000 : text[30])") == "@5"
     assert validation.normalize_procedure_name("FIRST") == "first"
 
 

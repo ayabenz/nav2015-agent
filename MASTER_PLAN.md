@@ -25,9 +25,9 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Add fixture tests for typed variable scope, RUN target resolution, EventSubscriber mapping, Job Queue snapshot mapping, and individual Table field trigger parsing.
 - [x] Add branch-specific call/effect mapping for Table field triggers.
 - [x] Keep runtime flags false unless actual runtime evidence is provided.
-- [ ] Run the validator across the complete Datascrip TXT archive and existing dependency graph.
+- [x] Run the validator across the complete Datascrip TXT archive and existing dependency graph (Extended Validation run 47295311785; evidence artifact uploaded).
 - [ ] Review full-export unresolved/ambiguous cases and add regression fixtures for real source patterns.
-- [ ] Confirm the generated report and ZIP artifact are complete and reproducible.
+- [x] Confirm the generated report and ZIP artifact are complete and checksummed (run 47295311785; artifact SHA-256 recorded in HANDOFF.md). Reproducibility across a clean rerun remains pending.
 
 ### B. Static invocation graph — priority P0
 - [x] Combine static CALL, typed object calls, resolved/unresolved dynamic RUN, event declarations, Job Queue roots, and Table field-trigger branch calls.

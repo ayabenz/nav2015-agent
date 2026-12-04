@@ -8,7 +8,7 @@ not alter the production analyzer fingerprint or trigger Incremental Analysis.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 import hashlib
 import json
 import re
@@ -252,24 +252,35 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
          worker_payload_bytes=shard_bytes, chunk_size=WORKER_CHUNK_SIZE)
     started = time.perf_counter()
     completed = {}
-    with _Heartbeat("six_worker_extraction"):
-      with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
+    pending = set()
+    _log("PHASE_START", phase="six_worker_extraction")
+    with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
         futures = {
             pool.submit(_extended_worker, index + 1, shard, str(graph_path),
                         table_catalog, query_catalog): index + 1
             for index, shard in enumerate(shards)
         }
-        for future in as_completed(futures):
-            worker_id = futures[future]
-            try:
-                worker_id, object_count, result = future.result()
-            except Exception as exc:
-                _log("WORKER_FUTURE_FAILED", worker_id=worker_id, error=repr(exc))
-                raise
-            completed[worker_id] = result
-            _log("WORKER_AGGREGATE_PROGRESS", worker_id=worker_id,
-                 objects=object_count, completed_workers=len(completed),
-                 worker_count=WORKER_COUNT)
+        pending = set(futures)
+        while pending:
+            done, pending = wait(pending, timeout=HEARTBEAT_SECONDS,
+                                 return_when=FIRST_COMPLETED)
+            if not done:
+                _log("WORKER_HEARTBEAT", completed_workers=len(completed),
+                     pending_workers=sorted(futures[item] for item in pending),
+                     worker_count=WORKER_COUNT, status="workers_still_processing")
+                continue
+            for future in done:
+                worker_id = futures[future]
+                try:
+                    worker_id, object_count, result = future.result()
+                except Exception as exc:
+                    _log("WORKER_FUTURE_FAILED", worker_id=worker_id, error=repr(exc))
+                    raise
+                completed[worker_id] = result
+                _log("WORKER_AGGREGATE_PROGRESS", worker_id=worker_id,
+                     objects=object_count, completed_workers=len(completed),
+                     worker_count=WORKER_COUNT)
+    _log("PHASE_COMPLETE", phase="six_worker_extraction")
 
     merged = {key: [] for key in EXTENDED_KEYS}
     semantics = None
@@ -392,12 +403,14 @@ def main() -> int:
         catalog_seconds = time.perf_counter() - catalog_started
         _log("CATALOG_BUILD_COMPLETE", table_catalog_count=len(table_catalog),
              query_catalog_count=len(query_catalog), elapsed_seconds=round(catalog_seconds, 3))
-    with _Heartbeat("six_worker_extended_entrypoint_extraction"):
-        extract_started = time.perf_counter()
-        extracted, parallel_metrics = _parallel_extended_extract(
-            items, args.graph_db, table_catalog, query_catalog
-        )
-        extract_seconds = time.perf_counter() - extract_started
+    _log("PHASE_START", phase="six_worker_extended_entrypoint_extraction")
+    extract_started = time.perf_counter()
+    extracted, parallel_metrics = _parallel_extended_extract(
+        items, args.graph_db, table_catalog, query_catalog
+    )
+    extract_seconds = time.perf_counter() - extract_started
+    _log("PHASE_COMPLETE", phase="six_worker_extended_entrypoint_extraction",
+         elapsed_seconds=round(extract_seconds, 2))
 
     with _Heartbeat("validation_report_generation"):
         summary = build_validation_summary(source_objects, graph_objects, extracted, source_markers)

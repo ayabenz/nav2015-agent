@@ -107,19 +107,35 @@ jobs:
       - name: Run focused validator tests
         run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py tests/test_codeunit_audit.py tests/test_procedure_index_validation.py tests/test_control_flow.py tests/test_condition_expression.py tests/test_semantic_conditions.py
 
-      - name: Run single-read, six-worker full-source experiment
+      - name: Run single-read, six-worker full-source experiment with live logs
+        env:
+          PYTHONUNBUFFERED: "1"
+          EXPERIMENT_OUTPUT_DIR: reports/datascrip/runtime_validation/single_read_six_worker_experiment
         run: |
           set -euo pipefail
-          python scripts/tests/validate_extended_entrypoints_single_read.py             --source data/input/datascrip/datascrip.zip             --graph-db data/depgraph/datascrip/depgraph.db             --output-dir reports/datascrip/runtime_validation/single_read_six_worker_experiment
+          mkdir -p "$EXPERIMENT_OUTPUT_DIR"
+          echo "Live progress log: $EXPERIMENT_OUTPUT_DIR/experiment-live.log"
+          python -u scripts/tests/validate_extended_entrypoints_single_read.py \
+            --source data/input/datascrip/datascrip.zip \
+            --graph-db data/depgraph/datascrip/depgraph.db \
+            --output-dir "$EXPERIMENT_OUTPUT_DIR" 2>&1 | tee "$EXPERIMENT_OUTPUT_DIR/experiment-live.log"
 
       - name: Publish experiment summary
         if: always()
         run: |
           echo "## Single-read + six-worker experiment" >> "$GITHUB_STEP_SUMMARY"
-          if [ -f reports/datascrip/runtime_validation/single_read_six_worker_experiment/single_read_experiment_metrics.json ]; then
-            cat reports/datascrip/runtime_validation/single_read_six_worker_experiment/single_read_experiment_metrics.json >> "$GITHUB_STEP_SUMMARY"
+          OUTPUT_DIR="reports/datascrip/runtime_validation/single_read_six_worker_experiment"
+          if [ -f "$OUTPUT_DIR/experiment-live.log" ]; then
+            echo "### Live execution log (last 200 lines)" >> "$GITHUB_STEP_SUMMARY"
+            echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 200 "$OUTPUT_DIR/experiment-live.log" >> "$GITHUB_STEP_SUMMARY"
+            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f "$OUTPUT_DIR/single_read_experiment_metrics.json" ]; then
+            echo "### Final metrics" >> "$GITHUB_STEP_SUMMARY"
+            cat "$OUTPUT_DIR/single_read_experiment_metrics.json" >> "$GITHUB_STEP_SUMMARY"
             echo >> "$GITHUB_STEP_SUMMARY"
-            cat reports/datascrip/runtime_validation/single_read_six_worker_experiment/runtime_validation_summary.md >> "$GITHUB_STEP_SUMMARY"
+            cat "$OUTPUT_DIR/runtime_validation_summary.md" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Experiment did not produce a metrics file." >> "$GITHUB_STEP_SUMMARY"
           fi

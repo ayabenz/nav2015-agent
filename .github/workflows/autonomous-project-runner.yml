@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Advance the verified pipeline
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const owner = context.repo.owner;
@@ -615,7 +615,7 @@ jobs:
       contents: write
     steps:
       - name: Publish deterministic execution snapshot
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const owner = context.repo.owner;

@@ -12,9 +12,9 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 try:
-    from .inventory_utils import download_artifact, slug
+    from .inventory_utils import artifact_cache_path, download_artifact, read_cached_artifact, slug, write_cached_artifact
 except ImportError:  # direct script execution from the workflow runner
-    from inventory_utils import download_artifact, slug
+    from inventory_utils import artifact_cache_path, download_artifact, read_cached_artifact, slug, write_cached_artifact
 
 
 RETRYABLE_HTTP_CODES = {403, 408, 425, 429, 500, 502, 503, 504}
@@ -78,22 +78,33 @@ def download_one(
         f"artifact={record['result_artifact_name']} id={record['result_artifact_id']}",
         flush=True,
     )
-    outer_bytes = download_artifact_with_retry(
-        int(record["result_artifact_id"]),
-        max_attempts=max_attempts,
-    )
-    with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
-        members = [
-            name for name in outer.namelist() if name.lower().endswith(".zip")
-        ]
-        if len(members) != 1:
-            raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
-        zip_bytes = outer.read(members[0])
+    artifact_id = int(record["result_artifact_id"])
+    expected_size = int(record["zip_size_bytes"])
+    expected_sha256 = str(record["zip_sha256"])
+    zip_bytes = read_cached_artifact("results", artifact_id, expected_size=expected_size)
+    if zip_bytes is not None and hashlib.sha256(zip_bytes).hexdigest() != expected_sha256:
+        artifact_cache_path("results", artifact_id).unlink(missing_ok=True)
+        print(f"[artifact cache] INVALID kind=results id={artifact_id} checksum mismatch; evicted", flush=True)
+        zip_bytes = None
 
-    if len(zip_bytes) != record["zip_size_bytes"]:
-        raise ValueError("ZIP size does not match manifest")
-    if hashlib.sha256(zip_bytes).hexdigest() != record["zip_sha256"]:
-        raise ValueError("ZIP SHA-256 does not match manifest")
+    if zip_bytes is None:
+        outer_bytes = download_artifact_with_retry(
+            artifact_id,
+            max_attempts=max_attempts,
+        )
+        with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+            members = [
+                name for name in outer.namelist() if name.lower().endswith(".zip")
+            ]
+            if len(members) != 1:
+                raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
+            zip_bytes = outer.read(members[0])
+
+        if len(zip_bytes) != expected_size:
+            raise ValueError("ZIP size does not match manifest")
+        if hashlib.sha256(zip_bytes).hexdigest() != expected_sha256:
+            raise ValueError("ZIP SHA-256 does not match manifest")
+        write_cached_artifact("results", artifact_id, zip_bytes)
 
     candidate_key = slug(candidate_id)
     target = root / candidate_key

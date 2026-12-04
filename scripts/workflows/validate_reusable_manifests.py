@@ -59,6 +59,7 @@ def main() -> None:
             newest_manifests.append(item)
 
     manifest_ids = [int(item["id"]) for item in newest_manifests]
+    manifest_sizes = {int(item["id"]): int(item["size_in_bytes"]) for item in newest_manifests if item.get("size_in_bytes") is not None}
     max_workers = max(1, min(10, int(os.environ.get("MANIFEST_DOWNLOAD_WORKERS", "10"))))
     print(
         f"[manifest-only] Downloading {len(manifest_ids)} newest candidate manifests "
@@ -66,7 +67,7 @@ def main() -> None:
         flush=True,
     )
     manifest_payloads = download_artifacts_parallel(
-        manifest_ids, max_workers=max_workers
+        manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
     )
     print(
         f"[manifest-only] Download complete: {len(manifest_payloads)} manifests",

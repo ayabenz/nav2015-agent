@@ -8,8 +8,6 @@ on:
       - "data/input/original/**"
       - "src/nav_ai/parser.py"
       - "src/nav_ai/**"
-      - "scripts/verify_inventory_fingerprint.py"
-      - ".github/workflows/nav-incremental-analysis.yml"
       - "pyproject.toml"
   workflow_dispatch:
     inputs:

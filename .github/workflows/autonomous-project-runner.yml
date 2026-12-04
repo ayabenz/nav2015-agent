@@ -72,8 +72,10 @@ jobs:
             const validationRelevantPaths = [
               ...analysisRelevantPaths,
               /^scripts\/audit_codeunit_9180\.py$/,
+              /^scripts\/validate_procedure_index\.py$/,
               /^scripts\/validate_extended_entrypoints\.py$/,
               /^tests\/test_codeunit_audit\.py$/,
+              /^tests\/test_procedure_index_validation\.py$/,
               /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/,
             ];
             const inventoryRelevantPaths = [

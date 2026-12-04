@@ -239,7 +239,7 @@ def main() -> int:
         }
         # Write and cache this candidate before returning to the shard coordinator.
         (candidate_dir / "_candidate_status.json").write_text(
-            json.dumps(result, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(result, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         try:

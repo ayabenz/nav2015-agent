@@ -52,7 +52,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/nav-source-objects
-          key: nav-source-objects-v1-${{ steps.source.outputs.sha256 }}
+          key: nav-source-objects-v2-${{ steps.source.outputs.sha256 }}
 
       - name: Build per-object snapshot on cache miss
         if: steps.cache.outputs.cache-hit != 'true'

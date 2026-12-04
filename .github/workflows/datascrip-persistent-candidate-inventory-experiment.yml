@@ -242,12 +242,20 @@ jobs:
           import glob, json, os
           files = glob.glob("experiment-results/**/_persistent_worker_summary.json", recursive=True)
           summaries = [json.load(open(path, encoding="utf-8")) for path in files]
-          completed = sum(item["limit"] for item in summaries)
+          completed = sum(
+              sum(candidate.get("status") == "completed" for candidate in item.get("candidate_results", []))
+              for item in summaries
+          )
+          failed = sum(
+              sum(candidate.get("status") != "completed" for candidate in item.get("candidate_results", []))
+              for item in summaries
+          )
           duration = sum(item["duration_seconds"] for item in summaries)
           print("Persistent worker experiment summary")
           print(f"Workers job result: {os.environ.get('WORKERS_RESULT')}")
           print(f"Expected candidates: {os.environ.get('EXPECTED_CANDIDATES')}")
           print(f"Completed candidates: {completed}")
+          print(f"Failed candidates with preserved status: {failed}")
           print(f"Expected shards: {os.environ.get('EXPECTED_SHARDS')}")
           print(f"Completed shard artifacts: {len(summaries)}")
           print(f"Sum of shard process durations (not wall-clock): {duration:.2f}s")

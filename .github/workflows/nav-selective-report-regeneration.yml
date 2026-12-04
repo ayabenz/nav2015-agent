@@ -62,9 +62,21 @@ jobs:
             fi
             git cat-file -e "$BASE_SOURCE_COMMIT:data/input/datascrip/datascrip.zip"
             if [ "$BASE_SOURCE_COMMIT" = "$HEAD_SOURCE_COMMIT" ]; then
-              echo "Latest source revision was already processed: $HEAD_SOURCE_COMMIT"
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              exit 0
+              PLAN_CURRENT="false"
+              if [ -f "reports/datascrip/selective_regeneration_plan.json" ]; then
+                PLAN_CURRENT="$(python -c 'import json,sys; p=json.load(open(sys.argv[1], encoding="utf-8")); print(str(p.get("schema", 0) >= 2 and p.get("head_source_commit") == sys.argv[2]).lower())' reports/datascrip/selective_regeneration_plan.json "$HEAD_SOURCE_COMMIT")"
+              fi
+              if [ "$PLAN_CURRENT" = "true" ]; then
+                echo "Latest source revision and regeneration plan are already current: $HEAD_SOURCE_COMMIT"
+                echo "skip=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              BASE_SOURCE_COMMIT="$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("base_source_commit", ""))' "$STATE_FILE")"
+              if [ -z "$BASE_SOURCE_COMMIT" ]; then
+                echo "::error::Cannot refresh legacy plan: checkpoint has no base_source_commit."
+                exit 1
+              fi
+              echo "Refreshing legacy plan metadata for already processed source revision."
             fi
           else
             mapfile -t SOURCE_COMMITS < <(git log --format=%H -n 2 "$HEAD_SOURCE_COMMIT" -- data/input/datascrip/datascrip.zip)
@@ -103,7 +115,9 @@ jobs:
           python scripts/selective_report_regeneration.py \
             --base-zip .selective/base-datascrip.zip \
             --head-zip .selective/head-datascrip.zip \
-            --depgraph data/depgraph/datascrip/depgraph.db \
+            --depgraph data/depgraph/datascrip/depgraph.db \\
+            --base-source-commit "${{ steps.base.outputs.base_source_commit }}" \\
+            --head-source-commit "${{ steps.base.outputs.head_source_commit }}" \\
             --execute
 
       - name: Persist selective regeneration plan, checkpoint, and outputs

@@ -23,12 +23,13 @@ def test_autonomous_runner_uses_the_canonical_global_analysis_fingerprint():
 
 def test_runner_validation_gate_tracks_all_analyzer_modules_and_fingerprint_inputs():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    start = runner.index("const validationRelevantPaths")
+    start = runner.index("const analysisRelevantPaths")
     end = runner.index("const event =", start)
     relevant = runner[start:end]
-    assert r"/^src\/nav_ai\/.*\.py$/" in relevant
-    assert "scripts\/verify_inventory_fingerprint" in relevant
-    assert "data\/input\/original" in relevant
+    assert r"/^src\\/nav_ai\\/.*\\.py$/" in relevant
+    assert "scripts\\/verify_inventory_fingerprint" in relevant
+    assert "data\\/input\\/original" in relevant
+    assert "...analysisRelevantPaths" in relevant
 
 def test_candidate_trace_limit_matches_its_reuse_fingerprint():
     worker = Path("scripts/run_candidate_inventory_shard.py").read_text(encoding="utf-8")

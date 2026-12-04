@@ -36,3 +36,26 @@ def test_semantic_diff_procedure_parser_accepts_variable_indentation():
 def test_dependency_graph_procedure_parser_accepts_variable_indentation():
     parsed = split_procs(OBJECT)
     assert set(parsed) == {"Alpha", "Beta", "Gamma", "Quoted Procedure"}
+
+STRING_LITERAL_OBJECT = '''OBJECT Codeunit 9181 "Brace String Fixture"
+{
+  CODE
+  {
+    PROCEDURE First()
+    BEGIN
+      Message('literal } brace { and // text');
+    END;
+
+    PROCEDURE Second()
+    BEGIN
+      Message('second procedure');
+    END;
+  }
+}
+'''
+
+
+def test_procedure_parsers_ignore_braces_inside_cal_string_literals():
+    expected = {"First", "Second"}
+    assert set(semantic_diff.procedures(STRING_LITERAL_OBJECT)) == expected
+    assert set(split_procs(STRING_LITERAL_OBJECT)) == expected

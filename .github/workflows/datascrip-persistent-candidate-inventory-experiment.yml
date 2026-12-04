@@ -84,6 +84,14 @@ jobs:
           set -euo pipefail
           python scripts/tests/plan_persistent_candidate_shards.py
 
+      - name: Stage verified Global Analysis for this experiment run
+        uses: actions/upload-artifact@v6
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis/
+          if-no-files-found: error
+          retention-days: 1
+
   bootstrap:
     needs: prepare
     runs-on: ubuntu-latest
@@ -171,20 +179,6 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: candidate-global-analysis-${{ github.run_id }}
-          path: global-analysis
-        continue-on-error: true
-
-      - name: Download Global Analysis directly when not staged in this run
-        if: steps.download-global.outcome == 'skipped'
-        run: echo "Global Analysis artifact is downloaded in the next step."
-
-      - name: Download immutable Global Analysis artifact
-        uses: actions/download-artifact@v7
-        with:
-          name: nav-datascrip-global-${{ needs.prepare.outputs.global_fingerprint }}
-          run-id: ${{ needs.prepare.outputs.run_id }}
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
           path: global-analysis
 
       - uses: actions/download-artifact@v7

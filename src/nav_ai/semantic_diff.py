@@ -54,7 +54,7 @@ def load_company(path):
     return load_objects(path)
 
 def section(block, name):
-    m = re.search(r'(?m)^\\s{2}' + re.escape(name) + r'\\s*\\{', block)
+    m = re.search(r'(?m)^\s{2}' + re.escape(name) + r'\s*\{', block)
     if not m:
         return ""
     start, depth, in_double, in_single, i = m.end() - 1, 0, False, False, m.end() - 1
@@ -85,7 +85,7 @@ def section(block, name):
             i += 1
             continue
         if c == "/" and i + 1 < len(block) and block[i + 1] == "/":
-            newline = block.find("\\n", i)
+            newline = block.find("\n", i)
             if newline < 0:
                 return block[start + 1:i]
             i = newline + 1

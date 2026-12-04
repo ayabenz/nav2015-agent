@@ -644,3 +644,16 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - The standalone benchmark has not been manually dispatched, so its actual six-worker processing time and uploaded report are still pending.
 - The matching workflow definition was synchronized to `main` in commit `e88988bac8780b44dcd9beec44e44dd0295a55eb`; it checks out the latest `datascrip` branch before executing.
 - Changing the shared analyzer interfaces and benchmark workflow changes the canonical analysis fingerprint. Incremental Source Analysis run [47308282944](https://github.com/ayabenz/nav2015-agent/actions/runs/47308282944) is pending on the intermediate analyzer commit `3962a761`; it must not be treated as evidence for current HEAD until a matching current-fingerprint artifact is produced.
+
+
+## 2026-12-04 — Six-worker Global Analysis production integration
+
+- Integrated the standalone benchmark's single-read/object-sharding approach into the production nav-intel inventory --global-analysis-only path.
+- Added src/nav_ai/global_analysis_parallel.py: reads each TXT member once, splits NAV OBJECT blocks, builds one shared Table/Query metadata catalog, balances object payload bytes across exactly six processes, emits main/worker heartbeat and stage logs, and reconciles Event Subscriber/Publisher matches across worker boundaries.
+- business_inventory.py keeps the existing production post-processing and artifact contract: entrypoint CALL mapping, unified invocation graph, invocation/object coverage, entrypoint traces, CALL index, candidate catalog, summary, manifest, checkpoint, and immutable artifact.
+- Added --parallel-global-analysis to nav-intel inventory; production workflow .github/workflows/datascrip-global-analysis.yml now passes this flag. The standalone benchmark remains separate and manual.
+- Added integration test tests/test_global_analysis_parallel.py with a six-object ZIP fixture and six real worker processes. NAV Agent Tests run [47323284336](https://github.com/ayabenz/nav2015-agent/actions/runs/47323284336) passed **291 tests, 1 skipped** on commit 9ec1a8b7.
+- Commits on datascrip: 51f0534c (parallel analyzer), d943bfa9 (production integration), e03e27ce (CLI flag), ec25a839 (production workflow), 348358f7 (JSON newline serialization correction), 9ec1a8b7 (integration test).
+- The production Global Analysis workflow has not been manually dispatched. Its next automatic prerequisite is Incremental Source Analysis run [47322940634](https://github.com/ayabenz/nav2015-agent/actions/runs/47322940634), triggered because the canonical analyzer fingerprint includes all src/nav_ai/*.py files. It has completed ingestion and symbol indexing and is currently rebuilding semantic diff; dependency graph publication remains pending.
+- Autonomous Runner run [47323284337](https://github.com/ayabenz/nav2015-agent/actions/runs/47323284337) is queued after the passing tests. Monitor the existing Incremental → Runner handoff; do not manually dispatch duplicate Global Analysis or rerun Incremental Analysis.
+- The six-worker helper is covered by a real six-process integration test, but the full Datascrip production archive and immutable production artifact have not yet been verified with this path.

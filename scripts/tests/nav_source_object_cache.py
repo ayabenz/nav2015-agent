@@ -6,7 +6,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
+for import_root in (ROOT / "src", ROOT):
+    if str(import_root) not in sys.path:
+        sys.path.insert(0, str(import_root))
 from nav_ai.parser import OBJECT_RE, split_objects
 FORMAT_VERSION = 1
 TYPE_RE = re.compile(r"[^A-Za-z0-9_-]+")

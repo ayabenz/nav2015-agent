@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 from collections import defaultdict
 from pathlib import Path
@@ -12,6 +13,12 @@ from nav_ai.parser import parse_zip
 
 
 def normalize_procedure_name(value: str) -> str:
+    value = value.strip()
+    quoted = re.match(r'^"((?:[^"]|"")*)"', value)
+    if quoted:
+        value = quoted.group(1).replace('""', '"')
+    else:
+        value = value.split("(", 1)[0].strip()
     return value.strip().strip('"').replace('""', '"').casefold()
 
 

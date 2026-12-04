@@ -22,7 +22,7 @@ outputs:
     value: ${{ steps.source.outputs.cache_key }}
   cache-hit:
     description: Whether the exact canonical source snapshot was restored from Actions cache.
-    value: ${{ steps.restore.outputs.cache-hit }}
+    value: ${{ steps.restore.outputs.cache-hit == 'true' && steps.verify_restored.outcome == 'success' }}
   cache-ready:
     description: Whether a matching source-object snapshot is available and verified.
     value: ${{ steps.verify.outputs.ready }}

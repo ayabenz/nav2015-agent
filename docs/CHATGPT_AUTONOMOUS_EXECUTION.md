@@ -13,7 +13,7 @@ When the user gives a project-level instruction, treat it as authorization to ex
 1. Confirm repository: `ayabenz/nav2015-agent`.
 2. Confirm target branch: `datascrip`. Never silently switch to `main`.
 3. Inspect branch HEAD and working-tree/repository state where available.
-4. Read `MASTER_PLAN.md`, `EXECUTION_STATUS.md`, `HANDOFF.md`, `WORKFLOW_FAILURES.md`, and this document.
+4. Read `AGENTS.md`, `MASTER_PLAN.md`, `EXECUTION_STATUS.md`, `HANDOFF.md`, `WORKFLOW_FAILURES.md`, and this document.
 5. Inspect relevant GitHub Actions workflow runs, jobs, failed steps, and logs.
 6. Identify active runs and avoid dispatching duplicates.
 7. Use existing verified checkpoints and artifacts; do not regenerate expensive outputs without a reason.
@@ -87,7 +87,7 @@ Paste this prompt into the active ChatGPT conversation:
 
 > Operate as the autonomous project engineer for `ayabenz/nav2015-agent`, targeting branch `datascrip`.
 >
-> First inspect the current repository HEAD, project instructions, `MASTER_PLAN.md`, `EXECUTION_STATUS.md`, `HANDOFF.md`, `WORKFLOW_FAILURES.md`, active GitHub Actions runs, and recent failed workflow logs. Do not assume prior conversation summaries are more authoritative than the repository.
+> First inspect the current repository HEAD, `AGENTS.md`, project instructions, `MASTER_PLAN.md`, `EXECUTION_STATUS.md`, `HANDOFF.md`, `WORKFLOW_FAILURES.md`, active GitHub Actions runs, and recent failed workflow logs. Do not assume prior conversation summaries are more authoritative than the repository.
 >
 > Continue from the last verified checkpoint. Execute all safe, in-scope tasks in dependency order. After each task, test, commit verified changes where appropriate, inspect triggered workflows, diagnose and repair relevant failures, verify reruns, update checkpoints, and immediately move to the next actionable task.
 >

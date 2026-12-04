@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import hashlib
 import io
+import zipfile
 import urllib.error
 from email.message import Message
 
 import pytest
 
+from scripts.workflows import download_reusable_zips
 from scripts.workflows.download_reusable_zips import download_artifact_with_retry
 
 
@@ -70,3 +73,33 @@ def test_download_artifact_with_retry_fails_after_bounded_attempts():
 
     assert calls == [789, 789, 789]
     assert delays == [2.0, 4.0]
+
+
+
+def test_download_one_reuses_verified_cached_candidate_zip(tmp_path, monkeypatch):
+    candidate_zip = b"candidate-result-content"
+    outer_buffer = io.BytesIO()
+    with zipfile.ZipFile(outer_buffer, "w") as outer:
+        outer.writestr("candidate-result.zip", candidate_zip)
+    outer_payload = outer_buffer.getvalue()
+    calls = []
+
+    def downloader(artifact_id: int) -> bytes:
+        calls.append(artifact_id)
+        return outer_payload
+
+    monkeypatch.setenv("NAV_ARTIFACT_CACHE_DIR", str(tmp_path / "cache"))
+    monkeypatch.setattr(download_reusable_zips, "download_artifact_with_retry", downloader)
+    record = {
+        "result_artifact_id": 9876,
+        "result_artifact_name": "candidate-result-50000",
+        "zip_size_bytes": len(candidate_zip),
+        "zip_sha256": hashlib.sha256(candidate_zip).hexdigest(),
+    }
+
+    first = download_reusable_zips.download_one(("50000", record), tmp_path / "first")
+    second = download_reusable_zips.download_one(("50000", record), tmp_path / "second")
+
+    assert first == second == ("50000", len(candidate_zip))
+    assert calls == [9876]
+    assert (tmp_path / "second" / "50000" / "50000.zip").read_bytes() == candidate_zip

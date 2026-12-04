@@ -40,6 +40,7 @@ from scripts.validate_extended_entrypoints import build_validation_summary, writ
 RUN_STARTED = time.perf_counter()
 HEARTBEAT_SECONDS = 30
 WORKER_CHUNK_SIZE = 25
+_CACHE_OBJECT_LINE_OFFSETS: dict[str, int] = {}
 
 
 def _log(event: str, **fields: Any) -> None:
@@ -88,17 +89,35 @@ def _norm_node(value: str) -> str:
     return " ".join(value.split()).casefold()
 
 
-def _snapshot(source: Path) -> tuple[list[tuple[str, str, str]], list[dict[str, Any]], dict[str, set[str]], dict[str, int]]:
+def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tuple[str, str, str]], list[dict[str, Any]], dict[str, set[str]], dict[str, int], dict[str, Any]]:
     started = time.perf_counter()
     items = []
     source_bytes = 0
-    _log("SOURCE_READ_START", source=str(source), read_pass=1, strategy="single_pass_zip_member_read")
-    with _Heartbeat("source_zip_read"):
-        for display, label, text in _source_files(str(source)):
-            items.append((display, label, text))
-            source_bytes += len(text.encode("utf-8"))
-            if len(items) == 1 or len(items) % 25 == 0:
-                _log("SOURCE_MEMBER_PROGRESS", members_read=len(items), decoded_source_mb=round(source_bytes / 1048576, 2), latest_member=display)
+    cache_metadata: dict[str, Any] = {}
+    if object_cache:
+        manifest = json.loads((object_cache / "manifest.json").read_text(encoding="utf-8"))
+        cache_metadata = manifest
+        _log("SOURCE_CACHE_READ_START", cache_dir=str(object_cache), object_count=manifest.get("object_count"), source_sha256=manifest.get("source_sha256"))
+        with _Heartbeat("source_object_cache_read"):
+            for index, record in enumerate(manifest["objects"], start=1):
+                display = str(record["source_member"])
+                label = display
+                text = (object_cache / record["path"]).read_text(encoding="utf-8")
+                node = _norm_node(f"{record['type']} {int(record['id'])}")
+                _CACHE_OBJECT_LINE_OFFSETS[node] = max(0, int(record.get("source_line", 1)) - 1)
+                items.append((display, label, text))
+                source_bytes += len(text.encode("utf-8"))
+                if index == 1 or index % 500 == 0 or index == len(manifest["objects"]):
+                    _log("SOURCE_OBJECT_CACHE_PROGRESS", objects_read=index, total_objects=len(manifest["objects"]), decoded_source_mb=round(source_bytes / 1048576, 2), latest_object=node)
+        _log("SOURCE_OBJECT_CACHE_READ_COMPLETE", object_count=len(items), cache_bytes=source_bytes, elapsed_seconds=round(time.perf_counter() - started, 3))
+    else:
+        _log("SOURCE_READ_START", source=str(source), read_pass=1, strategy="single_pass_zip_member_read")
+        with _Heartbeat("source_zip_read"):
+            for display, label, text in _source_files(str(source)):
+                items.append((display, label, text))
+                source_bytes += len(text.encode("utf-8"))
+                if len(items) == 1 or len(items) % 25 == 0:
+                    _log("SOURCE_MEMBER_PROGRESS", members_read=len(items), decoded_source_mb=round(source_bytes / 1048576, 2), latest_member=display)
     read_seconds = time.perf_counter() - started
     objects: list[dict[str, Any]] = []
     procedures: dict[str, set[str]] = {}
@@ -130,11 +149,13 @@ def _snapshot(source: Path) -> tuple[list[tuple[str, str, str]], list[dict[str, 
                 _log("SOURCE_OBJECT_PROGRESS", parsed_objects=parsed_object_count, txt_members=len(items))
     if not objects:
         raise ValueError("No NAV objects were parsed from the source archive")
+    txt_member_count = int(cache_metadata.get("txt_member_count", len(items))) if object_cache else len(items)
     _log("SOURCE_SNAPSHOT_COMPLETE",
-        txt_member_count=len(items), decoded_source_mb=round(source_bytes / 1048576, 2), object_count=len(objects),
+        txt_member_count=txt_member_count, decoded_source_mb=round(source_bytes / 1048576, 2), object_count=len(objects),
         procedure_object_count=len(procedures),
-        source_read_seconds=round(read_seconds, 3), source_reads=1)
-    return items, objects, procedures, markers
+        source_read_seconds=round(read_seconds, 3), source_archive_reads=0 if object_cache else 1,
+        source_cache_used=bool(object_cache))
+    return items, objects, procedures, markers, {"txt_member_count": txt_member_count, "source_cache_used": bool(object_cache), "source_sha256": cache_metadata.get("source_sha256")}
 
 
 
@@ -158,7 +179,7 @@ def _split_object_items(items):
             if node in seen:
                 raise ValueError(f"Duplicate NAV object while partitioning: {node}")
             seen.add(node)
-            offset = text.count("\n", 0, match.start())
+            offset = _CACHE_OBJECT_LINE_OFFSETS.get(node, text.count("\n", 0, match.start()))
             result.append((f"{display}::LINE_OFFSET::{offset}", f"{label}::{typ} {oid}", block))
     return result
 
@@ -375,16 +396,19 @@ def main() -> int:
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--graph-db", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--source-object-cache", type=Path)
     args = parser.parse_args()
     if not args.source.is_file() or not args.graph_db.is_file():
         parser.error("Source ZIP and dependency graph database must both exist")
+    if args.source_object_cache and not (args.source_object_cache / "manifest.json").is_file():
+        parser.error("Source object cache must contain manifest.json")
 
     total_started = time.perf_counter()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     _log("RUN_START", source=str(args.source), graph_db=str(args.graph_db),
          output_dir=str(args.output_dir), worker_count=WORKER_COUNT,
          heartbeat_seconds=HEARTBEAT_SECONDS, worker_chunk_size=WORKER_CHUNK_SIZE)
-    items, source_objects, source_procedures, source_markers = _snapshot(args.source)
+    items, source_objects, source_procedures, source_markers, snapshot_metadata = _snapshot(args.source, args.source_object_cache)
     with _Heartbeat("dependency_graph_read_and_procedure_index"):
         connection = sqlite3.connect(f"file:{args.graph_db.resolve()}?mode=ro", uri=True)
         connection.row_factory = sqlite3.Row
@@ -414,7 +438,9 @@ def main() -> int:
 
     with _Heartbeat("validation_report_generation"):
         summary = build_validation_summary(source_objects, graph_objects, extracted, source_markers)
-        summary["source_file_count"] = len(items)
+        summary["source_file_count"] = snapshot_metadata["txt_member_count"]
+        summary["source_object_cache_used"] = snapshot_metadata["source_cache_used"]
+        summary["source_sha256"] = snapshot_metadata["source_sha256"]
         summary["source_archive"] = args.source.name
         summary["dependency_graph"] = args.graph_db.name
         summary["feature_counts_reported_by_extractor"] = extracted.get("counts", {})
@@ -437,8 +463,10 @@ def main() -> int:
     metrics = {
         "mode": "single_read_six_worker_experiment",
         "parallel_execution": parallel_metrics,
-        "source_reads": 1,
-        "txt_member_count": len(items),
+        "source_archive_reads": 0 if snapshot_metadata["source_cache_used"] else 1,
+        "source_object_cache_used": snapshot_metadata["source_cache_used"],
+        "source_sha256": snapshot_metadata["source_sha256"],
+        "txt_member_count": snapshot_metadata["txt_member_count"],
         "source_object_count": len(source_objects),
         "procedure_parity_passed": parity["passed"],
         "procedure_missing_count": parity["missing_procedure_count"],
@@ -460,7 +488,7 @@ def main() -> int:
          for p in sorted(args.output_dir.iterdir()) if p.is_file()])
     _log("RUN_COMPLETE", exit_code=0 if parity["passed"] else 1,
          total_seconds=metrics["timings_seconds"]["total"],
-         source_reads=1, workers_completed=parallel_metrics["all_workers_completed"],
+         source_archive_reads=0 if snapshot_metadata["source_cache_used"] else 1, source_cache_used=snapshot_metadata["source_cache_used"], workers_completed=parallel_metrics["all_workers_completed"],
          procedure_parity_passed=parity["passed"],
          extended_entrypoint_counts=metrics["extended_entrypoint_counts"])
     print(json.dumps(metrics, ensure_ascii=False), flush=True)

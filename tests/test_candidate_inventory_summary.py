@@ -189,6 +189,7 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert summary["quality"]["trace_procedure_count_zero"] == 1
     assert summary["schema_version"] == 2
     assert summary["cluster_analysis"]["default_threshold"] == 0.5
+    assert "transitive over-merging" in summary["cluster_analysis"]["threshold_rationale"]
     assert summary["cluster_analysis"]["catalog_similarity_floor"] == 0.25
     assert summary["cluster_analysis"]["default_cluster_count"] == 1
     assert summary["cluster_analysis"]["default_largest_cluster_size"] == 2

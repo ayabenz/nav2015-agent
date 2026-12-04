@@ -31,7 +31,15 @@ jobs:
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "Benchmark source commit: $SOURCE_SHA"
           test -s data/input/datascrip/datascrip.zip
-          python -m zipfile -t data/input/datascrip/datascrip.zip
+          python - <<'PY'
+          from zipfile import ZipFile
+          archive = "data/input/datascrip/datascrip.zip"
+          with ZipFile(archive) as source:
+              txt_count = sum(1 for item in source.infolist() if item.filename.lower().endswith(".txt"))
+          if txt_count == 0:
+              raise SystemExit("Source archive contains no NAV TXT objects.")
+          print(f"ZIP central directory validated; {txt_count} TXT entries will be read once by the six-worker benchmark.")
+          PY
 
       - name: Compute canonical Global Analysis fingerprint
         id: fingerprint

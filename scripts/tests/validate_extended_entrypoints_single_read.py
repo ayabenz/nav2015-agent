@@ -91,18 +91,20 @@ def _norm_node(value: str) -> str:
 def _snapshot(source: Path) -> tuple[list[tuple[str, str, str]], list[dict[str, Any]], dict[str, set[str]], dict[str, int]]:
     started = time.perf_counter()
     items = []
-    _log("SOURCE_READ_START", source=str(source), read_pass=1)
+    source_bytes = 0
+    _log("SOURCE_READ_START", source=str(source), read_pass=1, strategy="single_pass_zip_member_read")
     with _Heartbeat("source_zip_read"):
         for display, label, text in _source_files(str(source)):
             items.append((display, label, text))
-            if len(items) == 1 or len(items) % 100 == 0:
-                _log("SOURCE_MEMBER_PROGRESS", members_read=len(items), latest_member=display)
+            source_bytes += len(text.encode("utf-8"))
+            if len(items) == 1 or len(items) % 25 == 0:
+                _log("SOURCE_MEMBER_PROGRESS", members_read=len(items), decoded_source_mb=round(source_bytes / 1048576, 2), latest_member=display)
     read_seconds = time.perf_counter() - started
     objects: list[dict[str, Any]] = []
     procedures: dict[str, set[str]] = {}
     markers = {"event_subscriber_attributes": 0, "event_publisher_attributes": 0}
     parsed_object_count = 0
-    _log("SOURCE_PARSE_START", txt_member_count=len(items))
+    _log("SOURCE_PARSE_START", txt_member_count=len(items), decoded_source_mb=round(source_bytes / 1048576, 2))
     for display, _label, text in items:
         markers["event_subscriber_attributes"] += len(re.findall(r"\bEventSubscriber\s*\(", text, re.I))
         markers["event_publisher_attributes"] += len(re.findall(r"\[(?:IntegrationEvent|BusinessEvent|InternalEvent)\s*\(", text, re.I))
@@ -129,7 +131,7 @@ def _snapshot(source: Path) -> tuple[list[tuple[str, str, str]], list[dict[str, 
     if not objects:
         raise ValueError("No NAV objects were parsed from the source archive")
     _log("SOURCE_SNAPSHOT_COMPLETE",
-        txt_member_count=len(items), object_count=len(objects),
+        txt_member_count=len(items), decoded_source_mb=round(source_bytes / 1048576, 2), object_count=len(objects),
         procedure_object_count=len(procedures),
         source_read_seconds=round(read_seconds, 3), source_reads=1)
     return items, objects, procedures, markers
@@ -242,6 +244,9 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
     counts = [len(shard) for shard in shards]
     if any(not shard for shard in shards) or sum(counts) != len(objects):
         raise RuntimeError(f"Invalid six-worker partition: {counts}")
+    _log("PARTITION_COMPLETE", total_objects=len(objects), worker_count=WORKER_COUNT,
+         worker_object_counts=counts, worker_payload_bytes=shard_bytes,
+         largest_shard_bytes=max(shard_bytes), smallest_shard_bytes=min(shard_bytes))
     _log("WORKER_DISPATCH", worker_count=WORKER_COUNT,
          object_count=len(objects), worker_object_counts=counts,
          worker_payload_bytes=shard_bytes, chunk_size=WORKER_CHUNK_SIZE)
@@ -375,12 +380,18 @@ def main() -> int:
         try:
             graph_objects = {str(row[0]) for row in connection.execute("SELECT node FROM objects")}
             graph_procedures = _graph_procedures(connection)
+            _log("GRAPH_INDEX_LOADED", graph_object_count=len(graph_objects),
+                 graph_procedure_count=sum(len(v) for v in graph_procedures.values()),
+                 graph_db_bytes=args.graph_db.stat().st_size)
         finally:
             connection.close()
     with _Heartbeat("shared_table_query_catalog_build"):
         catalog_started = time.perf_counter()
+        _log("CATALOG_BUILD_START", source_items=len(items))
         table_catalog, query_catalog = build_entrypoint_source_catalog(items)
         catalog_seconds = time.perf_counter() - catalog_started
+        _log("CATALOG_BUILD_COMPLETE", table_catalog_count=len(table_catalog),
+             query_catalog_count=len(query_catalog), elapsed_seconds=round(catalog_seconds, 3))
     with _Heartbeat("six_worker_extended_entrypoint_extraction"):
         extract_started = time.perf_counter()
         extracted, parallel_metrics = _parallel_extended_extract(
@@ -395,6 +406,8 @@ def main() -> int:
         summary["dependency_graph"] = args.graph_db.name
         summary["feature_counts_reported_by_extractor"] = extracted.get("counts", {})
         write_report(args.output_dir, summary, extracted)
+        _log("VALIDATION_REPORT_WRITTEN", output_dir=str(args.output_dir),
+             summary_keys=sorted(summary), evidence_counts=extracted.get("counts", {}))
 
     with _Heartbeat("procedure_index_parity"):
         parity = _procedure_parity(source_procedures, graph_procedures)
@@ -430,6 +443,8 @@ def main() -> int:
     (args.output_dir / "single_read_experiment_metrics.json").write_text(
         json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    _log("EVIDENCE_FILES_COMPLETE", files=[{"path": str(p), "bytes": p.stat().st_size}
+         for p in sorted(args.output_dir.iterdir()) if p.is_file()])
     _log("RUN_COMPLETE", exit_code=0 if parity["passed"] else 1,
          total_seconds=metrics["timings_seconds"]["total"],
          source_reads=1, workers_completed=parallel_metrics["all_workers_completed"],
@@ -440,4 +455,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except BaseException as exc:
+        _log("RUN_FAILED", error_type=type(exc).__name__, error=str(exc))
+        raise

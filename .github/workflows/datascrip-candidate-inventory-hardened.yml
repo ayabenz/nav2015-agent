@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: datascrip
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Restore NAV artifact download cache

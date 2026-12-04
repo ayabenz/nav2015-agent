@@ -66,9 +66,6 @@ def main() -> int:
     completed = subprocess.run(
         command,
         env=safe_env,
-        text=True,
-        stdout=None,
-        stderr=subprocess.STDOUT,
         check=False,
     )
     duration = round(time.monotonic() - started, 2)

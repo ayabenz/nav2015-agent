@@ -548,3 +548,14 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Autonomous Runner [46756388178](https://github.com/ayabenz/nav2015-agent/actions/runs/46756388178) completed successfully after detecting the active validation run. It will not start duplicate validation or Global Analysis while those runs are active.
 - Official inventory manifest remains 50/785 (6.37%); no new candidate batch has been aggregated. Preserve this as the official progress until the aggregator commits and validates new offsets.
 - Note: Global Analysis run 46756249189 was dispatched before the new explicit completion-handoff step was added, so after it completes the next runner invocation must verify its artifact and dispatch workers. The new validation run also has the explicit handoff; Autonomous Runner checks active Global Analysis before dispatching anything duplicate.
+
+
+## 2026-12-04 — Hardened zero-pending recovery verified
+
+- Repaired the empty-work path across planner, aggregator, and summary builder. See `WORKFLOW_FAILURES.md` for the three diagnosed failure points and repair commits.
+- Regression coverage: `tests/test_plan_candidate_matrix.py`, `tests/test_merge_candidate_results.py`, and zero-ZIP summary reuse coverage in `tests/test_candidate_inventory_summary.py`.
+- NAV Agent Tests [47258102973](https://github.com/ayabenz/nav2015-agent/actions/runs/47258102973): **274 passed, 1 skipped**.
+- Extended Entry-point Runtime Validation [47258200434](https://github.com/ayabenz/nav2015-agent/actions/runs/47258200434): success.
+- Hardened Inventory [47258327706](https://github.com/ayabenz/nav2015-agent/actions/runs/47258327706): success. Candidate catalog 785; pending 0; worker matrix skipped; zero-work merge, consolidated summary, registry commit and finalizer succeeded.
+- Re-read the committed `candidate_manifest.json` and `candidate_inventory_summary.json`: both show 785 completed, 0 remaining, and fingerprint `32262408504bf1c420efa2144d146b1244c96b89581e5472bfb65db26bc3edaf`.
+- The summary builder reused the prior detailed summary only after verifying fingerprint compatibility, full candidate coverage, registry trace status, report mapping, and report-file existence. This was checkpoint reconciliation, not candidate retracing.

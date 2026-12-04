@@ -54,13 +54,30 @@ def candidate_cache_key(candidate_id: str) -> str:
 
 
 def candidate_cache_operation(operation: str, candidate_dir: Path, key: str) -> str:
+    cache_env = os.environ.copy()
+    print(
+        "[candidate-cache-diagnostic] "
+        + json.dumps({
+            "operation": operation,
+            "key": key,
+            "path": str(candidate_dir),
+            "ref": cache_env.get("GITHUB_REF"),
+            "run_id": cache_env.get("GITHUB_RUN_ID"),
+            "cache_url_present": bool(cache_env.get("ACTIONS_CACHE_URL")),
+            "runtime_token_present": bool(cache_env.get("ACTIONS_RUNTIME_TOKEN")),
+        }, sort_keys=True),
+        flush=True,
+    )
     completed = subprocess.run(
         ["node", ".github/cache-client/cache.mjs", operation, str(candidate_dir), key],
-        env=os.environ.copy(),
+        env=cache_env,
         text=True,
         capture_output=True,
         check=True,
     )
+    if completed.stderr.strip():
+        for line in completed.stderr.splitlines():
+            print(f"[candidate-cache-client] {line}", flush=True)
     # @actions/cache may emit ::debug:: workflow-command lines to stdout.
     # Only the final explicit sentinel from cache.mjs is the operation result.
     sentinels = {"HIT", "MISS", "SAVED", "EXISTS"}

@@ -18,6 +18,14 @@ def normalize_procedure_name(value: str) -> str:
 def compare_procedure_maps(
     source: dict[str, set[str]], graph: dict[str, set[str]]
 ) -> dict[str, object]:
+    source = {
+        object_node: {normalize_procedure_name(name) for name in names}
+        for object_node, names in source.items()
+    }
+    graph = {
+        object_node: {normalize_procedure_name(name) for name in names}
+        for object_node, names in graph.items()
+    }
     source_objects = set(source)
     graph_objects = set(graph)
     missing_objects = sorted(source_objects - graph_objects)

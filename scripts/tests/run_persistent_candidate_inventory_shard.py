@@ -61,7 +61,16 @@ def candidate_cache_operation(operation: str, candidate_dir: Path, key: str) -> 
         capture_output=True,
         check=True,
     )
-    return completed.stdout.strip()
+    # @actions/cache may emit ::debug:: workflow-command lines to stdout.
+    # Only the final explicit sentinel from cache.mjs is the operation result.
+    sentinels = {"HIT", "MISS", "SAVED", "EXISTS"}
+    results = [line.strip() for line in completed.stdout.splitlines() if line.strip() in sentinels]
+    if not results:
+        raise RuntimeError(
+            "Cache client completed without a recognized result sentinel; "
+            f"stdout_tail={completed.stdout.splitlines()[-5:]!r}"
+        )
+    return results[-1]
 
 
 def slug(value: str) -> str:

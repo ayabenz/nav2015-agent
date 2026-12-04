@@ -218,7 +218,7 @@ def trace_one(position: int, item: dict) -> dict:
         "datascrip",
         "inventory",
         "--source-root",
-        "data/input/datascrip/datascrip.zip",
+        os.environ.get("NAV_SOURCE_ROOT", "data/input/datascrip/datascrip.zip"),
         "--offset",
         str(index),
         "--limit",

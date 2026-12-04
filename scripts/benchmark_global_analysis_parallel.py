@@ -3,9 +3,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sqlite3
+import threading
 import time
 from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -20,20 +23,68 @@ def _open_graph(path: str) -> sqlite3.Connection:
     return connection
 
 
-def _run_source_entrypoints(source_roots: list[str]) -> dict[str, Any]:
-    return discover_source_entrypoints(source_roots)
+def _log_event(event: str, stage: str, **details: Any) -> None:
+    """Emit one machine-readable event; flush immediately for live Actions logs."""
+    record = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "event": event,
+        "stage": stage,
+        "pid": os.getpid(),
+        **details,
+    }
+    print("[benchmark] " + json.dumps(record, ensure_ascii=False, sort_keys=True), flush=True)
 
 
-def _run_entrypoint_bodies(source_roots: list[str]) -> dict[str, Any]:
-    return discover_entrypoint_bodies(source_roots)
+def _execute_task(
+    task_name: str, source_roots: list[str], graph_path: str
+) -> dict[str, Any]:
+    if task_name == "source_entrypoints":
+        return discover_source_entrypoints(source_roots)
+    if task_name == "entrypoint_bodies":
+        return discover_entrypoint_bodies(source_roots)
+    if task_name == "extended_entrypoints":
+        graph = _open_graph(graph_path)
+        try:
+            return discover_extended_entrypoints(source_roots, graph)
+        finally:
+            graph.close()
+    raise ValueError(f"Unknown benchmark task: {task_name}")
 
 
-def _run_extended_entrypoints(source_roots: list[str], graph_path: str) -> dict[str, Any]:
-    graph = _open_graph(graph_path)
+def _run_logged_task(
+    task_name: str, source_roots: list[str], graph_path: str, heartbeat_seconds: int = 30
+) -> dict[str, Any]:
+    started = time.perf_counter()
+    stop_heartbeat = threading.Event()
+
+    def heartbeat() -> None:
+        while not stop_heartbeat.wait(heartbeat_seconds):
+            elapsed = round(time.perf_counter() - started, 1)
+            _log_event("stage_heartbeat", task_name, elapsed_seconds=elapsed)
+
+    _log_event("stage_started", task_name)
+    monitor = threading.Thread(target=heartbeat, name=f"heartbeat-{task_name}", daemon=True)
+    monitor.start()
     try:
-        return discover_extended_entrypoints(source_roots, graph)
+        result = _execute_task(task_name, source_roots, graph_path)
+    except BaseException as exc:
+        _log_event(
+            "stage_failed",
+            task_name,
+            elapsed_seconds=round(time.perf_counter() - started, 3),
+            error_type=type(exc).__name__,
+            error=str(exc),
+        )
+        raise
     finally:
-        graph.close()
+        stop_heartbeat.set()
+        monitor.join(timeout=heartbeat_seconds + 1)
+    _log_event(
+        "stage_completed",
+        task_name,
+        elapsed_seconds=round(time.perf_counter() - started, 3),
+    )
+    return result
 
 
 def _digest(value: Any) -> str:
@@ -78,37 +129,60 @@ def main() -> int:
 
     source_roots = [str(Path(root).resolve()) for root in args.source_root]
 
+    task_names = (
+        "source_entrypoints",
+        "entrypoint_bodies",
+        "extended_entrypoints",
+    )
+    _log_event(
+        "benchmark_started",
+        "serial_reference",
+        workers=args.workers,
+        task_count=len(task_names),
+        heartbeat_seconds=30,
+    )
     serial_results: dict[str, dict[str, Any]] = {}
     serial_stage_seconds: dict[str, float] = {}
     serial_started = time.perf_counter()
-    for name, operation in (
-        ("source_entrypoints", lambda: _run_source_entrypoints(source_roots)),
-        ("entrypoint_bodies", lambda: _run_entrypoint_bodies(source_roots)),
-        ("extended_entrypoints", lambda: _run_extended_entrypoints(source_roots, graph_path)),
-    ):
+    for name in task_names:
         started = time.perf_counter()
-        serial_results[name] = operation()
+        serial_results[name] = _run_logged_task(name, source_roots, graph_path)
         serial_stage_seconds[name] = round(time.perf_counter() - started, 3)
-        print(f"[serial] {name}: {serial_stage_seconds[name]:.3f}s", flush=True)
     serial_wall_seconds = time.perf_counter() - serial_started
+    _log_event(
+        "serial_reference_completed",
+        "serial_reference",
+        elapsed_seconds=round(serial_wall_seconds, 3),
+    )
 
+    _log_event(
+        "parallel_execution_started",
+        "parallel_workers",
+        workers=args.workers,
+        task_count=len(task_names),
+    )
     parallel_started = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
         futures = {
-            "source_entrypoints": executor.submit(_run_source_entrypoints, source_roots),
-            "entrypoint_bodies": executor.submit(_run_entrypoint_bodies, source_roots),
-            "extended_entrypoints": executor.submit(
-                _run_extended_entrypoints, source_roots, graph_path
-            ),
+            name: executor.submit(_run_logged_task, name, source_roots, graph_path)
+            for name in task_names
         }
-        parallel_results = {name: future.result() for name, future in futures.items()}
+        parallel_results = {}
+        for name, future in futures.items():
+            parallel_results[name] = future.result()
     parallel_wall_seconds = time.perf_counter() - parallel_started
+    _log_event(
+        "parallel_execution_completed",
+        "parallel_workers",
+        elapsed_seconds=round(parallel_wall_seconds, 3),
+    )
 
     serial_hashes = {name: _digest(value) for name, value in serial_results.items()}
     parallel_hashes = {name: _digest(value) for name, value in parallel_results.items()}
     equivalent = serial_hashes == parallel_hashes
+    _log_event("output_equivalence_checked", "validation", identical=equivalent)
     if not equivalent:
-        mismatches = [
+        mismatches = 
             name for name in serial_hashes
             if serial_hashes[name] != parallel_hashes.get(name)
         ]

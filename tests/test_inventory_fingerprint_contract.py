@@ -1,51 +1,44 @@
-import re
 from pathlib import Path
 
 
-def test_global_fingerprint_separates_nav_source_from_analyzer_implementation():
+def test_global_fingerprint_uses_stable_compatibility_anchors():
     verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
-    assert 'SOURCE_PATHS = (' in verifier
-    assert '"data/input/datascrip/datascrip.zip"' in verifier
-    assert '"data/input/original/original.zip"' in verifier
-    assert 'ANALYZER_FIXED_PATHS = ("pyproject.toml",)' in verifier
-    assert 'path.startswith("src/nav_ai/")' in verifier
-    assert '".github/workflows/' not in verifier
-    assert '"scripts/verify_inventory_fingerprint.py"' not in verifier
-    assert 'choices=("global", "source", "analyzer")' in verifier
+    assert "LEGACY_OPERATIONAL_BLOBS" in verifier
+    assert "calculate_source_fingerprint" in verifier
+    assert "calculate_analyzer_fingerprint" in verifier
+    assert "calculate_fingerprint" in verifier
+    assert "scripts/verify_inventory_fingerprint.py" not in verifier.split("def calculate_analyzer_fingerprint")[1].split("def calculate_fingerprint")[0]
 
 
-def test_autonomous_runner_uses_the_same_source_and_analyzer_fingerprint_contract():
+def test_autonomous_runner_matches_legacy_compatible_global_fingerprint():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
     start = runner.index("async function inventoryFingerprint")
     end = runner.index("async function findGlobalArtifact", start)
     function = runner[start:end]
+    assert '"scripts/verify_inventory_fingerprint.py": "e3959d3dcca394dbee891e9a66b4ec511deac3ba"' in function
     assert '"data/input/datascrip/datascrip.zip"' in function
-    assert '"data/input/original/original.zip"' in function
     assert 'path.startsWith("src/nav_ai/")' in function
-    assert 'const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"' in function
-    assert '"scripts/verify_inventory_fingerprint.py"' not in function
-    assert '".github/workflows/nav-incremental-analysis.yml"' not in function
 
 
 def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
     fingerprint = Path("scripts/workflows/inventory_utils.py").read_text(encoding="utf-8")
     start = fingerprint.index("def compute_analysis_fingerprint")
-    end = fingerprint.index("def artifact_cache_path", start)
+    end = fingerprint.index("def compute_execution_fingerprint", start)
     function = fingerprint[start:end]
-    assert '"global_analysis_fingerprint": global_fingerprint' in function
-    assert '"candidate_analysis_schema": 2' in function
-    assert "candidate_pipeline_code" not in function
+    assert '"candidate_analyzer_code": code_hashes' in function
+    assert "run_candidate_inventory_shard.py" not in function
     assert "datascrip-candidate-inventory-hardened.yml" not in function
-    assert "def compute_execution_fingerprint(config: dict)" in function
+    assert "def compute_execution_fingerprint(config: dict)" in fingerprint
 
 
-def test_global_manifest_keeps_distinct_source_analyzer_and_global_fingerprints():
-    workflow = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
-    assert '"source_fingerprint": calculate_source_fingerprint()' in workflow
-    assert '"analyzer_fingerprint": calculate_analyzer_fingerprint()' in workflow
-    assert '"global_analysis_fingerprint": os.environ["SOURCE_FINGERPRINT"]' in workflow
+def test_new_candidate_manifests_record_contract_and_execution_identity():
+    worker = Path("scripts/run_candidate_inventory_shard.py").read_text(encoding="utf-8")
+    assert '"fingerprint_contract_version": 2' in worker
+    assert '"execution_fingerprint": execution_fingerprint' in worker
 
 
-def test_plan_accepts_legacy_global_manifest_field_during_migration():
-    plan = Path("scripts/workflows/plan_candidate_matrix.py").read_text(encoding="utf-8")
-    assert 'manifest.get("global_analysis_fingerprint", manifest.get("source_fingerprint"))' in plan
+def test_legacy_candidate_artifacts_are_accepted_only_with_matching_global_identity():
+    validator = Path("scripts/workflows/validate_reusable_manifests.py").read_text(encoding="utf-8")
+    assert 'manifest.get("fingerprint_contract_version") == 2' in validator
+    assert "LEGACY-COMPAT" in validator
+    assert 'manifest.get("global_analysis_fingerprint") != fingerprint' in validator

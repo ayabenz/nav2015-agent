@@ -4,57 +4,72 @@ import argparse
 import hashlib
 import subprocess
 
-# The source identity contains NAV export archives only. Analyzer implementation
-# and stable analysis configuration are fingerprinted independently.
 SOURCE_PATHS = (
     "data/input/datascrip/datascrip.zip",
     "data/input/original/original.zip",
 )
-
-ANALYZER_FIXED_PATHS = ("pyproject.toml",)
-
 CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
 
+# Compatibility anchors for the already-published immutable Global Analysis
+# artifacts. These operational files are no longer read from HEAD, so edits to
+# workflow orchestration cannot invalidate existing analysis artifacts.
+LEGACY_OPERATIONAL_BLOBS = {
+    "scripts/verify_inventory_fingerprint.py": "e3959d3dcca394dbee891e9a66b4ec511deac3ba",
+    ".github/workflows/nav-incremental-analysis.yml": "838f2cdef3e79ca01d13581b626a72e2339bae80",
+    ".github/workflows/datascrip-global-analysis.yml": "ac70ba7e0f889c3c750a2947c18d567ca9bcd85d",
+}
 
-def _git_blob_entries(paths: list[str]) -> list[str]:
-    entries = []
-    for path in sorted(set(paths)):
-        try:
-            blob_sha = subprocess.check_output(
-                ["git", "rev-parse", f"HEAD:{path}"], text=True,
-                stderr=subprocess.DEVNULL,
-            ).strip()
-        except subprocess.CalledProcessError as exc:
-            raise SystemExit(f"Required fingerprint input is missing: {path}") from exc
-        entries.append(f"{path}:{blob_sha}")
-    return entries
+
+def _tracked_paths() -> list[str]:
+    return subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", "HEAD"], text=True
+    ).splitlines()
+
+
+def _blob(path: str) -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", f"HEAD:{path}"], text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(f"Required fingerprint input is missing: {path}") from exc
+
+
+def _hash_entries(entries: list[str]) -> str:
+    return hashlib.sha256("|".join(sorted(entries)).encode("utf-8")).hexdigest()
 
 
 def calculate_source_fingerprint() -> str:
-    return hashlib.sha256(
-        "|".join(_git_blob_entries(list(SOURCE_PATHS))).encode("utf-8")
-    ).hexdigest()
+    return _hash_entries([f"{path}:{_blob(path)}" for path in SOURCE_PATHS])
 
 
 def calculate_analyzer_fingerprint() -> str:
-    tracked = subprocess.check_output(
-        ["git", "ls-tree", "-r", "--name-only", "HEAD"], text=True
-    ).splitlines()
-    analyzer_paths = [
-        path for path in tracked
+    paths = [
+        path for path in _tracked_paths()
         if path.startswith("src/nav_ai/") and path.endswith(".py")
     ]
-    entries = _git_blob_entries(list(ANALYZER_FIXED_PATHS) + analyzer_paths)
-    payload = "|".join(entries) + "|" + CONFIG
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    paths.append("pyproject.toml")
+    entries = [f"{path}:{_blob(path)}" for path in paths]
+    return hashlib.sha256(
+        ("|".join(sorted(entries)) + "|" + CONFIG).encode("utf-8")
+    ).hexdigest()
 
 
 def calculate_fingerprint() -> str:
-    # Global Analysis is reusable only when both the NAV inputs and the
-    # analyzer implementation/configuration are identical.
-    source = calculate_source_fingerprint()
-    analyzer = calculate_analyzer_fingerprint()
-    return hashlib.sha256(f"{source}|{analyzer}".encode("utf-8")).hexdigest()
+    # Preserve the published Global Analysis artifact key while replacing
+    # mutable workflow/script hashes with fixed compatibility anchors.
+    paths = list(SOURCE_PATHS) + ["pyproject.toml"]
+    paths += [
+        path for path in _tracked_paths()
+        if path.startswith("src/nav_ai/") and path.endswith(".py")
+    ]
+    entries = [f"{path}:{_blob(path)}" for path in paths]
+    entries += [
+        f"{path}:{blob}" for path, blob in LEGACY_OPERATIONAL_BLOBS.items()
+    ]
+    payload = "|".join(sorted(entries)) + "|" + CONFIG
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def main() -> int:

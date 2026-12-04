@@ -17,21 +17,28 @@ def slug(value: str) -> str:
 
 
 def compute_analysis_fingerprint(global_fingerprint: str) -> str:
-    """Fingerprint candidate analysis semantics, never orchestration mechanics.
+    """Fingerprint candidate semantics, not orchestration mechanics.
 
-    The global fingerprint already covers NAV source, analyzer modules, and
-    stable global-analysis configuration. Candidate-specific tracing limits
-    are added here. Worker count, shard size, logging, retries, and workflow
-    implementation are deliberately excluded.
+    Global Analysis already identifies NAV source and core analyzer. Candidate
+    tracing additionally depends on the analyzer overlay and instrumentation.
     """
+    root = Path(__file__).resolve().parents[2]
+    code_paths = [
+        root / "scripts/apply_trace_instrumentation.py",
+        *sorted((root / "src/nav_ai").glob("*.py")),
+    ]
+    code_hashes = {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in code_paths if path.is_file()
+    }
     config = {
         "global_analysis_fingerprint": global_fingerprint,
+        "candidate_analyzer_code": code_hashes,
         "max_depth": 2,
         "max_nodes": 500,
         "max_interprocedural_depth": 2,
         "analyze_conditions": True,
         "include_standard": False,
-        "candidate_analysis_schema": 2,
     }
     return hashlib.sha256(
         json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
@@ -39,7 +46,7 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
 
 
 def compute_execution_fingerprint(config: dict) -> str:
-    """Identify an execution configuration for diagnostics only; never gate reuse."""
+    """Diagnostic identity for worker/shard settings; never gates result reuse."""
     payload = json.dumps(config, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 

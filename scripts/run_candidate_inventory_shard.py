@@ -103,11 +103,23 @@ def trace_one(position: int, item: dict) -> dict:
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True)
 
+    execution_config = {
+        "run_id": os.environ.get("GITHUB_RUN_ID"),
+        "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        "shard_index": os.environ.get("SHARD_INDEX"),
+        "shard_candidate_count": total,
+        "runner_os": os.environ.get("RUNNER_OS"),
+    }
+    execution_fingerprint = hashlib.sha256(
+        json.dumps(execution_config, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     metadata = {
         "candidate_id": candidate_id,
         "candidate_index": index,
         "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
         "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+        "fingerprint_contract_version": 2,
+        "execution_fingerprint": execution_fingerprint,
     }
     (output_dir / "candidate_metadata.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
@@ -601,6 +613,8 @@ def trace_one(position: int, item: dict) -> dict:
             "candidate_index": index,
             "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
             "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+            "fingerprint_contract_version": 2,
+            "execution_fingerprint": execution_fingerprint,
             "zip_artifact_name": artifact_name,
             "zip_artifact_id": int(uploaded_record["id"]),
             "zip_file_name": zip_path.name,

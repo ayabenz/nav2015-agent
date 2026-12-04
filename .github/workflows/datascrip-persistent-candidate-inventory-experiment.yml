@@ -168,31 +168,36 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Compute stable shard cache key
-        id: shard_cache_key
+      - name: Compute stable candidate cache namespace
+        id: candidate_cache_namespace
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
-          CANDIDATE_HASH="$(printf '%s' "$SHARD_CANDIDATE_IDS" | sha256sum | cut -d' ' -f1)"
           ANALYZER_HASH="$(
             {
               sha256sum pyproject.toml
               find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum
               sha256sum scripts/tests/run_persistent_candidate_inventory_shard.py
+              sha256sum .github/cache-client/cache.mjs
             } | sha256sum | cut -d' ' -f1
           )"
-          echo "key=nav-persistent-candidate-shard-v2-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-${ANALYZER_HASH}-shard-${SHARD_INDEX}-${CANDIDATE_HASH}" >> "$GITHUB_OUTPUT"
+          echo "prefix=nav-persistent-candidate-v1-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-${ANALYZER_HASH}" >> "$GITHUB_OUTPUT"
 
-      - name: Restore completed candidate shard cache
-        id: candidate_shard_cache
-        uses: actions/cache@v4
+      - name: Restore Node cache-client dependencies
+        id: cache_client
+        uses: actions/cache@v6
         with:
-          path: candidate-output/shard-${{ matrix.shard }}
-          key: ${{ steps.shard_cache_key.outputs.key }}
+          path: .github/cache-client/node_modules
+          key: nav-cache-client-v6-${{ runner.os }}-${{ hashFiles('.github/cache-client/cache.mjs') }}
+
+      - name: Install Node cache-client dependencies
+        if: steps.cache_client.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          npm install --prefix .github/cache-client --no-save --no-audit --no-fund @actions/cache@^6
 
       - name: Restore exact source archive
-        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
@@ -202,12 +207,10 @@ jobs:
           test -s data/input/datascrip/datascrip.zip
 
       - name: Restore canonical source-object cache
-        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
       - name: Set cached NAV source root
-        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
@@ -215,19 +218,16 @@ jobs:
           echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
 
       - uses: actions/download-artifact@v7
-        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
 
       - uses: actions/download-artifact@v7
-        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         with:
           name: persistent-worker-python-env-${{ github.run_id }}
           path: bootstrap-env
 
       - name: Restore shared Python environment
-        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           tar -xzf bootstrap-env/persistent-worker-python-env.tar.gz
@@ -238,7 +238,7 @@ jobs:
       - name: Run persistent shard coordinator with ten concurrent candidate workers
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
-          SHARD_CACHE_HIT: ${{ steps.candidate_shard_cache.outputs.cache-hit }}
+          CANDIDATE_CACHE_PREFIX: ${{ steps.candidate_cache_namespace.outputs.prefix }}
         run: |
           set -euo pipefail
           python scripts/tests/run_persistent_candidate_inventory_shard.py

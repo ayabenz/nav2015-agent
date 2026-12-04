@@ -27,14 +27,14 @@ jobs:
       candidate_id: ${{ steps.resolve.outputs.candidate_id }}
       candidate_slug: ${{ steps.resolve.outputs.candidate_slug }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: datascrip
           fetch-depth: 0
 
       - name: Find latest successful Global Analysis artifact
         id: global
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
@@ -58,7 +58,7 @@ jobs:
             core.setFailed("No successful Global Analysis run with a non-expired nav-datascrip-global-* artifact was found.");
 
       - name: Download immutable Global Analysis artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: nav-datascrip-global-${{ steps.global.outputs.fingerprint }}
           run-id: ${{ steps.global.outputs.run_id }}
@@ -115,13 +115,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare.outputs.source_sha }}
           fetch-depth: 0
 
       - name: Checkout debug tooling from datascrip branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: datascrip
           path: .debug-tools
@@ -152,7 +152,7 @@ jobs:
           test -s data/input/datascrip/datascrip.zip
 
       - name: Download exact Global Analysis artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: nav-datascrip-global-${{ needs.prepare.outputs.global_fingerprint }}
           run-id: ${{ needs.prepare.outputs.global_run_id }}
@@ -160,7 +160,7 @@ jobs:
           repository: ${{ github.repository }}
           path: global-analysis
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -221,7 +221,7 @@ jobs:
 
       - name: Upload debug evidence (always)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nav-datascrip-debug-trace-${{ github.run_id }}-${{ needs.prepare.outputs.candidate_slug }}
           path: |
@@ -237,7 +237,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Publish authoritative run and job status
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
@@ -272,7 +272,7 @@ jobs:
             core.info(JSON.stringify(report, null, 2));
       - name: Upload finalization evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nav-datascrip-debug-finalization-${{ github.run_id }}
           path: finalize-evidence/

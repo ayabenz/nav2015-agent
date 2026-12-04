@@ -66,10 +66,7 @@ def candidate_cache_operation(operation: str, candidate_dir: Path, key: str) -> 
     sentinels = {"HIT", "MISS", "SAVED", "EXISTS"}
     results = [line.strip() for line in completed.stdout.splitlines() if line.strip() in sentinels]
     if not results:
-        raise RuntimeError(
-            "Cache client completed without a recognized result sentinel; "
-            f"stdout_tail={completed.stdout.splitlines()[-5:]!r}"
-        )
+        return "UNKNOWN"
     return results[-1]
 
 

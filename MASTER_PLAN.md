@@ -33,11 +33,12 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Combine static CALL, typed object calls, resolved/unresolved dynamic RUN, event declarations, Job Queue roots, and Table field-trigger branch calls.
 - [x] Preserve edge types, source evidence and bounded traversal.
 - [x] Include indirect reachability as a distinct object-coverage evidence kind.
-- [ ] Validate graph construction against the full Datascrip export and review unresolved edge inventory, including the new full-source procedure-index parity audit.
+- [x] Validate full-source procedure-index parity: 4,696/4,696 objects and 20,293/20,293 procedures match the dependency graph (Extended Validation run 47295311785).
+- [ ] Review unresolved dependency/call edge inventory and graph coverage gaps.
 - [ ] Ensure graph and inventory outputs remain size-bounded and reproducible.
 
 ### C. Regression and workflow reliability — priority P0
-- [x] Latest verified regression suite: 286 passed, 1 skipped on commit 17ea79d (run 47293466812). The next Incremental Analysis run also executes the suite before rebuilding indexes.
+- [x] Latest verified regression suite: 290 passed, 1 skipped on commit 0e5e693 (run 47295388270). Includes 130 CASE arms, 130 OR operands, 130 Record.Field references and 130 ELSE IF branches.
 - [x] Inspect all 888 workflow runs currently returned by repository history.
 - [x] Classify historical failures by workflow and identify whether later successful runs supersede them.
 - [ ] Complete current full-source validation workflow and focused tests.

@@ -52,6 +52,14 @@ def main() -> None:
     if not source_sha:
         raise SystemExit("Global Analysis manifest has no source_commit_sha")
 
+    catalog_candidate_count = len(candidates)
+    candidate_limit = int(os.environ.get("MAX_CANDIDATES", str(catalog_candidate_count)))
+    if not 1 <= candidate_limit <= catalog_candidate_count:
+        raise SystemExit(
+            f"MAX_CANDIDATES must be between 1 and {catalog_candidate_count}"
+        )
+    candidates = candidates[:candidate_limit]
+
     shard_size = int(os.environ.get("MAX_CANDIDATE_PER_SHARD", "25"))
     if not 1 <= shard_size <= 25:
         raise SystemExit("MAX_CANDIDATE_PER_SHARD must be between 1 and 25")
@@ -74,11 +82,12 @@ def main() -> None:
         stream.write("source_sha=" + source_sha + "\n")
         stream.write("global_fingerprint=" + fingerprint + "\n")
         stream.write("candidate_count=" + str(len(candidates)) + "\n")
+        stream.write("catalog_candidate_count=" + str(catalog_candidate_count) + "\n")
         stream.write("shard_count=" + str(len(shards)) + "\n")
 
     print(f"Global Analysis fingerprint: {fingerprint}")
     print(f"Source commit: {source_sha}")
-    print(f"Candidates: {len(candidates)}")
+    print(f"Candidates selected: {len(candidates)} / {catalog_candidate_count}")
     print(f"Shard size: {shard_size}")
     print(f"Persistent worker shards: {len(shards)}")
     print("Each shard runs up to ten candidate workers; each successful candidate is cached independently.")

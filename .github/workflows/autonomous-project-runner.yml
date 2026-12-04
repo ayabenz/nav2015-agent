@@ -394,7 +394,7 @@ jobs:
                 }
                 const fingerprint = await inventoryFingerprint(head);
                 const artifact = await findGlobalArtifact(fingerprint);
-                if (!artifact) { await dispatchGlobalAnalysis(); return; }
+                if (!artifact) { await dispatch(workflows.incremental, { mode: "incremental" }); return; }
                 await dispatchCandidateInventory();
                 return;
               }

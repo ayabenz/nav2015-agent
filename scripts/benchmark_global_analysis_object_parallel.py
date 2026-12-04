@@ -69,7 +69,7 @@ def _run_worker(
             )
         finally:
             graph.close()
-        _log_event("worker_completed", f"worker_{worker_id}", files=len(source_items), elapsed_seconds=round(time.perf_counter() - started, 3))
+        _log_event("worker_completed", f"worker_{worker_id}", objects=len(source_items), elapsed_seconds=round(time.perf_counter() - started, 3))
         return {"source_entrypoints": source, "entrypoint_bodies": bodies, "extended_entrypoints": extended}
     except BaseException as exc:
         _log_event("worker_failed", f"worker_{worker_id}", error_type=type(exc).__name__, error=str(exc), elapsed_seconds=round(time.perf_counter() - started, 3))
@@ -264,6 +264,14 @@ def main() -> int:
         shard_bytes[target] += len(item[2].encode("utf-8"))
     for shard in shards:
         shard.sort(key=lambda value: value[0].casefold())
+    if len(source_items) < WORKER_COUNT or any(not shard for shard in shards):
+        raise SystemExit(
+            f"Object partition did not populate all {WORKER_COUNT} workers: "
+            f"{[len(shard) for shard in shards]}"
+        )
+    assigned = sum(len(shard) for shard in shards)
+    if assigned != len(source_items):
+        raise SystemExit(f"Object partition mismatch: assigned={assigned}, source={len(source_items)}")
     _log_event("six_worker_dispatch_started", "parallel_source_processing", worker_count=WORKER_COUNT, objects=len(source_items), shard_object_counts=[len(shard) for shard in shards], shard_bytes=shard_bytes)
 
     parallel_started = time.perf_counter()

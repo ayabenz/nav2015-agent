@@ -7,35 +7,36 @@
 
 - Start: `Codeunit 6500`
 - Maximum call depth: `2`
-- Procedures discovered: `148`
-- CALL edges: `153`
-- Procedures with condition analysis: `148`
+- Procedures discovered: `176`
+- CALL edges: `191`
+- Procedures with condition analysis: `176`
 - Table metadata loaded: `147`
-- Traversal truncated: `True`
+- Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 148 |
-| Call edges | 153 |
+| Procedures | 176 |
+| Call edges | 191 |
 | Tables referenced | 184 |
 | Unresolved call targets | 0 |
-| Table usage READ | 2364 |
+| Table usage READ | 2366 |
 | Table usage REF | 538 |
-| Table usage RELATION | 288 |
+| Table usage RELATION | 290 |
 | Table usage SOURCE | 1 |
-| Table usage VAR | 1487 |
-| Table usage WRITE | 244 |
-| Source effect error | 16 |
-| Source effect exit | 163 |
+| Table usage VAR | 1494 |
+| Table usage WRITE | 245 |
+| Source effect commit | 1 |
+| Source effect error | 20 |
+| Source effect exit | 206 |
 | Source effect message | 2 |
 | Source effect object_run | 7 |
 | Source effect record_calculation | 6 |
-| Source effect record_filter | 416 |
-| Source effect record_lookup | 52 |
-| Source effect record_validation | 48 |
-| Source effect record_write | 105 |
+| Source effect record_filter | 449 |
+| Source effect record_lookup | 70 |
+| Source effect record_validation | 49 |
+| Source effect record_write | 121 |
 
 ## 3. Procedure call paths
 
@@ -4385,6 +4386,23 @@
 
 ---
 
+### Codeunit 6520.GetItemTrackingCode
+
+- Depth: 2
+- Call path: Codeunit 6500.ExistingExpirationDate → Codeunit 6520.SpecificTracking → Codeunit 6520.GetItemTrackingCode
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 6502 | READ | 1 |
+
+---
+
 ### Codeunit 6620.UpdateRevPurchLineAmount
 
 - Depth: 2
@@ -4638,6 +4656,435 @@
 
 ---
 
+### Codeunit 99000845.GetSourceAsmHeaderValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceAsmHeaderValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 900 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013129` — `AssemblyHeader.GET(ReservEntry."Source Subtype",ReservEntry."Source ID");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013134` — `EXIT(AssemblyHeader."Remaining Quantity (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013136` — `EXIT(AssemblyHeader."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceAsmLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceAsmLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 901 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013144` — `AssemblyLine.GET(ReservEntry."Source Subtype",ReservEntry."Source ID",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013149` — `EXIT(AssemblyLine."Remaining Quantity (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013151` — `EXIT(AssemblyLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceItemJnlLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceItemJnlLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 83 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013065` — `ItemJnlLine.GET(ReservEntry."Source ID",ReservEntry."Source Batch Name",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013070` — `EXIT(ItemJnlLine."Quantity (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013072` — `EXIT(ItemJnlLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceItemLedgEntryValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceItemLedgEntryValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 32 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013005` — `ItemLedgEntry.GET(ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013010` — `EXIT(ItemLedgEntry."Remaining Quantity");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013012` — `EXIT(ItemLedgEntry.Quantity);`
+
+---
+
+### Codeunit 99000845.GetSourceJobJnlLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceJobJnlLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 210 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013080` — `JobJnlLine.GET(ReservEntry."Source ID",ReservEntry."Source Batch Name",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013085` — `EXIT(JobJnlLine."Quantity (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013087` — `EXIT(JobJnlLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceJobPlanningLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceJobPlanningLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 1003 | READ | 3 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013206` — `JobPlanningLine.SETCURRENTKEY("Job Contract Entry No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013207` — `JobPlanningLine.SETRANGE("Job Contract Entry No.",ReservEntry."Source Ref. No.");`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013208` — `JobPlanningLine.FINDFIRST;`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013213` — `EXIT(JobPlanningLine."Remaining Qty. (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013215` — `EXIT(JobPlanningLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourcePlanningCompValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourcePlanningCompValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 99000829 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013159-3013161` — `PlanningComponent.GET(
+        ReservEntry."Source ID",ReservEntry."Source Batch Name",
+        ReservEntry."Source Prod. Order Line",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013166` — `EXIT(PlanningComponent."Net Quantity (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013168` — `EXIT(PlanningComponent."Expected Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceProdOrderCompValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceProdOrderCompValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5407 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013110-3013114` — `ProdOrderComp.GET(
+        ReservEntry."Source Subtype",
+        ReservEntry."Source ID",
+        ReservEntry."Source Prod. Order Line",
+        ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013119` — `EXIT(ProdOrderComp."Remaining Qty. (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013121` — `EXIT(ProdOrderComp."Expected Qty. (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceProdOrderLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceProdOrderLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5406 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013095` — `ProdOrderLine.GET(ReservEntry."Source Subtype",ReservEntry."Source ID",ReservEntry."Source Prod. Order Line");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013100` — `EXIT(ProdOrderLine."Remaining Qty. (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013102` — `EXIT(ProdOrderLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourcePurchLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourcePurchLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 39 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013050` — `PurchLine.GET(ReservEntry."Source Subtype",ReservEntry."Source ID",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013055` — `EXIT(PurchLine."Outstanding Qty. (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013057` — `EXIT(PurchLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceReqLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceReqLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 246 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013035` — `ReqLine.GET(ReservEntry."Source ID",ReservEntry."Source Batch Name",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013040` — `EXIT(ReqLine."Net Quantity (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013042` — `EXIT(ReqLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceSalesLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceSalesLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013020` — `SalesLine.GET(ReservEntry."Source Subtype",ReservEntry."Source ID",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013025` — `EXIT(SalesLine."Outstanding Qty. (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013027` — `EXIT(SalesLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceServLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceServLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5902 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013191` — `ServLine.GET(ReservEntry."Source Subtype",ReservEntry."Source ID",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013196` — `EXIT(ServLine."Outstanding Qty. (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013198` — `EXIT(ServLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.GetSourceTransLineValue
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceTransLineValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5741 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013176` — `TransLine.GET(ReservEntry."Source ID",ReservEntry."Source Ref. No.");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Net Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013181` — `EXIT(TransLine."Outstanding Qty. (Base)");`
+- **exit** — CASE (ReturnOption) = ReturnOption::"Gross Qty. (Base)" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3013183` — `EXIT(TransLine."Quantity (Base)");`
+
+---
+
+### Codeunit 99000845.MatchSurplus
+
+- Depth: 2
+- Call path: Codeunit 6500.CopyItemLedgEntryTrkgToSalesLn → Codeunit 99000831.UpdateOrderTracking → Codeunit 99000845.MatchSurplus
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 16
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 337 | READ | 13 |
+| Table 337 | WRITE | 2 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (QtyToTrack = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012819` — `EXIT;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012822-3012824` — `SurplusEntry.SETCURRENTKEY(
+        "Item No.","Variant Code","Location Code","Reservation Status",
+        "Shipment Date","Expected Receipt Date","Serial No.","Lot No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012825` — `SurplusEntry.SETRANGE("Item No.",ReservEntry."Item No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012826` — `SurplusEntry.SETRANGE("Variant Code",ReservEntry."Variant Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012827` — `SurplusEntry.SETRANGE("Location Code",ReservEntry."Location Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012828` — `SurplusEntry.SETRANGE("Reservation Status",SurplusEntry."Reservation Status"::Surplus);`
+- **record_filter** — IF (SearchForSupply) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012833` — `SurplusEntry.SETFILTER("Expected Receipt Date",GetAvailabilityFilter2(AvailabilityDate,SearchForSupply));`
+- **record_filter** — IF (SearchForSupply) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012834` — `SurplusEntry.SETFILTER("Quantity (Base)",'>0');`
+- **record_filter** — IF (SearchForSupply) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012839` — `SurplusEntry.SETFILTER("Shipment Date",GetAvailabilityFilter2(AvailabilityDate,SearchForSupply));`
+- **record_filter** — IF (SearchForSupply) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012840` — `SurplusEntry.SETFILTER("Quantity (Base)",'<0')`
+- **record_filter** — IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012843` — `SurplusEntry.SETFILTER("Lot No.",GetFieldFilter);`
+- **record_filter** — IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012845` — `SurplusEntry.SETFILTER("Serial No.",GetFieldFilter);`
+- **record_write** — IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012855` — `SurplusEntry.DELETE;`
+- **record_validation** — IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012859` — `SurplusEntry.VALIDATE("Quantity (Base)",SurplusEntry."Quantity (Base)" + QtyToTrack);`
+- **record_write** — IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012860` — `SurplusEntry.MODIFY;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3012868` — `EXIT(QtyToTrack);`
+
+---
+
 ### Codeunit 99000845.SourceQuantity
 
 - Depth: 2
@@ -4651,6 +5098,326 @@
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `AllObjects.txt:3012963` — `EXIT(GetSourceRecordValue(ReservEntry,SetAsCurrent,0));`
+
+---
+
+### Page 6510.CalculateSums
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Page 6510.RegisterItemTrackingLines → Page 6510.CalculateSums
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Page 6510.CheckLine
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Page 6510.RegisterItemTrackingLines → Page 6510.CheckLine
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **error** — IF (TrackingLine."Quantity (Base)" * SourceQuantityArray[1] < 0) THEN → IF (SourceQuantityArray[1] < 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311083` — `ERROR(Text002,Text003)`
+- **error** — IF (TrackingLine."Quantity (Base)" * SourceQuantityArray[1] < 0) THEN → IF (SourceQuantityArray[1] < 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311085` — `ERROR(Text002,Text004);`
+
+---
+
+### Page 6510.NextEntryNo
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Page 6510.RegisterItemTrackingLines → Page 6510.NextEntryNo
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311196` — `EXIT(LastEntryNo);`
+
+---
+
+### Page 6510.SetSource
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Page 6510.RegisterItemTrackingLines → Page 6510.SetSource
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 24
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 336 | READ | 9 |
+| Table 337 | READ | 11 |
+| Table 5406 | REF | 1 |
+| Table 5741 | REF | 3 |
+| Table 900 | REF | 1 |
+| Table 901 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310745` — `TempTrackingSpecification.DELETEALL;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310746` — `TempItemTrackLineInsert.DELETEALL;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310747` — `TempItemTrackLineModify.DELETEALL;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310748` — `TempItemTrackLineDelete.DELETEALL;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310750` — `TempReservEntry.DELETEALL;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310803-3310805` — `ReservEntry.SETCURRENTKEY(
+        "Source ID","Source Ref. No.","Source Type","Source Subtype",
+        "Source Batch Name","Source Prod. Order Line","Reservation Status");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310807` — `ReservEntry.SETRANGE("Source ID",TrackingSpecification."Source ID");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310808` — `ReservEntry.SETRANGE("Source Ref. No.",TrackingSpecification."Source Ref. No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310809` — `ReservEntry.SETRANGE("Source Type",TrackingSpecification."Source Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310810` — `ReservEntry.SETRANGE("Source Subtype",TrackingSpecification."Source Subtype");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310811` — `ReservEntry.SETRANGE("Source Batch Name",TrackingSpecification."Source Batch Name");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310812` — `ReservEntry.SETRANGE("Source Prod. Order Line",TrackingSpecification."Source Prod. Order Line");`
+- **record_filter** — IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND
+         (FormRunMode <> FormRunMode::Transfer) AND
+         (TrackingSpecification."Source Subtype" = 1)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310819` — `ReservEntry.SETRANGE("Source Subtype",0);`
+- **record_filter** — IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND
+         (FormRunMode <> FormRunMode::Transfer) AND
+         (TrackingSpecification."Source Subtype" = 1)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310821` — `ReservEntry.SETRANGE("Source Subtype",1);`
+- **record_filter** — IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND
+         (FormRunMode <> FormRunMode::Transfer) AND
+         (TrackingSpecification."Source Subtype" = 1)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310822` — `ReservEntry.SETRANGE("Source Prod. Order Line",TrackingSpecification."Source Ref. No.");`
+- **record_filter** — IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND
+         (FormRunMode <> FormRunMode::Transfer) AND
+         (TrackingSpecification."Source Subtype" = 1)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310823` — `ReservEntry.SETRANGE("Source Ref. No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310832-3310834` — `TrackingSpecification.SETCURRENTKEY(
+        "Source ID","Source Type","Source Subtype",
+        "Source Batch Name","Source Prod. Order Line","Source Ref. No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310836` — `TrackingSpecification.SETRANGE("Source ID",TrackingSpecification."Source ID");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310837` — `TrackingSpecification.SETRANGE("Source Type",TrackingSpecification."Source Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310838` — `TrackingSpecification.SETRANGE("Source Subtype",TrackingSpecification."Source Subtype");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310839` — `TrackingSpecification.SETRANGE("Source Batch Name",TrackingSpecification."Source Batch Name");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310840` — `TrackingSpecification.SETRANGE("Source Prod. Order Line",TrackingSpecification."Source Prod. Order Line");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310841` — `TrackingSpecification.SETRANGE("Source Ref. No.",TrackingSpecification."Source Ref. No.");`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3310846` — `TempTrackingSpecification.INSERT;`
+
+---
+
+### Page 6510.SynchronizeLinkedSources
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Page 6510.RegisterItemTrackingLines → Page 6510.SynchronizeLinkedSources
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (CurrentSourceRowID = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3312054` — `EXIT(FALSE);`
+- **exit** — IF (SecondSourceRowID = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3312056` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3312059` — `EXIT(TRUE);`
+
+---
+
+### Page 6510.UpdateUndefinedQty
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Page 6510.RegisterItemTrackingLines → Page 6510.UpdateUndefinedQty
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (ProdOrderLineHandling) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311107` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311108` — `EXIT(ABS(SourceQuantityArray[1]) >= ABS(TotalItemTrackingLine."Quantity (Base)"));`
+
+---
+
+### Page 6510.WriteToDatabase
+
+- Depth: 2
+- Call path: Codeunit 6500.SynchronizeItemTracking2 → Page 6510.RegisterItemTrackingLines → Page 6510.WriteToDatabase
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 15
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (CurrentFormIsOpen) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311223` — `NoOfLines := TempItemTrackLineInsert.COUNT + TempItemTrackLineModify.COUNT + TempItemTrackLineDelete.COUNT;`
+- **record_write** — IF (CurrentFormIsOpen) THEN → IF (TempItemTrackLineDelete.FIND('-')) THEN → IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311231` — `TempItemTrackLineModify.DELETE;`
+- **record_write** — IF (CurrentFormIsOpen) THEN → IF (TempItemTrackLineDelete.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311233` — `TempItemTrackLineDelete.DELETEALL;`
+- **record_lookup** — IF (CurrentFormIsOpen) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311236-3311241` — `FOR ModifyLoop := 1 TO 2 DO BEGIN
+          IF TempItemTrackLineModify.FIND('-') THEN
+            REPEAT
+              IF xTempItemTrackingLine.GET(TempItemTrackLineModify."Entry No.") THEN BEGIN
+                // Process decreases before increases
+                Decrease := (xTempItemTrackingLine."Quantity (Base)" > TempItemTrackLineModify."Quantity (Base)");`
+- **record_write** — IF (CurrentFormIsOpen) THEN → IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311262` — `TempItemTrackLineModify.DELETE;`
+- **record_write** — IF (CurrentFormIsOpen) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311266` — `TempItemTrackLineModify.DELETE;`
+- **error** — IF (TempItemTrackLineInsert.FIND('-')) THEN → IF (NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity (Base)")) THEN → IF (NOT RegisterChange(TempItemTrackLineInsert,TempItemTrackLineInsert,ChangeType::Insert,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311282` — `ERROR(Text005);`
+- **record_write** — IF (TempItemTrackLineInsert.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311289` — `TempItemTrackLineInsert.DELETEALL;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311306` — `xTempItemTrackingLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311308` — `xTempItemTrackingLine.SETCURRENTKEY("Entry No.");`
+- **record_write** — IF (FIND('-')) THEN → IF (RegisterChange(xTempItemTrackingLine,Rec,ChangeType::Modify,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311318` — `xTempItemTrackingLine.MODIFY;`
+- **record_write** — IF (FIND('-')) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311324` — `xTempItemTrackingLine.DELETE;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311334` — `xTempItemTrackingLine.INSERT;`
+- **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311336` — `ERROR(Text005);`
+- **commit** — IF (NOT BlockCommit) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:3311346` — `COMMIT;`
+
+---
+
+### Table 14.RequireReceive
+
+- Depth: 2
+- Call path: Codeunit 6500.ModifLocCode → Table 37.UpdateWithWarehouseShip → Table 14.RequireReceive
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 14 | READ | 1 |
+| Table 5769 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (Location.GET(LocationCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:1653` — `EXIT(Location."Require Receive");`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:1654` — `WhseSetup.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:1655` — `EXIT(WhseSetup."Require Receive");`
+
+---
+
+### Table 14.RequireShipment
+
+- Depth: 2
+- Call path: Codeunit 6500.ModifLocCode → Table 37.UpdateWithWarehouseShip → Table 14.RequireShipment
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 14 | READ | 1 |
+| Table 5769 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (Location.GET(LocationCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:1637` — `EXIT(Location."Require Shipment");`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:1638` — `WhseSetup.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:1639` — `EXIT(WhseSetup."Require Shipment");`
+
+---
+
+### Table 37.SetDefaultQuantity
+
+- Depth: 2
+- Call path: Codeunit 6500.ModifLocCode → Table 37.UpdateWithWarehouseShip → Table 37.SetDefaultQuantity
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 37.SignedXX
+
+- Depth: 2
+- Call path: Codeunit 6500.CopyItemLedgEntryTrkgToSalesLn → Table 37.IsShipment → Table 37.SignedXX
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — CASE ("Document Type") = "Document Type"::Quote,
+        "Document Type"::Order,
+        "Document Type"::Invoice,
+        "Document Type"::"Blanket Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:18135` — `EXIT(-Value);`
+- **exit** — CASE ("Document Type") = "Document Type"::"Return Order",
+        "Document Type"::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:18138` — `EXIT(Value);`
+
+---
+
+### Table 914.AsmExistsForPostedShipmentLine
+
+- Depth: 2
+- Call path: Codeunit 6500.RDITSalesShipment → Table 111.AsmToShipmentExists → Table 914.AsmExistsForPostedShipmentLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `AllObjects.txt:98814` — `EXIT(FINDFIRST);`
 
 ---
 
@@ -8627,6 +9394,25 @@ CASE condition: "Document Type"
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 6520.GetItemTrackingCode
+
+IF condition: Item."Item Tracking Code" <> ''
+- Source: AllObjects.txt:2929469
+- Table field references:
+  - Item -> Table 27 (Item).Item Tracking Code [Field 6500, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Item."Item Tracking Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ItemTrackingCode.GET(Item."Item Tracking Code")
+- Source: AllObjects.txt:2929470
+- Table field references:
+  - Item -> Table 27 (Item).Item Tracking Code [Field 6500, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Item."Item Tracking Code" <> '') = True
+    - Unresolved incoming values: Item."Item Tracking Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 ### Codeunit 6620.UpdateRevPurchLineAmount
 
 IF condition: (OrgQtyBase = 0) OR (PurchLine.Quantity = 0)
@@ -9218,6 +10004,807 @@ IF condition: Item."Item Tracking Code" <> ''
     - Unresolved incoming values: Item."Item Tracking Code"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 99000845.GetSourceAsmHeaderValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013130
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013132
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceAsmLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013145
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013147
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceItemJnlLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013066
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013068
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceItemLedgEntryValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013006
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013008
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceJobJnlLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013081
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013083
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceJobPlanningLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013209
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013211
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourcePlanningCompValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013162
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013164
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceProdOrderCompValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013115
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013117
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceProdOrderLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013096
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013098
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourcePurchLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013051
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013053
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceReqLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013036
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013038
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceSalesLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013021
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013023
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceServLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013192
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013194
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.GetSourceTransLineValue
+
+IF condition: SetAsCurrent
+- Source: AllObjects.txt:3013177
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetAsCurrent
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReturnOption
+- Source: AllObjects.txt:3013179
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.MatchSurplus
+
+IF condition: QtyToTrack = 0
+- Source: AllObjects.txt:3012818
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: QtyToTrack
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SearchForSupply
+- Source: AllObjects.txt:3012829
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyToTrack = 0) = True
+    - Unresolved incoming values: SearchForSupply
+  - Incoming path 2: IF (QtyToTrack = 0) = False
+    - Unresolved incoming values: SearchForSupply
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FieldFilterNeeded2(ReservEntry,SearchForSupply,0)
+- Source: AllObjects.txt:3012842
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = True
+    - Unresolved incoming values: ReservEntry, SearchForSupply
+  - Incoming path 2: IF (QtyToTrack = 0) = False -> IF (SearchForSupply) = True
+    - Unresolved incoming values: ReservEntry, SearchForSupply
+  - Incoming path 3: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = False
+    - Unresolved incoming values: ReservEntry, SearchForSupply
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FieldFilterNeeded2(ReservEntry,SearchForSupply,1)
+- Source: AllObjects.txt:3012844
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True
+    - Unresolved incoming values: ReservEntry, SearchForSupply
+  - Incoming path 2: IF (QtyToTrack = 0) = False -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True
+    - Unresolved incoming values: ReservEntry, SearchForSupply
+  - Incoming path 3: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = False -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True
+    - Unresolved incoming values: ReservEntry, SearchForSupply
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SurplusEntry.FIND(Search)
+- Source: AllObjects.txt:3012846
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True
+    - Search := '+' (source line 3012831)
+  - Incoming path 2: IF (QtyToTrack = 0) = False -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True
+    - Search := '+' (source line 3012831)
+  - Incoming path 3: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = False -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True
+    - Search := '-' (source line 3012837)
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)
+- Source: AllObjects.txt:3012849
+- Table field references:
+  - SurplusEntry -> Table 337 (Reservation Entry).Quantity (Base) [Field 4, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True
+    - Unresolved incoming values: SurplusEntry."Quantity (Base)", QtyToTrack
+  - Incoming path 2: IF (QtyToTrack = 0) = False -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True
+    - Unresolved incoming values: SurplusEntry."Quantity (Base)", QtyToTrack
+  - Incoming path 3: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = False -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True
+    - Unresolved incoming values: SurplusEntry."Quantity (Base)", QtyToTrack
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TrackingPolicy = TrackingPolicy::"Tracking & Action Msg."
+- Source: AllObjects.txt:3012856
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True -> IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) = True
+    - Unresolved incoming values: TrackingPolicy
+  - Incoming path 2: IF (QtyToTrack = 0) = False -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True -> IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) = True
+    - Unresolved incoming values: TrackingPolicy
+  - Incoming path 3: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = False -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True -> IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) = True
+    - Unresolved incoming values: TrackingPolicy
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TrackingPolicy = TrackingPolicy::"Tracking & Action Msg."
+- Source: AllObjects.txt:3012862
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True -> IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) = False
+    - Unresolved incoming values: TrackingPolicy
+  - Incoming path 2: IF (QtyToTrack = 0) = False -> IF (SearchForSupply) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True -> IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) = False
+    - Unresolved incoming values: TrackingPolicy
+  - Incoming path 3: IF (QtyToTrack = 0) = True -> IF (SearchForSupply) = False -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,0)) = True -> IF (FieldFilterNeeded2(ReservEntry,SearchForSupply,1)) = True -> IF (SurplusEntry.FIND(Search)) = True -> IF (ABS(SurplusEntry."Quantity (Base)") <= ABS(QtyToTrack)) = False
+    - Unresolved incoming values: TrackingPolicy
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 6510.CheckLine
+
+IF condition: TrackingLine."Quantity (Base)" * SourceQuantityArray[1] < 0
+- Source: AllObjects.txt:3311081
+- Table field references:
+  - TrackingLine -> Table 336 (Tracking Specification).Quantity (Base) [Field 4, Decimal]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TrackingLine."Quantity (Base)", SourceQuantityArray
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SourceQuantityArray[1] < 0
+- Source: AllObjects.txt:3311082
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (TrackingLine."Quantity (Base)" * SourceQuantityArray[1] < 0) = True
+    - Unresolved incoming values: SourceQuantityArray
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 6510.SetSource
+
+IF condition: ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecification."Source Subtype") AND NOT (FormRunMode = FormRunMode::"Drop Shipment")
+- Source: AllObjects.txt:3310752
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Subtype [Field 11, Option]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TrackingSpecification."Source Type", TrackingSpecification."Source Subtype", FormRunMode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FormRunMode = FormRunMode::"Combined Ship/Rcpt"
+- Source: AllObjects.txt:3310766
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True
+    - Unresolved incoming values: FormRunMode
+  - Incoming path 2: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = False
+    - Unresolved incoming values: FormRunMode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",            TrackingSpecification."Source Subtype",            TrackingSpecification."Source ID",            TrackingSpecification."Source Prod. Order …
+- Source: AllObjects.txt:3310768
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Subtype [Field 11, Option]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source ID [Field 12, Code20]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Prod. Order Line [Field 14, Integer]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Ref. No. [Field 15, Integer]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Location Code [Field 3, Code10]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Item No. [Field 2, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", TrackingSpecification."Source Subtype", TrackingSpecification."Source ID", TrackingSpecification."Source Prod. Order Line", TrackingSpecification."Source Ref. No.", TrackingSpecification."Location Code", TrackingSpecification."Item No."
+  - Incoming path 2: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = False -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", TrackingSpecification."Source Subtype", TrackingSpecification."Source ID", TrackingSpecification."Source Prod. Order Line", TrackingSpecification."Source Ref. No.", TrackingSpecification."Location Code", TrackingSpecification."Item No."
+  - Incoming path 3: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = False
+    - Unresolved incoming values: TrackingSpecification."Source Type", TrackingSpecification."Source Subtype", TrackingSpecification."Source ID", TrackingSpecification."Source Prod. Order Line", TrackingSpecification."Source Ref. No.", TrackingSpecification."Location Code", TrackingSpecification."Item No."
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CurrentSignFactor < 0
+- Source: AllObjects.txt:3310788
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True
+    - CurrentSignFactor := CreateReservEntry.SignFactor(ReservEntry) (source line 3310784)
+      - Upstream ReservEntry has no tracked assignment on this path
+  - Incoming path 2: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = False -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True
+    - CurrentSignFactor := CreateReservEntry.SignFactor(ReservEntry) (source line 3310784)
+      - Upstream ReservEntry has no tracked assignment on this path
+  - Incoming path 3: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = False -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True
+    - CurrentSignFactor := CreateReservEntry.SignFactor(ReservEntry) (source line 3310784)
+      - Upstream ReservEntry has no tracked assignment on this path
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> FormRunMode::Transfer) AND          (TrackingSpecification."Source Subtype" = 1)
+- Source: AllObjects.txt:3310815
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Subtype [Field 11, Option]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE, FormRunMode, TrackingSpecification."Source Subtype"
+  - Incoming path 2: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = False -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE, FormRunMode, TrackingSpecification."Source Subtype"
+  - Incoming path 3: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = False -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE, FormRunMode, TrackingSpecification."Source Subtype"
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TrackingSpecification.FINDSET
+- Source: AllObjects.txt:3310843
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True
+    - Unresolved incoming values: TrackingSpecification.FINDSET
+  - Incoming path 2: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = False -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True
+    - Unresolved incoming values: TrackingSpecification.FINDSET
+  - Incoming path 3: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = False -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True
+    - Unresolved incoming values: TrackingSpecification.FINDSET
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TrackingSpecification."Source Type" = DATABASE::"Transfer Line"
+- Source: AllObjects.txt:3310850
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - Incoming path 2: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = False -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - Incoming path 3: IF (ItemTrackingMgt.IsOrderNetworkEntity(TrackingSpecification."Source Type",            TrackingSpecif…) = True -> IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = False -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - 61 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ExcludePostedEntries
+- Source: AllObjects.txt:3310854
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True -> IF (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") = True
+    - Unresolved incoming values: ExcludePostedEntries
+  - Incoming path 2: IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = True -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True -> IF (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") = True
+    - Unresolved incoming values: ExcludePostedEntries
+  - Incoming path 3: IF (FormRunMode = FormRunMode::"Combined Ship/Rcpt") = False -> IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True -> IF (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") = True
+    - Unresolved incoming values: ExcludePostedEntries
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (TrackingSpecification."Source Type" = DATABASE::"Assembly Line") OR            (TrackingSpecification."Source Type" = DATABASE::"Assembly Header")
+- Source: AllObjects.txt:3310855
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True -> IF (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") = True -> IF (NOT ExcludePostedEntries) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - Incoming path 2: IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True -> IF (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") = True -> IF (NOT ExcludePostedEntries) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - Incoming path 3: IF (ItemTrackingMgt.ItemTrkgIsManagedByWhse(            TrackingSpecification."Source Type",           …) = True -> IF (CurrentSignFactor < 0) = True -> IF ((TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (FormRunMode <> Form…) = True -> IF (TrackingSpecification.FINDSET) = True -> IF (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") = True -> IF (NOT ExcludePostedEntries) = True
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line"
+- Source: AllObjects.txt:3310861
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE 
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - Incoming path 2: CASE  -> CASE 
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - Incoming path 3: CASE  -> CASE 
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TrackingSpecification."Source Subtype" = 3
+- Source: AllObjects.txt:3310862
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Subtype [Field 11, Option]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True
+    - Unresolved incoming values: TrackingSpecification."Source Subtype"
+  - Incoming path 2: CASE  -> CASE  -> IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True
+    - Unresolved incoming values: TrackingSpecification."Source Subtype"
+  - Incoming path 3: CASE  -> CASE  -> IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True
+    - Unresolved incoming values: TrackingSpecification."Source Subtype"
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FormRunMode = FormRunMode::"Drop Shipment"
+- Source: AllObjects.txt:3310866
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True -> IF (TrackingSpecification."Source Subtype" = 3) = True -> CASE  -> CASE 
+    - Unresolved incoming values: FormRunMode
+  - Incoming path 2: CASE  -> CASE  -> IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True -> IF (TrackingSpecification."Source Subtype" = 3) = True -> CASE  -> CASE 
+    - Unresolved incoming values: FormRunMode
+  - Incoming path 3: CASE  -> CASE  -> IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True -> IF (TrackingSpecification."Source Subtype" = 3) = True -> CASE  -> CASE 
+    - Unresolved incoming values: FormRunMode
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (TrackingSpecification."Source Type" = DATABASE::"Transfer Line") AND          (TrackingSpecification."Source Subtype" = 0)
+- Source: AllObjects.txt:3310873
+- Table field references:
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Type [Field 10, Integer]
+  - TrackingSpecification -> Table 336 (Tracking Specification).Source Subtype [Field 11, Option]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True -> IF (TrackingSpecification."Source Subtype" = 3) = True -> CASE  -> CASE  -> IF (FormRunMode = FormRunMode::"Drop Shipment") = True -> CASE 
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE, TrackingSpecification."Source Subtype"
+  - Incoming path 2: IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True -> IF (TrackingSpecification."Source Subtype" = 3) = True -> CASE  -> CASE  -> IF (FormRunMode = FormRunMode::"Drop Shipment") = True -> CASE 
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE, TrackingSpecification."Source Subtype"
+  - Incoming path 3: IF (TrackingSpecification."Source Type" = DATABASE::"Prod. Order Line") = True -> IF (TrackingSpecification."Source Subtype" = 3) = True -> CASE  -> CASE  -> IF (FormRunMode = FormRunMode::"Drop Shipment") = True -> CASE 
+    - Unresolved incoming values: TrackingSpecification."Source Type", DATABASE, TrackingSpecification."Source Subtype"
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 6510.SynchronizeLinkedSources
+
+IF condition: CurrentSourceRowID = ''
+- Source: AllObjects.txt:3312053
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrentSourceRowID
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SecondSourceRowID = ''
+- Source: AllObjects.txt:3312055
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentSourceRowID = '') = True
+    - Unresolved incoming values: SecondSourceRowID
+  - Incoming path 2: IF (CurrentSourceRowID = '') = False
+    - Unresolved incoming values: SecondSourceRowID
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 6510.UpdateUndefinedQty
+
+IF condition: ProdOrderLineHandling
+- Source: AllObjects.txt:3311106
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ProdOrderLineHandling
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 6510.WriteToDatabase
+
+IF condition: CurrentFormIsOpen
+- Source: AllObjects.txt:3311209
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrentFormIsOpen
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Item."Order Tracking Policy" = Item."Order Tracking Policy"::None
+- Source: AllObjects.txt:3311213
+- Table field references:
+  - Item -> Table 27 (Item).Order Tracking Policy [Field 99000773, Option]
+- Option member: Order Tracking Policy::None - resolved; allowed values: None, Tracking Only, Tracking & Action Msg.
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True
+    - Unresolved incoming values: Item."Order Tracking Policy"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempItemTrackLineDelete.FIND('-')
+- Source: AllObjects.txt:3311224
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: i MOD 100 = 0
+- Source: AllObjects.txt:3311227
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True
+    - Unresolved incoming values: i
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = False -> IF (TempItemTrackLineDelete.FIND('-')) = True
+    - Unresolved incoming values: i
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")
+- Source: AllObjects.txt:3311230
+- Table field references:
+  - TempItemTrackLineDelete -> Table 336 (Tracking Specification).Entry No. [Field 1, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True
+    - Unresolved incoming values: TempItemTrackLineDelete."Entry No."
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = False -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True
+    - Unresolved incoming values: TempItemTrackLineDelete."Entry No."
+  - Incoming path 3: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = False
+    - Unresolved incoming values: TempItemTrackLineDelete."Entry No."
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)
+- Source: AllObjects.txt:3311242
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True
+    - Unresolved incoming values: ModifyLoop, Decrease
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = False -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True
+    - Unresolved incoming values: ModifyLoop, Decrease
+  - Incoming path 3: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = False -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True
+    - Unresolved incoming values: ModifyLoop, Decrease
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                      (xTempItemTrackingLine."Lot No." <> TempItemTrackLineModify."Lot No.") OR                      (xTempItemTrackingLine."Appl.-from Item Ent…
+- Source: AllObjects.txt:3311244
+- Table field references:
+  - xTempItemTrackingLine -> Table 336 (Tracking Specification).Serial No. [Field 24, Code20]
+  - TempItemTrackLineModify -> Table 336 (Tracking Specification).Serial No. [Field 24, Code20]
+  - xTempItemTrackingLine -> Table 336 (Tracking Specification).Lot No. [Field 5400, Code20]
+  - TempItemTrackLineModify -> Table 336 (Tracking Specification).Lot No. [Field 5400, Code20]
+  - xTempItemTrackingLine -> Table 336 (Tracking Specification).Appl.-from Item Entry [Field 5811, Integer]
+  - TempItemTrackLineModify -> Table 336 (Tracking Specification).Appl.-from Item Entry [Field 5811, Integer]
+  - xTempItemTrackingLine -> Table 336 (Tracking Specification).Appl.-to Item Entry [Field 38, Integer]
+  - TempItemTrackLineModify -> Table 336 (Tracking Specification).Appl.-to Item Entry [Field 38, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True
+    - Unresolved incoming values: xTempItemTrackingLine."Serial No.", TempItemTrackLineModify."Serial No.", xTempItemTrackingLine."Lot No.", TempItemTrackLineModify."Lot No.", xTempItemTrackingLine."Appl.-from Item Entry", TempItemTrackLineModify."Appl.-from Item Entry", xTempItemTrackingLine."Appl.-to Item Entry", TempItemTrackLineModify."Appl.-to Item Entry"
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = False -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True
+    - Unresolved incoming values: xTempItemTrackingLine."Serial No.", TempItemTrackLineModify."Serial No.", xTempItemTrackingLine."Lot No.", TempItemTrackLineModify."Lot No.", xTempItemTrackingLine."Appl.-from Item Entry", TempItemTrackLineModify."Appl.-from Item Entry", xTempItemTrackingLine."Appl.-to Item Entry", TempItemTrackLineModify."Appl.-to Item Entry"
+  - Incoming path 3: IF (CurrentFormIsOpen) = True -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = False -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True
+    - Unresolved incoming values: xTempItemTrackingLine."Serial No.", TempItemTrackLineModify."Serial No.", xTempItemTrackingLine."Lot No.", TempItemTrackLineModify."Lot No.", xTempItemTrackingLine."Appl.-from Item Entry", TempItemTrackLineModify."Appl.-from Item Entry", xTempItemTrackingLine."Appl.-to Item Entry", TempItemTrackLineModify."Appl.-to Item Entry"
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR                        (TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Invoice (Base)")
+- Source: AllObjects.txt:3311251
+- Table field references:
+  - TempItemTrackLineInsert.Quantity (Base) Qty. to Handle (Base) Quantity (Base) Qty. to Invoice (Base): unresolved (field_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True
+    - Unresolved incoming values: TempItemTrackLineInsert."Quantity (Base)", TempItemTrackLineInsert."Qty. to Handle (Base)", TempItemTrackLineInsert."Qty. to Invoice (Base)"
+  - Incoming path 2: IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = False -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True
+    - Unresolved incoming values: TempItemTrackLineInsert."Quantity (Base)", TempItemTrackLineInsert."Qty. to Handle (Base)", TempItemTrackLineInsert."Qty. to Invoice (Base)"
+  - Incoming path 3: IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = False -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True
+    - Unresolved incoming values: TempItemTrackLineInsert."Quantity (Base)", TempItemTrackLineInsert."Qty. to Handle (Base)", TempItemTrackLineInsert."Qty. to Invoice (Base)"
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ChangeAlreadyNonSpecificReservations(                          TempItemTrackLineModify,TempItemTrackLineModify."Quantity (Base)" - xTempItemTrackingLine."Quantity (Base)")
+- Source: AllObjects.txt:3311256
+- Table field references:
+  - TempItemTrackLineModify.Quantity (Base) Quantity (Base): unresolved (field_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = False
+    - Unresolved incoming values: TempItemTrackLineModify, TempItemTrackLineModify."Quantity (Base)", xTempItemTrackingLine."Quantity (Base)"
+  - Incoming path 2: IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = False -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = False
+    - Unresolved incoming values: TempItemTrackLineModify, TempItemTrackLineModify."Quantity (Base)", xTempItemTrackingLine."Quantity (Base)"
+  - Incoming path 3: IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = False -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = False
+    - Unresolved incoming values: TempItemTrackLineModify, TempItemTrackLineModify."Quantity (Base)", xTempItemTrackingLine."Quantity (Base)"
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: i MOD 100 = 0
+- Source: AllObjects.txt:3311268
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True
+    - Unresolved incoming values: i
+  - Incoming path 2: IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True
+    - Unresolved incoming values: i
+  - Incoming path 3: IF (TempItemTrackLineDelete.FIND('-')) = True -> IF (i MOD 100 = 0) = False -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True
+    - Unresolved incoming values: i
+  - 48 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempItemTrackLineInsert.FIND('-')
+- Source: AllObjects.txt:3311273
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True -> IF (i MOD 100 = 0) = True
+  - Incoming path 2: IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True -> IF (i MOD 100 = 0) = True
+  - Incoming path 3: IF (i MOD 100 = 0) = False -> IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True -> IF (i MOD 100 = 0) = True
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: i MOD 100 = 0
+- Source: AllObjects.txt:3311276
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineInsert.FIND('-')) = True
+    - Unresolved incoming values: i
+  - Incoming path 2: IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineInsert.FIND('-')) = True
+    - Unresolved incoming values: i
+  - Incoming path 3: IF (TempItemTrackLineModify.GET(TempItemTrackLineDelete."Entry No.")) = True -> IF (((ModifyLoop = 1) AND Decrease) OR ((ModifyLoop = 2) AND NOT Decrease)) = True -> IF ((xTempItemTrackingLine."Serial No." <> TempItemTrackLineModify."Serial No.") OR                    …) = True -> IF ((TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR  …) = True -> IF (i MOD 100 = 0) = True -> IF (TempItemTrackLineInsert.FIND('-')) = True
+    - Unresolved incoming values: i
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")
+- Source: AllObjects.txt:3311278
+- Table field references:
+  - TempItemTrackLineInsert -> Table 336 (Tracking Specification).Entry No. [Field 1, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert."Entry No."
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert."Entry No."
+  - Incoming path 3: IF (CurrentFormIsOpen) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert."Entry No."
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity (Base)")
+- Source: AllObjects.txt:3311280
+- Table field references:
+  - TempItemTrackLineInsert -> Table 336 (Tracking Specification).Quantity (Base) [Field 4, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert, TempItemTrackLineInsert."Quantity (Base)"
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert, TempItemTrackLineInsert."Quantity (Base)"
+  - Incoming path 3: IF (CurrentFormIsOpen) = True -> CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert, TempItemTrackLineInsert."Quantity (Base)"
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT RegisterChange(TempItemTrackLineInsert,TempItemTrackLineInsert,ChangeType::Insert,FALSE)
+- Source: AllObjects.txt:3311281
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrentFormIsOpen) = True -> CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE  -> IF (NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity …) = True
+    - Unresolved incoming values: TempItemTrackLineInsert, ChangeType
+  - Incoming path 2: IF (CurrentFormIsOpen) = True -> CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE  -> IF (NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity …) = True
+    - Unresolved incoming values: TempItemTrackLineInsert, ChangeType
+  - Incoming path 3: IF (CurrentFormIsOpen) = True -> CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE  -> IF (NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity …) = True
+    - Unresolved incoming values: TempItemTrackLineInsert, ChangeType
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Handle (Base)") OR                  (TempItemTrackLineInsert."Quantity (Base)" <> TempItemTrackLineInsert."Qty. to Invoice (Base)")
+- Source: AllObjects.txt:3311283
+- Table field references:
+  - TempItemTrackLineInsert.Quantity (Base) Qty. to Handle (Base) Quantity (Base) Qty. to Invoice (Base): unresolved (field_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE  -> IF (NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity …) = True -> IF (NOT RegisterChange(TempItemTrackLineInsert,TempItemTrackLineInsert,ChangeType::Insert,FALSE)) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert."Quantity (Base)", TempItemTrackLineInsert."Qty. to Handle (Base)", TempItemTrackLineInsert."Qty. to Invoice (Base)"
+  - Incoming path 2: CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE  -> IF (NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity …) = True -> IF (NOT RegisterChange(TempItemTrackLineInsert,TempItemTrackLineInsert,ChangeType::Insert,FALSE)) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert."Quantity (Base)", TempItemTrackLineInsert."Qty. to Handle (Base)", TempItemTrackLineInsert."Qty. to Invoice (Base)"
+  - Incoming path 3: CASE  -> IF (TempItemTrackLineModify.GET(TempItemTrackLineInsert."Entry No.")) = True -> CASE  -> IF (NOT ChangeAlreadyNonSpecificReservations(TempItemTrackLineInsert,TempItemTrackLineInsert."Quantity …) = True -> IF (NOT RegisterChange(TempItemTrackLineInsert,TempItemTrackLineInsert,ChangeType::Insert,FALSE)) = True -> CASE 
+    - Unresolved incoming values: TempItemTrackLineInsert."Quantity (Base)", TempItemTrackLineInsert."Qty. to Handle (Base)", TempItemTrackLineInsert."Qty. to Invoice (Base)"
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Item."Order Tracking Policy" = Item."Order Tracking Policy"::None
+- Source: AllObjects.txt:3311296
+- Table field references:
+  - Item -> Table 27 (Item).Order Tracking Policy [Field 99000773, Option]
+- Option member: Order Tracking Policy::None - resolved; allowed values: None, Tracking Only, Tracking & Action Msg.
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE 
+    - Unresolved incoming values: Item."Order Tracking Policy"
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: Item."Order Tracking Policy"
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: Item."Order Tracking Policy"
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: xTempItemTrackingLine.FIND('-')
+- Source: AllObjects.txt:3311309
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> CASE 
+  - Incoming path 2: CASE 
+  - Incoming path 3: CASE  -> IF (Item."Order Tracking Policy" = Item."Order Tracking Policy"::None) = True -> CASE 
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FIND('-')
+- Source: AllObjects.txt:3311313
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE 
+  - Incoming path 2: CASE 
+  - Incoming path 3: CASE 
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: RegisterChange(xTempItemTrackingLine,Rec,ChangeType::Modify,FALSE)
+- Source: AllObjects.txt:3311314
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (FIND('-')) = True
+    - Unresolved incoming values: xTempItemTrackingLine, Rec, ChangeType
+  - Incoming path 2: CASE  -> IF (FIND('-')) = True
+    - Unresolved incoming values: xTempItemTrackingLine, Rec, ChangeType
+  - Incoming path 3: CASE  -> IF (FIND('-')) = True
+    - Unresolved incoming values: xTempItemTrackingLine, Rec, ChangeType
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FIND('-')
+- Source: AllObjects.txt:3311330
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (FIND('-')) = True -> IF (RegisterChange(xTempItemTrackingLine,Rec,ChangeType::Modify,FALSE)) = True -> CASE  -> CASE 
+  - Incoming path 2: CASE 
+  - Incoming path 3: CASE 
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT BlockCommit
+- Source: AllObjects.txt:3311345
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE 
+    - Unresolved incoming values: BlockCommit
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: BlockCommit
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: BlockCommit
+  - 99 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 14.RequireReceive
+
+IF condition: Location.GET(LocationCode)
+- Source: AllObjects.txt:1652
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: LocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 14.RequireShipment
+
+IF condition: Location.GET(LocationCode)
+- Source: AllObjects.txt:1636
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: LocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 37.SetDefaultQuantity
+
+IF condition: SalesSetup."Default Quantity to Ship" = SalesSetup."Default Quantity to Ship"::Blank
+- Source: AllObjects.txt:19470
+- Table field references:
+  - SalesSetup -> Table 311 (Sales & Receivables Setup).Default Quantity to Ship [Field 36, Option]
+- Option member: Default Quantity to Ship::Blank - resolved; allowed values: Remainder, Blank
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesSetup."Default Quantity to Ship"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ("Document Type" = "Document Type"::Order) OR ("Document Type" = "Document Type"::Quote)
+- Source: AllObjects.txt:19471
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesSetup."Default Quantity to Ship" = SalesSetup."Default Quantity to Ship"::Blank) = True
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Document Type" = "Document Type"::"Return Order"
+- Source: AllObjects.txt:19477
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesSetup."Default Quantity to Ship" = SalesSetup."Default Quantity to Ship"::Blank) = True -> IF (("Document Type" = "Document Type"::Order) OR ("Document Type" = "Document Type"::Quote)) = True
+  - Incoming path 2: IF (SalesSetup."Default Quantity to Ship" = SalesSetup."Default Quantity to Ship"::Blank) = True -> IF (("Document Type" = "Document Type"::Order) OR ("Document Type" = "Document Type"::Quote)) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 37.SignedXX
+
+CASE condition: "Document Type"
+- Source: AllObjects.txt:18130
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -9227,7 +10814,7 @@ This section connects source predicates to declared Table fields and visible pri
 |---|---|---:|---:|
 | Table 1003 — Job Planning Line | READ | 41 | 0 |
 | Table 1020 — Job Usage Link | READ | 5 | 0 |
-| Table 110 — Sales Shipment Header | READ | 4 | 0 |
+| Table 110 — Sales Shipment Header | READ | 5 | 0 |
 | Table 111 — Sales Shipment Line | READ | 19 | 0 |
 | Table 112 — Sales Invoice Header | READ | 4 | 0 |
 | Table 113 — Sales Invoice Line | READ | 14 | 0 |
@@ -9355,7 +10942,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 900 — Assembly Header | READ | 29 | 0 |
 | Table 901 — Assembly Line | READ | 57 | 0 |
 | Table 906 — Assembly Comment Line | READ | 4 | 0 |
-| Table 910 — Posted Assembly Header | READ | 2 | 0 |
+| Table 910 — Posted Assembly Header | READ | 3 | 0 |
 | Table 911 — Posted Assembly Line | READ | 10 | 0 |
 | Table 914 — Posted Assemble-to-Order Link | READ | 1 | 0 |
 | Table 92 — Customer Posting Group | READ | 4 | 1 |
@@ -9427,7 +11014,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000829 — Planning Component | REF | 19 | 0 |
 | Table 1001 — Job Task | RELATION | 3 | 0 |
 | Table 110 — Sales Shipment Header | RELATION | 1 | 0 |
-| Table 111 — Sales Shipment Line | RELATION | 1 | 0 |
+| Table 111 — Sales Shipment Line | RELATION | 2 | 0 |
 | Table 14 — Location | RELATION | 29 | 0 |
 | Table 15 — G/L Account | RELATION | 5 | 0 |
 | Table 156 — Resource | RELATION | 6 | 0 |
@@ -9489,6 +11076,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7354 — Bin | RELATION | 14 | 0 |
 | Table 7600 — Base Calendar | RELATION | 1 | 0 |
 | Table 900 — Assembly Header | RELATION | 1 | 0 |
+| Table 910 — Posted Assembly Header | RELATION | 1 | 0 |
 | Table 94 — Inventory Posting Group | RELATION | 3 | 0 |
 | Table 99000754 — Work Center | RELATION | 1 | 0 |
 | Table 99000763 — Routing Header | RELATION | 1 | 0 |
@@ -9496,8 +11084,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 1003 — Job Planning Line | VAR | 13 | 0 |
 | Table 1020 — Job Usage Link | VAR | 1 | 0 |
 | Table 1022 — Job Planning Line Invoice | VAR | 1 | 0 |
-| Table 110 — Sales Shipment Header | VAR | 7 | 0 |
-| Table 111 — Sales Shipment Line | VAR | 10 | 0 |
+| Table 110 — Sales Shipment Header | VAR | 8 | 0 |
+| Table 111 — Sales Shipment Line | VAR | 13 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 6 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 6 | 0 |
 | Table 114 — Sales Cr.Memo Header | VAR | 6 | 0 |
@@ -9544,7 +11132,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 339 — Item Application Entry | VAR | 8 | 0 |
 | Table 349 — Dimension Value | VAR | 1 | 1 |
 | Table 36 — Sales Header | VAR | 76 | 1 |
-| Table 37 — Sales Line | VAR | 134 | 0 |
+| Table 37 — Sales Line | VAR | 135 | 0 |
 | Table 38 — Purchase Header | VAR | 52 | 0 |
 | Table 39 — Purchase Line | VAR | 69 | 0 |
 | Table 4 — Currency | VAR | 15 | 0 |
@@ -9635,7 +11223,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 901 — Assembly Line | VAR | 31 | 0 |
 | Table 904 — Assemble-to-Order Link | VAR | 9 | 0 |
 | Table 906 — Assembly Comment Line | VAR | 2 | 0 |
-| Table 910 — Posted Assembly Header | VAR | 11 | 0 |
+| Table 910 — Posted Assembly Header | VAR | 13 | 0 |
 | Table 911 — Posted Assembly Line | VAR | 3 | 0 |
 | Table 914 — Posted Assemble-to-Order Link | VAR | 3 | 0 |
 | Table 92 — Customer Posting Group | VAR | 3 | 0 |
@@ -9682,6 +11270,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 900 — Assembly Header | WRITE | 8 | 0 |
 | Table 901 — Assembly Line | WRITE | 6 | 0 |
 | Table 906 — Assembly Comment Line | WRITE | 1 | 0 |
+| Table 910 — Posted Assembly Header | WRITE | 1 | 0 |
 | Table 99000754 — Work Center | WRITE | 1 | 0 |
 | Table 99000849 — Action Message Entry | WRITE | 15 | 0 |
 
@@ -9710,6 +11299,8 @@ No unresolved object-level CALL targets were reported.
 | Codeunit 6500.SynchronizeItemTracking2 | MODIFIED_STANDARD | Codeunit 99000845.GetSourceRecordValue | STANDARD_UNCHANGED |
 | Codeunit 6500.SynchronizeItemTracking2 | MODIFIED_STANDARD | Codeunit 99000845.SetPointerFilter | STANDARD_UNCHANGED |
 | Codeunit 6500.SynchronizeWhseActivItemTrkg | MODIFIED_STANDARD | Codeunit 99000845.SetPointerFilter | STANDARD_UNCHANGED |
+| Page 6510.SetSource | MODIFIED_STANDARD | Codeunit 99000830.SignFactor | STANDARD_UNCHANGED |
+| Table 111.AsmToShipmentExists | MODIFIED_STANDARD | Table 914.AsmExistsForPostedShipmentLine | STANDARD_UNCHANGED |
 | Table 37.AsmToOrderExists | MODIFIED_STANDARD | Table 904.AsmExistsForSalesLine | STANDARD_UNCHANGED |
 
 These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.

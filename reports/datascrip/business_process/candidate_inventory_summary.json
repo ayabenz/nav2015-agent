@@ -1,9 +1,9 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "company": "PT DATASCRIP",
-  "global_analysis_fingerprint": "32262408504bf1c420efa2144d146b1244c96b89581e5472bfb65db26bc3edaf",
-  "source_sha": "7afb77e9f00c8571fd84b8824c0c0435357caa54",
-  "analysis_fingerprint": "16e0fc76e0b0f726e3fe00d5acca78b602c4320dd2c917da573580ec7ffead60",
+  "global_analysis_fingerprint": "53babacd163062b895a617e68c6a99c02aaa105d91b1b079b5e948f63f84a30c",
+  "source_sha": "484561d075b6a44e27e64927127f26bc42c3c44c",
+  "analysis_fingerprint": "229807362de61aa4cf360780f19223f5e6ef0018c369860d70094220a5441213",
   "total_candidate_count": 785,
   "completed_candidate_count": 785,
   "remaining_candidate_count": 0,
@@ -54,153 +54,368 @@
     "setup_or_configuration_candidate": 15,
     "undetermined": 108
   },
+  "conditional_logic": {
+    "call_graph_candidate_count": 579,
+    "procedure_count": 10913,
+    "condition_analysis_count": 10911,
+    "procedures_with_condition_analysis": 10911,
+    "if_node_count": 27608,
+    "case_node_count": 1427,
+    "field_reference_resolution_counts": {
+      "resolved": 11785,
+      "unresolved": 841
+    },
+    "field_references": [
+      {
+        "table_id": "14",
+        "table_name": "Location",
+        "field": "Directed Put-away and Pick",
+        "reference_count": 269
+      },
+      {
+        "table_id": "337",
+        "table_name": "Reservation Entry",
+        "field": "Source Type",
+        "reference_count": 234
+      },
+      {
+        "table_id": "36",
+        "table_name": "Sales Header",
+        "field": "Document Type",
+        "reference_count": 171
+      },
+      {
+        "table_id": "unresolved",
+        "table_name": "unknown",
+        "field": "RUNMODAL",
+        "reference_count": 143
+      },
+      {
+        "table_id": "337",
+        "table_name": "Reservation Entry",
+        "field": "Source Subtype",
+        "reference_count": 128
+      },
+      {
+        "table_id": "336",
+        "table_name": "Tracking Specification",
+        "field": "Source Type",
+        "reference_count": 126
+      },
+      {
+        "table_id": "337",
+        "table_name": "Reservation Entry",
+        "field": "Quantity (Base)",
+        "reference_count": 116
+      },
+      {
+        "table_id": "27",
+        "table_name": "Item",
+        "field": "Item Tracking Code",
+        "reference_count": 113
+      },
+      {
+        "table_id": "38",
+        "table_name": "Purchase Header",
+        "field": "Document Type",
+        "reference_count": 112
+      },
+      {
+        "table_id": "27",
+        "table_name": "Item",
+        "field": "No.",
+        "reference_count": 110
+      },
+      {
+        "table_id": "50063",
+        "table_name": "Setting Blocked Stocktake",
+        "field": "Block Type",
+        "reference_count": 102
+      },
+      {
+        "table_id": "14",
+        "table_name": "Location",
+        "field": "Adjustment Bin Code",
+        "reference_count": 101
+      },
+      {
+        "table_id": "37",
+        "table_name": "Sales Line",
+        "field": "Document Type",
+        "reference_count": 93
+      },
+      {
+        "table_id": "337",
+        "table_name": "Reservation Entry",
+        "field": "Reservation Status",
+        "reference_count": 89
+      },
+      {
+        "table_id": "337",
+        "table_name": "Reservation Entry",
+        "field": "Positive",
+        "reference_count": 88
+      },
+      {
+        "table_id": "14",
+        "table_name": "Location",
+        "field": "Bin Mandatory",
+        "reference_count": 86
+      },
+      {
+        "table_id": "36",
+        "table_name": "Sales Header",
+        "field": "No.",
+        "reference_count": 83
+      },
+      {
+        "table_id": "336",
+        "table_name": "Tracking Specification",
+        "field": "Source Subtype",
+        "reference_count": 80
+      },
+      {
+        "table_id": "37",
+        "table_name": "Sales Line",
+        "field": "Type",
+        "reference_count": 79
+      },
+      {
+        "table_id": "81",
+        "table_name": "Gen. Journal Line",
+        "field": "Bal. Account No.",
+        "reference_count": 76
+      },
+      {
+        "table_id": "27",
+        "table_name": "Item",
+        "field": "Order Tracking Policy",
+        "reference_count": 76
+      },
+      {
+        "table_id": "36",
+        "table_name": "Sales Header",
+        "field": "Prices Including VAT",
+        "reference_count": 74
+      },
+      {
+        "table_id": "39",
+        "table_name": "Purchase Line",
+        "field": "Document Type",
+        "reference_count": 73
+      },
+      {
+        "table_id": "337",
+        "table_name": "Reservation Entry",
+        "field": "Entry No.",
+        "reference_count": 72
+      },
+      {
+        "table_id": "81",
+        "table_name": "Gen. Journal Line",
+        "field": "Account No.",
+        "reference_count": 71
+      },
+      {
+        "table_id": "50063",
+        "table_name": "Setting Blocked Stocktake",
+        "field": "Item Category Code",
+        "reference_count": 68
+      },
+      {
+        "table_id": "50063",
+        "table_name": "Setting Blocked Stocktake",
+        "field": "Product Group Code",
+        "reference_count": 68
+      },
+      {
+        "table_id": "50063",
+        "table_name": "Setting Blocked Stocktake",
+        "field": "Item No.",
+        "reference_count": 68
+      },
+      {
+        "table_id": "322",
+        "table_name": "Tax Detail",
+        "field": "Maximum Amount/Qty.",
+        "reference_count": 67
+      },
+      {
+        "table_id": "36",
+        "table_name": "Sales Header",
+        "field": "Currency Code",
+        "reference_count": 67
+      }
+    ],
+    "option_member_resolution_counts": {
+      "resolved": 1975,
+      "unverified": 307
+    },
+    "option_allowed_value_count": 11649,
+    "branch_effect_counts": {
+      "commit": 295,
+      "confirmation": 28,
+      "error": 2214,
+      "exit": 8712,
+      "message": 397,
+      "object_run": 617,
+      "record_calculation": 571,
+      "record_filter": 16187,
+      "record_lookup": 3573,
+      "record_validation": 2889,
+      "record_write": 3951
+    },
+    "runtime_evaluated": false
+  },
   "quality": {
     "indexed_procedure_count_zero": 332,
     "reachable_procedure_count_zero": 206,
     "trace_procedure_count_zero": 206,
-    "truncated_candidate_count": 8,
-    "unresolved_call_target_count": 258,
+    "truncated_candidate_count": 0,
+    "unresolved_call_target_count": 272,
     "trace_manifest_mismatch_count": 0
   },
   "cluster_analysis": {
     "method": "connected components of pairwise Jaccard similarity between bounded CALL-reachable Table sets",
-    "default_threshold": 0.25,
-    "default_cluster_count": 7,
-    "default_largest_cluster_size": 708,
+    "catalog_similarity_floor": 0.25,
+    "default_threshold": 0.5,
+    "threshold_rationale": "0.50 balances broad related-candidate grouping against transitive over-merging seen at lower thresholds.",
+    "default_cluster_count": 87,
+    "default_largest_cluster_size": 127,
     "default_largest_cluster_members_sample": [
-      "Page 46",
-      "Page 47",
-      "Page 50000",
-      "Page 50054",
-      "Page 50162",
-      "Page 50201",
-      "Page 50202",
-      "Page 54",
-      "Page 55",
-      "Page 5769",
-      "Page 5771",
-      "Page 5780",
-      "Page 6631",
-      "Page 6641",
-      "Page 7336",
-      "Page 96",
-      "Page 98",
-      "Page 50004",
-      "Page 7316",
-      "Page 50155"
+      "Codeunit 313",
+      "Codeunit 50081",
+      "Codeunit 50082",
+      "Codeunit 50101",
+      "Codeunit 50102",
+      "Codeunit 5400",
+      "Codeunit 5700",
+      "Codeunit 81",
+      "Page 119",
+      "Page 15",
+      "Page 22",
+      "Page 27",
+      "Page 45",
+      "Page 457",
+      "Page 459",
+      "Page 48",
+      "Page 491",
+      "Page 50002",
+      "Page 50003",
+      "Page 50043"
     ],
     "default_largest_cluster_shared_tables": [
       {
         "table": "Table 27",
         "name": "Item",
-        "candidate_count": 208
+        "candidate_count": 84
       },
       {
         "table": "Table 91",
         "name": "User Setup",
-        "candidate_count": 181
-      },
-      {
-        "table": "Table 18",
-        "name": "Customer",
-        "candidate_count": 173
-      },
-      {
-        "table": "Table 98",
-        "name": "General Ledger Setup",
-        "candidate_count": 137
-      },
-      {
-        "table": "Table 37",
-        "name": "Sales Line",
-        "candidate_count": 122
-      },
-      {
-        "table": "Table 112",
-        "name": "Sales Invoice Header",
-        "candidate_count": 114
-      },
-      {
-        "table": "Table 79",
-        "name": "Company Information",
-        "candidate_count": 108
-      },
-      {
-        "table": "Table 32",
-        "name": "Item Ledger Entry",
-        "candidate_count": 106
-      },
-      {
-        "table": "Table 311",
-        "name": "Sales & Receivables Setup",
-        "candidate_count": 96
-      },
-      {
-        "table": "Table 21",
-        "name": "Cust. Ledger Entry",
-        "candidate_count": 95
-      },
-      {
-        "table": "Table 39",
-        "name": "Purchase Line",
-        "candidate_count": 94
-      },
-      {
-        "table": "Table 36",
-        "name": "Sales Header",
-        "candidate_count": 91
-      },
-      {
-        "table": "Table 349",
-        "name": "Dimension Value",
-        "candidate_count": 89
-      },
-      {
-        "table": "Table 110",
-        "name": "Sales Shipment Header",
-        "candidate_count": 82
-      },
-      {
-        "table": "Table 15",
-        "name": "G/L Account",
-        "candidate_count": 81
-      },
-      {
-        "table": "Table 14",
-        "name": "Location",
-        "candidate_count": 80
+        "candidate_count": 60
       },
       {
         "table": "Table 5802",
         "name": "Value Entry",
-        "candidate_count": 76
+        "candidate_count": 43
       },
       {
-        "table": "Table 23",
-        "name": "Vendor",
-        "candidate_count": 72
+        "table": "Table 349",
+        "name": "Dimension Value",
+        "candidate_count": 40
       },
       {
-        "table": "Table 38",
-        "name": "Purchase Header",
-        "candidate_count": 70
+        "table": "Table 79",
+        "name": "Company Information",
+        "candidate_count": 34
       },
       {
-        "table": "Table 77",
-        "name": "Report Selections",
-        "candidate_count": 65
+        "table": "Table 32",
+        "name": "Item Ledger Entry",
+        "candidate_count": 34
+      },
+      {
+        "table": "Table 156",
+        "name": "Resource",
+        "candidate_count": 25
+      },
+      {
+        "table": "Table 5722",
+        "name": "Item Category",
+        "candidate_count": 24
+      },
+      {
+        "table": "Table 5723",
+        "name": "Product Group",
+        "candidate_count": 24
+      },
+      {
+        "table": "Table 112",
+        "name": "Sales Invoice Header",
+        "candidate_count": 22
+      },
+      {
+        "table": "Table 18",
+        "name": "Customer",
+        "candidate_count": 19
+      },
+      {
+        "table": "Table 21",
+        "name": "Cust. Ledger Entry",
+        "candidate_count": 18
+      },
+      {
+        "table": "Table 14",
+        "name": "Location",
+        "candidate_count": 15
+      },
+      {
+        "table": "Table 114",
+        "name": "Sales Cr.Memo Header",
+        "candidate_count": 14
+      },
+      {
+        "table": "Table 36",
+        "name": "Sales Header",
+        "candidate_count": 14
+      },
+      {
+        "table": "Table 5714",
+        "name": "Responsibility Center",
+        "candidate_count": 13
+      },
+      {
+        "table": "Table 83",
+        "name": "Item Journal Line",
+        "candidate_count": 13
+      },
+      {
+        "table": "Table 50022",
+        "name": "KPC Zone",
+        "candidate_count": 13
+      },
+      {
+        "table": "Table 13",
+        "name": "Salesperson/Purchaser",
+        "candidate_count": 12
+      },
+      {
+        "table": "Table 203",
+        "name": "Res. Ledger Entry",
+        "candidate_count": 12
       }
     ],
     "sensitivity": [
       {
         "threshold": 0.25,
-        "pairwise_edge_count": 7374,
-        "component_count": 69,
+        "pairwise_edge_count": 7382,
+        "component_count": 70,
         "cluster_count": 7,
-        "clustered_candidate_count": 723,
-        "largest_component_size": 708,
+        "clustered_candidate_count": 722,
+        "largest_component_size": 707,
         "largest_component_sizes": [
-          708,
+          707,
           4,
           3,
           2,
@@ -214,13 +429,13 @@
       },
       {
         "threshold": 0.35,
-        "pairwise_edge_count": 2749,
-        "component_count": 160,
-        "cluster_count": 43,
+        "pairwise_edge_count": 2751,
+        "component_count": 159,
+        "cluster_count": 42,
         "clustered_candidate_count": 668,
-        "largest_component_size": 488,
+        "largest_component_size": 491,
         "largest_component_sizes": [
-          488,
+          491,
           41,
           11,
           8,
@@ -234,14 +449,14 @@
       },
       {
         "threshold": 0.4,
-        "pairwise_edge_count": 2348,
+        "pairwise_edge_count": 2347,
         "component_count": 192,
         "cluster_count": 60,
         "clustered_candidate_count": 653,
         "largest_component_size": 329,
         "largest_component_sizes": [
           329,
-          45,
+          46,
           41,
           20,
           20,
@@ -254,7 +469,7 @@
       },
       {
         "threshold": 0.5,
-        "pairwise_edge_count": 1574,
+        "pairwise_edge_count": 1577,
         "component_count": 276,
         "cluster_count": 87,
         "clustered_candidate_count": 596,
@@ -274,10 +489,10 @@
       },
       {
         "threshold": 0.6,
-        "pairwise_edge_count": 879,
-        "component_count": 437,
-        "cluster_count": 125,
-        "clustered_candidate_count": 473,
+        "pairwise_edge_count": 880,
+        "component_count": 436,
+        "cluster_count": 126,
+        "clustered_candidate_count": 475,
         "largest_component_size": 45,
         "largest_component_sizes": [
           45,
@@ -294,10 +509,10 @@
       },
       {
         "threshold": 0.7,
-        "pairwise_edge_count": 611,
-        "component_count": 513,
-        "cluster_count": 125,
-        "clustered_candidate_count": 397,
+        "pairwise_edge_count": 612,
+        "component_count": 512,
+        "cluster_count": 126,
+        "clustered_candidate_count": 399,
         "largest_component_size": 19,
         "largest_component_sizes": [
           19,
@@ -406,10 +621,10 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 138,
-      "reachable_procedure_count": 148,
-      "trace_procedure_count": 148,
-      "table_count": 40,
-      "truncated": true,
+      "reachable_procedure_count": 280,
+      "trace_procedure_count": 280,
+      "table_count": 65,
+      "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
@@ -466,11 +681,11 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 131,
-      "reachable_procedure_count": 148,
-      "trace_procedure_count": 148,
-      "table_count": 46,
-      "truncated": true,
-      "unresolved_call_target_count": 0,
+      "reachable_procedure_count": 308,
+      "trace_procedure_count": 308,
+      "table_count": 58,
+      "truncated": false,
+      "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
       "evidence_class": "not_specified",
@@ -1826,10 +2041,10 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 114,
-      "reachable_procedure_count": 148,
-      "trace_procedure_count": 148,
-      "table_count": 60,
-      "truncated": true,
+      "reachable_procedure_count": 176,
+      "trace_procedure_count": 176,
+      "table_count": 62,
+      "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
@@ -1846,11 +2061,11 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 134,
-      "reachable_procedure_count": 148,
-      "trace_procedure_count": 148,
-      "table_count": 64,
-      "truncated": true,
-      "unresolved_call_target_count": 0,
+      "reachable_procedure_count": 276,
+      "trace_procedure_count": 276,
+      "table_count": 80,
+      "truncated": false,
+      "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
       "evidence_class": "not_specified",
@@ -2126,11 +2341,11 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 150,
-      "reachable_procedure_count": 150,
-      "trace_procedure_count": 150,
-      "table_count": 86,
-      "truncated": true,
-      "unresolved_call_target_count": 0,
+      "reachable_procedure_count": 422,
+      "trace_procedure_count": 422,
+      "table_count": 160,
+      "truncated": false,
+      "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
       "evidence_class": "not_specified",
@@ -2186,11 +2401,11 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 116,
-      "reachable_procedure_count": 148,
-      "trace_procedure_count": 148,
-      "table_count": 92,
-      "truncated": true,
-      "unresolved_call_target_count": 1,
+      "reachable_procedure_count": 319,
+      "trace_procedure_count": 319,
+      "table_count": 139,
+      "truncated": false,
+      "unresolved_call_target_count": 6,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
       "evidence_class": "not_specified",
@@ -2246,10 +2461,10 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 35,
-      "reachable_procedure_count": 148,
-      "trace_procedure_count": 148,
+      "reachable_procedure_count": 155,
+      "trace_procedure_count": 155,
       "table_count": 42,
-      "truncated": true,
+      "truncated": false,
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
@@ -7926,10 +8141,10 @@
       "domain_confidence": "moderate_heuristic",
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 67,
-      "reachable_procedure_count": 148,
-      "trace_procedure_count": 148,
-      "table_count": 38,
-      "truncated": true,
+      "reachable_procedure_count": 166,
+      "trace_procedure_count": 166,
+      "table_count": 39,
+      "truncated": false,
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
@@ -12701,12 +12916,12 @@
       "name": "Ownership - Trans. Detail",
       "type": "Report",
       "origin": "CUSTOM",
-      "score": 79,
+      "score": 80,
       "domain": "ownership",
       "domain_confidence": "moderate_heuristic",
       "role_hint": "read_or_inquiry_candidate",
-      "indexed_procedure_count": 1,
-      "reachable_procedure_count": 2,
+      "indexed_procedure_count": 2,
+      "reachable_procedure_count": 3,
       "trace_procedure_count": 2,
       "table_count": 8,
       "truncated": false,

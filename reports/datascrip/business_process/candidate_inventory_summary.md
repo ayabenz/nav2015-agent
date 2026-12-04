@@ -4,7 +4,7 @@
 
 ## Coverage
 
-- Global Analysis fingerprint: 32262408504bf1c420efa2144d146b1244c96b89581e5472bfb65db26bc3edaf
+- Global Analysis fingerprint: 53babacd163062b895a617e68c6a99c02aaa105d91b1b079b5e948f63f84a30c
 - Candidates: 785
 - Completed: 785
 - Remaining: 0
@@ -54,45 +54,103 @@
 | Zero indexed procedures | 332 |
 | Zero reachable procedures | 206 |
 | Zero procedures in candidate trace | 206 |
-| Truncated candidate traversals | 8 |
-| Unresolved CALL targets across candidates | 258 |
+| Truncated candidate traversals | 0 |
+| Unresolved CALL targets across candidates | 272 |
 
 A generated structural inventory is not equivalent to a procedure trace. Check the analysis kind and evidence class before treating an object as executable business logic.
+
+## Conditional logic evidence coverage
+
+| Measure | Count |
+|---|---:|
+| Candidate traces with CALL-graph analysis | 579 |
+| Procedures in those traces | 10913 |
+| Procedures with condition analysis | 10911 |
+| IF nodes | 27608 |
+| CASE nodes | 1427 |
+| Resolved Table-field references | 11785 |
+| Unresolved Table-field references | 841 |
+| Resolved option members | 1975 |
+| Unverified option members | 307 |
+| Allowed option values extracted | 11649 |
+
+### Most referenced condition fields
+
+| Table | Table name | Field | References |
+|---|---|---|---:|
+| 14 | Location | Directed Put-away and Pick | 269 |
+| 337 | Reservation Entry | Source Type | 234 |
+| 36 | Sales Header | Document Type | 171 |
+| unresolved | unknown | RUNMODAL | 143 |
+| 337 | Reservation Entry | Source Subtype | 128 |
+| 336 | Tracking Specification | Source Type | 126 |
+| 337 | Reservation Entry | Quantity (Base) | 116 |
+| 27 | Item | Item Tracking Code | 113 |
+| 38 | Purchase Header | Document Type | 112 |
+| 27 | Item | No. | 110 |
+| 50063 | Setting Blocked Stocktake | Block Type | 102 |
+| 14 | Location | Adjustment Bin Code | 101 |
+| 37 | Sales Line | Document Type | 93 |
+| 337 | Reservation Entry | Reservation Status | 89 |
+| 337 | Reservation Entry | Positive | 88 |
+| 14 | Location | Bin Mandatory | 86 |
+| 36 | Sales Header | No. | 83 |
+| 336 | Tracking Specification | Source Subtype | 80 |
+| 37 | Sales Line | Type | 79 |
+| 81 | Gen. Journal Line | Bal. Account No. | 76 |
+
+### Branch effect categories
+
+| Effect | Count |
+|---|---:|
+| commit | 295 |
+| confirmation | 28 |
+| error | 2214 |
+| exit | 8712 |
+| message | 397 |
+| object_run | 617 |
+| record_calculation | 571 |
+| record_filter | 16187 |
+| record_lookup | 3573 |
+| record_validation | 2889 |
+| record_write | 3951 |
+
+Condition expressions and field references are static source evidence. The analyzer does not choose IF/ELSE or CASE outcomes; actual field values remain unknown without a matching runtime snapshot.
 
 ## Heuristic cluster sensitivity
 
 | Jaccard threshold | Pairwise links | Clusters (2+ members) | Candidates in clusters | Largest component |
 |---:|---:|---:|---:|---:|
-| 0.25 | 7374 | 7 | 723 | 708 |
-| 0.35 | 2749 | 43 | 668 | 488 |
-| 0.40 | 2348 | 60 | 653 | 329 |
-| 0.50 | 1574 | 87 | 596 | 127 |
-| 0.60 | 879 | 125 | 473 | 45 |
-| 0.70 | 611 | 125 | 397 | 19 |
+| 0.25 | 7382 | 7 | 722 | 707 |
+| 0.35 | 2751 | 42 | 668 | 491 |
+| 0.40 | 2347 | 60 | 653 | 329 |
+| 0.50 | 1577 | 87 | 596 | 127 |
+| 0.60 | 880 | 126 | 475 | 45 |
+| 0.70 | 612 | 126 | 399 | 19 |
 | 0.80 | 414 | 126 | 350 | 10 |
 | 0.90 | 339 | 115 | 305 | 10 |
 
-At the configured threshold of 0.25, the largest connected component contains 708 candidates. This is a transitive similarity component, not a single business process.
+At the configured threshold of 0.50, the largest connected component contains 127 candidates. This is a transitive similarity component, not a single business process.
 
 ### Most common Tables inside the largest component
 
 | Table | Name | Candidate count |
 |---|---|---:|
-| Table 27 | Item | 208 |
-| Table 91 | User Setup | 181 |
-| Table 18 | Customer | 173 |
-| Table 98 | General Ledger Setup | 137 |
-| Table 37 | Sales Line | 122 |
-| Table 112 | Sales Invoice Header | 114 |
-| Table 79 | Company Information | 108 |
-| Table 32 | Item Ledger Entry | 106 |
-| Table 311 | Sales & Receivables Setup | 96 |
-| Table 21 | Cust. Ledger Entry | 95 |
-| Table 39 | Purchase Line | 94 |
-| Table 36 | Sales Header | 91 |
-| Table 349 | Dimension Value | 89 |
-| Table 110 | Sales Shipment Header | 82 |
-| Table 15 | G/L Account | 81 |
+| Table 27 | Item | 84 |
+| Table 91 | User Setup | 60 |
+| Table 5802 | Value Entry | 43 |
+| Table 349 | Dimension Value | 40 |
+| Table 79 | Company Information | 34 |
+| Table 32 | Item Ledger Entry | 34 |
+| Table 156 | Resource | 25 |
+| Table 5722 | Item Category | 24 |
+| Table 5723 | Product Group | 24 |
+| Table 112 | Sales Invoice Header | 22 |
+| Table 18 | Customer | 19 |
+| Table 21 | Cust. Ledger Entry | 18 |
+| Table 14 | Location | 15 |
+| Table 114 | Sales Cr.Memo Header | 14 |
+| Table 36 | Sales Header | 14 |
 
 ## Highest-ranked candidates
 

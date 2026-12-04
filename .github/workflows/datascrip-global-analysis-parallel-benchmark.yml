@@ -61,6 +61,7 @@ jobs:
         uses: ./datascrip-src/.github/actions/restore-nav-source-object-cache
         with:
           source-zip: datascrip-src/data/input/datascrip/datascrip.zip
+          source-commit-sha: ${{ steps.source.outputs.sha }}
 
       - name: Select cached NAV source-object directory
         run: |

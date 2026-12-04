@@ -555,7 +555,7 @@ def generate_business_process_inventory(
         early_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if early_manifest.get("complete") is not True:
             raise ValueError("Global analysis artifact is incomplete")
-        if expected_global_fingerprint and early_manifest.get("source_fingerprint") != expected_global_fingerprint:
+        if expected_global_fingerprint and early_manifest.get("global_analysis_fingerprint", early_manifest.get("source_fingerprint")) != expected_global_fingerprint:
             raise ValueError("Global analysis fingerprint mismatch")
         catalog_path = artifact_dir / "candidate_catalog.json"
         expected_catalog_sha = early_manifest.get("files", {}).get("candidate_catalog.json")
@@ -677,7 +677,7 @@ def generate_business_process_inventory(
         artifact_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if artifact_manifest.get("complete") is not True:
             raise ValueError("Global analysis artifact is not marked complete")
-        if expected_global_fingerprint and artifact_manifest.get("source_fingerprint") != expected_global_fingerprint:
+        if expected_global_fingerprint and artifact_manifest.get("global_analysis_fingerprint", artifact_manifest.get("source_fingerprint")) != expected_global_fingerprint:
             raise ValueError("Global analysis fingerprint mismatch")
         checksums = artifact_manifest.get("files")
         if not isinstance(checksums, dict):

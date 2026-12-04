@@ -62,9 +62,16 @@ def main():
         target=CALLER_TARGETS.get(rel)
         if target is not None:
             target_node=f"Codeunit {target}"
-            impacted=target_node in affected or any(x in affected for x in after if x.startswith(("Codeunit ","Page ","Table ","Report ")))
-            # Caller lists are derived from all source objects, so a changed caller or target can alter them.
-            impacted = impacted or any(x in affected for x.startswith(("Codeunit ","Page ","Table ","Report ")))
+            # Only changed source objects containing a recognized target reference can alter this list.
+            patterns=[rf'(?i)\b(?:CODEUNIT\s*::\s*|Codeunit\s+)"?{target}"?\b',
+                      rf'(?i)\bCODEUNIT\s*\.\s*RUN\s*\(\s*{target}\b']
+            known_symbols={22:"Item Jnl.-Post Line",23:"Item Jnl.-Post Batch",90:"Purch.-Post",
+                           241:"Item Jnl.-Post",5704:"TransferOrder-Post Shipment",5705:"TransferOrder-Post Receipt"}
+            if target in known_symbols: patterns.append(rf'(?i)CODEUNIT\s*::\s*"{re.escape(known_symbols[target])}"')
+            if target==50107:
+                patterns.extend([r'(?i)\bBlockStocktakeSalesHeader\b',r'(?i)\bBlockStocktakePurchaseHeader\b',
+                                 r'(?i)\bBlockStocktakeTransferHeader\b',r'(?i)\bBlockStocktakeWarehouseReceiptHeader\b'])
+            impacted=any(key in after and any(re.search(p,after[key]) for p in patterns) for key in changed)
             if impacted and a.execute:
                 subprocess.run(["python","scripts/export_nav_callers.py","--input",str(a.head_zip),"--output",str(folder),"--target-codeunit-id",str(target)],check=True)
             if impacted: plan["regenerated"].append({"folder":rel,"strategy":"callers","target_codeunit":target})

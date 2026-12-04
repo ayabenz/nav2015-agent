@@ -22,7 +22,8 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
         root / "scripts/run_candidate_inventory_shard.py",
         root / "scripts/apply_trace_instrumentation.py",
         root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
-        *sorted((root / "scripts/workflows").glob("*.py")),
+        root / "scripts/workflows/inventory_utils.py",
+        root / "scripts/workflows/plan_candidate_matrix.py",
     ]
     code_hashes = {
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()

@@ -51,7 +51,7 @@ def _run_worker(
 
     def heartbeat() -> None:
         while not stop.wait(30):
-            _log_event("worker_heartbeat", f"worker_{worker_id}", elapsed_seconds=round(time.perf_counter() - started, 1), files=len(source_items))
+            _log_event("worker_heartbeat", f"worker_{worker_id}", elapsed_seconds=round(time.perf_counter() - started, 1), objects=len(source_items))
 
     _log_event("worker_started", f"worker_{worker_id}", files=len(source_items))
     monitor = threading.Thread(target=heartbeat, daemon=True)
@@ -79,7 +79,29 @@ def _run_worker(
         monitor.join(timeout=31)
 
 
+def _restore_original_member_lines(value: Any) -> None:
+    if isinstance(value, list):
+        for child in value:
+            _restore_original_member_lines(child)
+    elif isinstance(value, dict):
+        source = value.get("source")
+        if isinstance(source, str) and "::LINE_OFFSET::" in source:
+            base, raw_offset = source.rsplit("::LINE_OFFSET::", 1)
+            try:
+                offset = int(raw_offset)
+            except ValueError:
+                offset = 0
+            value["source"] = base
+            for key in ("line", "line_start", "line_end"):
+                if isinstance(value.get(key), int):
+                    value[key] += offset
+        for child in value.values():
+            _restore_original_member_lines(child)
+
+
 def _merge(worker_results: list[dict[str, Any]], graph_path_for_merge: str) -> dict[str, dict[str, Any]]:
+    for result in worker_results:
+        _restore_original_member_lines(result)
     source_entries = [item for result in worker_results for item in result["source_entrypoints"]["entries"]]
     source_entries.sort(key=lambda item: (
         item["object_type"], int(item["object"].rsplit(" ", 1)[1]),
@@ -207,8 +229,7 @@ def main() -> int:
             object_type = header.group(1).title().replace("Xmlport", "XMLport")
             object_id = int(header.group(2))
             original_line_offset = member_text.count("\n", 0, match.start())
-            object_text = ("\n" * original_line_offset) + object_text
-            identity = f"{display_path}::{object_type} {object_id}"
+            identity = f"{display_path}::{object_type} {object_id}::LINE_OFFSET::{original_line_offset}"
             label = f"{source_label}::{object_type} {object_id}"
             source_items.append((identity, label, object_text))
     if not source_items:

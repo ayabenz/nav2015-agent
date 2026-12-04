@@ -31,3 +31,12 @@ def test_normalizes_in_list_values_without_evaluating_them():
         'SalesHeader."Document Type"::Order',
         'SalesHeader."Document Type"::Invoice',
     ]
+
+
+def test_boolean_expression_supports_more_than_128_operands():
+    expression = " OR ".join(f"R.Field{index} = {index}" for index in range(130))
+    result = normalize_condition_expression(expression)
+
+    assert result["type"] == "boolean"
+    assert result["operator"] == "OR"
+    assert len(result["operands"]) == 130

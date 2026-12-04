@@ -1,0 +1,263 @@
+name: NAV Datascrip Persistent Candidate Inventory Experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_candidate_per_shard:
+        description: "Candidates processed by one persistent worker process (1-25)"
+        required: true
+        type: number
+        default: 25
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: datascrip-persistent-candidate-inventory-experiment
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      source_sha: ${{ steps.plan.outputs.source_sha }}
+      global_fingerprint: ${{ steps.plan.outputs.global_fingerprint }}
+      candidate_count: ${{ steps.plan.outputs.candidate_count }}
+      shard_count: ${{ steps.plan.outputs.shard_count }}
+      run_id: ${{ steps.discover.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Require datascrip execution ref
+        env:
+          SELECTED_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$SELECTED_REF" != "refs/heads/datascrip" ]]; then
+            echo "::error::This experiment must be dispatched with branch datascrip selected. Current ref: $SELECTED_REF"
+            exit 1
+          fi
+
+      - name: Find latest successful Global Analysis artifact
+        id: discover
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "datascrip-global-analysis.yml",
+              branch: "datascrip",
+              status: "success",
+              per_page: 100
+            });
+            for (const run of runs) {
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                per_page: 100
+              });
+              const artifact = artifacts.find(item =>
+                !item.expired && item.name.startsWith("nav-datascrip-global-")
+              );
+              if (!artifact) continue;
+              const fingerprint = artifact.name.slice("nav-datascrip-global-".length);
+              if (!fingerprint) continue;
+              core.setOutput("run_id", String(run.id));
+              core.setOutput("fingerprint", fingerprint);
+              core.notice(`Using Global Analysis run #${run.run_number}; fingerprint=${fingerprint}`);
+              return;
+            }
+            core.setFailed("No successful non-expired Global Analysis artifact found on datascrip.");
+
+      - name: Download immutable Global Analysis artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: nav-datascrip-global-${{ steps.discover.outputs.fingerprint }}
+          run-id: ${{ steps.discover.outputs.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+
+      - name: Validate artifact and plan contiguous persistent-worker shards
+        id: plan
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
+        run: |
+          set -euo pipefail
+          python scripts/tests/plan_persistent_candidate_shards.py
+
+      - name: Stage verified Global Analysis for this experiment run
+        uses: actions/upload-artifact@v6
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis/
+          if-no-files-found: error
+          retention-days: 1
+
+  bootstrap:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Restore exact source archive selected by Global Analysis
+        env:
+          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$SOURCE_COMMIT_SHA"
+          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+          test -s data/input/datascrip/datascrip.zip
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Build shared Python environment
+        run: |
+          set -euo pipefail
+          python -m venv --copies .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m ruff check --select E4,E7,E9,F scripts/tests/plan_persistent_candidate_shards.py scripts/tests/run_persistent_candidate_inventory_shard.py
+          .venv/bin/python -m compileall -q scripts/tests/plan_persistent_candidate_shards.py scripts/tests/run_persistent_candidate_inventory_shard.py
+          .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
+          tar -czf persistent-worker-python-env.tar.gz .venv
+
+      - name: Build or restore canonical source-object cache
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: persistent-worker-python-env-${{ github.run_id }}
+          path: persistent-worker-python-env.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  workers:
+    needs: [prepare, bootstrap]
+    name: persistent worker (shard ${{ matrix.shard }}, ${{ matrix.limit }} candidates)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    env:
+      SHARD_INDEX: ${{ matrix.shard }}
+      SHARD_OFFSET: ${{ matrix.offset }}
+      SHARD_LIMIT: ${{ matrix.limit }}
+      SHARD_CANDIDATE_IDS: ${{ toJson(matrix.candidate_ids) }}
+      GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Restore exact source archive
+        env:
+          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$SOURCE_COMMIT_SHA"
+          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+          test -s data/input/datascrip/datascrip.zip
+
+      - name: Restore canonical source-object cache
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
+      - name: Set cached NAV source root
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
+          test -d "$SOURCE_ROOT"
+          echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: persistent-worker-python-env-${{ github.run_id }}
+          path: bootstrap-env
+
+      - name: Restore shared Python environment
+        run: |
+          set -euo pipefail
+          tar -xzf bootstrap-env/persistent-worker-python-env.tar.gz
+          test -x .venv/bin/nav-intel
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+
+      - name: Run one persistent nav-intel process for the entire shard
+        run: |
+          set -euo pipefail
+          python scripts/tests/run_persistent_candidate_inventory_shard.py
+
+      - name: Upload persistent-worker shard output
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: persistent-candidate-inventory-${{ github.run_id }}-shard-${{ matrix.shard }}
+          path: candidate-output/shard-${{ matrix.shard }}/
+          if-no-files-found: warn
+          retention-days: 14
+
+  summarize:
+    if: always() && needs.prepare.result == 'success'
+    needs: [prepare, workers]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: persistent-candidate-inventory-${{ github.run_id }}-shard-*
+          path: experiment-results
+          merge-multiple: false
+        continue-on-error: true
+
+      - name: Summarize persistent worker benchmark
+        env:
+          EXPECTED_CANDIDATES: ${{ needs.prepare.outputs.candidate_count }}
+          EXPECTED_SHARDS: ${{ needs.prepare.outputs.shard_count }}
+          WORKERS_RESULT: ${{ needs.workers.result }}
+        run: |
+          python - <<'PY'
+          import glob, json, os
+          files = glob.glob("experiment-results/**/_persistent_worker_summary.json", recursive=True)
+          summaries = [json.load(open(path, encoding="utf-8")) for path in files]
+          completed = sum(item["limit"] for item in summaries)
+          duration = sum(item["duration_seconds"] for item in summaries)
+          print("Persistent worker experiment summary")
+          print(f"Workers job result: {os.environ.get('WORKERS_RESULT')}")
+          print(f"Expected candidates: {os.environ.get('EXPECTED_CANDIDATES')}")
+          print(f"Completed candidates: {completed}")
+          print(f"Expected shards: {os.environ.get('EXPECTED_SHARDS')}")
+          print(f"Completed shard artifacts: {len(summaries)}")
+          print(f"Sum of shard process durations (not wall-clock): {duration:.2f}s")
+          for item in sorted(summaries, key=lambda value: value["shard"]):
+              print(
+                  f"shard={item['shard']} candidates={item['limit']} "
+                  f"duration={item['duration_seconds']}s "
+                  f"trace_success={item['trace_success_count']} "
+                  f"trace_unavailable={item['trace_failure_count']}"
+              )
+          if not summaries:
+              raise SystemExit("No persistent worker summaries were downloaded.")
+          PY

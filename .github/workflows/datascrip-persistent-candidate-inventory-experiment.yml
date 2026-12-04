@@ -213,7 +213,14 @@ jobs:
         run: |
           set -euo pipefail
           CANDIDATE_HASH="$(printf '%s' "$SHARD_CANDIDATE_IDS" | sha256sum | cut -d' ' -f1)"
-          echo "key=nav-persistent-candidate-shard-v1-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-shard-${SHARD_INDEX}-${CANDIDATE_HASH}" >> "$GITHUB_OUTPUT"
+          ANALYZER_HASH="$(
+            {
+              sha256sum pyproject.toml
+              find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum
+              sha256sum scripts/tests/run_persistent_candidate_inventory_shard.py
+            } | sha256sum | cut -d' ' -f1
+          )"
+          echo "key=nav-persistent-candidate-shard-v2-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-${ANALYZER_HASH}-shard-${SHARD_INDEX}-${CANDIDATE_HASH}" >> "$GITHUB_OUTPUT"
 
       - name: Restore completed candidate shard cache
         id: candidate_shard_cache

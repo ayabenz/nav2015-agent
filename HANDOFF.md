@@ -16,7 +16,7 @@ Last updated: 2026-12-04
 ## Current verified state
 
 ### Regression tests
-- NAV Agent Tests run [47293466812](https://github.com/ayabenz/nav2015-agent/actions/runs/47293466812): **286 passed, 1 skipped**.
+- NAV Agent Tests run [47295388270](https://github.com/ayabenz/nav2015-agent/actions/runs/47295388270): **290 passed, 1 skipped**. Coverage includes 130 CASE arms, 130 OR operands, 130 Record.Field references and 130 ELSE IF branches.
 - Incremental Source Analysis run [47293595949](https://github.com/ayabenz/nav2015-agent/actions/runs/47293595949) also passed its embedded regression suite.
 
 ### Incremental source analysis and dependency graph
@@ -33,7 +33,7 @@ Last updated: 2026-12-04
 - Extended Validation now runs `scripts/validate_procedure_index.py` across every object in the Datascrip archive, comparing source declarations against the graph.
 - The first parity attempt [47293002614](https://github.com/ayabenz/nav2015-agent/actions/runs/47293002614) found object-type casing differences (XMLport/Xmlport and MenuSuite/Menusuite) and the missing @5 procedure.
 - The validator now normalizes object-node casing, and the graph parser indexes @-prefixed names.
-- **The full 20,293-procedure parity audit has not yet passed.** The next required stage is a fresh Extended Validation run using the artifact from run 47293595949.
+- Full-source procedure parity **passed** in Extended Validation run [47295311785](https://github.com/ayabenz/nav2015-agent/actions/runs/47295311785): 4,696/4,696 objects and 20,293/20,293 procedures match, with zero missing or extra objects/procedures. The full Datascrip archive validator is now running in that same workflow.
 
 ### Global Analysis and candidate inventory
 - Global Analysis must restore the exact index artifact matching the canonical fingerprint above. It must not use an old checked-in dependency graph or stale symbol index.
@@ -46,14 +46,12 @@ Last updated: 2026-12-04
 
 ## Next execution sequence
 
-1. Run Extended Validation against the index artifact from Incremental Analysis run 47293595949.
-2. Require full procedure parity: 4,696 source objects and 20,293 source procedures must match the graph with zero missing/extra objects or procedures.
-3. Complete the full Datascrip source validator and persist its evidence ZIP.
-4. Run Global Analysis using the same canonical fingerprint and exact symbol/dependency databases.
-5. Run the Hardened Candidate Inventory for all 785 candidates with the 500-node limit; validate reusable artifacts against both global and candidate analysis fingerprints.
-6. Review the new summary: truncation, unresolved objects/calls, zero-procedure traces, cluster sizes and the 0.50 threshold sensitivity.
-7. Continue source-only process documentation and ownership/entry-point reconciliation. Keep already verified stocktake and caller evidence; regenerate only what the current fingerprint invalidates.
-8. Keep runtime-only tasks blocked until a safe matching NAV 2015 environment is available.
+1. Complete the full Datascrip archive validator and persist its evidence ZIP from run 47295311785.
+2. Run Global Analysis using the same canonical fingerprint and exact symbol/dependency databases.
+3. Run the Hardened Candidate Inventory for all 785 candidates with the 500-node limit; validate reusable artifacts against both global and candidate analysis fingerprints.
+4. Review the new summary: truncation, unresolved objects/calls, zero-procedure traces, cluster sizes and the 0.50 threshold sensitivity.
+5. Review unresolved dependency/call edges and continue source-only process documentation and ownership/entry-point reconciliation. Keep already verified stocktake and caller evidence; regenerate only what the current fingerprint invalidates.
+6. Keep runtime-only tasks blocked until a safe matching NAV 2015 environment is available.
 
 ## Selective regeneration checkpoint
 

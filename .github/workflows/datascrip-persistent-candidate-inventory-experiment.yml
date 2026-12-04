@@ -191,8 +191,8 @@ jobs:
           path: candidate-output/shard-${{ matrix.shard }}
           key: ${{ steps.shard_cache_key.outputs.key }}
 
-      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
       - name: Restore exact source archive
+        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
@@ -201,33 +201,33 @@ jobs:
           git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
           test -s data/input/datascrip/datascrip.zip
 
-      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
       - name: Restore canonical source-object cache
+        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
-      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
       - name: Set cached NAV source root
+        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
           test -d "$SOURCE_ROOT"
           echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
 
-      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
       - uses: actions/download-artifact@v7
+        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
 
-      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
       - uses: actions/download-artifact@v7
+        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         with:
           name: persistent-worker-python-env-${{ github.run_id }}
           path: bootstrap-env
 
-      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
       - name: Restore shared Python environment
+        if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           tar -xzf bootstrap-env/persistent-worker-python-env.tar.gz

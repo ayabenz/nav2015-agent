@@ -327,7 +327,7 @@ jobs:
             core.setOutput("runtime_token", token);
             core.setOutput("results_url", resultsUrl);
 
-      - name: Trace candidates in parallel within this shard (max 2)
+      - name: Trace candidates in parallel within this shard (max 6)
         id: trace
         env:
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}

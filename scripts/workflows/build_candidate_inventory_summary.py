@@ -71,6 +71,48 @@ def similarity_components(
     return results
 
 
+def similarity_clusters(
+    candidate_nodes: list[str],
+    similarities: list[dict[str, Any]],
+    threshold: float,
+) -> list[dict[str, Any]]:
+    """Return deterministic non-singleton connected components at one threshold."""
+    node_set = set(candidate_nodes)
+    parent = {node: node for node in candidate_nodes}
+
+    def find(node: str) -> str:
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    for edge in similarities:
+        left, right = str(edge.get("left", "")), str(edge.get("right", ""))
+        if left not in node_set or right not in node_set:
+            continue
+        try:
+            score = float(edge.get("jaccard_similarity", 0.0))
+        except (TypeError, ValueError):
+            continue
+        if score >= threshold:
+            left_root, right_root = find(left), find(right)
+            if left_root != right_root:
+                parent[right_root] = left_root
+
+    groups: dict[str, list[str]] = {}
+    for node in candidate_nodes:
+        groups.setdefault(find(node), []).append(node)
+    clusters = [
+        {"members": sorted(members)}
+        for members in groups.values()
+        if len(members) >= 2
+    ]
+    return sorted(
+        clusters,
+        key=lambda item: (-len(item["members"]), item["members"][0]),
+    )
+
+
 def _read_trace(candidate_zip: Path, candidate_id: str) -> dict[str, Any]:
     with zipfile.ZipFile(candidate_zip) as archive:
         matches = [
@@ -382,8 +424,10 @@ def build_inventory_summary(
     candidate_nodes = [str(item["object"]) for item in catalog_candidates]
     similarities = catalog.get("similarities", [])
     sensitivity = similarity_components(candidate_nodes, similarities)
-    default_threshold = float(catalog.get("min_similarity", 0.25))
-    stored_clusters = catalog.get("clusters", [])
+    default_threshold = 0.50
+    stored_clusters = similarity_clusters(
+        candidate_nodes, similarities, default_threshold
+    )
     largest_cluster = max(stored_clusters, key=lambda item: len(item.get("members", [])), default={})
     largest_members = [str(item) for item in largest_cluster.get("members", [])]
     shared_tables = _top_tables(catalog_candidates, largest_members)
@@ -410,7 +454,7 @@ def build_inventory_summary(
         "runtime_evaluated": False,
     }
     summary = {
-        "schema_version": 1,
+        "schema_version": 2,
         "company": "PT DATASCRIP",
         "global_analysis_fingerprint": fingerprint,
         "source_sha": manifest.get("source_sha"),
@@ -436,6 +480,7 @@ def build_inventory_summary(
         },
         "cluster_analysis": {
             "method": "connected components of pairwise Jaccard similarity between bounded CALL-reachable Table sets",
+            "catalog_similarity_floor": float(catalog.get("min_similarity", 0.25)),
             "default_threshold": default_threshold,
             "default_cluster_count": len(stored_clusters),
             "default_largest_cluster_size": len(largest_members),

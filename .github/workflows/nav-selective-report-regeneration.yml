@@ -43,15 +43,25 @@ jobs:
           set -euo pipefail
           git fetch origin datascrip
           git checkout -B datascrip origin/datascrip
-          HEAD_SHA="$(git rev-parse HEAD)"
-          BASE="$(git rev-parse HEAD^)"
-          git cat-file -e "$BASE:data/input/datascrip/datascrip.zip"
+          BRANCH_TIP="$(git rev-parse HEAD)"
+          mapfile -t SOURCE_COMMITS < <(git log --format=%H -n 2 "$BRANCH_TIP" -- data/input/datascrip/datascrip.zip)
+          if [ "${#SOURCE_COMMITS[@]}" -lt 2 ]; then
+            echo "::error::At least two commits changing data/input/datascrip/datascrip.zip are required for source-to-source comparison."
+            exit 1
+          fi
+          HEAD_SOURCE_COMMIT="${SOURCE_COMMITS[0]}"
+          BASE_SOURCE_COMMIT="${SOURCE_COMMITS[1]}"
+          git cat-file -e "$HEAD_SOURCE_COMMIT:data/input/datascrip/datascrip.zip"
+          git cat-file -e "$BASE_SOURCE_COMMIT:data/input/datascrip/datascrip.zip"
           mkdir -p .selective
-          git show "$BASE:data/input/datascrip/datascrip.zip" > .selective/base-datascrip.zip
-          echo "head=$HEAD_SHA" >> "$GITHUB_OUTPUT"
-          echo "base=$BASE" >> "$GITHUB_OUTPUT"
-          echo "Processing latest Datascrip commit: $HEAD_SHA"
-          echo "Comparing against parent: $BASE"
+          git show "$BASE_SOURCE_COMMIT:data/input/datascrip/datascrip.zip" > .selective/base-datascrip.zip
+          git show "$HEAD_SOURCE_COMMIT:data/input/datascrip/datascrip.zip" > .selective/head-datascrip.zip
+          echo "branch_tip=$BRANCH_TIP" >> "$GITHUB_OUTPUT"
+          echo "head_source_commit=$HEAD_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "base_source_commit=$BASE_SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "Comparing latest source-changing commit: $HEAD_SOURCE_COMMIT"
+          echo "Against previous source-changing commit: $BASE_SOURCE_COMMIT"
+          echo "Branch tip (not used as comparison input): $BRANCH_TIP"
 
       - name: Build fresh dependency graph for this source revision
         run: |
@@ -65,7 +75,7 @@ jobs:
           set -euo pipefail
           python scripts/selective_report_regeneration.py \
             --base-zip .selective/base-datascrip.zip \
-            --head-zip data/input/datascrip/datascrip.zip \
+            --head-zip .selective/head-datascrip.zip \
             --depgraph data/depgraph/datascrip/depgraph.db \
             --execute
 

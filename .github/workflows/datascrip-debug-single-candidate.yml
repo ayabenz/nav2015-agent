@@ -174,12 +174,25 @@ jobs:
           python -m compileall -q .debug-tools/scripts/debug_trace_candidate.py
           nav-intel inventory --help | grep -q -- "--skip-global-analysis"
 
+      - name: Restore or build verified NAV source-object cache
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
+      - name: Select cached source-object directory
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
+          test -d "$SOURCE_ROOT"
+          echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
+          echo "Debug tracing will use verified source objects: $SOURCE_ROOT"
+
       - name: Trace exactly one candidate with live logs
         id: trace
         env:
           CANDIDATE_ID: ${{ needs.prepare.outputs.candidate_id }}
           CANDIDATE_INDEX: ${{ needs.prepare.outputs.candidate_index }}
           GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+          NAV_SOURCE_ROOT: ${{ steps.source_object_cache.outputs.cache-dir }}/objects
         run: |
           set -uo pipefail
           mkdir -p debug-output debug-logs

@@ -283,7 +283,7 @@ def build_inventory_summary(
                 )
         previous["source_sha"] = manifest.get("source_sha")
         json_path.write_text(
-            json.dumps(previous, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(previous, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         print(

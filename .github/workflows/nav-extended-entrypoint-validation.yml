@@ -142,7 +142,7 @@ jobs:
           python scripts/validate_procedure_index.py \
             --source-zip data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
-            --output reports/datascrip/runtime_validation/procedure_index_validation.json
+            --output reports/datascrip/runtime_validation/extended_entrypoints/procedure_index_validation.json
 
       - name: Compute extended validation cache key
         id: validation-cache-key

@@ -182,7 +182,7 @@ def main() -> int:
     equivalent = serial_hashes == parallel_hashes
     _log_event("output_equivalence_checked", "validation", identical=equivalent)
     if not equivalent:
-        mismatches = 
+        mismatches = [
             name for name in serial_hashes
             if serial_hashes[name] != parallel_hashes.get(name)
         ]

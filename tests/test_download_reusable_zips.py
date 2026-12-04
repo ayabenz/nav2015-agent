@@ -8,7 +8,7 @@ from email.message import Message
 
 import pytest
 
-from scripts.workflows import download_reusable_zips
+from scripts.workflows import download_reusable_zips, inventory_utils
 from scripts.workflows.download_reusable_zips import download_artifact_with_retry
 
 
@@ -103,3 +103,24 @@ def test_download_one_reuses_verified_cached_candidate_zip(tmp_path, monkeypatch
     assert first == second == ("50000", len(candidate_zip))
     assert calls == [9876]
     assert (tmp_path / "second" / "50000" / "50000.zip").read_bytes() == candidate_zip
+
+
+
+def test_manifest_download_uses_artifact_id_cache(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setenv("NAV_ARTIFACT_CACHE_DIR", str(tmp_path / "cache"))
+
+    def downloader(artifact_id: int) -> bytes:
+        calls.append(artifact_id)
+        return b"manifest-artifact"
+
+    monkeypatch.setattr(inventory_utils, "_download_with_retry", downloader)
+    first = inventory_utils.download_artifacts_parallel(
+        [2468], artifact_sizes={2468: len(b"manifest-artifact")}
+    )
+    second = inventory_utils.download_artifacts_parallel(
+        [2468], artifact_sizes={2468: len(b"manifest-artifact")}
+    )
+
+    assert first == second == {2468: b"manifest-artifact"}
+    assert calls == [2468]

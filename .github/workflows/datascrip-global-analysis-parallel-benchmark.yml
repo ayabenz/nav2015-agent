@@ -115,7 +115,7 @@ jobs:
           set -euo pipefail
           echo "Source commit: $SOURCE_SHA"
           echo "Source fingerprint: $SOURCE_FINGERPRINT"
-          python scripts/benchmark_global_analysis_parallel.py \
+          python -u scripts/benchmark_global_analysis_parallel.py \
             --source-root data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --workers "$WORKER_COUNT" \

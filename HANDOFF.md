@@ -29,6 +29,7 @@ Last updated: 2026-12-04
 - Graph database SHA-256: `61178edfe030524cc86dc11596bb44b6a3bc4d5d614b759fb589959e6fa983a3`.
 
 - Graph totals: **77,482 edges**, **49,546 table-usage rows**, and **5,031 custom-to-standard references**. The 37,150 CALL edges have graph destinations: 36,520 procedure targets and 630 object-level targets. This does not mean all typed/dynamic/event dispatch calls are resolved; those are reviewed separately in Global Analysis invocation evidence.
+- Static table usage spans **1,011 distinct tables** and **13,082 source nodes**. Highest reference counts include Item (3,662), Sales Line (2,746), Reservation Entry (2,386), Item Ledger Entry (2,076), Purchase Line (1,959), Customer (1,807), Cust. Ledger Entry (1,657), Value Entry (1,531), Sales Header (1,424) and Location (1,349). These are source-reference counts, not runtime activity.
 - The previous 20,292-procedure graph was missing Report 50190 procedure `@5`; the parser now accepts @-prefixed procedure identifiers.
 
 ### Full-source procedure parity

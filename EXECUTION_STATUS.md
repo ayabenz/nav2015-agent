@@ -637,3 +637,10 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Commits on `datascrip`: `a1cb2033`, `8e443b40`, `3962a761`, `4dc6b73f`, `8052f1ae`, `39085b31`, `d42fb61c`, `b5ec379d`.
 - Regression verification: NAV Agent Tests run [47308418606](https://github.com/ayabenz/nav2015-agent/actions/runs/47308418606) passed **290 tests, 1 skipped** on commit `39085b31`. Follow-up test run [47308592815](https://github.com/ayabenz/nav2015-agent/actions/runs/47308592815) is running for the final size-balanced shard change.
 - The standalone benchmark itself has **not** been dispatched after this redesign; actual six-worker runtime and benchmark artifact remain unverified. Next action: verify run `47308592815`, then manually run the standalone workflow and inspect its live logs/report. Do not infer speedup before that run completes.
+
+
+### Follow-up verification — 2026-12-04
+- Final size-balanced six-worker code passed NAV Agent Tests run [47308592815](https://github.com/ayabenz/nav2015-agent/actions/runs/47308592815): **290 passed, 1 skipped**.
+- The standalone benchmark has not been manually dispatched, so its actual six-worker processing time and uploaded report are still pending.
+- The matching workflow definition was synchronized to `main` in commit `e88988bac8780b44dcd9beec44e44dd0295a55eb`; it checks out the latest `datascrip` branch before executing.
+- Changing the shared analyzer interfaces and benchmark workflow changes the canonical analysis fingerprint. Incremental Source Analysis run [47308282944](https://github.com/ayabenz/nav2015-agent/actions/runs/47308282944) is pending on the intermediate analyzer commit `3962a761`; it must not be treated as evidence for current HEAD until a matching current-fingerprint artifact is produced.

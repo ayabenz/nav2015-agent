@@ -10,7 +10,7 @@ for import_root in (ROOT / "src", ROOT):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
 from nav_ai.parser import OBJECT_RE, split_objects
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 TYPE_RE = re.compile(r"[^A-Za-z0-9_-]+")
 def log(event: str, **fields: Any) -> None:
     print(json.dumps({"timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), "event": event, **fields}, ensure_ascii=False, default=str), flush=True)
@@ -44,7 +44,8 @@ def build(source: Path, cache_dir: Path, expected_sha: str, commit_sha: str) -> 
                 if identity in seen: raise ValueError(f"Duplicate NAV object {object_type} {object_id}; duplicate encountered in {info.filename}")
                 seen.add(identity)
                 safe_type = TYPE_RE.sub("_", object_type).strip("_") or "Unknown"
-                relative = Path("objects") / safe_type / f"{object_id}.txt"
+                member_basename = Path(info.filename).name or f"member-{member_index}.txt"
+                relative = Path("objects") / safe_type / str(object_id) / member_basename
                 target = cache_dir / relative; target.parent.mkdir(parents=True, exist_ok=True)
                 payload = block.encode("utf-8"); target.write_bytes(payload)
                 records.append({"type": object_type, "id": object_id, "name": header.group(3).strip(), "path": relative.as_posix(), "source_member": info.filename, "source_line": normalized.count("\n", 0, match.start()) + 1, "size_bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()})

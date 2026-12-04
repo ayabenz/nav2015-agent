@@ -170,10 +170,39 @@ def main() -> int:
             for position, candidate_id in enumerate(candidate_ids, 1)
         }
         for future in concurrent.futures.as_completed(futures):
-            results.append(future.result())
+            position, candidate_id = futures[future]
+            try:
+                result = future.result()
+            except Exception as exc:
+                result = {
+                    "position": position,
+                    "candidate_id": candidate_id,
+                    "status": "failed",
+                    "error": f"worker exception: {type(exc).__name__}: {exc}",
+                }
+                with print_lock:
+                    print(
+                        f"[shard={shard} candidate={position}/{limit} {candidate_id}] "
+                        f"WORKER_EXCEPTION {type(exc).__name__}: {exc}",
+                        flush=True,
+                    )
+            results.append(result)
 
     results.sort(key=lambda item: item["position"])
     failed = [item for item in results if item["status"] != "completed"]
+    # Persist an outcome beside every candidate, including partial failures.
+    # The workflow uploads the shard artifact even when this worker job fails.
+    for item in results:
+        candidate_dir = candidates_root / (
+            f"{item['position']:03d}-{slug(item['candidate_id'])}"
+        )
+        candidate_dir.mkdir(parents=True, exist_ok=True)
+        status_path = candidate_dir / "_candidate_status.json"
+        status_path.write_text(
+            json.dumps(item, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+
     duration = round(time.monotonic() - started, 2)
     summary = {
         "experiment": "persistent_candidate_inventory_worker_v2",

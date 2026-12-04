@@ -33,11 +33,11 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Combine static CALL, typed object calls, resolved/unresolved dynamic RUN, event declarations, Job Queue roots, and Table field-trigger branch calls.
 - [x] Preserve edge types, source evidence and bounded traversal.
 - [x] Include indirect reachability as a distinct object-coverage evidence kind.
-- [ ] Validate graph construction against the full Datascrip export and review unresolved edge inventory.
+- [ ] Validate graph construction against the full Datascrip export and review unresolved edge inventory, including the new full-source procedure-index parity audit.
 - [ ] Ensure graph and inventory outputs remain size-bounded and reproducible.
 
 ### C. Regression and workflow reliability — priority P0
-- [x] Latest verified baseline on commit 77412268: 231 passed, 1 skipped.
+- [x] Latest verified regression suite: 286 passed, 1 skipped on commit 17ea79d (run 47293466812). The next Incremental Analysis run also executes the suite before rebuilding indexes.
 - [x] Inspect all 888 workflow runs currently returned by repository history.
 - [x] Classify historical failures by workflow and identify whether later successful runs supersede them.
 - [ ] Complete current full-source validation workflow and focused tests.
@@ -47,9 +47,9 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 ### D. Business-process inventory — priority P1
 - [x] Generate candidate inventory and individual bounded trace reports.
 - [x] Add checkpointed per-candidate progress and compact graph indexes.
-- [ ] Run full inventory without the current 3-candidate limit, in bounded batches with checkpoint/resume.
+- [ ] Rebuild all 785 candidates with the 500-node trace limit, 6 workers × 25 candidates, fingerprinted reuse and checkpoint/resume. The earlier 785/785 result used the 150-node limit and is historical, not final evidence.
 - [ ] Inspect artifacts and ZIP outputs; confirm all candidates have terminal statuses.
-- [ ] Review cluster quality, missing source, ambiguous objects and candidate truncation.
+- [ ] Confirm refreshed cluster quality, missing source, ambiguous objects and candidate truncation. Preliminary sensitivity review selected 0.50 as the default grouping threshold; verify the refreshed catalog and 500-node traces.
 - [ ] Distinguish source-declared entry points from heuristic candidates.
 
 ### E. Stocktake NAV runtime validation — priority P1, externally gated

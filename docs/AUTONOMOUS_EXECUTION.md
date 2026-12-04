@@ -58,6 +58,15 @@ Candidate trace reuse has a separate analysis fingerprint. It includes the globa
 - The summary uses a default connected-component threshold of **0.50** while retaining a **0.25** catalog similarity floor and sensitivity results. This avoids the very large transitive component observed at the lower threshold.
 - Full inventory completion requires all 785 candidates to be accounted for by the current manifest and fingerprint. A historical 785/785 result produced with the old 150-node limit is not completion evidence for the current configuration.
 
+## IF/CASE and field-condition scale
+
+The C/AL control-flow parser and condition-expression/field-resolution pipeline have no fixed 20- or 128-branch cap. Regression tests exercise 130 CASE arms, 130 OR operands, 130 Record.Field comparisons resolved against Table metadata, and 130 nested ELSE IF branches.
+
+Keep these limits distinct:
+- The **500-node candidate trace limit** bounds the size of a candidate's interprocedural trace; it is not a limit on the number of IF/CASE branches parsed inside a procedure.
+- The unified invocation graph has separate traversal safeguards (default max depth 6, max nodes 20,000 and max roots 2,000). Traversals report truncation rather than silently claiming complete reachability.
+- Python recursion and available memory remain practical implementation limits for extremely deep nesting or very large expressions; there is no artificial 20/128 condition limit.
+
 ## Selective report regeneration
 
 `nav-selective-report-regeneration.yml` compares the latest source-changing commit with the last successfully processed source commit recorded in `reports/datascrip/selective_regeneration_state.json`.

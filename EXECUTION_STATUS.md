@@ -559,3 +559,11 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Hardened Inventory [47258327706](https://github.com/ayabenz/nav2015-agent/actions/runs/47258327706): success. Candidate catalog 785; pending 0; worker matrix skipped; zero-work merge, consolidated summary, registry commit and finalizer succeeded.
 - Re-read the committed `candidate_manifest.json` and `candidate_inventory_summary.json`: both show 785 completed, 0 remaining, and fingerprint `32262408504bf1c420efa2144d146b1244c96b89581e5472bfb65db26bc3edaf`.
 - The summary builder reused the prior detailed summary only after verifying fingerprint compatibility, full candidate coverage, registry trace status, report mapping, and report-file existence. This was checkpoint reconciliation, not candidate retracing.
+
+
+## Workflow cleanup — 2026-12-04
+
+- Removed 12 superseded workflow definitions from `datascrip` in commit `5ef2898b880f3e94eb7cba649dcddf1f1e3de7cb`: legacy serial/parallel/validate inventory workflows, one-off candidate catalog and artifact-restore workflow, and the five completed custom-wave workflows plus Wave 005 retry.
+- The active pipeline remains: `python-tests.yml` → `nav-extended-entrypoint-validation.yml` → `datascrip-global-analysis.yml` → `datascrip-candidate-inventory-hardened.yml`, coordinated by `autonomous-project-runner.yml`.
+- Retained the debug-single-candidate workflow, artifact archive/cleanup workflows, incremental analysis, NAV extraction/transfer audits, validation-artifact persistence, and OpenCode repair workflow because they serve separate maintenance or diagnostic purposes.
+- Verified the `datascrip` workflow directory after deletion: 14 workflow files remain. `main` was not modified.

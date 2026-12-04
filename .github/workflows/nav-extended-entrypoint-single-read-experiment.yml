@@ -119,18 +119,13 @@ jobs:
           set -euo pipefail
           mkdir -p "$EXPERIMENT_OUTPUT_DIR"
           echo "Live progress log: $EXPERIMENT_OUTPUT_DIR/experiment-live.log"
-          CACHE_ARGS=()
-          if [[ "${{ steps.source_cache.outputs.cache-hit }}" == "true" ]]; then
-            echo "Using verified source-object cache: ${{ steps.source_cache.outputs.cache-dir }}"
-            CACHE_ARGS+=(--source-object-cache "${{ steps.source_cache.outputs.cache-dir }}")
-          else
-            echo "Source-object cache miss; using the existing single-read ZIP path."
-          fi
+          test "${{ steps.source_cache.outputs.cache-ready }}" = "true"
+          echo "Using verified source-object snapshot: ${{ steps.source_cache.outputs.cache-dir }}"
           python -u scripts/tests/validate_extended_entrypoints_single_read.py \
             --source data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir "$EXPERIMENT_OUTPUT_DIR" \
-            "${CACHE_ARGS[@]}" 2>&1 | tee "$EXPERIMENT_OUTPUT_DIR/experiment-live.log"
+            --source-object-cache "${{ steps.source_cache.outputs.cache-dir }}" 2>&1 | tee "$EXPERIMENT_OUTPUT_DIR/experiment-live.log"
 
       - name: Publish experiment summary
         if: always()

@@ -1,6 +1,6 @@
 {
   "total_candidate_count": 785,
-  "source_sha": "7caa5ec8f8adf20c764ce13b0565e7b03f45e5d5",
+  "source_sha": "7afb77e9f00c8571fd84b8824c0c0435357caa54",
   "source_archive_sha": "e4736a303d2b1a46cda30da8d642d5394c6ae338",
   "batch_size": 10,
   "last_offset": -1,
@@ -16,7 +16,7 @@
   "restart_reason": "Explicit full restart from offset 0 using six parallel workers; previous checkpoint archived.",
   "previous_checkpoint_archive": "reports/datascrip/business_process/recovery_archive/batch_state_before_six_worker_restart_20261202.json",
   "global_analysis_fingerprint": "32262408504bf1c420efa2144d146b1244c96b89581e5472bfb65db26bc3edaf",
-  "global_analysis_run_id": "47178933256",
+  "global_analysis_run_id": "47256701098",
   "legacy_checkpoint_status": "superseded_by_hardened_inventory",
   "superseded_by": {
     "workflow": "NAV Datascrip Candidate-Level Business Process Inventory - Hardened",

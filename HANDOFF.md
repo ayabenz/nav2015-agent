@@ -199,3 +199,15 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - The standalone benchmark has not been manually dispatched, so its actual six-worker processing time and uploaded report are still pending.
 - The matching workflow definition was synchronized to `main` in commit `e88988bac8780b44dcd9beec44e44dd0295a55eb`; it checks out the latest `datascrip` branch before executing.
 - Changing the shared analyzer interfaces and benchmark workflow changes the canonical analysis fingerprint. Incremental Source Analysis run [47308282944](https://github.com/ayabenz/nav2015-agent/actions/runs/47308282944) is pending on the intermediate analyzer commit `3962a761`; it must not be treated as evidence for current HEAD until a matching current-fingerprint artifact is produced.
+
+
+## 2026-12-04 — Production Global Analysis now uses six workers
+
+- Branch: datascrip; latest implementation commit: 9ec1a8b7.
+- Production workflow .github/workflows/datascrip-global-analysis.yml passes --parallel-global-analysis to nav-intel inventory --global-analysis-only.
+- The source scan reads archive TXT members once, splits NAV OBJECT blocks, creates one shared Table/Query catalog, and runs exactly six size-balanced process workers. Worker outputs are merged before the unchanged CALL mapping, invocation graph, coverage, trace, catalog, summary, manifest, checkpoint and artifact stages.
+- Live logs include archive member read completion, object split progress, main heartbeat, worker-stage progress/heartbeats, and merge completion.
+- Focused integration fixture exercises six real processes; NAV Agent Tests [47323284336](https://github.com/ayabenz/nav2015-agent/actions/runs/47323284336) passed 291 passed, 1 skipped.
+- Incremental Source Analysis [47322940634](https://github.com/ayabenz/nav2015-agent/actions/runs/47322940634) is already in progress for the new analyzer fingerprint. It has completed ingestion and symbol indexing and is rebuilding semantic diff. This run was auto-triggered by the existing fingerprint contract; do not start another.
+- Autonomous Runner [47323284337](https://github.com/ayabenz/nav2015-agent/actions/runs/47323284337) is queued. Continue by inspecting that existing run and the Incremental Analysis handoff; verify whether it dispatches production Global Analysis. Do not manually dispatch a duplicate.
+- Full production Global Analysis and its artifact are still unverified. Do not mark this integration end-to-end VERIFIED until the production run completes and its manifest/artifact validates.

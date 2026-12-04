@@ -179,6 +179,17 @@ jobs:
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -czf nav-candidate-python-env.tar.gz .venv
 
+      - name: Build or restore verified source-object cache once for all workers
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
+      - name: Publish cached source root for worker jobs
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
+          test -d "$SOURCE_ROOT"
+          echo "Prepared source-object cache: $SOURCE_ROOT"
+
       - uses: actions/upload-artifact@v6
         with:
           name: candidate-python-env-${{ github.run_id }}
@@ -217,6 +228,18 @@ jobs:
           git checkout --detach "$EXPECTED_SOURCE_SHA"
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           test -s data/input/datascrip/datascrip.zip
+
+      - name: Restore and verify source-object cache in this worker
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
+      - name: Set worker source root to cached NAV objects
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
+          test -d "$SOURCE_ROOT"
+          echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
+          echo "Worker will trace candidates against cached source objects: $SOURCE_ROOT"
 
       - uses: actions/download-artifact@v7
         with:

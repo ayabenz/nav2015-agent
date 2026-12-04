@@ -104,9 +104,7 @@ def trace_one(position: int, item: dict) -> dict:
     output_dir.mkdir(parents=True)
 
     execution_config = {
-        "run_id": os.environ.get("GITHUB_RUN_ID"),
-        "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
-        "shard_index": os.environ.get("SHARD_INDEX"),
+        "max_parallel_workers": 6,
         "shard_candidate_count": total,
         "runner_os": os.environ.get("RUNNER_OS"),
     }

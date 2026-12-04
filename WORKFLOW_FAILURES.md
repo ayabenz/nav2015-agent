@@ -75,3 +75,13 @@ A historical failure remains recorded. It is considered superseded only when a l
 
 - Full-source parity audit [47295311785](https://github.com/ayabenz/nav2015-agent/actions/runs/47295311785) now **passes**: 4,696 source objects = 4,696 graph objects; 20,293 source procedures = 20,293 graph procedures; zero missing/extra objects or procedures. Codeunit 9180 remains 54/54. The full Datascrip archive validator is running after this gate.
 - NAV Agent Tests [47295388270](https://github.com/ayabenz/nav2015-agent/actions/runs/47295388270) passed **290 tests, 1 skipped**. Added explicit no-cap regression coverage for 130 CASE arms, 130 OR operands, 130 Table Record.Field comparisons, and 130 nested ELSE IF branches. The Extended Validation focused-test list now includes these condition-parser tests as well.
+
+## 2026-12-04 — Global Analysis cache restore condition repair
+
+- Current branch HEAD before repair: `2f27dc43fea3182085d424ea0528f3cbb13b45ff`.
+- Global Analysis run [47297521804](https://github.com/ayabenz/nav2015-agent/actions/runs/47297521804) failed at the guard requiring fingerprint-matched Incremental Analysis indexes.
+- The matching index artifact did exist: run [47293595949](https://github.com/ayabenz/nav2015-agent/actions/runs/47293595949), artifact `nav-datascrip-analysis-indexes-4cd4bdb8c57ee11f842e21f5dc888a7c050f3ebaac47e36d6c3f96020a51fb80`, SHA-256 `ba262d1940d2a32af85eb0d1960fba83e179184a10e908337a6aaaa09c5b46dd`.
+- Root cause: `actions/cache/restore` restored a cache via the configured restore-key prefix. GitHub correctly sets `cache-hit=false` for a restore-key match (only an exact primary-key match returns true). The workflow incorrectly treated every non-true result as a cache miss, skipped manifest validation, and failed even though the files had been restored.
+- Repair commit: `f23618c906cd37f6e423a63c77f4a303f93d963d`. Global Analysis now runs manifest/database validation whenever `cache-hit` is non-empty (exact or restore-key hit), and reports a miss only when the output is empty. SHA-256, source fingerprint, SQLite integrity and required-table checks remain mandatory.
+- This is a workflow-control defect, not a parser/index defect. The previously verified index artifact remains valid for fingerprint `4cd4bdb8...`.
+- Pending: confirm the runner dispatches Global Analysis against the repaired workflow; then verify company-wide outputs, immutable manifest and artifact. Do not mark Global Analysis complete until its run succeeds.

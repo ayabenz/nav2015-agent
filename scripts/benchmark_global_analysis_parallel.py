@@ -205,9 +205,16 @@ def main() -> int:
     _log_event("global_metadata_catalog_completed", "global_metadata_catalog", tables=len(table_catalog), queries=len(query_catalog), elapsed_seconds=round(catalog_seconds, 3))
 
     shards: list[list[tuple[str, str, str]]] = [[] for _ in range(WORKER_COUNT)]
-    for index, item in enumerate(source_items):
-        shards[index % WORKER_COUNT].append(item)
-    _log_event("six_worker_dispatch_started", "parallel_source_processing", worker_count=WORKER_COUNT, files=len(source_items), shard_sizes=[len(shard) for shard in shards])
+    shard_bytes = [0] * WORKER_COUNT
+    # Greedy largest-first assignment balances workers by source payload size,
+    # not merely by file count (NAV object exports vary substantially in size).
+    for item in sorted(source_items, key=lambda value: len(value[2].encode("utf-8")), reverse=True):
+        target = min(range(WORKER_COUNT), key=lambda index: shard_bytes[index])
+        shards[target].append(item)
+        shard_bytes[target] += len(item[2].encode("utf-8"))
+    for shard in shards:
+        shard.sort(key=lambda value: value[0].casefold())
+    _log_event("six_worker_dispatch_started", "parallel_source_processing", worker_count=WORKER_COUNT, files=len(source_items), shard_sizes=[len(shard) for shard in shards], shard_bytes=shard_bytes)
 
     parallel_started = time.perf_counter()
     worker_results: list[dict[str, Any]] = []
@@ -230,6 +237,9 @@ def main() -> int:
         "graph_db": graph_path,
         "worker_count": WORKER_COUNT,
         "source_files_read": len(source_items),
+        "source_text_bytes": sum(len(item[2].encode("utf-8")) for item in source_items),
+        "worker_shard_files": [len(shard) for shard in shards],
+        "worker_shard_bytes": shard_bytes,
         "execution": {
             "archive_read_seconds": round(read_seconds, 3),
             "global_metadata_catalog_seconds": round(catalog_seconds, 3),

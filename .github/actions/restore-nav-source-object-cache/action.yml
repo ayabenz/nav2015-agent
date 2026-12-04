@@ -17,9 +17,12 @@ outputs:
   source-sha256:
     description: SHA-256 of the source ZIP.
     value: ${{ steps.source.outputs.sha256 }}
+  cache-key:
+    description: Canonical reusable Actions cache key for this source archive fingerprint.
+    value: ${{ steps.source.outputs.cache_key }}
   cache-hit:
-    description: Whether an exact source snapshot was restored from Actions cache.
-    value: ${{ steps.restore.outputs.cache-matched-key != '' }}
+    description: Whether the exact canonical source snapshot was restored from Actions cache.
+    value: ${{ steps.restore.outputs.cache-hit }}
   cache-ready:
     description: Whether a matching source-object snapshot is available and verified.
     value: ${{ steps.verify.outputs.ready }}
@@ -29,7 +32,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Calculate source archive SHA-256
+    - name: Calculate canonical source archive fingerprint and cache key
       id: source
       shell: bash
       env:
@@ -38,19 +41,20 @@ runs:
         set -euo pipefail
         test -s "$SOURCE_ZIP"
         SHA256="$(python -c 'import hashlib,os; p=os.environ["SOURCE_ZIP"]; h=hashlib.sha256(); f=open(p,"rb"); [h.update(b) for b in iter(lambda:f.read(1048576),b"")]; f.close(); print(h.hexdigest())')"
+        CACHE_KEY="nav-source-objects-v2-$SHA256"
         echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+        echo "cache_key=$CACHE_KEY" >> "$GITHUB_OUTPUT"
         echo "NAV source SHA-256: $SHA256"
+        echo "Canonical NAV source-object cache key: $CACHE_KEY"
     - name: Restore exact source-object cache
       id: restore
       uses: actions/cache/restore@v4
       with:
         path: ${{ inputs.cache-dir }}
-        key: nav-source-objects-v2-${{ steps.source.outputs.sha256 }}-${{ github.run_id }}-${{ github.run_attempt }}
-        restore-keys: |
-          nav-source-objects-v2-${{ steps.source.outputs.sha256 }}-
+        key: ${{ steps.source.outputs.cache_key }}
     - name: Verify restored source-object cache
       id: verify_restored
-      if: steps.restore.outputs.cache-matched-key != ''
+      if: steps.restore.outputs.cache-hit == 'true'
       continue-on-error: true
       shell: bash
       env:
@@ -63,7 +67,7 @@ runs:
           --cache-dir "$CACHE_DIR" \
           --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
     - name: Build source-object snapshot on cache miss or invalid restore
-      if: steps.restore.outputs.cache-matched-key == '' || steps.verify_restored.outcome != 'success'
+      if: steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success'
       shell: bash
       env:
         SOURCE_ZIP: ${{ inputs.source-zip }}
@@ -73,7 +77,6 @@ runs:
       run: |
         set -euo pipefail
         ACTION_REPO_ROOT="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
-        SOURCE_COMMIT_SHA="$SOURCE_COMMIT_SHA"
         if [[ -z "$SOURCE_COMMIT_SHA" ]]; then SOURCE_COMMIT_SHA="$(git rev-parse HEAD)"; fi
         rm -rf "$CACHE_DIR"
         python -u "$ACTION_REPO_ROOT/scripts/tests/nav_source_object_cache.py" build \
@@ -94,9 +97,10 @@ runs:
           --cache-dir "$CACHE_DIR" \
           --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
         echo "ready=true" >> "$GITHUB_OUTPUT"
-    - name: Save newly built source-object cache
-      if: (steps.restore.outputs.cache-matched-key == '' || steps.verify_restored.outcome != 'success') && steps.verify.outputs.ready == 'true'
+    - name: Save source-object snapshot under canonical fingerprint key
+      if: (steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success') && steps.verify.outputs.ready == 'true'
       uses: actions/cache/save@v4
+      continue-on-error: true
       with:
         path: ${{ inputs.cache-dir }}
-        key: nav-source-objects-v2-${{ steps.source.outputs.sha256 }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ${{ steps.source.outputs.cache_key }}

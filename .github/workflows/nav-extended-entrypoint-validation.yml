@@ -19,7 +19,7 @@ jobs:
       - name: Checkout Datascrip branch
         uses: actions/checkout@v6
         with:
-          ref: datascrip
+          ref: ${{ github.sha }}
 
       - name: Set up Python
         uses: actions/setup-python@v6

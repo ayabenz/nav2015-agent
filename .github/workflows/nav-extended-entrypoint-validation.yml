@@ -186,7 +186,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/validate_extended_entrypoints.py \
-            --source "${{ steps.source_input.outputs.source_root }}" \
+            --source data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir reports/datascrip/runtime_validation/extended_entrypoints
 

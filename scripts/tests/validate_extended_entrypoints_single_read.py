@@ -15,6 +15,8 @@ import re
 import sqlite3
 import time
 import sys
+import threading
+from datetime import datetime, timezone
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -35,6 +37,43 @@ from nav_ai.entrypoint_intelligence import _source_files
 from scripts.validate_extended_entrypoints import build_validation_summary, write_report
 
 
+RUN_STARTED = time.perf_counter()
+HEARTBEAT_SECONDS = 30
+WORKER_CHUNK_SIZE = 25
+
+
+def _log(event: str, **fields: Any) -> None:
+    payload = {
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "elapsed_seconds": round(time.perf_counter() - RUN_STARTED, 1),
+        "event": event,
+        **fields,
+    }
+    print(json.dumps(payload, ensure_ascii=False, default=str), flush=True)
+
+
+class _Heartbeat:
+    def __init__(self, phase: str, interval: int = HEARTBEAT_SECONDS):
+        self.phase = phase
+        self.interval = interval
+        self.stop_event = threading.Event()
+        self.thread = threading.Thread(target=self._run, daemon=True)
+
+    def _run(self):
+        while not self.stop_event.wait(self.interval):
+            _log("HEARTBEAT", phase=self.phase, status="still_running")
+
+    def __enter__(self):
+        _log("PHASE_START", phase=self.phase)
+        self.thread.start()
+        return self
+
+    def __exit__(self, *_):
+        self.stop_event.set()
+        self.thread.join(timeout=1)
+        _log("PHASE_COMPLETE", phase=self.phase)
+
+
 def _norm_proc(value: str) -> str:
     value = value.strip()
     quoted = re.match(r'^"((?:[^"]|"")*)"', value)
@@ -51,11 +90,19 @@ def _norm_node(value: str) -> str:
 
 def _snapshot(source: Path) -> tuple[list[tuple[str, str, str]], list[dict[str, Any]], dict[str, set[str]], dict[str, int]]:
     started = time.perf_counter()
-    items = list(_source_files(str(source)))
+    items = []
+    _log("SOURCE_READ_START", source=str(source), read_pass=1)
+    with _Heartbeat("source_zip_read"):
+        for display, label, text in _source_files(str(source)):
+            items.append((display, label, text))
+            if len(items) == 1 or len(items) % 100 == 0:
+                _log("SOURCE_MEMBER_PROGRESS", members_read=len(items), latest_member=display)
     read_seconds = time.perf_counter() - started
     objects: list[dict[str, Any]] = []
     procedures: dict[str, set[str]] = {}
     markers = {"event_subscriber_attributes": 0, "event_publisher_attributes": 0}
+    parsed_object_count = 0
+    _log("SOURCE_PARSE_START", txt_member_count=len(items))
     for display, _label, text in items:
         markers["event_subscriber_attributes"] += len(re.findall(r"\bEventSubscriber\s*\(", text, re.I))
         markers["event_publisher_attributes"] += len(re.findall(r"\[(?:IntegrationEvent|BusinessEvent|InternalEvent)\s*\(", text, re.I))
@@ -76,16 +123,15 @@ def _snapshot(source: Path) -> tuple[list[tuple[str, str, str]], list[dict[str, 
             procedures[_norm_node(node)] = {
                 _norm_proc(item["name"]) for item in parsed.get("procedures", [])
             }
+            parsed_object_count += 1
+            if parsed_object_count == 1 or parsed_object_count % 100 == 0:
+                _log("SOURCE_OBJECT_PROGRESS", parsed_objects=parsed_object_count, txt_members=len(items))
     if not objects:
         raise ValueError("No NAV objects were parsed from the source archive")
-    print(json.dumps({
-        "stage": "source_snapshot_loaded",
-        "txt_member_count": len(items),
-        "object_count": len(objects),
-        "procedure_object_count": len(procedures),
-        "source_read_seconds": round(read_seconds, 3),
-        "source_reads": 1,
-    }), flush=True)
+    _log("SOURCE_SNAPSHOT_COMPLETE",
+        txt_member_count=len(items), object_count=len(objects),
+        procedure_object_count=len(procedures),
+        source_read_seconds=round(read_seconds, 3), source_reads=1)
     return items, objects, procedures, markers
 
 
@@ -139,14 +185,44 @@ def _restore_line_offsets(value):
 
 
 def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog):
+    worker_started = time.perf_counter()
     connection = sqlite3.connect(f"file:{Path(graph_path).resolve()}?mode=ro", uri=True)
+    aggregate = {key: [] for key in EXTENDED_KEYS}
+    semantics = None
+    chunks = [shard[index:index + WORKER_CHUNK_SIZE]
+              for index in range(0, len(shard), WORKER_CHUNK_SIZE)]
+    _log("WORKER_START", worker_id=worker_id, assigned_objects=len(shard),
+         chunk_count=len(chunks), chunk_size=WORKER_CHUNK_SIZE)
     try:
-        result = discover_extended_entrypoints(
-            source_items=shard, graph=connection,
-            shared_table_catalog=table_catalog,
-            shared_query_catalog=query_catalog,
-        )
-        return worker_id, len(shard), result
+        for chunk_number, chunk in enumerate(chunks, start=1):
+            chunk_started = time.perf_counter()
+            _log("WORKER_CHUNK_START", worker_id=worker_id,
+                 chunk=chunk_number, total_chunks=len(chunks),
+                 objects_in_chunk=len(chunk),
+                 objects_completed=(chunk_number - 1) * WORKER_CHUNK_SIZE)
+            result = discover_extended_entrypoints(
+                source_items=chunk, graph=connection,
+                shared_table_catalog=table_catalog,
+                shared_query_catalog=query_catalog,
+            )
+            semantics = semantics or result.get("semantics")
+            for key in EXTENDED_KEYS:
+                aggregate[key].extend(result.get(key, []))
+            _log("WORKER_CHUNK_COMPLETE", worker_id=worker_id,
+                 chunk=chunk_number, total_chunks=len(chunks),
+                 objects_completed=min(chunk_number * WORKER_CHUNK_SIZE, len(shard)),
+                 assigned_objects=len(shard),
+                 chunk_seconds=round(time.perf_counter() - chunk_started, 2),
+                 evidence_counts={key: len(aggregate[key]) for key in EXTENDED_KEYS})
+        aggregate["counts"] = {key: len(aggregate[key]) for key in EXTENDED_KEYS}
+        aggregate["semantics"] = semantics or {}
+        _log("WORKER_COMPLETE", worker_id=worker_id, objects=len(shard),
+             elapsed_seconds=round(time.perf_counter() - worker_started, 2),
+             evidence_counts=aggregate["counts"])
+        return worker_id, len(shard), aggregate
+    except Exception as exc:
+        _log("WORKER_FAILED", worker_id=worker_id, error=repr(exc))
+        raise
     finally:
         connection.close()
 
@@ -166,24 +242,29 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
     counts = [len(shard) for shard in shards]
     if any(not shard for shard in shards) or sum(counts) != len(objects):
         raise RuntimeError(f"Invalid six-worker partition: {counts}")
-    print(json.dumps({"stage": "six_worker_dispatch", "worker_count": WORKER_COUNT,
-        "object_count": len(objects), "worker_object_counts": counts,
-        "worker_payload_bytes": shard_bytes}), flush=True)
-
+    _log("WORKER_DISPATCH", worker_count=WORKER_COUNT,
+         object_count=len(objects), worker_object_counts=counts,
+         worker_payload_bytes=shard_bytes, chunk_size=WORKER_CHUNK_SIZE)
     started = time.perf_counter()
     completed = {}
-    with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
+    with _Heartbeat("six_worker_extraction"):
+      with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
         futures = {
             pool.submit(_extended_worker, index + 1, shard, str(graph_path),
                         table_catalog, query_catalog): index + 1
             for index, shard in enumerate(shards)
         }
         for future in as_completed(futures):
-            worker_id, object_count, result = future.result()
+            worker_id = futures[future]
+            try:
+                worker_id, object_count, result = future.result()
+            except Exception as exc:
+                _log("WORKER_FUTURE_FAILED", worker_id=worker_id, error=repr(exc))
+                raise
             completed[worker_id] = result
-            print(json.dumps({"stage": "worker_completed", "worker_id": worker_id,
-                "objects": object_count, "completed_workers": len(completed),
-                "worker_count": WORKER_COUNT}), flush=True)
+            _log("WORKER_AGGREGATE_PROGRESS", worker_id=worker_id,
+                 objects=object_count, completed_workers=len(completed),
+                 worker_count=WORKER_COUNT)
 
     merged = {key: [] for key in EXTENDED_KEYS}
     semantics = None
@@ -228,7 +309,7 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
         "worker_processing_seconds": round(time.perf_counter() - started, 3),
         "all_workers_completed": len(completed) == WORKER_COUNT,
         "merge_order": "worker_id_then_stable_json_sort"}
-    print(json.dumps({"stage": "six_worker_merge_completed", **metrics}), flush=True)
+    _log("SIX_WORKER_MERGE_COMPLETE", **metrics)
     return merged, metrics
 
 
@@ -283,37 +364,50 @@ def main() -> int:
         parser.error("Source ZIP and dependency graph database must both exist")
 
     total_started = time.perf_counter()
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    _log("RUN_START", source=str(args.source), graph_db=str(args.graph_db),
+         output_dir=str(args.output_dir), worker_count=WORKER_COUNT,
+         heartbeat_seconds=HEARTBEAT_SECONDS, worker_chunk_size=WORKER_CHUNK_SIZE)
     items, source_objects, source_procedures, source_markers = _snapshot(args.source)
-    connection = sqlite3.connect(f"file:{args.graph_db.resolve()}?mode=ro", uri=True)
-    connection.row_factory = sqlite3.Row
-    try:
-        graph_objects = {str(row[0]) for row in connection.execute("SELECT node FROM objects")}
-        graph_procedures = _graph_procedures(connection)
+    with _Heartbeat("dependency_graph_read_and_procedure_index"):
+        connection = sqlite3.connect(f"file:{args.graph_db.resolve()}?mode=ro", uri=True)
+        connection.row_factory = sqlite3.Row
+        try:
+            graph_objects = {str(row[0]) for row in connection.execute("SELECT node FROM objects")}
+            graph_procedures = _graph_procedures(connection)
+        finally:
+            connection.close()
+    with _Heartbeat("shared_table_query_catalog_build"):
         catalog_started = time.perf_counter()
         table_catalog, query_catalog = build_entrypoint_source_catalog(items)
         catalog_seconds = time.perf_counter() - catalog_started
+    with _Heartbeat("six_worker_extended_entrypoint_extraction"):
         extract_started = time.perf_counter()
         extracted, parallel_metrics = _parallel_extended_extract(
             items, args.graph_db, table_catalog, query_catalog
         )
         extract_seconds = time.perf_counter() - extract_started
-    finally:
-        connection.close()
 
-    summary = build_validation_summary(source_objects, graph_objects, extracted, source_markers)
-    summary["source_file_count"] = len(items)
-    summary["source_archive"] = args.source.name
-    summary["dependency_graph"] = args.graph_db.name
-    summary["feature_counts_reported_by_extractor"] = extracted.get("counts", {})
-    write_report(args.output_dir, summary, extracted)
+    with _Heartbeat("validation_report_generation"):
+        summary = build_validation_summary(source_objects, graph_objects, extracted, source_markers)
+        summary["source_file_count"] = len(items)
+        summary["source_archive"] = args.source.name
+        summary["dependency_graph"] = args.graph_db.name
+        summary["feature_counts_reported_by_extractor"] = extracted.get("counts", {})
+        write_report(args.output_dir, summary, extracted)
 
-    parity = _procedure_parity(source_procedures, graph_procedures)
-    parity_path = args.output_dir / "procedure_index_validation.json"
-    parity_path.write_text(json.dumps(parity, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with _Heartbeat("procedure_index_parity"):
+        parity = _procedure_parity(source_procedures, graph_procedures)
+        parity_path = args.output_dir / "procedure_index_validation.json"
+        parity_path.write_text(json.dumps(parity, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     checksums = args.output_dir / "SHA256SUMS.txt"
     with checksums.open("a", encoding="utf-8") as stream:
         stream.write(f"{hashlib.sha256(parity_path.read_bytes()).hexdigest()}  {parity_path.name}\n")
 
+    _log("PROCEDURE_PARITY_RESULT", passed=parity["passed"],
+         source_objects=parity["source_object_count"], graph_objects=parity["graph_object_count"],
+         missing_procedures=parity["missing_procedure_count"],
+         extra_procedures=parity["extra_procedure_count"])
     metrics = {
         "mode": "single_read_six_worker_experiment",
         "parallel_execution": parallel_metrics,
@@ -336,6 +430,11 @@ def main() -> int:
     (args.output_dir / "single_read_experiment_metrics.json").write_text(
         json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    _log("RUN_COMPLETE", exit_code=0 if parity["passed"] else 1,
+         total_seconds=metrics["timings_seconds"]["total"],
+         source_reads=1, workers_completed=parallel_metrics["all_workers_completed"],
+         procedure_parity_passed=parity["passed"],
+         extended_entrypoint_counts=metrics["extended_entrypoint_counts"])
     print(json.dumps(metrics, ensure_ascii=False), flush=True)
     return 0 if parity["passed"] else 1
 

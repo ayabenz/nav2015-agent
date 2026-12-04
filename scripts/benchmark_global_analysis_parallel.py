@@ -78,7 +78,7 @@ def _run_worker(
         monitor.join(timeout=31)
 
 
-def _merge(worker_results: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def _merge(worker_results: list[dict[str, Any]], graph_path_for_merge: str) -> dict[str, dict[str, Any]]:
     source_entries = [item for result in worker_results for item in result["source_entrypoints"]["entries"]]
     source_entries.sort(key=lambda item: (
         item["object_type"], int(item["object"].rsplit(" ", 1)[1]),
@@ -101,18 +101,34 @@ def _merge(worker_results: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     }
     # Subscriber-to-publisher matching must be performed after all six shards
     # are merged, otherwise declarations in different shards would not link.
-    for subscriber in extended["event_subscribers"]:
-        target_id = subscriber.get("event_object_id")
-        target_type = str(subscriber.get("event_object_type", ""))
-        event_name = str(subscriber.get("event_name", ""))
-        subscriber["publisher_matches"] = [
-            publisher for publisher in extended["event_publishers"]
-            if publisher["publisher_object_type"].casefold() == target_type.casefold()
-            and publisher["publisher_object_id"] == target_id
-            and publisher["event_name"].casefold() == event_name.casefold()
-        ]
-        subscriber["publisher_declaration_found"] = bool(subscriber["publisher_matches"])
-        subscriber["publisher_invocation_proven"] = False
+    graph = _open_graph(graph_path_for_merge)
+    try:
+        for subscriber in extended["event_subscribers"]:
+            target_id = subscriber.get("event_object_id")
+            target_type = str(subscriber.get("event_object_type", ""))
+            event_name = str(subscriber.get("event_name", ""))
+            target_name = subscriber.get("event_object_name")
+            if target_id is None and target_name:
+                rows = graph.execute(
+                    "SELECT id FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                    (target_type, target_name),
+                ).fetchall()
+                if len(rows) == 1:
+                    target_id = int(rows[0][0])
+            subscriber["publisher_matches"] = [
+                publisher for publisher in extended["event_publishers"]
+                if publisher["publisher_object_type"].casefold() == target_type.casefold()
+                and publisher["publisher_object_id"] == target_id
+                and publisher["event_name"].casefold() == event_name.casefold()
+            ]
+            subscriber["publisher_declaration_found"] = bool(subscriber["publisher_matches"])
+            subscriber["publisher_invocation_proven"] = False
+    finally:
+        graph.close()
+
+    for key in extended_keys:
+        extended[key].sort(key=lambda item: json.dumps(item, ensure_ascii=False, sort_keys=True))
+
 
     source_result = {
         "entrypoint_count": len(source_entries),
@@ -185,7 +201,8 @@ def main() -> int:
 
     catalog_started = time.perf_counter()
     table_catalog, query_catalog = build_entrypoint_source_catalog(source_items)
-    _log_event("global_metadata_catalog_completed", "global_metadata_catalog", tables=len(table_catalog), queries=len(query_catalog), elapsed_seconds=round(time.perf_counter() - catalog_started, 3))
+    catalog_seconds = time.perf_counter() - catalog_started
+    _log_event("global_metadata_catalog_completed", "global_metadata_catalog", tables=len(table_catalog), queries=len(query_catalog), elapsed_seconds=round(catalog_seconds, 3))
 
     shards: list[list[tuple[str, str, str]]] = [[] for _ in range(WORKER_COUNT)]
     for index, item in enumerate(source_items):
@@ -204,7 +221,7 @@ def main() -> int:
     parallel_seconds = time.perf_counter() - parallel_started
     _log_event("six_worker_processing_completed", "parallel_source_processing", elapsed_seconds=round(parallel_seconds, 3))
 
-    results = _merge(worker_results)
+    results = _merge(worker_results, graph_path)
     total_seconds = time.perf_counter() - overall_started
     report = {
         "schema_version": 2,
@@ -215,7 +232,7 @@ def main() -> int:
         "source_files_read": len(source_items),
         "execution": {
             "archive_read_seconds": round(read_seconds, 3),
-            "global_metadata_catalog_seconds": round(time.perf_counter() - catalog_started, 3),
+            "global_metadata_catalog_seconds": round(catalog_seconds, 3),
             "six_worker_processing_seconds": round(parallel_seconds, 3),
             "total_wall_seconds": round(total_seconds, 3),
         },

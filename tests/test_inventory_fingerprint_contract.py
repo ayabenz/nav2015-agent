@@ -43,3 +43,11 @@ def test_candidate_trace_limit_matches_its_reuse_fingerprint():
     assert "scripts/apply_trace_instrumentation.py" in fingerprint
     assert "datascrip-candidate-inventory-hardened.yml" in fingerprint
     assert '"candidate_pipeline_code": code_hashes' in fingerprint
+
+def test_candidate_trace_overlay_is_pinned_to_the_same_run_commit():
+    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    start = workflow.index("Checkout candidate tracing fixes from this run's commit")
+    end = workflow.index("Apply latest semantic and interprocedural tracing fixes", start)
+    block = workflow[start:end]
+    assert "ref: ${{ github.sha }}" in block
+    assert "ref: datascrip" not in block

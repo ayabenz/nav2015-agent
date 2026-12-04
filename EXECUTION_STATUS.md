@@ -584,3 +584,11 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Incremental Source Analysis [47298094362](https://github.com/ayabenz/nav2015-agent/actions/runs/47298094362) is currently in progress on commit `f23618c`. Regression tests, ingestion and symbol-index rebuild have passed; semantic diff was running at last inspection. Source audit, dependency graph rebuild, manifest validation and artifact upload are still pending.
 - The incremental rebuild is expected because the Global Analysis workflow file is part of the canonical fingerprint; the repair changed that fingerprint. The old index artifact must not be reused for the new fingerprint.
 - Next gate: wait for run 47298094362 to finish and verify its fingerprinted artifact; then Extended Validation and Global Analysis must consume the same new fingerprint.
+
+## 2026-12-04 — Cache guard hardened and new HEAD queued
+
+- Follow-up fix commit: `a2ccc35497d362536e7b616a7cf398e6a21dbe21`.
+- Cache validation no longer relies on `cache-hit` to distinguish prefix restore from a miss. The workflow always checks the restored manifest and all database provenance/integrity conditions.
+- Incremental Source Analysis run [47298094362](https://github.com/ayabenz/nav2015-agent/actions/runs/47298094362) is still running on prior workflow commit `f23618c`; its fingerprint is not the final fingerprint after `a2ccc354`.
+- Autonomous Runner run [47298448864](https://github.com/ayabenz/nav2015-agent/actions/runs/47298448864) is queued on the new HEAD and should reconcile the active incremental run before dispatching the required current-fingerprint rebuild.
+- Do not use either old fingerprint artifact for Global Analysis on the new HEAD.

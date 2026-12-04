@@ -237,6 +237,21 @@ def main() -> int:
             "report_count": len(reports),
             "trace_status": inventory.get("traces", {}).get(candidate_id, {}).get("status"),
         }
+        # Write and cache this candidate before returning to the shard coordinator.
+        (candidate_dir / "_candidate_status.json").write_text(
+            json.dumps(result, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        try:
+            cache_result = candidate_cache_operation("save", candidate_dir, cache_key)
+            with print_lock:
+                print(f"{prefix} CACHE_{cache_result}", flush=True)
+        except (subprocess.CalledProcessError, OSError) as exc:
+            with print_lock:
+                print(
+                    f"{prefix} CACHE_SAVE_WARNING {type(exc).__name__}: {exc}",
+                    flush=True,
+                )
         with print_lock:
             print(
                 f"{prefix} COMPLETE duration={duration}s reports={len(reports)}",
@@ -275,22 +290,6 @@ def main() -> int:
                 json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
-            if result.get("status") == "completed" and not result.get("cache_hit"):
-                try:
-                    cache_result = candidate_cache_operation(
-                        "save", candidate_dir, candidate_cache_key(candidate_id)
-                    )
-                    print(
-                        f"[shard={shard} candidate={position}/{limit} {candidate_id}] "
-                        f"CACHE_{cache_result}",
-                        flush=True,
-                    )
-                except (subprocess.CalledProcessError, OSError) as exc:
-                    print(
-                        f"[shard={shard} candidate={position}/{limit} {candidate_id}] "
-                        f"CACHE_SAVE_WARNING {type(exc).__name__}: {exc}",
-                        flush=True,
-                    )
 
     results.sort(key=lambda item: item["position"])
     failed = [item for item in results if item["status"] != "completed"]

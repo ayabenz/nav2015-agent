@@ -125,7 +125,7 @@ jobs:
           PY
 
       - name: Run focused unit tests
-        run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py tests/test_codeunit_audit.py tests/test_procedure_index_validation.py
+        run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py tests/test_codeunit_audit.py tests/test_procedure_index_validation.py tests/test_control_flow.py tests/test_condition_expression.py tests/test_semantic_conditions.py
 
       - name: Audit Codeunit 9180 source and graph procedure index
         run: |

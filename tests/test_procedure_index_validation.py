@@ -1,0 +1,30 @@
+from nav_ai import validate_procedure_index as validation
+
+
+def test_procedure_names_normalize_quotes_and_case():
+    assert validation.normalize_procedure_name('"Quoted Procedure"') == "quoted procedure"
+    assert validation.normalize_procedure_name("FIRST") == "first"
+
+
+def test_full_source_procedure_comparison_accepts_exact_match():
+    result = validation.compare_procedure_maps(
+        {"Codeunit 1": {"first", "quoted procedure"}, "Page 2": set()},
+        {"Codeunit 1": {'"FIRST"', "Quoted Procedure"}, "Page 2": set()},
+    )
+    assert result["passed"] is True
+    assert result["source_procedure_count"] == 2
+    assert result["graph_procedure_count"] == 2
+    assert result["missing_procedure_count"] == 0
+    assert result["extra_procedure_count"] == 0
+
+
+def test_full_source_procedure_comparison_reports_missing_and_extra_procedures():
+    result = validation.compare_procedure_maps(
+        {"Codeunit 1": {"first", "missing"}, "Page 2": set()},
+        {"Codeunit 1": {"first", "extra"}, "Codeunit 3": {"unexpected"}},
+    )
+    assert result["passed"] is False
+    assert result["missing_procedure_count"] == 1
+    assert result["extra_procedure_count"] == 2
+    assert result["missing_objects"] == ["Page 2"]
+    assert result["extra_objects"] == ["Codeunit 3"]

@@ -23,6 +23,12 @@ from .parser import parse_nav_text
 from .global_analysis_parallel import build_parallel_entrypoint_evidence
 
 
+def _matches_global_analysis_fingerprint(manifest: dict[str, Any], expected: str) -> bool:
+    """Compare the artifact key, not the source-only fingerprint."""
+    actual = manifest.get("global_analysis_fingerprint", manifest.get("source_fingerprint"))
+    return actual == expected
+
+
 def _slug(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "nav_process"
 
@@ -555,7 +561,7 @@ def generate_business_process_inventory(
         early_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if early_manifest.get("complete") is not True:
             raise ValueError("Global analysis artifact is incomplete")
-        if expected_global_fingerprint and early_manifest.get("global_analysis_fingerprint", early_manifest.get("source_fingerprint")) != expected_global_fingerprint:
+        if expected_global_fingerprint and not _matches_global_analysis_fingerprint(early_manifest, expected_global_fingerprint):
             raise ValueError("Global analysis fingerprint mismatch")
         catalog_path = artifact_dir / "candidate_catalog.json"
         expected_catalog_sha = early_manifest.get("files", {}).get("candidate_catalog.json")
@@ -677,7 +683,7 @@ def generate_business_process_inventory(
         artifact_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if artifact_manifest.get("complete") is not True:
             raise ValueError("Global analysis artifact is not marked complete")
-        if expected_global_fingerprint and artifact_manifest.get("global_analysis_fingerprint", artifact_manifest.get("source_fingerprint")) != expected_global_fingerprint:
+        if expected_global_fingerprint and not _matches_global_analysis_fingerprint(artifact_manifest, expected_global_fingerprint):
             raise ValueError("Global analysis fingerprint mismatch")
         checksums = artifact_manifest.get("files")
         if not isinstance(checksums, dict):

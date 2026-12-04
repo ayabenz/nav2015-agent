@@ -117,7 +117,7 @@ jobs:
             global-analysis/candidate_catalog.json
           key: nav-datascrip-global-analysis-${{ steps.fingerprint.outputs.fingerprint }}
 
-      - name: Build company-wide analysis exactly once
+      - name: Build company-wide analysis with six workers after one source read
         if: steps.global_cache.outputs.cache-hit != 'true'
         run: |
           nav-intel --company datascrip inventory \
@@ -126,6 +126,7 @@ jobs:
             --max-depth 2 --max-nodes 500 \
             --max-interprocedural-depth 1 \
             --global-analysis-only \
+            --parallel-global-analysis \
             --output-dir "global-analysis"
 
       - name: Validate cached or freshly built Global Analysis outputs

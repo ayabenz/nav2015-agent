@@ -116,19 +116,11 @@ def _iter_run_calls(text: str) -> list[tuple[str, list[str], int]]:
     return calls
 
 
-def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[str, Any]:
-    typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
-    object_sources: list[dict[str, Any]] = []
-    source_items = [
-        (display, label, source)
-        for root in source_roots
-        for display, label, source in _source_files(root)
-    ]
-    # Build a company-wide Table catalog first so a Record variable declared
-    # inside a field trigger can resolve fields on a different Table as well.
+def build_entrypoint_source_catalog(source_items: list[tuple[str, str, str]]) -> tuple[dict[int, dict[str, Any]], dict[int, set[str]]]:
+    """Build company-wide metadata once for sharded source processing."""
     table_catalog: dict[int, dict[str, Any]] = {}
     query_catalog: dict[int, set[str]] = {}
-    for display, label, source in source_items:
+    for display, _label, source in source_items:
         for table_match, table_block in split_objects(source):
             table_header = OBJECT_RE.match(table_match.group(0).strip())
             if not table_header:
@@ -157,6 +149,29 @@ def discover_extended_entrypoints(source_roots: list[str], graph=None) -> dict[s
                         if column_match:
                             columns.add(column_match.group(1).strip().strip('"').casefold())
                 query_catalog[object_id] = columns
+    return table_catalog, query_catalog
+
+
+def discover_extended_entrypoints(
+    source_roots: list[str] | None = None,
+    graph=None,
+    *,
+    source_items: list[tuple[str, str, str]] | None = None,
+    shared_table_catalog: dict[int, dict[str, Any]] | None = None,
+    shared_query_catalog: dict[int, set[str]] | None = None,
+) -> dict[str, Any]:
+    typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
+    object_sources: list[dict[str, Any]] = []
+    if source_items is None:
+        source_items = [
+            (display, label, source)
+            for root in (source_roots or [])
+            for display, label, source in _source_files(root)
+        ]
+    if shared_table_catalog is None or shared_query_catalog is None:
+        table_catalog, query_catalog = build_entrypoint_source_catalog(source_items)
+    else:
+        table_catalog, query_catalog = shared_table_catalog, shared_query_catalog
     for display, label, source in source_items:
         for match, block in split_objects(source):
                 hm = OBJECT_RE.match(match.group(0).strip())

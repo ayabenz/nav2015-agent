@@ -53,7 +53,7 @@ def _run_worker(
         while not stop.wait(30):
             _log_event("worker_heartbeat", f"worker_{worker_id}", elapsed_seconds=round(time.perf_counter() - started, 1), objects=len(source_items))
 
-    _log_event("worker_started", f"worker_{worker_id}", files=len(source_items))
+    _log_event("worker_started", f"worker_{worker_id}", objects=len(source_items))
     monitor = threading.Thread(target=heartbeat, daemon=True)
     monitor.start()
     try:
@@ -79,6 +79,18 @@ def _run_worker(
         monitor.join(timeout=31)
 
 
+def _shift_nested_lines(value: Any, offset: int) -> None:
+    if isinstance(value, list):
+        for child in value:
+            _shift_nested_lines(child, offset)
+    elif isinstance(value, dict):
+        for key in ("line", "line_start", "line_end"):
+            if isinstance(value.get(key), int):
+                value[key] += offset
+        for child in value.values():
+            _shift_nested_lines(child, offset)
+
+
 def _restore_original_member_lines(value: Any) -> None:
     if isinstance(value, list):
         for child in value:
@@ -92,12 +104,10 @@ def _restore_original_member_lines(value: Any) -> None:
             except ValueError:
                 offset = 0
             value["source"] = base
-            for key in ("line", "line_start", "line_end"):
-                if isinstance(value.get(key), int):
-                    value[key] += offset
+            _shift_nested_lines(value, offset)
+            return
         for child in value.values():
             _restore_original_member_lines(child)
-
 
 def _merge(worker_results: list[dict[str, Any]], graph_path_for_merge: str) -> dict[str, dict[str, Any]]:
     for result in worker_results:

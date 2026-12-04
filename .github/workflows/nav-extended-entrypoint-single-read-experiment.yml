@@ -116,10 +116,10 @@ jobs:
         if: always()
         run: |
           echo "## Single-read + six-worker experiment" >> "$GITHUB_STEP_SUMMARY"
-          if [ -f reports/datascrip/runtime_validation/single_read_experiment/single_read_experiment_metrics.json ]; then
-            cat reports/datascrip/runtime_validation/single_read_experiment/single_read_experiment_metrics.json >> "$GITHUB_STEP_SUMMARY"
+          if [ -f reports/datascrip/runtime_validation/single_read_six_worker_experiment/single_read_experiment_metrics.json ]; then
+            cat reports/datascrip/runtime_validation/single_read_six_worker_experiment/single_read_experiment_metrics.json >> "$GITHUB_STEP_SUMMARY"
             echo >> "$GITHUB_STEP_SUMMARY"
-            cat reports/datascrip/runtime_validation/single_read_experiment/runtime_validation_summary.md >> "$GITHUB_STEP_SUMMARY"
+            cat reports/datascrip/runtime_validation/single_read_six_worker_experiment/runtime_validation_summary.md >> "$GITHUB_STEP_SUMMARY"
           else
             echo "Experiment did not produce a metrics file." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -128,7 +128,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: nav-extended-entrypoint-single-read-experiment
-          path: reports/datascrip/runtime_validation/single_read_experiment/
+          name: nav-extended-entrypoint-single-read-six-worker-experiment
+          path: reports/datascrip/runtime_validation/single_read_six_worker_experiment/
           if-no-files-found: warn
           retention-days: 30

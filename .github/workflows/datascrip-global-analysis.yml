@@ -102,7 +102,7 @@ jobs:
           }
           target = Path("data/analysis-index-manifest.json")
           target.parent.mkdir(parents=True, exist_ok=True)
-          target.write_text(json.dumps(manifest, indent=2) + "\\n")
+          target.write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
           PY
 

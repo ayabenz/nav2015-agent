@@ -10,7 +10,7 @@ from openpyxl.worksheet.table import Table, TableStyleInfo
 from openpyxl.utils import get_column_letter
 
 HEADER = re.compile(r'^OBJECT\s+(Table|Page|Report|Codeunit|Query|XMLport|MenuSuite)\s+(\d+)\s+([^\r\n]+)', re.M)
-PROC = re.compile(r'(?mi)^\s{4}(?:(LOCAL)\s+)?PROCEDURE\s+("?[^@\s(]+"?|[A-Za-z_][\w.]*)\s*(?:@\d+)?\s*\(')
+PROC = re.compile(r'(?mi)^\s*(?:(LOCAL)\s+)?PROCEDURE\s+("(?:[^"]|"")+"|[A-Za-z_][\w.]*)\s*(?:@\d+)?\s*\(')
 TOKEN = re.compile(r'"(?:[^"]|"")*"|\'(?:[^\']|\'\')*\'|:=|<>|<=|>=|\.\.|[A-Za-z_][A-Za-z0-9_.]*|\d+(?:\.\d+)?D?|[^\s]', re.S)
 STRUCTURAL = {"FIELDS","KEYS","FIELDGROUPS","CONTROLS","ACTIONS","REQUESTPAGE","DATAITEMS","ELEMENTS"}
 SECTIONS = ["PROPERTIES","FIELDS","KEYS","FIELDGROUPS","CONTROLS","ACTIONS","REQUESTPAGE","DATAITEMS","ELEMENTS"]

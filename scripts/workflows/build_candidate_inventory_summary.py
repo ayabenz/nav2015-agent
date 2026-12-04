@@ -225,6 +225,75 @@ def build_inventory_summary(
             f"Candidate total mismatch: manifest={total}, catalog={len(catalog_candidates)}"
         )
 
+    available_zips = (
+        list(candidate_results_dir.rglob("*.zip"))
+        if candidate_results_dir.is_dir()
+        else []
+    )
+    if not available_zips:
+        json_path = output_dir / "candidate_inventory_summary.json"
+        markdown_path = output_dir / "candidate_inventory_summary.md"
+        if not json_path.is_file() or not markdown_path.is_file():
+            raise ValueError(
+                "Candidate result ZIPs are unavailable and no prior consolidated "
+                "summary exists for safe reuse"
+            )
+        previous = json.loads(json_path.read_text(encoding="utf-8"))
+        if (
+            previous.get("global_analysis_fingerprint") != fingerprint
+            or previous.get("analysis_fingerprint") != manifest.get("analysis_fingerprint")
+            or int(previous.get("total_candidate_count", -1)) != total
+            or int(previous.get("completed_candidate_count", -1)) != total
+            or int(previous.get("remaining_candidate_count", -1)) != 0
+        ):
+            raise ValueError(
+                "Candidate result ZIPs are unavailable and the prior summary "
+                "does not match the complete current fingerprints/coverage"
+            )
+        previous_rows = previous.get("candidates", [])
+        previous_by_id = {
+            str(item.get("object")): item
+            for item in previous_rows
+            if isinstance(item, dict) and item.get("object") is not None
+        }
+        if len(previous_by_id) != len(previous_rows) or set(previous_by_id) != set(catalog_by_id):
+            raise ValueError(
+                "Prior consolidated summary candidate coverage does not match "
+                "the current Global Analysis catalog"
+            )
+        for candidate_id, record in manifest_candidates.items():
+            row = previous_by_id[candidate_id]
+            if record.get("status") != "completed":
+                raise ValueError(
+                    f"{candidate_id}: candidate registry is not completed; "
+                    "cannot reuse the prior summary"
+                )
+            if (
+                str(row.get("trace_status") or "unknown")
+                != str(record.get("trace_status") or "unknown")
+                or row.get("report") != record.get("report")
+            ):
+                raise ValueError(
+                    f"{candidate_id}: prior summary does not match the candidate registry"
+                )
+            report = Path(str(row.get("report") or ""))
+            if report.is_absolute() or ".." in report.parts or not (output_dir / report).is_file():
+                raise ValueError(
+                    f"{candidate_id}: prior summary report is missing or unsafe"
+                )
+        previous["source_sha"] = manifest.get("source_sha")
+        json_path.write_text(
+            json.dumps(previous, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+        print(
+            "Reused the existing consolidated summary: no candidate ZIPs remain, "
+            "but its fingerprints, 100% candidate coverage, registry statuses, "
+            "and report files were verified.",
+            flush=True,
+        )
+        return previous
+
     rows: list[dict[str, Any]] = []
     trace_statuses: Counter[str] = Counter()
     analysis_kinds: Counter[str] = Counter()

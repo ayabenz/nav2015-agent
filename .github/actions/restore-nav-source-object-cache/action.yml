@@ -19,7 +19,7 @@ outputs:
     value: ${{ steps.source.outputs.sha256 }}
   cache-hit:
     description: Whether an exact source snapshot was restored from Actions cache.
-    value: ${{ steps.restore.outputs.cache-hit }}
+    value: ${{ steps.restore.outputs.cache-matched-key != '' }}
   cache-ready:
     description: Whether a matching source-object snapshot is available and verified.
     value: ${{ steps.verify.outputs.ready }}

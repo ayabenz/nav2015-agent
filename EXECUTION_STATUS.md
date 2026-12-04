@@ -600,3 +600,10 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Incremental Source Analysis 47298094362 has completed regression tests, ingestion, symbol index, semantic diff and source change audit; dependency graph rebuild is currently running.
 - Because 47298094362 checked out `f23618c` and current workflow HEAD is now `a2ccc354`, its eventual artifact is an intermediate fingerprint. The workflow_run recovery must verify the current fingerprint and schedule another Incremental Analysis if no exact artifact exists.
 - No current-fingerprint Global Analysis or 500-node candidate inventory is yet verified.
+
+## 2026-12-04 — Incremental build verified; explicit handoff added
+
+- Incremental Analysis run [47298094362](https://github.com/ayabenz/nav2015-agent/actions/runs/47298094362) completed successfully on commit `f23618c`. Regression tests: **290 passed, 1 skipped**. Generated graph: **4,696 objects, 20,293 procedures, 77,482 edges, 49,546 table-usage rows, 5,031 custom-to-standard references**. Manifest validation and both artifact uploads succeeded.
+- Its index artifact fingerprint `952e66d6a3905c183e371db5a24cae3442f0ef1e4f1376359aa6517ff75216a1` is valid for that run but intermediate because the later cache-guard and handoff workflow edits changed the canonical fingerprint.
+- Added explicit success handoff from Incremental Analysis to Autonomous Runner in commit `6cd3f04c036fa95964293534464f6b80ebf603a5`, with `actions: write`. This avoids depending only on delayed workflow_run/scheduled recovery.
+- Final-fingerprint Incremental Analysis run [47298744049](https://github.com/ayabenz/nav2015-agent/actions/runs/47298744049) and Autonomous Runner run [47298744085](https://github.com/ayabenz/nav2015-agent/actions/runs/47298744085) are queued on commit `6cd3f04`. The final artifact must come from this or a later current-HEAD run.

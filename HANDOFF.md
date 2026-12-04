@@ -179,3 +179,16 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Commits on `datascrip`: `7c612dc9` (logging), `25f18a90` (unbuffered workflow output), `f886918b` (syntax correction in equivalence mismatch handling).
 - Commit on `main`: `d890a446` (unbuffered workflow output).
 - Repository file and log-marker checks passed. The manual benchmark has not yet been dispatched; end-to-end log streaming and benchmark runtime remain unverified until a GitHub Actions run is executed.
+
+
+## 2026-12-04 — Standalone Global Analysis benchmark redesigned for six-way sharding
+
+- Replaced the serial-reference/parallel-comparison experiment with a single-pass source ingestion followed by exactly six process workers. There is no serial analysis pass and no configurable worker count.
+- The benchmark reads/decompresses each NAV TXT member from the source archive once, stores the in-memory source items, builds the company-wide Table/Query metadata catalog, then distributes disjoint source files to six workers. Shards are balanced by UTF-8 source payload size rather than file count.
+- Each worker runs the source-entrypoint, trigger/action-body, and extended-entrypoint analyzers only against its assigned shard. Company-wide Table/Query metadata is shared so cross-table field references remain resolvable. Subscriber-to-publisher links are reconciled after shard aggregation to preserve cross-shard matches.
+- Workflow preflight now checks the ZIP central directory only; it no longer runs `python -m zipfile -t`, which decompressed the entire archive before the benchmark and caused an extra full scan. Fingerprint calculation remains a separate provenance/hash operation required for matching Incremental Analysis indexes.
+- Live logs identify archive-read completion, metadata-catalog completion, shard sizes/bytes, each worker's start/heartbeat/completion/failure, and total timing. The report records file count, source bytes, shard distribution, and total elapsed time.
+- Production Global Analysis and inventory workflows were not modified. No production artifacts/checkpoints are written by the benchmark.
+- Commits on `datascrip`: `a1cb2033`, `8e443b40`, `3962a761`, `4dc6b73f`, `8052f1ae`, `39085b31`, `d42fb61c`, `b5ec379d`.
+- Regression verification: NAV Agent Tests run [47308418606](https://github.com/ayabenz/nav2015-agent/actions/runs/47308418606) passed **290 tests, 1 skipped** on commit `39085b31`. Follow-up test run [47308592815](https://github.com/ayabenz/nav2015-agent/actions/runs/47308592815) is running for the final size-balanced shard change.
+- The standalone benchmark itself has **not** been dispatched after this redesign; actual six-worker runtime and benchmark artifact remain unverified. Next action: verify run `47308592815`, then manually run the standalone workflow and inspect its live logs/report. Do not infer speedup before that run completes.

@@ -37,6 +37,7 @@ Last updated: 2026-12-04
 
 ### Global Analysis and candidate inventory
 - Global Analysis must restore the exact index artifact matching the canonical fingerprint above. It must not use an old checked-in dependency graph or stale symbol index.
+- IF/CASE and Table-field condition parsing has no fixed 20/128 branch cap: tests pass for 130 CASE arms, 130 OR operands, 130 Record.Field comparisons and 130 nested ELSE IF branches. The 500-node trace limit is a separate interprocedural trace bound.
 - Candidate trace limit is now **500 nodes**, consistent across Global Analysis, workers and reuse fingerprints.
 - Candidate workers: **6 concurrent workers × 25 candidates per batch**.
 - Candidate analysis fingerprints include worker code, instrumentation, planner and candidate workflow code. The trace overlay is pinned to the same immutable commit as the candidate run.

@@ -57,13 +57,13 @@ def _capture_body(lines: list[str], start: int, *, property_mode: bool = False) 
     return "\n".join(body), len(lines) - 1
 
 
-def discover_entrypoint_bodies(source_roots: list[str]) -> dict[str, Any]:
+def discover_entrypoint_bodies(source_roots: list[str] | None = None, *, source_items: list[tuple[str, str, str]] | None = None) -> dict[str, Any]:
     """Return individual action/trigger bodies with exact source ranges."""
     from .entrypoint_intelligence import _source_files
 
     results: list[dict[str, Any]] = []
-    for root in source_roots:
-        for display_path, source_label, text in _source_files(root):
+    items = source_items if source_items is not None else [item for root in (source_roots or []) for item in _source_files(root)]
+    for display_path, source_label, text in items:
             for match, block in split_objects(text):
                 header = OBJECT_RE.match(match.group(0).strip())
                 if not header:

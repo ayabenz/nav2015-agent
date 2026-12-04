@@ -27,6 +27,8 @@ Last updated: 2026-12-04
 - Dependency graph: **4,696 objects, 20,293 procedures**.
 - Codeunit 9180: **54/54 procedures indexed**.
 - Graph database SHA-256: `61178edfe030524cc86dc11596bb44b6a3bc4d5d614b759fb589959e6fa983a3`.
+
+- Graph totals: **77,482 edges**, **49,546 table-usage rows**, and **5,031 custom-to-standard references**. The 37,150 CALL edges have graph destinations: 36,520 procedure targets and 630 object-level targets. This does not mean all typed/dynamic/event dispatch calls are resolved; those are reviewed separately in Global Analysis invocation evidence.
 - The previous 20,292-procedure graph was missing Report 50190 procedure `@5`; the parser now accepts @-prefixed procedure identifiers.
 
 ### Full-source procedure parity

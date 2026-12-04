@@ -199,7 +199,7 @@ def main() -> int:
         candidate_dir.mkdir(parents=True, exist_ok=True)
         status_path = candidate_dir / "_candidate_status.json"
         status_path.write_text(
-            json.dumps(item, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(item, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 

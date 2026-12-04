@@ -297,7 +297,16 @@ def main() -> None:
         )
 
     if merged == 0:
-        raise SystemExit("No candidate results were found to aggregate")
+        expected_pending = int(os.environ.get("EXPECTED_PENDING_COUNT", "-1"))
+        if expected_pending != 0:
+            raise SystemExit(
+                "No candidate results were found to aggregate despite "
+                f"EXPECTED_PENDING_COUNT={expected_pending}"
+            )
+        print(
+            "[aggregate] zero-work run: preserving the existing completed candidate registry",
+            flush=True,
+        )
 
     completed_count = sum(
         1

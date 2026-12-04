@@ -7,7 +7,9 @@ on:
       - "data/input/datascrip/**"
       - "data/input/original/**"
       - "src/nav_ai/parser.py"
-      - "src/nav_ai/ingest.py"
+      - "src/nav_ai/**"
+      - "scripts/verify_inventory_fingerprint.py"
+      - ".github/workflows/nav-incremental-analysis.yml"
       - "pyproject.toml"
   workflow_dispatch:
     inputs:
@@ -21,7 +23,7 @@ on:
         default: incremental
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: nav-incremental-analysis-datascrip
@@ -62,6 +64,12 @@ jobs:
 
       - name: Run regression tests
         run: python -m pytest -q
+
+      - name: Compute source fingerprint
+        id: fingerprint
+        run: |
+          FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
+          echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
 
       - name: Incremental or full ingestion
         run: python -m nav_ai.cli ingest datascrip --mode "$ANALYSIS_MODE"
@@ -106,6 +114,55 @@ jobs:
           Path("reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md").parent.mkdir(parents=True, exist_ok=True)
           Path("reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
+
+      - name: Publish fingerprinted analysis index manifest
+        env:
+          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sqlite3
+          from pathlib import Path
+          fingerprint = os.environ["SOURCE_FINGERPRINT"]
+          specs = {
+              "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
+              "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+          }
+          artifacts = {}
+          for name, (path, required) in specs.items():
+              if not path.is_file() or not path.stat().st_size:
+                  raise SystemExit(f"Missing generated database: {path}")
+              with sqlite3.connect(path) as db:
+                  if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                      raise SystemExit(f"SQLite integrity check failed: {path}")
+                  tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                  if not required.issubset(tables):
+                      raise SystemExit(f"Missing tables in {path}: {sorted(required - tables)}")
+                  count = sum(db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in required)
+              artifacts[name] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "source_fingerprint": fingerprint, "validated_tables": sorted(required), "row_count": count}
+          manifest = {"schema_version": 1, "company": "datascrip", "source_fingerprint": fingerprint, "artifacts": artifacts}
+          Path("data/analysis-index-manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Save fingerprinted analysis indexes for Global Analysis
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/search/datascrip/search.db
+            data/depgraph/datascrip/depgraph.db
+            data/analysis-index-manifest.json
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
+
+      - name: Upload fingerprinted analysis index artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}
+          path: |
+            data/search/datascrip/search.db
+            data/depgraph/datascrip/depgraph.db
+            data/analysis-index-manifest.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Save incremental analysis cache
         uses: actions/cache/save@v4

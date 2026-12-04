@@ -42,6 +42,8 @@ def test_candidate_trace_limit_matches_its_reuse_fingerprint():
     assert "scripts/run_candidate_inventory_shard.py" in fingerprint
     assert "scripts/apply_trace_instrumentation.py" in fingerprint
     assert "datascrip-candidate-inventory-hardened.yml" in fingerprint
+    assert "scripts/workflows/plan_candidate_matrix.py" in fingerprint
+    assert "scripts/workflows/build_candidate_inventory_summary.py" not in fingerprint
     assert '"candidate_pipeline_code": code_hashes' in fingerprint
 
 def test_candidate_trace_overlay_is_pinned_to_the_same_run_commit():

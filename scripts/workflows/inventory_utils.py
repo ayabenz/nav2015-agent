@@ -20,7 +20,7 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     config = {
         "global_fingerprint": global_fingerprint,
         "max_depth": 2,
-        "max_nodes": 150,
+        "max_nodes": 500,
         "max_interprocedural_depth": 2,
         "analyze_conditions": True,
         "include_standard": False,

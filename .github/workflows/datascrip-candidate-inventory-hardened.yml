@@ -185,6 +185,7 @@ jobs:
         uses: ./.github/actions/restore-nav-source-object-cache
 
       - name: Publish cached source root for worker jobs
+        if: needs.prepare.outputs.pending_count != '0'
         run: |
           set -euo pipefail
           SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"

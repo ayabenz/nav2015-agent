@@ -45,6 +45,14 @@ jobs:
           ref: datascrip
           fetch-depth: 0
 
+      - name: Restore NAV artifact download cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/nav-artifacts
+          key: ${{ runner.os }}-nav-artifacts-v1-${{ github.run_id }}-${{ github.run_attempt }}-prepare
+          restore-keys: |
+            ${{ runner.os }}-nav-artifacts-v1-
+
       - name: Discover latest successful Global Analysis run and artifact
         id: discover
         uses: actions/github-script@v8
@@ -348,6 +356,14 @@ jobs:
         with:
           ref: datascrip
           fetch-depth: 0
+
+      - name: Restore NAV artifact download cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/nav-artifacts
+          key: ${{ runner.os }}-nav-artifacts-v1-${{ github.run_id }}-${{ github.run_attempt }}-aggregate
+          restore-keys: |
+            ${{ runner.os }}-nav-artifacts-v1-
 
       - name: Download all current-run candidate ZIPs with explicit API pagination
         env:

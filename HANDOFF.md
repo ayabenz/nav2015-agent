@@ -147,3 +147,9 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - The cache restore condition was hardened again in commit `a2ccc35497d362536e7b616a7cf398e6a21dbe21`: manifest validation is unconditional after cache restore and checks manifest presence before reading it. It no longer interprets `cache-hit=false` as a definite cache miss.
 - Incremental run 47298094362 is on the previous commit `f23618c`; it is not authoritative for current HEAD after the follow-up workflow change.
 - Autonomous Runner run 47298448864 is queued on the current HEAD. Inspect its jobs, then verify the matching new Incremental artifact, Global Analysis and 500-node candidate inventory.
+
+## Runner reconciliation update — 2026-12-04 15:34 WIB
+
+- Autonomous Runner run 47298448864 completed successfully on `a2ccc354`; the run detected that Incremental Analysis 47298094362 was already active and did not start a duplicate.
+- That active Incremental run is building dependency graph on its prior checked-out commit `f23618c`. Its output must be treated as intermediate because the follow-up cache-guard workflow commit `a2ccc354` changed the canonical fingerprint.
+- After the active run terminates, verify that Runner schedules an Incremental Analysis artifact for the current fingerprint before Extended Validation or Global Analysis.

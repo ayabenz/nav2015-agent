@@ -615,3 +615,12 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Dependency graph rebuild, manifest verification and fingerprinted artifact uploads remain pending in this run.
 - On successful completion, the new explicit handoff step dispatches Autonomous Runner. It should verify current fingerprint, run Extended Validation if needed, then Global Analysis, then Hardened Inventory.
 - Do not reuse candidate inventory manifest fingerprint `32262408...` or intermediate index artifact fingerprint `952e66d6...` as current-HEAD evidence.
+
+
+## 2026-12-04 — Parallel benchmark live logging
+
+- Implemented structured live progress events in `scripts/benchmark_global_analysis_parallel.py`: UTC timestamp, event, stage, process ID, elapsed time and error details where applicable.
+- Long-running stages emit a heartbeat every 30 seconds. Serial and parallel phases identify the active scan; parallel worker events identify their own process IDs.
+- Both copies of the standalone benchmark workflow (on `datascrip` and `main`) run the benchmark using `python -u` so output is unbuffered in GitHub Actions.
+- Verified repository content contains all expected event markers and both workflow copies use unbuffered execution. No benchmark run was dispatched in this change, so actual Actions streaming and performance remain pending.
+- Commits: `7c612dc9`, `25f18a90`, `f886918b` on `datascrip`; `d890a446` on `main`.

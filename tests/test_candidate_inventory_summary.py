@@ -240,6 +240,7 @@ def test_build_inventory_summary_reuses_verified_summary_when_candidate_zips_are
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     previous_summary = {
+        "schema_version": 2,
         "global_analysis_fingerprint": fingerprint,
         "analysis_fingerprint": analysis_fingerprint,
         "source_sha": "older-source-sha",

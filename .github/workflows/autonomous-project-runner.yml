@@ -122,7 +122,10 @@ jobs:
               const required = [
                 "data/input/datascrip/datascrip.zip",
                 "data/input/original/original.zip",
-                "pyproject.toml"
+                "pyproject.toml",
+                "scripts/verify_inventory_fingerprint.py",
+                ".github/workflows/nav-incremental-analysis.yml",
+                ".github/workflows/datascrip-global-analysis.yml"
               ];
               const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
               const analyzerPaths = [...byPath.keys()].filter(path => path.startsWith("src/nav_ai/") && path.endsWith(".py"));

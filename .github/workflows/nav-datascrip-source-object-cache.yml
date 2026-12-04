@@ -10,7 +10,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 concurrency:
   group: nav-datascrip-source-object-cache
@@ -75,6 +75,19 @@ jobs:
           python -u scripts/tests/nav_source_object_cache.py verify \
             --cache-dir .cache/nav-source-objects \
             --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
+
+      - name: Warm main-branch cache scope for main launchers
+        if: success() && github.ref != 'refs/heads/main'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "nav-datascrip-source-object-cache.yml",
+              ref: "main"
+            });
+            core.notice("Dispatched main-scoped source-object cache warm-up for workflows launched from main.");
 
       - name: Publish cache summary
         if: always()

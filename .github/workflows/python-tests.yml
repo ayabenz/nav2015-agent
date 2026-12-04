@@ -1,4 +1,5 @@
 name: NAV Agent Tests
+# Successful tests hand off to the Autonomous Runner for fingerprint-gated validation.
 
 on:
   workflow_dispatch:

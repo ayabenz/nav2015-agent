@@ -485,3 +485,18 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - Autonomous Runner [46756388178](https://github.com/ayabenz/nav2015-agent/actions/runs/46756388178) completed successfully after detecting the active validation run. It will not start duplicate validation or Global Analysis while those runs are active.
 - Official inventory manifest remains 50/785 (6.37%); no new candidate batch has been aggregated. Preserve this as the official progress until the aggregator commits and validates new offsets.
 - Note: Global Analysis run 46756249189 was dispatched before the new explicit completion-handoff step was added, so after it completes the next runner invocation must verify its artifact and dispatch workers. The new validation run also has the explicit handoff; Autonomous Runner checks active Global Analysis before dispatching anything duplicate.
+
+
+## Handoff — Hardened zero-pending inventory recovery (2026-12-04)
+
+### Verified result
+- Current branch: `datascrip`; latest inspected HEAD at checkpoint: `6fa6a04e2ccf8dfb5914bda5e3877f8781f6a5dd`.
+- Original failure [47256832172](https://github.com/ayabenz/nav2015-agent/actions/runs/47256832172) was caused by treating 0 pending candidates as a planner error. The first retry [47257611937](https://github.com/ayabenz/nav2015-agent/actions/runs/47257611937) then exposed zero-ZIP assumptions in merge and summary generation. All three paths have been repaired with regression tests.
+- NAV Agent Tests [47258102973](https://github.com/ayabenz/nav2015-agent/actions/runs/47258102973): 274 passed, 1 skipped.
+- Extended Validation [47258200434](https://github.com/ayabenz/nav2015-agent/actions/runs/47258200434): success.
+- Final Hardened Inventory [47258327706](https://github.com/ayabenz/nav2015-agent/actions/runs/47258327706): success; 785/785 completed, 0 remaining. Workers were skipped because there was no pending tracing work.
+- The summary builder preserved the prior detailed metrics after validating both fingerprints, candidate coverage, registry statuses, report paths and report files. It did not fabricate trace evidence or retrace candidates.
+
+### Next action
+- No further Hardened rerun is needed for this fingerprint. Keep the 785/785 manifest and verified summary as the current checkpoint. On a future source/fingerprint change, let Autonomous Runner perform the normal validation → Global Analysis reuse/rebuild → Hardened inventory sequence.
+- For any later failure, inspect the exact failed step before retrying; do not force `skip_completed_candidate=false` unless a deliberate full retrace is intended.

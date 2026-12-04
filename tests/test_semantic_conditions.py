@@ -263,3 +263,40 @@ def test_unqualified_dotted_field_is_not_misparsed_as_record_variable_access():
     assert field["variable"] == "Rec"
     assert field["field"] == "Gen. Bus. Posting Group"
     assert field["resolution"] == "resolved"
+
+
+def test_field_value_condition_explanation_resolves_more_than_128_fields():
+    field_lines = "\n".join(
+        f"    {{ {index}; ; Field{index}; Integer }}"
+        for index in range(130)
+    )
+    table_source = (
+        "OBJECT Table 50063 Large Condition Table\n{\n  FIELDS\n  {\n"
+        + field_lines
+        + "\n  }\n}\n"
+    )
+    table = parse_table_metadata(table_source, "Table_50063.txt")
+    variables = parse_record_variables("R : Record 50063;")
+    expression = " OR ".join(
+        f"R.Field{index} = {index}" for index in range(130)
+    )
+    node = {
+        "type": "if",
+        "condition": expression,
+        "true_branch": None,
+        "false_branch": None,
+    }
+
+    enrich_control_flow(node, variables, {50063: table})
+    explanation = node["condition_explanation"]
+
+    assert explanation["type"] == "boolean"
+    assert explanation["operator"] == "OR"
+    assert len(explanation["operands"]) == 130
+    assert all(
+        operand["left"]["kind"] == "field_reference"
+        and operand["left"]["resolution"] == "resolved"
+        and operand["right"]["kind"] == "numeric_literal"
+        for operand in explanation["operands"]
+    )
+    assert explanation["evaluated"] is False

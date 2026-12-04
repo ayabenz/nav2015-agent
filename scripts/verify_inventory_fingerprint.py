@@ -4,10 +4,11 @@ import argparse
 import hashlib
 import subprocess
 
-# Only semantic analysis inputs are read from the checked-out revision.
+# Fingerprint source inputs and analysis code/config only; generated SQLite indexes are
+# rebuilt per run and must never contribute their own prior blob SHA to the fingerprint.
 FIXED_PATHS = (
     "data/input/datascrip/datascrip.zip",
-    "data/depgraph/datascrip/depgraph.db",
+    "data/input/original/original.zip",
     "pyproject.toml",
 )
 

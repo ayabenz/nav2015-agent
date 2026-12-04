@@ -353,6 +353,13 @@ jobs:
                 });
               }
               if (completed.conclusion !== "success") {
+                if (completed.name === "NAV Datascrip Global Business Process Analysis") {
+                  if (!(await isActive(workflows.incremental))) {
+                    await dispatch(workflows.incremental, { mode: "incremental" });
+                    core.warning("Global Analysis could not validate Incremental Analysis indexes; dispatched Incremental Source Analysis to rebuild them.");
+                    return;
+                  }
+                }
                 await reportFailure(completed);
                 core.setFailed(`${completed.name} concluded ${completed.conclusion}; pipeline paused for diagnosis.`);
                 return;

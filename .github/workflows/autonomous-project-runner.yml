@@ -76,6 +76,9 @@ jobs:
               /^scripts\/validate_extended_entrypoints\.py$/,
               /^tests\/test_codeunit_audit\.py$/,
               /^tests\/test_procedure_index_validation\.py$/,
+              /^tests\/test_control_flow\.py$/,
+              /^tests\/test_condition_expression\.py$/,
+              /^tests\/test_semantic_conditions\.py$/,
               /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/,
             ];
             const inventoryRelevantPaths = [

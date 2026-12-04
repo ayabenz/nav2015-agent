@@ -61,7 +61,9 @@ jobs:
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
+          restore-keys: |
+            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
 
       - name: Validate restored symbol index and dependency graph
         id: index_validation
@@ -149,7 +151,7 @@ jobs:
           }
           target = Path("data/analysis-index-manifest.json")
           target.parent.mkdir(parents=True, exist_ok=True)
-          target.write_text(json.dumps(manifest, indent=2) + "\\n")
+          target.write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
           PY
 
@@ -161,7 +163,7 @@ jobs:
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
 
       - name: Restore immutable Global Analysis computation cache
         id: global_cache

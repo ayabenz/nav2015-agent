@@ -24,7 +24,7 @@ jobs:
       - name: Checkout exact source revision
         uses: actions/checkout@v6
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: Set up Python
@@ -52,13 +52,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/nav-source-objects
-          key: nav-source-objects-v1-\${{ steps.source.outputs.sha256 }}
+          key: nav-source-objects-v1-${{ steps.source.outputs.sha256 }}
 
       - name: Build per-object snapshot on cache miss
         if: steps.cache.outputs.cache-hit != 'true'
         env:
-          EXPECTED_SOURCE_SHA256: \${{ steps.source.outputs.sha256 }}
-          SOURCE_COMMIT_SHA: \${{ github.sha }}
+          EXPECTED_SOURCE_SHA256: ${{ steps.source.outputs.sha256 }}
+          SOURCE_COMMIT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           python -u scripts/tests/nav_source_object_cache.py build \
@@ -69,7 +69,7 @@ jobs:
 
       - name: Verify source-object snapshot
         env:
-          EXPECTED_SOURCE_SHA256: \${{ steps.source.outputs.sha256 }}
+          EXPECTED_SOURCE_SHA256: ${{ steps.source.outputs.sha256 }}
         run: |
           set -euo pipefail
           python -u scripts/tests/nav_source_object_cache.py verify \
@@ -82,8 +82,8 @@ jobs:
           {
             echo "## NAV Datascrip Source Object Cache"
             echo "- Commit: \`$GITHUB_SHA\`"
-            echo "- Source SHA-256: \`\${{ steps.source.outputs.sha256 }}\`"
-            echo "- Cache hit: \`\${{ steps.cache.outputs.cache-hit }}\`"
+            echo "- Source SHA-256: \`${{ steps.source.outputs.sha256 }}\`"
+            echo "- Cache hit: \`${{ steps.cache.outputs.cache-hit }}\`"
             if [ -f .cache/nav-source-objects/manifest.json ]; then
               python - <<'PY'
           import json

@@ -48,10 +48,11 @@ def _run_worker(
 ) -> dict[str, Any]:
     started = time.perf_counter()
     stop = threading.Event()
+    current_stage = {"name": "initializing"}
 
     def heartbeat() -> None:
-        while not stop.wait(30):
-            _log_event("worker_heartbeat", f"worker_{worker_id}", elapsed_seconds=round(time.perf_counter() - started, 1), objects=len(source_items))
+        while not stop.wait(15):
+            _log_event("worker_heartbeat", f"worker_{worker_id}", current_stage=current_stage["name"], elapsed_seconds=round(time.perf_counter() - started, 1), objects_assigned=len(source_items))
 
     _log_event("worker_started", f"worker_{worker_id}", objects=len(source_items))
     monitor = threading.Thread(target=heartbeat, daemon=True)
@@ -59,8 +60,16 @@ def _run_worker(
     try:
         graph = _open_graph(graph_path)
         try:
+            current_stage["name"] = "discover_source_entrypoints"
+            _log_event("worker_stage_started", current_stage["name"], worker_id=worker_id, objects=len(source_items))
             source = discover_source_entrypoints(source_items=source_items)
+            _log_event("worker_stage_completed", current_stage["name"], worker_id=worker_id, entries=source.get("entrypoint_count", 0))
+            current_stage["name"] = "discover_entrypoint_bodies"
+            _log_event("worker_stage_started", current_stage["name"], worker_id=worker_id, objects=len(source_items))
             bodies = discover_entrypoint_bodies(source_items=source_items)
+            _log_event("worker_stage_completed", current_stage["name"], worker_id=worker_id, entries=bodies.get("entry_body_count", 0))
+            current_stage["name"] = "discover_extended_entrypoints"
+            _log_event("worker_stage_started", current_stage["name"], worker_id=worker_id, objects=len(source_items))
             extended = discover_extended_entrypoints(
                 graph=graph,
                 source_items=source_items,
@@ -69,6 +78,7 @@ def _run_worker(
             )
         finally:
             graph.close()
+        _log_event("worker_stage_completed", current_stage["name"], worker_id=worker_id, counts={key: len(value) for key, value in extended.items() if isinstance(value, list)})
         _log_event("worker_completed", f"worker_{worker_id}", objects=len(source_items), elapsed_seconds=round(time.perf_counter() - started, 3))
         return {"source_entrypoints": source, "entrypoint_bodies": bodies, "extended_entrypoints": extended}
     except BaseException as exc:
@@ -224,14 +234,31 @@ def main() -> int:
             raise SystemExit(f"Source root not found: {root}")
 
     overall_started = time.perf_counter()
+    main_stage = {"name": "source_archive_read"}
+    heartbeat_stop = threading.Event()
+
+    def main_heartbeat() -> None:
+        while not heartbeat_stop.wait(15):
+            _log_event("benchmark_heartbeat", main_stage["name"], elapsed_seconds=round(time.perf_counter() - overall_started, 1))
+
+    heartbeat_thread = threading.Thread(target=main_heartbeat, daemon=True)
+    heartbeat_thread.start()
     _log_event("benchmark_started", "source_archive_read", worker_count=WORKER_COUNT)
     read_started = time.perf_counter()
-    archive_items = [item for root in source_roots for item in _source_files(root)]
+    archive_items = []
+    for root in source_roots:
+        _log_event("source_root_read_started", "source_archive_read", source_root=root)
+        for item in _source_files(root):
+            archive_items.append(item)
+            _log_event("source_txt_member_read_completed", "source_archive_read", member=item[1], member_index=len(archive_items))
     if not archive_items:
         raise SystemExit("No NAV TXT source files were found in the source archive.")
     # Split combined TXT members into independent NAV OBJECT blocks in memory.
     source_items: list[tuple[str, str, str]] = []
-    for display_path, source_label, member_text in archive_items:
+    main_stage["name"] = "split_nav_objects"
+    _log_event("object_split_started", main_stage["name"], txt_members=len(archive_items))
+    for member_index, (display_path, source_label, member_text) in enumerate(archive_items, 1):
+        member_object_count = 0
         for match, object_text in split_objects(member_text):
             header = OBJECT_RE.match(match.group(0).strip())
             if not header:
@@ -242,6 +269,10 @@ def main() -> int:
             identity = f"{display_path}::{object_type} {object_id}::LINE_OFFSET::{original_line_offset}"
             label = f"{source_label}::{object_type} {object_id}"
             source_items.append((identity, label, object_text))
+            member_object_count += 1
+            if len(source_items) % 250 == 0:
+                _log_event("object_split_progress", main_stage["name"], objects_split=len(source_items), current_member=source_label)
+        _log_event("source_txt_member_split_completed", main_stage["name"], member=source_label, objects=member_object_count, member_index=member_index)
     if not source_items:
         raise SystemExit("No NAV OBJECT blocks were found in the TXT source archive.")
     read_seconds = time.perf_counter() - read_started
@@ -250,10 +281,14 @@ def main() -> int:
                elapsed_seconds=round(read_seconds, 3))
 
     catalog_started = time.perf_counter()
+    main_stage["name"] = "global_metadata_catalog"
+    _log_event("global_metadata_catalog_started", main_stage["name"], objects=len(source_items))
     table_catalog, query_catalog = build_entrypoint_source_catalog(source_items)
     catalog_seconds = time.perf_counter() - catalog_started
     _log_event("global_metadata_catalog_completed", "global_metadata_catalog", tables=len(table_catalog), queries=len(query_catalog), elapsed_seconds=round(catalog_seconds, 3))
 
+    main_stage["name"] = "partition_objects"
+    _log_event("object_partition_started", main_stage["name"], objects=len(source_items), worker_count=WORKER_COUNT)
     shards: list[list[tuple[str, str, str]]] = [[] for _ in range(WORKER_COUNT)]
     shard_bytes = [0] * WORKER_COUNT
     # Greedy largest-first assignment balances workers by source payload size,
@@ -274,6 +309,7 @@ def main() -> int:
         raise SystemExit(f"Object partition mismatch: assigned={assigned}, source={len(source_items)}")
     _log_event("six_worker_dispatch_started", "parallel_source_processing", worker_count=WORKER_COUNT, objects=len(source_items), shard_object_counts=[len(shard) for shard in shards], shard_bytes=shard_bytes)
 
+    main_stage["name"] = "six_worker_processing"
     parallel_started = time.perf_counter()
     worker_results: list[dict[str, Any]] = []
     with ProcessPoolExecutor(max_workers=WORKER_COUNT) as executor:
@@ -286,7 +322,10 @@ def main() -> int:
     parallel_seconds = time.perf_counter() - parallel_started
     _log_event("six_worker_processing_completed", "parallel_source_processing", elapsed_seconds=round(parallel_seconds, 3))
 
+    main_stage["name"] = "merge_worker_results"
+    _log_event("merge_started", main_stage["name"], worker_results=len(worker_results))
     results = _merge(worker_results, graph_path)
+    _log_event("merge_completed", main_stage["name"], counts=_counts(results))
     total_seconds = time.perf_counter() - overall_started
     report = {
         "schema_version": 2,
@@ -325,6 +364,8 @@ def main() -> int:
     output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     print(f"Benchmark report: {output_path}", flush=True)
+    heartbeat_stop.set()
+    heartbeat_thread.join(timeout=2)
     return 0
 
 

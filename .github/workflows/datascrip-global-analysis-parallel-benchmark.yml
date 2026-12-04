@@ -2,18 +2,6 @@ name: NAV Datascrip Global Analysis Parallel Benchmark
 
 on:
   workflow_dispatch:
-    inputs:
-      workers:
-        description: "Number of isolated worker processes (2-6)"
-        required: true
-        type: choice
-        options:
-          - "2"
-          - "3"
-          - "4"
-          - "5"
-          - "6"
-        default: "3"
 
 permissions:
   contents: read
@@ -25,7 +13,7 @@ concurrency:
 
 jobs:
   benchmark:
-    name: Compare serial and parallel global source scans
+    name: Read archive once and process with six workers
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -43,7 +31,15 @@ jobs:
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "Benchmark source commit: $SOURCE_SHA"
           test -s data/input/datascrip/datascrip.zip
-          python -m zipfile -t data/input/datascrip/datascrip.zip
+          python - <<'PY'
+          from zipfile import ZipFile
+          archive = "data/input/datascrip/datascrip.zip"
+          with ZipFile(archive) as source:
+              txt_count = sum(1 for item in source.infolist() if item.filename.lower().endswith(".txt"))
+          if txt_count == 0:
+              raise SystemExit("Source archive contains no NAV TXT objects.")
+          print(f"ZIP central directory validated; {txt_count} TXT entries will be read once by the six-worker benchmark.")
+          PY
 
       - name: Compute canonical Global Analysis fingerprint
         id: fingerprint
@@ -106,11 +102,10 @@ jobs:
           print("Fingerprint, checksums, SQLite integrity and required schemas validated.")
           PY
 
-      - name: Run serial versus parallel benchmark
+      - name: Read source archive once and process six disjoint shards
         env:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
-          WORKER_COUNT: ${{ inputs.workers }}
         run: |
           set -euo pipefail
           echo "Source commit: $SOURCE_SHA"
@@ -118,7 +113,6 @@ jobs:
           python -u scripts/benchmark_global_analysis_parallel.py \
             --source-root data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
-            --workers "$WORKER_COUNT" \
             --output-dir benchmark-output
 
       - name: Add benchmark provenance

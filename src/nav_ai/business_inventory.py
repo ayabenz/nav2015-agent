@@ -20,6 +20,7 @@ from .entrypoint_extended import discover_extended_entrypoints, map_job_queue_sn
 from .object_coverage import build_object_entrypoint_coverage
 from .invocation_graph import build_invocation_graph, summarize_invocation_coverage
 from .parser import parse_nav_text
+from .global_analysis_parallel import build_parallel_entrypoint_evidence
 
 
 def _slug(value: str) -> str:
@@ -511,6 +512,7 @@ def generate_business_process_inventory(
     global_analysis_dir: str | Path | None = None,
     global_analysis_only: bool = False,
     expected_global_fingerprint: str | None = None,
+    parallel_global_analysis: bool = False,
 ) -> dict[str, Any]:
     """Map candidates, trace each one, and write a complete evidence inventory."""
     if not source_roots:
@@ -610,39 +612,46 @@ def generate_business_process_inventory(
         mapping["cluster_count"] = len(filtered_clusters)
         mapping["similarities"] = filtered_similarities
         progress(f"loaded candidate catalog and selected {len(selected_candidates)} candidates without remapping")
+    source_analysis_execution = None
     if include_global_analysis:
-        progress("scanning source-declared entrypoints")
-        entrypoints = discover_source_entrypoints(source_roots)
-        progress(f"source-declared entrypoints complete: {len(entrypoints.get('entries', []))}")
-        progress("extracting individual entrypoint bodies")
-        entrypoint_bodies = discover_entrypoint_bodies(source_roots)
-        progress(f"entrypoint body extraction complete: {len(entrypoint_bodies.get('entries', []))}")
+        if parallel_global_analysis:
+            progress("starting single-read six-worker source entrypoint analysis")
+            entrypoints, entrypoint_bodies, extended_entrypoints, source_analysis_execution = (
+                build_parallel_entrypoint_evidence(graph, source_roots, progress=progress)
+            )
+        else:
+            progress("scanning source-declared entrypoints")
+            entrypoints = discover_source_entrypoints(source_roots)
+            progress(f"source-declared entrypoints complete: {len(entrypoints.get('entries', []))}")
+            progress("extracting individual entrypoint bodies")
+            entrypoint_bodies = discover_entrypoint_bodies(source_roots)
+            progress(f"entrypoint body extraction complete: {len(entrypoint_bodies.get('entries', []))}")
+            progress("scanning extended entrypoints, typed RUN, subscribers, queues and field triggers")
+            extended_entrypoints = discover_extended_entrypoints(source_roots, graph)
+            progress(f"extended entrypoint scan complete: {len(extended_entrypoints.get('table_field_triggers', []))} field triggers")
         progress("mapping entrypoint CALL graphs")
         entrypoint_call_mapping = map_entrypoint_calls(graph, entrypoint_bodies, max_depth=max_depth, max_nodes=max_nodes)
-        progress("scanning extended entrypoints, typed RUN, subscribers, queues and field triggers")
-        extended_entrypoints = discover_extended_entrypoints(source_roots, graph)
-        progress(f"extended entrypoint scan complete: {len(extended_entrypoints.get('table_field_triggers', []))} field triggers")
         if job_queue_snapshot is not None:
             extended_entrypoints["job_queue_configuration_snapshot"] = map_job_queue_snapshot(job_queue_snapshot, graph)
         field_trigger_bodies = {"entries": extended_entrypoints["table_field_triggers"]}
         extended_entrypoints["table_field_trigger_call_mapping"] = map_entrypoint_calls(graph, field_trigger_bodies, max_depth=max_depth, max_nodes=max_nodes)
-        (output / "extended_entrypoints.json").write_text(json.dumps(extended_entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output / "entrypoint_call_mapping.json").write_text(json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "extended_entrypoints.json").write_text(json.dumps(extended_entrypoints, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        (output / "entrypoint_call_mapping.json").write_text(json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
         progress("building unified static invocation graph")
         invocation_graph = build_invocation_graph(graph, source_entrypoints=entrypoints, extended_entrypoints=extended_entrypoints, entrypoint_call_mapping=entrypoint_call_mapping, max_depth=max_depth, max_nodes=max_nodes)
         invocation_coverage = summarize_invocation_coverage(invocation_graph)
-        (output / "invocation_graph.json").write_text(json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output / "invocation_coverage.json").write_text(json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "invocation_graph.json").write_text(json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        (output / "invocation_coverage.json").write_text(json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
         progress(f"invocation graph complete: {invocation_graph['edge_count']} edges, {invocation_graph['root_count']} possible roots, {invocation_graph['unresolved_count']} unresolved references")
         progress("building company-wide object entrypoint coverage")
         object_coverage = build_object_entrypoint_coverage(graph, source_entrypoints=entrypoints, extended_entrypoints=extended_entrypoints, entrypoint_call_mapping=entrypoint_call_mapping, invocation_graph=invocation_graph)
-        (output / "object_entrypoint_coverage.json").write_text(json.dumps(object_coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "object_entrypoint_coverage.json").write_text(json.dumps(object_coverage, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
         progress(f"object coverage complete: {object_coverage['objects_with_entrypoint_evidence']}/{object_coverage['object_count']} indexed objects have static entrypoint evidence")
-        (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
         progress("tracing source-declared entrypoints")
         entrypoint_traces = trace_entrypoint_graph(graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes)
-        (output / "entrypoint_traces.json").write_text(json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "entrypoint_traces.json").write_text(json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
         progress("building reusable shared CALL index")
         call_adjacency: dict[str, list[str]] = {}
         for src_node, dst_node in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
@@ -651,7 +660,8 @@ def generate_business_process_inventory(
         (output / "call_graph_index.json").write_text(json.dumps({
             "call_adjacency": call_adjacency,
             "known_procedure_nodes": sorted(known_procedure_nodes),
-        }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        }, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+
     else:
         if global_analysis_dir is None:
             raise ValueError("Candidate-only inventory requires --global-analysis-dir; refusing to rebuild or silently omit global analysis.")
@@ -715,6 +725,7 @@ def generate_business_process_inventory(
             "call_graph_caller_count": len(call_adjacency),
             "known_procedure_count": len(known_procedure_nodes),
             "runtime_evaluated": False,
+            "source_analysis_execution": source_analysis_execution,
         }
         (output / "global_analysis_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("global analysis artifacts completed; candidate tracing intentionally not started")

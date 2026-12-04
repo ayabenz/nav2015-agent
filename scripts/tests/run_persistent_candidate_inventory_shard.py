@@ -128,7 +128,10 @@ def main() -> int:
                     return cached_status
                 with print_lock:
                     print(f"{prefix} CACHE_REJECTED reason={reason}; recomputing", flush=True)
-            elif cache_result != "MISS":
+            elif cache_result == "MISS":
+                with print_lock:
+                    print(f"{prefix} CACHE_MISS; executing inventory", flush=True)
+            else:
                 with print_lock:
                     print(f"{prefix} CACHE_UNKNOWN result={cache_result!r}; recomputing", flush=True)
         except (subprocess.CalledProcessError, OSError) as exc:

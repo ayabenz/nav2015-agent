@@ -48,7 +48,7 @@ runs:
         echo "Canonical NAV source-object cache key: $CACHE_KEY"
     - name: Restore exact source-object cache
       id: restore
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: ${{ inputs.cache-dir }}
         key: ${{ steps.source.outputs.cache_key }}
@@ -99,7 +99,7 @@ runs:
         echo "ready=true" >> "$GITHUB_OUTPUT"
     - name: Save source-object snapshot under canonical fingerprint key
       if: (steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success') && steps.verify.outputs.ready == 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v6
       continue-on-error: true
       with:
         path: ${{ inputs.cache-dir }}

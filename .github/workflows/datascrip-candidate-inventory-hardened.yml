@@ -163,7 +163,18 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.prepare.outputs.source_sha }}
+          # Local composite actions and workflow tooling must come from the workflow commit.
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Restore exact source archive selected by candidate planning
+        env:
+          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$SOURCE_COMMIT_SHA"
+          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+          test -s data/input/datascrip/datascrip.zip
 
       - uses: actions/setup-python@v6
         with:
@@ -218,17 +229,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.prepare.outputs.source_sha }}
+          # Keep local actions and worker tooling aligned with this workflow run.
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Verify exact immutable source revision
+      - name: Restore and verify exact immutable source archive
         env:
           EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin "$EXPECTED_SOURCE_SHA"
-          git checkout --detach "$EXPECTED_SOURCE_SHA"
-          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git show "$EXPECTED_SOURCE_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
           test -s data/input/datascrip/datascrip.zip
 
       - name: Restore and verify source-object cache in this worker

@@ -104,6 +104,8 @@ def audit_codeunit_9180(
     original_names = normalize(original["procedures"])
     graph_names = normalize(item["name"] for item in graph_procedures)
 
+    source_not_indexed = sorted(datascrip_names - graph_names)
+    graph_not_in_source = sorted(graph_names - datascrip_names)
     return {
         "object": object_node,
         "datascrip_source": datascrip,
@@ -118,10 +120,11 @@ def audit_codeunit_9180(
                 "original_only": sorted(original_names - datascrip_names),
             },
             "datascrip_vs_graph": {
-                "source_not_indexed": sorted(datascrip_names - graph_names),
-                "graph_not_in_source": sorted(graph_names - datascrip_names),
+                "source_not_indexed": source_not_indexed,
+                "graph_not_in_source": graph_not_in_source,
             },
         },
+        "graph_matches_source": not source_not_indexed and not graph_not_in_source,
         "runtime_invoked": False,
         "execution_order_proven": False,
     }
@@ -193,6 +196,11 @@ def main() -> int:
         f"Graph={result['graph']['procedure_count']}"
     )
     print(f"Wrote {json_path} and {markdown_path}")
+    if not result["graph_matches_source"]:
+        missing = result["comparison"]["datascrip_vs_graph"]["source_not_indexed"]
+        extra = result["comparison"]["datascrip_vs_graph"]["graph_not_in_source"]
+        print(f"Procedure-index mismatch: source_not_indexed={len(missing)}, graph_not_in_source={len(extra)}")
+        return 1
     return 0
 
 

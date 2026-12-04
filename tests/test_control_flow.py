@@ -64,3 +64,29 @@ def test_absolute_source_line_offset_is_applied_recursively():
     assert node["condition_span"]["line_start"] == 121
     assert node["true_branch"]["line_start"] == 122
     assert node["false_branch"]["line_start"] == 124
+
+
+def test_case_parser_accepts_more_than_128_arms():
+    arms = "\n".join(f"  {index}: Handle{index}();" for index in range(130))
+    result = analyze_control_flow(f"CASE Status OF\n{arms}\nEND;")
+    node = result["nodes"][0]
+
+    assert node["type"] == "case"
+    assert len(node["arms"]) == 130
+    assert result["diagnostics"] == []
+
+
+def test_else_if_parser_accepts_more_than_20_nested_branches():
+    source = " ELSE ".join(
+        f"IF Condition{index} THEN Handle{index}();" for index in range(130)
+    ) + " ELSE Fallback();"
+    result = analyze_control_flow(source)
+    node = result["nodes"][0]
+    branch_count = 0
+    while node and node["type"] == "if":
+        branch_count += 1
+        node = node["false_branch"]
+
+    assert branch_count == 130
+    assert node["source"] == "Fallback();"
+    assert result["diagnostics"] == []

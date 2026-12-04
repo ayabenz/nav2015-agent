@@ -30,6 +30,100 @@ jobs:
       - name: Install project and validation dependencies
         run: python -m pip install -e ".[dev]"
 
+      - name: Compute canonical analysis source fingerprint
+        id: source-fingerprint
+        run: |
+          set -euo pipefail
+          echo "value=$(python scripts/verify_inventory_fingerprint.py)" >> "$GITHUB_OUTPUT"
+
+      - name: Locate matching Incremental Analysis index artifact
+        id: indexes
+        uses: actions/github-script@v8
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
+        with:
+          script: |
+            const expected = process.env.EXPECTED_SOURCE_FINGERPRINT;
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "nav-incremental-analysis.yml",
+              branch: "datascrip",
+              status: "success",
+              per_page: 100
+            });
+            const expectedName = "nav-datascrip-analysis-indexes-" + expected;
+            for (const run of runs) {
+              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                per_page: 100
+              });
+              const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
+              if (artifact) {
+                core.setOutput("run_id", String(run.id));
+                core.setOutput("artifact_name", artifact.name);
+                core.notice("Using fingerprint-matched Incremental Analysis artifact from run " + run.id);
+                return;
+              }
+            }
+            core.setFailed("No successful Incremental Analysis artifact matches source fingerprint " + expected + ". Run NAV Incremental Source Analysis before validation.");
+
+      - name: Download fingerprint-matched analysis indexes
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ steps.indexes.outputs.artifact_name }}
+          run-id: ${{ steps.indexes.outputs.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: analysis-indexes
+
+      - name: Verify and install fingerprint-matched symbol index and dependency graph
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import shutil
+          import sqlite3
+          from pathlib import Path
+
+          expected = os.environ["EXPECTED_SOURCE_FINGERPRINT"]
+          root = Path("analysis-indexes")
+          manifest = json.loads((root / "analysis-index-manifest.json").read_text(encoding="utf-8"))
+          if manifest.get("source_fingerprint") != expected:
+              raise SystemExit("Incremental Analysis manifest source fingerprint mismatch")
+          specs = {
+              "symbol_index": ("data/search/datascrip/search.db", {"symbols"}),
+              "dependency_graph": ("data/depgraph/datascrip/depgraph.db", {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+          }
+          for name, (destination, required_tables) in specs.items():
+              record = manifest.get("artifacts", {}).get(name)
+              if not record or record.get("source_fingerprint") != expected:
+                  raise SystemExit(f"Missing or mismatched {name} artifact manifest entry")
+              relative = Path(record["path"]).relative_to("data")
+              source = root / relative
+              if not source.is_file():
+                  raise SystemExit(f"Missing artifact database: {source}")
+              digest = hashlib.sha256(source.read_bytes()).hexdigest()
+              if digest != record.get("sha256"):
+                  raise SystemExit(f"{name} SHA-256 mismatch")
+              with sqlite3.connect(source) as db:
+                  if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                      raise SystemExit(f"{name} SQLite integrity check failed")
+                  tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                  if not required_tables.issubset(tables):
+                      raise SystemExit(f"{name} missing tables: {sorted(required_tables - tables)}")
+              target = Path(destination)
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, target)
+              print(f"Installed {name}: sha256={digest}")
+          PY
+
       - name: Run focused unit tests
         run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py tests/test_codeunit_audit.py
 

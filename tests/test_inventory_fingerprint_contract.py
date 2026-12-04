@@ -51,3 +51,14 @@ def test_candidate_trace_overlay_is_pinned_to_the_same_run_commit():
     block = workflow[start:end]
     assert "ref: ${{ github.sha }}" in block
     assert "ref: datascrip" not in block
+
+def test_runner_required_paths_match_verifier_fixed_paths():
+    verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    fixed = re.search(r"FIXED_PATHS = \\((.*?)\\)", verifier, re.DOTALL)
+    assert fixed is not None
+    start = runner.index("async function inventoryFingerprint")
+    end = runner.index("async function findIncrementalArtifact", start)
+    function = runner[start:end]
+    for path in re.findall(r'"([^"]+)"', fixed.group(1)):
+        assert f'"{path}"' in function

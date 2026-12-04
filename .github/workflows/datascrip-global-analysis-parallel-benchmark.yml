@@ -38,15 +38,7 @@ jobs:
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "Benchmark source commit: $SOURCE_SHA"
           test -s datascrip-src/data/input/datascrip/datascrip.zip
-          python - <<'PY'
-          from zipfile import ZipFile
-          archive = "datascrip-src/data/input/datascrip/datascrip.zip"
-          with ZipFile(archive) as source:
-              txt_count = sum(1 for item in source.infolist() if item.filename.lower().endswith(".txt"))
-          if txt_count == 0:
-              raise SystemExit("Source archive contains no NAV TXT objects.")
-          print(f"ZIP central directory validated; {txt_count} TXT entries will be read once by the six-worker benchmark.")
-          PY
+          echo "Source ZIP exists; source-object snapshot verification follows after Python setup."
 
       - name: Compute canonical Global Analysis fingerprint
         id: fingerprint
@@ -63,6 +55,20 @@ jobs:
 
       - name: Install NAV AI project
         run: python -m pip install -e "datascrip-src[dev]"
+
+      - name: Restore or build verified NAV source-object cache
+        id: source_object_cache
+        uses: ./datascrip-src/.github/actions/restore-nav-source-object-cache
+        with:
+          source-zip: datascrip-src/data/input/datascrip/datascrip.zip
+
+      - name: Select cached NAV source-object directory
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT=".cache/nav-source-objects/objects"
+          test -d "$SOURCE_ROOT"
+          echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
+          echo "Benchmark will process the verified per-object snapshot: $SOURCE_ROOT"
 
       - name: Restore matching Incremental Analysis indexes
         id: indexes
@@ -117,8 +123,8 @@ jobs:
           set -euo pipefail
           echo "Source commit: $SOURCE_SHA"
           echo "Source fingerprint: $SOURCE_FINGERPRINT"
-          python -u scripts/benchmark_global_analysis_object_parallel.py \
-            --source-root datascrip-src/data/input/datascrip/datascrip.zip \
+          python -u datascrip-src/scripts/benchmark_global_analysis_object_parallel.py \
+            --source-root "$NAV_SOURCE_ROOT" \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir benchmark-output
 

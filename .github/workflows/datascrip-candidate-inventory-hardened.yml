@@ -180,6 +180,7 @@ jobs:
           tar -czf nav-candidate-python-env.tar.gz .venv
 
       - name: Build or restore verified source-object cache once for all workers
+        if: needs.prepare.outputs.pending_count != '0'
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 

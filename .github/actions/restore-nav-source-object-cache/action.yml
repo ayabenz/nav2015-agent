@@ -12,13 +12,13 @@ inputs:
 outputs:
   source-sha256:
     description: SHA-256 of the source ZIP.
-    value: \${{ steps.source.outputs.sha256 }}
+    value: ${{ steps.source.outputs.sha256 }}
   cache-hit:
     description: Whether an exact source snapshot cache was restored and validated.
-    value: \${{ steps.restore.outputs.cache-hit }}
+    value: ${{ steps.restore.outputs.cache-hit }}
   cache-dir:
     description: Directory containing the restored source-object snapshot.
-    value: \${{ inputs.cache-dir }}
+    value: ${{ inputs.cache-dir }}
 runs:
   using: composite
   steps:
@@ -26,7 +26,7 @@ runs:
       id: source
       shell: bash
       env:
-        SOURCE_ZIP: \${{ inputs.source-zip }}
+        SOURCE_ZIP: ${{ inputs.source-zip }}
       run: |
         set -euo pipefail
         test -s "$SOURCE_ZIP"
@@ -37,14 +37,14 @@ runs:
       id: restore
       uses: actions/cache/restore@v4
       with:
-        path: \${{ inputs.cache-dir }}
-        key: nav-source-objects-v1-\${{ steps.source.outputs.sha256 }}
+        path: ${{ inputs.cache-dir }}
+        key: nav-source-objects-v1-${{ steps.source.outputs.sha256 }}
     - name: Verify restored source-object snapshot
       if: steps.restore.outputs.cache-hit == 'true'
       shell: bash
       env:
-        CACHE_DIR: \${{ inputs.cache-dir }}
-        EXPECTED_SOURCE_SHA256: \${{ steps.source.outputs.sha256 }}
+        CACHE_DIR: ${{ inputs.cache-dir }}
+        EXPECTED_SOURCE_SHA256: ${{ steps.source.outputs.sha256 }}
       run: |
         set -euo pipefail
         python scripts/tests/nav_source_object_cache.py verify \

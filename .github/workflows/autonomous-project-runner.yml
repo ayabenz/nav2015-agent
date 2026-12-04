@@ -9,7 +9,6 @@ on:
       - ".github/workflows/autonomous-project-runner.yml"
       - ".github/workflows/nav-extended-entrypoint-validation.yml"
       - ".github/workflows/datascrip-global-analysis.yml"
-      - ".github/workflows/datascrip-candidate-inventory.yml"
       - ".github/workflows/datascrip-candidate-inventory-hardened.yml"
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
@@ -564,9 +563,6 @@ jobs:
               { id: "nav-extended-entrypoint-validation.yml", label: "Extended entry-point validation" },
               { id: "datascrip-global-analysis.yml", label: "Global Business Process Analysis" },
               { id: "datascrip-candidate-inventory-hardened.yml", label: "Hardened Candidate-Level Business Process Inventory" },
-              { id: "datascrip-candidate-inventory.yml", label: "Legacy Candidate-Level Business Process Inventory (not orchestrated)" },
-              { id: "datascrip-inventory-parallel.yml", label: "Legacy Parallel Inventory (not orchestrated)" },
-              { id: "datascrip-inventory.yml", label: "Legacy Serial Inventory (not orchestrated)" },
               { id: "autonomous-project-runner.yml", label: "Autonomous runner" },
               { id: "opencode-auto-repair.yml", label: "OpenCode auto-repair" }
             ];

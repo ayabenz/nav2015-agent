@@ -42,5 +42,5 @@ def test_full_source_procedure_comparison_reports_missing_and_extra_procedures()
     assert result["passed"] is False
     assert result["missing_procedure_count"] == 1
     assert result["extra_procedure_count"] == 2
-    assert result["missing_objects"] == ["Page 2"]
-    assert result["extra_objects"] == ["Codeunit 3"]
+    assert result["missing_objects"] == ["page 2"]
+    assert result["extra_objects"] == ["codeunit 3"]

@@ -69,9 +69,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            datascrip-src/data/search/datascrip/search.db
-            datascrip-src/data/depgraph/datascrip/depgraph.db
-            datascrip-src/data/analysis-index-manifest.json
+            data/search/datascrip/search.db
+            data/depgraph/datascrip/depgraph.db
+            data/analysis-index-manifest.json
           key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-latest
           restore-keys: |
             nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
@@ -84,15 +84,15 @@ jobs:
           import hashlib, json, os, sqlite3
           from pathlib import Path
           expected = os.environ["EXPECTED_FINGERPRINT"]
-          manifest_path = Path("datascrip-src/data/analysis-index-manifest.json")
+          manifest_path = Path("data/analysis-index-manifest.json")
           if not manifest_path.is_file():
               raise SystemExit("Matching Incremental Analysis index cache is unavailable. Run NAV Incremental Source Analysis first.")
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
           if manifest.get("source_fingerprint") != expected:
               raise SystemExit("Incremental Analysis manifest fingerprint does not match the checked-out source.")
           specs = {
-              "symbol_index": (Path("datascrip-src/data/search/datascrip/search.db"), {"symbols"}),
-              "dependency_graph": (Path("datascrip-src/data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+              "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
+              "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
           }
           for name, (path, required_tables) in specs.items():
               record = manifest.get("artifacts", {}).get(name, {})
@@ -119,7 +119,7 @@ jobs:
           echo "Source fingerprint: $SOURCE_FINGERPRINT"
           python -u scripts/benchmark_global_analysis_object_parallel.py \
             --source-root datascrip-src/data/input/datascrip/datascrip.zip \
-            --graph-db datascrip-src/data/depgraph/datascrip/depgraph.db \
+            --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir benchmark-output
 
       - name: Add benchmark provenance

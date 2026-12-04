@@ -61,26 +61,26 @@ jobs:
               inventory: "datascrip-candidate-inventory-hardened.yml",
               globalAnalysis: "datascrip-global-analysis.yml"
             };
-            const validationRelevantPaths = [
+            const analysisRelevantPaths = [
               /^src\/nav_ai\/.*\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,
               /^data\/input\/original\/original\.zip$/,
               /^scripts\/verify_inventory_fingerprint\.py$/,
+              /^\.github\/workflows\/(nav-incremental-analysis|datascrip-global-analysis)\.yml$/,
+              /^pyproject\.toml$/,
+            ];
+            const validationRelevantPaths = [
+              ...analysisRelevantPaths,
               /^scripts\/audit_codeunit_9180\.py$/,
               /^scripts\/validate_extended_entrypoints\.py$/,
               /^tests\/test_codeunit_audit\.py$/,
               /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/,
-              /^pyproject\.toml$/,
             ];
             const inventoryRelevantPaths = [
-              /^src\/nav_ai\/.*\.py$/,
-              /^data\/input\/datascrip\/datascrip\.zip$/,
-              /^data\/input\/original\/original\.zip$/,
-              /^scripts\/verify_inventory_fingerprint\.py$/,
-              /^\.github\/workflows\/datascrip-(global-analysis|inventory-parallel|candidate-inventory-hardened)\.yml$/,
+              ...analysisRelevantPaths,
+              /^\.github\/workflows\/datascrip-candidate-inventory-hardened\.yml$/,
               /^scripts\/run_candidate_inventory_shard\.py$/,
               /^scripts\/workflows\/(plan_candidate_matrix|validate_reusable_manifests|download_reusable_zips|download_current_run_candidate_zips|merge_candidate_results|inventory_utils|build_candidate_inventory_summary)\.py$/,
-              /^pyproject\.toml$/,
             ];
             const event = context.eventName;
             const completed = context.payload.workflow_run;
@@ -340,8 +340,18 @@ jobs:
                 if (inventoryOutputOnly) {
                   core.notice("Inventory completion published only generated checkpoint/report files; continuing orchestration.");
                 } else if (completed.conclusion === "success" && completed.name !== "NAV Extended Entry-point Runtime Validation") {
-                  core.notice(`Ignoring stale completion for ${completed.name}; relevant source revision changed.`);
-                  return;
+                  const relevantSuccess = comparisonTooLarge || (
+                    completed.name === "NAV Agent Tests"
+                      ? changedSinceRun.some(path => path.startsWith("src/") || path.startsWith("tests/") || path.startsWith("scripts/") || ["pyproject.toml", "requirements.txt"].includes(path))
+                      : completed.name === "NAV Incremental Source Analysis" || completed.name === "NAV Datascrip Global Business Process Analysis"
+                        ? changedSinceRun.some(path => analysisRelevantPaths.some(pattern => pattern.test(path)))
+                        : changedSinceRun.some(path => inventoryRelevantPaths.some(pattern => pattern.test(path)))
+                  );
+                  if (relevantSuccess) {
+                    core.notice(`Ignoring stale completion for ${completed.name}; relevant inputs changed after that run.`);
+                    return;
+                  }
+                  core.notice(`Accepting ${completed.name} evidence; only non-relevant commits followed the run.`);
                 } else if (completed.conclusion !== "success" && !comparisonTooLarge) {
                   const relevantFailure = completed.name === "NAV Agent Tests"
                     ? path => path.startsWith("src/") || path.startsWith("tests/") || path.startsWith("scripts/") || ["pyproject.toml", "requirements.txt"].includes(path)

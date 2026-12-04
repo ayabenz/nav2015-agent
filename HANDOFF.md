@@ -141,3 +141,9 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Immediate next operation: verify Autonomous Runner detects the repaired workflow and dispatches Global Analysis. Do not rerun Incremental Analysis unless fingerprint validation fails.
 - After Global Analysis success, run Hardened Inventory for all 785 candidates at max_nodes=500, then inspect truncation/unresolved/zero-procedure metrics and update the manifest.
 - Do not mark inventory complete based on the historical 150-node 785/785 checkpoint. Runtime-only NAV tests remain externally blocked.
+
+## Cache guard follow-up — 2026-12-04
+
+- The cache restore condition was hardened again in commit `a2ccc35497d362536e7b616a7cf398e6a21dbe21`: manifest validation is unconditional after cache restore and checks manifest presence before reading it. It no longer interprets `cache-hit=false` as a definite cache miss.
+- Incremental run 47298094362 is on the previous commit `f23618c`; it is not authoritative for current HEAD after the follow-up workflow change.
+- Autonomous Runner run 47298448864 is queued on the current HEAD. Inspect its jobs, then verify the matching new Incremental artifact, Global Analysis and 500-node candidate inventory.

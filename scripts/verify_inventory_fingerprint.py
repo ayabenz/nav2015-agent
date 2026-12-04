@@ -13,7 +13,7 @@ FIXED_PATHS = (
 )
 
 
-CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
+CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
 
 
 def calculate_fingerprint() -> str:

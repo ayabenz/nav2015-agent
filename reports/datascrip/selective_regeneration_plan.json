@@ -1,5 +1,11 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "base_source_commit": "b22dfef6e2918604e28b247e31c99faaf7ff5723",
+  "head_source_commit": "5b2ca17fef10cc1d4071f678198b37dc3953f4bb",
+  "source_archive_sha256": "228980fe63cb88587798eb334c759125326c8216709a16d866a6b664400e27a9",
+  "base_source_archive_sha256": "aee307588640bbb2c7da4a75a7a11dc2b695d616869449257d3e722246f4cf05",
+  "dependency_graph": "data/depgraph/datascrip/depgraph.db",
+  "dependency_graph_sha256": "829ec436fec6a6c4393be507b4602b15be14bf06bf19afc39647ba0d362af41c",
   "changed_objects": [
     "Codeunit 1",
     "Codeunit 10",
@@ -9436,7 +9442,6 @@
     "Xmlport 9171",
     "Xmlport 9172"
   ],
-  "dependency_graph": "data/depgraph/datascrip/depgraph.db",
   "regenerated": [
     {
       "folder": "item_batch_post_callers",

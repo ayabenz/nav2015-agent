@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout latest datascrip branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: datascrip
           fetch-depth: 0
@@ -41,7 +41,7 @@ jobs:
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -63,7 +63,7 @@ jobs:
 
       - name: Restore matching Incremental Analysis indexes
         id: indexes
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             data/search/datascrip/search.db
@@ -148,7 +148,7 @@ jobs:
           PY
 
       - name: Upload isolated benchmark report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nav-datascrip-global-parallel-benchmark-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
           path: benchmark-output/parallel_benchmark.json

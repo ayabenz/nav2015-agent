@@ -13,9 +13,14 @@ import json
 import re
 import sqlite3
 import time
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from nav_ai.entrypoint_extended import (
     build_entrypoint_source_catalog,

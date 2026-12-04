@@ -45,7 +45,9 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [ ] Resolve any new code or infrastructure failure within max 3 attempts per failure class.
 - [ ] Publish one canonical test result for the final validated HEAD.
 
-### D. Business-process inventory — priority P1
+#- [x] Verify IF/CASE parser scale: no fixed 20/128 branch cap; tests pass with 130 CASE arms, 130 OR operands, 130 Record.Field comparisons and 130 nested ELSE IF branches. The 500-node candidate trace cap is separate from condition parsing.
+
+## D. Business-process inventory — priority P1
 - [x] Generate candidate inventory and individual bounded trace reports.
 - [x] Add checkpointed per-candidate progress and compact graph indexes.
 - [ ] Rebuild all 785 candidates with the 500-node trace limit, 6 workers × 25 candidates, fingerprinted reuse and checkpoint/resume. The earlier 785/785 result used the 150-node limit and is historical, not final evidence.

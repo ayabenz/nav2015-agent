@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 import concurrent.futures
+import io
 import hashlib
 import json
 import os
 import re
 import time
 from pathlib import Path
+import zipfile
 import urllib.error
 import urllib.request
 
@@ -90,10 +92,20 @@ def download_artifacts_parallel(
         expected_size = (artifact_sizes or {}).get(artifact_id)
         cached = read_cached_artifact("manifests", artifact_id, expected_size=expected_size)
         if cached is not None:
-            return cached
+            try:
+                with zipfile.ZipFile(io.BytesIO(cached)) as archive:
+                    if archive.testzip() is not None:
+                        raise ValueError("cached manifest ZIP failed CRC validation")
+                return cached
+            except (OSError, zipfile.BadZipFile, ValueError):
+                artifact_cache_path("manifests", artifact_id).unlink(missing_ok=True)
+                print(f"[artifact cache] INVALID kind=manifests id={artifact_id}; ZIP validation failed; evicted", flush=True)
         payload = _download_with_retry(artifact_id)
         if expected_size is not None and len(payload) != int(expected_size):
             raise ValueError(f"manifest artifact {artifact_id} size mismatch")
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            if archive.testzip() is not None:
+                raise ValueError(f"manifest artifact {artifact_id} failed ZIP CRC validation")
         write_cached_artifact("manifests", artifact_id, payload)
         return payload
 

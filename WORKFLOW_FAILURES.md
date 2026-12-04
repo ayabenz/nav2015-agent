@@ -28,3 +28,18 @@ A historical failure remains recorded. It is considered superseded only when a l
 - Code failures were fixed before new verification.
 - Push/rebase failures were addressed by later successful workflow runs.
 - New failures are limited to 3 attempts per failure class, with a corrective approach between code attempts.
+
+
+## 2026-12-04 — Hardened inventory zero-pending recovery
+
+- Initial failure: NAV Datascrip Candidate-Level Business Process Inventory - Hardened run [47256832172](https://github.com/ayabenz/nav2015-agent/actions/runs/47256832172), commit `18a825bbb253`, failed in `plan_candidate_matrix.py`. The current candidate checkpoint already had 785/785 completed, but the planner treated an empty pending set with no reusable artifact ZIPs as an error.
+- Repair 1: commit `d7f0e76ddddd` changed zero pending candidates into a valid empty matrix with `pending_count=0`; added `tests/test_plan_candidate_matrix.py`.
+- Follow-on failure: rerun [47257611937](https://github.com/ayabenz/nav2015-agent/actions/runs/47257611937) passed prepare after repair 1, then exposed two downstream assumptions:
+  1. `merge_candidate_results.py` rejected zero ZIPs even when zero candidates were pending. Commits `9bc5425e58bd` and `89112d63692a` added `EXPECTED_PENDING_COUNT` and allow an empty merge only when it is exactly zero. Added `tests/test_merge_candidate_results.py`. Existing completed records are preserved; nonzero pending with no ZIPs still fails.
+  2. `build_candidate_inventory_summary.py` required one candidate ZIP per completed candidate. Old ZIP artifacts had expired/been cleaned while the 785 candidate reports and completed checkpoint remained. Commits `4e60c645e10a`, `959b7f387efd`, and `7e2e3078b167` added guarded reuse of the existing summary only when both fingerprints, 100% catalog coverage, every candidate status/trace status/report mapping, and every report file validate. The existing detailed metrics are preserved; the summary source SHA is synchronized to the current Global Analysis manifest. Added a regression test to `tests/test_candidate_inventory_summary.py`.
+- Verification:
+  - NAV Agent Tests [47258102973](https://github.com/ayabenz/nav2015-agent/actions/runs/47258102973): **274 passed, 1 skipped**.
+  - Extended Entry-point Runtime Validation [47258200434](https://github.com/ayabenz/nav2015-agent/actions/runs/47258200434): success; validation evidence restored from the matching cache.
+  - Hardened Inventory [47258327706](https://github.com/ayabenz/nav2015-agent/actions/runs/47258327706): **success**. Prepare: 785 catalog candidates, 0 pending; workers correctly skipped; aggregate and finalizer succeeded.
+  - Final repository manifest and consolidated summary both verified at 785/785 completed, 0 remaining, Global Analysis fingerprint `32262408504bf1c420efa2144d146b1244c96b89581e5472bfb65db26bc3edaf`.
+- Interpretation: this was a zero-work checkpoint reconciliation, not a new 785-candidate tracing pass. No candidate was retraced; the prior detailed summary was reused only after its coverage and report references were verified.

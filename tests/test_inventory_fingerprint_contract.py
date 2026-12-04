@@ -1,0 +1,31 @@
+import re
+from pathlib import Path
+
+
+def test_autonomous_runner_uses_the_canonical_global_analysis_fingerprint():
+    verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+
+    config = re.search(r'^CONFIG = "([^"]+)"$', verifier, re.MULTILINE)
+    runner_config = re.search(r'const config = "([^"]+)"', runner)
+    assert config is not None
+    assert runner_config is not None
+    assert runner_config.group(1) == config.group(1)
+
+    start = runner.index("async function inventoryFingerprint")
+    end = runner.index("async function findIncrementalArtifact", start)
+    fingerprint_function = runner[start:end]
+    assert '"data/input/datascrip/datascrip.zip"' in fingerprint_function
+    assert '"data/input/original/original.zip"' in fingerprint_function
+    assert '"pyproject.toml"' in fingerprint_function
+    assert '"data/depgraph/datascrip/depgraph.db"' not in fingerprint_function
+
+
+def test_runner_validation_gate_tracks_all_analyzer_modules_and_fingerprint_inputs():
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    start = runner.index("const validationRelevantPaths")
+    end = runner.index("const event =", start)
+    relevant = runner[start:end]
+    assert r"/^src\/nav_ai\/.*\.py$/" in relevant
+    assert "scripts\/verify_inventory_fingerprint" in relevant
+    assert "data\/input\/original" in relevant

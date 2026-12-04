@@ -10,6 +10,9 @@ FIXED_PATHS = (
     "data/input/datascrip/datascrip.zip",
     "data/input/original/original.zip",
     "pyproject.toml",
+    "scripts/verify_inventory_fingerprint.py",
+    ".github/workflows/nav-incremental-analysis.yml",
+    ".github/workflows/datascrip-global-analysis.yml",
 )
 
 

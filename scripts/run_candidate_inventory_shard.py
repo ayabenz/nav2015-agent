@@ -697,7 +697,7 @@ def trace_one(position: int, item: dict) -> dict:
         }
 
 
-parallelism = min(2, len(candidates))
+parallelism = min(6, len(candidates))
 log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; parallelism={parallelism}")
 with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
     futures = {

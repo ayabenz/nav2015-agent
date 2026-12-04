@@ -121,6 +121,8 @@ jobs:
           python -m venv --copies .venv
           .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m ruff check --select E4,E7,E9,F scripts/tests/plan_persistent_candidate_shards.py scripts/tests/run_persistent_candidate_inventory_shard.py
+          .venv/bin/python -m compileall -q scripts/tests/plan_persistent_candidate_shards.py scripts/tests/run_persistent_candidate_inventory_shard.py
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -czf persistent-worker-python-env.tar.gz .venv
 

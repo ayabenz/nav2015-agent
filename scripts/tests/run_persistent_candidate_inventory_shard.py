@@ -109,6 +109,7 @@ def main() -> int:
     def run_candidate(position: int, candidate_id: str) -> dict:
         candidate_offset = offset + position - 1
         candidate_dir = candidates_root / f"{position:03d}-{slug(candidate_id)}"
+        prefix = f"[shard={shard} candidate={position}/{limit} {candidate_id}]"
         candidate_dir.mkdir(parents=True, exist_ok=True)
         cache_key = candidate_cache_key(candidate_id)
         try:
@@ -150,7 +151,6 @@ def main() -> int:
             "--output-dir", str(candidate_dir),
         ]
         candidate_started = time.monotonic()
-        prefix = f"[shard={shard} candidate={position}/{limit} {candidate_id}]"
         with print_lock:
             print(f"{prefix} START offset={candidate_offset}", flush=True)
         process = subprocess.Popen(

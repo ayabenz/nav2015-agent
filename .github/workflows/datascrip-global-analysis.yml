@@ -19,7 +19,7 @@ jobs:
       - name: Checkout latest datascrip source
         uses: actions/checkout@v4
         with:
-          ref: datascrip
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Pin immutable source commit
         id: source

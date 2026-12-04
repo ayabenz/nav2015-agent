@@ -576,3 +576,11 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Existing Incremental Analysis artifact from run 47293595949 matches fingerprint `4cd4bdb8c57ee11f842e21f5dc888a7c050f3ebaac47e36d6c3f96020a51fb80`; artifact is unexpired and checksummed.
 - Next action: let the Autonomous Runner (push/scheduled recovery) dispatch Global Analysis using the repaired workflow; verify its run and artifact. Then dispatch Hardened Inventory and validate all 785 candidates with 500-node tracing.
 - The previous 785/785 inventory is still not final evidence because it used max_nodes=150.
+
+## Live pipeline progress — 2026-12-04 15:31 WIB
+
+- Global Analysis cache restore fix committed as `f23618c906cd37f6e423a63c77f4a303f93d963d`.
+- Autonomous Runner [47298059680](https://github.com/ayabenz/nav2015-agent/actions/runs/47298059680) completed successfully and dispatched Incremental Source Analysis.
+- Incremental Source Analysis [47298094362](https://github.com/ayabenz/nav2015-agent/actions/runs/47298094362) is currently in progress on commit `f23618c`. Regression tests, ingestion and symbol-index rebuild have passed; semantic diff was running at last inspection. Source audit, dependency graph rebuild, manifest validation and artifact upload are still pending.
+- The incremental rebuild is expected because the Global Analysis workflow file is part of the canonical fingerprint; the repair changed that fingerprint. The old index artifact must not be reused for the new fingerprint.
+- Next gate: wait for run 47298094362 to finish and verify its fingerprinted artifact; then Extended Validation and Global Analysis must consume the same new fingerprint.

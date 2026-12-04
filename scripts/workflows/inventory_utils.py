@@ -17,32 +17,31 @@ def slug(value: str) -> str:
 
 
 def compute_analysis_fingerprint(global_fingerprint: str) -> str:
-    root = Path(__file__).resolve().parents[2]
-    code_paths = [
-        root / "scripts/run_candidate_inventory_shard.py",
-        root / "scripts/apply_trace_instrumentation.py",
-        root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
-        root / "scripts/workflows/inventory_utils.py",
-        root / "scripts/workflows/plan_candidate_matrix.py",
-    ]
-    code_hashes = {
-        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in code_paths
-        if path.is_file()
-    }
+    """Fingerprint candidate analysis semantics, never orchestration mechanics.
+
+    The global fingerprint already covers NAV source, analyzer modules, and
+    stable global-analysis configuration. Candidate-specific tracing limits
+    are added here. Worker count, shard size, logging, retries, and workflow
+    implementation are deliberately excluded.
+    """
     config = {
-        "global_fingerprint": global_fingerprint,
+        "global_analysis_fingerprint": global_fingerprint,
         "max_depth": 2,
         "max_nodes": 500,
         "max_interprocedural_depth": 2,
         "analyze_conditions": True,
         "include_standard": False,
-        "candidate_pipeline_code": code_hashes,
+        "candidate_analysis_schema": 2,
     }
     return hashlib.sha256(
         json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
 
+
+def compute_execution_fingerprint(config: dict) -> str:
+    """Identify an execution configuration for diagnostics only; never gate reuse."""
+    payload = json.dumps(config, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 

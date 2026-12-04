@@ -2,65 +2,50 @@ import re
 from pathlib import Path
 
 
-def test_autonomous_runner_uses_the_canonical_global_analysis_fingerprint():
+def test_global_fingerprint_separates_nav_source_from_analyzer_implementation():
     verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
+    assert 'SOURCE_PATHS = (' in verifier
+    assert '"data/input/datascrip/datascrip.zip"' in verifier
+    assert '"data/input/original/original.zip"' in verifier
+    assert 'ANALYZER_FIXED_PATHS = ("pyproject.toml",)' in verifier
+    assert 'path.startswith("src/nav_ai/")' in verifier
+    assert '".github/workflows/' not in verifier
+    assert '"scripts/verify_inventory_fingerprint.py"' not in verifier
+    assert 'choices=("global", "source", "analyzer")' in verifier
+
+
+def test_autonomous_runner_uses_the_same_source_and_analyzer_fingerprint_contract():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-
-    config = re.search(r'^CONFIG = "([^"]+)"$', verifier, re.MULTILINE)
-    runner_config = re.search(r'const config = "([^"]+)"', runner)
-    assert config is not None
-    assert runner_config is not None
-    assert runner_config.group(1) == config.group(1)
-
     start = runner.index("async function inventoryFingerprint")
-    end = runner.index("async function findIncrementalArtifact", start)
-    fingerprint_function = runner[start:end]
-    assert '"data/input/datascrip/datascrip.zip"' in fingerprint_function
-    assert '"data/input/original/original.zip"' in fingerprint_function
-    assert '"pyproject.toml"' in fingerprint_function
-    assert '"scripts/verify_inventory_fingerprint.py"' in fingerprint_function
-    assert '".github/workflows/nav-incremental-analysis.yml"' in fingerprint_function
-    assert '".github/workflows/datascrip-global-analysis.yml"' in fingerprint_function
-    assert '"data/depgraph/datascrip/depgraph.db"' not in fingerprint_function
-
-
-def test_runner_validation_gate_tracks_all_analyzer_modules_and_fingerprint_inputs():
-    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    start = runner.index("const analysisRelevantPaths")
-    end = runner.index("const event =", start)
-    relevant = runner[start:end]
-    assert r"/^src\/nav_ai\/.*\.py$/" in relevant
-    assert r"scripts\/verify_inventory_fingerprint" in relevant
-    assert r"data\/input\/original" in relevant
-    assert "...analysisRelevantPaths" in relevant
-
-def test_candidate_trace_limit_matches_its_reuse_fingerprint():
-    worker = Path("scripts/run_candidate_inventory_shard.py").read_text(encoding="utf-8")
-    fingerprint = Path("scripts/workflows/inventory_utils.py").read_text(encoding="utf-8")
-    assert '"500"' in worker
-    assert '"max_nodes": 500' in fingerprint
-    assert "scripts/run_candidate_inventory_shard.py" in fingerprint
-    assert "scripts/apply_trace_instrumentation.py" in fingerprint
-    assert "datascrip-candidate-inventory-hardened.yml" in fingerprint
-    assert "scripts/workflows/plan_candidate_matrix.py" in fingerprint
-    assert "scripts/workflows/build_candidate_inventory_summary.py" not in fingerprint
-    assert '"candidate_pipeline_code": code_hashes' in fingerprint
-
-def test_candidate_trace_overlay_is_pinned_to_the_same_run_commit():
-    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
-    start = workflow.index("Checkout candidate tracing fixes from this run's commit")
-    end = workflow.index("Apply latest semantic and interprocedural tracing fixes", start)
-    block = workflow[start:end]
-    assert "ref: ${{ github.sha }}" in block
-    assert "ref: datascrip" not in block
-
-def test_runner_required_paths_match_verifier_fixed_paths():
-    verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
-    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    fixed = re.search(r"FIXED_PATHS = \((.*?)\)", verifier, re.DOTALL)
-    assert fixed is not None
-    start = runner.index("async function inventoryFingerprint")
-    end = runner.index("async function findIncrementalArtifact", start)
+    end = runner.index("async function findGlobalArtifact", start)
     function = runner[start:end]
-    for path in re.findall(r'"([^"]+)"', fixed.group(1)):
-        assert f'"{path}"' in function
+    assert '"data/input/datascrip/datascrip.zip"' in function
+    assert '"data/input/original/original.zip"' in function
+    assert 'path.startsWith("src/nav_ai/")' in function
+    assert 'const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"' in function
+    assert '"scripts/verify_inventory_fingerprint.py"' not in function
+    assert '".github/workflows/nav-incremental-analysis.yml"' not in function
+
+
+def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
+    fingerprint = Path("scripts/workflows/inventory_utils.py").read_text(encoding="utf-8")
+    start = fingerprint.index("def compute_analysis_fingerprint")
+    end = fingerprint.index("def artifact_cache_path", start)
+    function = fingerprint[start:end]
+    assert '"global_analysis_fingerprint": global_fingerprint' in function
+    assert '"candidate_analysis_schema": 2' in function
+    assert "candidate_pipeline_code" not in function
+    assert "datascrip-candidate-inventory-hardened.yml" not in function
+    assert "def compute_execution_fingerprint(config: dict)" in function
+
+
+def test_global_manifest_keeps_distinct_source_analyzer_and_global_fingerprints():
+    workflow = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert '"source_fingerprint": calculate_source_fingerprint()' in workflow
+    assert '"analyzer_fingerprint": calculate_analyzer_fingerprint()' in workflow
+    assert '"global_analysis_fingerprint": os.environ["SOURCE_FINGERPRINT"]' in workflow
+
+
+def test_plan_accepts_legacy_global_manifest_field_during_migration():
+    plan = Path("scripts/workflows/plan_candidate_matrix.py").read_text(encoding="utf-8")
+    assert 'manifest.get("global_analysis_fingerprint", manifest.get("source_fingerprint"))' in plan

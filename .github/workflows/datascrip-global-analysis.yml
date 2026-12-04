@@ -171,6 +171,7 @@ jobs:
           python - <<'PY'
           import hashlib, json, os, subprocess
           from pathlib import Path
+          from scripts.verify_inventory_fingerprint import calculate_source_fingerprint, calculate_analyzer_fingerprint
           root = Path("global-analysis")
           required = [
               "entrypoints.json", "entrypoint_bodies.json", "entrypoint_call_mapping.json",
@@ -187,7 +188,9 @@ jobs:
               "schema_version": 1, "company": "datascrip",
               "source_sha": subprocess.check_output(["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True).strip(),
               "source_commit_sha": os.environ["SOURCE_SHA"],
-              "source_fingerprint": os.environ["SOURCE_FINGERPRINT"],
+              "source_fingerprint": calculate_source_fingerprint(),
+              "analyzer_fingerprint": calculate_analyzer_fingerprint(),
+              "global_analysis_fingerprint": os.environ["SOURCE_FINGERPRINT"],
               "analysis_config": {"candidate_catalog": "all", "min_similarity": 0.25, "max_depth": 2, "max_nodes": 500, "max_interprocedural_depth": 1, "analyze_conditions": True, "include_standard": False},
               "summary": summary, "files": files, "complete": True
           }

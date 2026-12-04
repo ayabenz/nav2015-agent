@@ -123,26 +123,24 @@ jobs:
               const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref });
               const { data: tree } = await github.rest.git.getTree({ owner, repo, tree_sha: commit.commit.tree.sha, recursive: "true" });
               if (tree.truncated) throw new Error("Git tree was truncated; refusing an unsafe Global Analysis fingerprint.");
-              // Include every NAV analyzer module automatically so new modules
-              // cannot silently escape cache invalidation.
-              const required = [
-                "data/input/datascrip/datascrip.zip",
-                "data/input/original/original.zip",
-                "pyproject.toml",
-                "scripts/verify_inventory_fingerprint.py",
-                ".github/workflows/nav-incremental-analysis.yml",
-                ".github/workflows/datascrip-global-analysis.yml"
-              ];
               const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
-              const analyzerPaths = [...byPath.keys()].filter(path => path.startsWith("src/nav_ai/") && path.endsWith(".py"));
-              const paths = [...new Set([...required, ...analyzerPaths])].sort();
-              const missing = required.filter(path => !byPath.has(path));
+              const sourcePaths = [
+                "data/input/datascrip/datascrip.zip",
+                "data/input/original/original.zip"
+              ];
+              const analyzerPaths = [
+                "pyproject.toml",
+                ...[...byPath.keys()].filter(path => path.startsWith("src/nav_ai/") && path.endsWith(".py"))
+              ];
+              const missing = [...sourcePaths, "pyproject.toml"].filter(path => !byPath.has(path));
               if (missing.length) throw new Error("Cannot fingerprint Global Analysis; missing tracked inputs: " + missing.join(", "));
-              const entries = paths.map(path => path + ":" + byPath.get(path)).sort();
-              const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1";
               const crypto = require("crypto");
-              const canonical = crypto.createHash("sha256").update(entries.join("|") + "|" + config).digest("hex");
-              return canonical;
+              const hashEntries = paths => paths.sort().map(path => path + ":" + byPath.get(path)).join("|");
+              const sourceFingerprint = crypto.createHash("sha256").update(hashEntries([...sourcePaths])).digest("hex");
+              const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1";
+              const analyzerPayload = hashEntries([...new Set(analyzerPaths)]) + "|" + config;
+              const analyzerFingerprint = crypto.createHash("sha256").update(analyzerPayload).digest("hex");
+              return crypto.createHash("sha256").update(sourceFingerprint + "|" + analyzerFingerprint).digest("hex");
             }
 
             async function findGlobalArtifact(fingerprint) {

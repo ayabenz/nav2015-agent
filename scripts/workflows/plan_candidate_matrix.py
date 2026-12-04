@@ -16,7 +16,7 @@ def main() -> None:
         raise SystemExit("Global Analysis artifact is incomplete")
 
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
-    if manifest.get("source_fingerprint") != fingerprint:
+    if manifest.get("global_analysis_fingerprint", manifest.get("source_fingerprint")) != fingerprint:
         raise SystemExit("Global Analysis fingerprint mismatch")
 
     required = (

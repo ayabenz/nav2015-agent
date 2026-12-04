@@ -109,18 +109,22 @@ def test_download_one_reuses_verified_cached_candidate_zip(tmp_path, monkeypatch
 def test_manifest_download_uses_artifact_id_cache(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setenv("NAV_ARTIFACT_CACHE_DIR", str(tmp_path / "cache"))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("candidate-manifest.json", "{}")
+    manifest_artifact = buffer.getvalue()
 
     def downloader(artifact_id: int) -> bytes:
         calls.append(artifact_id)
-        return b"manifest-artifact"
+        return manifest_artifact
 
     monkeypatch.setattr(inventory_utils, "_download_with_retry", downloader)
     first = inventory_utils.download_artifacts_parallel(
-        [2468], artifact_sizes={2468: len(b"manifest-artifact")}
+        [2468], artifact_sizes={2468: len(manifest_artifact)}
     )
     second = inventory_utils.download_artifacts_parallel(
-        [2468], artifact_sizes={2468: len(b"manifest-artifact")}
+        [2468], artifact_sizes={2468: len(manifest_artifact)}
     )
 
-    assert first == second == {2468: b"manifest-artifact"}
+    assert first == second == {2468: manifest_artifact}
     assert calls == [2468]

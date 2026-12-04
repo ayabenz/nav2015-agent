@@ -607,3 +607,11 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - Its index artifact fingerprint `952e66d6a3905c183e371db5a24cae3442f0ef1e4f1376359aa6517ff75216a1` is valid for that run but intermediate because the later cache-guard and handoff workflow edits changed the canonical fingerprint.
 - Added explicit success handoff from Incremental Analysis to Autonomous Runner in commit `6cd3f04c036fa95964293534464f6b80ebf603a5`, with `actions: write`. This avoids depending only on delayed workflow_run/scheduled recovery.
 - Final-fingerprint Incremental Analysis run [47298744049](https://github.com/ayabenz/nav2015-agent/actions/runs/47298744049) and Autonomous Runner run [47298744085](https://github.com/ayabenz/nav2015-agent/actions/runs/47298744085) are queued on commit `6cd3f04`. The final artifact must come from this or a later current-HEAD run.
+
+## Current final-fingerprint run — 2026-12-04 15:38 WIB
+
+- Final workflow commit: `6cd3f04c036fa95964293534464f6b80ebf603a5`.
+- Incremental Source Analysis [47298744049](https://github.com/ayabenz/nav2015-agent/actions/runs/47298744049) is active on that commit. Checkout, cache restore, Python setup, project installation, regression tests, fingerprint calculation, ingestion, symbol index rebuild and semantic diff have succeeded. Source change audit is currently in progress.
+- Dependency graph rebuild, manifest verification and fingerprinted artifact uploads remain pending in this run.
+- On successful completion, the new explicit handoff step dispatches Autonomous Runner. It should verify current fingerprint, run Extended Validation if needed, then Global Analysis, then Hardened Inventory.
+- Do not reuse candidate inventory manifest fingerprint `32262408...` or intermediate index artifact fingerprint `952e66d6...` as current-HEAD evidence.

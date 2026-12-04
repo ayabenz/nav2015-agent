@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 240
     steps:
       - name: Checkout latest datascrip source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -46,7 +46,7 @@ jobs:
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
         run: python scripts/verify_inventory_fingerprint.py --expected "$EXPECTED_GLOBAL_FINGERPRINT"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -55,7 +55,7 @@ jobs:
 
       - name: Restore symbol index and dependency graph from Incremental Analysis
         id: index_cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             data/search/datascrip/search.db
@@ -101,7 +101,7 @@ jobs:
 
       - name: Restore immutable Global Analysis computation cache
         id: global_cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             global-analysis/entrypoints.json
@@ -161,7 +161,7 @@ jobs:
 
       - name: Save immutable Global Analysis computation cache
         if: steps.global_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             global-analysis/entrypoints.json
@@ -315,7 +315,7 @@ jobs:
           fi
           git worktree remove --force "$CHECKPOINT_DIR"
       - name: Upload immutable Global Analysis artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nav-datascrip-global-${{ steps.fingerprint.outputs.fingerprint }}
           path: global-analysis/
@@ -323,7 +323,7 @@ jobs:
           retention-days: 90
       - name: Dispatch Autonomous Runner after Global Analysis
         if: success()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.actions.createWorkflowDispatch({

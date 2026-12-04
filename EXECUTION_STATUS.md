@@ -339,17 +339,17 @@ The corrected full-source validation completed successfully at run [46528341108]
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 4740e8b4f7fb ([commit](https://github.com/ayabenz/nav2015-agent/commit/4740e8b4f7fbf21b80a37c9533fcfe854e1fd303)).
-- Runner execution ID: 47330345191.
+- Current source HEAD: 708b106d1adc ([commit](https://github.com/ayabenz/nav2015-agent/commit/708b106d1adcf170b92b249e3a30788ef59675b1)).
+- Runner execution ID: 47330631163.
 - Legacy sequential batch checkpoint: SUPERSEDED by Hardened Inventory run #47139467286; 785 candidates; next offset 0; batch size 10; source 9a0db214c698.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | completed / success | [#1081](https://github.com/ayabenz/nav2015-agent/actions/runs/47330203457) | de9fdb525f07 |
+| Python tests | completed / success | [#1082](https://github.com/ayabenz/nav2015-agent/actions/runs/47330506663) | 50dfa867614b |
 | Extended entry-point validation | completed / success | [#109](https://github.com/ayabenz/nav2015-agent/actions/runs/47324081507) | db4d230cf567 |
 | Global Business Process Analysis | completed / success | [#20](https://github.com/ayabenz/nav2015-agent/actions/runs/47328188569) | 9a0db214c698 |
-| Hardened Candidate-Level Business Process Inventory | in_progress / pending | [#26](https://github.com/ayabenz/nav2015-agent/actions/runs/47329705155) | b4e330b7855a |
+| Hardened Candidate-Level Business Process Inventory | completed / cancelled | [#26](https://github.com/ayabenz/nav2015-agent/actions/runs/47329705155) | b4e330b7855a |
 | Autonomous runner | completed / success | [#719](https://github.com/ayabenz/nav2015-agent/actions/runs/47329664946) | b4e330b7855a |
 | OpenCode auto-repair | completed / cancelled | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
 

@@ -53,7 +53,7 @@ jobs:
           cache: pip
       - name: Install NAV AI project
         run: python -m pip install -e ".[dev]"
-      - name: Restore symbol index and dependency graph cache for exact source fingerprint
+      - name: Restore symbol index and dependency graph from Incremental Analysis
         id: index_cache
         uses: actions/cache/restore@v4
         with:
@@ -61,14 +61,12 @@ jobs:
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-latest
           restore-keys: |
             nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
 
-      - name: Validate restored symbol index and dependency graph
-        id: index_validation
+      - name: Validate Incremental Analysis outputs for current fingerprint
         if: steps.index_cache.outputs.cache-hit == 'true'
-        continue-on-error: true
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
         run: |
@@ -76,94 +74,33 @@ jobs:
           import hashlib, json, os, sqlite3
           from pathlib import Path
           expected = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
-          manifest_path = Path("data/analysis-index-manifest.json")
-          if not manifest_path.is_file():
-              raise SystemExit("Cached analysis-index manifest is missing")
-          manifest = json.loads(manifest_path.read_text())
+          manifest = json.loads(Path("data/analysis-index-manifest.json").read_text())
           if manifest.get("source_fingerprint") != expected:
-              raise SystemExit("Cached analysis-index fingerprint does not match current source")
-          required = {
+              raise SystemExit("Incremental Analysis manifest does not match current source fingerprint")
+          specs = {
               "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
               "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
           }
-          for name, (path, required_tables) in required.items():
+          for name, (path, required) in specs.items():
               record = manifest.get("artifacts", {}).get(name, {})
-              if record.get("source_fingerprint") != expected:
-                  raise SystemExit(f"{name} provenance fingerprint mismatch")
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"{name} database is missing or empty")
+              if record.get("source_fingerprint") != expected or not path.is_file():
+                  raise SystemExit(f"Missing or stale Incremental Analysis output: {name}")
               if hashlib.sha256(path.read_bytes()).hexdigest() != record.get("sha256"):
-                  raise SystemExit(f"{name} database checksum mismatch")
+                  raise SystemExit(f"Checksum mismatch: {name}")
               with sqlite3.connect(path) as db:
                   if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                      raise SystemExit(f"{name} SQLite integrity check failed")
+                      raise SystemExit(f"SQLite integrity failure: {name}")
                   tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-              if not required_tables.issubset(tables):
-                  raise SystemExit(f"{name} schema is incomplete: {sorted(required_tables - tables)}")
-          print("Cached symbol index and dependency graph match the current source fingerprint.")
+              if not required.issubset(tables):
+                  raise SystemExit(f"Incomplete schema: {name}")
+          print("Incremental Analysis indexes validated for current source fingerprint.")
           PY
 
-      - name: Rebuild symbol index and dependency graph only when cache is invalid
-        if: steps.index_cache.outputs.cache-hit != 'true' || steps.index_validation.outcome != 'success'
-        env:
-          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+      - name: Require Incremental Analysis when indexes are absent or stale
+        if: steps.index_cache.outputs.cache-hit != 'true'
         run: |
-          set -euo pipefail
-          python -m nav_ai.search index --company datascrip
-          python -m nav_ai.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
-          python -m nav_ai.audit --company datascrip --output NAV_Audit_Report.xlsx
-          python -m nav_ai.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
-          python - <<'PY'
-          import hashlib, json, os, sqlite3, subprocess
-          from pathlib import Path
-          fingerprint = os.environ["SOURCE_FINGERPRINT"]
-          artifacts = {
-              "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
-              "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
-          }
-          records = {}
-          for name, (path, required_tables) in artifacts.items():
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"Missing or empty {name}: {path}")
-              with sqlite3.connect(path) as db:
-                  if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                      raise SystemExit(f"SQLite integrity check failed: {name}")
-                  tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-                  missing = required_tables - tables
-                  if missing:
-                      raise SystemExit(f"{name} schema incomplete: {sorted(missing)}")
-                  row_count = sum(db.execute(f"SELECT COUNT(*) FROM \"{table}\"").fetchone()[0] for table in required_tables)
-              records[name] = {
-                  "path": str(path),
-                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                  "source_fingerprint": fingerprint,
-                  "validated_tables": sorted(required_tables),
-                  "row_count": row_count,
-              }
-          manifest = {
-              "schema_version": 1,
-              "company": "datascrip",
-              "source_fingerprint": fingerprint,
-              "source_archive_git_blob": subprocess.check_output(
-                  ["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True
-              ).strip(),
-              "artifacts": records,
-          }
-          target = Path("data/analysis-index-manifest.json")
-          target.parent.mkdir(parents=True, exist_ok=True)
-          target.write_text(json.dumps(manifest, indent=2) + "\n")
-          print(json.dumps(manifest, indent=2))
-          PY
-
-      - name: Save symbol index and dependency graph cache
-        if: steps.index_cache.outputs.cache-hit != 'true' || steps.index_validation.outcome != 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            data/search/datascrip/search.db
-            data/depgraph/datascrip/depgraph.db
-            data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
+          echo "::error::No fingerprint-matched indexes from NAV Incremental Source Analysis. Run that workflow before Global Analysis."
+          exit 1
 
       - name: Restore immutable Global Analysis computation cache
         id: global_cache

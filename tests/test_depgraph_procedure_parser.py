@@ -50,12 +50,17 @@ STRING_LITERAL_OBJECT = '''OBJECT Codeunit 9181 "Brace String Fixture"
     BEGIN
       Message('second procedure');
     END;
+
+    PROCEDURE @5(ploc@1000 : Text[30])
+    BEGIN
+      Message(ploc@1000);
+    END;
   }
 }
 '''
 
 
 def test_procedure_parsers_ignore_braces_inside_cal_string_literals():
-    expected = {"First", "Second"}
+    expected = {"First", "Second", "@5"}
     assert set(semantic_diff.procedures(STRING_LITERAL_OBJECT)) == expected
     assert set(split_procs(STRING_LITERAL_OBJECT)) == expected

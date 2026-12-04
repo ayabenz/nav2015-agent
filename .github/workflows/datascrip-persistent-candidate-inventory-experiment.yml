@@ -184,6 +184,32 @@ jobs:
           )"
           echo "prefix=nav-persistent-candidate-v1-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-${ANALYZER_HASH}" >> "$GITHUB_OUTPUT"
 
+      - name: Inspect candidate cache entries visible to this branch
+        uses: actions/github-script@v9
+        env:
+          CACHE_PREFIX: ${{ steps.candidate_cache_namespace.outputs.prefix }}
+          CANDIDATE_IDS: ${{ toJson(matrix.candidate_ids) }}
+        with:
+          script: |
+            const crypto = require("crypto");
+            const prefix = process.env.CACHE_PREFIX;
+            const candidates = JSON.parse(process.env.CANDIDATE_IDS);
+            core.info(`Cache diagnostic scope: ref=${context.ref}, run_id=${context.runId}, prefix=${prefix}`);
+            for (const candidateId of candidates) {
+              const digest = crypto.createHash("sha256").update(String(candidateId), "utf8").digest("hex");
+              const key = `${prefix}-${digest}`;
+              const response = await github.request(
+                "GET /repos/{owner}/{repo}/actions/caches",
+                { owner: context.repo.owner, repo: context.repo.repo, key, ref: context.ref, per_page: 100 }
+              );
+              const entries = response.data.actions_caches || [];
+              core.info(`CACHE_INDEX key=${key} count=${response.data.total_count || 0} entries=${JSON.stringify(entries.map(item => ({
+                id: item.id, key: item.key, version: item.version, ref: item.ref,
+                size_in_bytes: item.size_in_bytes, created_at: item.created_at,
+                last_accessed_at: item.last_accessed_at
+              })))}`);
+            }
+
       - name: Restore Node cache-client dependencies
         id: cache_client
         uses: actions/cache@v6

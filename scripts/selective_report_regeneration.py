@@ -26,7 +26,7 @@ def read_objects(path: Path):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--base-zip", required=True, type=Path); ap.add_argument("--head-zip", required=True, type=Path)
-    ap.add_argument("--depgraph", required=True, type=Path); ap.add_argument("--reports", type=Path, default=Path("reports/datascrip"))
+    ap.add_argument("--depgraph", required=True, type=Path); ap.add_argument("--base-source-commit", required=True); ap.add_argument("--head-source-commit", required=True); ap.add_argument("--reports", type=Path, default=Path("reports/datascrip"))
     ap.add_argument("--plan", type=Path, default=Path("reports/datascrip/selective_regeneration_plan.json"))
     ap.add_argument("--execute", action="store_true")
     a=ap.parse_args()
@@ -52,8 +52,11 @@ def main():
             if caller not in affected: affected.add(caller); frontier.append(caller)
     dirs=sorted(p for p in a.reports.iterdir() if p.is_dir())
     dirs.extend(a.reports / rel for rel in CALLER_TARGETS if (a.reports / rel).is_dir())
-    plan={"schema":1,"changed_objects":changed,"affected_objects":sorted(affected),"dependency_graph":str(a.depgraph),
-          "regenerated":[],"stale_or_manual":[],"source_object_count":len(after)}
+    plan={"schema":2,"base_source_commit":a.base_source_commit,"head_source_commit":a.head_source_commit,
+          "source_archive_sha256":__import__("hashlib").sha256(a.head_zip.read_bytes()).hexdigest(),
+          "base_source_archive_sha256":__import__("hashlib").sha256(a.base_zip.read_bytes()).hexdigest(),
+          "dependency_graph":str(a.depgraph),"dependency_graph_sha256":__import__("hashlib").sha256(a.depgraph.read_bytes()).hexdigest(),
+          "changed_objects":changed,"affected_objects":sorted(affected),"regenerated":[],"stale_or_manual":[],"source_object_count":len(after)}
     caller_map={str(k):v for k,v in CALLER_TARGETS.items()}
     for folder in dirs:
         rel=folder.relative_to(a.reports).as_posix()

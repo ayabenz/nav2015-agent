@@ -74,7 +74,10 @@ jobs:
           import hashlib, json, os, sqlite3
           from pathlib import Path
           expected = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
-          manifest = json.loads(Path("data/analysis-index-manifest.json").read_text())
+          manifest_path = Path("data/analysis-index-manifest.json")
+          if not manifest_path.is_file():
+              raise SystemExit("No Incremental Analysis cache was restored; run NAV Incremental Source Analysis first.")
+          manifest = json.loads(manifest_path.read_text())
           if manifest.get("source_fingerprint") != expected:
               raise SystemExit("Incremental Analysis manifest does not match current source fingerprint")
           specs = {
@@ -95,12 +98,6 @@ jobs:
                   raise SystemExit(f"Incomplete schema: {name}")
           print("Incremental Analysis indexes validated for current source fingerprint.")
           PY
-
-      - name: Require Incremental Analysis when indexes are absent or stale
-        if: steps.index_cache.outputs.cache-hit == ''
-        run: |
-          echo "::error::No fingerprint-matched indexes from NAV Incremental Source Analysis. Run that workflow before Global Analysis."
-          exit 1
 
       - name: Restore immutable Global Analysis computation cache
         id: global_cache

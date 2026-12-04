@@ -141,30 +141,38 @@ jobs:
             }
 
             async function findGlobalArtifact(fingerprint) {
-              const { data: runData } = await github.rest.actions.listWorkflowRuns({
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner, repo, workflow_id: workflows.globalAnalysis, branch, per_page: 100
               });
-              const runs = runData.workflow_runs || [];
               const expectedName = "nav-datascrip-global-" + fingerprint;
+              let inspected = 0;
               for (const run of runs) {
                 if (run.status !== "completed" || run.conclusion !== "success") continue;
+                inspected += 1;
                 const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: run.id, per_page: 100 });
                 const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
-                if (artifact) return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+                if (artifact) {
+                  core.notice("Reusing existing Global Analysis artifact " + artifact.name + " from successful run #" + run.run_number + " (run_id=" + run.id + "); no Global Analysis dispatch or rebuild is needed.");
+                  return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+                }
               }
+              core.notice("No reusable Global Analysis artifact found for fingerprint " + fingerprint + " after inspecting " + inspected + " successful runs across the full workflow history.");
               return null;
             }
 
             async function findIncrementalArtifact(fingerprint) {
-              const { data: runData } = await github.rest.actions.listWorkflowRuns({
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner, repo, workflow_id: workflows.incremental, branch, per_page: 100
               });
               const expectedName = "nav-datascrip-analysis-indexes-" + fingerprint;
-              for (const run of runData.workflow_runs || []) {
+              for (const run of runs) {
                 if (run.status !== "completed" || run.conclusion !== "success") continue;
                 const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: run.id, per_page: 100 });
                 const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
-                if (artifact) return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+                if (artifact) {
+                  core.notice("Reusing fingerprint-matched Incremental Analysis artifact from run #" + run.run_number + ".");
+                  return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+                }
               }
               return null;
             }

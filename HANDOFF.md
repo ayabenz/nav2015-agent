@@ -131,3 +131,13 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.
 - Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.
 <!-- AUTO-EXECUTION-SNAPSHOT:END -->
+
+## Latest handoff update — 2026-12-04 15:30 WIB
+
+- Latest workflow repair commit: `f23618c906cd37f6e423a63c77f4a303f93d963d` (Global Analysis now validates cache contents after either exact or restore-key cache restoration).
+- Global Analysis run 47297521804 failed due to the cache-hit condition bug; see WORKFLOW_FAILURES.md. This failure is superseded only after a successful run on the repaired workflow.
+- Incremental index artifact for fingerprint `4cd4bdb8c57ee11f842e21f5dc888a7c050f3ebaac47e36d6c3f96020a51fb80` is available and unexpired from run 47293595949.
+- Full-source Extended Validation run 47295311785 succeeded, including archive validation and procedure parity. Evidence artifact `nav-extended-entrypoint-runtime-validation` is available (14,563,417 bytes; SHA-256 `3e37b057cb2b3136fbc11a5ce8389bb0945bf1306b82a056e070a7f4600f245f`).
+- Immediate next operation: verify Autonomous Runner detects the repaired workflow and dispatches Global Analysis. Do not rerun Incremental Analysis unless fingerprint validation fails.
+- After Global Analysis success, run Hardened Inventory for all 785 candidates at max_nodes=500, then inspect truncation/unresolved/zero-procedure metrics and update the manifest.
+- Do not mark inventory complete based on the historical 150-node 785/785 checkpoint. Runtime-only NAV tests remain externally blocked.

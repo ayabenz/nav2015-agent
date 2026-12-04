@@ -3,6 +3,11 @@ name: NAV Datascrip Persistent Candidate Inventory Experiment
 on:
   workflow_dispatch:
     inputs:
+      max_candidates:
+        description: "Total candidates to process in this diagnostic run"
+        required: true
+        type: number
+        default: 1
       max_candidate_per_shard:
         description: "Candidates assigned to one shard; up to ten run concurrently (1-25)"
         required: true
@@ -90,6 +95,7 @@ jobs:
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
+          MAX_CANDIDATES: ${{ inputs.max_candidates }}
         run: |
           set -euo pipefail
           python scripts/tests/plan_persistent_candidate_shards.py
@@ -290,7 +296,7 @@ jobs:
               core.exportVariable("ACTIONS_RUNTIME_URL", process.env.ACTIONS_RUNTIME_URL);
             }
 
-      - name: Run persistent shard coordinator with ten concurrent candidate workers
+      - name: Run persistent shard coordinator for selected candidates
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
           CANDIDATE_CACHE_PREFIX: ${{ steps.candidate_cache_namespace.outputs.prefix }}

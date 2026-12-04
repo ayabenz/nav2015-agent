@@ -57,6 +57,7 @@ jobs:
             echo "## NAV Datascrip Source Object Cache"
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Source SHA-256: \`${{ steps.source_cache.outputs.source-sha256 }}\`"
+            echo "- Cache key: \`${{ steps.source_cache.outputs.cache-key }}\`"
             echo "- Cache hit: \`${{ steps.source_cache.outputs.cache-hit }}\`"
             if [ -f .cache/nav-source-objects/manifest.json ]; then
               python - <<'PY'

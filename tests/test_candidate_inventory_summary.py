@@ -176,3 +176,78 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert summary["cluster_analysis"]["default_largest_cluster_size"] == 2
     assert (output_dir / "candidate_inventory_summary.md").is_file()
     assert (output_dir / "candidate_inventory_summary.json").is_file()
+
+
+def test_build_inventory_summary_reuses_verified_summary_when_candidate_zips_are_gone(tmp_path: Path):
+    global_dir = tmp_path / "global-analysis"
+    output_dir = tmp_path / "reports/datascrip/business_process"
+    candidate_report = output_dir / "candidates/Page_1.md"
+    global_dir.mkdir(parents=True)
+    candidate_report.parent.mkdir(parents=True)
+    candidate_report.write_text("Existing verified candidate report\\n", encoding="utf-8")
+
+    catalog = {"candidates": [{"object": "Page 1"}]}
+    catalog_bytes = json.dumps(catalog).encode()
+    (global_dir / "candidate_catalog.json").write_bytes(catalog_bytes)
+    fingerprint = "fingerprint-reuse"
+    analysis_fingerprint = "analysis-reuse"
+    (global_dir / "manifest.json").write_text(
+        json.dumps({
+            "complete": True,
+            "source_fingerprint": fingerprint,
+            "files": {
+                "candidate_catalog.json": hashlib.sha256(catalog_bytes).hexdigest()
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    manifest = {
+        "global_analysis_fingerprint": fingerprint,
+        "analysis_fingerprint": analysis_fingerprint,
+        "source_sha": "current-source-sha",
+        "total_candidate_count": 1,
+        "completed_candidate_count": 1,
+        "remaining_candidate_count": 0,
+        "candidates": {
+            "Page 1": {
+                "status": "completed",
+                "trace_status": "generated",
+                "report": "candidates/Page_1.md",
+            }
+        },
+    }
+    manifest_path = output_dir / "candidate_manifest.json"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    previous_summary = {
+        "global_analysis_fingerprint": fingerprint,
+        "analysis_fingerprint": analysis_fingerprint,
+        "source_sha": "older-source-sha",
+        "total_candidate_count": 1,
+        "completed_candidate_count": 1,
+        "remaining_candidate_count": 0,
+        "analysis_kind_counts": {"call_graph": 1},
+        "conditional_logic": {"if_node_count": 12, "runtime_evaluated": False},
+        "candidates": [{
+            "object": "Page 1",
+            "trace_status": "generated",
+            "report": "candidates/Page_1.md",
+        }],
+    }
+    summary_path = output_dir / "candidate_inventory_summary.json"
+    summary_path.write_text(json.dumps(previous_summary), encoding="utf-8")
+    (output_dir / "candidate_inventory_summary.md").write_text(
+        "# Existing verified summary\\n", encoding="utf-8"
+    )
+
+    summary = build_inventory_summary(
+        global_dir, manifest_path, tmp_path / "candidate-results", output_dir
+    )
+
+    assert summary["source_sha"] == "current-source-sha"
+    assert summary["analysis_kind_counts"] == {"call_graph": 1}
+    assert summary["conditional_logic"]["if_node_count"] == 12
+    assert summary["conditional_logic"]["runtime_evaluated"] is False
+    assert json.loads(summary_path.read_text())["source_sha"] == "current-source-sha"

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       max_candidate_per_shard:
-        description: "Candidates assigned to one shard; up to eight run concurrently (1-25)"
+        description: "Candidates assigned to one shard; up to ten run concurrently (1-25)"
         required: true
         type: number
         default: 25
@@ -206,7 +206,7 @@ jobs:
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
-      - name: Run persistent shard coordinator with eight concurrent candidate workers
+      - name: Run persistent shard coordinator with ten concurrent candidate workers
         run: |
           set -euo pipefail
           python scripts/tests/run_persistent_candidate_inventory_shard.py

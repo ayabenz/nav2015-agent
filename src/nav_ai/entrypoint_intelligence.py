@@ -62,12 +62,12 @@ def _read_zip(path: Path):
         return
 
 
-def discover_source_entrypoints(source_roots: list[str]) -> dict[str, Any]:
+def discover_source_entrypoints(source_roots: list[str] | None = None, *, source_items: list[tuple[str, str, str]] | None = None) -> dict[str, Any]:
     """Return deterministic, source-located entry-point declarations."""
     entries: list[dict[str, Any]] = []
     seen_sources: set[tuple[str, str]] = set()
-    for root in source_roots:
-        for display_path, source_label, text in _source_files(root):
+    items = source_items if source_items is not None else [item for root in (source_roots or []) for item in _source_files(root)]
+    for display_path, source_label, text in items:
             identity = (display_path.casefold(), source_label.casefold())
             if identity in seen_sources:
                 continue

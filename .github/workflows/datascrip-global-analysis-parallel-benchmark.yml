@@ -34,13 +34,13 @@ jobs:
         id: source
         run: |
           set -euo pipefail
-          SOURCE_SHA="$(git rev-parse HEAD)"
+          SOURCE_SHA="$(git -C datascrip-src rev-parse HEAD)"
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "Benchmark source commit: $SOURCE_SHA"
           test -s datascrip-src/data/input/datascrip/datascrip.zip
           python - <<'PY'
           from zipfile import ZipFile
-          archive = "data/input/datascrip/datascrip.zip"
+          archive = "datascrip-src/data/input/datascrip/datascrip.zip"
           with ZipFile(archive) as source:
               txt_count = sum(1 for item in source.infolist() if item.filename.lower().endswith(".txt"))
           if txt_count == 0:
@@ -84,15 +84,15 @@ jobs:
           import hashlib, json, os, sqlite3
           from pathlib import Path
           expected = os.environ["EXPECTED_FINGERPRINT"]
-          manifest_path = Path("data/analysis-index-manifest.json")
+          manifest_path = Path("datascrip-src/data/analysis-index-manifest.json")
           if not manifest_path.is_file():
               raise SystemExit("Matching Incremental Analysis index cache is unavailable. Run NAV Incremental Source Analysis first.")
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
           if manifest.get("source_fingerprint") != expected:
               raise SystemExit("Incremental Analysis manifest fingerprint does not match the checked-out source.")
           specs = {
-              "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
-              "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+              "symbol_index": (Path("datascrip-src/data/search/datascrip/search.db"), {"symbols"}),
+              "dependency_graph": (Path("datascrip-src/data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
           }
           for name, (path, required_tables) in specs.items():
               record = manifest.get("artifacts", {}).get(name, {})

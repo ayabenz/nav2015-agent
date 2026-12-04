@@ -26,9 +26,9 @@ def test_runner_validation_gate_tracks_all_analyzer_modules_and_fingerprint_inpu
     start = runner.index("const analysisRelevantPaths")
     end = runner.index("const event =", start)
     relevant = runner[start:end]
-    assert r"/^src\\/nav_ai\\/.*\\.py$/" in relevant
-    assert "scripts\\/verify_inventory_fingerprint" in relevant
-    assert "data\\/input\\/original" in relevant
+    assert r"/^src\/nav_ai\/.*\.py$/" in relevant
+    assert r"scripts\/verify_inventory_fingerprint" in relevant
+    assert r"data\/input\/original" in relevant
     assert "...analysisRelevantPaths" in relevant
 
 def test_candidate_trace_limit_matches_its_reuse_fingerprint():

@@ -236,10 +236,10 @@ jobs:
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
-      - name: Checkout latest candidate tracing fixes
+      - name: Checkout candidate tracing fixes from this run's commit
         uses: actions/checkout@v6
         with:
-          ref: datascrip
+          ref: ${{ github.sha }}
           path: .trace-fixes
           fetch-depth: 1
           sparse-checkout: |

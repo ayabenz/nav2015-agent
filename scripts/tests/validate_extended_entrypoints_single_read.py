@@ -497,7 +497,8 @@ def main() -> int:
 
 if __name__ == "__main__":
     try:
-        raise SystemExit(main())
-    except BaseException as exc:
+        exit_code = main()
+    except Exception as exc:
         _log("RUN_FAILED", error_type=type(exc).__name__, error=str(exc))
         raise
+    raise SystemExit(exit_code)

@@ -168,21 +168,32 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Compute stable candidate cache namespace
+      - name: Compute separated analysis and coordinator fingerprints
         id: candidate_cache_namespace
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
+          # Only code that can change candidate analysis output belongs in this hash.
           ANALYZER_HASH="$(
             {
               sha256sum pyproject.toml
               find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum
+            } | sha256sum | cut -d' ' -f1
+          )"
+          # Orchestration and cache transport are tracked independently for diagnostics.
+          COORDINATOR_HASH="$(
+            {
               sha256sum scripts/tests/run_persistent_candidate_inventory_shard.py
               sha256sum .github/cache-client/cache.mjs
             } | sha256sum | cut -d' ' -f1
           )"
-          echo "prefix=nav-persistent-candidate-v1-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-${ANALYZER_HASH}" >> "$GITHUB_OUTPUT"
+          echo "analyzer_hash=$ANALYZER_HASH" >> "$GITHUB_OUTPUT"
+          echo "coordinator_hash=$COORDINATOR_HASH" >> "$GITHUB_OUTPUT"
+          echo "prefix=nav-persistent-candidate-v2-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-${ANALYZER_HASH}" >> "$GITHUB_OUTPUT"
+          echo "Candidate analysis fingerprint: $ANALYZER_HASH"
+          echo "Coordinator/cache-client fingerprint (diagnostic only): $COORDINATOR_HASH"
+          echo "Coordinator changes will no longer invalidate candidate analysis cache."
 
       - name: Inspect candidate cache entries visible to this branch
         uses: actions/github-script@v9

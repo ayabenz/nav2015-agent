@@ -8,6 +8,7 @@ not alter the production analyzer fingerprint or trigger Incremental Analysis.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
 import hashlib
 import json
 import re
@@ -88,6 +89,149 @@ def _snapshot(source: Path) -> tuple[list[tuple[str, str, str]], list[dict[str, 
     return items, objects, procedures, markers
 
 
+
+WORKER_COUNT = 6
+EXTENDED_KEYS = (
+    "typed_variable_calls", "dynamic_run_targets", "event_subscribers",
+    "event_publishers", "job_queue_evidence", "table_field_triggers",
+)
+
+
+def _split_object_items(items):
+    result, seen = [], set()
+    for display, label, text in items:
+        for match, block in split_objects(text):
+            header = OBJECT_RE.match(match.group(0).strip())
+            if not header:
+                continue
+            typ = header.group(1).title().replace("Xmlport", "XMLport")
+            oid = int(header.group(2))
+            node = _norm_node(f"{typ} {oid}")
+            if node in seen:
+                raise ValueError(f"Duplicate NAV object while partitioning: {node}")
+            seen.add(node)
+            offset = text.count("\\n", 0, match.start())
+            result.append((f"{display}::LINE_OFFSET::{offset}", f"{label}::{typ} {oid}", block))
+    return result
+
+
+def _restore_line_offsets(value):
+    if isinstance(value, list):
+        for child in value:
+            _restore_line_offsets(child)
+    elif isinstance(value, dict):
+        source = value.get("source")
+        if isinstance(source, str) and "::LINE_OFFSET::" in source:
+            base, raw = source.rsplit("::LINE_OFFSET::", 1)
+            try:
+                offset = int(raw)
+            except ValueError:
+                offset = 0
+            value["source"] = base
+            for key in ("line", "line_start", "line_end"):
+                if isinstance(value.get(key), int):
+                    value[key] += offset
+            for child in value.values():
+                _restore_line_offsets(child)
+            return
+        for child in value.values():
+            _restore_line_offsets(child)
+
+
+def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog):
+    connection = sqlite3.connect(f"file:{Path(graph_path).resolve()}?mode=ro", uri=True)
+    try:
+        result = discover_extended_entrypoints(
+            source_items=shard, graph=connection,
+            shared_table_catalog=table_catalog,
+            shared_query_catalog=query_catalog,
+        )
+        return worker_id, len(shard), result
+    finally:
+        connection.close()
+
+
+def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
+    objects = _split_object_items(items)
+    if len(objects) < WORKER_COUNT:
+        raise ValueError(f"Need at least six NAV objects for six-worker execution; found {len(objects)}")
+    shards = [[] for _ in range(WORKER_COUNT)]
+    shard_bytes = [0] * WORKER_COUNT
+    for item in sorted(objects, key=lambda row: len(row[2].encode("utf-8")), reverse=True):
+        target = min(range(WORKER_COUNT), key=lambda index: shard_bytes[index])
+        shards[target].append(item)
+        shard_bytes[target] += len(item[2].encode("utf-8"))
+    for shard in shards:
+        shard.sort(key=lambda row: row[0].casefold())
+    counts = [len(shard) for shard in shards]
+    if any(not shard for shard in shards) or sum(counts) != len(objects):
+        raise RuntimeError(f"Invalid six-worker partition: {counts}")
+    print(json.dumps({"stage": "six_worker_dispatch", "worker_count": WORKER_COUNT,
+        "object_count": len(objects), "worker_object_counts": counts,
+        "worker_payload_bytes": shard_bytes}), flush=True)
+
+    started = time.perf_counter()
+    completed = {}
+    with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
+        futures = {
+            pool.submit(_extended_worker, index + 1, shard, str(graph_path),
+                        table_catalog, query_catalog): index + 1
+            for index, shard in enumerate(shards)
+        }
+        for future in as_completed(futures):
+            worker_id, object_count, result = future.result()
+            completed[worker_id] = result
+            print(json.dumps({"stage": "worker_completed", "worker_id": worker_id,
+                "objects": object_count, "completed_workers": len(completed),
+                "worker_count": WORKER_COUNT}), flush=True)
+
+    merged = {key: [] for key in EXTENDED_KEYS}
+    semantics = None
+    for worker_id in sorted(completed):
+        result = completed[worker_id]
+        semantics = semantics or result.get("semantics")
+        for key in EXTENDED_KEYS:
+            merged[key].extend(result.get(key, []))
+    for key in EXTENDED_KEYS:
+        for row in merged[key]:
+            _restore_line_offsets(row)
+        merged[key].sort(key=lambda row: json.dumps(row, ensure_ascii=False, sort_keys=True))
+
+    # Subscribers and publishers can be split across workers; relink after aggregation.
+    connection = sqlite3.connect(f"file:{Path(graph_path).resolve()}?mode=ro", uri=True)
+    try:
+        for subscriber in merged["event_subscribers"]:
+            target_id = subscriber.get("event_object_id")
+            target_type = str(subscriber.get("event_object_type", ""))
+            target_name = subscriber.get("event_object_name")
+            if target_id is None and target_name:
+                rows = connection.execute(
+                    "SELECT id FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                    (target_type, target_name),
+                ).fetchall()
+                if len(rows) == 1:
+                    target_id = int(rows[0][0])
+            matches = [publisher for publisher in merged["event_publishers"]
+                if publisher["publisher_object_type"].casefold() == target_type.casefold()
+                and publisher["publisher_object_id"] == target_id
+                and publisher["event_name"].casefold() == str(subscriber["event_name"]).casefold()]
+            subscriber["publisher_matches"] = matches
+            subscriber["publisher_declaration_found"] = bool(matches)
+            subscriber["publisher_invocation_proven"] = False
+    finally:
+        connection.close()
+
+    merged["counts"] = {key: len(merged[key]) for key in EXTENDED_KEYS}
+    merged["semantics"] = semantics or {}
+    metrics = {"worker_count": WORKER_COUNT, "object_count": len(objects),
+        "worker_object_counts": counts, "worker_payload_bytes": shard_bytes,
+        "worker_processing_seconds": round(time.perf_counter() - started, 3),
+        "all_workers_completed": len(completed) == WORKER_COUNT,
+        "merge_order": "worker_id_then_stable_json_sort"}
+    print(json.dumps({"stage": "six_worker_merge_completed", **metrics}), flush=True)
+    return merged, metrics
+
+
 def _graph_procedures(connection: sqlite3.Connection) -> dict[str, set[str]]:
     result: dict[str, set[str]] = defaultdict(set)
     object_nodes = {
@@ -149,11 +293,8 @@ def main() -> int:
         table_catalog, query_catalog = build_entrypoint_source_catalog(items)
         catalog_seconds = time.perf_counter() - catalog_started
         extract_started = time.perf_counter()
-        extracted = discover_extended_entrypoints(
-            source_items=items,
-            graph=connection,
-            shared_table_catalog=table_catalog,
-            shared_query_catalog=query_catalog,
+        extracted, parallel_metrics = _parallel_extended_extract(
+            items, args.graph_db, table_catalog, query_catalog
         )
         extract_seconds = time.perf_counter() - extract_started
     finally:
@@ -174,7 +315,8 @@ def main() -> int:
         stream.write(f"{hashlib.sha256(parity_path.read_bytes()).hexdigest()}  {parity_path.name}\n")
 
     metrics = {
-        "mode": "single_read_experiment",
+        "mode": "single_read_six_worker_experiment",
+        "parallel_execution": parallel_metrics,
         "source_reads": 1,
         "txt_member_count": len(items),
         "source_object_count": len(source_objects),
@@ -188,6 +330,7 @@ def main() -> int:
             "total": round(time.perf_counter() - total_started, 3),
             "catalog": round(catalog_seconds, 3),
             "extended_extraction": round(extract_seconds, 3),
+            "six_worker_processing": parallel_metrics["worker_processing_seconds"],
         },
     }
     (args.output_dir / "single_read_experiment_metrics.json").write_text(

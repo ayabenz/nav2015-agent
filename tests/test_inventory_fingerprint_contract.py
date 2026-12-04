@@ -39,3 +39,6 @@ def test_candidate_trace_limit_matches_its_reuse_fingerprint():
     fingerprint = Path("scripts/workflows/inventory_utils.py").read_text(encoding="utf-8")
     assert '"500"' in worker
     assert '"max_nodes": 500' in fingerprint
+    assert "scripts/run_candidate_inventory_shard.py" in fingerprint
+    assert "datascrip-candidate-inventory-hardened.yml" in fingerprint
+    assert '"candidate_pipeline_code": code_hashes' in fingerprint

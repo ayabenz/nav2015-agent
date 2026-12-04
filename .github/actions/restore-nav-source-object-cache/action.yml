@@ -9,6 +9,10 @@ inputs:
     description: Cache directory containing manifest.json and objects/.
     required: false
     default: .cache/nav-source-objects
+  source-commit-sha:
+    description: Exact commit containing source-zip; defaults to the checked-out HEAD.
+    required: false
+    default: ""
 outputs:
   source-sha256:
     description: SHA-256 of the source ZIP.
@@ -49,10 +53,12 @@ runs:
         SOURCE_ZIP: ${{ inputs.source-zip }}
         CACHE_DIR: ${{ inputs.cache-dir }}
         EXPECTED_SOURCE_SHA256: ${{ steps.source.outputs.sha256 }}
-        SOURCE_COMMIT_SHA: ${{ github.sha }}
+        SOURCE_COMMIT_SHA: ${{ inputs.source-commit-sha }}
       run: |
         set -euo pipefail
         ACTION_REPO_ROOT="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
+        SOURCE_COMMIT_SHA="$SOURCE_COMMIT_SHA"
+        if [[ -z "$SOURCE_COMMIT_SHA" ]]; then SOURCE_COMMIT_SHA="$(git rev-parse HEAD)"; fi
         python -u "$ACTION_REPO_ROOT/scripts/tests/nav_source_object_cache.py" build \
           --source "$SOURCE_ZIP" \
           --cache-dir "$CACHE_DIR" \

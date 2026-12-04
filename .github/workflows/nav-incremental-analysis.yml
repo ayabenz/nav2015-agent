@@ -140,9 +140,12 @@ jobs:
                   count = sum(db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in required)
               artifacts[name] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "source_fingerprint": fingerprint, "validated_tables": sorted(required), "row_count": count}
           manifest = {"schema_version": 1, "company": "datascrip", "source_fingerprint": fingerprint, "artifacts": artifacts}
-          Path("data/analysis-index-manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+          Path("data/analysis-index-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
           PY
+
+      - name: Verify fingerprinted analysis index manifest JSON
+        run: python -c "import json; json.load(open('data/analysis-index-manifest.json', encoding='utf-8'))"
 
       - name: Save fingerprinted analysis indexes for Global Analysis
         uses: actions/cache/save@v4

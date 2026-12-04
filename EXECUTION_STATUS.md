@@ -564,3 +564,15 @@ Workers pin themselves to `source_sha` captured by `prepare` (`git rev-parse HEA
 - The active pipeline remains: `python-tests.yml` → `nav-extended-entrypoint-validation.yml` → `datascrip-global-analysis.yml` → `datascrip-candidate-inventory-hardened.yml`, coordinated by `autonomous-project-runner.yml`.
 - Retained the debug-single-candidate workflow, artifact archive/cleanup workflows, incremental analysis, NAV extraction/transfer audits, validation-artifact persistence, and OpenCode repair workflow because they serve separate maintenance or diagnostic purposes.
 - Verified the `datascrip` workflow directory after deletion: 14 workflow files remain. `main` was not modified.
+
+## 2026-12-04 — Execution checkpoint after Global Analysis cache repair
+
+- Branch: `datascrip`.
+- Repair commit: `f23618c906cd37f6e423a63c77f4a303f93d963d`.
+- Latest verified test baseline: [47295388270](https://github.com/ayabenz/nav2015-agent/actions/runs/47295388270), 290 passed, 1 skipped.
+- Full-source procedure parity: [47295311785](https://github.com/ayabenz/nav2015-agent/actions/runs/47295311785), 4,696/4,696 objects and 20,293/20,293 procedures, zero missing/extra.
+- Extended Validation [47297335550](https://github.com/ayabenz/nav2015-agent/actions/runs/47297335550) succeeded using the matching cached validation evidence; full archive scan was restored from cache, not re-executed in that run.
+- Global Analysis [47297521804](https://github.com/ayabenz/nav2015-agent/actions/runs/47297521804) failed because a restore-key cache hit was incorrectly treated as a miss. Fixed in `f23618c`.
+- Existing Incremental Analysis artifact from run 47293595949 matches fingerprint `4cd4bdb8c57ee11f842e21f5dc888a7c050f3ebaac47e36d6c3f96020a51fb80`; artifact is unexpired and checksummed.
+- Next action: let the Autonomous Runner (push/scheduled recovery) dispatch Global Analysis using the repaired workflow; verify its run and artifact. Then dispatch Hardened Inventory and validate all 785 candidates with 500-node tracing.
+- The previous 785/785 inventory is still not final evidence because it used max_nodes=150.

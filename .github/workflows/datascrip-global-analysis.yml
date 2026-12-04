@@ -66,7 +66,7 @@ jobs:
             nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
 
       - name: Validate Incremental Analysis outputs for current fingerprint
-        if: steps.index_cache.outputs.cache-hit == 'true'
+        if: steps.index_cache.outputs.cache-hit != ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
         run: |
@@ -97,7 +97,7 @@ jobs:
           PY
 
       - name: Require Incremental Analysis when indexes are absent or stale
-        if: steps.index_cache.outputs.cache-hit != 'true'
+        if: steps.index_cache.outputs.cache-hit == ''
         run: |
           echo "::error::No fingerprint-matched indexes from NAV Incremental Source Analysis. Run that workflow before Global Analysis."
           exit 1

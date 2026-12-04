@@ -505,3 +505,26 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 - The active pipeline remains: `python-tests.yml` → `nav-extended-entrypoint-validation.yml` → `datascrip-global-analysis.yml` → `datascrip-candidate-inventory-hardened.yml`, coordinated by `autonomous-project-runner.yml`.
 - Retained the debug-single-candidate workflow, artifact archive/cleanup workflows, incremental analysis, NAV extraction/transfer audits, validation-artifact persistence, and OpenCode repair workflow because they serve separate maintenance or diagnostic purposes.
 - Verified the `datascrip` workflow directory after deletion: 14 workflow files remain. `main` was not modified.
+
+## Handoff — Full procedure parity and 500-node inventory refresh (2026-12-04)
+
+### Verified
+- The NAV object-section parser now handles indentation variations, quoted names, braces inside C/AL single-quoted strings, and @-prefixed procedure identifiers.
+- Dependency graph from Incremental Analysis run 47290646426 contains 54/54 procedures for Codeunit 9180. The full-source parity audit then exposed remaining comparison issues: XMLport/MenuSuite type casing and one Report 50190 procedure named @5.
+- The full-source procedure validator now normalizes object-node casing and compares procedure names case-insensitively. The graph parser accepts @-prefixed procedure names. Regression fixtures cover both.
+- Incremental Analysis run 47291534759 produced a valid JSON index manifest and a fingerprint-matched artifact. It contained 4,696 objects and 20,292 procedures before the @5 parser fix.
+- NAV Agent Tests run 47293466812 passed: 286 passed, 1 skipped.
+- The candidate summary now reports default connected-component grouping at threshold 0.50, retaining the 0.25 catalog similarity floor and sensitivity table. Summary schema is version 2. Summary-only changes no longer invalidate candidate trace artifacts.
+- Candidate traces use a consistent 500-node limit across Global Analysis, workers, and reuse fingerprint. Candidate analysis fingerprints include the trace worker, instrumentation, planner, and candidate workflow code. Trace overlay checkout is pinned to the same immutable run commit.
+- Incremental and Global Analysis fingerprints are aligned between the Python verifier and Autonomous Runner. Fingerprints include source archives, analyzer modules, verifier code, and index/global workflow definitions. Extended Validation downloads and verifies the exact matching symbol index and dependency graph before auditing.
+
+### In progress
+- Incremental Source Analysis run 47293595949 is rebuilding the graph after the @5 procedure parser fix. It must produce a valid manifest and a 20,293-procedure graph.
+- The next Extended Validation run will check full-source procedure parity, then run the full Datascrip archive validator using that exact graph artifact.
+- After validation, Autonomous Runner should dispatch Global Analysis and the Hardened Candidate Inventory. The full 785-candidate inventory will be regenerated with 500-node traces; the previous 785/785 inventory used the 150-node limit and is historical.
+
+### External constraint
+- NAV runtime validation remains blocked because no NAV 2015 server/client session and matching non-production database have been supplied. Static evidence must not be represented as runtime proof.
+
+### Branch synchronization
+- The earlier statement in this file that main was not modified is superseded. The user had requested main be synchronized with datascrip; the control-plane workflow files (Autonomous Runner, Incremental Analysis, Global Analysis, Extended Validation, Candidate Inventory, and Python Tests) are now identical on both branches. Application source and reports remain on datascrip.

@@ -29,3 +29,9 @@ def test_runner_validation_gate_tracks_all_analyzer_modules_and_fingerprint_inpu
     assert r"/^src\/nav_ai\/.*\.py$/" in relevant
     assert "scripts\/verify_inventory_fingerprint" in relevant
     assert "data\/input\/original" in relevant
+
+def test_candidate_trace_limit_matches_its_reuse_fingerprint():
+    worker = Path("scripts/run_candidate_inventory_shard.py").read_text(encoding="utf-8")
+    fingerprint = Path("scripts/workflows/inventory_utils.py").read_text(encoding="utf-8")
+    assert '"500"' in worker
+    assert '"max_nodes": 500' in fingerprint

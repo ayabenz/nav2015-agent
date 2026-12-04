@@ -206,7 +206,26 @@ jobs:
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
+      - name: Compute stable shard cache key
+        id: shard_cache_key
+        env:
+          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          CANDIDATE_HASH="$(printf '%s' "$SHARD_CANDIDATE_IDS" | sha256sum | cut -d' ' -f1)"
+          echo "key=nav-persistent-candidate-shard-v1-${SOURCE_COMMIT_SHA}-${GLOBAL_FINGERPRINT}-shard-${SHARD_INDEX}-${CANDIDATE_HASH}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore completed candidate shard cache
+        id: candidate_shard_cache
+        uses: actions/cache@v4
+        with:
+          path: candidate-output/shard-${{ matrix.shard }}
+          key: ${{ steps.shard_cache_key.outputs.key }}
+
       - name: Run persistent shard coordinator with ten concurrent candidate workers
+        env:
+          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+          SHARD_CACHE_HIT: ${{ steps.candidate_shard_cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
           python scripts/tests/run_persistent_candidate_inventory_shard.py

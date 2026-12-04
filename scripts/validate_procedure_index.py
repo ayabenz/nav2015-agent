@@ -9,7 +9,7 @@ import sqlite3
 from collections import defaultdict
 from pathlib import Path
 
-from nav_ai.parser import parse_zip
+from nav_ai.parser import parse_nav_text, parse_zip
 
 
 def normalize_procedure_name(value: str) -> str:
@@ -75,11 +75,18 @@ def compare_procedure_maps(
 
 def load_source_procedures(source_zip: Path) -> dict[str, set[str]]:
     result: dict[str, set[str]] = {}
-    for record in parse_zip(source_zip):
+    if source_zip.is_dir():
+        source_records = (
+            parse_nav_text(path.read_text(encoding="utf-8-sig", errors="replace"), str(path))
+            for path in sorted(source_zip.rglob("*.txt"))
+        )
+    else:
+        source_records = iter(parse_zip(source_zip))
+    for record in source_records:
         obj = record["object"]
         object_node = normalize_object_node(f'{obj["type"]} {obj["id"]}')
         if object_node in result:
-            raise ValueError(f"Duplicate object in source archive: {object_node}")
+            raise ValueError(f"Duplicate object in source snapshot: {object_node}")
         result[object_node] = {
             normalize_procedure_name(procedure["name"])
             for procedure in record.get("procedures", [])
@@ -108,7 +115,7 @@ def validate(source_zip: Path, graph_db: Path) -> dict[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-zip", type=Path, required=True)
+    parser.add_argument("--source-zip", type=Path, required=True, help="Source ZIP or directory of per-object TXT files")
     parser.add_argument("--graph-db", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()

@@ -51,6 +51,7 @@ def main():
         for caller in reverse.get(node,()):
             if caller not in affected: affected.add(caller); frontier.append(caller)
     dirs=sorted(p for p in a.reports.iterdir() if p.is_dir())
+    dirs.extend(a.reports / rel for rel in CALLER_TARGETS if (a.reports / rel).is_dir())
     plan={"schema":1,"changed_objects":changed,"affected_objects":sorted(affected),"dependency_graph":str(a.depgraph),
           "regenerated":[],"stale_or_manual":[],"source_object_count":len(after)}
     caller_map={str(k):v for k,v in CALLER_TARGETS.items()}
@@ -82,6 +83,7 @@ def main():
             if m:
                 node=f"{m.group(1).title()} {int(m.group(2))}"
                 if node in affected and node in after: ids.append(f"{m.group(1).title()}:{int(m.group(2))}")
+                elif node in affected and node not in after and a.execute: file.unlink()
         if ids:
             if a.execute:
                 subprocess.run(["python","scripts/export_nav_objects.py","--input",str(a.head_zip),"--output",str(folder),"--objects",*sorted(ids)],check=True)

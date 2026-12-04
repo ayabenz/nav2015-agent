@@ -2,18 +2,6 @@ name: NAV Datascrip Global Analysis Parallel Benchmark
 
 on:
   workflow_dispatch:
-    inputs:
-      workers:
-        description: "Number of isolated worker processes (2-6)"
-        required: true
-        type: choice
-        options:
-          - "2"
-          - "3"
-          - "4"
-          - "5"
-          - "6"
-        default: "3"
 
 permissions:
   contents: read
@@ -25,7 +13,7 @@ concurrency:
 
 jobs:
   benchmark:
-    name: Compare serial and parallel global source scans
+    name: Read archive once and process with six workers
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -106,11 +94,10 @@ jobs:
           print("Fingerprint, checksums, SQLite integrity and required schemas validated.")
           PY
 
-      - name: Run serial versus parallel benchmark
+      - name: Read source archive once and process six disjoint shards
         env:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
-          WORKER_COUNT: ${{ inputs.workers }}
         run: |
           set -euo pipefail
           echo "Source commit: $SOURCE_SHA"
@@ -118,7 +105,6 @@ jobs:
           python -u scripts/benchmark_global_analysis_parallel.py \
             --source-root data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
-            --workers "$WORKER_COUNT" \
             --output-dir benchmark-output
 
       - name: Add benchmark provenance

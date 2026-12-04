@@ -52,7 +52,8 @@ runs:
         SOURCE_COMMIT_SHA: ${{ github.sha }}
       run: |
         set -euo pipefail
-        python -u scripts/tests/nav_source_object_cache.py build \
+        ACTION_REPO_ROOT="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
+        python -u "$ACTION_REPO_ROOT/scripts/tests/nav_source_object_cache.py" build \
           --source "$SOURCE_ZIP" \
           --cache-dir "$CACHE_DIR" \
           --expected-source-sha256 "$EXPECTED_SOURCE_SHA256" \
@@ -65,7 +66,8 @@ runs:
         EXPECTED_SOURCE_SHA256: ${{ steps.source.outputs.sha256 }}
       run: |
         set -euo pipefail
-        python -u scripts/tests/nav_source_object_cache.py verify \
+        ACTION_REPO_ROOT="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
+        python -u "$ACTION_REPO_ROOT/scripts/tests/nav_source_object_cache.py" verify \
           --cache-dir "$CACHE_DIR" \
           --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
         echo "ready=true" >> "$GITHUB_OUTPUT"

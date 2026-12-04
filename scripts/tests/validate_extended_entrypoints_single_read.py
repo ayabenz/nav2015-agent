@@ -15,7 +15,7 @@ import re
 import sqlite3
 import time
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -110,7 +110,7 @@ def _split_object_items(items):
             if node in seen:
                 raise ValueError(f"Duplicate NAV object while partitioning: {node}")
             seen.add(node)
-            offset = text.count("\\n", 0, match.start())
+            offset = text.count("\n", 0, match.start())
             result.append((f"{display}::LINE_OFFSET::{offset}", f"{label}::{typ} {oid}", block))
     return result
 

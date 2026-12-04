@@ -7,6 +7,7 @@ from pathlib import Path
 
 from scripts.workflows.build_candidate_inventory_summary import (
     build_inventory_summary,
+    similarity_clusters,
     similarity_components,
 )
 
@@ -43,6 +44,19 @@ def test_similarity_components_exposes_transitive_cluster_sensitivity():
     assert result[0]["largest_component_size"] == 4
     assert result[1]["cluster_count"] == 1
     assert result[1]["largest_component_size"] == 2
+
+
+def test_similarity_clusters_uses_the_balanced_default_threshold():
+    nodes = ["Page 1", "Page 2", "Page 3", "Page 4"]
+    edges = [
+        {"left": "Page 1", "right": "Page 2", "jaccard_similarity": 0.8},
+        {"left": "Page 2", "right": "Page 3", "jaccard_similarity": 0.6},
+        {"left": "Page 3", "right": "Page 4", "jaccard_similarity": 0.3},
+    ]
+
+    clusters = similarity_clusters(nodes, edges, threshold=0.5)
+
+    assert clusters == [{"members": ["Page 1", "Page 2", "Page 3"]}]
 
 
 def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
@@ -173,6 +187,10 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert summary["conditional_logic"]["branch_effect_counts"] == {"record_filter": 2}
     assert summary["evidence_class_counts"] == {"metadata_only": 1, "not_specified": 1}
     assert summary["quality"]["trace_procedure_count_zero"] == 1
+    assert summary["schema_version"] == 2
+    assert summary["cluster_analysis"]["default_threshold"] == 0.5
+    assert summary["cluster_analysis"]["catalog_similarity_floor"] == 0.25
+    assert summary["cluster_analysis"]["default_cluster_count"] == 1
     assert summary["cluster_analysis"]["default_largest_cluster_size"] == 2
     assert (output_dir / "candidate_inventory_summary.md").is_file()
     assert (output_dir / "candidate_inventory_summary.json").is_file()

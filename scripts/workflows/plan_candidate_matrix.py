@@ -113,15 +113,10 @@ def main() -> None:
             continue
         pending.append({"index": index, "candidate_id": candidate_id})
 
-    if not pending and not validated_artifact_ids:
-        if requested_ids:
-            raise SystemExit(
-                "None of the selected candidates are pending. They may already be complete; "
-                "set skip_completed_candidate=false to include completed candidates."
-            )
-        raise SystemExit(
-            "No pending candidates. All candidates are already complete for this fingerprint; "
-            "set skip_completed_candidate=false to include completed candidates."
+    if not pending:
+        print(
+            "No pending candidates: all selected candidates are already complete or reusable. "
+            "The workflow will run its zero-work aggregation path."
         )
 
     try:

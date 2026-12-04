@@ -153,3 +153,10 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Autonomous Runner run 47298448864 completed successfully on `a2ccc354`; the run detected that Incremental Analysis 47298094362 was already active and did not start a duplicate.
 - That active Incremental run is building dependency graph on its prior checked-out commit `f23618c`. Its output must be treated as intermediate because the follow-up cache-guard workflow commit `a2ccc354` changed the canonical fingerprint.
 - After the active run terminates, verify that Runner schedules an Incremental Analysis artifact for the current fingerprint before Extended Validation or Global Analysis.
+
+## Incremental Analysis verification and deterministic handoff — 2026-12-04
+
+- Incremental Analysis run 47298094362 succeeded: 4,696 objects, 20,293 procedures, 77,482 edges, 49,546 table-usage rows, 5,031 custom-to-standard references; 290 passed, 1 skipped.
+- Its fingerprint `952e66d6...` is intermediate and must not be reused on current HEAD.
+- Commit `6cd3f04` adds an explicit post-success dispatch to Autonomous Runner and the required Actions write permission.
+- Current final-fingerprint Incremental Analysis run 47298744049 and runner run 47298744085 are queued on `6cd3f04`. Verify the matching artifact, then Extended Validation → Global Analysis → Hardened Inventory.

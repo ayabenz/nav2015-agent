@@ -483,6 +483,7 @@ def build_inventory_summary(
             "method": "connected components of pairwise Jaccard similarity between bounded CALL-reachable Table sets",
             "catalog_similarity_floor": float(catalog.get("min_similarity", 0.25)),
             "default_threshold": default_threshold,
+            "threshold_rationale": "0.50 balances broad related-candidate grouping against transitive over-merging seen at lower thresholds.",
             "default_cluster_count": len(stored_clusters),
             "default_largest_cluster_size": len(largest_members),
             "default_largest_cluster_members_sample": largest_members[:20],

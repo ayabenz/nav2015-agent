@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, json, re, sqlite3, subprocess, zipfile
 from pathlib import Path
 
-OBJECT_RE = re.compile(r"^OBJECT\\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\\s+(\\d+)\\s+(.+?)\\s*$", re.I | re.M)
+OBJECT_RE = re.compile(r"^OBJECT\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\s+(\d+)\s+(.+?)\s*$", re.I | re.M)
 CALLER_TARGETS = {
     "item_post_callers": 22, "item_batch_post_callers": 23,
     "purchase_post_callers": 90, "stocktake_entrypoints_callers": 50107,
@@ -79,7 +79,7 @@ def main():
             continue
         ids=[]
         for file in folder.glob("*.txt"):
-            m=re.fullmatch(r"(Table|Page|Codeunit|Report|XMLport|MenuSuite|Query)_(\\d+)\\.txt",file.name,re.I)
+            m=re.fullmatch(r"(Table|Page|Codeunit|Report|XMLport|MenuSuite|Query)_(\d+)\.txt",file.name,re.I)
             if m:
                 node=f"{m.group(1).title()} {int(m.group(2))}"
                 if node in affected and node in after: ids.append(f"{m.group(1).title()}:{int(m.group(2))}")

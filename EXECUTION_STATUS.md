@@ -339,18 +339,18 @@ The corrected full-source validation completed successfully at run [46528341108]
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 5ab93070a761 ([commit](https://github.com/ayabenz/nav2015-agent/commit/5ab93070a7613614cf3f79fd5f8513c665128e06)).
-- Runner execution ID: 47291824669.
+- Current source HEAD: 38733feb473a ([commit](https://github.com/ayabenz/nav2015-agent/commit/38733feb473a55509e46b6448b0c2ff578750df7)).
+- Runner execution ID: 47291895720.
 - Legacy sequential batch checkpoint: SUPERSEDED by Hardened Inventory run #47139467286; 785 candidates; next offset 0; batch size 10; source 7afb77e9f00c.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | completed / success | [#1021](https://github.com/ayabenz/nav2015-agent/actions/runs/47291587249) | 11fad5dc2d93 |
+| Python tests | in_progress / pending | [#1023](https://github.com/ayabenz/nav2015-agent/actions/runs/47291906823) | a1c5c81f0b87 |
 | Extended entry-point validation | completed / failure | [#101](https://github.com/ayabenz/nav2015-agent/actions/runs/47291491784) | c72ff665df1e |
 | Global Business Process Analysis | completed / success | [#16](https://github.com/ayabenz/nav2015-agent/actions/runs/47256701098) | 7afb77e9f00c |
 | Hardened Candidate-Level Business Process Inventory | completed / success | [#22](https://github.com/ayabenz/nav2015-agent/actions/runs/47262880233) | 5bf0c3512da1 |
-| Autonomous runner | in_progress / pending | [#583](https://github.com/ayabenz/nav2015-agent/actions/runs/47291824669) | 5ab93070a761 |
+| Autonomous runner | pending / pending | [#587](https://github.com/ayabenz/nav2015-agent/actions/runs/47291919544) | 38733feb473a |
 | OpenCode auto-repair | completed / cancelled | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
 
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.

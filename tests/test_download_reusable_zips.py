@@ -84,7 +84,7 @@ def test_download_one_reuses_verified_cached_candidate_zip(tmp_path, monkeypatch
     outer_payload = outer_buffer.getvalue()
     calls = []
 
-    def downloader(artifact_id: int) -> bytes:
+    def downloader(artifact_id: int, **kwargs) -> bytes:
         calls.append(artifact_id)
         return outer_payload
 

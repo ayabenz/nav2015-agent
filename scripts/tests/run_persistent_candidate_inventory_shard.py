@@ -12,6 +12,74 @@ import time
 from pathlib import Path
 
 
+def cached_shard_is_valid(
+    output: Path,
+    shard: int,
+    offset: int,
+    candidate_ids: list[str],
+    global_fingerprint: str,
+    source_commit_sha: str,
+) -> tuple[bool, str]:
+    summary_path = output / "_persistent_worker_summary.json"
+    if not summary_path.is_file():
+        return False, "missing shard summary"
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        if summary.get("complete") is not True:
+            return False, "summary is not complete"
+        expected = {
+            "shard": shard,
+            "offset": offset,
+            "limit": len(candidate_ids),
+            "candidate_ids": candidate_ids,
+            "global_analysis_fingerprint": global_fingerprint,
+            "source_commit_sha": source_commit_sha,
+        }
+        for key, value in expected.items():
+            if summary.get(key) != value:
+                return False, f"summary mismatch for {key}"
+        results = summary.get("candidate_results", [])
+        if len(results) != len(candidate_ids):
+            return False, "candidate result count mismatch"
+        for position, candidate_id in enumerate(candidate_ids, 1):
+            result = results[position - 1]
+            if (
+                result.get("position") != position
+                or result.get("candidate_id") != candidate_id
+                or result.get("status") != "completed"
+            ):
+                return False, f"candidate result invalid at position {position}"
+            candidate_dir = output / "candidates" / f"{position:03d}-{slug(candidate_id)}"
+            status_path = candidate_dir / "_candidate_status.json"
+            progress_path = candidate_dir / "candidate_progress.json"
+            inventory_path = candidate_dir / "process_inventory.json"
+            markdown_path = candidate_dir / "process_inventory.md"
+            if not all(path.is_file() for path in (status_path, progress_path, inventory_path, markdown_path)):
+                return False, f"candidate {candidate_id} has missing output"
+            status = json.loads(status_path.read_text(encoding="utf-8"))
+            progress = json.loads(progress_path.read_text(encoding="utf-8"))
+            inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+            actual = [
+                str(item.get("object"))
+                for item in inventory.get("mapping", {}).get("candidates", [])
+            ]
+            debug = inventory.get("debug_artifact", {})
+            reports = list((candidate_dir / "objects").rglob("*.md")) if (candidate_dir / "objects").is_dir() else []
+            if status.get("status") != "completed" or status.get("candidate_id") != candidate_id:
+                return False, f"candidate {candidate_id} status is invalid"
+            if progress.get("completed_count") != 1 or progress.get("batch_complete") is not True:
+                return False, f"candidate {candidate_id} progress is incomplete"
+            if actual != [candidate_id]:
+                return False, f"candidate {candidate_id} inventory identity mismatch"
+            if debug.get("global_analysis_fingerprint") != global_fingerprint:
+                return False, f"candidate {candidate_id} Global Analysis fingerprint mismatch"
+            if not reports:
+                return False, f"candidate {candidate_id} has no object report"
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        return False, f"cache validation error: {type(exc).__name__}: {exc}"
+    return True, "all candidate outputs verified"
+
+
 def slug(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._-") or "candidate"
 
@@ -27,6 +95,25 @@ def main() -> int:
         )
 
     output = Path("candidate-output") / f"shard-{shard}"
+    global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
+    source_commit_sha = os.environ["SOURCE_COMMIT_SHA"]
+    cache_hit = os.environ.get("SHARD_CACHE_HIT", "").lower() == "true"
+    if cache_hit:
+        valid, reason = cached_shard_is_valid(
+            output, shard, offset, candidate_ids, global_fingerprint, source_commit_sha
+        )
+        if valid:
+            print(
+                f"[persistent-worker shard={shard}] CACHE_HIT verified; "
+                f"skipping {len(candidate_ids)} candidate processes",
+                flush=True,
+            )
+            return 0
+        print(
+            f"[persistent-worker shard={shard}] CACHE_REJECTED reason={reason}; recomputing",
+            flush=True,
+        )
+
     if output.exists():
         import shutil
         shutil.rmtree(output)
@@ -140,7 +227,7 @@ def main() -> int:
             "kind": "persistent_candidate_inventory_candidate",
             "shard": shard,
             "candidate_id": candidate_id,
-            "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+            "global_analysis_fingerprint": global_fingerprint,
             "omitted_global_sections": sorted(removed),
             "omitted_global_section_bytes": removed,
             "global_analysis_artifact_is_authoritative_for_omitted_sections": True,
@@ -204,7 +291,8 @@ def main() -> int:
         "offset": offset,
         "limit": limit,
         "candidate_ids": candidate_ids,
-        "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+        "global_analysis_fingerprint": global_fingerprint,
+        "source_commit_sha": source_commit_sha,
         "duration_seconds": duration,
         "parallelism": parallelism,
         "candidate_results": results,

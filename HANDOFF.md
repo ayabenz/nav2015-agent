@@ -500,3 +500,11 @@ Not yet fully incremental: ZIP archives are still the cache unit; symbol index, 
 ### Next action
 - No further Hardened rerun is needed for this fingerprint. Keep the 785/785 manifest and verified summary as the current checkpoint. On a future source/fingerprint change, let Autonomous Runner perform the normal validation → Global Analysis reuse/rebuild → Hardened inventory sequence.
 - For any later failure, inspect the exact failed step before retrying; do not force `skip_completed_candidate=false` unless a deliberate full retrace is intended.
+
+
+## Workflow cleanup — 2026-12-04
+
+- Removed 12 superseded workflow definitions from `datascrip` in commit `5ef2898b880f3e94eb7cba649dcddf1f1e3de7cb`: legacy serial/parallel/validate inventory workflows, one-off candidate catalog and artifact-restore workflow, and the five completed custom-wave workflows plus Wave 005 retry.
+- The active pipeline remains: `python-tests.yml` → `nav-extended-entrypoint-validation.yml` → `datascrip-global-analysis.yml` → `datascrip-candidate-inventory-hardened.yml`, coordinated by `autonomous-project-runner.yml`.
+- Retained the debug-single-candidate workflow, artifact archive/cleanup workflows, incremental analysis, NAV extraction/transfer audits, validation-artifact persistence, and OpenCode repair workflow because they serve separate maintenance or diagnostic purposes.
+- Verified the `datascrip` workflow directory after deletion: 14 workflow files remain. `main` was not modified.

@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 import urllib.error
 import urllib.request
 
@@ -28,6 +29,38 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
 
 
 
+
+def artifact_cache_path(kind: str, artifact_id: int) -> Path:
+    """Return a stable cache path for an immutable GitHub artifact ID."""
+    if kind not in {"manifests", "results"}:
+        raise ValueError(f"Unsupported artifact cache kind: {kind}")
+    root = Path(os.environ.get("NAV_ARTIFACT_CACHE_DIR", ".cache/nav-artifacts"))
+    return root / kind / f"{int(artifact_id)}.zip"
+
+
+def read_cached_artifact(kind: str, artifact_id: int, *, expected_size: int | None = None) -> bytes | None:
+    path = artifact_cache_path(kind, artifact_id)
+    try:
+        payload = path.read_bytes()
+    except FileNotFoundError:
+        return None
+    if expected_size is not None and len(payload) != int(expected_size):
+        path.unlink(missing_ok=True)
+        print(f"[artifact cache] INVALID kind={kind} id={artifact_id}; evicted", flush=True)
+        return None
+    print(f"[artifact cache] HIT kind={kind} id={artifact_id} bytes={len(payload)}", flush=True)
+    return payload
+
+
+def write_cached_artifact(kind: str, artifact_id: int, payload: bytes) -> None:
+    path = artifact_cache_path(kind, artifact_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_bytes(payload)
+    temporary.replace(path)
+    print(f"[artifact cache] STORE kind={kind} id={artifact_id} bytes={len(payload)}", flush=True)
+
+
 def _download_with_retry(artifact_id: int) -> bytes:
     last_error = None
     for attempt in range(3):
@@ -42,7 +75,8 @@ def _download_with_retry(artifact_id: int) -> bytes:
 
 
 def download_artifacts_parallel(
-    artifact_ids: list[int], *, max_workers: int = 12
+    artifact_ids: list[int], *, max_workers: int = 12,
+    artifact_sizes: dict[int, int] | None = None,
 ) -> dict[int, bytes]:
     """Download small manifest artifacts concurrently, with bounded fan-out."""
     unique_ids = list(dict.fromkeys(int(value) for value in artifact_ids))
@@ -51,9 +85,21 @@ def download_artifacts_parallel(
     workers = max(1, min(max_workers, len(unique_ids)))
     results: dict[int, bytes] = {}
     failures: list[tuple[int, Exception]] = []
+
+    def obtain(artifact_id: int) -> bytes:
+        expected_size = (artifact_sizes or {}).get(artifact_id)
+        cached = read_cached_artifact("manifests", artifact_id, expected_size=expected_size)
+        if cached is not None:
+            return cached
+        payload = _download_with_retry(artifact_id)
+        if expected_size is not None and len(payload) != int(expected_size):
+            raise ValueError(f"manifest artifact {artifact_id} size mismatch")
+        write_cached_artifact("manifests", artifact_id, payload)
+        return payload
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         futures = {
-            executor.submit(_download_with_retry, artifact_id): artifact_id
+            executor.submit(obtain, artifact_id): artifact_id
             for artifact_id in unique_ids
         }
         for future in concurrent.futures.as_completed(futures):

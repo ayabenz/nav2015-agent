@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a persistent shard coordinator with up to eight concurrent candidate workers."""
+"""Run a persistent shard coordinator with up to ten concurrent candidate workers."""
 
 import concurrent.futures
 import json
@@ -37,7 +37,7 @@ def main() -> int:
     for name in ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL", "ACTIONS_RUNTIME_URL"):
         safe_env.pop(name, None)
 
-    parallelism = min(8, len(candidate_ids))
+    parallelism = min(10, len(candidate_ids))
     print(
         f"[persistent-worker shard={shard}] START candidates={limit} "
         f"parallelism={parallelism} range={candidate_ids[0]}..{candidate_ids[-1]}",
@@ -45,7 +45,7 @@ def main() -> int:
     )
     print(
         "[persistent-worker] One coordinator reuses the shard plan and verified "
-        "Global Analysis; up to eight candidate inventory processes run concurrently.",
+        "Global Analysis; up to ten candidate inventory processes run concurrently.",
         flush=True,
     )
 

@@ -54,22 +54,50 @@ def load_company(path):
     return load_objects(path)
 
 def section(block, name):
-    m = re.search(r'(?m)^\s{2}' + re.escape(name) + r'\s*\{', block)
-    if not m: return ""
-    start, depth, in_string, i = m.end()-1, 0, False, m.end()-1
+    m = re.search(r'(?m)^\\s{2}' + re.escape(name) + r'\\s*\\{', block)
+    if not m:
+        return ""
+    start, depth, in_double, in_single, i = m.end() - 1, 0, False, False, m.end() - 1
     while i < len(block):
         c = block[i]
+        if in_single:
+            if c == "'":
+                if i + 1 < len(block) and block[i + 1] == "'":
+                    i += 2
+                    continue
+                in_single = False
+            i += 1
+            continue
+        if in_double:
+            if c == '"':
+                if i + 1 < len(block) and block[i + 1] == '"':
+                    i += 2
+                    continue
+                in_double = False
+            i += 1
+            continue
+        if c == "'":
+            in_single = True
+            i += 1
+            continue
         if c == '"':
-            if in_string and i+1 < len(block) and block[i+1] == '"':
-                i += 2; continue
-            in_string = not in_string
-        if not in_string:
-            if c == '{': depth += 1
-            elif c == '}':
-                depth -= 1
-                if depth == 0: return block[start+1:i]
+            in_double = True
+            i += 1
+            continue
+        if c == "/" and i + 1 < len(block) and block[i + 1] == "/":
+            newline = block.find("\\n", i)
+            if newline < 0:
+                return block[start + 1:i]
+            i = newline + 1
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return block[start + 1:i]
         i += 1
-    return block[start+1:]
+    return block[start + 1:]
 
 def strip_cal_comments(source, strip_braces=True):
     """Remove C/AL // and {...} comments without touching quoted literals."""

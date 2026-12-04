@@ -127,7 +127,7 @@ jobs:
               "workflow_run_id": run_id,
               "workflow_run_attempt": int(attempt),
           }
-          pathlib.Path(path).write_text(json.dumps(state, indent=2) + "\\n", encoding="utf-8")
+          pathlib.Path(path).write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(state, indent=2))
           PY
           git add reports/datascrip data/depgraph/datascrip/depgraph.db

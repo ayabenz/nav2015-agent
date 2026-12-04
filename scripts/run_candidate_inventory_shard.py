@@ -216,7 +216,7 @@ def trace_one(position: int, item: dict) -> dict:
         "--max-depth",
         "2",
         "--max-nodes",
-        "150",
+        "500",
         "--max-interprocedural-depth",
         "2",
         "--skip-global-analysis",
@@ -241,7 +241,7 @@ def trace_one(position: int, item: dict) -> dict:
 
         stage(
             f"TRACE COMMAND START: nav-intel inventory; offset={index} limit=1 "
-            "max_depth=2 max_nodes=150 max_interprocedural_depth=2"
+            "max_depth=2 max_nodes=500 max_interprocedural_depth=2"
         )
         with active_process_lock:
             if shutdown_event.is_set():

@@ -187,22 +187,16 @@ def main() -> int:
                         flush=True,
                     )
             results.append(result)
+            # Persist each candidate outcome immediately as its worker finishes.
+            candidate_dir = candidates_root / f"{position:03d}-{slug(candidate_id)}"
+            candidate_dir.mkdir(parents=True, exist_ok=True)
+            (candidate_dir / "_candidate_status.json").write_text(
+                json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
 
     results.sort(key=lambda item: item["position"])
     failed = [item for item in results if item["status"] != "completed"]
-    # Persist an outcome beside every candidate, including partial failures.
-    # The workflow uploads the shard artifact even when this worker job fails.
-    for item in results:
-        candidate_dir = candidates_root / (
-            f"{item['position']:03d}-{slug(item['candidate_id'])}"
-        )
-        candidate_dir.mkdir(parents=True, exist_ok=True)
-        status_path = candidate_dir / "_candidate_status.json"
-        status_path.write_text(
-            json.dumps(item, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-
     duration = round(time.monotonic() - started, 2)
     summary = {
         "experiment": "persistent_candidate_inventory_worker_v2",

@@ -10,6 +10,8 @@ on:
       - ".github/workflows/nav-extended-entrypoint-validation.yml"
       - ".github/workflows/datascrip-global-analysis.yml"
       - ".github/workflows/datascrip-candidate-inventory-hardened.yml"
+      - ".github/workflows/nav-incremental-analysis.yml"
+      - ".github/workflows/python-tests.yml"
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
       - "scripts/run_candidate_inventory_shard.py"
@@ -24,6 +26,7 @@ on:
   workflow_run:
     workflows:
       - NAV Agent Tests
+      - NAV Incremental Source Analysis
       - NAV Extended Entry-point Runtime Validation
       - NAV Datascrip Global Business Process Analysis
       - NAV Datascrip Candidate-Level Business Process Inventory - Hardened
@@ -59,23 +62,25 @@ jobs:
               globalAnalysis: "datascrip-global-analysis.yml"
             };
             const validationRelevantPaths = [
-              /^src\/nav_ai\/codeunit_audit\.py$/,
+              /^src\/nav_ai\/.*\.py$/,
+              /^data\/input\/datascrip\/datascrip\.zip$/,
+              /^data\/input\/original\/original\.zip$/,
+              /^scripts\/verify_inventory_fingerprint\.py$/,
               /^scripts\/audit_codeunit_9180\.py$/,
+              /^scripts\/validate_extended_entrypoints\.py$/,
               /^tests\/test_codeunit_audit\.py$/,
               /^\.github\/workflows\/nav-extended-entrypoint-validation\.yml$/,
-              /^scripts\/validate_extended_entrypoints\.py$/,
-              /^src\/nav_ai\/(entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|invocation_graph|object_coverage|business_inventory|control_flow|branch_effects)\.py$/,
-              /^data\/input\/datascrip\/datascrip\.zip$/,
-              /^data\/depgraph\/datascrip\/depgraph\.db$/,
+              /^pyproject\.toml$/,
             ];
             const inventoryRelevantPaths = [
-              /^src\/nav_ai\/(business_inventory|source_discovery|process_mapping|process_discovery|intelligence|object_coverage|invocation_graph|entrypoint_extended|entrypoint_intelligence|entrypoint_call_mapping|entrypoint_bodies|entrypoint_tracing|process_classification|business_docs|branch_effects|control_flow|semantic_conditions)\.py$/,
+              /^src\/nav_ai\/.*\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,
-              /^data\/depgraph\/datascrip\/depgraph\.db$/,
+              /^data\/input\/original\/original\.zip$/,
               /^scripts\/verify_inventory_fingerprint\.py$/,
               /^\.github\/workflows\/datascrip-(global-analysis|inventory-parallel|candidate-inventory-hardened)\.yml$/,
               /^scripts\/run_candidate_inventory_shard\.py$/,
               /^scripts\/workflows\/(plan_candidate_matrix|validate_reusable_manifests|download_reusable_zips|download_current_run_candidate_zips|merge_candidate_results|inventory_utils|build_candidate_inventory_summary)\.py$/,
+              /^pyproject\.toml$/,
             ];
             const event = context.eventName;
             const completed = context.payload.workflow_run;
@@ -116,7 +121,7 @@ jobs:
               // cannot silently escape cache invalidation.
               const required = [
                 "data/input/datascrip/datascrip.zip",
-                "data/depgraph/datascrip/depgraph.db",
+                "data/input/original/original.zip",
                 "pyproject.toml"
               ];
               const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
@@ -125,7 +130,7 @@ jobs:
               const missing = required.filter(path => !byPath.has(path));
               if (missing.length) throw new Error("Cannot fingerprint Global Analysis; missing tracked inputs: " + missing.join(", "));
               const entries = paths.map(path => path + ":" + byPath.get(path)).sort();
-              const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=150|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1";
+              const config = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1";
               const crypto = require("crypto");
               const canonical = crypto.createHash("sha256").update(entries.join("|") + "|" + config).digest("hex");
               return canonical;
@@ -138,6 +143,20 @@ jobs:
               const runs = runData.workflow_runs || [];
               const expectedName = "nav-datascrip-global-" + fingerprint;
               for (const run of runs) {
+                if (run.status !== "completed" || run.conclusion !== "success") continue;
+                const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: run.id, per_page: 100 });
+                const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
+                if (artifact) return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+              }
+              return null;
+            }
+
+            async function findIncrementalArtifact(fingerprint) {
+              const { data: runData } = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: workflows.incremental, branch, per_page: 100
+              });
+              const expectedName = "nav-datascrip-analysis-indexes-" + fingerprint;
+              for (const run of runData.workflow_runs || []) {
                 if (run.status !== "completed" || run.conclusion !== "success") continue;
                 const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: run.id, per_page: 100 });
                 const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
@@ -366,11 +385,20 @@ jobs:
               }
               if (completed.name === "NAV Incremental Source Analysis") {
                 const head = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
-                await dispatchGlobalAnalysis();
+                await dispatchValidationIfNeeded(head, "incremental-analysis-completed");
                 return;
               }
               if (completed.name === "NAV Agent Tests") {
                 const head = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                const sourceFingerprint = await inventoryFingerprint(head);
+                const indexes = await findIncrementalArtifact(sourceFingerprint);
+                if (!indexes) {
+                  if (!(await isActive(workflows.incremental))) {
+                    await dispatch(workflows.incremental, { mode: "incremental" });
+                  }
+                  core.notice("Extended Validation is gated until a fingerprint-matched Incremental Analysis artifact is available.");
+                  return;
+                }
                 const currentFingerprint = await validationFingerprint(head);
                 const checkpoint = await readValidationCheckpoint();
                 if (checkpoint.state && checkpoint.state.fingerprint === currentFingerprint.fingerprint && checkpoint.state.status === "success") {
@@ -394,7 +422,7 @@ jobs:
                 }
                 const fingerprint = await inventoryFingerprint(head);
                 const artifact = await findGlobalArtifact(fingerprint);
-                if (!artifact) { await dispatch(workflows.incremental, { mode: "incremental" }); return; }
+                if (!artifact) { await dispatchGlobalAnalysis(); return; }
                 await dispatchCandidateInventory();
                 return;
               }
@@ -505,6 +533,15 @@ jobs:
                 return;
               }
               if (stage === "validation") {
+                const sourceFingerprint = await inventoryFingerprint(head);
+                const indexes = await findIncrementalArtifact(sourceFingerprint);
+                if (!indexes) {
+                  if (!(await isActive(workflows.incremental))) {
+                    await dispatch(workflows.incremental, { mode: "incremental" });
+                  }
+                  core.notice("Validation is gated until Incremental Source Analysis publishes a matching index artifact.");
+                  return;
+                }
                 // workflow_run notifications can be delayed or missed. A successful
                 // validation for the current relevant source revision is authoritative;
                 // do not redispatch it just because its checkpoint was not persisted.

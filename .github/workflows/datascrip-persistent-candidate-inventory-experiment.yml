@@ -168,44 +168,6 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Restore exact source archive
-        env:
-          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin "$SOURCE_COMMIT_SHA"
-          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
-          test -s data/input/datascrip/datascrip.zip
-
-      - name: Restore canonical source-object cache
-        id: source_object_cache
-        uses: ./.github/actions/restore-nav-source-object-cache
-
-      - name: Set cached NAV source root
-        run: |
-          set -euo pipefail
-          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
-          test -d "$SOURCE_ROOT"
-          echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
-
-      - uses: actions/download-artifact@v7
-        with:
-          name: candidate-global-analysis-${{ github.run_id }}
-          path: global-analysis
-
-      - uses: actions/download-artifact@v7
-        with:
-          name: persistent-worker-python-env-${{ github.run_id }}
-          path: bootstrap-env
-
-      - name: Restore shared Python environment
-        run: |
-          set -euo pipefail
-          tar -xzf bootstrap-env/persistent-worker-python-env.tar.gz
-          test -x .venv/bin/nav-intel
-          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
-          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
-
       - name: Compute stable shard cache key
         id: shard_cache_key
         env:
@@ -228,6 +190,50 @@ jobs:
         with:
           path: candidate-output/shard-${{ matrix.shard }}
           key: ${{ steps.shard_cache_key.outputs.key }}
+
+      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
+      - name: Restore exact source archive
+        env:
+          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$SOURCE_COMMIT_SHA"
+          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+          test -s data/input/datascrip/datascrip.zip
+
+      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
+      - name: Restore canonical source-object cache
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
+      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
+      - name: Set cached NAV source root
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
+          test -d "$SOURCE_ROOT"
+          echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
+
+      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
+      - uses: actions/download-artifact@v7
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis
+
+      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
+      - uses: actions/download-artifact@v7
+        with:
+          name: persistent-worker-python-env-${{ github.run_id }}
+          path: bootstrap-env
+
+      if: steps.candidate_shard_cache.outputs.cache-hit != 'true'
+      - name: Restore shared Python environment
+        run: |
+          set -euo pipefail
+          tar -xzf bootstrap-env/persistent-worker-python-env.tar.gz
+          test -x .venv/bin/nav-intel
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
       - name: Run persistent shard coordinator with ten concurrent candidate workers
         env:

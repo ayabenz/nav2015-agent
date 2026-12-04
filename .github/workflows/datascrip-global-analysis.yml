@@ -53,10 +53,6 @@ jobs:
           cache: pip
       - name: Install NAV AI project
         run: python -m pip install -e ".[dev]"
-
-      - name: Restore matching NAV source object cache
-        id: source_object_cache
-        uses: ./.github/actions/restore-nav-source-object-cache
       - name: Restore symbol index and dependency graph from Incremental Analysis
         id: index_cache
         uses: actions/cache/restore@v4
@@ -121,22 +117,11 @@ jobs:
             global-analysis/candidate_catalog.json
           key: nav-datascrip-global-analysis-${{ steps.fingerprint.outputs.fingerprint }}
 
-      - name: Build company-wide analysis with six workers from cached objects when available
+      - name: Build company-wide analysis with six workers after one source read
         if: steps.global_cache.outputs.cache-hit != 'true'
-        env:
-          SOURCE_OBJECT_CACHE_HIT: ${{ steps.source_object_cache.outputs.cache-hit }}
-          SOURCE_OBJECT_CACHE_DIR: ${{ steps.source_object_cache.outputs.cache-dir }}
         run: |
-          set -euo pipefail
-          SOURCE_ROOT="data/input/datascrip/datascrip.zip"
-          if [[ "$SOURCE_OBJECT_CACHE_HIT" == "true" ]]; then
-            SOURCE_ROOT="$SOURCE_OBJECT_CACHE_DIR/objects"
-            echo "Using verified per-object source cache: $SOURCE_ROOT"
-          else
-            echo "Source-object cache miss; falling back to source ZIP."
-          fi
           nav-intel --company datascrip inventory \
-            --source-root "$SOURCE_ROOT" \
+            --source-root "data/input/datascrip/datascrip.zip" \
             --limit 1 --offset 0 \
             --max-depth 2 --max-nodes 500 \
             --max-interprocedural-depth 1 \

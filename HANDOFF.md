@@ -68,7 +68,7 @@ Last updated: 2026-12-04
 
 ## Workflow inventory and cleanup
 
-Twelve workflows remain, identical on main and datascrip:
+Thirteen workflows remain, identical on main and datascrip:
 - Autonomous Project Runner.
 - NAV Agent Tests.
 - NAV Incremental Source Analysis.
@@ -76,6 +76,7 @@ Twelve workflows remain, identical on main and datascrip:
 - NAV Datascrip Global Analysis.
 - NAV Datascrip Candidate-Level Business Process Inventory - Hardened.
 - NAV Datascrip Debug Single Candidate Tracing.
+- NAV Datascrip Global Analysis Parallel Benchmark (manual, isolated experiment).
 - NAV Selective Report Regeneration.
 - NAV object extraction (manual utility).
 - Two artifact cleanup workflows.
@@ -168,3 +169,13 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Its next stages are dependency graph rebuild, manifest/checksum validation, artifact upload and explicit Autonomous Runner handoff.
 - Do not use the intermediate fingerprint artifact from run 47298094362 (`952e66d6...`) or the old candidate inventory fingerprint (`32262408...`) for current HEAD.
 - After run 47298744049 succeeds, inspect the runner dispatch and verify the new exact-fingerprint artifact. Then complete Extended Validation, Global Analysis, and the 500-node Hardened Inventory in order.
+
+
+## 2026-12-04 — Parallel benchmark live logging
+
+- Added structured, UTC-timestamped progress events to `scripts/benchmark_global_analysis_parallel.py`: benchmark/phase start, per-stage start, 30-second heartbeat, stage completion/failure, serial completion, parallel completion and output-equivalence validation.
+- Every stage event includes the process ID; completion/failure events include elapsed seconds. Worker processes emit their own events so the parallel phase identifies which scan each worker is processing.
+- The benchmark workflow now invokes Python with `-u` on both `datascrip` and `main`, ensuring unbuffered output is sent to GitHub Actions logs. The workflow still checks out the latest `datascrip` branch and remains manual/standalone.
+- Commits on `datascrip`: `7c612dc9` (logging), `25f18a90` (unbuffered workflow output), `f886918b` (syntax correction in equivalence mismatch handling).
+- Commit on `main`: `d890a446` (unbuffered workflow output).
+- Repository file and log-marker checks passed. The manual benchmark has not yet been dispatched; end-to-end log streaming and benchmark runtime remain unverified until a GitHub Actions run is executed.

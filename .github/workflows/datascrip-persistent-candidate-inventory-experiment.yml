@@ -33,6 +33,16 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
+      - name: Require datascrip execution ref
+        env:
+          SELECTED_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$SELECTED_REF" != "refs/heads/datascrip" ]]; then
+            echo "::error::This experiment must be dispatched with branch datascrip selected. Current ref: $SELECTED_REF"
+            exit 1
+          fi
+
       - name: Find latest successful Global Analysis artifact
         id: discover
         uses: actions/github-script@v8

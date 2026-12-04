@@ -20,6 +20,7 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     root = Path(__file__).resolve().parents[2]
     code_paths = [
         root / "scripts/run_candidate_inventory_shard.py",
+        root / "scripts/apply_trace_instrumentation.py",
         root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
         *sorted((root / "scripts/workflows").glob("*.py")),
     ]

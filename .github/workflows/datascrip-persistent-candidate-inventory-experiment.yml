@@ -28,7 +28,7 @@ jobs:
       shard_count: ${{ steps.plan.outputs.shard_count }}
       run_id: ${{ steps.discover.outputs.run_id }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -45,7 +45,7 @@ jobs:
 
       - name: Find latest successful Global Analysis artifact
         id: discover
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
@@ -77,7 +77,7 @@ jobs:
             core.setFailed("No successful non-expired Global Analysis artifact found on datascrip.");
 
       - name: Download immutable Global Analysis artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: nav-datascrip-global-${{ steps.discover.outputs.fingerprint }}
           run-id: ${{ steps.discover.outputs.run_id }}
@@ -95,7 +95,7 @@ jobs:
           python scripts/tests/plan_persistent_candidate_shards.py
 
       - name: Stage verified Global Analysis for this experiment run
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis/
@@ -106,7 +106,7 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -120,7 +120,7 @@ jobs:
           git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
           test -s data/input/datascrip/datascrip.zip
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -140,7 +140,7 @@ jobs:
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: persistent-worker-python-env-${{ github.run_id }}
           path: persistent-worker-python-env.tar.gz
@@ -163,7 +163,7 @@ jobs:
       SHARD_CANDIDATE_IDS: ${{ toJson(matrix.candidate_ids) }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -217,12 +217,12 @@ jobs:
           test -d "$SOURCE_ROOT"
           echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: persistent-worker-python-env-${{ github.run_id }}
           path: bootstrap-env
@@ -245,7 +245,7 @@ jobs:
 
       - name: Upload persistent-worker shard output
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: persistent-candidate-inventory-${{ github.run_id }}-shard-${{ matrix.shard }}
           path: candidate-output/shard-${{ matrix.shard }}/
@@ -257,7 +257,7 @@ jobs:
     needs: [prepare, workers]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: persistent-candidate-inventory-${{ github.run_id }}-shard-*
           path: experiment-results

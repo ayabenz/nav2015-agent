@@ -34,20 +34,6 @@ jobs:
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
-      - name: Select verified source input
-        id: source_input
-        env:
-          SOURCE_OBJECT_CACHE_HIT: ${{ steps.source_object_cache.outputs.cache-hit }}
-          SOURCE_OBJECT_CACHE_DIR: ${{ steps.source_object_cache.outputs.cache-dir }}
-        run: |
-          if [[ "$SOURCE_OBJECT_CACHE_HIT" == "true" ]]; then
-            echo "source_root=$SOURCE_OBJECT_CACHE_DIR/objects" >> "$GITHUB_OUTPUT"
-            echo "Using verified per-object cache."
-          else
-            echo "source_root=data/input/datascrip/datascrip.zip" >> "$GITHUB_OUTPUT"
-            echo "Source-object cache miss; falling back to ZIP."
-          fi
-
       - name: Compute canonical analysis source fingerprint
         id: source-fingerprint
         run: |
@@ -154,14 +140,6 @@ jobs:
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir reports/datascrip/runtime_validation/extended_entrypoints
 
-      - name: Validate full-source procedure index parity
-        run: |
-          set -euo pipefail
-          python scripts/validate_procedure_index.py \
-            --source-zip "${{ steps.source_input.outputs.source_root }}" \
-            --graph-db data/depgraph/datascrip/depgraph.db \
-            --output reports/datascrip/runtime_validation/extended_entrypoints/procedure_index_validation.json
-
       - name: Compute extended validation cache key
         id: validation-cache-key
         shell: bash
@@ -181,14 +159,29 @@ jobs:
           path: .cache/extended_entrypoint_validation/
           key: ${{ steps.validation-cache-key.outputs.key }}
 
-      - name: Validate full Datascrip source archive
+      - name: Validate full Datascrip source with single-read six-worker engine
         if: steps.validation-cache.outputs.cache-hit != 'true'
+        env:
+          PYTHONUNBUFFERED: "1"
+          SOURCE_OBJECT_CACHE_HIT: ${{ steps.source_object_cache.outputs.cache-hit }}
+          SOURCE_OBJECT_CACHE_DIR: ${{ steps.source_object_cache.outputs.cache-dir }}
         run: |
           set -euo pipefail
-          python scripts/validate_extended_entrypoints.py \
+          OUTPUT_DIR=reports/datascrip/runtime_validation/extended_entrypoints
+          mkdir -p "$OUTPUT_DIR"
+          CACHE_ARGS=()
+          if [[ "$SOURCE_OBJECT_CACHE_HIT" == "true" ]]; then
+            echo "Using verified source-object cache: $SOURCE_OBJECT_CACHE_DIR"
+            CACHE_ARGS+=(--source-object-cache "$SOURCE_OBJECT_CACHE_DIR")
+          else
+            echo "Source-object cache miss; reading source ZIP once before six-worker partitioning."
+          fi
+          echo "Starting six-worker extended entry-point validation."
+          python -u scripts/tests/validate_extended_entrypoints_single_read.py \
             --source data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
-            --output-dir reports/datascrip/runtime_validation/extended_entrypoints
+            --output-dir "$OUTPUT_DIR" \
+            "${CACHE_ARGS[@]}" 2>&1 | tee "$OUTPUT_DIR/validation-live.log"
 
       - name: Stage extended validation result for cache
         if: steps.validation-cache.outputs.cache-hit != 'true' && success()

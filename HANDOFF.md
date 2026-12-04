@@ -160,3 +160,11 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Its fingerprint `952e66d6...` is intermediate and must not be reused on current HEAD.
 - Commit `6cd3f04` adds an explicit post-success dispatch to Autonomous Runner and the required Actions write permission.
 - Current final-fingerprint Incremental Analysis run 47298744049 and runner run 47298744085 are queued on `6cd3f04`. Verify the matching artifact, then Extended Validation → Global Analysis → Hardened Inventory.
+
+## Current final-fingerprint pipeline — 2026-12-04 15:38 WIB
+
+- Final workflow commit: `6cd3f04c036fa95964293534464f6b80ebf603a5`.
+- Incremental Source Analysis run [47298744049](https://github.com/ayabenz/nav2015-agent/actions/runs/47298744049) is active on the final workflow commit. Regression tests, ingestion and symbol index rebuild have passed; semantic diff has passed; source change audit is running.
+- Its next stages are dependency graph rebuild, manifest/checksum validation, artifact upload and explicit Autonomous Runner handoff.
+- Do not use the intermediate fingerprint artifact from run 47298094362 (`952e66d6...`) or the old candidate inventory fingerprint (`32262408...`) for current HEAD.
+- After run 47298744049 succeeds, inspect the runner dispatch and verify the new exact-fingerprint artifact. Then complete Extended Validation, Global Analysis, and the 500-node Hardened Inventory in order.

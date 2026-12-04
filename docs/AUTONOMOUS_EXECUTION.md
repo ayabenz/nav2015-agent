@@ -1,111 +1,101 @@
-# Autonomous GitHub Execution
+# Autonomous NAV Project Execution
 
-## Purpose
+## Purpose and execution boundary
 
-The `.github/workflows/autonomous-project-runner.yml` workflow provides repository-side orchestration that continues after the ChatGPT browser tab or conversation is closed.
+The repository-side Autonomous Project Runner orchestrates GitHub Actions work on the `datascrip` branch. GitHub Actions continue independently of the ChatGPT browser tab. ChatGPT itself does not keep executing after a conversation or active turn ends; it can inspect results and continue repository work when invoked again.
 
-The workflow is installed on the default branch (`main`) for scheduled and `workflow_run` events, and on `datascrip` for immediate activation when the runner definition changes. It always targets the `datascrip` branch for project workflows.
+The runner workflow is present on both `main` and `datascrip`. The copies are kept identical:
+- `main` provides the default-branch schedule and `workflow_run` event handler.
+- `datascrip` is the working branch and the target for project workflows and source changes.
 
-## Pipeline
+The runner does not edit source code. It checks current fingerprints, successful runs, artifacts and checkpoints; dispatches the next safe stage; and creates a durable issue when a failure blocks progress. ChatGPT performs diagnosis and code changes. There is no OpenCode/NVIDIA auto-repair workflow.
 
-1. NAV Agent Tests (`python-tests.yml`)
-2. Extended entry-point full-source validation (`nav-extended-entrypoint-validation.yml`)
-3. Business-process inventory (`datascrip-inventory.yml`)
+## Current pipeline
 
-The runner dispatches only the next stage after the preceding workflow succeeds. It checks for active runs before dispatching to avoid duplicate overlapping work. A 15-minute schedule on the default branch recovers a missed/incomplete stage by comparing successful run SHAs with the current `datascrip` HEAD.
+The full pipeline has independent tests and index generation, followed by gated validation and inventory:
 
-## Failure behavior
+1. **NAV Agent Tests** — `python-tests.yml`; full regression suite.
+2. **NAV Incremental Source Analysis** — `nav-incremental-analysis.yml`; derives the current source fingerprint, builds the symbol index and dependency graph, and publishes an immutable artifact with a JSON manifest and SHA-256 hashes.
+3. **NAV Extended Entry-point Runtime Validation** — `nav-extended-entrypoint-validation.yml`; downloads the index artifact whose fingerprint matches the checked-out source, validates the manifest and artifact hashes, audits Codeunit 9180, compares procedure declarations across the full Datascrip source against the graph, and runs the full source validator.
+4. **NAV Datascrip Global Analysis** — `datascrip-global-analysis.yml`; consumes the same fingerprint-matched symbol index and dependency graph. It must not fall back to a stale repository database.
+5. **NAV Datascrip Candidate-Level Business Process Inventory - Hardened** — `datascrip-candidate-inventory-hardened.yml`; traces all candidates in bounded parallel batches and aggregates reusable per-candidate artifacts.
 
-A failed, cancelled, or timed-out stage pauses the pipeline and creates an issue containing the exact workflow run URL, commit SHA, conclusion and attempt. It does not blindly retry identical code failures.
+The runner also uses:
+- `workflow_run` events to hand off after successful stages.
+- A 15-minute scheduled recovery on `main` to recover missed events or incomplete stages.
+- Active-run checks to avoid duplicate dispatches.
+- A bounded retry policy; an unchanged failure is not retried more than three times.
 
-The runner itself does not modify source code. For configured workflow failures, the separate NAV OpenCode Auto Repair workflow can invoke OpenCode (when OPENAI_API_KEY is configured) to inspect logs, diagnose the cause, edit the workspace, and submit a patch through a separate publisher job as a reviewable PR. The runner also creates a durable issue with the failed run details. It does not blindly retry identical failures.
+Tests and Incremental Source Analysis may run in parallel. Extended Validation is gated on a successful index artifact matching the current fingerprint. Global Analysis is gated on successful validation. Candidate Inventory is gated on a matching Global Analysis artifact.
 
-## Permissions
+## Fingerprint and artifact contract
 
-The workflow uses the repository-scoped `GITHUB_TOKEN` with:
-- `actions: write` to dispatch the existing workflows.
-- `issues: write` to create a durable failure handoff.
-- `contents: read` to inspect the current branch.
+The Python verifier is `scripts/verify_inventory_fingerprint.py`. The Autonomous Runner computes the same canonical fingerprint from the Git tree. Regression tests enforce configuration and required-path parity between them.
 
-The token is not exposed to source scripts or artifacts.
+The index fingerprint includes:
+- Datascrip and original NAV source archives.
+- Python project configuration and all `src/nav_ai` analyzer modules.
+- The fingerprint verifier itself.
+- The Incremental Source Analysis and Global Analysis workflow definitions.
+- The global analysis configuration, including the current 500-node limit.
 
-## Current limitations / gates
+The Incremental Source Analysis artifact contains:
+- `search.db` (symbol index).
+- `depgraph.db` (dependency graph).
+- `analysis-index-manifest.json`, with the source fingerprint, artifact paths, required tables and SHA-256 hashes.
 
-- Legacy inventory runs used `--limit 3`. The current workflow defaults to batches of 10 and the runner continues sequentially using a committed batch manifest. A successful batch is not full company-wide coverage.
-- The pipeline runs tests, full-source validation, and inventory batching sequentially. Inventory uses a committed offset/limit manifest with a batch size of 10; the 785-candidate inventory is not complete until the global manifest says complete.
-- Static source validation is not NAV runtime execution. Event dispatch, Job Queue execution, Table field trigger firing, posting and database effects require a safe matching NAV 2015 environment and runtime evidence.
-- GitHub Actions and the configured OpenCode workflow continue independently of the ChatGPT browser tab. This is not ChatGPT itself continuing in the background; OpenCode requires the repository secret OPENAI_API_KEY and its own API billing.
+The manifest must be valid JSON. Extended Validation checks it and the artifact hashes before using either database. It does not silently use a checked-in or cached database with a different fingerprint.
 
-## Operations
+Candidate trace reuse has a separate analysis fingerprint. It includes the global fingerprint, trace settings, candidate worker, instrumentation script, planner and candidate workflow code. The summary builder is intentionally excluded so that summary-only or clustering changes do not invalidate expensive candidate traces.
 
-- View the runner: Actions → NAV Autonomous Project Runner.
-- Start manually: run `NAV Autonomous Project Runner` with `workflow_dispatch`.
-- If blocked: open the issue titled `Autonomous runner blocked: ...`, inspect its linked workflow logs, commit a fix, and verify the new run.
-- The scheduled trigger is defined on the repository default branch. Keep this workflow present on `main` for schedule and `workflow_run` events to operate.
+## Candidate inventory configuration
 
+- Candidate trace node limit: **500**, consistent across Global Analysis, workers and reuse fingerprints.
+- Worker concurrency: **6**.
+- Batch size: **25 candidates per worker batch**.
+- Candidate identifiers are stable object IDs, not numeric folder offsets.
+- Reusable candidate results are validated against both the global source fingerprint and candidate analysis fingerprint.
+- The summary uses a default connected-component threshold of **0.50** while retaining a **0.25** catalog similarity floor and sensitivity results. This avoids the very large transitive component observed at the lower threshold.
+- Full inventory completion requires all 785 candidates to be accounted for by the current manifest and fingerprint. A historical 785/785 result produced with the old 150-node limit is not completion evidence for the current configuration.
 
-## Candidate inventory batching
+## Selective report regeneration
 
-The discovery, mapping, and inventory commands now accept `--offset` in addition to `--limit`:
-- `nav-intel --company datascrip discover --offset 0 --limit 25`
-- `nav-intel --company datascrip map-processes --offset 0 --limit 25`
-- `nav-intel --company datascrip inventory --source-root data/input/datascrip/datascrip.zip --offset 0 --limit 25 --output-dir reports/datascrip/business_process/batches/batch_000`
+`nav-selective-report-regeneration.yml` compares the latest source-changing commit with the last successfully processed source commit recorded in `reports/datascrip/selective_regeneration_state.json`.
 
-Use a distinct `--output-dir` for each batch so a later batch does not overwrite the previous batch's inventory summary or progress checkpoint. The progress file distinguishes `batch_complete` from global `complete`; global completion is true only when `offset + completed_count` reaches the total ranked candidate count.
+It rebuilds the dependency graph from the exact base/head source archives, regenerates only impacted object snapshots and caller reports, and updates `selective_regeneration_plan.json` with source commit provenance and archive fingerprints. The checkpoint advances only after successful regeneration. Process documentation that cannot be safely regenerated from object snapshots remains explicitly marked stale/manual.
 
-The current inventory workflow defaults to a 10-candidate batch. Sequential batch progression is implemented through `batch_state.json`; a merged global process-inventory report is not yet generated. Do not mark inventory complete based on one successful batch.
+## Failure behavior and operations
 
+- A failed or cancelled stage is recorded with its run URL, commit SHA, conclusion and attempt.
+- The runner does not blindly retry unchanged failures.
+- On a failure, inspect the linked issue and exact job logs, identify the root cause, add a regression test, and verify the repaired run.
+- Preserve successful artifacts and checkpoints. Do not repeat expensive analysis if the fingerprint and manifest already match.
+- Keep workflow files on `main` and `datascrip` synchronized. Project source and reports remain on `datascrip`.
 
-### Automatic batch progression
+Useful Actions workflows:
+- NAV Autonomous Project Runner.
+- NAV Agent Tests.
+- NAV Incremental Source Analysis.
+- NAV Extended Entry-point Runtime Validation.
+- NAV Datascrip Global Analysis.
+- NAV Datascrip Candidate-Level Business Process Inventory - Hardened.
+- NAV Datascrip Debug Single Candidate Tracing.
+- NAV Selective Report Regeneration.
+- NAV object extraction (manual utility).
+- Cleanup workflows and validation-artifact persistence.
 
-The inventory workflow now accepts `workflow_dispatch` inputs `offset` and `limit` (default batch size 10). It writes a global `batch_state.json` manifest with per-batch run links, attempted candidate counts, and aggregate trace success/failure counts. The compact per-batch `candidate_progress.json` and global manifest are committed to Git; large per-object JSON remains in the Actions artifact.
+The one-time inventory archive workflow, duplicate transfer-caller workflow, and legacy OpenCode auto-repair workflow have been removed from both branches.
 
-After a successful inventory batch, the autonomous runner reads the manifest and dispatches the next sequential offset. It stops and opens an issue if the checkpoint is missing, blocked, or non-sequential. The 15-minute scheduled recovery can resume from the last committed checkpoint if a workflow-run event is missed.
+## Runtime validation boundary
 
-The batch controller is committed and the runner has passed on both branches. Inventory run 46527085793 completed 10/785 candidates with 10 successful traces and 0 trace failures, but its source SHA 5d7c35f0 is stale against later parser changes. The runner must restart offset 0 after current-source validation succeeds. Do not claim all 785 candidates are covered until `batch_state.json` reports `complete: true`. A merged process-inventory document across all batch folders is not yet generated.
+Static source analysis, dependency graph coverage, procedure parity, and source-level entry-point validation are not NAV runtime execution.
 
+The following remain external gates and require a safe, matching NAV 2015 environment with a non-production database and captured evidence:
+- Typed Codeunit Variable execution.
+- Dynamic RUN targets.
+- Event Subscriber dispatch.
+- Job Queue execution.
+- Individual Table Field Trigger firing.
+- Actual posting, transaction and database effects.
 
-### Validation artifact retention
-
-The extended entry-point validation workflow uploads its machine-readable evidence as an Actions artifact. The companion `NAV Persist Extended Validation Artifact` workflow automatically copies the inner validation ZIP into `reports/datascrip/runtime_validation/extended-entrypoint-validation.zip` after successful validation, so the compact ZIP remains versioned in Git as well as in Actions artifact retention.
-
-
-## OpenCode AI repair integration
-
-The `.github/workflows/opencode-auto-repair.yml` workflow runs OpenCode CLI with NVIDIA NIM.
-
-- Model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
-- Endpoint: `https://integrate.api.nvidia.com/v1`.
-- Required repository Actions secret: `NVIDIA_API_KEY`.
-- Automatic trigger: unsuccessful completion of NAV Agent Tests, NAV Autonomous Project Runner, Extended Entry-point Validation, or Datascrip Business Process Inventory.
-- Manual trigger: Actions → NAV OpenCode Auto Repair; target branch defaults to `datascrip`.
-- The model job is isolated from the publisher. It receives the NVIDIA key only for inference and patch-secret scanning. The publisher does not receive the NVIDIA key.
-- The agent inspects the failing run's jobs/logs and, for orchestrator failures, follows the durable issue to the failed downstream run. It reads execution checkpoints, fixes root causes, adds regression tests, and records remaining work.
-- The publisher applies the patch to the latest `datascrip` HEAD (not a stale repair branch), installs the project, runs the full pytest suite and full Datascrip entry-point source scan, then pushes the validated source changes directly to `datascrip`.
-- After a successful push, the publisher explicitly dispatches NAV Agent Tests and Extended Entry-point Validation on `datascrip`. This explicit dispatch is necessary because pushes made with the repository `GITHUB_TOKEN` do not automatically trigger downstream workflow events.
-- Workflow-file edits are deliberately excluded from the AI patch because the default token cannot update workflow files without the separate workflow permission. Such changes require a separately authorized workflow update.
-- The agent is limited to 70 minutes per job; the same unchanged failure must not be retried more than three times. A failure to produce a safe patch or a failed verification must be recorded and investigated, not treated as repaired.
-
-### Required one-time setup
-
-In repository Settings → Secrets and variables → Actions, add:
-- Name: `NVIDIA_API_KEY`
-- Value: an NVIDIA API key with sufficient NVIDIA NIM credits/quota.
-
-The ChatGPT subscription is separate from NVIDIA API billing.
-
-### Safety and completion boundary
-
-Automatic repair is limited to the `datascrip` working branch. It does not merge to `main`. Source-only tasks continue even when NAV runtime work is blocked. The following require an external, matching and safe NAV 2015 environment: NAV Server execution, SQL Server/database access, actual posting/transaction effects, Event Subscriber dispatch, Job Queue execution, and individual Table field-trigger firing. Record these as external blockers with exact evidence needed; never label static analysis as runtime verification.
-
-A passing test suite or one successful workflow is not overall project completion. Completion requires every source-only acceptance criterion, complete inventory batches and reconciled reports, clean current-HEAD tests/validation, resolved or explicitly justified static-analysis unknowns, and a final handoff. Only then may a separate authorized completion step merge `datascrip` into `main`.
-
-
-
-### NVIDIA NIM provider configuration
-
-- OpenCode custom provider is defined in the repository-root `opencode.json` using `@ai-sdk/openai-compatible`.
-- Base URL: `https://integrate.api.nvidia.com/v1`.
-- Model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
-- Required GitHub Actions repository secret: `NVIDIA_API_KEY`; it is exposed only to the OpenCode model job and secret-leak scan, never to the PR publisher job.
-- The workflow checks that `NVIDIA_API_KEY` is present before invoking OpenCode. First end-to-end inference and PR publication still require a real run.
+Do not claim these are runtime-verified without that environment. Continue source-only analysis and documentation while runtime access is unavailable. A passing test suite, one successful workflow, or a complete static inventory does not by itself mean the project is complete.

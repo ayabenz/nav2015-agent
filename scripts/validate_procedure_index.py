@@ -15,15 +15,23 @@ def normalize_procedure_name(value: str) -> str:
     return value.strip().strip('"').replace('""', '"').casefold()
 
 
+def normalize_object_node(value: str) -> str:
+    return " ".join(value.split()).casefold()
+
+
 def compare_procedure_maps(
     source: dict[str, set[str]], graph: dict[str, set[str]]
 ) -> dict[str, object]:
     source = {
-        object_node: {normalize_procedure_name(name) for name in names}
+        normalize_object_node(object_node): {
+            normalize_procedure_name(name) for name in names
+        }
         for object_node, names in source.items()
     }
     graph = {
-        object_node: {normalize_procedure_name(name) for name in names}
+        normalize_object_node(object_node): {
+            normalize_procedure_name(name) for name in names
+        }
         for object_node, names in graph.items()
     }
     source_objects = set(source)
@@ -62,7 +70,7 @@ def load_source_procedures(source_zip: Path) -> dict[str, set[str]]:
     result: dict[str, set[str]] = {}
     for record in parse_zip(source_zip):
         obj = record["object"]
-        object_node = f'{obj["type"]} {obj["id"]}'
+        object_node = normalize_object_node(f'{obj["type"]} {obj["id"]}')
         if object_node in result:
             raise ValueError(f"Duplicate object in source archive: {object_node}")
         result[object_node] = {
@@ -75,11 +83,11 @@ def load_source_procedures(source_zip: Path) -> dict[str, set[str]]:
 def load_graph_procedures(graph_db: Path) -> dict[str, set[str]]:
     result: dict[str, set[str]] = defaultdict(set)
     with sqlite3.connect(graph_db) as db:
-        object_nodes = {row[0] for row in db.execute("SELECT node FROM objects")}
+        object_nodes = {normalize_object_node(row[0]) for row in db.execute("SELECT node FROM objects")}
         for object_node, name in db.execute(
             "SELECT object_node, name FROM procedures"
         ):
-            result[object_node].add(normalize_procedure_name(name))
+            result[normalize_object_node(object_node)].add(normalize_procedure_name(name))
     for object_node in object_nodes:
         result.setdefault(object_node, set())
     return dict(result)

@@ -45,7 +45,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ inputs.cache-dir }}
-        key: nav-source-objects-v1-${{ steps.source.outputs.sha256 }}
+        key: nav-source-objects-v2-${{ steps.source.outputs.sha256 }}
     - name: Build source-object snapshot on cache miss
       if: steps.restore.outputs.cache-hit != 'true'
       shell: bash
@@ -82,4 +82,4 @@ runs:
       uses: actions/cache/save@v4
       with:
         path: ${{ inputs.cache-dir }}
-        key: nav-source-objects-v1-${{ steps.source.outputs.sha256 }}
+        key: nav-source-objects-v2-${{ steps.source.outputs.sha256 }}

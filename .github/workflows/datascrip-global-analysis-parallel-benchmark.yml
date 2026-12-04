@@ -17,10 +17,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Checkout latest datascrip branch
+      - name: Checkout benchmark workflow and standalone script
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Checkout latest datascrip source and analysis code
         uses: actions/checkout@v4
         with:
           ref: datascrip
+          path: datascrip-src
           fetch-depth: 0
 
       - name: Pin source revision and validate archive
@@ -30,7 +37,7 @@ jobs:
           SOURCE_SHA="$(git rev-parse HEAD)"
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "Benchmark source commit: $SOURCE_SHA"
-          test -s data/input/datascrip/datascrip.zip
+          test -s datascrip-src/data/input/datascrip/datascrip.zip
           python - <<'PY'
           from zipfile import ZipFile
           archive = "data/input/datascrip/datascrip.zip"
@@ -45,7 +52,7 @@ jobs:
         id: fingerprint
         run: |
           set -euo pipefail
-          FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
+          FINGERPRINT="$(python datascrip-src/scripts/verify_inventory_fingerprint.py)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
 
@@ -55,16 +62,16 @@ jobs:
           cache: pip
 
       - name: Install NAV AI project
-        run: python -m pip install -e ".[dev]"
+        run: python -m pip install -e "datascrip-src[dev]"
 
       - name: Restore matching Incremental Analysis indexes
         id: indexes
         uses: actions/cache/restore@v4
         with:
           path: |
-            data/search/datascrip/search.db
-            data/depgraph/datascrip/depgraph.db
-            data/analysis-index-manifest.json
+            datascrip-src/data/search/datascrip/search.db
+            datascrip-src/data/depgraph/datascrip/depgraph.db
+            datascrip-src/data/analysis-index-manifest.json
           key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-latest
           restore-keys: |
             nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
@@ -110,9 +117,9 @@ jobs:
           set -euo pipefail
           echo "Source commit: $SOURCE_SHA"
           echo "Source fingerprint: $SOURCE_FINGERPRINT"
-          python -u scripts/benchmark_global_analysis_parallel.py \
-            --source-root data/input/datascrip/datascrip.zip \
-            --graph-db data/depgraph/datascrip/depgraph.db \
+          python -u scripts/benchmark_global_analysis_object_parallel.py \
+            --source-root datascrip-src/data/input/datascrip/datascrip.zip \
+            --graph-db datascrip-src/data/depgraph/datascrip/depgraph.db \
             --output-dir benchmark-output
 
       - name: Add benchmark provenance

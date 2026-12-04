@@ -282,7 +282,8 @@ def build_inventory_summary(
             )
         previous = json.loads(json_path.read_text(encoding="utf-8"))
         if (
-            previous.get("global_analysis_fingerprint") != fingerprint
+            previous.get("schema_version") != 2
+            or previous.get("global_analysis_fingerprint") != fingerprint
             or previous.get("analysis_fingerprint") != manifest.get("analysis_fingerprint")
             or int(previous.get("total_candidate_count", -1)) != total
             or int(previous.get("completed_candidate_count", -1)) != total

@@ -17,12 +17,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout Datascrip branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -38,7 +38,7 @@ jobs:
 
       - name: Locate matching Incremental Analysis index artifact
         id: indexes
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
         with:
@@ -71,7 +71,7 @@ jobs:
             core.setFailed("No successful Incremental Analysis artifact matches source fingerprint " + expected + ". Run NAV Incremental Source Analysis before validation.");
 
       - name: Download fingerprint-matched analysis indexes
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ${{ steps.indexes.outputs.artifact_name }}
           run-id: ${{ steps.indexes.outputs.run_id }}
@@ -226,7 +226,7 @@ jobs:
 
       - name: Dispatch Autonomous Project Runner
         if: success()
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const { data } = await github.rest.actions.listWorkflowRuns({
@@ -253,7 +253,7 @@ jobs:
 
       - name: Upload full validation evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: nav-extended-entrypoint-runtime-validation
           path: |

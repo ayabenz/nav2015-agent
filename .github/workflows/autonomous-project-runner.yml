@@ -53,6 +53,7 @@ jobs:
             const branch = "datascrip";
             const workflows = {
               tests: "python-tests.yml",
+              incremental: "nav-incremental-analysis.yml",
               validation: "nav-extended-entrypoint-validation.yml",
               inventory: "datascrip-candidate-inventory-hardened.yml",
               globalAnalysis: "datascrip-global-analysis.yml"
@@ -354,6 +355,11 @@ jobs:
               if (completed.conclusion !== "success") {
                 await reportFailure(completed);
                 core.setFailed(`${completed.name} concluded ${completed.conclusion}; pipeline paused for diagnosis.`);
+                return;
+              }
+              if (completed.name === "NAV Incremental Source Analysis") {
+                const head = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                await dispatchGlobalAnalysis();
                 return;
               }
               if (completed.name === "NAV Agent Tests") {

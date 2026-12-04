@@ -246,6 +246,7 @@ jobs:
               core.setFailed("GitHub Actions cache runtime URL/token is unavailable in this job.");
               return;
             }
+            core.setSecret(runtimeToken);
             core.exportVariable("ACTIONS_CACHE_URL", cacheUrl);
             core.exportVariable("ACTIONS_RUNTIME_TOKEN", runtimeToken);
             if (process.env.ACTIONS_RUNTIME_URL) {

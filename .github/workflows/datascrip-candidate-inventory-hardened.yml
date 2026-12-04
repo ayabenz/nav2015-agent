@@ -40,13 +40,13 @@ jobs:
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
       reuse_count: ${{ steps.reuse.outputs.count }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Restore NAV artifact download cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/nav-artifacts
           key: ${{ runner.os }}-nav-artifacts-v1-${{ github.run_id }}-${{ github.run_attempt }}-prepare
@@ -55,7 +55,7 @@ jobs:
 
       - name: Discover latest successful Global Analysis run and artifact
         id: discover
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const workflowId = "datascrip-global-analysis.yml";
@@ -89,7 +89,7 @@ jobs:
             core.setFailed("No successful Global Analysis run with a non-expired nav-datascrip-global-* artifact was found on branch datascrip.");
 
       - name: Download immutable Global Analysis artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: nav-datascrip-global-${{ steps.discover.outputs.fingerprint }}
           run-id: ${{ steps.discover.outputs.run_id }}
@@ -99,7 +99,7 @@ jobs:
 
       - name: Discover existing per-candidate result artifacts
         id: existing
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
@@ -131,7 +131,7 @@ jobs:
 
       - name: Upload reusable candidate artifact index
         if: steps.reuse.outputs.count != '0'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: candidate-reuse-index-${{ github.run_id }}
           path: validated_candidate_artifacts.json
@@ -150,7 +150,7 @@ jobs:
           python scripts/workflows/plan_candidate_matrix.py
 
       - name: Upload verified Global Analysis files for workers
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis/
@@ -161,7 +161,7 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Local composite actions and workflow tooling must come from the workflow commit.
           ref: ${{ github.sha }}
@@ -176,7 +176,7 @@ jobs:
           git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
           test -s data/input/datascrip/datascrip.zip
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -203,7 +203,7 @@ jobs:
           test -d "$SOURCE_ROOT"
           echo "Prepared source-object cache: $SOURCE_ROOT"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: candidate-python-env-${{ github.run_id }}
           path: nav-candidate-python-env.tar.gz
@@ -227,7 +227,7 @@ jobs:
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
       ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Keep local actions and worker tooling aligned with this workflow run.
           ref: ${{ github.sha }}
@@ -254,12 +254,12 @@ jobs:
           echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
           echo "Worker will trace candidates against cached source objects: $SOURCE_ROOT"
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: candidate-python-env-${{ github.run_id }}
           path: bootstrap-env
@@ -273,7 +273,7 @@ jobs:
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
       - name: Checkout candidate tracing fixes from this run's commit
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           path: .trace-fixes
@@ -350,7 +350,7 @@ jobs:
 
       - name: Export scoped GitHub artifact runtime credentials
         id: artifact-runtime
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const token = process.env.ACTIONS_RUNTIME_TOKEN;
@@ -374,7 +374,7 @@ jobs:
 
       - name: Upload worker diagnostics (always)
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: candidate-worker-diagnostics-${{ github.run_id }}-shard-${{ matrix.shard }}
           path: |
@@ -388,13 +388,13 @@ jobs:
     if: always() && needs.prepare.result == 'success' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result != 'skipped')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: datascrip
           fetch-depth: 0
 
       - name: Restore NAV artifact download cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/nav-artifacts
           key: ${{ runner.os }}-nav-artifacts-v1-${{ github.run_id }}-${{ github.run_attempt }}-aggregate
@@ -412,7 +412,7 @@ jobs:
 
       - name: Download reusable candidate artifact index
         if: needs.prepare.outputs.reuse_count != '0'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: candidate-reuse-index-${{ github.run_id }}
           path: candidate-reuse-index
@@ -427,7 +427,7 @@ jobs:
           python scripts/workflows/download_reusable_zips.py
 
       - name: Download verified Global Analysis artifact for consolidated summary
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
@@ -486,7 +486,7 @@ jobs:
 
       - name: Dispatch Autonomous Runner after successful inventory aggregation
         if: success()
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.actions.createWorkflowDispatch({
@@ -504,7 +504,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Publish authoritative run and job status
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const run = await github.rest.actions.getWorkflowRun({

@@ -78,10 +78,13 @@ def candidate_cache_operation(operation: str, candidate_dir: Path, key: str) -> 
     if completed.stderr.strip():
         for line in completed.stderr.splitlines():
             print(f"[candidate-cache-client] {line}", flush=True)
-    # @actions/cache may emit ::debug:: workflow-command lines to stdout.
-    # Only the final explicit sentinel from cache.mjs is the operation result.
-    sentinels = {"HIT", "MISS", "SAVED", "EXISTS"}
-    results = [line.strip() for line in completed.stdout.splitlines() if line.strip() in sentinels]
+    # Forward cache-client diagnostics while parsing only explicit result sentinels.
+    sentinels = {"HIT", "MISS", "SAVED_VERIFIED", "EXISTS"}
+    output_lines = [line.strip() for line in completed.stdout.splitlines() if line.strip()]
+    results = [line for line in output_lines if line in sentinels]
+    for line in output_lines:
+        if line not in sentinels:
+            print(f"[candidate-cache-client] {line}", flush=True)
     if not results:
         return "UNKNOWN"
     return results[-1]
@@ -271,7 +274,10 @@ def main() -> int:
         try:
             cache_result = candidate_cache_operation("save", candidate_dir, cache_key)
             with print_lock:
-                print(f"{prefix} CACHE_{cache_result}", flush=True)
+                if cache_result == "SAVED_VERIFIED":
+                    print(f"{prefix} CACHE_SAVED_AND_IMMEDIATE_RESTORE_VERIFIED", flush=True)
+                else:
+                    print(f"{prefix} CACHE_{cache_result}", flush=True)
         except (subprocess.CalledProcessError, OSError) as exc:
             with print_lock:
                 print(

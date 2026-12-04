@@ -34,13 +34,13 @@ async function fileManifest(root) {
 
 if (operation === "restore") {
   const matchedKey = await restoreCache([cachePath], key);
-  process.stdout.write(matchedKey ? "HIT\\n" : "MISS\\n");
+  process.stdout.write(matchedKey ? "HIT\n" : "MISS\n");
 } else {
   try {
     await saveCache([cachePath], key);
   } catch (error) {
     if (error?.name === "CacheAlreadyExistsError") {
-      process.stdout.write("EXISTS\\n");
+      process.stdout.write("EXISTS\n");
       process.exit(0);
     }
     throw error;
@@ -62,7 +62,7 @@ if (operation === "restore") {
       );
     }
     process.stdout.write(
-      `SAVED_VERIFIED\\nVERIFY key=${matchedKey} files=${actual.length} bytes=${actual.reduce((sum, item) => sum + item.size, 0)}\\n`
+      `SAVED_VERIFIED\nVERIFY key=${matchedKey} files=${actual.length} bytes=${actual.reduce((sum, item) => sum + item.size, 0)}\n`
     );
   } finally {
     await rm(verificationRoot, { recursive: true, force: true });

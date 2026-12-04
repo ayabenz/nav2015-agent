@@ -34,6 +34,7 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Preserve edge types, source evidence and bounded traversal.
 - [x] Include indirect reachability as a distinct object-coverage evidence kind.
 - [x] Validate full-source procedure-index parity: 4,696/4,696 objects and 20,293/20,293 procedures match the dependency graph (Extended Validation run 47295311785).
+- [x] Record graph coverage baseline: 77,482 edges, 49,546 table-usage rows and 5,031 custom-to-standard references; per-entrypoint typed/dynamic unresolved calls remain a separate review.
 - [ ] Review unresolved dependency/call edge inventory and graph coverage gaps.
 - [ ] Ensure graph and inventory outputs remain size-bounded and reproducible.
 
@@ -45,7 +46,7 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [ ] Resolve any new code or infrastructure failure within max 3 attempts per failure class.
 - [ ] Publish one canonical test result for the final validated HEAD.
 
-#- [x] Verify IF/CASE parser scale: no fixed 20/128 branch cap; tests pass with 130 CASE arms, 130 OR operands, 130 Record.Field comparisons and 130 nested ELSE IF branches. The 500-node candidate trace cap is separate from condition parsing.
+- [x] Verify IF/CASE parser scale: no fixed 20/128 branch cap; tests pass with 130 CASE arms, 130 OR operands, 130 Record.Field comparisons and 130 nested ELSE IF branches. The 500-node candidate trace cap is separate from condition parsing.
 
 ## D. Business-process inventory — priority P1
 - [x] Generate candidate inventory and individual bounded trace reports.

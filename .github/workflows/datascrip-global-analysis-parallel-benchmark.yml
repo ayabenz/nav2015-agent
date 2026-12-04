@@ -69,13 +69,13 @@ jobs:
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-\${{ steps.fingerprint.outputs.fingerprint }}-latest
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-latest
           restore-keys: |
-            nav-datascrip-analysis-indexes-\${{ steps.fingerprint.outputs.fingerprint }}-
+            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
 
       - name: Validate index provenance and database integrity
         env:
-          EXPECTED_FINGERPRINT: \${{ steps.fingerprint.outputs.fingerprint }}
+          EXPECTED_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
         run: |
           python - <<'PY'
           import hashlib, json, os, sqlite3
@@ -108,9 +108,9 @@ jobs:
 
       - name: Run serial versus parallel benchmark
         env:
-          SOURCE_SHA: \${{ steps.source.outputs.sha }}
-          SOURCE_FINGERPRINT: \${{ steps.fingerprint.outputs.fingerprint }}
-          WORKER_COUNT: \${{ inputs.workers }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          WORKER_COUNT: ${{ inputs.workers }}
         run: |
           set -euo pipefail
           echo "Source commit: $SOURCE_SHA"
@@ -123,8 +123,8 @@ jobs:
 
       - name: Add benchmark provenance
         env:
-          SOURCE_SHA: \${{ steps.source.outputs.sha }}
-          SOURCE_FINGERPRINT: \${{ steps.fingerprint.outputs.fingerprint }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
         run: |
           python - <<'PY'
           import json, os
@@ -140,7 +140,7 @@ jobs:
       - name: Upload isolated benchmark report
         uses: actions/upload-artifact@v4
         with:
-          name: nav-datascrip-global-parallel-benchmark-\${{ steps.fingerprint.outputs.fingerprint }}-\${{ github.run_id }}
+          name: nav-datascrip-global-parallel-benchmark-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
           path: benchmark-output/parallel_benchmark.json
           if-no-files-found: error
           retention-days: 30

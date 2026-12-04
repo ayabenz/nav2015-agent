@@ -17,12 +17,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout Datascrip branch
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: datascrip
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -40,7 +40,7 @@ jobs:
 
       - name: Locate matching Incremental Analysis index artifact
         id: indexes
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.value }}
         with:
@@ -68,7 +68,7 @@ jobs:
             core.setFailed("No successful Incremental Analysis artifact matches source fingerprint " + expected);
 
       - name: Download fingerprint-matched indexes
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: ${{ steps.indexes.outputs.artifact_name }}
           run-id: ${{ steps.indexes.outputs.run_id }}
@@ -149,7 +149,7 @@ jobs:
 
       - name: Upload experiment evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: nav-extended-entrypoint-single-read-six-worker-experiment
           path: reports/datascrip/runtime_validation/single_read_six_worker_experiment/

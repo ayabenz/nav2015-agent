@@ -57,20 +57,17 @@ def main() -> None:
         raise SystemExit("MAX_CANDIDATE_PER_SHARD must be between 1 and 25")
 
     shards = []
-    for shard_index, offset in enumerate(range(0, len(candidates), shard_size)):
-        batch = candidates[offset : offset + shard_size]
+    for candidate_index, candidate in enumerate(candidates):
         shards.append(
             {
-                "shard": shard_index,
-                "offset": offset,
-                "limit": len(batch),
-                "candidate_ids": [str(item["object"]) for item in batch],
+                "shard": candidate_index,
+                "offset": candidate_index,
+                "limit": 1,
+                "candidate_ids": [str(candidate["object"])],
             }
         )
 
-    output = {
-        "include": shards,
-    }
+    output = {"include": shards}
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
         stream.write("matrix=" + json.dumps(output, separators=(",", ":")) + "\n")
         stream.write("source_sha=" + source_sha + "\n")
@@ -81,9 +78,9 @@ def main() -> None:
     print(f"Global Analysis fingerprint: {fingerprint}")
     print(f"Source commit: {source_sha}")
     print(f"Candidates: {len(candidates)}")
-    print(f"Shard size: {shard_size}")
-    print(f"Persistent worker shards: {len(shards)}")
-    print("Each shard invokes nav-intel exactly once for its full candidate batch.")
+    print("Cache granularity: one independently restorable cache entry per candidate.")
+    print(f"Candidate cache entries planned: {len(shards)}")
+    print("Each candidate remains assigned to the existing six-shard/ten-worker execution layout.")
 
 
 if __name__ == "__main__":

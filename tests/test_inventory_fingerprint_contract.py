@@ -18,6 +18,9 @@ def test_autonomous_runner_uses_the_canonical_global_analysis_fingerprint():
     assert '"data/input/datascrip/datascrip.zip"' in fingerprint_function
     assert '"data/input/original/original.zip"' in fingerprint_function
     assert '"pyproject.toml"' in fingerprint_function
+    assert '"scripts/verify_inventory_fingerprint.py"' in fingerprint_function
+    assert '".github/workflows/nav-incremental-analysis.yml"' in fingerprint_function
+    assert '".github/workflows/datascrip-global-analysis.yml"' in fingerprint_function
     assert '"data/depgraph/datascrip/depgraph.db"' not in fingerprint_function
 
 

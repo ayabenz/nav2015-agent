@@ -15,6 +15,12 @@ def main() -> None:
     ingest = sub.add_parser("ingest", help="Ingest NAV exports incrementally or rebuild from scratch")
     ingest.add_argument("company", type=Path)
     ingest.add_argument(
+        "--input-dir",
+        type=Path,
+        default=None,
+        help="Optional verified source directory; defaults to data/input/<company>",
+    )
+    ingest.add_argument(
         "--mode",
         choices=("incremental", "full"),
         default="incremental",
@@ -23,7 +29,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "ingest":
-        input_directory = Path(f"data/input/{args.company}")
+        input_directory = args.input_dir or Path(f"data/input/{args.company}")
         output_directory = Path(f"data/parsed/{args.company}")
         snapshots_directory = Path(f"data/snapshots/{args.company}")
         result = ingest_directory(

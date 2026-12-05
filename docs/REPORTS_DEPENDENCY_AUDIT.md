@@ -70,3 +70,73 @@ The implementation delegates to the corresponding `nav_ai` tool, and `src/nav_ai
 3. Classify every tracked report file as `KEEP`, `MOVE`, `ARCHIVE`, or `DELETE` with evidence and confidence.
 4. Propose a target directory layout only after the classification and reference map are complete.
 5. Apply changes on `chore/reports-cleanup`, update every affected reference, and run regression checks without triggering unrelated incremental-analysis or validation rebuilds.
+
+
+## Second-pass directory inventory and evidence map
+
+A second tree walk on the working branch reconfirmed **1,273 files** (the earlier first-pass note of 1,270 was an initial count; 1,273 is the verified recursive Git tree count). The directory counts below are direct-file counts for each listed directory; nested descendants are counted separately.
+
+| Directory | Direct files | Current classification | Evidence / confidence |
+|---|---:|---|---|
+| `business_process/` (root only) | 6 | KEEP — operational metadata + inventory outputs | Candidate/global-analysis workflows and MCP consumer inspected; high |
+| `business_process/candidates/` | 785 | KEEP — generated candidate object evidence | Candidate matrix and inventory pipeline inspected; medium-high |
+| `business_process/batches/**` | 90+ | KEEP pending retention review — shard ZIPs, progress, object/cluster reports | Shard runner and merge pipeline inspected; medium |
+| `business_process/cohorts/**` | 35 | REVIEW — cohort evidence | No complete producer/consumer census yet; low |
+| `business_process/clusters/`, `objects/`, `discovery/` | 15 | REVIEW — derived business-process evidence | No complete producer/consumer census yet; low |
+| `business_process/archive/`, `recovery_archive/` | 2 | ARCHIVE candidate, do not delete | Names indicate historical/recovery evidence; actual retention/provenance not yet verified; low |
+| `item_journals/` | 69 | KEEP — domain object evidence | Object-extract workflow and output path inspected; medium-high |
+| `item_batch_post_callers/` | 6 | KEEP — generated caller evidence | Object-extract workflow explicitly writes and commits directory; high |
+| `item_post_callers/` | 22 | KEEP — generated caller evidence | Object-extract workflow explicitly writes and commits directory; high |
+| `purchase_post_callers/` | 31 | KEEP — generated caller evidence | Object-extract workflow explicitly writes and commits directory; high |
+| `stocktake_entrypoints_callers/` | 10 | KEEP — generated caller evidence | Object-extract workflow explicitly writes and commits directory; high |
+| `stocktake_callers/` | 10 | REVIEW — generated caller evidence | Likely related to extraction workflow but exact producer step not proven; medium-low |
+| `stocktake_entrypoints/` | 6 | REVIEW — extracted entrypoint evidence | Exact producer/consumer not fully mapped; medium-low |
+| `runtime_validation/` | 9 | KEEP — validation evidence and persisted artifact | Validation workflow and persistence workflow explicitly write/read paths; high |
+| `ownership/`, `ownership_transfer/`, `p2b/`, `purchase_flow/`, `sales/`, `sales_next/`, `sales_return_warehouse/`, `stocktake/`, `stocktake_queue/`, `transfer_flow/`, `transfer_tables/`, `transfer_variants/`, `transfer_wrappers/`, `warehouse_shipment_deep/`, `warehouse_shipment_wrappers/` | 145+ combined | REVIEW — domain analysis/evidence | Content is NAV object extracts, CSV edge/usage data, and process analysis; no complete producer/consumer census yet; low-medium |
+| `reports/original/ownership/` | 2 | KEEP — original-source evidence | Original-source provenance implied by path; no delete/move approval |
+
+> Directory counts are descriptive only. The business-process nested counts overlap their parent directory counts and must not be summed as a flat total. Some directory totals above are grouped ranges because this document records families, not a file-by-file generated manifest.
+
+## Additional confirmed producer/consumer details
+
+### Candidate inventory pipeline
+
+- `scripts/run_candidate_inventory_shard.py` writes per-candidate worker output, including `candidate_progress.json`, process inventory, object reports, metadata, and ZIP archives.
+- `scripts/workflows/merge_candidate_results.py` extracts `candidate_progress.json` from shard ZIPs and writes `reports/datascrip/business_process/candidate_manifest.json`.
+- `scripts/workflows/plan_candidate_matrix.py` reads the persisted candidate manifest and writes candidate object reports under `business_process/candidates/`.
+- `scripts/workflows/build_candidate_inventory_summary.py` reads the manifest and candidate ZIP evidence, then writes `candidate_inventory_summary.json` and `.md`.
+- `src/nav_ai/candidate_results.py` reads the manifest; `src/nav_ai/mcp_server.py` exposes list/get candidate-result tools using `reports/datascrip/business_process` as their default directory.
+- Tests cover summary generation/reuse and MCP reading persisted candidate artifacts: `tests/test_candidate_inventory_summary.py` and `tests/test_mcp_candidate_results.py`.
+
+### Object extraction and caller evidence
+
+`.github/workflows/nav-object-extract.yml` has a configurable output defaulting to `reports/datascrip/item_journals`, and explicitly writes/commits:
+- `stocktake_entrypoints_callers/`
+- `purchase_post_callers/`
+- `item_post_callers/`
+- `item_batch_post_callers/`
+
+The script family includes `scripts/export_nav_objects.py` and `scripts/export_nav_callers.py`. Do not rename these output directories without migrating workflow defaults, explicit output arguments, and any downstream references.
+
+### Runtime validation
+
+`.github/workflows/nav-extended-entrypoint-validation.yml` creates validation files, restores/publishes a cache copy, packages a ZIP, and uploads workflow artifacts. `.github/workflows/persist-validation-artifact.yml` later downloads the workflow artifact and commits the ZIP to `reports/datascrip/runtime_validation/`. These are durable validation outputs and must not be treated as disposable cache files.
+
+### Analysis reports and cache manifests
+
+`.github/workflows/nav-incremental-analysis.yml` uses stable paths for semantic diff, audit, dependency, and incremental impact outputs. It pairs semantic-diff and audit workbooks with `reports/datascrip/.cache-manifests/*.json`. A report move must move its cache manifest contract consistently and update cache validation/publish commands and artifact paths.
+
+## Revised audit status
+
+- **Confirmed:** high-risk state and MCP candidate-result contracts; major candidate inventory and validation workflows; object-extract workflow output paths.
+- **Partially mapped:** domain evidence directories, cohorts, batch ZIP retention, recovery/archive folders.
+- **Not yet proven:** all references embedded inside report contents; every dynamic path composition; all individual domain report producers; full ZIP internal manifest/link relationships; whether old batch/cohort/recovery artifacts can be pruned.
+- **Action decision:** no files are currently approved for MOVE or DELETE. Existing path contracts are KEEP. Domain evidence is REVIEW until the remaining producer/consumer sweep is complete.
+
+## Next actions required before structural cleanup
+
+1. Complete a repository-wide reference census for every report directory, including dynamically composed output paths and references embedded in Markdown/CSV.
+2. Inspect the 65 ZIP archives and binary workbook metadata/links for internal dependencies and provenance.
+3. Resolve the remaining REVIEW families to explicit producer, consumer, retention, and classification records.
+4. Generate a machine-readable inventory with one row per tracked file, including path, type, directory family, producer, consumer, classification, confidence, and evidence.
+5. Only then implement a directory reorganization with a path migration map and targeted regression tests. Avoid invoking unrelated incremental-analysis or extended-validation rebuild workflows during cleanup verification.

@@ -27,7 +27,7 @@ def _object_from_archive(
             if str(record.get("type", "")).casefold() != object_type.casefold() or int(record.get("id", -1)) != object_id:
                 continue
             member = str(record["source_member"])
-            block = (archive_path / record["path"]).read_text(encoding="utf-8")
+            block = (archive_path.parent / record["path"]).read_text(encoding="utf-8")
             header_match = OBJECT_HEADER_RE.search(block)
             code_match = re.search(r"(?im)^\\s*CODE\\s*$", block)
             code = block[code_match.end():] if code_match else block

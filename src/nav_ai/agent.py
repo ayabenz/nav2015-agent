@@ -224,6 +224,17 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
         )
 
 
+def _print_result(result: dict[str, Any], as_json: bool = False) -> None:
+    if as_json:
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+        return
+    print(result["answer"])
+    print(f"Intent: {result['intent']} | Confidence: {result.get('confidence', 'n/a')}")
+    print(json.dumps(result.get("evidence", []), ensure_ascii=False, indent=2, default=str))
+    if result.get("limitations"):
+        print("Limitations: " + " ".join(result["limitations"]))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="nav-agent",
@@ -232,23 +243,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--company", required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--json", action="store_true", dest="as_json")
-    parser.add_argument("question", nargs="+", help="question in Indonesian or English")
+    parser.add_argument("--interactive", action="store_true",
+                        help="start a read-only question/answer session")
+    parser.add_argument("question", nargs="*", help="question in Indonesian or English")
     args = parser.parse_args(argv)
     try:
+        if args.interactive:
+            print(f"NAV Agent ready for {args.company}. Type 'exit' to end.")
+            while True:
+                try:
+                    question = input("NAV> ").strip()
+                except EOFError:
+                    break
+                if question.casefold() in {"exit", "quit"}:
+                    break
+                if not question:
+                    continue
+                _print_result(answer_question(args.company, question, args.data_dir), args.as_json)
+            return 0
+        if not args.question:
+            parser.error("provide a question or use --interactive")
         result = answer_question(args.company, " ".join(args.question), args.data_dir)
-        if args.as_json:
-            print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
-        else:
-            print(result["answer"])
-            print(f"Intent: {result['intent']} | Confidence: {result.get('confidence', 'n/a')}")
-            print(json.dumps(result.get("evidence", []), ensure_ascii=False, indent=2, default=str))
-            if result.get("limitations"):
-                print("Limitations: " + " ".join(result["limitations"]))
+        _print_result(result, args.as_json)
         return 0
     except (FileNotFoundError, ValueError, sqlite3.Error) as exc:
         print(f"nav-agent: {exc}", file=sys.stderr)
         return 2
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

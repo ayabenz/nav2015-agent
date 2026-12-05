@@ -133,3 +133,24 @@ def test_incremental_plan_invalidates_when_previous_graph_schema_is_incompatible
 
     assert plan["mode"] == "full_invalidation"
     assert plan["reason"] == "previous_dependency_schema_incompatible"
+
+
+def test_incremental_plan_matches_dependency_nodes_case_insensitively(tmp_path):
+    current_manifest = tmp_path / "current.json"
+    previous_manifest = tmp_path / "previous.json"
+    _manifest(current_manifest, changed=["Codeunit:10"])
+    _manifest(previous_manifest)
+    current_db = tmp_path / "current.db"
+    previous_db = tmp_path / "previous.db"
+    _db(previous_db, ["codeunit 10", "Codeunit 20"], [
+        ("Codeunit 20", "codeunit 10"),
+    ])
+    _db(current_db, ["Codeunit 10", "Codeunit 20"], [
+        ("Codeunit 20", "Codeunit 10"),
+    ])
+
+    plan = build_incremental_impact_plan(
+        current_manifest, previous_manifest, current_db, previous_db
+    )
+
+    assert set(plan["affected_current_objects"]) == {"Codeunit 10", "Codeunit 20"}

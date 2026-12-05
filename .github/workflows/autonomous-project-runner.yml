@@ -3,39 +3,11 @@ name: NAV Autonomous Project Runner
 # Validation script changes are included in push triggers so their fingerprint is revalidated.
 # Candidate summary recovery is driven by the inventory-relevant path guard below.
 
+# This orchestrator is intentionally manual-only.
+# It must not advance analysis or validation pipelines after pushes, schedules,
+# or completion of other workflows.
 on:
   workflow_dispatch:
-  push:
-    branches: [datascrip]
-    paths:
-      - ".github/workflows/autonomous-project-runner.yml"
-      - ".github/workflows/nav-extended-entrypoint-validation.yml"
-      - ".github/workflows/datascrip-global-analysis.yml"
-      - ".github/workflows/datascrip-candidate-inventory-hardened.yml"
-      - ".github/workflows/nav-incremental-analysis.yml"
-      - ".github/workflows/python-tests.yml"
-      - "src/nav_ai/**"
-      - "scripts/verify_inventory_fingerprint.py"
-      - "scripts/run_candidate_inventory_shard.py"
-      - "scripts/validate_extended_entrypoints.py"
-      - "scripts/extended_entrypoint_validation_report.py"
-      - "scripts/workflows/**"
-      - "tests/**"
-      - "pyproject.toml"
-      - "data/input/datascrip/datascrip.zip"
-      - "data/depgraph/datascrip/depgraph.db"
-      - "reports/datascrip/business_process/batch_state.json"
-  schedule:
-    - cron: "*/15 * * * *"
-  workflow_run:
-    workflows:
-      - NAV Agent Tests
-      - NAV Incremental Source Analysis
-      - NAV Extended Entry-point Runtime Validation
-      - NAV Datascrip Global Business Process Analysis
-      - NAV Datascrip Candidate-Level Business Process Inventory - Hardened
-    types: [completed]
-    branches: [datascrip]
 
 permissions:
   actions: write

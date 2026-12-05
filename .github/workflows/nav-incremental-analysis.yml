@@ -7,6 +7,7 @@ on:
       - "data/input/original/**"
       - "src/nav_ai/parser.py"
       - "src/nav_ai/**"
+      - "!src/nav_ai/agent.py"
       - "pyproject.toml"
   workflow_dispatch:
     inputs:

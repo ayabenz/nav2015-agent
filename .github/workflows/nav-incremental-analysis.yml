@@ -14,6 +14,7 @@ on:
       - "!src/nav_ai/orchestration.py"
       - "!src/nav_ai/conversation.py"
       - "!src/nav_ai/grounded_response.py"
+      - "!src/nav_ai/openai_compatible.py"
       - "pyproject.toml"
       - "scripts/manage_analysis_report_cache.py"
   workflow_dispatch:

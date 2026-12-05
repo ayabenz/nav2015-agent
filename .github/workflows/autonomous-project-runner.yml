@@ -574,6 +574,10 @@ jobs:
               ["inventory", workflows.inventory]
             ]) {
               if (await isActive(file)) {
+                if (stage === "inventory") {
+                  await dispatchCandidateInventory();
+                  return;
+                }
                 core.notice(`An active ${stage} workflow already exists; leaving it undisturbed.`);
                 return;
               }

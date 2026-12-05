@@ -106,6 +106,8 @@ def test_missing_duplicate_and_invalid_sessions_are_rejected():
         manager.get_messages("missing")
     with pytest.raises(ConversationError, match="session_id"):
         manager.create_session(session_id="../unsafe")
+    with pytest.raises(ConversationError, match="session_id"):
+        manager.create_session(session_id="")
     with pytest.raises(ConversationError, match="must not be empty"):
         manager.send_message(FakeProvider(AssistantTurn(content="unused")), "existing", " ")
 

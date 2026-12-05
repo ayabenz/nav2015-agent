@@ -134,8 +134,8 @@ jobs:
           set -euo pipefail
           source_hash="$(sha256sum data/input/datascrip/datascrip.zip | cut -d' ' -f1)"
           graph_hash="$(sha256sum data/depgraph/datascrip/depgraph.db | cut -d' ' -f1)"
-          validator_hash="$(sha256sum scripts/validate_extended_entrypoints.py | cut -d' ' -f1)"
-          six_worker_hash="$(sha256sum scripts/tests/validate_extended_entrypoints_single_read.py | cut -d' ' -f1)"
+          validator_hash="$(sha256sum scripts/extended_entrypoint_validation_report.py | cut -d' ' -f1)"
+          six_worker_hash="$(sha256sum scripts/validate_extended_entrypoints.py | cut -d' ' -f1)"
           modules_hash="$(find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
           project_hash="$(sha256sum pyproject.toml | cut -d' ' -f1)"
           echo "key=extended-entrypoints-v3-six-worker-${source_hash}-${graph_hash}-${validator_hash}-${six_worker_hash}-${modules_hash}-${project_hash}" >> "$GITHUB_OUTPUT"
@@ -162,7 +162,7 @@ jobs:
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir reports/datascrip/runtime_validation/extended_entrypoints
 
-      - name: Validate full Datascrip source with single-read six-worker engine
+      - name: Validate full Datascrip source with six-worker engine
         if: steps.validation-cache.outputs.cache-hit != 'true'
         env:
           PYTHONUNBUFFERED: "1"
@@ -175,7 +175,7 @@ jobs:
           test "$SOURCE_OBJECT_CACHE_READY" = "true"
           echo "Using verified source-object snapshot: $SOURCE_OBJECT_CACHE_DIR"
           echo "Starting six-worker extended entry-point validation."
-          python -u scripts/tests/validate_extended_entrypoints_single_read.py \
+          python -u scripts/validate_extended_entrypoints.py \
             --source data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir "$OUTPUT_DIR" \

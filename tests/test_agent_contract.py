@@ -87,6 +87,20 @@ def test_contract_rejects_invalid_arguments(name, arguments, message):
         agent_contract.call_tool(name, arguments)
 
 
+
+def test_explain_condition_uses_condition_specific_prompt():
+    assert agent_contract._question(
+        "explain_condition",
+        {"target": "Codeunit 80.PostItemJnlLine"},
+    ) == "Jelaskan kondisi Codeunit 80.PostItemJnlLine"
+
+
+def test_procedure_tools_require_canonical_procedure_identity():
+    for tool_name in ("get_procedure_details", "explain_condition"):
+        with pytest.raises(agent_contract.ToolContractError, match="requires an object.procedure"):
+            agent_contract.call_tool(tool_name, {"company": "demo", "target": "Codeunit 80"})
+
+
 def test_execution_errors_have_stable_error_envelope():
     result = agent_contract.call_tool(
         "get_object_details",

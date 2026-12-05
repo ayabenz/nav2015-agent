@@ -48,3 +48,14 @@ def test_legacy_candidate_artifacts_are_accepted_only_with_matching_global_ident
     assert 'manifest.get("fingerprint_contract_version") == 2' in validator
     assert "LEGACY-COMPAT" in validator
     assert 'manifest.get("global_analysis_fingerprint") != fingerprint' in validator
+
+
+def test_incremental_planner_does_not_change_published_global_fingerprint():
+    import subprocess
+    import sys
+
+    actual = subprocess.check_output(
+        [sys.executable, "scripts/verify_inventory_fingerprint.py"],
+        text=True,
+    ).strip()
+    assert actual == "421507523ab52f5f505cfcc5108c89b544f29b5f2b8de96d9562342e7004d255"

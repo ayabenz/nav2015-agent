@@ -43,6 +43,8 @@ jobs:
           cache: pip
       - name: Install project and test dependencies
         run: python -m pip install -e ".[dev]"
+      - name: Install MCP SDK for protocol integration tests
+        run: python -m pip install -r requirements-mcp.txt
       - name: Run test suite
         run: python -m pytest -q
 

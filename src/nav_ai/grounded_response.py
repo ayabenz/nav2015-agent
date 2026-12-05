@@ -6,7 +6,7 @@ phrase the supplied facts, but must preserve these references and limitations.
 """
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
 
 
 def _text(value: Any) -> str | None:
@@ -107,7 +107,7 @@ def _candidate_response(result: Mapping[str, Any]) -> dict[str, Any]:
             "status": "grounded_with_gaps" if incomplete else "grounded",
             "answer": answer,
             "citations": references,
-            "evidence_count": len(candidates),
+            "evidence_count": 1,
             "runtime_executed": False,
             "evidence_basis": "persisted Candidate Result manifest metadata",
             "limitations": (
@@ -162,12 +162,55 @@ def _candidate_response(result: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def build_grounded_response(tool_envelope: Mapping[str, Any]) -> dict[str, Any]:
+def build_grounded_response(tool_envelope: Mapping[str, Any] | Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Build a citation-bearing response without adding unsupported NAV claims.
 
     Tool errors and empty evidence fail closed. Static/index evidence is never
     represented as proof of runtime execution.
     """
+    if isinstance(tool_envelope, Sequence) and not isinstance(tool_envelope, (str, bytes, Mapping)):
+        responses = [build_grounded_response(item) for item in tool_envelope]
+        if not responses:
+            return {
+                "status": "insufficient_evidence",
+                "answer": "Tidak ada hasil tool yang dapat dijadikan bukti.",
+                "citations": [],
+                "evidence_count": 0,
+                "runtime_executed": False,
+                "limitations": ["No tool results were supplied."],
+            }
+        citations = []
+        limitations = []
+        answers = []
+        statuses = {item["status"] for item in responses}
+        for index, response in enumerate(responses, 1):
+            answers.append(response["answer"])
+            limitations.extend(response.get("limitations", []))
+            for citation in response.get("citations", []):
+                citations.append({
+                    **citation,
+                    "id": f"E{len(citations) + 1}",
+                    "tool_result": index,
+                })
+        if "error" in statuses:
+            status = "error"
+        elif "insufficient_evidence" in statuses:
+            status = "insufficient_evidence"
+        elif "needs_clarification" in statuses:
+            status = "needs_clarification"
+        elif "grounded_with_gaps" in statuses:
+            status = "grounded_with_gaps"
+        else:
+            status = "grounded"
+        return {
+            "status": status,
+            "answer": " ".join(answers),
+            "citations": citations,
+            "evidence_count": len(citations),
+            "runtime_executed": False,
+            "limitations": list(dict.fromkeys(limitations)),
+        }
+
     if not isinstance(tool_envelope, Mapping):
         raise TypeError("tool_envelope must be a mapping")
 

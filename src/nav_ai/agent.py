@@ -87,6 +87,8 @@ def _read_source_text(base: Path, company: str, source_file: str):
                 continue
         exact = [item for item in matches if item[0].casefold().endswith(source_file.casefold())]
         selected = exact if len(exact) == 1 else matches
+        if len(selected) > 1 and len({item[1] for item in selected}) == 1:
+            selected = selected[:1]
         if len(selected) == 1:
             return selected[0]
         if len(selected) > 1:

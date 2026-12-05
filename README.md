@@ -182,3 +182,27 @@ The inventory also emits a separate **operational role hint** using CamelCase-aw
 ### Incremental source analysis
 
 Incremental ingestion is now the default: `python -m nav_ai.cli ingest datascrip`. Use `--mode full` for a deliberate full reparse. See [Incremental NAV Source Analysis](./docs/INCREMENTAL_ANALYSIS.md). GitHub Actions workflow `NAV Incremental Source Analysis` runs ingestion, regression tests, symbol indexing, semantic diff, audit and dependency-graph generation when source exports change. The workflow uploads evidence as an artifact; downstream indexes are currently rebuilt deterministically in full after incremental ingestion.
+
+
+## NAV Agent MVP (read-only question answering)
+
+Lapisan tanya-jawab awal tersedia di atas symbol index dan dependency graph yang sudah dibangun. Agent memilih query deterministik, lalu mengembalikan evidence dalam JSON; tidak melakukan ingest/build ulang dan tidak mengakses atau mengubah database NAV.
+
+Contoh:
+
+```powershell
+# Cari simbol berdasarkan kata kunci
+python -m nav_ai.agent --company datascrip --json "Cari PostItemJnlLine"
+
+# Detail objek atau prosedur
+python -m nav_ai.agent --company datascrip --json "Jelaskan Codeunit 80"
+python -m nav_ai.agent --company datascrip --json "Jelaskan Codeunit 80.PostItemJnlLine"
+
+# Telusuri caller, callee, dampak, dan penggunaan Table
+python -m nav_ai.agent --company datascrip --json "Siapa yang memanggil Codeunit 80.PostItemJnlLine?"
+python -m nav_ai.agent --company datascrip --json "Apa yang dipanggil Codeunit 80.PostItemJnlLine?"
+python -m nav_ai.agent --company datascrip --json "Apa dampak Codeunit 80?"
+python -m nav_ai.agent --company datascrip --json "Di mana Table 36 digunakan?"
+```
+
+MVP ini mendukung pencarian simbol, detail object/procedure, direct callers/callees, transitive CALL impact, dan Table usage. Target object/procedure harus memakai identitas kanonis seperti `Codeunit 80` atau `Codeunit 80.PostItemJnlLine`. Jawaban menyertakan evidence terindeks, confidence sederhana, dan batasan; semua hasil tetap diklasifikasikan sebagai static evidence (`runtime_executed=false`). Belum ada LLM, chat server, percakapan multi-turn, atau evaluasi bahasa alami yang luas. Tahap berikutnya adalah menghubungkan router ini ke antarmuka percakapan dan menguji benchmark pertanyaan NAV nyata.

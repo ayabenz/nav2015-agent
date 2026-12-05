@@ -142,6 +142,8 @@ def _validate(name: str, arguments: Any) -> dict[str, str]:
                 "Argument 'target' must use a canonical NAV identity, e.g. "
                 "'Codeunit 80' or 'Codeunit 80.PostItemJnlLine'."
             )
+        if name == "get_object_details" and "." in target:
+            raise ToolContractError("get_object_details requires an object identity without a procedure.")
         if name == "get_table_usage" and not target.casefold().startswith("table "):
             raise ToolContractError("get_table_usage requires a Table target.")
         if name in {"get_procedure_details", "explain_condition"} and "." not in target:

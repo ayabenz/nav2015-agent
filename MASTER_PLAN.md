@@ -102,3 +102,5 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [ ] Extend selective reuse to downstream symbol/dependency indexes only after equivalence tests pass.
 
 **Current boundary:** object-level planning and candidate-aware impact mapping are implemented and tested. The impact plan is currently evidence/planning only; Hardened still uses the existing global-fingerprint reuse contract. Selective candidate execution is not yet enabled.
+
+**Aggregate recovery:** the Hardened zero-work path now successfully handles mixed ZIP-backed and durable-registry-backed candidates. Run [47493625221](https://github.com/ayabenz/nav2015-agent/actions/runs/47493625221) completed with 785/785 candidates, 648 checksum-verified reusable ZIPs, 137 registry/report-backed candidates, and a committed consolidated summary. Regression suite [47493433823](https://github.com/ayabenz/nav2015-agent/actions/runs/47493433823): 309 passed, 1 skipped. This closes the aggregate failure only; selective execution and full-vs-incremental equivalence remain open.

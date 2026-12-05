@@ -113,10 +113,10 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Return structured evidence, simple confidence, explicit limitations, and `runtime_executed=false`; do not mutate NAV data or trigger analysis rebuilds.
 - [x] Add focused router tests and usage examples in README.
 - [x] Keep the agent adapter out of Global Analysis and candidate-analysis fingerprints; preserve the published Global Analysis artifact identity.
-- [x] Validate full regression suite on commit `ff8a8f5126016a58cac53105203aac0109680961`: NAV Agent Tests [47494917811](https://github.com/ayabenz/nav2015-agent/actions/runs/47494917811), **313 passed, 1 skipped**.
-- [ ] Add source-snippet retrieval and stable file/line citations to agent responses.
-- [ ] Add a small benchmark of realistic Indonesian NAV questions with expected evidence and pass/fail scoring.
-- [ ] Connect the router to a conversational interface; keep the first release read-only.
+- [x] Validate full regression suite on commit `ff8a8f5126016a58cac53105203aac0109680961`: NAV Agent Tests [47494917811](https://github.com/ayabenz/nav2015-agent/actions/runs/47494917811), **313 passed, 1 skipped**; after source retrieval, benchmark and interactive CLI additions, NAV Agent Tests [47495555331](https://github.com/ayabenz/nav2015-agent/actions/runs/47495555331), **317 passed, 1 skipped**.
+- [x] Add bounded source-snippet retrieval from existing TXT/ZIP exports and stable file/line citations; unresolved/ambiguous source paths are explicitly marked.
+- [x] Add a seven-question Indonesian NAV benchmark with expected intent/evidence and pass/fail regression scoring.
+- [x] Add an interactive read-only CLI session for multiple independent questions in one process.
 - [ ] Add condition explanation and process trace as routed intents only after evidence retrieval is stable.
 
-**Current boundary:** this is a deterministic query router, not yet an LLM agent or chat server. It requires canonical object/procedure identities for graph queries and uses existing SQLite indexes. The next increment should improve source evidence and benchmark answer quality before adding broader reasoning or runtime capabilities.
+**Current boundary:** this is a deterministic query router with an interactive CLI, not an LLM agent or web chat server. Each prompt is routed independently; multi-turn context is not retained. Source snippets are attached to symbol search and procedure detail when a unique TXT/ZIP source resolves. The seven-case benchmark covers routing/evidence, not semantic answer quality. Condition explanation, richer process trace, web chat, and NAV runtime validation remain separate follow-up work.

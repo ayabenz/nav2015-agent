@@ -53,7 +53,7 @@ This is the only section that determines the order of product development. Work 
 **Exit criteria:** the agent can request the required analyses through stable interfaces and receive reproducible evidence. Do not hold product progress for optional micro-optimizations once this criterion is met.
 
 ### Stage 3 — Agent core
-**Status: MVP IMPLEMENTED; integration hardening continues.**
+**Status: MVP IMPLEMENTED; initial stable tool contract implemented; integration hardening continues.**
 
 - [x] Deterministic intent router and analyzer dispatch.
 - [x] Symbol search, object/procedure details, callers/callees, impact, and table-usage intents.

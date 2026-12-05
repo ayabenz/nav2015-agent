@@ -140,3 +140,52 @@ def test_agent_resolves_source_snippet_from_zip_export(tmp_path):
     assert evidence["source_resolution"] == "resolved"
     assert evidence["source_citation"] == "nav_export.zip!/objects/Codeunit_80.txt:100-180"
     assert "100: PROCEDURE PostItemJnlLine()" in evidence["source_snippet"]
+
+
+
+def test_agent_routes_condition_explanation_to_existing_control_flow_analyzer(tmp_path):
+    root = _indexes(tmp_path)
+    source = """OBJECT Codeunit 80 Sales-Post
+{
+  OBJECT-PROPERTIES
+  {
+  }
+  CODE
+  {
+    PROCEDURE PostItemJnlLine()
+    BEGIN
+      IF TRUE THEN
+        MESSAGE('posting');
+    END;
+  }
+}
+"""
+    source_path = root / "input" / "demo" / "Codeunit_80.txt"
+    source_path.write_text(source, encoding="utf-8")
+    lines = source.splitlines()
+    procedure_line = next(i for i, line in enumerate(lines, 1) if "PROCEDURE PostItemJnlLine" in line)
+    with sqlite3.connect(root / "search" / "demo" / "search.db") as db:
+        db.execute("UPDATE symbols SET source_file=?,line=?,line_end=? WHERE name=?",
+                   ("Codeunit_80.txt", procedure_line, len(lines), "PostItemJnlLine"))
+    result = answer_question("demo", "Jelaskan kondisi Codeunit 80.PostItemJnlLine", root)
+    assert result["intent"] == "condition_explanation"
+    assert result["evidence"]["control_flow"]["analysis"] == "static_source_structure"
+    assert result["evidence"]["control_flow"]["nodes"]
+    assert result["evidence"]["runtime_evaluated"] is False
+
+
+def test_agent_routes_process_trace_to_existing_call_graph_tracer(tmp_path, monkeypatch):
+    root = _indexes(tmp_path)
+    called = {}
+
+    def fake_trace(graph, start, source_roots, **kwargs):
+        called["start"] = start
+        called["source_roots"] = source_roots
+        return {"start": start, "procedures": [], "truncated": False}
+
+    monkeypatch.setattr("nav_ai.agent.trace_call_graph", fake_trace)
+    result = answer_question("demo", "Telusuri alur proses Codeunit 80", root)
+    assert result["intent"] == "process_trace"
+    assert called["start"] == "Codeunit 80"
+    assert called["source_roots"] == [str(root / "input" / "demo")]
+    assert result["runtime_executed"] is False

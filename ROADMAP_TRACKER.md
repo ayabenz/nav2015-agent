@@ -1,7 +1,7 @@
 # NAV 2015 Agent — Roadmap & Validation Tracker
 
 **Branch:** `datascrip`  
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 **Project:** NAV Enterprise AI — Phase 1 source-analysis foundation and Datascrip stocktake audit  
 **Tracker rule:** Only mark a test PASS/FAIL when its execution output or NAV evidence is recorded. Static source findings are not runtime test results.
 
@@ -442,17 +442,17 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: aaaac2a4e65a ([commit](https://github.com/ayabenz/nav2015-agent/commit/aaaac2a4e65a3362c4cfcb62b9fa297c118f3f65)).
-- Runner execution ID: 47433927843.
+- Current source HEAD: e403a2be2a4c ([commit](https://github.com/ayabenz/nav2015-agent/commit/e403a2be2a4ce958564d43ab8e5ff3b2b6d75063)).
+- Runner execution ID: 47452035914.
 - Legacy sequential batch checkpoint: SUPERSEDED by Hardened Inventory run #47139467286; 785 candidates; next offset 0; batch size 10; source 1977f34b66ff.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | completed / success | [#1120](https://github.com/ayabenz/nav2015-agent/actions/runs/47395514994) | 19f38b49ae5f |
-| Extended entry-point validation | completed / success | [#120](https://github.com/ayabenz/nav2015-agent/actions/runs/47375213621) | e5db2af0c587 |
+| Python tests | completed / success | [#1121](https://github.com/ayabenz/nav2015-agent/actions/runs/47451906324) | aaa0c308d2ce |
+| Extended entry-point validation | in_progress / pending | [#121](https://github.com/ayabenz/nav2015-agent/actions/runs/47452059081) | e403a2be2a4c |
 | Global Business Process Analysis | completed / success | [#21](https://github.com/ayabenz/nav2015-agent/actions/runs/47370946763) | 1977f34b66ff |
-| Hardened Candidate-Level Business Process Inventory | in_progress / pending | [#35](https://github.com/ayabenz/nav2015-agent/actions/runs/47433984862) | aaaac2a4e65a |
+| Hardened Candidate-Level Business Process Inventory | completed / failure | [#35](https://github.com/ayabenz/nav2015-agent/actions/runs/47433984862) | aaaac2a4e65a |
 | Autonomous runner | completed / success | [#797](https://github.com/ayabenz/nav2015-agent/actions/runs/47375392533) | 2e96e2be79f4 |
 | OpenCode auto-repair | completed / cancelled | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
 

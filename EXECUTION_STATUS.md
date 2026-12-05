@@ -1,3 +1,11 @@
+## Candidate artifact recovery — 2026-12-05 14:15 +0700
+
+- Stale candidate run [47492057564](https://github.com/ayabenz/nav2015-agent/actions/runs/47492057564) was cancelled after replacement dispatch. Six shards had already completed before cancellation; their manifests carry the stale `db19dd5e...` fingerprint and are rejected by the replacement.
+- Replacement candidate run [47492686957](https://github.com/ayabenz/nav2015-agent/actions/runs/47492686957) selected the exact fingerprint-matched Global Analysis artifact `421507523a...` and candidate analysis fingerprint `182f72dcd...`.
+- Prepare validated 648 reusable candidate artifacts and scheduled **0 pending candidates / 0 shards**. The committed registry already marks all 785 candidates complete; 137 entries were satisfied by the durable registry rather than a reusable ZIP artifact.
+- Prepare and bootstrap completed successfully; the zero-work aggregate job is currently downloading the 648 reusable ZIPs. Final 785-candidate aggregate/commit status is not yet verified.
+- The stale-run replacement guard was exercised successfully: runner [47492664962](https://github.com/ayabenz/nav2015-agent/actions/runs/47492664962) detected the stale workflow contract and dispatched the replacement; the old run was then cancelled.
+
 ## 2026-12-05 — Incremental Analysis Engine validation checkpoint
 
 - Branch: `datascrip`; source implementation commit for the current engine: `9d19c89183667a72d0aeb8bcb72a2d9948769f18`; current regression coverage commit: `81bbab96435ea83710f3d8175b367db7dcb08b23`.

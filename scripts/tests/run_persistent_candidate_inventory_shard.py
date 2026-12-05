@@ -68,13 +68,29 @@ def candidate_cache_operation(operation: str, candidate_dir: Path, key: str) -> 
         }, sort_keys=True),
         flush=True,
     )
-    completed = subprocess.run(
-        ["node", ".github/cache-client/cache.mjs", operation, str(candidate_dir), key],
-        env=cache_env,
-        text=True,
-        capture_output=True,
-        check=True,
-    )
+    try:
+        completed = subprocess.run(
+            ["node", ".github/cache-client/cache.mjs", operation, str(candidate_dir), key],
+            env=cache_env,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        # Preserve the Node cache client's real failure details in the Actions log.
+        # CalledProcessError otherwise hides captured stdout/stderr in the worker warning.
+        for stream_name, stream_value in (("stdout", exc.stdout), ("stderr", exc.stderr)):
+            if stream_value:
+                for line in str(stream_value).splitlines():
+                    print(
+                        f"[candidate-cache-client {stream_name}] {line}",
+                        flush=True,
+                    )
+        print(
+            f"[candidate-cache-client] process_exit_code={exc.returncode}",
+            flush=True,
+        )
+        raise
     if completed.stderr.strip():
         for line in completed.stderr.splitlines():
             print(f"[candidate-cache-client] {line}", flush=True)

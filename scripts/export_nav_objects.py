@@ -25,7 +25,7 @@ def iter_source_texts(source: Path):
         import json
         manifest = json.loads((source.parent / "manifest.json").read_text(encoding="utf-8"))
         for record in manifest["objects"]:
-            yield str(record["source_member"]), (source / record["path"]).read_text(encoding="utf-8")
+            yield str(record["source_member"]), (source.parent / record["path"]).read_text(encoding="utf-8")
     elif source.is_file() and source.suffix.lower() == ".zip":
         with zipfile.ZipFile(source) as archive:
             for name in sorted(archive.namelist()):

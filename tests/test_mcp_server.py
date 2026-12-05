@@ -34,7 +34,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "search_symbols", "get_object_details", "get_procedure_details",
                     "find_callers", "find_callees", "analyze_impact", "get_table_usage",
                     "explain_condition", "trace_process", "list_candidate_results", "get_candidate_result",
-                    "run_code_intelligence", "investigate_nav_issue",
+                    "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
@@ -49,6 +49,13 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert payload["tool_name"] == "search_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
+
+                registry = await session.call_tool("list_specialized_agents", {})
+                assert not registry.is_error
+                registered = registry.structured_content["agents"]
+                assert [item["agent_id"] for item in registered] == [
+                    "code_intelligence", "debugging"
+                ]
 
                 specialist = await session.call_tool(
                     "run_code_intelligence",

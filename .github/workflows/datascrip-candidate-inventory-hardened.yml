@@ -53,12 +53,22 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nav-artifacts-v1-
 
-      - name: Discover latest successful Global Analysis run and artifact
+      - name: Compute expected Global Analysis fingerprint
+        id: expected
+        run: |
+          FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
+          echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "Expected Global Analysis fingerprint: $FINGERPRINT"
+
+      - name: Discover successful Global Analysis run matching the exact current fingerprint
         id: discover
         uses: actions/github-script@v9
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.expected.outputs.fingerprint }}
         with:
           script: |
             const workflowId = "datascrip-global-analysis.yml";
+            const expectedFingerprint = process.env.EXPECTED_GLOBAL_FINGERPRINT;
             const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -75,18 +85,16 @@ jobs:
                 per_page: 100
               });
               const artifact = artifacts.find(a =>
-                !a.expired && a.name.startsWith("nav-datascrip-global-")
+                !a.expired && a.name === "nav-datascrip-global-" + expectedFingerprint
               );
               if (artifact) {
-                const fingerprint = artifact.name.slice("nav-datascrip-global-".length);
-                if (!fingerprint) continue;
                 core.setOutput("run_id", String(run.id));
-                core.setOutput("fingerprint", fingerprint);
-                core.notice(`Using Global Analysis run #${run.run_number} (${run.id}), fingerprint ${fingerprint}`);
+                core.setOutput("fingerprint", expectedFingerprint);
+                core.notice(`Using fingerprint-matched Global Analysis run #${run.run_number} (${run.id}), fingerprint ${expectedFingerprint}`);
                 return;
               }
             }
-            core.setFailed("No successful Global Analysis run with a non-expired nav-datascrip-global-* artifact was found on branch datascrip.");
+            core.setFailed("No successful Global Analysis run with a non-expired artifact matching the current fingerprint " + expectedFingerprint + " was found on branch datascrip.");
 
       - name: Download immutable Global Analysis artifact
         uses: actions/download-artifact@v8

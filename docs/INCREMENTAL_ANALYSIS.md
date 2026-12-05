@@ -63,3 +63,18 @@ The prepare job requires the legacy serial inventory workflow to be idle, reads 
 The legacy serial workflow remains available for manual recovery, but automatic serial chaining is disabled by default. Its `continue_serial` input must be explicitly enabled to use that legacy path. Start the parallel workflow manually from the Actions tab. It resumes at the manifest's `next_offset`; it does not restart completed batches.
 
 **Completion rule:** the global manifest is complete only when the union of recorded candidate ranges covers every candidate index exactly once. Static traces are not NAV runtime evidence.
+
+
+## Object-level downstream impact planning
+
+The incremental workflow now preserves the prior run manifest and dependency database before rebuilding the current graph. After the current graph is generated, `nav_ai.incremental` compares the source-object delta with both the previous and current dependency graphs.
+
+The planner walks dependency edges in reverse (dependent/caller objects are invalidated when a referenced object changes). It unions the old and new reverse closures so that both removed relationships and newly introduced relationships are covered. Removed objects remain in the impact evidence even when they no longer exist in the current graph. A missing prior manifest/database or parser-version change produces an explicit full-invalidation plan.
+
+The workflow publishes `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json` with:
+- added, changed and removed object identities;
+- impacted objects and shortest dependency distance;
+- whether each impacted object remains in the current graph;
+- impacted current-object count and full-invalidation decision.
+
+**Important boundary:** this is currently an invalidation/planning layer, not yet selective execution. Symbol indexing, semantic diff, audit and dependency-graph generation still run as deterministic full rebuilds. Candidate trace reuse is not yet narrowed by this plan. The next implementation step is to map affected objects to candidate roots and selectively regenerate only impacted candidate results, while retaining full-analysis equivalence as the safety oracle.

@@ -154,3 +154,130 @@ def test_incremental_plan_matches_dependency_nodes_case_insensitively(tmp_path):
     )
 
     assert set(plan["affected_current_objects"]) == {"Codeunit 10", "Codeunit 20"}
+
+
+def test_candidate_mapping_uses_current_and_previous_catalog_dependencies():
+    from nav_ai.incremental import map_affected_candidates
+
+    plan = {
+        "requires_full_analysis": False,
+        "delta": {
+            "added": [],
+            "changed": ["Codeunit 20", "Table 5"],
+            "removed": ["Codeunit 30"],
+        },
+    }
+    current = {
+        "candidates": [
+            {
+                "object": "Codeunit 10",
+                "reachable_procedures": [{"node": "Codeunit 20.DoWork"}],
+                "table_ids": ["Table 5"],
+                "unresolved_call_targets": [{"src": "Codeunit 10", "dst": "Codeunit 30"}],
+                "truncated": False,
+            },
+            {
+                "object": "Codeunit 40",
+                "reachable_procedures": [],
+                "table_ids": [],
+                "unresolved_call_targets": [],
+                "truncated": True,
+            },
+            {
+                "object": "Codeunit 50",
+                "reachable_procedures": [],
+                "table_ids": [],
+                "unresolved_call_targets": [],
+                "truncated": False,
+            },
+        ]
+    }
+    previous = {
+        "candidates": [
+            {
+                "object": "Codeunit 10",
+                "reachable_procedures": [{"node": "Codeunit 30.OldCall"}],
+                "table_ids": [],
+                "unresolved_call_targets": [],
+                "truncated": False,
+            },
+            {
+                "object": "Codeunit 40",
+                "reachable_procedures": [],
+                "table_ids": [],
+                "unresolved_call_targets": [],
+                "truncated": False,
+            },
+            {
+                "object": "Codeunit 50",
+                "reachable_procedures": [],
+                "table_ids": [],
+                "unresolved_call_targets": [],
+                "truncated": False,
+            },
+        ]
+    }
+
+    mapped = map_affected_candidates(plan, current, previous)
+
+    assert set(mapped["affected_candidate_ids"]) == {"Codeunit 10", "Codeunit 40"}
+    assert mapped["unaffected_candidate_ids"] == ["Codeunit 50"]
+    reasons = {item["candidate_id"]: set(item["reasons"]) for item in mapped["affected_candidates"]}
+    assert reasons["Codeunit 10"] == {
+        "reachable_procedure_changed",
+        "reachable_table_changed",
+        "unresolved_call_target_changed",
+    }
+    assert reasons["Codeunit 40"] == {"candidate_reachability_truncated"}
+    assert mapped["requires_full_candidate_analysis"] is False
+
+
+def test_candidate_mapping_requires_previous_catalog_for_changed_or_removed_objects():
+    from nav_ai.incremental import map_affected_candidates
+
+    plan = {
+        "requires_full_analysis": False,
+        "delta": {"added": [], "changed": ["Codeunit 20"], "removed": []},
+    }
+    current = {"candidates": [{"object": "Codeunit 10"}, {"object": "Codeunit 20"}]}
+
+    mapped = map_affected_candidates(plan, current)
+
+    assert set(mapped["affected_candidate_ids"]) == {"Codeunit 10", "Codeunit 20"}
+    assert mapped["requires_full_candidate_analysis"] is True
+    assert all(
+        item["reasons"] == ["previous_candidate_catalog_missing"]
+        for item in mapped["affected_candidates"]
+    )
+
+
+def test_candidate_mapping_uses_current_catalog_for_added_objects():
+    from nav_ai.incremental import map_affected_candidates
+
+    plan = {
+        "requires_full_analysis": False,
+        "delta": {"added": ["Codeunit 20"], "changed": [], "removed": []},
+    }
+    current = {
+        "candidates": [
+            {
+                "object": "Codeunit 10",
+                "reachable_procedures": [{"node": "Codeunit 20.NewEntry"}],
+                "table_ids": [],
+                "unresolved_call_targets": [],
+                "truncated": False,
+            },
+            {
+                "object": "Codeunit 30",
+                "reachable_procedures": [],
+                "table_ids": [],
+                "unresolved_call_targets": [],
+                "truncated": False,
+            },
+        ]
+    }
+
+    mapped = map_affected_candidates(plan, current)
+
+    assert mapped["affected_candidate_ids"] == ["Codeunit 10"]
+    assert mapped["unaffected_candidate_ids"] == ["Codeunit 30"]

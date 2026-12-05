@@ -13,7 +13,6 @@ on:
       - "!src/nav_ai/mcp_server.py"
       - "!src/nav_ai/orchestration.py"
       - "pyproject.toml"
-      - "scripts/verify_inventory_fingerprint.py"
       - "scripts/manage_analysis_report_cache.py"
   workflow_dispatch:
     inputs:

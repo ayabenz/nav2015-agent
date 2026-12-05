@@ -192,9 +192,35 @@ jobs:
             }
 
             async function dispatchCandidateInventory() {
-              if (await isActive(workflows.inventory)) {
-                core.notice("Candidate-Level Business Process Inventory is already active; leaving it undisturbed.");
-                return;
+              const runs = await latestRuns(workflows.inventory);
+              const activeStatuses = ["queued", "pending", "in_progress", "waiting", "requested"];
+              const active = runs.find(run => activeStatuses.includes(run.status));
+              if (active) {
+                const lastUpdate = Date.parse(active.updated_at || active.created_at);
+                const activeIsFresh = !Number.isFinite(lastUpdate) || Date.now() - lastUpdate < 4 * 60 * 60 * 1000;
+                if (activeIsFresh) {
+                  const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                  const activeFingerprint = await inventoryFingerprint(active.head_sha);
+                  const currentFingerprint = await inventoryFingerprint(currentHead);
+                  const identityPaths = [
+                    ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+                    "scripts/verify_inventory_fingerprint.py",
+                    "scripts/workflows/inventory_utils.py"
+                  ];
+                  let identityChanged = activeFingerprint !== currentFingerprint;
+                  for (const path of identityPaths) {
+                    const [oldFile, newFile] = await Promise.all([
+                      github.rest.repos.getContent({ owner, repo, path, ref: active.head_sha }),
+                      github.rest.repos.getContent({ owner, repo, path, ref: currentHead })
+                    ]);
+                    if (oldFile.data.sha !== newFile.data.sha) identityChanged = true;
+                  }
+                  if (!identityChanged) {
+                    core.notice("Candidate-Level Business Process Inventory is active for the current analysis identity; leaving it undisturbed.");
+                    return;
+                  }
+                  core.warning("Active candidate inventory run " + active.id + " uses a stale fingerprint/workflow contract; dispatching a replacement. The workflow concurrency policy will cancel the stale run.");
+                }
               }
               await dispatch(workflows.inventory);
             }

@@ -6,7 +6,6 @@ on:
   push:
     branches: [datascrip]
     paths:
-      - .github/workflows/nav-full-regression-trigger.txt
       - "src/**"
       - "tests/**"
       - "scripts/**"

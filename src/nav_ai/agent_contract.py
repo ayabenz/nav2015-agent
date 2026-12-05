@@ -12,8 +12,13 @@ from pathlib import Path
 from typing import Any
 
 from .agent import answer_question
+from .candidate_results import (
+    CandidateResultError,
+    get_candidate_result,
+    list_candidate_results,
+)
 
-CONTRACT_VERSION = "1.0.0"
+CONTRACT_VERSION = "1.1.0"
 _TOOL_INTENTS = {
     "search_symbols": "symbol_search",
     "get_object_details": "object_detail",
@@ -87,6 +92,29 @@ TOOL_DEFINITIONS = [
     _tool("explain_condition", "Statically explain IF/ELSE/CASE structure for one procedure.", _PROCEDURE),
     _tool("trace_process", "Trace bounded static CALL paths from an object or procedure.", _TARGET),
 ]
+_RESULTS_DIR = {
+    "results_dir": {
+        "type": "string",
+        "minLength": 1,
+        "default": "reports/datascrip/business_process",
+        "description": "Directory containing candidate_manifest.json and candidates/ reports.",
+    },
+}
+TOOL_DEFINITIONS.extend([
+    _tool(
+        "list_candidate_results",
+        "List persisted business-process Candidate Results and manifest completeness.",
+        _schema(_RESULTS_DIR, []),
+    ),
+    _tool(
+        "get_candidate_result",
+        "Read one persisted Candidate Result and its Markdown evidence report.",
+        _schema({
+            **_RESULTS_DIR,
+            "candidate_id": _string("Exact NAV candidate identity, e.g. Codeunit 80."),
+        }, ["candidate_id"]),
+    ),
+])
 TOOLS = {item["name"]: item for item in TOOL_DEFINITIONS}
 
 
@@ -129,6 +157,12 @@ def _validate(name: str, arguments: Any) -> dict[str, str]:
         if not isinstance(value, str) or not value.strip():
             raise ToolContractError(f"Argument '{key}' must be a non-empty string.")
         normalized[key] = value.strip()
+
+    if name in {"list_candidate_results", "get_candidate_result"}:
+        normalized.setdefault("results_dir", "reports/datascrip/business_process")
+        if "candidate_id" in normalized and len(normalized["candidate_id"]) > 256:
+            raise ToolContractError("Argument 'candidate_id' is too long.")
+        return normalized
 
     company = normalized["company"]
     if not _COMPANY.fullmatch(company) or company in {".", ".."}:
@@ -175,6 +209,33 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
     protocol-level invalid-params errors. Execution errors are normalized.
     """
     args = _validate(name, arguments)
+    if name in {"list_candidate_results", "get_candidate_result"}:
+        try:
+            result = (
+                list_candidate_results(args["results_dir"])
+                if name == "list_candidate_results"
+                else get_candidate_result(args["candidate_id"], args["results_dir"])
+            )
+            return {
+                "contract_version": CONTRACT_VERSION,
+                "tool_name": name,
+                "status": "success",
+                "result": result,
+                "error": None,
+            }
+        except (CandidateResultError, OSError) as exc:
+            return {
+                "contract_version": CONTRACT_VERSION,
+                "tool_name": name,
+                "status": "error",
+                "result": None,
+                "error": {
+                    "code": "CANDIDATE_RESULT_UNAVAILABLE",
+                    "message": str(exc),
+                    "retryable": False,
+                },
+            }
+
     expected_intent = _TOOL_INTENTS[name]
     try:
         result = answer_question(

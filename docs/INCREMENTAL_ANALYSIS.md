@@ -71,6 +71,8 @@ The incremental workflow now preserves the prior run manifest and dependency dat
 
 The planner walks dependency edges in reverse (dependent/caller objects are invalidated when a referenced object changes). It unions the old and new reverse closures so that both removed relationships and newly introduced relationships are covered. Object identity matching is case-insensitive to tolerate NAV object-type casing differences. Removed objects remain in the impact evidence even when they no longer exist in the current graph. A missing prior manifest/database, incompatible manifest or previous graph schema, or parser-version change produces an explicit full-invalidation plan.
 
+The planner is orchestration/diagnostic code, not a NAV source analyzer. `src/nav_ai/incremental.py` is therefore explicitly excluded from Global Analysis, Extended Validation and candidate-trace analyzer fingerprints; changing the invalidation planner alone must not invalidate previously verified NAV analysis or candidate traces.
+
 The workflow publishes `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json` with:
 - added, changed and removed object identities;
 - impacted objects and shortest dependency distance;

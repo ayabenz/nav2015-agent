@@ -122,6 +122,12 @@ def _validate_agent_arguments(name: str, arguments: Any) -> dict[str, str]:
     return normalized
 
 
+def list_specialized_agents() -> dict[str, Any]:
+    """Return the registered specialist IDs and declared capabilities."""
+    registry = build_default_orchestrator().registry
+    return {"agents": registry.describe()}
+
+
 def execute_agent_tool(name: str, arguments: Any) -> dict[str, Any]:
     """Validate, route and execute one registered specialist task."""
     args = _validate_agent_arguments(name, arguments)

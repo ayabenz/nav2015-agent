@@ -106,7 +106,7 @@ jobs:
               if (tree.truncated) throw new Error("Git tree was truncated; refusing an unsafe Global Analysis fingerprint.");
               const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
               const sourcePaths = ["data/input/datascrip/datascrip.zip", "data/input/original/original.zip"];
-              const analyzerPaths = ["pyproject.toml", ...[...byPath.keys()].filter(path => path.startsWith("src/nav_ai/") && path.endsWith(".py") && path !== "src/nav_ai/incremental.py" && path !== "src/nav_ai/agent.py" && path !== "src/nav_ai/agent_contract.py" && path !== "src/nav_ai/mcp_server.py" && path !== "src/nav_ai/candidate_results.py" && path !== "src/nav_ai/orchestration.py" && path !== "src/nav_ai/conversation.py" && path !== "src/nav_ai/grounded_response.py")];
+              const analyzerPaths = ["pyproject.toml", ...[...byPath.keys()].filter(path => path.startsWith("src/nav_ai/") && path.endsWith(".py") && path !== "src/nav_ai/incremental.py" && path !== "src/nav_ai/agent.py" && path !== "src/nav_ai/agent_contract.py" && path !== "src/nav_ai/mcp_server.py" && path !== "src/nav_ai/candidate_results.py" && path !== "src/nav_ai/orchestration.py" && path !== "src/nav_ai/conversation.py" && path !== "src/nav_ai/grounded_response.py" && path !== "src/nav_ai/openai_compatible.py")];
               const missing = [...sourcePaths, "pyproject.toml"].filter(path => !byPath.has(path));
               if (missing.length) throw new Error("Cannot fingerprint Global Analysis; missing tracked inputs: " + missing.join(", "));
               const legacyOperational = {

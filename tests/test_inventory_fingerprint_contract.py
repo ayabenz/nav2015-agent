@@ -100,3 +100,13 @@ def test_incremental_source_analysis_skips_agent_adapter_only_changes():
     assert '- "!src/nav_ai/agent_contract.py"' in workflow
     assert '- "!src/nav_ai/candidate_results.py"' in workflow
     assert '.github/workflows/nav-incremental-analysis.yml' not in workflow
+
+
+
+def test_autonomous_runner_requires_explicit_manual_confirmation():
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    assert "manual_confirmation:" in runner
+    assert "if: inputs.manual_confirmation == 'yes'" in runner
+    assert "if: always() && inputs.manual_confirmation == 'yes'" in runner
+    assert "async function sourceFingerprint(ref)" in runner
+    assert "findIncrementalArtifact(sourceKey)" in runner

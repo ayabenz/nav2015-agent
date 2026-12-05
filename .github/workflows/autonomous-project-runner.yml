@@ -1,5 +1,6 @@
 name: NAV Autonomous Project Runner
 # Keep synchronized with main: workflow_run and schedule use the default-branch copy.
+# Validation script changes are included in push triggers so their fingerprint is revalidated.
 
 on:
   workflow_dispatch:

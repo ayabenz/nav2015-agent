@@ -10,8 +10,9 @@ requires-python = ">=3.11"
 dependencies = ["pandas>=2.0", "openpyxl>=3.1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.11"]
+dev = ["pytest>=8.0", "ruff>=0.11", "mcp>=1.0,<2"]
 sql = ["pyodbc>=5.1"]
+mcp = ["mcp>=1.0,<2"]
 
 [project.scripts]
 nav-ai = "nav_ai.cli:main"
@@ -20,6 +21,7 @@ nav-audit = "nav_ai.audit:main"
 nav-depgraph = "nav_ai.depgraph:main"
 nav-search = "nav_ai.search:main"
 nav-intel = "nav_ai.intelligence:main"
+nav-ai-mcp = "nav_ai.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

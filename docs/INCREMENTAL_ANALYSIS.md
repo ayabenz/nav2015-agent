@@ -80,3 +80,17 @@ The workflow publishes `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json` with:
 - impacted current-object count and full-invalidation decision.
 
 **Important boundary:** this is currently an invalidation/planning layer, not yet selective execution. Symbol indexing, semantic diff, audit and dependency-graph generation still run as deterministic full rebuilds. Candidate trace reuse is not yet narrowed by this plan. The next implementation step is to map affected objects to candidate roots and selectively regenerate only impacted candidate results, while retaining full-analysis equivalence as the safety oracle.
+
+
+## Candidate-level invalidation mapping
+
+`map_affected_candidates(plan, current_catalog, previous_catalog)` maps source deltas to candidate roots using the candidate catalog's own bounded trace evidence:
+- candidate root identity;
+- `reachable_procedures` for changed executable objects;
+- `table_ids` for changed table definitions and usage;
+- unresolved call targets;
+- conservative invalidation for candidates whose reachability catalog is truncated.
+
+Both old and new candidate catalogs are considered. If a changed or removed object is present in the delta but the previous catalog is unavailable, the helper marks every current candidate for invalidation rather than assume old dependencies did not exist. This is a planning API only; it is not yet wired into the Hardened workflow's reuse gate or worker matrix.
+
+A diagnostic probe against the current Datascrip catalog illustrates why candidate-aware mapping is needed: a synthetic change to Codeunit 80 matched 25/785 candidates (22 through reachable procedures, 6 through unresolved targets, with overlap); Codeunit 50082 matched 1/785; Table 18 matched 179/785 through table dependencies. By comparison, traversing every generic object edge marked 763/785 candidate roots for Codeunit 80. Therefore generic graph closure is retained as conservative audit evidence, but must not be used as the candidate rerun list.

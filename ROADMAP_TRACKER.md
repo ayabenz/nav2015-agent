@@ -2,8 +2,9 @@
 
 **Branch:** `datascrip`  
 **Last updated:** 2026-12-05
-**Project:** NAV Enterprise AI — Phase 1 source-analysis foundation and Datascrip stocktake audit  
-**Tracker rule:** Only mark a test PASS/FAIL when its execution output or NAV evidence is recorded. Static source findings are not runtime test results.
+**Project:** NAV 2015 Agent — unified product roadmap, source intelligence, and Datascrip analysis  
+**Authoritative roadmap:** The **Product Roadmap** below is the single source of truth for product-stage order, priority, and exit criteria. Supporting technical workstreams, validation matrices, and dated execution notes retain implementation detail and history; they do not define a competing product sequence.  
+**Tracker rule:** Only mark a test PASS/FAIL when its execution output or NAV evidence is recorded. Historical validation entries are preserved and must not be presented as current HEAD results. Static source findings are not runtime test results.
 
 ## 1. Executive status
 
@@ -19,9 +20,97 @@
 | Remediation implementation | NOT STARTED / gated | Do not change posting logic until policy is confirmed and runtime cases are reproducible |
 | Deterministic Code Intelligence query layer | IMPLEMENTED — first vertical slice | `nav-intel` queries existing symbol/graph SQLite databases; object/procedure/callers/callees/impact/table usage; tests and CI validation passing (99 passed, 1 opt-in test skipped by default on 2026-11-27) |
 | Conditional Logic Intelligence | IMPLEMENTED — static analysis foundation | IF/ELSE/CASE parsing, metadata-backed predicates, filter paths, explicit snapshots, local assignment provenance, Boolean-specialized multi-hop VAR propagation, semantic assignment resolution, and bounded nested Record-filter composition; broader grammar validation remains open |
-| Automatic entry-point discovery and direct Table-footprint mapping | IMPLEMENTED — heuristic first pass | `nav-intel discover` ranks candidates; `nav-intel map-processes` groups overlapping direct Table usage. Validated process boundaries and non-CALL entry-point semantics remain open. |\n| AI-assisted NAV reasoning / agent workflows | PLANNED | Build on deterministic query layer, conditional logic, parser, symbol index, semantic diff and dependency graph; keep source evidence traceable |
+| Automatic entry-point discovery and direct Table-footprint mapping | IMPLEMENTED — heuristic first pass | `nav-intel discover` ranks candidates; `nav-intel map-processes` groups overlapping direct Table usage. Validated process boundaries and non-CALL entry-point semantics remain open. |
+| NAV Agent deterministic core | IMPLEMENTED — MVP | Deterministic router exposes symbol/object/procedure lookup, callers/callees, impact, table usage, condition explanation, process tracing, and source snippets; conversational orchestration remains the next product stage |
+| Conversational NAV Agent | NEXT — not yet implemented | Add natural-language understanding, multi-turn session context, analyzer orchestration, and evidence-grounded responses |
 
-## 2. Roadmap
+## 2. Product roadmap — authoritative development sequence
+
+This is the only section that determines the order of product development. Work may proceed in parallel where useful, but a lower stage must not delay the main agent path unless it is a real dependency or release blocker.
+
+### Stage 1 — Source foundation
+**Status: IMPLEMENTED; current-HEAD verification remains an ongoing gate.**
+
+- [x] NAV TXT / ZIP / folder ingestion and deterministic parsing.
+- [x] Symbol index and search.
+- [x] Semantic diff, source audit, dependency graph, and impact foundation.
+- [x] Preserve source provenance and explicit analysis limitations.
+- [ ] Keep one canonical full-suite result and current branch validation evidence.
+
+**Exit criteria:** reproducible source ingestion and queryable, versioned analysis outputs with a current automated-test baseline.
+
+### Stage 2 — Analysis engine
+**Status: IMPLEMENTED FOUNDATION; incremental and coverage improvements remain.**
+
+- [x] Static object/procedure, caller/callee, dependency, and table-usage analysis.
+- [x] Conditional logic and bounded interprocedural flow analysis.
+- [x] Entry-point discovery, process tracing, and business-process inventory foundations.
+- [x] Incremental ingestion and reusable analysis artifacts/cache foundations.
+- [ ] Verify cross-run Semantic Diff and Source Change Audit cache reuse.
+- [ ] Continue selective downstream refresh only where it materially improves end-to-end runtime and correctness.
+- [ ] Reconcile remaining inventory coverage and known analysis limitations.
+
+**Exit criteria:** the agent can request the required analyses through stable interfaces and receive reproducible evidence. Do not hold product progress for optional micro-optimizations once this criterion is met.
+
+### Stage 3 — Agent core
+**Status: MVP IMPLEMENTED; integration hardening continues.**
+
+- [x] Deterministic intent router and analyzer dispatch.
+- [x] Symbol search, object/procedure details, callers/callees, impact, and table-usage intents.
+- [x] Condition explanation and bounded process tracing routes.
+- [x] Source snippet retrieval with file/line evidence.
+- [ ] Consolidate analyzer invocation behind a stable agent-facing tool contract.
+- [ ] Validate graceful handling of unsupported, ambiguous, and evidence-insufficient requests.
+
+**Exit criteria:** one agent entry point can reliably invoke the relevant deterministic capability and return structured evidence.
+
+### Stage 4 — Conversational NAV Agent
+**Status: NEXT — primary product priority.**
+
+- [ ] Add natural-language intent understanding while retaining deterministic analyzers as the source of facts.
+- [ ] Add multi-turn session context so follow-up questions resolve against prior objects, procedures, and findings.
+- [ ] Add automatic orchestration of multiple analyzers for compound questions.
+- [ ] Generate concise answers grounded in source object, procedure, file, and line/range citations.
+- [ ] State uncertainty and missing evidence explicitly; never invent runtime behavior or source facts.
+- [ ] Add conversation-level regression cases, including follow-up questions and context switches.
+
+**Exit criteria:** users can ask natural-language questions about NAV code, ask meaningful follow-ups, and receive traceable answers without manually selecting analyzer commands.
+
+### Stage 5 — NAV knowledge intelligence
+**Status: PLANNED — build incrementally on real user questions.**
+
+- [ ] Connect object, procedure, table, entry-point, and business-process knowledge into cross-domain reasoning.
+- [ ] Explain end-to-end business flows and data lineage with evidence-backed call paths and table effects.
+- [ ] Generate change-impact summaries and candidate regression scenarios from verified dependencies.
+- [ ] Improve business-rule summaries while distinguishing source facts, configured metadata, and assumptions.
+
+**Exit criteria:** the agent can answer cross-object and cross-process questions with traceable evidence and clearly stated coverage limits.
+
+### Stage 6 — Runtime intelligence
+**Status: BLOCKED / CONDITIONAL — requires an authorized isolated NAV 2015 environment.**
+
+- [ ] Integrate optional read-only SQL/configuration metadata using least-privilege access.
+- [ ] Capture runtime execution evidence or telemetry where available.
+- [ ] Correlate runtime evidence with static source paths without treating current database state as proof of historical execution.
+- [ ] Execute the documented stocktake runtime cases in a matching non-production NAV environment.
+
+**Exit criteria:** runtime claims are supported by actual execution evidence and remain clearly separated from static analysis. This stage must not block source-grounded conversational agent development.
+
+### Stage 7 — Production readiness
+**Status: PLANNED — after the conversational product path is validated.**
+
+- [ ] Add security boundaries, access control, auditability, and safe read-only defaults.
+- [ ] Establish representative evaluation datasets and quality/reliability thresholds.
+- [ ] Add operational monitoring, failure handling, and reproducible deployment.
+- [ ] Keep code modification, posting, and other state-changing actions outside autonomous permissions unless explicitly approved.
+
+**Exit criteria:** the agent is secure, observable, testable, and deployable for its approved use cases.
+
+**Priority rule:** Stage 4 is the next primary development target. Complete only the Stage 2/3 fixes that are necessary for reliable agent behavior; keep runtime environment and optional analyzer optimizations as parallel or conditional work.
+
+## 3. Supporting technical workstreams and validation backlog
+
+The following phases preserve the detailed implementation checklist and historical scope. They are supporting engineering records, not a separate product roadmap.
 
 ### Phase 1 — Deterministic NAV source-analysis foundation
 
@@ -142,18 +231,22 @@ These are recorded analysis outputs, not a claim that every NAV object or indire
 - [ ] Run runtime regression tests for each changed route.
 - [ ] Review and merge the remediation PR.
 
-### Phase 5 — NAV AI agent capabilities
+### Phase 5 — NAV AI agent capabilities (legacy technical checklist)
 
-- [ ] Define agent use cases and safety boundaries (read-only by default).
-- [ ] Expose deterministic search, object details, procedure details and dependency/impact queries as tools.
-- [ ] Require citations to source object, procedure and line/range for every code conclusion.
-- [ ] Add multi-hop trace workflows for posting, table writes, callers and conditional branch paths.
-- [ ] Add regression/evaluation dataset from known NAV questions and verified answers.
-- [ ] Add optional SQL metadata/runtime evidence integration with least-privilege read-only access.
-- [ ] Add change-impact and test-scenario generation grounded in the dependency graph and conditional logic.
-- [ ] Keep code modification and posting execution outside autonomous agent permissions unless explicitly approved.
+This checklist is retained for traceability. Its completed items are now reflected in Stages 3–5 of the authoritative Product Roadmap above; remaining items are tracked there in product order.
 
-## 3. Test and validation history
+- [x] Define the initial read-only agent boundary.
+- [x] Expose the first deterministic search, object/procedure, dependency/impact, and table-usage capabilities through the agent router.
+- [x] Add condition explanation, bounded process tracing, and source snippet retrieval.
+- [x] Preserve source evidence and citations in agent-facing results.
+- [ ] Consolidate all analyzer invocation behind a stable agent-facing tool contract.
+- [ ] Add multi-turn conversational context and automatic multi-analyzer orchestration.
+- [ ] Add conversation-level regression/evaluation dataset from known NAV questions and verified answers.
+- [ ] Add optional SQL metadata/runtime evidence integration with least-privilege read-only access when the environment is available.
+- [ ] Add cross-object change-impact and test-scenario generation grounded in verified dependencies.
+- [x] Keep code modification and posting execution outside autonomous agent permissions by default.
+
+## 4. Test and validation history
 
 The repository README currently records an earlier test snapshot of **44 passed, 4 failed**. The four failures were attributed there to missing, previously deleted `data/incoming/*.txt` fixtures in `test_real_exports.py`; they were described as pre-existing. A later conversation run recorded **27 collected tests, all passing** for the then-current test selection.
 
@@ -172,7 +265,7 @@ These are separate historical runs with different collection scopes. They must n
 | Stocktake runtime ST-001…ST-008 | Not executed | Blocked | Requires non-production NAV environment |
 | Policy-required scenarios ST-101…ST-311 | Not executed | Pending policy | Do not classify as defects until business owner confirms expected behavior |
 
-## 4. Stocktake runtime test matrix
+## 5. Stocktake runtime test matrix
 
 | Case | Scenario | Expected / policy | Status |
 |---|---|---|---|
@@ -190,13 +283,13 @@ These are separate historical runs with different collection scopes. They must n
 
 **Important accepted rule:** Codeunit 50081 checks before Codeunit 80; Codeunit 50082 invoice-only route intentionally does not repeat that check. This is company-approved behavior and must not be changed solely for consistency.
 
-## 5. Current blockers and required actions
+## 6. Current blockers and required actions
 
 1. **Runtime blocker:** an environment owner must provide an isolated non-production NAV 2015 company with the matching Datascrip application objects/build, Table 50063 setup, test data and authorized test user. Do not provide production credentials or production database access.
 2. **Policy blocker:** business owner must record expected behavior for the policy-required routes before they are treated as defects or remediated.
 3. **Test baseline blocker:** run the full automated test suite at current branch HEAD and record one canonical result.
 
-## 6. Source documents and tracking
+## 7. Source documents and tracking
 
 - [Stocktake entry-point audit](./stocktake/STOCKTAKE_ENTRYPOINT_AUDIT.md)
 - [Stocktake runtime test plan](./stocktake/STOCKTAKE_RUNTIME_TEST_PLAN.md)

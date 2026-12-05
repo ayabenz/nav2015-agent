@@ -1,5 +1,5 @@
 name: Restore NAV Source Object Cache
-description: Restore, build on miss, and validate the source-object snapshot matching the checked-out Datascrip ZIP.
+description: Restore and validate a source-object snapshot; optionally build it on cache miss (producer workflow only).
 inputs:
   source-zip:
     description: Path to the NAV source ZIP.
@@ -13,6 +13,14 @@ inputs:
     description: Exact commit containing source-zip; defaults to the checked-out HEAD.
     required: false
     default: ""
+  source-sha256:
+    description: Precomputed SHA-256 of the immutable source ZIP; avoids materializing the ZIP in consumer workflows.
+    required: false
+    default: ""
+  build-on-miss:
+    description: Build and save the snapshot on a miss. Enable only in the dedicated source-cache producer workflow.
+    required: false
+    default: "false"
 outputs:
   source-sha256:
     description: SHA-256 of the source ZIP.
@@ -37,10 +45,15 @@ runs:
       shell: bash
       env:
         SOURCE_ZIP: ${{ inputs.source-zip }}
+        PROVIDED_SHA256: ${{ inputs.source-sha256 }}
       run: |
         set -euo pipefail
-        test -s "$SOURCE_ZIP"
-        SHA256="$(python -c 'import hashlib,os; p=os.environ["SOURCE_ZIP"]; h=hashlib.sha256(); f=open(p,"rb"); [h.update(b) for b in iter(lambda:f.read(1048576),b"")]; f.close(); print(h.hexdigest())')"
+        SHA256="$PROVIDED_SHA256"
+        if [[ -z "$SHA256" ]]; then
+          test -s "$SOURCE_ZIP"
+          SHA256="$(python -c 'import hashlib,os; p=os.environ["SOURCE_ZIP"]; h=hashlib.sha256(); f=open(p,"rb"); [h.update(b) for b in iter(lambda:f.read(1048576),b"")]; f.close(); print(h.hexdigest())')"
+        fi
+        [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid source SHA-256"; exit 1; }
         CACHE_KEY="nav-source-objects-v2-$SHA256"
         echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
         echo "cache_key=$CACHE_KEY" >> "$GITHUB_OUTPUT"
@@ -66,8 +79,14 @@ runs:
         python -u "$ACTION_REPO_ROOT/scripts/tests/nav_source_object_cache.py" verify \
           --cache-dir "$CACHE_DIR" \
           --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
+    - name: Reject missing source-object cache in consumer workflow
+      if: (steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success') && inputs.build-on-miss != 'true'
+      shell: bash
+      run: |
+        echo "::error::Verified source-object cache is unavailable. The dedicated NAV Datascrip Source Object Cache workflow must build it first."
+        exit 1
     - name: Build source-object snapshot on cache miss or invalid restore
-      if: steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success'
+      if: (steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success') && inputs.build-on-miss == 'true'
       shell: bash
       env:
         SOURCE_ZIP: ${{ inputs.source-zip }}
@@ -98,7 +117,7 @@ runs:
           --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
         echo "ready=true" >> "$GITHUB_OUTPUT"
     - name: Save source-object snapshot under canonical fingerprint key
-      if: (steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success') && steps.verify.outputs.ready == 'true'
+      if: inputs.build-on-miss == 'true' && (steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success') && steps.verify.outputs.ready == 'true'
       uses: actions/cache/save@v6
       continue-on-error: true
       with:

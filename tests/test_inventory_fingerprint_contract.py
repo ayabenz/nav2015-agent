@@ -86,3 +86,10 @@ def test_runner_does_not_silently_leave_stale_candidate_run_active():
     loop = runner[runner.index('for (const [stage, file]'):runner.index('core.notice("All configured stages')]
     assert 'if (stage === "inventory")' in loop
     assert "await dispatchCandidateInventory()" in loop
+
+
+
+def test_incremental_source_analysis_skips_agent_adapter_only_changes():
+    workflow = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
+    assert '- "src/nav_ai/**"' in workflow
+    assert '- "!src/nav_ai/agent.py"' in workflow

@@ -1,37 +1,18 @@
 name: NAV Autonomous Project Runner
-# Keep synchronized with main: workflow_run and schedule use the default-branch copy.
-
+# This orchestrator is intentionally manual-only.
+# It must not advance analysis or validation pipelines after pushes, schedules,
+# or completion of other workflows.
 on:
   workflow_dispatch:
-  push:
-    branches: [datascrip]
-    paths:
-      - ".github/workflows/autonomous-project-runner.yml"
-      - ".github/workflows/nav-extended-entrypoint-validation.yml"
-      - ".github/workflows/datascrip-global-analysis.yml"
-      - ".github/workflows/datascrip-candidate-inventory-hardened.yml"
-      - ".github/workflows/nav-incremental-analysis.yml"
-      - ".github/workflows/python-tests.yml"
-      - "src/nav_ai/**"
-      - "scripts/verify_inventory_fingerprint.py"
-      - "scripts/run_candidate_inventory_shard.py"
-      - "scripts/workflows/**"
-      - "tests/**"
-      - "pyproject.toml"
-      - "data/input/datascrip/datascrip.zip"
-      - "data/depgraph/datascrip/depgraph.db"
-      - "reports/datascrip/business_process/batch_state.json"
-  schedule:
-    - cron: "*/15 * * * *"
-  workflow_run:
-    workflows:
-      - NAV Agent Tests
-      - NAV Incremental Source Analysis
-      - NAV Extended Entry-point Runtime Validation
-      - NAV Datascrip Global Business Process Analysis
-      - NAV Datascrip Candidate-Level Business Process Inventory - Hardened
-    types: [completed]
-    branches: [datascrip]
+    inputs:
+      manual_confirmation:
+        description: "Set to yes only when intentionally starting the NAV Agent pipeline."
+        required: true
+        type: choice
+        options:
+          - no
+          - yes
+        default: no
 
 permissions:
   actions: write
@@ -44,11 +25,12 @@ concurrency:
 
 jobs:
   orchestrate:
+    if: inputs.manual_confirmation == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Advance the verified pipeline
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const owner = context.repo.owner;
@@ -62,11 +44,9 @@ jobs:
               globalAnalysis: "datascrip-global-analysis.yml"
             };
             const analysisRelevantPaths = [
-              /^src\/nav_ai\/.*\.py$/,
+              /^src\/nav_ai\/(?!(?:incremental|agent|agent_contract|mcp_server|candidate_results)\.py$).*\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,
               /^data\/input\/original\/original\.zip$/,
-              /^scripts\/verify_inventory_fingerprint\.py$/,
-              /^\.github\/workflows\/(nav-incremental-analysis|datascrip-global-analysis)\.yml$/,
               /^pyproject\.toml$/,
             ];
             const validationRelevantPaths = [
@@ -74,6 +54,7 @@ jobs:
               /^scripts\/audit_codeunit_9180\.py$/,
               /^scripts\/validate_procedure_index\.py$/,
               /^scripts\/validate_extended_entrypoints\.py$/,
+              /^scripts\/extended_entrypoint_validation_report\.py$/,
               /^tests\/test_codeunit_audit\.py$/,
               /^tests\/test_procedure_index_validation\.py$/,
               /^tests\/test_control_flow\.py$/,
@@ -125,7 +106,7 @@ jobs:
               if (tree.truncated) throw new Error("Git tree was truncated; refusing an unsafe Global Analysis fingerprint.");
               const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
               const sourcePaths = ["data/input/datascrip/datascrip.zip", "data/input/original/original.zip"];
-              const analyzerPaths = ["pyproject.toml", ...[...byPath.keys()].filter(path => path.startsWith("src/nav_ai/") && path.endsWith(".py"))];
+              const analyzerPaths = ["pyproject.toml", ...[...byPath.keys()].filter(path => path.startsWith("src/nav_ai/") && path.endsWith(".py") && path !== "src/nav_ai/incremental.py" && path !== "src/nav_ai/agent.py" && path !== "src/nav_ai/agent_contract.py" && path !== "src/nav_ai/mcp_server.py" && path !== "src/nav_ai/candidate_results.py" && path !== "src/nav_ai/orchestration.py")];
               const missing = [...sourcePaths, "pyproject.toml"].filter(path => !byPath.has(path));
               if (missing.length) throw new Error("Cannot fingerprint Global Analysis; missing tracked inputs: " + missing.join(", "));
               const legacyOperational = {
@@ -141,30 +122,52 @@ jobs:
             }
 
             async function findGlobalArtifact(fingerprint) {
-              const { data: runData } = await github.rest.actions.listWorkflowRuns({
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner, repo, workflow_id: workflows.globalAnalysis, branch, per_page: 100
               });
-              const runs = runData.workflow_runs || [];
               const expectedName = "nav-datascrip-global-" + fingerprint;
+              let inspected = 0;
+              for (const run of runs) {
+                if (run.status !== "completed" || run.conclusion !== "success") continue;
+                inspected += 1;
+                const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: run.id, per_page: 100 });
+                const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
+                if (artifact) {
+                  core.notice("Reusing existing Global Analysis artifact " + artifact.name + " from successful run #" + run.run_number + " (run_id=" + run.id + "); no Global Analysis dispatch or rebuild is needed.");
+                  return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+                }
+              }
+              core.notice("No reusable Global Analysis artifact found for fingerprint " + fingerprint + " after inspecting " + inspected + " successful runs across the full workflow history.");
+              return null;
+            }
+
+            async function sourceFingerprint(ref) {
+              const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref });
+              const { data: tree } = await github.rest.git.getTree({
+                owner, repo, tree_sha: commit.commit.tree.sha, recursive: "true"
+              });
+              if (tree.truncated) throw new Error("Git tree was truncated; refusing an unsafe source fingerprint.");
+              const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
+              const sourcePaths = ["data/input/datascrip/datascrip.zip", "data/input/original/original.zip"];
+              const missing = sourcePaths.filter(path => !byPath.has(path));
+              if (missing.length) throw new Error("Cannot fingerprint NAV source inputs: " + missing.join(", "));
+              const entries = sourcePaths.map(path => path + ":" + byPath.get(path)).sort();
+              return require("crypto").createHash("sha256").update(entries.join("|")).digest("hex");
+            }
+
+            async function findIncrementalArtifact(fingerprint) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner, repo, workflow_id: workflows.incremental, branch, per_page: 100
+              });
+              const expectedName = "nav-datascrip-analysis-indexes-" + fingerprint;
               for (const run of runs) {
                 if (run.status !== "completed" || run.conclusion !== "success") continue;
                 const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: run.id, per_page: 100 });
                 const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
-                if (artifact) return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
-              }
-              return null;
-            }
-
-            async function findIncrementalArtifact(fingerprint) {
-              const { data: runData } = await github.rest.actions.listWorkflowRuns({
-                owner, repo, workflow_id: workflows.incremental, branch, per_page: 100
-              });
-              const expectedName = "nav-datascrip-analysis-indexes-" + fingerprint;
-              for (const run of runData.workflow_runs || []) {
-                if (run.status !== "completed" || run.conclusion !== "success") continue;
-                const { data } = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: run.id, per_page: 100 });
-                const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
-                if (artifact) return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+                if (artifact) {
+                  core.notice("Reusing fingerprint-matched Incremental Analysis artifact from run #" + run.run_number + ".");
+                  return { run_id: run.id, artifact_id: artifact.id, name: artifact.name };
+                }
               }
               return null;
             }
@@ -179,10 +182,37 @@ jobs:
               await dispatch(workflows.globalAnalysis);
             }
 
+            // Replace an active candidate run only when its immutable analysis/workflow identity is stale.
             async function dispatchCandidateInventory() {
-              if (await isActive(workflows.inventory)) {
-                core.notice("Candidate-Level Business Process Inventory is already active; leaving it undisturbed.");
-                return;
+              const runs = await latestRuns(workflows.inventory);
+              const activeStatuses = ["queued", "pending", "in_progress", "waiting", "requested"];
+              const active = runs.find(run => activeStatuses.includes(run.status));
+              if (active) {
+                const lastUpdate = Date.parse(active.updated_at || active.created_at);
+                const activeIsFresh = !Number.isFinite(lastUpdate) || Date.now() - lastUpdate < 4 * 60 * 60 * 1000;
+                if (activeIsFresh) {
+                  const currentHead = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+                  const activeFingerprint = await inventoryFingerprint(active.head_sha);
+                  const currentFingerprint = await inventoryFingerprint(currentHead);
+                  const identityPaths = [
+                    ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+                    "scripts/verify_inventory_fingerprint.py",
+                    "scripts/workflows/inventory_utils.py"
+                  ];
+                  let identityChanged = activeFingerprint !== currentFingerprint;
+                  for (const path of identityPaths) {
+                    const [oldFile, newFile] = await Promise.all([
+                      github.rest.repos.getContent({ owner, repo, path, ref: active.head_sha }),
+                      github.rest.repos.getContent({ owner, repo, path, ref: currentHead })
+                    ]);
+                    if (oldFile.data.sha !== newFile.data.sha) identityChanged = true;
+                  }
+                  if (!identityChanged) {
+                    core.notice("Candidate-Level Business Process Inventory is active for the current analysis identity; leaving it undisturbed.");
+                    return;
+                  }
+                  core.warning("Active candidate inventory run " + active.id + " uses a stale fingerprint/workflow contract; dispatching a replacement. The workflow concurrency policy will cancel the stale run.");
+                }
               }
               await dispatch(workflows.inventory);
             }
@@ -404,8 +434,8 @@ jobs:
               }
               if (completed.name === "NAV Agent Tests") {
                 const head = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
-                const sourceFingerprint = await inventoryFingerprint(head);
-                const indexes = await findIncrementalArtifact(sourceFingerprint);
+                const sourceKey = await sourceFingerprint(head);
+                const indexes = await findIncrementalArtifact(sourceKey);
                 if (!indexes) {
                   if (!(await isActive(workflows.incremental))) {
                     await dispatch(workflows.incremental, { mode: "incremental" });
@@ -536,6 +566,10 @@ jobs:
               ["inventory", workflows.inventory]
             ]) {
               if (await isActive(file)) {
+                if (stage === "inventory") {
+                  await dispatchCandidateInventory();
+                  return;
+                }
                 core.notice(`An active ${stage} workflow already exists; leaving it undisturbed.`);
                 return;
               }
@@ -547,8 +581,8 @@ jobs:
                 return;
               }
               if (stage === "validation") {
-                const sourceFingerprint = await inventoryFingerprint(head);
-                const indexes = await findIncrementalArtifact(sourceFingerprint);
+                const sourceKey = await sourceFingerprint(head);
+                const indexes = await findIncrementalArtifact(sourceKey);
                 if (!indexes) {
                   if (!(await isActive(workflows.incremental))) {
                     await dispatch(workflows.incremental, { mode: "incremental" });
@@ -608,14 +642,14 @@ jobs:
     name: Synchronize roadmap and execution documents
     runs-on: ubuntu-latest
     needs: orchestrate
-    if: always()
+    if: always() && inputs.manual_confirmation == 'yes'
     timeout-minutes: 5
     permissions:
       actions: read
       contents: write
     steps:
       - name: Publish deterministic execution snapshot
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const owner = context.repo.owner;
@@ -723,7 +757,7 @@ jobs:
     name: Report orchestrator failure
     runs-on: ubuntu-latest
     needs: [orchestrate, sync-project-docs]
-    if: always() && (needs.orchestrate.result == 'failure' || needs.sync-project-docs.result == 'failure')
+    if: always() && inputs.manual_confirmation == 'yes' && (needs.orchestrate.result == 'failure' || needs.sync-project-docs.result == 'failure')
     timeout-minutes: 5
     steps:
       - name: Record failure for manual diagnosis

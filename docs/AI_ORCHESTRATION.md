@@ -94,6 +94,12 @@ executes the agent, and returns a structured result with an execution trace.
 Agent 3 findings are investigation leads only: static/indexed evidence cannot
 confirm a NAV runtime root cause or claim that a fix was applied.
 
+MCP clients can call `list_specialized_agents` to discover the active registry
+and each agent's declared capabilities. Each specialist invocation returns
+the selected agent ID, nested evidence, limitations, and the Multi-Agent
+execution trace. The MCP server does not expose a separate HTTP API in this
+increment; its supported transport remains stdio.
+
 The provider-facing catalog intentionally does not advertise low-level source
 analyzer functions as separate model choices. Those functions remain in the
 stable Agent Tool Contract and are called internally by Code Intelligence.

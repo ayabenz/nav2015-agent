@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+from nav_ai.incremental import build_incremental_impact_plan
+
+
+def _manifest(path: Path, *, parser_version: str = "p1", added=(), changed=(), removed=()):
+    path.write_text(json.dumps({
+        "parser_version": parser_version,
+        "summary": {
+            "added_objects": list(added),
+            "changed_objects": list(changed),
+            "removed_objects": list(removed),
+        },
+    }), encoding="utf-8")
+
+
+def _db(path: Path, objects: list[str], edges: list[tuple[str, str]]):
+    with sqlite3.connect(path) as db:
+        db.executescript("""
+            CREATE TABLE objects(node TEXT PRIMARY KEY);
+            CREATE TABLE edges(src_object TEXT, dst_object TEXT);
+        """)
+        db.executemany("INSERT INTO objects VALUES(?)", [(node,) for node in objects])
+        db.executemany("INSERT INTO edges VALUES(?, ?)", edges)
+
+
+def test_incremental_plan_uses_old_and_new_reverse_dependency_closure(tmp_path):
+    current_manifest = tmp_path / "current.json"
+    previous_manifest = tmp_path / "previous.json"
+    current_db = tmp_path / "current.db"
+    previous_db = tmp_path / "previous.db"
+    _manifest(current_manifest, changed=["Codeunit:10"], added=["Table:99"])
+    _manifest(previous_manifest)
+    _db(previous_db, ["Codeunit 10", "Codeunit 20", "Codeunit 30"], [
+        ("Codeunit 20", "Codeunit 10"),
+        ("Codeunit 30", "Codeunit 20"),
+    ])
+    _db(current_db, ["Codeunit 10", "Codeunit 20", "Codeunit 40", "Table 99"], [
+        ("Codeunit 40", "Codeunit 10"),
+        ("Codeunit 20", "Table 99"),
+    ])
+
+    plan = build_incremental_impact_plan(
+        current_manifest, previous_manifest, current_db, previous_db
+    )
+
+    assert plan["mode"] == "incremental"
+    assert plan["requires_full_analysis"] is False
+    assert plan["delta"] == {
+        "added": ["Table 99"], "changed": ["Codeunit 10"], "removed": []
+    }
+    assert set(plan["affected_current_objects"]) == {
+        "Codeunit 10", "Codeunit 20", "Codeunit 30", "Codeunit 40", "Table 99"
+    }
+    distances = {item["object"]: item["distance"] for item in plan["affected_objects"]}
+    assert distances["Codeunit 30"] == 2
+    assert distances["Codeunit 40"] == 1
+
+
+def test_incremental_plan_falls_back_to_full_without_previous_state(tmp_path):
+    current_manifest = tmp_path / "current.json"
+    _manifest(current_manifest, added=["Codeunit:1"])
+    current_db = tmp_path / "current.db"
+    _db(current_db, ["Codeunit 1"], [])
+
+    plan = build_incremental_impact_plan(
+        current_manifest, tmp_path / "missing.json", current_db, tmp_path / "missing.db"
+    )
+
+    assert plan["mode"] == "full_invalidation"
+    assert plan["requires_full_analysis"] is True
+    assert plan["reason"] == "previous_manifest_or_dependency_database_missing"
+
+
+def test_incremental_plan_invalidates_all_when_parser_version_changes(tmp_path):
+    current_manifest = tmp_path / "current.json"
+    previous_manifest = tmp_path / "previous.json"
+    _manifest(current_manifest, parser_version="p2", changed=["Codeunit:1"])
+    _manifest(previous_manifest, parser_version="p1")
+    current_db = tmp_path / "current.db"
+    previous_db = tmp_path / "previous.db"
+    _db(current_db, ["Codeunit 1"], [])
+    _db(previous_db, ["Codeunit 1"], [])
+
+    plan = build_incremental_impact_plan(
+        current_manifest, previous_manifest, current_db, previous_db
+    )
+
+    assert plan["mode"] == "full_invalidation"
+    assert plan["requires_full_analysis"] is True
+    assert plan["reason"] == "parser_version_changed"

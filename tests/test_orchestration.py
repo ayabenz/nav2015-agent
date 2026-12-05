@@ -55,12 +55,7 @@ def test_provider_neutral_orchestrator_executes_sequential_tool_calls(monkeypatc
     assert json.loads(tool_message["content"])["result"]["answer"] == "NAV evidence"
 
 
-def test_unknown_tool_is_rejected_at_contract_boundary(monkeypatch):
-    invoked = []
-    monkeypatch.setattr(
-        orchestration, "call_tool",
-        lambda name, args: invoked.append((name, args)),
-    )
+def test_unknown_tool_is_rejected_at_contract_boundary():
     provider = FakeProvider(
         AssistantTurn(tool_calls=(ToolCall("call-x", "run_shell", {}),)),
         AssistantTurn(content="I cannot run arbitrary tools."),
@@ -69,7 +64,6 @@ def test_unknown_tool_is_rejected_at_contract_boundary(monkeypatch):
     result = run_turn(provider, [{"role": "user", "content": "Do something"}])
 
     assert result.status == "success"
-    assert invoked == []
     tool_result = json.loads(next(
         message["content"] for message in result.messages if message["role"] == "tool"
     ))

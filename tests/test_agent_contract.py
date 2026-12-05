@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+import pytest
+
+from nav_ai import agent_contract
+from test_agent import _indexes
+
+
+def test_tool_catalog_is_versioned_and_has_strict_schemas():
+    tools = agent_contract.list_tools()
+    assert agent_contract.CONTRACT_VERSION == "1.0.0"
+    assert len(tools) == 9
+    assert {tool["name"] for tool in tools} == {
+        "search_symbols", "get_object_details", "get_procedure_details",
+        "find_callers", "find_callees", "analyze_impact", "get_table_usage",
+        "explain_condition", "trace_process",
+    }
+    assert all(tool["input_schema"]["additionalProperties"] is False for tool in tools)
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments", "intent"),
+    [
+        ("search_symbols", {"company": "demo", "query": "PostItemJnlLine"}, "symbol_search"),
+        ("get_object_details", {"company": "demo", "target": "Codeunit 80"}, "object_detail"),
+        ("get_procedure_details", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "procedure_detail"),
+        ("find_callers", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "direct_callers"),
+        ("find_callees", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "direct_callees"),
+        ("analyze_impact", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "transitive_impact"),
+        ("get_table_usage", {"company": "demo", "target": "Table 36"}, "table_usage"),
+        ("explain_condition", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "condition_explanation"),
+        ("trace_process", {"company": "demo", "target": "Codeunit 80"}, "process_trace"),
+    ],
+)
+def test_tool_dispatch_routes_to_expected_deterministic_intent(tmp_path, name, arguments, intent):
+    data_dir = _indexes(tmp_path)
+    result = agent_contract.call_tool(name, {**arguments, "data_dir": str(data_dir)})
+    assert result["contract_version"] == agent_contract.CONTRACT_VERSION
+    assert result["tool_name"] == name
+    assert result["status"] == "answered"
+    assert result["error"] is None
+    assert result["result"]["intent"] == intent
+    assert result["result"]["runtime_executed"] is False
+
+
+@pytest.mark.parametrize(
+    ("name", "arguments", "message"),
+    [
+        ("unknown_tool", {"company": "demo"}, "Unknown NAV Agent tool"),
+        ("search_symbols", {"company": "demo"}, "Missing required"),
+        ("search_symbols", {"company": "demo", "query": "x", "extra": "y"}, "Unknown argument"),
+        ("search_symbols", {"company": "../outside", "query": "x"}, "company"),
+        ("get_object_details", {"company": "demo", "target": "not canonical"}, "canonical NAV identity"),
+        ("get_table_usage", {"company": "demo", "target": "Codeunit 80"}, "requires a Table"),
+        ("get_procedure_details", {"company": "demo", "target": "Codeunit 80"}, "requires an object.procedure"),
+    ],
+)
+def test_contract_rejects_invalid_arguments(name, arguments, message):
+    with pytest.raises(agent_contract.ToolContractError, match=message):
+        agent_contract.call_tool(name, arguments)
+
+
+def test_execution_errors_have_stable_error_envelope():
+    result = agent_contract.call_tool(
+        "get_object_details",
+        {"company": "missing_company", "target": "Codeunit 80", "data_dir": "/not/a/nav/index"},
+    )
+    assert result["status"] == "error"
+    assert result["result"] is None
+    assert result["error"]["code"] == "NAV_ANALYSIS_ERROR"
+    assert result["error"]["retryable"] is False
+
+
+def test_routing_mismatch_fails_closed(monkeypatch):
+    monkeypatch.setattr(agent_contract, "answer_question", lambda *args: {"intent": "object_detail"})
+    result = agent_contract.call_tool(
+        "find_callers",
+        {"company": "demo", "target": "Codeunit 80"},
+    )
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "ROUTING_MISMATCH"

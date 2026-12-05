@@ -127,15 +127,6 @@ jobs:
       - name: Run focused unit tests
         run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_entrypoint_call_mapping.py tests/test_invocation_graph.py tests/test_runtime_validation_runner.py tests/test_codeunit_audit.py tests/test_procedure_index_validation.py tests/test_control_flow.py tests/test_condition_expression.py tests/test_semantic_conditions.py
 
-      - name: Audit Codeunit 9180 source and graph procedure index
-        run: |
-          mkdir -p reports/datascrip/runtime_validation/extended_entrypoints
-          python scripts/audit_codeunit_9180.py \
-            --datascrip-archive data/input/datascrip/datascrip.zip \
-            --original-archive data/input/original/original.zip \
-            --graph-db data/depgraph/datascrip/depgraph.db \
-            --output-dir reports/datascrip/runtime_validation/extended_entrypoints
-
       - name: Compute extended validation cache key
         id: validation-cache-key
         shell: bash
@@ -160,6 +151,16 @@ jobs:
         if: steps.validation-cache.outputs.cache-hit != 'true'
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
+
+      - name: Audit Codeunit 9180 from verified source-object cache
+        if: steps.validation-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p reports/datascrip/runtime_validation/extended_entrypoints
+          python scripts/audit_codeunit_9180.py \
+            --datascrip-archive "${{ steps.source_object_cache.outputs.cache-dir }}/objects" \
+            --original-archive data/input/original/original.zip \
+            --graph-db data/depgraph/datascrip/depgraph.db \
+            --output-dir reports/datascrip/runtime_validation/extended_entrypoints
 
       - name: Validate full Datascrip source with single-read six-worker engine
         if: steps.validation-cache.outputs.cache-hit != 'true'

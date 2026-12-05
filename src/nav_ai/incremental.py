@@ -163,6 +163,121 @@ def build_incremental_impact_plan(
     }
 
 
+
+def _procedure_object(node: str) -> str:
+    return str(node).split(".", 1)[0].strip()
+
+
+def _candidate_invalidation_reasons(candidate: dict[str, Any], roots: set[str]) -> set[str]:
+    reasons: set[str] = set()
+    candidate_id = str(candidate.get("object", "")).strip()
+    if _node_key(candidate_id) in roots:
+        reasons.add("candidate_object_changed")
+
+    if candidate.get("truncated") is True and roots:
+        reasons.add("candidate_reachability_truncated")
+
+    for item in candidate.get("reachable_procedures", []):
+        if isinstance(item, dict) and _node_key(_procedure_object(item.get("node", ""))) in roots:
+            reasons.add("reachable_procedure_changed")
+            break
+
+    table_ids = candidate.get("table_ids", [])
+    if any(_node_key(value) in roots for value in table_ids):
+        reasons.add("reachable_table_changed")
+
+    for item in candidate.get("unresolved_call_targets", []):
+        if not isinstance(item, dict):
+            continue
+        endpoints = (item.get("src", ""), item.get("dst", ""))
+        if any(_node_key(_procedure_object(value)) in roots for value in endpoints if value):
+            reasons.add("unresolved_call_target_changed")
+            break
+
+    return reasons
+
+
+def map_affected_candidates(
+    plan: dict[str, Any],
+    current_catalog: dict[str, Any],
+    previous_catalog: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Map object deltas to candidate roots using both catalog snapshots.
+
+    A previous catalog is required for precise reuse after changed/removed
+    objects. Without it, the safe behavior is to invalidate every current
+    candidate rather than assume an old dependency was absent.
+    """
+    candidates = current_catalog.get("candidates")
+    if not isinstance(candidates, list):
+        raise ValueError("Current candidate catalog has no candidates list")
+
+    current_by_id = {
+        str(item.get("object", "")).strip(): item
+        for item in candidates
+        if isinstance(item, dict) and str(item.get("object", "")).strip()
+    }
+    delta = plan.get("delta", {})
+    roots = {
+        _node_key(value)
+        for key in ("added", "changed", "removed")
+        for value in delta.get(key, [])
+    }
+    full_invalidation = bool(plan.get("requires_full_analysis"))
+    changed_or_removed = bool(delta.get("changed") or delta.get("removed"))
+    missing_previous_catalog = previous_catalog is None
+
+    affected: dict[str, set[str]] = {}
+    if full_invalidation or (roots and changed_or_removed and missing_previous_catalog):
+        for candidate_id in current_by_id:
+            affected[candidate_id] = {
+                "full_analysis_required" if full_invalidation else "previous_candidate_catalog_missing"
+            }
+    else:
+        catalogs = [current_catalog]
+        if previous_catalog is not None:
+            catalogs.append(previous_catalog)
+        reasons_by_id: dict[str, set[str]] = {}
+        for catalog in catalogs:
+            entries = catalog.get("candidates", [])
+            if not isinstance(entries, list):
+                raise ValueError("Candidate catalog has no candidates list")
+            for candidate in entries:
+                if not isinstance(candidate, dict):
+                    continue
+                candidate_id = str(candidate.get("object", "")).strip()
+                if candidate_id not in current_by_id:
+                    continue
+                reasons_by_id.setdefault(candidate_id, set()).update(
+                    _candidate_invalidation_reasons(candidate, roots)
+                )
+        affected = {
+            candidate_id: reasons
+            for candidate_id, reasons in reasons_by_id.items()
+            if reasons
+        }
+
+    affected_ids = sorted(affected, key=lambda value: (_node_key(value), value))
+    unaffected_ids = sorted(set(current_by_id) - set(affected_ids), key=lambda value: (_node_key(value), value))
+    return {
+        "schema_version": 1,
+        "mode": "full_invalidation" if full_invalidation else "candidate_incremental",
+        "reason": "object_delta_matched_against_old_and_new_candidate_catalogs",
+        "candidate_count": len(current_by_id),
+        "affected_candidate_count": len(affected_ids),
+        "unaffected_candidate_count": len(unaffected_ids),
+        "affected_candidate_ids": affected_ids,
+        "affected_candidates": [
+            {"candidate_id": candidate_id, "reasons": sorted(affected[candidate_id])}
+            for candidate_id in affected_ids
+        ],
+        "unaffected_candidate_ids": unaffected_ids,
+        "requires_full_candidate_analysis": full_invalidation or (
+            bool(roots) and changed_or_removed and missing_previous_catalog
+        ),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build a conservative object-level incremental invalidation plan.")
     parser.add_argument("--current-manifest", type=Path, required=True)

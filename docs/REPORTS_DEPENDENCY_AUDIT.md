@@ -193,3 +193,31 @@ The focused test pass strengthens the candidate-results KEEP decision. It does n
 ### Verification boundary
 
 These were source inspections of test definitions, not test executions. No tests, workflows, or report-generation jobs were run as part of this documentation-only audit, to avoid triggering unrelated analysis/validation rebuilds.
+
+
+## Domain evidence-family review (content inspection)
+
+Inspected the domain audit Markdown and representative exported NAV object files in the following families. This establishes their role as **source/evidence packages**, but not yet a complete producer/consumer graph for every object file.
+
+| Family | Evidence found in repository | Dependency conclusion | Safe disposition now |
+|---|---|---|---|
+| `p2b/` | P2B posting/stocktake audit plus NAV object exports for Pages, Tables and Codeunits used by the analysis | The audit explicitly cites the exported object set and describes downstream posting routes. The in-repository workflow that originally assembled this domain bundle was not identified | KEEP — source evidence for the P2B audit |
+| `purchase_flow/` | Purchase posting/stocktake audit plus Page, Table, Report and Codeunit exports | Audit names the NAV object families and analyzes single-document, batch, warehouse and job-queue posting paths. Bundle producer remains unresolved | KEEP — source evidence for purchase posting analysis |
+| `sales/` | Sales posting Markdown reports, NAV object exports, `sales_edges.csv`, `sales_objects.csv`, `sales_procedures.csv`, `sales_table_usage.csv`, and `sales.zip` | CSVs are structured analysis outputs/evidence; Markdown explicitly references exported objects and dependency edges. Exact generating command and all readers remain unresolved | KEEP — mixed source and derived analysis evidence |
+| `ownership_transfer/` | Ownership transfer posting/stocktake audit and related object exports | Audit cites Page 50152, Page 50156, Table 50036/50037, Codeunit 50051 and related objects. No direct producer/consumer code contract for this directory was located | KEEP — source evidence for ownership analysis |
+| `sales_return_warehouse/` | NAV object exports for sales-return and warehouse posting paths | Family aligns with the warehouse and sales-return analysis, but exact generating command and direct readers remain unresolved | KEEP — source evidence |
+| `transfer_flow/`, `transfer_tables/`, `transfer_variants/`, `transfer_wrappers/` | Transfer/loan posting-flow documents and NAV object exports for transfer headers, lines, wrappers and variants | The documents cite the corresponding object IDs and describe the call graph. This confirms the bundle's analytical role, not a complete script-level consumer map | KEEP — source evidence |
+| `stocktake/`, `stocktake_queue/`, `stocktake_entrypoints/` | Stocktake entry-point audit, runtime test plan/readiness, and related exported objects | These artifacts form a coherent source-audit and runtime-validation evidence set. Runtime validation itself still requires a separate NAV test environment | KEEP — audit and test-planning evidence |
+| `warehouse_shipment_deep/`, `warehouse_shipment_wrappers/` | Warehouse shipment/receipt object exports used to reason about deep and wrapper posting paths | Static relationship is apparent from the adjacent transfer and purchase analyses; exact producer and independent readers remain unverified | KEEP — source evidence |
+
+### Important distinction: exported NAV objects versus generated reports
+
+Many `.txt` files in these domain folders are exported NAV object source (Page, Table, Codeunit, Report), not disposable rendered reports. Deleting or moving them would remove the source snapshot on which the Markdown analyses and dependency reconstructions rely. The CSV files in `sales/` are structured derived evidence. The Markdown files are human-readable analysis artifacts. These are different artifact classes and should not share a blanket cleanup rule.
+
+### ZIP inspection boundary
+
+The repository tree confirms 65 ZIP files across business-process batches/cohorts, runtime validation and sales evidence. Their tracked paths and sizes are inventoried by GitHub, but the connector's text/blob fetch cannot decode binary ZIP content as UTF-8. A binary/base64 fetch was attempted; the ordinary blob endpoint rejected decoding, and no archive extraction was performed. Therefore this pass does **not** claim to have inspected ZIP member lists, checksums, duplicate contents or embedded manifests. The ZIPs remain KEEP pending a binary-capable extraction pass in a repository checkout or equivalent environment.
+
+### Disposition update
+
+No files in these domain families are approved for MOVE, ARCHIVE or DELETE. The correct interim classification is KEEP_SOURCE_EVIDENCE / KEEP_ANALYSIS_ARTIFACT, while producer/consumer details remain PARTIAL or UNVERIFIED in the CSV. Do not upgrade dependency status merely because a report references a source object; that proves analytical provenance, not an executable reader in the agent.

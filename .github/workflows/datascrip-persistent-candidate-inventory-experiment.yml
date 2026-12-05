@@ -98,7 +98,7 @@ jobs:
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
-          MAX_CANDIDATES: ${{ inputs.max_candidates || 1 }}
+          MAX_CANDIDATES: ${{ inputs.max_candidates || 0 }}
         run: |
           set -euo pipefail
           python scripts/tests/plan_persistent_candidate_shards.py

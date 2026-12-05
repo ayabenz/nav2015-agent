@@ -14,6 +14,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from .control_flow import analyze_control_flow
+from .parser import parse_nav_text, split_objects
+from .source_discovery import trace_call_graph
+from .assignment_flow import analyze_assignment_flow
+
 from .intelligence import (
     _connect,
     graph_neighbors,
@@ -150,6 +155,60 @@ def _result(intent: str, target: str | None, evidence: Any,
     }
 
 
+
+def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
+                        target: str) -> dict[str, Any]:
+    """Reuse the existing C/AL control-flow analyzer for one indexed procedure."""
+    object_part, procedure_name = target.split(".", 1)
+    object_type, object_id_text = object_part.split(" ", 1)
+    object_id = int(object_id_text)
+    candidates = symbol_search(symbols, [procedure_name], limit=100)
+    exact = [row for row in candidates
+             if row["kind"] == "procedure"
+             and row["object_type"].casefold() == object_type.casefold()
+             and int(row["object_id"]) == object_id
+             and row["name"].casefold() == procedure_name.casefold()]
+    if len(exact) != 1:
+        raise ValueError(f"Expected one indexed source definition for {target}; found {len(exact)}")
+    source_row = exact[0]
+    resolved = _read_source_text(base, company, source_row["source_file"])
+    if resolved is None:
+        raise FileNotFoundError(f"Source export missing or ambiguous for {target}: {source_row['source_file']}")
+    resolved_name, source = resolved
+    selected = []
+    for object_match, block in split_objects(source):
+        parsed = parse_nav_text(block, resolved_name)
+        identity = parsed["object"]
+        if identity["type"].casefold() == object_type.casefold() and int(identity["id"]) == object_id:
+            selected.append((object_match, block, parsed))
+    if len(selected) != 1:
+        raise ValueError(f"Expected one source object for {object_part}; found {len(selected)}")
+    object_match, block, parsed = selected[0]
+    procedures = [item for item in parsed.get("procedures", [])
+                  if item["name"].casefold() == procedure_name.casefold()]
+    if len(procedures) != 1:
+        raise ValueError(f"Expected one procedure definition for {target}; found {len(procedures)}")
+    procedure = procedures[0]
+    raw_lines = procedure["raw"].splitlines()
+    begin = next((index for index, line in enumerate(raw_lines)
+                  if line.strip().upper() == "BEGIN"), None)
+    if begin is None:
+        raise ValueError(f"Procedure {target} has no BEGIN block")
+    code = "\n".join(raw_lines[begin:])
+    file_line_offset = source.count("\n", 0, object_match.start())
+    line_offset = file_line_offset + int(procedure["line_start"]) + begin - 1
+    flow = analyze_control_flow(
+        code, parsed["object"]["type"], parsed["object"]["id"],
+        parsed["object"]["name"], procedure["name"], resolved_name,
+        line_offset=line_offset,
+    )
+    evidence = _attach_source_snippet(dict(source_row), base, company)
+    evidence["control_flow"] = flow
+    evidence["assignment_flow_analysis"] = analyze_assignment_flow(flow["nodes"], resolved_name)
+    evidence["runtime_evaluated"] = False
+    return evidence
+
+
 def answer_question(company: str, question: str, data_dir: str | Path = "data") -> dict[str, Any]:
     """Answer a bounded NAV question using existing SQLite indexes only."""
     if not question.strip():
@@ -167,6 +226,8 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
     ))
     impact_intent = any(term in q for term in ("dampak", "impact", "terpengaruh", "affected"))
     table_intent = any(term in q for term in ("penggunaan", "digunakan", "table usage", "read/write", "akses table"))
+    condition_intent = any(term in q for term in ("kondisi", "syarat", "condition", "if/else", "case", "conditional"))
+    process_intent = any(term in q for term in ("alur proses", "telusuri alur", "trace alur", "process trace", "business process"))
 
     if target is None:
         terms = _terms(question)
@@ -188,6 +249,33 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
         )
 
     with _connect(graph_path) as graph:
+        if condition_intent:
+            if "." not in target:
+                return {
+                    "status": "needs_clarification",
+                    "intent": "condition_explanation",
+                    "answer": "Sebutkan prosedur kanonis, misalnya Codeunit 80.PostItemJnlLine.",
+                    "evidence": [],
+                    "runtime_executed": False,
+                }
+            with _connect(symbol_path) as symbols:
+                evidence = _condition_evidence(symbols, base, company, target)
+            return _result("condition_explanation", target, evidence,
+                           f"Struktur IF/ELSE/CASE statis untuk {target} berhasil dianalisis.")
+        if process_intent:
+            source_root = base / "input" / company
+            if not source_root.exists():
+                raise FileNotFoundError(f"NAV source export directory not found: {source_root}")
+            with _connect(symbol_path) as symbols:
+                trace = trace_call_graph(
+                    graph, target, [str(source_root)], symbols=symbols,
+                    max_depth=5, max_nodes=5000, analyze_conditions=False,
+                )
+            return _result(
+                "process_trace", target, trace,
+                f"Static CALL trace for {target} is complete within the configured depth/node limits.",
+                "medium" if trace.get("truncated") else "high",
+            )
         if caller_intent:
             rows = graph_neighbors(graph, target, "callers")
             return _result("direct_callers", target, rows,

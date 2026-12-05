@@ -2,6 +2,7 @@
 from __future__ import annotations
 from typing import Any
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 from .agent_contract import ToolContractError, call_tool
 
 SERVER_NAME = "nav2015-agent"
@@ -15,47 +16,47 @@ def create_server() -> MCPServer:
         except ToolContractError as exc:
             raise ValueError(str(exc)) from exc
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
         """Search indexed NAV symbols and return source locations."""
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get indexed metadata and dependencies for one NAV object."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_procedure_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get indexed details and source evidence for one NAV procedure."""
         return invoke("get_procedure_details", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def find_callers(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find direct CALL edges into an object or procedure."""
         return invoke("find_callers", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def find_callees(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find direct CALL edges from an object or procedure."""
         return invoke("find_callees", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def analyze_impact(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find transitive callers affected by an object or procedure."""
         return invoke("analyze_impact", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_table_usage(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find indexed READ/WRITE usage for a NAV Table."""
         return invoke("get_table_usage", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def explain_condition(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Statically explain IF/ELSE/CASE structure for one procedure."""
         return invoke("explain_condition", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool()
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def trace_process(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Trace bounded static CALL paths from an object or procedure."""
         return invoke("trace_process", {"company": company, "target": target, "data_dir": data_dir})

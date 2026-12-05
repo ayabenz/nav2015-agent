@@ -59,3 +59,10 @@ def test_incremental_planner_does_not_change_published_global_fingerprint():
         text=True,
     ).strip()
     assert actual == "421507523ab52f5f505cfcc5108c89b544f29b5f2b8de96d9562342e7004d255"
+
+
+def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
+    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "Compute expected Global Analysis fingerprint" in workflow
+    assert 'a.name === "nav-datascrip-global-" + expectedFingerprint' in workflow
+    assert "fingerprint-matched Global Analysis run" in workflow

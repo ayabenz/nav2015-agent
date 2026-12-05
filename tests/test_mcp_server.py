@@ -42,7 +42,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "search_symbols",
                     {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},
                 )
-                assert not result.isError
+                assert not result.is_error
                 payload = result.structured_content
                 assert payload["contract_version"] == "1.0.0"
                 assert payload["tool_name"] == "search_symbols"

@@ -72,7 +72,7 @@ class OpenAICompatibleProvider:
             except ImportError as exc:
                 raise ProviderAdapterError(
                     "MISSING_DEPENDENCY",
-                    "Install the optional SDK with: pip install 'nav2015-agent[openai]'",
+                    "Install the optional SDK with: pip install openai",
                 ) from exc
             options: dict[str, Any] = {
                 "api_key": config.api_key,

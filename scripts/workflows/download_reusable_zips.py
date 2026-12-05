@@ -88,22 +88,63 @@ def download_one(
         zip_bytes = None
 
     if zip_bytes is None:
-        outer_bytes = download_artifact_with_retry(
-            artifact_id,
-            max_attempts=max_attempts,
-        )
-        with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
-            members = [
-                name for name in outer.namelist() if name.lower().endswith(".zip")
-            ]
-            if len(members) != 1:
-                raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
-            zip_bytes = outer.read(members[0])
+        # prepare already downloaded and validated this immutable artifact while
+        # checking its manifest. Reuse that outer artifact ZIP instead of making
+        # a second GitHub API/blob request for the same artifact ID.
+        manifest_cache_path = artifact_cache_path("manifests", artifact_id)
+        outer_bytes = read_cached_artifact("manifests", artifact_id)
+        if outer_bytes is not None:
+            try:
+                with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+                    members = [
+                        name for name in outer.namelist()
+                        if name.lower().endswith(".zip")
+                    ]
+                    if len(members) != 1:
+                        raise ValueError(
+                            f"expected one candidate ZIP; found {members[:5]}"
+                        )
+                    zip_bytes = outer.read(members[0])
+                if len(zip_bytes) != expected_size:
+                    raise ValueError("ZIP size does not match manifest")
+                if hashlib.sha256(zip_bytes).hexdigest() != expected_sha256:
+                    raise ValueError("ZIP SHA-256 does not match manifest")
+                print(
+                    f"[reusable ZIP] SOURCE=validated-manifest-cache artifact={artifact_id}",
+                    flush=True,
+                )
+            except (OSError, ValueError, zipfile.BadZipFile):
+                manifest_cache_path.unlink(missing_ok=True)
+                print(
+                    f"[artifact cache] INVALID kind=manifests id={artifact_id}; "
+                    "candidate ZIP extraction/checksum failed; evicted",
+                    flush=True,
+                )
+                zip_bytes = None
 
-        if len(zip_bytes) != expected_size:
-            raise ValueError("ZIP size does not match manifest")
-        if hashlib.sha256(zip_bytes).hexdigest() != expected_sha256:
-            raise ValueError("ZIP SHA-256 does not match manifest")
+        if zip_bytes is None:
+            outer_bytes = download_artifact_with_retry(
+                artifact_id,
+                max_attempts=max_attempts,
+            )
+            with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
+                members = [
+                    name for name in outer.namelist()
+                    if name.lower().endswith(".zip")
+                ]
+                if len(members) != 1:
+                    raise ValueError(f"expected one candidate ZIP; found {members[:5]}")
+                zip_bytes = outer.read(members[0])
+
+            if len(zip_bytes) != expected_size:
+                raise ValueError("ZIP size does not match manifest")
+            if hashlib.sha256(zip_bytes).hexdigest() != expected_sha256:
+                raise ValueError("ZIP SHA-256 does not match manifest")
+            print(
+                f"[reusable ZIP] SOURCE=github-artifact-download artifact={artifact_id}",
+                flush=True,
+            )
+
         write_cached_artifact("results", artifact_id, zip_bytes)
 
     candidate_key = slug(candidate_id)

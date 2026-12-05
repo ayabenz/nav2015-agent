@@ -77,8 +77,8 @@ Implementation order:
 
 - [x] Implement initial versioned tool contract (`nav_ai.agent_contract`, v1.1.0) with JSON Schema inputs, argument validation, normalized execution errors, and expected-intent checks. Bounded output-size policy remains open.
 - [x] Implement MCP stdio Server adapter over the stable tool contract; expose existing deterministic tools and read-only Candidate Result manifest/report tools. Add executable entry point, optional dependency, and setup documentation. Protocol integration validation is tracked separately below.
-- [x] Add Candidate Result read layer through Agent Tool Contract v1.1.0 (`list_candidate_results`, `get_candidate_result`); read persisted manifest/report artifacts without invoking or modifying analysis workflows. Validated by NAV Agent Tests run #1238 on commit `5f264a24fd45ae9cdfd0cd42aee2da4b3e41a7e0`: 350 passed, 1 skipped, including MCP stdio invocation of both Candidate Result tools.
-- [ ] Validate MCP discovery, tool invocation, schema compatibility, errors, cancellation/timeouts, and transport behavior with MCP clients.
+- [x] Add Candidate Result read layer through Agent Tool Contract v1.1.0 (`list_candidate_results`, `get_candidate_result`); read persisted manifest/report artifacts without invoking or modifying analysis workflows. Validated by NAV Agent Tests run #1240 on commit `2bf4ef83ff11591f4ccee9c3ffc0496c7211ddf1`: 351 passed, 1 skipped, including MCP stdio invocation of both Candidate Result tools.
+- [x] Validate MCP stdio discovery and invocation of the Candidate Result tools using the Python MCP client (covered by NAV Agent Tests run #1240).\n- [ ] Validate broader client schema compatibility, error mapping, cancellation/timeouts, and transport behavior with external MCP clients.
 - [ ] Add provider-neutral orchestration and configuration; provider credentials must remain outside the NAV Agent core.
 - [ ] Add multi-turn session context, follow-up resolution, context reset, and isolation between sessions.
 - [ ] Add grounded response generation with source citations and explicit uncertainty/insufficient-evidence behavior.

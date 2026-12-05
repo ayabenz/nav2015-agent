@@ -246,7 +246,7 @@ def build_inventory_summary(
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     manifest = json.loads(candidate_manifest_path.read_text(encoding="utf-8"))
     fingerprint = str(manifest.get("global_analysis_fingerprint") or "")
-    if not fingerprint or fingerprint != str(global_manifest.get("source_fingerprint") or ""):
+    if not fingerprint or fingerprint != str(global_manifest.get("global_analysis_fingerprint") or global_manifest.get("source_fingerprint") or ""):
         raise ValueError("Candidate manifest and Global Analysis fingerprints do not match")
 
     catalog_candidates = catalog.get("candidates", [])

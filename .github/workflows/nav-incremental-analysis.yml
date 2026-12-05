@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      ANALYSIS_MODE: ${{ github.event.inputs.mode || 'incremental' }}
+      ANALYSIS_MODE: ${{ github.event.inputs.mode || (contains(github.event.head_commit.message, '[full-recalc]') && 'full' || 'incremental') }}
     steps:
       - name: Checkout Datascrip source
         uses: actions/checkout@v7

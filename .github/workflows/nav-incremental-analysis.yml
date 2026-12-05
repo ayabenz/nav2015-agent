@@ -374,15 +374,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Dispatch Autonomous Project Runner after Incremental Analysis
-        if: success()
-        uses: actions/github-script@v9
-        with:
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              ref: "datascrip"
-            });
-            core.notice("Dispatched Autonomous Project Runner after publishing fingerprinted Incremental Analysis indexes.");

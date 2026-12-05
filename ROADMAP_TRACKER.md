@@ -76,7 +76,7 @@ Implementation order:
 6. Add AI/tool evaluation and conversation regression tests.
 
 - [x] Implement initial versioned tool contract (`nav_ai.agent_contract`, v1.0.0) with JSON Schema inputs, argument validation, normalized execution errors, and expected-intent checks. Bounded output-size policy remains open.
-- [x] Implement MCP stdio Server adapter over the stable tool contract for all nine declared tools; add executable entry point, optional dependency, and setup documentation. Protocol integration validation is tracked separately below.
+- [x] Implement MCP stdio Server adapter over the stable tool contract; expose existing deterministic tools and read-only Candidate Result manifest/report tools. Add executable entry point, optional dependency, and setup documentation. Protocol integration validation is tracked separately below.\n- [x] Add Candidate Result read layer through Agent Tool Contract v1.1.0 (`list_candidate_results`, `get_candidate_result`); read persisted manifest/report artifacts without invoking or modifying analysis workflows. Automated validation remains pending.
 - [ ] Validate MCP discovery, tool invocation, schema compatibility, errors, cancellation/timeouts, and transport behavior with MCP clients.
 - [ ] Add provider-neutral orchestration and configuration; provider credentials must remain outside the NAV Agent core.
 - [ ] Add multi-turn session context, follow-up resolution, context reset, and isolation between sessions.

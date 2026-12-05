@@ -9,6 +9,7 @@ SOURCE_PATHS = (
     "data/input/original/original.zip",
 )
 CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
+NON_ANALYZER_MODULES = {"src/nav_ai/incremental.py"}
 
 # Compatibility anchors for the already-published immutable Global Analysis
 # artifacts. These operational files are no longer read from HEAD, so edits to
@@ -48,6 +49,7 @@ def calculate_analyzer_fingerprint() -> str:
     paths = [
         path for path in _tracked_paths()
         if path.startswith("src/nav_ai/") and path.endswith(".py")
+        and path not in NON_ANALYZER_MODULES
     ]
     paths.append("pyproject.toml")
     entries = [f"{path}:{_blob(path)}" for path in paths]

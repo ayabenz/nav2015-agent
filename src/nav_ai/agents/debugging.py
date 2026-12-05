@@ -25,11 +25,23 @@ class DebuggingAgent:
                 limitations=["No source investigation was run because the target is missing."],
             )
 
-        tools = ["get_object_details", "analyze_impact", "trace_process"]
+        object_target = task.target.split(".", 1)[0]
+        requests = [
+            {"tool": "get_object_details", "arguments": {"company": context.company,
+             "target": object_target, "data_dir": str(context.data_dir)}},
+            {"tool": "analyze_impact", "arguments": {"company": context.company,
+             "target": task.target, "data_dir": str(context.data_dir)}},
+            {"tool": "trace_process", "arguments": {"company": context.company,
+             "target": task.target, "data_dir": str(context.data_dir)}},
+        ]
         if "." in task.target:
-            tools.extend(["get_procedure_details", "explain_condition"])
-        requests = [{"tool": name, "arguments": {"company": context.company,
-                    "target": task.target, "data_dir": str(context.data_dir)}} for name in tools]
+            requests.extend([
+                {"tool": "get_procedure_details", "arguments": {"company": context.company,
+                 "target": task.target, "data_dir": str(context.data_dir)}},
+                {"tool": "explain_condition", "arguments": {"company": context.company,
+                 "target": task.target, "data_dir": str(context.data_dir)}},
+            ])
+        tools = [item["tool"] for item in requests]
         investigation = self.code_intelligence.execute(
             AgentTask("code_intelligence", task.request, target=task.target,
                       metadata={"tool_requests": requests}),

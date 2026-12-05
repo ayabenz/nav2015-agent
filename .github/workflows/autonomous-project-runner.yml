@@ -131,6 +131,20 @@ jobs:
               return null;
             }
 
+            async function sourceFingerprint(ref) {
+              const { data: commit } = await github.rest.repos.getCommit({ owner, repo, ref });
+              const { data: tree } = await github.rest.git.getTree({
+                owner, repo, tree_sha: commit.commit.tree.sha, recursive: "true"
+              });
+              if (tree.truncated) throw new Error("Git tree was truncated; refusing an unsafe source fingerprint.");
+              const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
+              const sourcePaths = ["data/input/datascrip/datascrip.zip", "data/input/original/original.zip"];
+              const missing = sourcePaths.filter(path => !byPath.has(path));
+              if (missing.length) throw new Error("Cannot fingerprint NAV source inputs: " + missing.join(", "));
+              const entries = sourcePaths.map(path => path + ":" + byPath.get(path)).sort();
+              return require("crypto").createHash("sha256").update(entries.join("|")).digest("hex");
+            }
+
             async function findIncrementalArtifact(fingerprint) {
               const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner, repo, workflow_id: workflows.incremental, branch, per_page: 100
@@ -410,8 +424,8 @@ jobs:
               }
               if (completed.name === "NAV Agent Tests") {
                 const head = (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
-                const sourceFingerprint = await inventoryFingerprint(head);
-                const indexes = await findIncrementalArtifact(sourceFingerprint);
+                const sourceKey = await sourceFingerprint(head);
+                const indexes = await findIncrementalArtifact(sourceKey);
                 if (!indexes) {
                   if (!(await isActive(workflows.incremental))) {
                     await dispatch(workflows.incremental, { mode: "incremental" });

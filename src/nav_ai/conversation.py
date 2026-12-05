@@ -73,6 +73,12 @@ class ConversationManager:
 
     def __init__(self, store: ConversationStore | None = None) -> None:
         self.store = store or InMemoryConversationStore()
+        self._locks_guard = threading.Lock()
+        self._session_locks: dict[str, threading.RLock] = {}
+
+    def _session_lock(self, session_id: str) -> threading.RLock:
+        with self._locks_guard:
+            return self._session_locks.setdefault(session_id, threading.RLock())
 
     @staticmethod
     def _validate_session_id(session_id: str) -> str:
@@ -88,7 +94,9 @@ class ConversationManager:
         session_id: str | None = None,
         system_prompt: str | None = None,
     ) -> str:
-        selected_id = self._validate_session_id(session_id or uuid.uuid4().hex)
+        selected_id = self._validate_session_id(
+            session_id if session_id is not None else uuid.uuid4().hex
+        )
         messages: list[dict[str, Any]] = []
         if system_prompt is not None:
             if not system_prompt.strip():
@@ -111,18 +119,24 @@ class ConversationManager:
         system_prompt: str | None = None,
     ) -> None:
         selected_id = self._validate_session_id(session_id)
-        current = self.get_messages(selected_id)
-        if system_prompt is None:
-            system = next((item for item in current if item.get("role") == "system"), None)
-        else:
-            if not system_prompt.strip():
-                raise ConversationError("system_prompt must not be empty.")
-            system = {"role": "system", "content": system_prompt.strip()}
-        self.store.replace(selected_id, [copy.deepcopy(system)] if system else [])
+        with self._session_lock(selected_id):
+            current = self.get_messages(selected_id)
+            if system_prompt is None:
+                system = next((item for item in current if item.get("role") == "system"), None)
+            else:
+                if not system_prompt.strip():
+                    raise ConversationError("system_prompt must not be empty.")
+                system = {"role": "system", "content": system_prompt.strip()}
+            self.store.replace(selected_id, [copy.deepcopy(system)] if system else [])
 
     def close_session(self, session_id: str) -> bool:
         selected_id = self._validate_session_id(session_id)
-        return self.store.delete(selected_id)
+        with self._session_lock(selected_id):
+            deleted = self.store.delete(selected_id)
+            if deleted:
+                with self._locks_guard:
+                    self._session_locks.pop(selected_id, None)
+            return deleted
 
     def send_message(
         self,
@@ -136,13 +150,14 @@ class ConversationManager:
         selected_id = self._validate_session_id(session_id)
         if not isinstance(content, str) or not content.strip():
             raise ConversationError("Message content must not be empty.")
-        messages = self.get_messages(selected_id)
-        messages.append({"role": "user", "content": content.strip()})
-        result = run_turn(
-            provider,
-            messages,
-            max_tool_rounds=max_tool_rounds,
-            max_tool_calls=max_tool_calls,
-        )
-        self.store.replace(selected_id, result.messages)
-        return result
+        with self._session_lock(selected_id):
+            messages = self.get_messages(selected_id)
+            messages.append({"role": "user", "content": content.strip()})
+            result = run_turn(
+                provider,
+                messages,
+                max_tool_rounds=max_tool_rounds,
+                max_tool_calls=max_tool_calls,
+            )
+            self.store.replace(selected_id, result.messages)
+            return result

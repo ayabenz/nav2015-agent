@@ -20,6 +20,7 @@ nav-audit = "nav_ai.audit:main"
 nav-depgraph = "nav_ai.depgraph:main"
 nav-search = "nav_ai.search:main"
 nav-intel = "nav_ai.intelligence:main"
+nav-agent = "nav_ai.agent:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

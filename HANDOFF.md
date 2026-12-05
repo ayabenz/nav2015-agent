@@ -1,3 +1,13 @@
+## Candidate aggregation recovery verified — 2026-12-05
+
+- Aggregator now supports mixed reusable ZIP artifacts and durable-registry-backed candidate results.
+- Regression suite [47493433823](https://github.com/ayabenz/nav2015-agent/actions/runs/47493433823): **309 passed, 1 skipped**.
+- Hardened run [47493625221](https://github.com/ayabenz/nav2015-agent/actions/runs/47493625221): success. 648 reusable ZIPs validated/downloaded (147,850,476 bytes); 137 candidates were verified through the durable registry and their report files; 0 candidates required new tracing.
+- Consolidated summary and registry commit succeeded. Final coverage is 785/785 complete, 0 remaining, 785 summary rows, and zero trace/manifest status mismatches.
+- Incremental Source Analysis [47493551209](https://github.com/ayabenz/nav2015-agent/actions/runs/47493551209): success; 4,696/4,696 source objects reused, zero reparsed, zero source delta.
+- Final autonomous runner [47493918550](https://github.com/ayabenz/nav2015-agent/actions/runs/47493918550): success; confirmed 785/785 candidate manifest with matching Global Analysis fingerprint and skipped duplicate inventory dispatch.
+- The mixed ZIP/registry aggregate failure is closed. Remaining milestones are candidate-specific incremental reuse integration and full-vs-incremental equivalence testing.
+
 ## Candidate artifact recovery — 2026-12-05 14:15 +0700
 
 - Old stale candidate run [47492057564](https://github.com/ayabenz/nav2015-agent/actions/runs/47492057564) is cancelled.

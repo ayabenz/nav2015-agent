@@ -83,7 +83,8 @@ Implementation order:
 - [x] Add provider-neutral orchestration protocol and bounded tool-loop engine in `src/nav_ai/orchestration.py`; keep provider SDKs and credentials outside the deterministic core. Provider-adapter documentation added. Validated by NAV Agent Tests run #1248 on commit `80c4d5c0c505da92838bc2b88e78adda220fe9fa`: 359 passed, 1 skipped.
 - [x] Exclude conversational orchestration from Global Analysis and Candidate Analysis fingerprints and from Incremental Source Analysis path triggers; synchronize the default-branch Autonomous Project Runner to manual-only so AI-only changes do not start NAV analysis workflows.
 - [ ] Implement and validate at least one concrete provider adapter (OpenAI-compatible and/or Anthropic) with provider-specific configuration, credentials, timeout, and error handling.
-- [ ] Add multi-turn session context, follow-up resolution, context reset, and isolation between sessions.
+- [x] Add initial multi-turn session management in `src/nav_ai/conversation.py`: session creation, transcript persistence, context reset, per-session operation serialization, and isolation. The default store is process-local/in-memory; validated by NAV Agent Tests run #1257 on commit `fdcd7581240d69e13f0d4e8f018a50d717fed5f1`: 368 passed, 1 skipped.
+- [ ] Add a durable ConversationStore implementation and context compaction/token-budget management; validate follow-up resolution with a concrete provider adapter.
 - [ ] Add grounded response generation with source citations and explicit uncertainty/insufficient-evidence behavior.
 - [ ] Add evaluation fixtures for intent selection, tool selection/order, argument correctness, evidence coverage, answer correctness, and refusal to infer runtime facts.
 - [ ] Add conversation regression cases for follow-up questions, ambiguous requests, context switches, unsupported requests, and tool failures.

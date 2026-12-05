@@ -221,3 +221,21 @@ The repository tree confirms 65 ZIP files across business-process batches/cohort
 ### Disposition update
 
 No files in these domain families are approved for MOVE, ARCHIVE or DELETE. The correct interim classification is KEEP_SOURCE_EVIDENCE / KEEP_ANALYSIS_ARTIFACT, while producer/consumer details remain PARTIAL or UNVERIFIED in the CSV. Do not upgrade dependency status merely because a report references a source object; that proves analytical provenance, not an executable reader in the agent.
+
+
+## Inventory retention-label column
+
+The CSV now includes an `interim_disposition` column for all 1,273 tracked report paths. These are conservative interim handling labels, not final deletion approvals:
+
+| Interim disposition | Files | Meaning |
+|---|---:|---|
+| KEEP_WORKFLOW_ARTIFACT_PENDING_REVIEW | 807 | Business-process workflow outputs/evidence; retain while consumer and retention mapping is completed |
+| KEEP_SOURCE_EVIDENCE | 288 | Exported NAV objects and domain analysis evidence; retain as source snapshots |
+| KEEP_PENDING_ARCHIVE_INSPECTION | 83 | Non-ZIP batch/cohort contents; inspect provenance, manifests and retention before cleanup |
+| KEEP_PENDING_BINARY_INSPECTION | 65 | ZIP archives; member lists, duplicate contents and checksums not yet inspected |
+| KEEP_VALIDATION_EVIDENCE | 8 | Runtime validation reports; preserve workflow evidence |
+| KEEP_PENDING_WORKBOOK_INSPECTION | 4 | XLSX reports; inspect workbook sheets, formulas, hyperlinks and metadata before disposition |
+| PRESERVE_ORIGINAL_SOURCE | 2 | Original-source snapshots; preserve provenance |
+| REVIEW_NO_DISPOSITION | 16 | No safe interim class assigned yet; manual review required |
+
+These labels intentionally default to preservation. They do not assert that all files are actively consumed at runtime. No MOVE, ARCHIVE or DELETE decision is approved by this audit pass.

@@ -36,6 +36,8 @@ jobs:
       - name: Restore or build verified per-object source cache
         id: source_cache
         uses: ./.github/actions/restore-nav-source-object-cache
+        with:
+          build-on-miss: "true"
 
       - name: Warm main-branch cache scope for main launchers
         if: success() && github.ref != 'refs/heads/main'

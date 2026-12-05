@@ -8,7 +8,7 @@ The MCP server exposes the versioned, provider-neutral NAV Agent tool contract t
 - Launch command: python -m nav_ai.mcp_server
 - Server name: nav2015-agent
 - Transport: stdio
-- Tools: eleven tools from Agent Tool Contract v1.1.0
+- Tools: eleven low-level contract tools plus two registered specialist tools
 - Runtime: read-only; existing indexes, source exports, and persisted Candidate Results
 
 ## Install and run
@@ -55,9 +55,16 @@ Use an absolute project working directory in clients that support cwd. An editab
 | analyze_impact | company, target | data_dir |
 | get_table_usage | company, target | data_dir |
 | explain_condition | company, target | data_dir |
-| trace_process | company, target | data_dir |\n| list_candidate_results | — | results_dir |\n| get_candidate_result | candidate_id | results_dir |
+| trace_process | company, target | data_dir |\n| run_code_intelligence | company, intent | query, target, data_dir |\n| investigate_nav_issue | company, issue, target | data_dir |\n| list_candidate_results | — | results_dir |\n| get_candidate_result | candidate_id | results_dir |
 
 data_dir defaults to data. results_dir defaults to reports/datascrip/business_process and must contain candidate_manifest.json plus the candidates/ report directory. Candidate tools read the persisted manifest and Markdown reports only; they never invoke candidate analysis or modify artifacts. Candidate report paths are constrained to remain inside results_dir. Targets use canonical NAV identities such as Codeunit 80, Codeunit 80.PostItemJnlLine, or Table 36. Procedure-specific tools require an object/procedure identity.
+
+## Specialized agent tools
+
+- `run_code_intelligence` delegates to Agent 1 — Code Intelligence. Supported intents: `symbol_search`, `object_details`, `procedure_details`, `callers`, `callees`, `impact`, `table_usage`, `condition_explanation`, and `process_trace`. Symbol search requires `query`; other intents require a canonical `target`.
+- `investigate_nav_issue` delegates to Agent 3 — Debugging Agent and requires a short `issue` description plus a canonical NAV object/procedure `target`. Agent 3 reuses Code Intelligence to collect static source and dependency evidence.
+- Both tools are read-only and return the selected agent identity, evidence, limitations, and execution trace. Static findings are not confirmation of a NAV runtime root cause.
+- The provider-neutral AI orchestration layer exposes the two specialists as its default model-facing tool catalog. MCP clients may select either specialist directly. The low-level NAV tools remain available for compatibility and precise deterministic queries.
 
 ## Error behavior
 
@@ -76,4 +83,4 @@ data_dir defaults to data. results_dir defaults to reports/datascrip/business_pr
 
 ## Validation
 
-The MCP integration test launches the actual stdio server, initializes an MCP client session, discovers tools, and invokes a tool against isolated test indexes. Passing this test verifies protocol interoperability with the Python MCP SDK, not compatibility with every ChatGPT, Claude, or hosted MCP deployment. Client-specific connection tests remain separate acceptance criteria.
+The MCP integration test launches the actual stdio server, initializes an MCP client session, discovers all thirteen tools, and invokes a low-level query plus both specialized agents against isolated test indexes. Passing this test verifies protocol interoperability with the Python MCP SDK, not compatibility with every ChatGPT, Claude, or hosted MCP deployment. Client-specific connection tests remain separate acceptance criteria.

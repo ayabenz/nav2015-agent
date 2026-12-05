@@ -21,7 +21,8 @@ def _indexes(root):
             CREATE TABLE table_usage(src TEXT,src_origin TEXT,table_node TEXT,table_name TEXT,usage TEXT,
                 count INT,new_vs_original INT,src_object TEXT);
             INSERT INTO objects VALUES
-                ('Codeunit 80','Codeunit',80,'Sales-Post','MODIFIED_STANDARD',1,1,1,0,1);
+                ('Codeunit 80','Codeunit',80,'Sales-Post','MODIFIED_STANDARD',1,1,1,0,1),
+                ('Table 36','Table',36,'Sales Header','STANDARD',1,0,0,0,1);
             INSERT INTO procedures VALUES
                 ('Codeunit 80.PostItemJnlLine','Codeunit 80','PostItemJnlLine',100,0,'CHANGED'),
                 ('Codeunit 50081.Receive','Codeunit 50081','Receive',20,0,'CUSTOM');

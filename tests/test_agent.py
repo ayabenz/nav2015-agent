@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import zipfile
 from pathlib import Path
 
 from nav_ai.agent import answer_question, main
@@ -122,3 +123,20 @@ def test_agent_interactive_read_only_session(tmp_path, monkeypatch, capsys):
     assert "NAV Agent ready for demo" in output
     assert '"intent": "symbol_search"' in output
     assert '"runtime_executed": false' in output
+
+
+
+def test_agent_resolves_source_snippet_from_zip_export(tmp_path):
+    root = _indexes(tmp_path)
+    source_dir = root / "input" / "demo"
+    source_path = source_dir / "Codeunit_80.txt"
+    source_text = source_path.read_text(encoding="utf-8")
+    source_path.unlink()
+    archive = source_dir / "nav_export.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("objects/Codeunit_80.txt", source_text)
+    result = answer_question("demo", "Cari PostItemJnlLine", root)
+    evidence = result["evidence"][0]
+    assert evidence["source_resolution"] == "resolved"
+    assert evidence["source_citation"] == "nav_export.zip!/objects/Codeunit_80.txt:100-180"
+    assert "100: PROCEDURE PostItemJnlLine()" in evidence["source_snippet"]

@@ -25,7 +25,10 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     root = Path(__file__).resolve().parents[2]
     code_paths = [
         root / "scripts/apply_trace_instrumentation.py",
-        *sorted((root / "src/nav_ai").rglob("*.py")),
+        *[
+            path for path in sorted((root / "src/nav_ai").rglob("*.py"))
+            if path.relative_to(root).as_posix() != "src/nav_ai/incremental.py"
+        ],
     ]
     code_hashes = {
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()

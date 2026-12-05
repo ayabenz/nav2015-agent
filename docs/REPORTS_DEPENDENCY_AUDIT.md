@@ -140,3 +140,10 @@ The script family includes `scripts/export_nav_objects.py` and `scripts/export_n
 3. Resolve the remaining REVIEW families to explicit producer, consumer, retention, and classification records.
 4. Generate a machine-readable inventory with one row per tracked file, including path, type, directory family, producer, consumer, classification, confidence, and evidence.
 5. Only then implement a directory reorganization with a path migration map and targeted regression tests. Avoid invoking unrelated incremental-analysis or extended-validation rebuild workflows during cleanup verification.
+
+
+## Per-file inventory artifact
+
+Created `docs/REPORTS_FILE_INVENTORY.csv` with **one row for each of the 1,273 tracked report files**. It records the exact path, extension, directory family, provisional classification, mapping status, and evidence basis.
+
+This is a complete path inventory, **not** a claim that every file's producer and consumer have been individually proven. Rows marked `UNVERIFIED`, `PARTIAL`, or `PROVENANCE_REVIEW_PENDING` remain open audit items. No `MOVE` or `DELETE` action is authorized by the CSV. The file is intended as the working checklist for the remaining reference/provenance sweep.

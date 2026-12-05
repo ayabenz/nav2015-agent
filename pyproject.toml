@@ -27,3 +27,5 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+# Full-recalculation trigger: changes the analysis fingerprint without changing package behavior.

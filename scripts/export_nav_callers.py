@@ -22,7 +22,12 @@ REFERENCE_PATTERNS = {
 }
 
 def source_texts(path: Path):
-    if path.suffix.lower() == ".zip":
+    if path.is_dir():
+        import json
+        manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+        for record in manifest["objects"]:
+            yield str(record["source_member"]), (path / record["path"]).read_text(encoding="utf-8")
+    elif path.suffix.lower() == ".zip":
         with zipfile.ZipFile(path) as archive:
             for name in sorted(archive.namelist()):
                 if name.lower().endswith(".txt"):
@@ -30,7 +35,7 @@ def source_texts(path: Path):
     elif path.suffix.lower() == ".txt":
         yield path.name, path.read_text(encoding="utf-8-sig", errors="replace")
     else:
-        raise SystemExit(f"Unsupported source: {path}")
+        raise SystemExit(f"Unsupported source-object cache, TXT, or ZIP: {path}")
 
 def main():
     ap = argparse.ArgumentParser()

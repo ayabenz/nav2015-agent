@@ -91,12 +91,14 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 
 - [x] Add conservative object-level invalidation planning from source-object deltas.
 - [x] Preserve previous and current dependency graphs and union their reverse dependency closures, including removed-object dependents.
-- [x] Fall back to full invalidation when prior state is missing or parser version changes.
-- [x] Add focused fixtures for old/new dependency closure, cold start and parser-version invalidation.
-- [ ] Verify the focused and full regression suites on the current branch HEAD.
-- [ ] Validate the generated impact plan against the full Datascrip dependency graph and inspect its counts.
-- [ ] Map impacted objects to candidate roots and selectively regenerate only impacted candidate traces.
-- [ ] Prove incremental candidate output is equivalent to a full candidate analysis for controlled source changes.
+- [x] Fall back to full invalidation when prior state is missing, manifest/graph schema is incompatible, or parser version changes.
+- [x] Add focused fixtures for old/new dependency closure, deleted dependents, case-insensitive identity, cold start and incompatible prior state.
+- [x] Verify regression suite: NAV Agent Tests [47492417965](https://github.com/ayabenz/nav2015-agent/actions/runs/47492417965), **307 passed, 1 skipped**.
+- [x] Validate the full Datascrip warm/no-change path: Incremental Source Analysis [47491040492](https://github.com/ayabenz/nav2015-agent/actions/runs/47491040492), 4,696 active objects, 4,696 reused, zero reparsed, zero changed/added/removed, zero affected in the plan. The 23.3 MB dependency DB and 23.7 MB symbol DB passed manifest SHA-256 checks.
+- [x] Add candidate-root impact mapping using current/previous catalog evidence: candidate root, reachable procedures, table IDs, unresolved targets and truncated-catalog fallback.
+- [ ] Integrate candidate impact mapping with Global Analysis and Hardened workflow artifact reuse.
+- [ ] Replace generic object-edge closure as the candidate rerun selector; it over-invalidates (diagnostic probe: 763/785 candidates for Codeunit 80) compared with catalog-aware mapping (25/785).
+- [ ] Prove incremental candidate output is equivalent to full candidate analysis for controlled source changes.
 - [ ] Extend selective reuse to downstream symbol/dependency indexes only after equivalence tests pass.
 
-**Current boundary:** the first implementation produces an auditable invalidation plan. Downstream index generation and candidate trace generation remain full rebuilds until selective execution is implemented and verified.
+**Current boundary:** object-level planning and candidate-aware impact mapping are implemented and tested. The impact plan is currently evidence/planning only; Hardened still uses the existing global-fingerprint reuse contract. Selective candidate execution is not yet enabled.

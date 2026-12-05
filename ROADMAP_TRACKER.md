@@ -102,10 +102,10 @@ Implementation order:
 - [x] Add Agent 1 — Code Intelligence as a specialist adapter over the existing versioned Agent Tool Contract; do not duplicate analyzers or indexes.
 - [x] Add Agent 3 — Debugging Agent using Code Intelligence tools for object/procedure details, impact, process tracing, and condition evidence. Findings remain investigation leads; runtime root cause is never claimed without runtime evidence.
 - [x] Add initial deterministic tests for registry, routing, unsupported tasks, missing targets, and root-cause evidence boundaries (tests/test_multi_agent_core.py).
-- [x] Validate the new tests and full Python suite on this feature branch: NAV Agent Tests run #1276, commit `25887d10173e2d0573b86a298b30625cb66d71fb` — **394 passed, 1 skipped**. The first run #1273 exposed a fingerprint-boundary regression; the new agent/core modules were excluded from Global Analysis and Candidate Analysis fingerprints and the incremental trigger, then the full suite passed.
-- [ ] Connect AI orchestration to Multi-Agent task planning while keeping deterministic dispatch independently testable.
-- [ ] Add multi-agent evaluation for routing, handoff, evidence aggregation, partial failures, and context isolation.
-- [ ] Expose agent registry and execution traces through the common API/MCP service without duplicating tool business logic.
+- [x] Validate Multi-Agent Core, AI specialist routing, MCP discovery/invocation, and the full Python suite on this feature branch: NAV Agent Tests run #1291 on commit `4f4ff406684cd034a561f48ad0f84900407860e5` — **409 passed, 1 skipped**. Run #1285 exposed an `agent_tools.py` fingerprint-boundary regression; the conversational adapter was excluded from Global Analysis/Candidate Analysis fingerprints and incremental triggers before successful validation.
+- [x] Connect AI orchestration to Multi-Agent task planning while keeping deterministic dispatch independently testable: the provider-facing catalog selects Agent 1 or Agent 3; specialist arguments are validated and routed through the registry, and existing NAV tools are delegated internally.
+- [x] Add initial multi-agent evaluation for routing, Agent 3 → Agent 1 handoff, evidence aggregation, partial failures, and conversation context isolation (`tests/test_agent_tools.py`, `tests/test_multi_agent_core.py`, `tests/test_orchestration.py`, and `tests/test_conversation.py`).
+- [x] Expose specialist tools, registry discovery, capabilities, structured evidence, and execution traces through MCP stdio (`run_code_intelligence`, `investigate_nav_issue`, `list_specialized_agents`); all analysis continues through the existing Agent Tool Contract. No separate HTTP API server exists in this repository yet.
 
 **Multi-Agent Core exit criteria:** the orchestrator can discover the two registered agents, route Code Intelligence and Debugging tasks, pass shared context, preserve tool evidence/provenance, isolate agent failures, and return a stable aggregate result. The AI provider chooses/plans tasks; the deterministic core executes only registered capabilities.
 
@@ -171,7 +171,7 @@ Every result must identify its evidence source and tested revision/environment. 
 - Initial Multi-Agent Core and the two selected specialists are implemented under src/nav_ai/core/ and src/nav_ai/agents/.
 - Agent 1 reuses the existing stable Agent Tool Contract. Agent 3 delegates evidence collection to the same Code Intelligence capability and explicitly labels static findings as leads rather than confirmed runtime root causes.
 - Agent 2 — Object Developer and Agent 4 — Testing & Deployment are intentionally deferred.
-- NAV Agent Tests run #1276 passed on commit 25887d10173e2d0573b86a298b30625cb66d71fb: 394 passed, 1 skipped. Run #1273 initially failed because the new conversational agent modules changed the published Global Analysis fingerprint; fingerprint and trigger exclusions were corrected before the successful rerun.
+- NAV Agent Tests run #1277 on commit aca4f5af08cec69f678815553608043a096fe17f passed (394 passed, 1 skipped). Run #1291 on commit 4f4ff406684cd034a561f48ad0f84900407860e5 passed (409 passed, 1 skipped), including provider-to-specialist routing, MCP registry discovery and both specialist invocations, evidence grounding, handoff, and failure isolation. An intermediate run #1285 found a new `agent_tools.py` fingerprint regression; it was excluded from Global Analysis and Candidate Analysis fingerprints and incremental triggers before run #1291 passed.
 
 ## 3. Supporting technical workstreams and validation backlog
 

@@ -10,6 +10,7 @@ import json
 import re
 import sqlite3
 import sys
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +54,80 @@ def _terms(question: str) -> list[str]:
         "this", "that", "on", "in", "of", "for",
     }
     return [word for word in words if word.casefold() not in stop]
+
+
+
+def _read_source_text(base: Path, company: str, source_file: str):
+    """Resolve an indexed source file inside the company's TXT/ZIP input tree."""
+    relative = Path(source_file)
+    if relative.is_absolute() or ".." in relative.parts:
+        return None
+    for root in (base / "input" / company, base / company):
+        if not root.exists():
+            continue
+        matches = []
+        for candidate in root.rglob("*.txt"):
+            if candidate.name.casefold() == relative.name.casefold():
+                try:
+                    matches.append((candidate.relative_to(root).as_posix(),
+                                    candidate.read_text(encoding="utf-8-sig", errors="replace")))
+                except OSError:
+                    pass
+        for archive in root.rglob("*.zip"):
+            try:
+                with zipfile.ZipFile(archive) as zf:
+                    for name in zf.namelist():
+                        if name.casefold().endswith(".txt") and (
+                            name.casefold() == source_file.casefold()
+                            or Path(name).name.casefold() == relative.name.casefold()
+                        ):
+                            matches.append((archive.name + "!/" + name,
+                                            zf.read(name).decode("utf-8-sig", errors="replace")))
+            except (OSError, zipfile.BadZipFile, KeyError):
+                continue
+        exact = [item for item in matches if item[0].casefold().endswith(source_file.casefold())]
+        selected = exact if len(exact) == 1 else matches
+        if len(selected) == 1:
+            return selected[0]
+        if len(selected) > 1:
+            return None
+    return None
+
+
+def _attach_source_snippet(evidence: dict[str, Any], base: Path, company: str,
+                           max_lines: int = 80) -> dict[str, Any]:
+    """Attach a bounded, line-numbered source excerpt when its file resolves uniquely."""
+    source_file = evidence.get("source_file")
+    line_start = evidence.get("line") or evidence.get("line_start")
+    line_end = evidence.get("line_end") or line_start
+    if not source_file or not isinstance(line_start, int) or line_start < 1:
+        evidence["source_snippet"] = None
+        evidence["source_citation"] = None
+        return evidence
+    resolved = _read_source_text(base, company, str(source_file))
+    if resolved is None:
+        evidence["source_snippet"] = None
+        evidence["source_citation"] = None
+        evidence["source_resolution"] = "missing_or_ambiguous"
+        return evidence
+    resolved_name, source = resolved
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").splitlines()
+    end = max(line_start, int(line_end or line_start))
+    if end - line_start + 1 > max_lines:
+        end = line_start + max_lines - 1
+    lo = max(1, line_start - 5)
+    hi = min(len(lines), max(end + 5, lo + max_lines - 1))
+    evidence["source_snippet"] = "\n".join(
+        str(number) + ": " + lines[number - 1] for number in range(lo, hi + 1)
+    )
+    evidence["source_citation"] = resolved_name + ":" + str(line_start) + "-" + str(min(end, len(lines)))
+    evidence["source_resolution"] = "resolved"
+    return evidence
+
+
+def _attach_symbol_sources(rows: list[dict[str, Any]], base: Path,
+                           company: str) -> list[dict[str, Any]]:
+    return [_attach_source_snippet(dict(row), base, company) for row in rows]
 
 
 def _result(intent: str, target: str | None, evidence: Any,
@@ -103,6 +178,7 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
             }
         with _connect(symbol_path) as symbols:
             rows = symbol_search(symbols, terms, limit=20)
+        rows = _attach_symbol_sources(rows, base, company)
         return _result(
             "symbol_search", None, rows,
             f"Ditemukan {len(rows)} kandidat simbol untuk kata kunci: {', '.join(terms)}.",
@@ -128,6 +204,15 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
                            f"{len(rows)} catatan penggunaan terindeks untuk {target}.")
         if "." in target:
             row = procedure_detail(graph, target)
+            with _connect(symbol_path) as symbols:
+                matches = symbol_search(symbols, [target.rsplit(".", 1)[1]], limit=50)
+            exact = [item for item in matches
+                     if item["object_type"].casefold() == target.split()[0].casefold()
+                     and int(item["object_id"]) == int(target.split()[1].split(".")[0])
+                     and item["kind"] == "procedure"
+                     and item["name"].casefold() == target.rsplit(".", 1)[1].casefold()]
+            if len(exact) == 1:
+                row.update(_attach_source_snippet(exact[0], base, company))
             return _result(
                 "procedure_detail", target, row,
                 f"Detail prosedur {target} tersedia, termasuk caller dan callee langsung.",

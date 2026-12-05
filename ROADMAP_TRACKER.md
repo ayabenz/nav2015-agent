@@ -80,7 +80,8 @@ Implementation order:
 - [x] Add Candidate Result read layer through Agent Tool Contract v1.1.0 (`list_candidate_results`, `get_candidate_result`); read persisted manifest/report artifacts without invoking or modifying analysis workflows. Validated by NAV Agent Tests run #1239 on commit `2bf4ef83ff11591f4ccee9c3ffc0496c7211ddf1`: 351 passed, 1 skipped, including MCP stdio invocation of both Candidate Result tools.
 - [x] Validate MCP stdio discovery and invocation of the Candidate Result tools using the Python MCP client (covered by NAV Agent Tests run #1239).
 - [ ] Validate broader client schema compatibility, error mapping, cancellation/timeouts, and transport behavior with external MCP clients.
-- [ ] Add provider-neutral orchestration and configuration; provider credentials must remain outside the NAV Agent core.
+- [x] Add provider-neutral orchestration protocol and bounded tool-loop engine in `src/nav_ai/orchestration.py`; keep provider SDKs and credentials outside the deterministic core. Initial tests and provider-adapter documentation added; CI verification pending.
+- [ ] Implement and validate at least one concrete provider adapter (OpenAI-compatible and/or Anthropic) with provider-specific configuration, credentials, timeout, and error handling.
 - [ ] Add multi-turn session context, follow-up resolution, context reset, and isolation between sessions.
 - [ ] Add grounded response generation with source citations and explicit uncertainty/insufficient-evidence behavior.
 - [ ] Add evaluation fixtures for intent selection, tool selection/order, argument correctness, evidence coverage, answer correctness, and refusal to infer runtime facts.

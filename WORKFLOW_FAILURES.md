@@ -113,3 +113,8 @@ A historical failure remains recorded. It is considered superseded only when a l
 - Repair: candidate prepare now computes the expected fingerprint and selects only an artifact named exactly `nav-datascrip-global-<expected fingerprint>`. The runner compares active-run analysis fingerprints and the workflow/fingerprint contract files; stale runs are replaced. Candidate workflow concurrency now allows the replacement to cancel a stale run.
 - Verification of the repair: regression suite [47492417965](https://github.com/ayabenz/nav2015-agent/actions/runs/47492417965), **307 passed, 1 skipped**. A follow-up replacement run must still confirm 785/785 reusable results and cancellation of the stale run before this incident is closed.
 
+## Candidate artifact recovery completed in part
+
+- The stale run `47492057564` was cancelled after the replacement guard dispatched `47492686957`. Six shards had completed before cancellation; their outputs are under the stale fingerprint and must not be reused.
+- Replacement prepare selected exact Global Analysis fingerprint `421507523a...`, validated 648 candidate artifacts, and scheduled zero pending candidates.
+- The zero-work aggregate is still downloading reusable ZIPs; final aggregate validation remains pending.

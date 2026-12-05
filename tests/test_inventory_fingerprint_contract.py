@@ -66,3 +66,15 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     assert "Compute expected Global Analysis fingerprint" in workflow
     assert 'a.name === "nav-datascrip-global-" + expectedFingerprint' in workflow
     assert "fingerprint-matched Global Analysis run" in workflow
+
+
+def test_candidate_inventory_replacement_cancels_stale_fingerprint_run():
+    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    assert "cancel-in-progress: true" in workflow
+    start = runner.index("async function dispatchCandidateInventory")
+    end = runner.index("// Persistent idempotency checkpoint", start)
+    dispatch = runner[start:end]
+    assert "activeFingerprint !== currentFingerprint" in dispatch
+    assert "datascrip-candidate-inventory-hardened.yml" in dispatch
+    assert "inventory_utils.py" in dispatch

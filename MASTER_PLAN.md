@@ -104,3 +104,19 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 **Current boundary:** object-level planning and candidate-aware impact mapping are implemented and tested. The impact plan is currently evidence/planning only; Hardened still uses the existing global-fingerprint reuse contract. Selective candidate execution is not yet enabled.
 
 **Aggregate recovery:** the Hardened zero-work path now successfully handles mixed ZIP-backed and durable-registry-backed candidates. Run [47493625221](https://github.com/ayabenz/nav2015-agent/actions/runs/47493625221) completed with 785/785 candidates, 648 checksum-verified reusable ZIPs, 137 registry/report-backed candidates, and a committed consolidated summary. Regression suite [47493433823](https://github.com/ayabenz/nav2015-agent/actions/runs/47493433823): 309 passed, 1 skipped. This closes the aggregate failure only; selective execution and full-vs-incremental equivalence remain open.
+
+
+### H. NAV Agent MVP integration — priority P0
+
+- [x] Add a deterministic read-only question router over the existing symbol index and dependency graph (`src/nav_ai/agent.py`).
+- [x] Support symbol search, object/procedure detail, direct callers/callees, transitive CALL impact, and Table usage.
+- [x] Return structured evidence, simple confidence, explicit limitations, and `runtime_executed=false`; do not mutate NAV data or trigger analysis rebuilds.
+- [x] Add focused router tests and usage examples in README.
+- [x] Keep the agent adapter out of Global Analysis and candidate-analysis fingerprints; preserve the published Global Analysis artifact identity.
+- [x] Validate full regression suite on commit `ff8a8f5126016a58cac53105203aac0109680961`: NAV Agent Tests [47494917811](https://github.com/ayabenz/nav2015-agent/actions/runs/47494917811), **313 passed, 1 skipped**.
+- [ ] Add source-snippet retrieval and stable file/line citations to agent responses.
+- [ ] Add a small benchmark of realistic Indonesian NAV questions with expected evidence and pass/fail scoring.
+- [ ] Connect the router to a conversational interface; keep the first release read-only.
+- [ ] Add condition explanation and process trace as routed intents only after evidence retrieval is stable.
+
+**Current boundary:** this is a deterministic query router, not yet an LLM agent or chat server. It requires canonical object/procedure identities for graph queries and uses existing SQLite indexes. The next increment should improve source evidence and benchmark answer quality before adding broader reasoning or runtime capabilities.

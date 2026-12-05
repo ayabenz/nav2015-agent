@@ -63,7 +63,7 @@ def publish(stage: str, report: Path, manifest_path: Path, input_fingerprint: st
         "artifact_size": report.stat().st_size,
     }
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return digest
 
 
@@ -87,8 +87,8 @@ def main() -> int:
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as stream:
-            stream.write(f"valid={'true' if valid else 'false'}\\n")
-            stream.write(f"sha256={digest}\\n")
+            stream.write(f"valid={'true' if valid else 'false'}\n")
+            stream.write(f"sha256={digest}\n")
     if args.operation == "validate" and not valid:
         return 0
     return 0

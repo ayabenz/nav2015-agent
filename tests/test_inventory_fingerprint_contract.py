@@ -78,3 +78,10 @@ def test_candidate_inventory_replacement_cancels_stale_fingerprint_run():
     assert "activeFingerprint !== currentFingerprint" in dispatch
     assert "datascrip-candidate-inventory-hardened.yml" in dispatch
     assert "inventory_utils.py" in dispatch
+
+
+def test_runner_does_not_silently_leave_stale_candidate_run_active():
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    loop = runner[runner.index('for (const [stage, file]'):runner.index('core.notice("All configured stages')]
+    assert 'if (stage === "inventory")' in loop
+    assert "await dispatchCandidateInventory()" in loop

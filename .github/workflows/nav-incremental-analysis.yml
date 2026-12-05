@@ -8,6 +8,7 @@ on:
       - "src/nav_ai/parser.py"
       - "src/nav_ai/**"
       - "!src/nav_ai/agent.py"
+      - ".github/workflows/nav-incremental-analysis.yml"
       - "pyproject.toml"
   workflow_dispatch:
     inputs:
@@ -96,6 +97,7 @@ jobs:
         id: downstream_validation
         env:
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          ANALYSIS_MODE: ${{ env.ANALYSIS_MODE }}
         run: |
           python - <<'PY'
           import hashlib, json, os, sqlite3
@@ -107,8 +109,8 @@ jobs:
               "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
           }
           valid = False
-          reason = "manifest missing"
-          if manifest_path.is_file():
+          reason = "full mode forces downstream rebuild" if os.environ.get("ANALYSIS_MODE") == "full" else "manifest missing"
+          if os.environ.get("ANALYSIS_MODE") != "full" and manifest_path.is_file():
               try:
                   manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
                   valid = manifest.get("schema_version") == 1 and manifest.get("company") == "datascrip" and manifest.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"]

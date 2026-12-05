@@ -150,7 +150,8 @@ must not be treated as proof that every generated sentence is correct.
 ## Current scope and next work
 
 This is the provider integration seam and bounded tool-loop engine, not a
-ready-made connection to a hosted model. Next Stage 4 work is to implement and
-validate at least one concrete provider adapter, then add multi-turn session
-management and grounded response/evaluation coverage. Provider SDKs must stay
+ready-made connection to a hosted model. Multi-turn sessions and deterministic
+evidence-grounded response assembly are implemented. Next Stage 4 work is to
+implement at least one concrete provider adapter, then evaluate semantic
+claim-to-evidence support and end-to-end conversations. Provider SDKs must stay
 optional and must not become dependencies of the deterministic core.

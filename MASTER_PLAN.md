@@ -117,6 +117,12 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Add bounded source-snippet retrieval from existing TXT/ZIP exports and stable file/line citations; unresolved/ambiguous source paths are explicitly marked, with identical duplicate exports safely deduplicated.
 - [x] Add a seven-question Indonesian NAV benchmark with expected intent/evidence and pass/fail regression scoring.
 - [x] Add an interactive read-only CLI session for multiple independent questions in one process.
-- [ ] Add condition explanation and process trace as routed intents only after evidence retrieval is stable.
+- [x] Route condition explanation to the existing C/AL control-flow and assignment-flow analyzers for an indexed procedure.
+- [x] Route process tracing to the existing bounded CALL-graph tracer (depth 5, max 5,000 nodes).
 
-**Current boundary:** this is a deterministic query router with an interactive CLI, not an LLM agent or web chat server. Each prompt is routed independently; multi-turn context is not retained. Source snippets are attached to symbol search and procedure detail when a unique TXT/ZIP source resolves. The seven-case benchmark covers routing/evidence, not semantic answer quality. Condition explanation, richer process trace, web chat, and NAV runtime validation remain separate follow-up work.
+- [x] Validate all integrated routes and source-evidence cases: NAV Agent Tests [47496567859](https://github.com/ayabenz/nav2015-agent/actions/runs/47496567859), **321 passed, 1 skipped**.
+- [x] Validate full incremental index rebuild and publish its fingerprinted artifact: [47495544299](https://github.com/ayabenz/nav2015-agent/actions/runs/47495544299), success.
+- [x] Validate full Datascrip source with the six-worker extended-entrypoint engine: [47496110841](https://github.com/ayabenz/nav2015-agent/actions/runs/47496110841), success.
+- [x] Verify autonomous orchestration after validation: [47496567858](https://github.com/ayabenz/nav2015-agent/actions/runs/47496567858), success.
+
+**Current boundary:** this is a deterministic query router with an interactive CLI, not an LLM agent or web chat server. Each prompt is routed independently; multi-turn context is not retained. Source snippets are attached to symbol search and procedure detail when a unique TXT/ZIP source resolves. The seven-case benchmark covers routing/evidence, not semantic answer quality. NAV runtime validation and a true conversational/LLM interface remain follow-up work.

@@ -10,6 +10,7 @@ def test_global_fingerprint_uses_stable_compatibility_anchors():
     analyzer = verifier.split("def calculate_analyzer_fingerprint")[1].split("def calculate_fingerprint")[0]
     assert "scripts/verify_inventory_fingerprint.py" not in analyzer
     assert "src/nav_ai/incremental.py" not in analyzer
+    assert "src/nav_ai/agent.py" in verifier.split("NON_ANALYZER_MODULES = ")[1].split("\n")[0]
     global_calculator = verifier.split("def calculate_fingerprint")[1].split("def main")[0]
     assert "NON_ANALYZER_MODULES" in global_calculator
 
@@ -31,7 +32,7 @@ def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
     end = fingerprint.index("def compute_execution_fingerprint", start)
     function = fingerprint[start:end]
     assert '"candidate_analyzer_code": code_hashes' in function
-    assert 'path.relative_to(root).as_posix() != "src/nav_ai/incremental.py"' in function
+    assert 'path.relative_to(root).as_posix() not in {"src/nav_ai/incremental.py", "src/nav_ai/agent.py"}' in function
     assert "run_candidate_inventory_shard.py" not in function
     assert "datascrip-candidate-inventory-hardened.yml" not in function
     assert "def compute_execution_fingerprint(config: dict)" in fingerprint

@@ -8,8 +8,8 @@ The MCP server exposes the versioned, provider-neutral NAV Agent tool contract t
 - Launch command: python -m nav_ai.mcp_server
 - Server name: nav2015-agent
 - Transport: stdio
-- Tools: nine tools from Agent Tool Contract v1.0.0
-- Runtime: read-only; existing indexes and source exports only
+- Tools: eleven tools from Agent Tool Contract v1.1.0
+- Runtime: read-only; existing indexes, source exports, and persisted Candidate Results
 
 ## Install and run
 
@@ -55,9 +55,9 @@ Use an absolute project working directory in clients that support cwd. An editab
 | analyze_impact | company, target | data_dir |
 | get_table_usage | company, target | data_dir |
 | explain_condition | company, target | data_dir |
-| trace_process | company, target | data_dir |
+| trace_process | company, target | data_dir |\n| list_candidate_results | — | results_dir |\n| get_candidate_result | candidate_id | results_dir |
 
-data_dir defaults to data. Targets use canonical NAV identities such as Codeunit 80, Codeunit 80.PostItemJnlLine, or Table 36. Procedure-specific tools require an object/procedure identity.
+data_dir defaults to data. results_dir defaults to reports/datascrip/business_process and must contain candidate_manifest.json plus the candidates/ report directory. Candidate tools read the persisted manifest and Markdown reports only; they never invoke candidate analysis or modify artifacts. Candidate report paths are constrained to remain inside results_dir. Targets use canonical NAV identities such as Codeunit 80, Codeunit 80.PostItemJnlLine, or Table 36. Procedure-specific tools require an object/procedure identity.
 
 ## Error behavior
 
@@ -71,7 +71,7 @@ data_dir defaults to data. Targets use canonical NAV identities such as Codeunit
 - stdio is intended for a local MCP client in a trusted user context.
 - No network listener, HTTP endpoint, authentication service, or remote multi-user deployment is enabled.
 - Tools do not rebuild indexes, write NAV source, connect to NAV Server/SQL, or execute business transactions.
-- The configured data directory must be trusted and readable by the server process.
+- The configured data/results directories must be trusted and readable by the server process.
 - Provider credentials and conversation state are not handled here.
 
 ## Validation

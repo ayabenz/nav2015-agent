@@ -128,3 +128,43 @@ def test_manifest_download_uses_artifact_id_cache(tmp_path, monkeypatch):
 
     assert first == second == {2468: manifest_artifact}
     assert calls == [2468]
+
+
+
+def test_download_one_reuses_prepare_manifest_artifact_cache(tmp_path, monkeypatch):
+    candidate_zip = b"candidate-result-from-prepare-cache"
+    outer_buffer = io.BytesIO()
+    with zipfile.ZipFile(outer_buffer, "w") as outer:
+        outer.writestr("candidate-result.zip", candidate_zip)
+    outer_payload = outer_buffer.getvalue()
+    calls = []
+
+    monkeypatch.setenv("NAV_ARTIFACT_CACHE_DIR", str(tmp_path / "cache"))
+    inventory_utils.write_cached_artifact("manifests", 13579, outer_payload)
+
+    def unexpected_download(artifact_id: int, **kwargs) -> bytes:
+        calls.append(artifact_id)
+        raise AssertionError("prepare cache should prevent a duplicate artifact download")
+
+    monkeypatch.setattr(
+        download_reusable_zips,
+        "download_artifact_with_retry",
+        unexpected_download,
+    )
+    record = {
+        "result_artifact_id": 13579,
+        "result_artifact_name": "candidate-result-Page_1",
+        "zip_size_bytes": len(candidate_zip),
+        "zip_sha256": hashlib.sha256(candidate_zip).hexdigest(),
+    }
+
+    result = download_reusable_zips.download_one(("Page 1", record), tmp_path / "output")
+
+    assert result == ("Page 1", len(candidate_zip))
+    assert calls == []
+    assert (
+        tmp_path / "output" / "Page_1" / "Page_1.zip"
+    ).read_bytes() == candidate_zip
+    assert inventory_utils.read_cached_artifact(
+        "results", 13579, expected_size=len(candidate_zip)
+    ) == candidate_zip

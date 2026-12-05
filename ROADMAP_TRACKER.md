@@ -442,18 +442,18 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 59c04778002d ([commit](https://github.com/ayabenz/nav2015-agent/commit/59c04778002d7d78eddc935dc7779ede42d45a6c)).
-- Runner execution ID: 47484364741.
+- Current source HEAD: 0037e46098a6 ([commit](https://github.com/ayabenz/nav2015-agent/commit/0037e46098a67654b60a6b03a183797d2d4386c2)).
+- Runner execution ID: 47484670857.
 - Legacy sequential batch checkpoint: SUPERSEDED by Hardened Inventory run #47139467286; 785 candidates; next offset 0; batch size 10; source 5d3c273e0122.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | in_progress / pending | [#1152](https://github.com/ayabenz/nav2015-agent/actions/runs/47484356735) | e96ae963be1d |
-| Extended entry-point validation | completed / success | [#124](https://github.com/ayabenz/nav2015-agent/actions/runs/47483167038) | b5ad27b012ff |
+| Python tests | completed / success | [#1152](https://github.com/ayabenz/nav2015-agent/actions/runs/47484356735) | e96ae963be1d |
+| Extended entry-point validation | in_progress / pending | [#125](https://github.com/ayabenz/nav2015-agent/actions/runs/47484691795) | 0037e46098a6 |
 | Global Business Process Analysis | completed / success | [#22](https://github.com/ayabenz/nav2015-agent/actions/runs/47470722098) | 5d3c273e0122 |
 | Hardened Candidate-Level Business Process Inventory | completed / success | [#43](https://github.com/ayabenz/nav2015-agent/actions/runs/47483272692) | b670afbc3a51 |
-| Autonomous runner | completed / cancelled | [#883](https://github.com/ayabenz/nav2015-agent/actions/runs/47484353926) | e96ae963be1d |
+| Autonomous runner | in_progress / pending | [#885](https://github.com/ayabenz/nav2015-agent/actions/runs/47484670857) | ec6160473d13 |
 | OpenCode auto-repair | completed / cancelled | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
 
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.

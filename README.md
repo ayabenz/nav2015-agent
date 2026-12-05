@@ -221,3 +221,15 @@ python -m nav_ai.agent --company datascrip --interactive
 Ask multiple questions at the `NAV>` prompt and type `exit` to finish. Add `--json` to print structured evidence. Each question is routed independently; this CLI session does not claim conversational memory or LLM reasoning.
 
 A small regression benchmark is maintained at `tests/fixtures/nav_agent_benchmark.json` and verifies expected intent/evidence for seven representative Indonesian NAV questions.
+
+
+### Condition explanation and process tracing
+
+The router also exposes two existing analyzers:
+
+```powershell
+python -m nav_ai.agent --company datascrip --json "Jelaskan kondisi Codeunit 80.PostItemJnlLine"
+python -m nav_ai.agent --company datascrip --json "Telusuri alur proses Codeunit 80"
+```
+
+Condition explanation reuses the C/AL control-flow and assignment-flow analyzers for a uniquely indexed procedure. Process tracing reuses the existing CALL-graph tracer with a bounded depth of 5 and node limit of 5,000. Both return static evidence only; they do not execute NAV code or evaluate business state at runtime.

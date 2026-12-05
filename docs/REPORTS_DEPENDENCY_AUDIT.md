@@ -147,3 +147,32 @@ The script family includes `scripts/export_nav_objects.py` and `scripts/export_n
 Created `docs/REPORTS_FILE_INVENTORY.csv` with **one row for each of the 1,273 tracked report files**. It records the exact path, extension, directory family, provisional classification, mapping status, and evidence basis.
 
 This is a complete path inventory, **not** a claim that every file's producer and consumer have been individually proven. Rows marked `UNVERIFIED`, `PARTIAL`, or `PROVENANCE_REVIEW_PENDING` remain open audit items. No `MOVE` or `DELETE` action is authorized by the CSV. The file is intended as the working checklist for the remaining reference/provenance sweep.
+
+
+## Second-pass source inspection (workflow and script references)
+
+Inspected all 13 tracked GitHub Actions workflow definitions and all 20 tracked Python files under `scripts/` on base branch `datascrip` (the cleanup branch contains documentation-only commits). This pass establishes the following additional contracts:
+
+| Report path/family | Producer / writer evidence | Consumer / reader evidence | Decision |
+|---|---|---|---|
+| `reports/datascrip/ownership/` | `scripts/export_nav_objects.py` declares this directory as its default `--output` destination and writes exported NAV objects there | No downstream consumer established in this pass | PARTIAL — preserve; producer known, consumers unresolved |
+| `reports/datascrip/business_process/candidates/` | `scripts/workflows/plan_candidate_matrix.py` writes candidate object reports below this directory | Candidate summary workflow and related inventory readers consume candidate evidence | KEEP — dynamic per-candidate output family |
+| `reports/datascrip/business_process/candidate_inventory_summary.json` and `.md` | `scripts/workflows/build_candidate_inventory_summary.py` writes both files | Candidate inventory workflow publishes/uses summary outputs | KEEP — stable workflow outputs |
+| `reports/datascrip/selective_regeneration_plan.json` and `selective_regeneration_state.json` | `scripts/selective_report_regeneration.py` and selective regeneration workflow write/read these files | Workflow uses plan freshness and state checkpoint | KEEP — operational state contract |
+| `reports/datascrip/runtime_validation/extended_entrypoints/` | `scripts/validate_extended_entrypoints.py` and `scripts/extended_entrypoint_validation_report.py` write JSON, Markdown, parity, metrics and checksum outputs to caller-provided output directory; workflow passes this report path | Validation workflow stages outputs for cache/artifact publication; persistence workflow stores the packaged ZIP | KEEP — validation evidence contract |
+| `reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx`, `NAV_Audit_Report.xlsx`, `NAV_Dependency_Report.xlsx`, `INCREMENTAL_IMPACT_PLAN.json`, `INCREMENTAL_ANALYSIS_SUMMARY.md` | Incremental-analysis workflow invokes report-generation stages and writes the impact plan and summary | Same workflow validates and persists report/cache-manifest pairs; downstream global analysis consumes its artifact manifest | KEEP — path and cache-manifest coupling |
+| `reports/datascrip/business_process/batch_state.json` | Global-analysis workflow writes checkpoint state | Same workflow restores/reads checkpoint state | KEEP — operational checkpoint |
+| `reports/datascrip/item_journals/` and four caller directories | Object-extract workflow passes explicit output destinations to export scripts and stages all five paths in Git | Workflow commits generated outputs; no other reader mapped here | KEEP — generated evidence; avoid path changes |
+
+### Artifact cleanup workflow distinction
+
+The two cleanup workflows inspected here operate on **GitHub Actions artifacts**, not on files under the repository's `reports/` directory. Their deletion logic calls the Actions artifact deletion API. They do not establish that similarly named committed report files are disposable, and must not be used as justification for deleting report files.
+
+### Remaining gaps after second pass
+
+- The 785 files under `business_process/candidates/` are a dynamically generated family; per-file consumer mapping is not practical from static workflow paths alone. Their family contract is now established, but retention and per-candidate lifecycle still need review.
+- The domain families `p2b/`, `purchase_flow/`, `sales/`, `ownership_transfer/`, `sales_return_warehouse/`, `transfer_variants/`, `stocktake/`, and related folders still lack explicit producer/consumer mappings.
+- ZIP contents and workbook embedded links/metadata remain uninspected. The GitHub fetch interface returned text and did not provide a usable binary archive inspection in this pass.
+- Markdown/CSV internal links and generated path composition have not been exhaustively resolved.
+
+The inventory has been updated only where a concrete producer declaration was established for `reports/datascrip/ownership/`; its status is PARTIAL, not fully confirmed. No report files were moved or deleted, and no workflow or application code was changed.

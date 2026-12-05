@@ -7,9 +7,9 @@ from pathlib import Path
 from nav_ai.incremental import build_incremental_impact_plan
 
 
-def _manifest(path: Path, *, parser_version: str = "p1", added=(), changed=(), removed=()):
+def _manifest(path: Path, *, parser_version: str = "p1", schema_version: str = "2.0", added=(), changed=(), removed=()):
     path.write_text(json.dumps({
-        "parser_version": parser_version,
+        "parser_version": parser_version,\n        "schema_version": schema_version,
         "summary": {
             "added_objects": list(added),
             "changed_objects": list(changed),
@@ -93,3 +93,40 @@ def test_incremental_plan_invalidates_all_when_parser_version_changes(tmp_path):
     assert plan["mode"] == "full_invalidation"
     assert plan["requires_full_analysis"] is True
     assert plan["reason"] == "parser_version_changed"
+
+
+def test_incremental_plan_invalidates_when_manifest_schema_changes(tmp_path):
+    current_manifest = tmp_path / "current.json"
+    previous_manifest = tmp_path / "previous.json"
+    _manifest(current_manifest, schema_version="3.0")
+    _manifest(previous_manifest, schema_version="2.0")
+    current_db = tmp_path / "current.db"
+    previous_db = tmp_path / "previous.db"
+    _db(current_db, ["Codeunit 1"], [])
+    _db(previous_db, ["Codeunit 1"], [])
+
+    plan = build_incremental_impact_plan(
+        current_manifest, previous_manifest, current_db, previous_db
+    )
+
+    assert plan["mode"] == "full_invalidation"
+    assert plan["reason"] == "manifest_schema_changed"
+
+
+def test_incremental_plan_invalidates_when_previous_graph_schema_is_incompatible(tmp_path):
+    current_manifest = tmp_path / "current.json"
+    previous_manifest = tmp_path / "previous.json"
+    _manifest(current_manifest, changed=["Codeunit:1"])
+    _manifest(previous_manifest)
+    current_db = tmp_path / "current.db"
+    previous_db = tmp_path / "previous.db"
+    _db(current_db, ["Codeunit 1"], [])
+    with sqlite3.connect(previous_db) as db:
+        db.execute("CREATE TABLE legacy_edges(source TEXT, target TEXT)")
+
+    plan = build_incremental_impact_plan(
+        current_manifest, previous_manifest, current_db, previous_db
+    )
+
+    assert plan["mode"] == "full_invalidation"
+    assert plan["reason"] == "previous_dependency_schema_incompatible"

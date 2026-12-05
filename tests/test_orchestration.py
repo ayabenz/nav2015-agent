@@ -116,6 +116,8 @@ def test_tool_round_limit_stops_repeated_provider_requests(monkeypatch):
     assert result.tool_calls_executed == 1
     assert len(provider.calls) == 2
     assert len(invoked) == 1
+    tool_messages = [m for m in result.messages if m["role"] == "tool"]
+    assert json.loads(tool_messages[-1]["content"])["error"]["code"] == "TOOL_ROUND_LIMIT"
 
 
 @pytest.mark.parametrize(
@@ -160,3 +162,25 @@ def test_orchestrator_invokes_real_agent_tool_contract(tmp_path):
     assert tool_result["status"] == "answered"
     assert tool_result["result"]["intent"] == "symbol_search"
     assert tool_result["result"]["runtime_executed"] is False
+
+
+
+def test_duplicate_tool_call_ids_are_rejected_without_second_dispatch(monkeypatch):
+    invoked = []
+    monkeypatch.setattr(
+        orchestration, "call_tool",
+        lambda name, args: invoked.append(name) or {"status": "success"},
+    )
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(
+            ToolCall("duplicate", "search_symbols", {}),
+            ToolCall("duplicate", "search_symbols", {}),
+        )),
+        AssistantTurn(content="Duplicate call ID was rejected."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Search"}])
+
+    assert invoked == ["search_symbols"]
+    tool_messages = [m for m in result.messages if m["role"] == "tool"]
+    assert json.loads(tool_messages[-1]["content"])["error"]["code"] == "INVALID_TOOL_CALL_ID"

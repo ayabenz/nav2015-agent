@@ -83,10 +83,10 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
     target = _target(question)
     q = question.casefold()
     caller_intent = any(term in q for term in (
-        "siapa memanggil", "dipanggil dari", "caller", "callers", "who calls",
+        "siapa memanggil", "siapa yang memanggil", "dipanggil dari", "caller", "callers", "who calls",
     ))
     callee_intent = any(term in q for term in (
-        "memanggil apa", "memanggil siapa", "callee", "callees", "what does", "calls from",
+        "memanggil apa", "apa yang dipanggil", "memanggil siapa", "callee", "callees", "what does", "calls from",
     ))
     impact_intent = any(term in q for term in ("dampak", "impact", "terpengaruh", "affected"))
     table_intent = any(term in q for term in ("penggunaan", "digunakan", "table usage", "read/write", "akses table"))

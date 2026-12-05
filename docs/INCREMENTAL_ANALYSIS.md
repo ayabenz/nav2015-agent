@@ -69,7 +69,7 @@ The legacy serial workflow remains available for manual recovery, but automatic 
 
 The incremental workflow now preserves the prior run manifest and dependency database before rebuilding the current graph. After the current graph is generated, `nav_ai.incremental` compares the source-object delta with both the previous and current dependency graphs.
 
-The planner walks dependency edges in reverse (dependent/caller objects are invalidated when a referenced object changes). It unions the old and new reverse closures so that both removed relationships and newly introduced relationships are covered. Removed objects remain in the impact evidence even when they no longer exist in the current graph. A missing prior manifest/database or parser-version change produces an explicit full-invalidation plan.
+The planner walks dependency edges in reverse (dependent/caller objects are invalidated when a referenced object changes). It unions the old and new reverse closures so that both removed relationships and newly introduced relationships are covered. Object identity matching is case-insensitive to tolerate NAV object-type casing differences. Removed objects remain in the impact evidence even when they no longer exist in the current graph. A missing prior manifest/database, incompatible manifest or previous graph schema, or parser-version change produces an explicit full-invalidation plan.
 
 The workflow publishes `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json` with:
 - added, changed and removed object identities;

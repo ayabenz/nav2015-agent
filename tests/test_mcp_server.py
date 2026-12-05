@@ -33,7 +33,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert names == {
                     "search_symbols", "get_object_details", "get_procedure_details",
                     "find_callers", "find_callees", "analyze_impact", "get_table_usage",
-                    "explain_condition", "trace_process",
+                    "explain_condition", "trace_process", "list_candidate_results", "get_candidate_result",
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
@@ -44,7 +44,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 )
                 assert not result.is_error
                 payload = result.structured_content
-                assert payload["contract_version"] == "1.0.0"
+                assert payload["contract_version"] == "1.1.0"
                 assert payload["tool_name"] == "search_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False

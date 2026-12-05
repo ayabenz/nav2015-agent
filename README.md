@@ -206,3 +206,18 @@ python -m nav_ai.agent --company datascrip --json "Di mana Table 36 digunakan?"
 ```
 
 MVP ini mendukung pencarian simbol, detail object/procedure, direct callers/callees, transitive CALL impact, dan Table usage. Target object/procedure harus memakai identitas kanonis seperti `Codeunit 80` atau `Codeunit 80.PostItemJnlLine`. Jawaban menyertakan evidence terindeks, confidence sederhana, dan batasan; semua hasil tetap diklasifikasikan sebagai static evidence (`runtime_executed=false`). Belum ada LLM, chat server, percakapan multi-turn, atau evaluasi bahasa alami yang luas. Tahap berikutnya adalah menghubungkan router ini ke antarmuka percakapan dan menguji benchmark pertanyaan NAV nyata.
+
+
+### Source evidence and interactive session
+
+Agent symbol/procedure answers now include a bounded source excerpt and a file/line citation when the indexed source resolves uniquely. It reads the existing company export under `data/input/{company}` (TXT files or ZIP entries); it does not rebuild indexes.
+
+Start an interactive read-only session:
+
+```powershell
+python -m nav_ai.agent --company datascrip --interactive
+```
+
+Ask multiple questions at the `NAV>` prompt and type `exit` to finish. Add `--json` to print structured evidence. Each question is routed independently; this CLI session does not claim conversational memory or LLM reasoning.
+
+A small regression benchmark is maintained at `tests/fixtures/nav_agent_benchmark.json` and verifies expected intent/evidence for seven representative Indonesian NAV questions.

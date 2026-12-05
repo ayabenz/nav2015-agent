@@ -9,7 +9,8 @@ from nav_ai.incremental import build_incremental_impact_plan
 
 def _manifest(path: Path, *, parser_version: str = "p1", schema_version: str = "2.0", added=(), changed=(), removed=()):
     path.write_text(json.dumps({
-        "parser_version": parser_version,\n        "schema_version": schema_version,
+        "parser_version": parser_version,
+        "schema_version": schema_version,
         "summary": {
             "added_objects": list(added),
             "changed_objects": list(changed),
@@ -54,8 +55,10 @@ def test_incremental_plan_uses_old_and_new_reverse_dependency_closure(tmp_path):
         "added": ["Table 99"], "changed": ["Codeunit 10"], "removed": []
     }
     assert set(plan["affected_current_objects"]) == {
-        "Codeunit 10", "Codeunit 20", "Codeunit 30", "Codeunit 40", "Table 99"
+        "Codeunit 10", "Codeunit 20", "Codeunit 40", "Table 99"
     }
+    assert "Codeunit 30" in {item["object"] for item in plan["affected_objects"]}
+    assert "Codeunit 30" not in plan["affected_current_objects"]
     distances = {item["object"]: item["distance"] for item in plan["affected_objects"]}
     assert distances["Codeunit 30"] == 2
     assert distances["Codeunit 40"] == 1

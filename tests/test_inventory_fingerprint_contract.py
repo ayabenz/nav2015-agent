@@ -17,6 +17,7 @@ def test_global_fingerprint_uses_stable_compatibility_anchors():
     assert "src/nav_ai/candidate_results.py" in non_analyzer
     assert "src/nav_ai/orchestration.py" in non_analyzer
     assert "src/nav_ai/conversation.py" in non_analyzer
+    assert "src/nav_ai/grounded_response.py" in non_analyzer
     global_calculator = verifier.split("def calculate_fingerprint")[1].split("def main")[0]
     assert "NON_ANALYZER_MODULES" in global_calculator
 
@@ -32,6 +33,7 @@ def test_autonomous_runner_matches_legacy_compatible_global_fingerprint():
     assert 'path !== "src/nav_ai/incremental.py"' in function
     assert 'path !== "src/nav_ai/orchestration.py"' in function
     assert 'path !== "src/nav_ai/conversation.py"' in function
+    assert 'path !== "src/nav_ai/grounded_response.py"' in function
 
 
 def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
@@ -40,7 +42,7 @@ def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
     end = fingerprint.index("def compute_execution_fingerprint", start)
     function = fingerprint[start:end]
     assert '"candidate_analyzer_code": code_hashes' in function
-    assert 'path.relative_to(root).as_posix() not in {"src/nav_ai/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py"}' in function
+    assert 'path.relative_to(root).as_posix() not in {"src/nav_ai/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py", "src/nav_ai/grounded_response.py"}' in function
     assert "run_candidate_inventory_shard.py" not in function
     assert "datascrip-candidate-inventory-hardened.yml" not in function
     assert "def compute_execution_fingerprint(config: dict)" in fingerprint
@@ -105,6 +107,7 @@ def test_incremental_source_analysis_skips_agent_adapter_only_changes():
     assert '- "!src/nav_ai/candidate_results.py"' in workflow
     assert '- "!src/nav_ai/orchestration.py"' in workflow
     assert '- "!src/nav_ai/conversation.py"' in workflow
+    assert '- "!src/nav_ai/grounded_response.py"' in workflow
     assert '"scripts/verify_inventory_fingerprint.py"' not in workflow
     assert '.github/workflows/nav-incremental-analysis.yml' not in workflow
 

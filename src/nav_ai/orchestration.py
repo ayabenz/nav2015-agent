@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Protocol, Sequence
 
 from .agent_contract import ToolContractError, call_tool, list_tools
+from .grounded_response import build_grounded_response
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,7 @@ class OrchestrationResult:
     tool_calls_executed: int
     tool_rounds: int
     stop_reason: str
+    grounded_response: dict[str, Any] | None = None
 
 
 @dataclass
@@ -101,15 +103,32 @@ def run_turn(
         if not isinstance(turn, AssistantTurn):
             raise TypeError("Provider.complete must return an AssistantTurn")
         if not turn.tool_calls:
-            if turn.content is not None:
-                transcript.append({"role": "assistant", "content": turn.content})
+            grounded = None
+            answer = turn.content
+            if budget.executed:
+                tool_envelopes = []
+                for message in transcript:
+                    if message.get("role") != "tool":
+                        continue
+                    try:
+                        decoded = json.loads(message.get("content", ""))
+                    except (TypeError, json.JSONDecodeError):
+                        continue
+                    if isinstance(decoded, dict):
+                        tool_envelopes.append(decoded)
+                grounded = build_grounded_response(tool_envelopes)
+                # Do not expose an unverified model draft as a NAV conclusion.
+                answer = grounded["answer"]
+            if answer is not None:
+                transcript.append({"role": "assistant", "content": answer})
             return OrchestrationResult(
                 status="success",
-                answer=turn.content,
+                answer=answer,
                 messages=transcript,
                 tool_calls_executed=budget.executed,
                 tool_rounds=rounds,
                 stop_reason="assistant_completed",
+                grounded_response=grounded,
             )
 
         transcript.append({

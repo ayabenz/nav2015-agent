@@ -52,6 +52,7 @@ def test_tool_dispatch_routes_to_expected_deterministic_intent(tmp_path, name, a
         ("search_symbols", {"company": "../outside", "query": "x"}, "company"),
         ("get_object_details", {"company": "demo", "target": "not canonical"}, "canonical NAV identity"),
         ("get_table_usage", {"company": "demo", "target": "Codeunit 80"}, "requires a Table"),
+        ("get_object_details", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "without a procedure"),
         ("get_procedure_details", {"company": "demo", "target": "Codeunit 80"}, "requires an object.procedure"),
     ],
 )

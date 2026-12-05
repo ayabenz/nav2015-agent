@@ -191,6 +191,7 @@ jobs:
               await dispatch(workflows.globalAnalysis);
             }
 
+            // Replace an active candidate run only when its immutable analysis/workflow identity is stale.
             async function dispatchCandidateInventory() {
               const runs = await latestRuns(workflows.inventory);
               const activeStatuses = ["queued", "pending", "in_progress", "waiting", "requested"];

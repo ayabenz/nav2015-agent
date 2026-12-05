@@ -4,7 +4,6 @@ on:
   push:
     branches: [datascrip]
     paths:
-      - "data/input/datascrip/**"
       - "data/input/original/**"
       - "src/nav_ai/parser.py"
       - "src/nav_ai/**"
@@ -70,8 +69,16 @@ jobs:
           FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
 
-      - name: Incremental or full ingestion
-        run: python -m nav_ai.cli ingest datascrip --mode "$ANALYSIS_MODE"
+      - name: Restore verified source-object cache
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
+      - name: Incremental or full ingestion from cached NAV objects
+        run: |
+          test -d "${{ steps.source_object_cache.outputs.cache-dir }}/objects"
+          python -m nav_ai.cli ingest datascrip \
+            --input-dir "${{ steps.source_object_cache.outputs.cache-dir }}/objects" \
+            --mode "$ANALYSIS_MODE"
 
       - name: Rebuild symbol index
         run: python -m nav_ai.search index --company datascrip

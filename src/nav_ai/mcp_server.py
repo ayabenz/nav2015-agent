@@ -1,14 +1,14 @@
 """MCP stdio server exposing the stable NAV Agent tool contract."""
 from __future__ import annotations
 from typing import Any
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from .agent_contract import ToolContractError, call_tool
 
 SERVER_NAME = "nav2015-agent"
 
-def create_server() -> FastMCP:
+def create_server() -> MCPServer:
     """Create the MCP server and register the nine NAV tools."""
-    server = FastMCP(SERVER_NAME)
+    server = MCPServer(SERVER_NAME)
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         try:
             return call_tool(name, arguments)

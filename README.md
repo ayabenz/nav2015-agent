@@ -208,6 +208,12 @@ python -m nav_ai.agent --company datascrip --json "Di mana Table 36 digunakan?"
 MVP ini mendukung pencarian simbol, detail object/procedure, direct callers/callees, transitive CALL impact, dan Table usage. Target object/procedure harus memakai identitas kanonis seperti `Codeunit 80` atau `Codeunit 80.PostItemJnlLine`. Jawaban menyertakan evidence terindeks, confidence sederhana, dan batasan; semua hasil tetap diklasifikasikan sebagai static evidence (`runtime_executed=false`). Belum ada LLM, chat server, percakapan multi-turn, atau evaluasi bahasa alami yang luas. Tahap berikutnya adalah menghubungkan router ini ke antarmuka percakapan dan menguji benchmark pertanyaan NAV nyata.
 
 
+### Versioned agent tool contract
+
+The deterministic Agent Core exposes a provider-neutral, versioned tool contract for future MCP and AI-client adapters. It currently defines nine read-only tools for symbol search, object/procedure details, callers/callees, impact, table usage, condition explanation, and process tracing.
+
+See [NAV Agent Tool Contract](./docs/AGENT_TOOL_CONTRACT.md). The Python API is `nav_ai.agent_contract.list_tools()` and `nav_ai.agent_contract.call_tool(name, arguments)`; current contract version is `1.0.0`. This is the tool boundary only; MCP transport, conversation sessions, and provider-specific orchestration are not implemented yet.
+
 ### Source evidence and interactive session
 
 Agent symbol/procedure answers now include a bounded source excerpt and a file/line citation when the indexed source resolves uniquely. It reads the existing company export under `data/input/{company}` (TXT files or ZIP entries); it does not rebuild indexes.

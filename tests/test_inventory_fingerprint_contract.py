@@ -97,3 +97,6 @@ def test_incremental_source_analysis_skips_agent_adapter_only_changes():
     workflow = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
     assert '- "src/nav_ai/**"' in workflow
     assert '- "!src/nav_ai/agent.py"' in workflow
+    assert '- "!src/nav_ai/agent_contract.py"' in workflow
+    assert '- "!src/nav_ai/candidate_results.py"' in workflow
+    assert '.github/workflows/nav-incremental-analysis.yml' not in workflow

@@ -36,14 +36,47 @@ if (operation === "restore") {
   const matchedKey = await restoreCache([cachePath], key);
   process.stdout.write(matchedKey ? "HIT\n" : "MISS\n");
 } else {
-  try {
-    await saveCache([cachePath], key);
-  } catch (error) {
-    if (error?.name === "CacheAlreadyExistsError") {
-      process.stdout.write("EXISTS\n");
-      process.exit(0);
+  // @actions/cache deliberately treats many backend failures as best-effort:
+  // it logs the HTTP error and returns -1 instead of throwing. Never interpret
+  // a resolved Promise as a successful save; require a cache ID or a confirmed
+  // exact-key entry. Retry transient service failures with bounded backoff.
+  let saved = false;
+  let alreadyExists = false;
+  const retryDelaysMs = [2000, 4000, 8000, 16000, 30000];
+  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt += 1) {
+    try {
+      const cacheId = await saveCache([cachePath], key);
+      if (Number.isInteger(cacheId) && cacheId >= 0) {
+        saved = true;
+        process.stdout.write(`CACHE_SAVE_ACCEPTED id=${cacheId} attempt=${attempt + 1}\n`);
+        break;
+      }
+    } catch (error) {
+      if (error?.name === "CacheAlreadyExistsError") {
+        alreadyExists = true;
+        break;
+      }
+      throw error;
     }
-    throw error;
+
+    // Another concurrent run may have completed the same exact key while this
+    // attempt was saving. lookupOnly avoids extracting over the candidate output.
+    const existingKey = await restoreCache([cachePath], key, [], { lookupOnly: true });
+    if (existingKey === key) {
+      alreadyExists = true;
+      process.stdout.write(`CACHE_ALREADY_EXISTS key=${existingKey}\n`);
+      break;
+    }
+
+    if (attempt < retryDelaysMs.length) {
+      const delay = retryDelaysMs[attempt];
+      process.stdout.write(`CACHE_SAVE_RETRY attempt=${attempt + 1} next_delay_ms=${delay}\n`);
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, delay));
+    }
+  }
+
+  if (!saved && !alreadyExists) {
+    throw new Error(`CACHE_SAVE_EXHAUSTED: unable to save or find exact key after ${retryDelaysMs.length + 1} attempts`);
   }
 
   // Cache version includes the exact path list. Restore with the same path

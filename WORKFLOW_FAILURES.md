@@ -118,3 +118,14 @@ A historical failure remains recorded. It is considered superseded only when a l
 - The stale run `47492057564` was cancelled after the replacement guard dispatched `47492686957`. Six shards had completed before cancellation; their outputs are under the stale fingerprint and must not be reused.
 - Replacement prepare selected exact Global Analysis fingerprint `421507523a...`, validated 648 candidate artifacts, and scheduled zero pending candidates.
 - The zero-work aggregate is still downloading reusable ZIPs; final aggregate validation remains pending.
+
+
+## 2026-12-05 — Mixed ZIP/registry aggregate failure resolved
+
+- Original failure [47492686957](https://github.com/ayabenz/nav2015-agent/actions/runs/47492686957): summary builder required one ZIP per candidate and failed on Page 1308 because 137 completed candidates were represented by durable registry/report records without ZIPs.
+- Fix: when ZIP coverage is incomplete, reuse the prior consolidated summary only after exact fingerprint/schema/coverage checks, 785 completed registry records, exact prior-summary row coverage, matching trace statuses/report paths, safe and existing report files, uniqueness of any present ZIP, and ZIP-vs-registry trace-status agreement.
+- Tests added for mixed ZIP/registry reuse and rejection of a present ZIP whose trace status conflicts with registry. NAV Agent Tests [47493433823](https://github.com/ayabenz/nav2015-agent/actions/runs/47493433823): **309 passed, 1 skipped**.
+- Hardened rerun [47493625221](https://github.com/ayabenz/nav2015-agent/actions/runs/47493625221): success; 648/648 ZIPs downloaded and checksum-verified, 137 no-ZIP candidates accepted only through validated registry/report evidence, summary build and registry commit succeeded.
+- Final result: 785/785 complete, 0 remaining, 785 summary rows, 0 trace/manifest mismatches. The aggregate failure is closed.
+- This does not close selective candidate execution or its full-vs-incremental equivalence requirement.
+

@@ -176,3 +176,20 @@ The two cleanup workflows inspected here operate on **GitHub Actions artifacts**
 - Markdown/CSV internal links and generated path composition have not been exhaustively resolved.
 
 The inventory has been updated only where a concrete producer declaration was established for `reports/datascrip/ownership/`; its status is PARTIAL, not fully confirmed. No report files were moved or deleted, and no workflow or application code was changed.
+
+
+## Focused test-reference pass
+
+Inspected the focused test modules for candidate results, candidate inventory, MCP candidate access, candidate merge/matrix planning, runtime validation, and incremental-analysis contracts. These tests corroborate the following path relationships:
+
+- `tests/test_candidate_inventory_summary.py` creates and validates `candidate_manifest.json`, candidate Markdown reports, and both summary formats under the business-process report directory. It also exercises reuse behavior for an existing summary.
+- `tests/test_merge_candidate_results.py` asserts that the merge workflow writes `reports/datascrip/business_process/candidate_manifest.json`.
+- `tests/test_plan_candidate_matrix.py` asserts candidate report generation under `reports/datascrip/business_process/candidates/` from the persisted candidate manifest.
+- `tests/test_mcp_candidate_results.py` tests MCP candidate-result reads from a supplied results directory. Combined with the server default path in `src/nav_ai/mcp_server.py`, this verifies the MCP read contract is not merely an unused artifact.
+- `tests/test_candidate_results.py` exercises manifest-backed candidate-result parsing independently of the MCP layer.
+
+The focused test pass strengthens the candidate-results KEEP decision. It does not establish retention policy for individual candidate reports or prove all other domain report folders are consumed.
+
+### Verification boundary
+
+These were source inspections of test definitions, not test executions. No tests, workflows, or report-generation jobs were run as part of this documentation-only audit, to avoid triggering unrelated analysis/validation rebuilds.

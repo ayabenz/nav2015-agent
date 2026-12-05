@@ -24,7 +24,7 @@ REFERENCE_PATTERNS = {
 def source_texts(path: Path):
     if path.is_dir():
         import json
-        manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+        manifest = json.loads((path.parent / "manifest.json").read_text(encoding="utf-8"))
         for record in manifest["objects"]:
             yield str(record["source_member"]), (path / record["path"]).read_text(encoding="utf-8")
     elif path.suffix.lower() == ".zip":

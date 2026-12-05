@@ -12,6 +12,7 @@ on:
       - "!src/nav_ai/candidate_results.py"
       - "!src/nav_ai/mcp_server.py"
       - "!src/nav_ai/orchestration.py"
+      - "!src/nav_ai/conversation.py"
       - "pyproject.toml"
       - "scripts/manage_analysis_report_cache.py"
   workflow_dispatch:

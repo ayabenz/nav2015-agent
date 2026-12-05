@@ -34,6 +34,32 @@ def test_tool_catalog_is_versioned_and_has_strict_schemas():
 )
 def test_tool_dispatch_routes_to_expected_deterministic_intent(tmp_path, name, arguments, intent):
     data_dir = _indexes(tmp_path)
+    if name == "explain_condition":
+        source = """OBJECT Codeunit 80 Sales-Post
+{
+  OBJECT-PROPERTIES
+  {
+  }
+  CODE
+  {
+    PROCEDURE PostItemJnlLine()
+    BEGIN
+      IF TRUE THEN
+        MESSAGE('posting');
+    END;
+  }
+}
+"""
+        source_path = data_dir / "input" / "demo" / "Codeunit_80.txt"
+        source_path.write_text(source, encoding="utf-8")
+        lines = source.splitlines()
+        procedure_line = next(i for i, line in enumerate(lines, 1) if "PROCEDURE PostItemJnlLine" in line)
+        import sqlite3
+        with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+            db.execute(
+                "UPDATE symbols SET source_file=?,line=?,line_end=? WHERE name=?",
+                ("Codeunit_80.txt", procedure_line, len(lines), "PostItemJnlLine"),
+            )
     result = agent_contract.call_tool(name, {**arguments, "data_dir": str(data_dir)})
     assert result["contract_version"] == agent_contract.CONTRACT_VERSION
     assert result["tool_name"] == name

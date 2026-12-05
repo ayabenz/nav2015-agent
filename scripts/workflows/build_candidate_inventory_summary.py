@@ -272,12 +272,12 @@ def build_inventory_summary(
         if candidate_results_dir.is_dir()
         else []
     )
-    if not available_zips:
+    if len(available_zips) < total:
         json_path = output_dir / "candidate_inventory_summary.json"
         markdown_path = output_dir / "candidate_inventory_summary.md"
         if not json_path.is_file() or not markdown_path.is_file():
             raise ValueError(
-                "Candidate result ZIPs are unavailable and no prior consolidated "
+                "Candidate ZIP coverage is incomplete and no prior consolidated "
                 "summary exists for safe reuse"
             )
         previous = json.loads(json_path.read_text(encoding="utf-8"))
@@ -290,7 +290,7 @@ def build_inventory_summary(
             or int(previous.get("remaining_candidate_count", -1)) != 0
         ):
             raise ValueError(
-                "Candidate result ZIPs are unavailable and the prior summary "
+                "Candidate ZIP coverage is incomplete and the prior summary "
                 "does not match the complete current fingerprints/coverage"
             )
         previous_rows = previous.get("candidates", [])
@@ -324,15 +324,35 @@ def build_inventory_summary(
                 raise ValueError(
                     f"{candidate_id}: prior summary report is missing or unsafe"
                 )
+
+            # ZIPs may be absent for registry-backed candidates, but any ZIP
+            # that is present must be unique and agree with the same registry.
+            candidate_matches = list(
+                candidate_results_dir.rglob(f"{_slug(candidate_id)}.zip")
+            ) if candidate_results_dir.is_dir() else []
+            if len(candidate_matches) > 1:
+                raise ValueError(
+                    f"{candidate_id}: expected at most one reusable/current candidate ZIP; "
+                    f"found {len(candidate_matches)}"
+                )
+            if candidate_matches:
+                trace = _read_trace(candidate_matches[0], candidate_id)
+                zip_status = str(trace.get("status") or "unknown")
+                registry_status = str(record.get("trace_status") or "unknown")
+                if zip_status != registry_status:
+                    raise ValueError(
+                        f"{candidate_id}: ZIP trace status {zip_status} does not match "
+                        f"candidate registry status {registry_status}"
+                    )
         previous["source_sha"] = manifest.get("source_sha")
         json_path.write_text(
             json.dumps(previous, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         print(
-            "Reused the existing consolidated summary: no candidate ZIPs remain, "
-            "but its fingerprints, 100% candidate coverage, registry statuses, "
-            "and report files were verified.",
+            "Reused the existing consolidated summary because candidate ZIP coverage "
+            "is incomplete; fingerprints, 100% candidate coverage, registry statuses, "
+            "report files, and every ZIP that was present were verified.",
             flush=True,
         )
         return previous

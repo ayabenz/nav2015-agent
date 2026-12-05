@@ -104,7 +104,8 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     (global_dir / "candidate_catalog.json").write_bytes(catalog_bytes)
     (global_dir / "manifest.json").write_text(json.dumps({
         "complete": True,
-        "source_fingerprint": "fingerprint-1",
+        "source_fingerprint": "source-only-fingerprint-1",
+        "global_analysis_fingerprint": "fingerprint-1",
         "files": {"candidate_catalog.json": hashlib.sha256(catalog_bytes).hexdigest()},
     }), encoding="utf-8")
 
@@ -213,7 +214,8 @@ def test_build_inventory_summary_reuses_verified_summary_when_candidate_zips_are
     (global_dir / "manifest.json").write_text(
         json.dumps({
             "complete": True,
-            "source_fingerprint": fingerprint,
+            "source_fingerprint": "source-only-" + fingerprint,
+            "global_analysis_fingerprint": fingerprint,
             "files": {
                 "candidate_catalog.json": hashlib.sha256(catalog_bytes).hexdigest()
             },

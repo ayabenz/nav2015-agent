@@ -108,7 +108,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854102` — `EXIT(InteractTmplCode);`
+  - Evidence: `AllObjects.txt:380` — `EXIT(InteractTmplCode);`
 
 ---
 
@@ -136,33 +136,33 @@
 **Source-level effects by branch**
 
 - **exit** — IF (InteractTmplCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853987` — `EXIT;`
+  - Evidence: `AllObjects.txt:265` — `EXIT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853989` — `InteractTmpl.GET(InteractTmplCode);`
+  - Evidence: `AllObjects.txt:267` — `InteractTmpl.GET(InteractTmplCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853991` — `InteractTmplLanguage.SETRANGE("Interaction Template Code",InteractTmplCode);`
+  - Evidence: `AllObjects.txt:269` — `InteractTmplLanguage.SETRANGE("Interaction Template Code",InteractTmplCode);`
 - **error** — IF (InteractTmplLanguage.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853993` — `ERROR(Text003,InteractTmplCode,InteractTmplLanguage."Language Code");`
+  - Evidence: `AllObjects.txt:271` — `ERROR(Text003,InteractTmplCode,InteractTmplLanguage."Language Code");`
 - **exit** — IF (NOT FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854014` — `EXIT;`
+  - Evidence: `AllObjects.txt:292` — `EXIT;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854017-2854020` — `DATABASE::Contact:
+  - Evidence: `AllObjects.txt:295-298` — `DATABASE::Contact:
           BEGIN
             IF NOT Cont.GET(AccountNo) THEN
               EXIT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854017-2854020` — `DATABASE::Contact:
+  - Evidence: `AllObjects.txt:295-298` — `DATABASE::Contact:
           BEGIN
             IF NOT Cont.GET(AccountNo) THEN
               EXIT;`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854032` — `SegLine.VALIDATE("Contact No.",ContNo);`
+  - Evidence: `AllObjects.txt:310` — `SegLine.VALIDATE("Contact No.",ContNo);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854038` — `SegLine.INSERT;`
+  - Evidence: `AllObjects.txt:316` — `SegLine.INSERT;`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854039` — `SegLine.VALIDATE("Interaction Template Code",InteractTmpl.Code);`
+  - Evidence: `AllObjects.txt:317` — `SegLine.VALIDATE("Interaction Template Code",InteractTmpl.Code);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854042` — `SegLine.MODIFY;`
+  - Evidence: `AllObjects.txt:320` — `SegLine.MODIFY;`
 
 ---
 
@@ -178,9 +178,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (LanguageCode <> '') THEN → IF (GET(LanguageCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:727` — `EXIT("Windows Language ID");`
+  - Evidence: `AllObjects.txt:55` — `EXIT("Windows Language ID");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:729` — `EXIT("Windows Language ID");`
+  - Evidence: `AllObjects.txt:57` — `EXIT("Windows Language ID");`
 
 ---
 
@@ -203,9 +203,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (CountryCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2792330` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:38` — `GLSetup.GET;`
 - **record_lookup** — IF (CountryCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2792335` — `Country.GET(CountryCode);`
+  - Evidence: `AllObjects.txt:43` — `Country.GET(CountryCode);`
 
 ---
 
@@ -233,35 +233,35 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853886` — `CampaignEntry.SETCURRENTKEY("Campaign No.",Date,"Document Type");`
+  - Evidence: `AllObjects.txt:164` — `CampaignEntry.SETCURRENTKEY("Campaign No.",Date,"Document Type");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853887` — `CampaignEntry.SETRANGE("Document Type",SegLine."Document Type");`
+  - Evidence: `AllObjects.txt:165` — `CampaignEntry.SETRANGE("Document Type",SegLine."Document Type");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853888` — `CampaignEntry.SETRANGE("Campaign No.",SegLine."Campaign No.");`
+  - Evidence: `AllObjects.txt:166` — `CampaignEntry.SETRANGE("Campaign No.",SegLine."Campaign No.");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853889` — `CampaignEntry.SETRANGE("Segment No.",SegLine."Segment No.");`
+  - Evidence: `AllObjects.txt:167` — `CampaignEntry.SETRANGE("Segment No.",SegLine."Segment No.");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN → IF (CampaignEntry.FINDFIRST) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853893` — `CampaignEntry.RESET;`
+  - Evidence: `AllObjects.txt:171` — `CampaignEntry.RESET;`
 - **record_write** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN → IF (CampaignEntry.FINDFIRST) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853901` — `CampaignEntry.INSERT;`
+  - Evidence: `AllObjects.txt:179` — `CampaignEntry.INSERT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853920` — `MarketingSetup.GET;`
+  - Evidence: `AllObjects.txt:198` — `MarketingSetup.GET;`
 - **record_filter** — IF (SegLine."Line No." = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853931` — `InteractLogEntry.RESET;`
+  - Evidence: `AllObjects.txt:209` — `InteractLogEntry.RESET;`
 - **record_write** — IF (SegLine."Line No." = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853942` — `InteractLogEntry.INSERT`
+  - Evidence: `AllObjects.txt:220` — `InteractLogEntry.INSERT`
 - **record_lookup** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853944` — `InteractLogEntry.GET(SegLine."Line No.");`
+  - Evidence: `AllObjects.txt:222` — `InteractLogEntry.GET(SegLine."Line No.");`
 - **record_write** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853947` — `InteractLogEntry.MODIFY;`
+  - Evidence: `AllObjects.txt:225` — `InteractLogEntry.MODIFY;`
 - **record_filter** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853948` — `InterLogEntryCommentLine.SETRANGE("Entry No.",InteractLogEntry."Entry No.");`
+  - Evidence: `AllObjects.txt:226` — `InterLogEntryCommentLine.SETRANGE("Entry No.",InteractLogEntry."Entry No.");`
 - **record_write** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853949` — `InterLogEntryCommentLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:227` — `InterLogEntryCommentLine.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853957` — `InterLogEntryCommentLine.INSERT;`
+  - Evidence: `AllObjects.txt:235` — `InterLogEntryCommentLine.INSERT;`
 - **record_write** — IF (Deliver AND (SegLine."Correspondence Type" <> 0) AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853968` — `DeliverySorterTemp.INSERT;`
+  - Evidence: `AllObjects.txt:246` — `DeliverySorterTemp.INSERT;`
 
 ---
 
@@ -270,27 +270,27 @@
 ### Codeunit 5051.FindInteractTmplCode
 
 IF condition: InteractionTmplSetup.GET
-- Source: AllObjects.txt:2854049
+- Source: AllObjects.txt:327
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: InteractionTmplSetup.GET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: DocumentType
-- Source: AllObjects.txt:2854050
+- Source: AllObjects.txt:328
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5051.LogDocument
 
 IF condition: InteractTmplCode = ''
-- Source: AllObjects.txt:2853986
+- Source: AllObjects.txt:264
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - InteractTmplCode := FindInteractTmplCode(DocumentType) (source line 2853985)
+    - InteractTmplCode := FindInteractTmplCode(DocumentType) (source line 263)
       - Upstream DocumentType has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InteractTmplLanguage.FINDFIRST
-- Source: AllObjects.txt:2853992
+- Source: AllObjects.txt:270
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True
     - Unresolved incoming values: InteractTmplLanguage.FINDFIRST
@@ -299,7 +299,7 @@ IF condition: InteractTmplLanguage.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Description = ''
-- Source: AllObjects.txt:2853995
+- Source: AllObjects.txt:273
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True
     - Unresolved incoming values: Description
@@ -311,12 +311,12 @@ IF condition: Description = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccountTableNo
-- Source: AllObjects.txt:2853998
+- Source: AllObjects.txt:276
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FINDFIRST
-- Source: AllObjects.txt:2854013
+- Source: AllObjects.txt:291
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True -> IF (Description = '') = True -> CASE AccountTableNo IN (DATABASE::Customer)
     - Unresolved incoming values: FINDFIRST
@@ -328,7 +328,7 @@ IF condition: NOT FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalespersonCode = ''
-- Source: AllObjects.txt:2854021
+- Source: AllObjects.txt:299
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True -> IF (Description = '') = True -> CASE AccountTableNo IN (DATABASE::Customer) -> IF (NOT FINDFIRST) = True
     - Unresolved incoming values: SalespersonCode
@@ -340,7 +340,7 @@ IF condition: SalespersonCode = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CampaignNo <> ''
-- Source: AllObjects.txt:2854040
+- Source: AllObjects.txt:318
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True -> IF (Description = '') = True -> CASE AccountTableNo IN (DATABASE::Customer) -> IF (NOT FINDFIRST) = True -> IF (SalespersonCode = '') = True
     - Unresolved incoming values: CampaignNo
@@ -354,13 +354,13 @@ IF condition: CampaignNo <> ''
 ### Table 8.GetLanguageID
 
 IF condition: LanguageCode <> ''
-- Source: AllObjects.txt:725
+- Source: AllObjects.txt:53
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LanguageCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GET(LanguageCode)
-- Source: AllObjects.txt:726
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LanguageCode <> '') = True
     - Unresolved incoming values: LanguageCode
@@ -369,27 +369,27 @@ IF condition: GET(LanguageCode)
 ### Codeunit 365.FormatAddr
 
 IF condition: CountryCode = ''
-- Source: AllObjects.txt:2792329
+- Source: AllObjects.txt:37
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CountryCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Country."Contact Address Format"
-- Source: AllObjects.txt:2792337
+- Source: AllObjects.txt:45
 - Table field references:
   - Country -> Table 9 (Country/Region).Contact Address Format [Field 9, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Country."Address Format"
-- Source: AllObjects.txt:2792378
+- Source: AllObjects.txt:86
 - Table field references:
   - Country -> Table 9 (Country/Region).Address Format [Field 8, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ContLineNo < PostCodeCityLineNo
-- Source: AllObjects.txt:2792390
+- Source: AllObjects.txt:98
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CountryCode = '') = False -> CASE Country."Contact Address Format" unmatched -> CASE Country."Address Format" IN (Country."Address Format"::"Blank Line+Post Code+City")
     - Unresolved incoming values: ContLineNo, PostCodeCityLineNo
@@ -398,13 +398,13 @@ IF condition: ContLineNo < PostCodeCityLineNo
 ### Codeunit 5051.LogInteraction
 
 IF condition: NOT Postponed
-- Source: AllObjects.txt:2853882
+- Source: AllObjects.txt:160
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Postponed
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (SegLine."Campaign No." <> '') AND (NOT Postponed)
-- Source: AllObjects.txt:2853884
+- Source: AllObjects.txt:162
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Campaign No. [Field 4, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -415,7 +415,7 @@ IF condition: (SegLine."Campaign No." <> '') AND (NOT Postponed)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CampaignEntry.FINDFIRST
-- Source: AllObjects.txt:2853890
+- Source: AllObjects.txt:168
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Postponed) = True -> IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True
     - Unresolved incoming values: CampaignEntry.FINDFIRST
@@ -424,7 +424,7 @@ IF condition: CampaignEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CampaignEntry.FINDLAST
-- Source: AllObjects.txt:2853894
+- Source: AllObjects.txt:172
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Postponed) = True -> IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True -> IF (CampaignEntry.FINDFIRST) = False
     - Unresolved incoming values: CampaignEntry.FINDLAST
@@ -433,7 +433,7 @@ IF condition: CampaignEntry.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AttachmentTemp.Attachment.HASVALUE
-- Source: AllObjects.txt:2853906
+- Source: AllObjects.txt:184
 - Table field references:
   - AttachmentTemp -> Table 5062 (Attachment).Attachment [Field 2, BLOB]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -447,7 +447,7 @@ IF condition: AttachmentTemp.Attachment.HASVALUE
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")
-- Source: AllObjects.txt:2853909
+- Source: AllObjects.txt:187
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Line No. [Field 2, Integer]
   - SegLine -> Table 5077 (Segment Line).Attachment No. [Field 10, Integer]
@@ -462,7 +462,7 @@ IF condition: (SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File"
-- Source: AllObjects.txt:2853921
+- Source: AllObjects.txt:199
 - Table field references:
   - MarketingSetup -> Table 5079 (Marketing Setup).Attachment Storage Type [Field 35, Option]
 - Option member: Attachment Storage Type::Disk File - resolved; allowed values: Embedded, Disk File
@@ -477,7 +477,7 @@ IF condition: MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachm
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Attachment."No." <> 0
-- Source: AllObjects.txt:2853922
+- Source: AllObjects.txt:200
 - Table field references:
   - Attachment -> Table 5062 (Attachment).No. [Field 1, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -491,22 +491,22 @@ IF condition: Attachment."No." <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FileName <> ''
-- Source: AllObjects.txt:2853924
+- Source: AllObjects.txt:202
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True -> IF (CampaignEntry.FINDFIRST) = True -> IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True
-    - FileName := Attachment.ConstDiskFileName (source line 2853923)
+    - FileName := Attachment.ConstDiskFileName (source line 201)
       - Upstream Attachment.ConstDiskFileName has no tracked assignment on this path
   - Incoming path 2: IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True -> IF (CampaignEntry.FINDFIRST) = True -> IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True
-    - FileName := Attachment.ConstDiskFileName (source line 2853923)
+    - FileName := Attachment.ConstDiskFileName (source line 201)
       - Upstream Attachment.ConstDiskFileName has no tracked assignment on this path
   - Incoming path 3: IF (CampaignEntry.FINDFIRST) = False -> IF (CampaignEntry.FINDLAST) = True -> IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True
-    - FileName := Attachment.ConstDiskFileName (source line 2853923)
+    - FileName := Attachment.ConstDiskFileName (source line 201)
       - Upstream Attachment.ConstDiskFileName has no tracked assignment on this path
   - 21 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SegLine."Line No." = 0
-- Source: AllObjects.txt:2853930
+- Source: AllObjects.txt:208
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Line No. [Field 2, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -520,7 +520,7 @@ IF condition: SegLine."Line No." = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InteractLogEntry.FINDLAST
-- Source: AllObjects.txt:2853933
+- Source: AllObjects.txt:211
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True -> IF (FileName <> '') = True -> IF (SegLine."Line No." = 0) = True
     - Unresolved incoming values: InteractLogEntry.FINDLAST
@@ -532,7 +532,7 @@ IF condition: InteractLogEntry.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InterLogEntryCommentLineTmp.FINDSET
-- Source: AllObjects.txt:2853952
+- Source: AllObjects.txt:230
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: InterLogEntryCommentLineTmp.FINDSET
@@ -544,7 +544,7 @@ IF condition: InterLogEntryCommentLineTmp.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Deliver AND (SegLine."Correspondence Type" <> 0) AND (NOT Postponed)
-- Source: AllObjects.txt:2853960
+- Source: AllObjects.txt:238
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Correspondence Type [Field 6, Option]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated

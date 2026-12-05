@@ -47,25 +47,25 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253524` — `tmpAPT.RESET;`
+  - Evidence: `AllObjects.txt:267` — `tmpAPT.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253525` — `tmpAPT.DELETEALL;`
+  - Evidence: `AllObjects.txt:268` — `tmpAPT.DELETEALL;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253529` — `tPL.RESET;`
+  - Evidence: `AllObjects.txt:272` — `tPL.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253530` — `tPL.SETCURRENTKEY("No.", "No. Karton");`
+  - Evidence: `AllObjects.txt:273` — `tPL.SETCURRENTKEY("No.", "No. Karton");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253531` — `tPL.SETRANGE("No.", pDocNo);`
+  - Evidence: `AllObjects.txt:274` — `tPL.SETRANGE("No.", pDocNo);`
 - **record_filter** — IF (tPL.FINDSET(FALSE, FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253534-2253536` — `REPEAT
+  - Evidence: `AllObjects.txt:277-279` — `REPEAT
 
         tmpAPT.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253538` — `tmpAPT.SETRANGE(Text50_4, tPL."No. Karton");`
+  - Evidence: `AllObjects.txt:281` — `tmpAPT.SETRANGE(Text50_4, tPL."No. Karton");`
 - **record_write** — IF (tmpAPT.FINDFIRST AND (tPL."No. Karton" <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253551` — `tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:294` — `tmpAPT.INSERT;`
 - **record_write** — IF (tmpAPT.FINDFIRST AND (tPL."No. Karton" <> '')) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2253574` — `tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:317` — `tmpAPT.INSERT;`
 
 ---
 
@@ -74,12 +74,12 @@
 ### Report 50198.GenerateDetail
 
 IF condition: tPL.FINDSET(FALSE, FALSE)
-- Source: AllObjects.txt:2253533
+- Source: AllObjects.txt:276
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: tmpAPT.FINDFIRST AND (tPL."No. Karton" <> '')
-- Source: AllObjects.txt:2253540
+- Source: AllObjects.txt:283
 - Table field references:
   - tPL -> Table 50026 (Packing List Line).No. Karton [Field 17, Text30]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated

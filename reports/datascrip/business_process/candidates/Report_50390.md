@@ -54,11 +54,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2599306` — `STBUHeader.FIND;`
+  - Evidence: `AllObjects.txt:232` — `STBUHeader.FIND;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2599308` — `STBUHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:234` — `STBUHeader.MODIFY;`
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2599309` — `COMMIT;`
+  - Evidence: `AllObjects.txt:235` — `COMMIT;`
 
 ---
 
@@ -74,7 +74,7 @@
 **Source-level effects by branch**
 
 - **object_run** — IF ("Recalculate Invoice Disc.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763268` — `CODEUNIT.RUN(CODEUNIT::"Purch - Calc Disc. By Type",TempPurchaseLine);`
+  - Evidence: `AllObjects.txt:194` — `CODEUNIT.RUN(CODEUNIT::"Purch - Calc Disc. By Type",TempPurchaseLine);`
 
 ---
 
@@ -90,7 +90,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1195830` — `EXIT(strTgl);`
+  - Evidence: `AllObjects.txt:1515` — `EXIT(strTgl);`
 
 ---
 
@@ -112,9 +112,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (PurchaseHeader.GET(TempCurrentPurchaseLine."Document Type",TempCurrentPurchaseLine."Document No.")) THEN → IF (PreviousTotalPurchaseHeader."No." <> TempCurrentPurchaseLine."Document No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763255` — `PreviousTotalPurchaseHeader.GET(TempCurrentPurchaseLine."Document Type",TempCurrentPurchaseLine."Document No.");`
+  - Evidence: `AllObjects.txt:181` — `PreviousTotalPurchaseHeader.GET(TempCurrentPurchaseLine."Document Type",TempCurrentPurchaseLine."Document No.");`
 - **record_calculation** — IF (PurchaseHeader.GET(TempCurrentPurchaseLine."Document Type",TempCurrentPurchaseLine."Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763256` — `PreviousTotalPurchaseHeader.CALCFIELDS(Amount,"Amount Including VAT");`
+  - Evidence: `AllObjects.txt:182` — `PreviousTotalPurchaseHeader.CALCFIELDS(Amount,"Amount Including VAT");`
 
 ---
 
@@ -130,7 +130,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1195849` — `EXIT (st)`
+  - Evidence: `AllObjects.txt:1534` — `EXIT (st)`
 
 ---
 
@@ -139,14 +139,14 @@
 ### Codeunit 57.PurchaseRedistributeInvoiceDiscountAmounts
 
 IF condition: "Recalculate Invoice Disc."
-- Source: AllObjects.txt:2763267
+- Source: AllObjects.txt:193
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 57.PurchaseCalculateTotalsWithInvoiceRounding
 
 IF condition: PurchaseHeader.GET(TempCurrentPurchaseLine."Document Type",TempCurrentPurchaseLine."Document No.")
-- Source: AllObjects.txt:2763247
+- Source: AllObjects.txt:173
 - Table field references:
   - TempCurrentPurchaseLine -> Table 39 (Purchase Line).Document Type [Field 1, Option]
   - TempCurrentPurchaseLine -> Table 39 (Purchase Line).Document No. [Field 3, Code20]
@@ -155,7 +155,7 @@ IF condition: PurchaseHeader.GET(TempCurrentPurchaseLine."Document Type",TempCur
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PreviousTotalPurchaseHeader."No." <> TempCurrentPurchaseLine."Document No."
-- Source: AllObjects.txt:2763254
+- Source: AllObjects.txt:180
 - Table field references:
   - PreviousTotalPurchaseHeader -> Table 38 (Purchase Header).No. [Field 3, Code20]
   - TempCurrentPurchaseLine -> Table 39 (Purchase Line).Document No. [Field 3, Code20]

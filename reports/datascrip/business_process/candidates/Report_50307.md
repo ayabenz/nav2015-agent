@@ -50,11 +50,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2382446` — `STBUHeader.FIND;`
+  - Evidence: `AllObjects.txt:222` — `STBUHeader.FIND;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2382448` — `STBUHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:224` — `STBUHeader.MODIFY;`
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2382449` — `COMMIT;`
+  - Evidence: `AllObjects.txt:225` — `COMMIT;`
 
 ---
 

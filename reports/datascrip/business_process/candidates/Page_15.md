@@ -40,7 +40,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3051610` — `EXIT(SelectionFilterManagement.GetSelectionFilterForLocation(Loc));`
+  - Evidence: `AllObjects.txt:140` — `EXIT(SelectionFilterManagement.GetSelectionFilterForLocation(Loc));`
 
 ---
 
@@ -56,7 +56,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762369` — `EXIT(GetSelectionFilter(RecRef,Location.FIELDNO(Code)));`
+  - Evidence: `AllObjects.txt:113` — `EXIT(GetSelectionFilter(RecRef,Location.FIELDNO(Code)));`
 
 ---
 
@@ -72,13 +72,13 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762286` — `TempRecRefCount := TempRecRef.COUNT;`
+  - Evidence: `AllObjects.txt:30` — `TempRecRefCount := TempRecRef.COUNT;`
 - **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762288` — `TempRecRef.FIND('-');`
+  - Evidence: `AllObjects.txt:32` — `TempRecRef.FIND('-');`
 - **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762292` — `RecRef.FIND;`
+  - Evidence: `AllObjects.txt:36` — `RecRef.FIND;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762323` — `EXIT(SelectionFilter);`
+  - Evidence: `AllObjects.txt:67` — `EXIT(SelectionFilter);`
 
 ---
 
@@ -87,29 +87,29 @@
 ### Codeunit 46.GetSelectionFilter
 
 IF condition: TempRecRefCount > 0
-- Source: AllObjects.txt:2762287
+- Source: AllObjects.txt:31
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - TempRecRefCount := TempRecRef.COUNT (source line 2762286)
+    - TempRecRefCount := TempRecRef.COUNT (source line 30)
       - Upstream TempRecRef.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT TempRecRef.FIND
-- Source: AllObjects.txt:2762303
+- Source: AllObjects.txt:47
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True
     - Unresolved incoming values: TempRecRef.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempRecRefCount = 0
-- Source: AllObjects.txt:2762310
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False
-    - TempRecRefCount := TempRecRefCount - 1 (source line 2762309)
-      - Depends on TempRecRefCount assigned TempRecRefCount - 1 at line 2762309
+    - TempRecRefCount := TempRecRefCount - 1 (source line 53)
+      - Depends on TempRecRefCount assigned TempRecRefCount - 1 at line 53
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SelectionFilter <> ''
-- Source: AllObjects.txt:2762314
+- Source: AllObjects.txt:58
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True
     - Unresolved incoming values: SelectionFilter
@@ -120,23 +120,23 @@ IF condition: SelectionFilter <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FirstRecRef = LastRecRef
-- Source: AllObjects.txt:2762316
+- Source: AllObjects.txt:60
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True
     - Unresolved incoming values: FirstRecRef, LastRecRef
   - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True
-    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 2762308)
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
       - Upstream FieldRef.VALUE has no tracked assignment on this path
     - Unresolved incoming values: FirstRecRef
   - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True
-    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 2762308)
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
       - Upstream FieldRef.VALUE has no tracked assignment on this path
     - Unresolved incoming values: FirstRecRef
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempRecRefCount > 0
-- Source: AllObjects.txt:2762320
+- Source: AllObjects.txt:64
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
     - Unresolved incoming values: TempRecRefCount

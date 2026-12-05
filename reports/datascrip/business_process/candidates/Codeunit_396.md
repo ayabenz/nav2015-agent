@@ -52,9 +52,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797355` — `NoSeries.GET(NoSeriesCode);`
+  - Evidence: `AllObjects.txt:551` — `NoSeries.GET(NoSeriesCode);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797359` — `NoSeries.FIND;`
+  - Evidence: `AllObjects.txt:555` — `NoSeries.FIND;`
 
 ---
 
@@ -84,23 +84,23 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796941` — `NoSeries.RESET;`
+  - Evidence: `AllObjects.txt:137` — `NoSeries.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796958` — `NoSeriesTemp.INSERT;`
+  - Evidence: `AllObjects.txt:154` — `NoSeriesTemp.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796964` — `UserSetup.SETRANGE(UserSetup."User ID",USERID);`
+  - Evidence: `AllObjects.txt:160` — `UserSetup.SETRANGE(UserSetup."User ID",USERID);`
 - **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796967` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:163` — `SalesSetup.GET;`
 - **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796968` — `PurchaseSetup.GET;`
+  - Evidence: `AllObjects.txt:164` — `PurchaseSetup.GET;`
 - **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796969` — `ServiceSetup.GET;`
+  - Evidence: `AllObjects.txt:165` — `ServiceSetup.GET;`
 - **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796970` — `InvtSetup.GET;`
+  - Evidence: `AllObjects.txt:166` — `InvtSetup.GET;`
 - **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796972` — `WhseSetup.GET;`
+  - Evidence: `AllObjects.txt:168` — `WhseSetup.GET;`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796974` — `NoSeriesRelationship.SETRANGE(Code,NoSeriesCode);`
+  - Evidence: `AllObjects.txt:170` — `NoSeriesRelationship.SETRANGE(Code,NoSeriesCode);`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = SalesSetup."Proforma Invoice Nos.",
          SalesSetup."Order Nos.",
          SalesSetup."Quote Nos.",
@@ -109,33 +109,33 @@
          SalesSetup."Nota Kredit Nos.",
          SalesSetup."Credit Memo Nos.",
          SalesSetup."Blanket Order Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796985` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Sales Resp. Ctr. Filter");`
+  - Evidence: `AllObjects.txt:181` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Sales Resp. Ctr. Filter");`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = PurchaseSetup."Order Nos.",
          PurchaseSetup."Quote Nos.",
          PurchaseSetup."Invoice Nos.",
          PurchaseSetup."Blanket Order Nos.",
          PurchaseSetup."Return Order Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796992` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Purchase Resp. Ctr. Filter");`
+  - Evidence: `AllObjects.txt:188` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Purchase Resp. Ctr. Filter");`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = ServiceSetup."Service Order Nos.",
          ServiceSetup."Service Item Nos.",
          ServiceSetup."Loaner Nos.",
          ServiceSetup."Picking Register Nos.",
          ServiceSetup."Service Invoice Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796999` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Service Resp. Ctr. Filter");`
+  - Evidence: `AllObjects.txt:195` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Service Resp. Ctr. Filter");`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = InvtSetup."P2B Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797001` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."P2B Resp. Ctr. Filter");`
+  - Evidence: `AllObjects.txt:197` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."P2B Resp. Ctr. Filter");`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = WhseSetup."Penerimaan Barang Nos."
           , WhseSetup."Packing List Nos."
           , WhseSetup."STBU Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797010` — `tWE.RESET;`
+  - Evidence: `AllObjects.txt:206` — `tWE.RESET;`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = WhseSetup."Penerimaan Barang Nos."
           , WhseSetup."Packing List Nos."
           , WhseSetup."STBU Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797011` — `tWE.SETRANGE("User ID", USERID);`
+  - Evidence: `AllObjects.txt:207` — `tWE.SETRANGE("User ID", USERID);`
 - **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = WhseSetup."Penerimaan Barang Nos."
           , WhseSetup."Packing List Nos."
           , WhseSetup."STBU Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797018` — `NoSeriesRelationship.SETFILTER(NoSeriesRelationship."Location Code", txtLocationFilter);`
+  - Evidence: `AllObjects.txt:214` — `NoSeriesRelationship.SETFILTER(NoSeriesRelationship."Location Code", txtLocationFilter);`
 
 ---
 
@@ -162,7 +162,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797038` — `EXIT(GetNextNo3(NoSeriesCode,SeriesDate,ModifySeries,FALSE));`
+  - Evidence: `AllObjects.txt:234` — `EXIT(GetNextNo3(NoSeriesCode,SeriesDate,ModifySeries,FALSE));`
 
 ---
 
@@ -189,7 +189,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797134` — `EXIT(TryNo);`
+  - Evidence: `AllObjects.txt:330` — `EXIT(TryNo);`
 
 ---
 
@@ -213,35 +213,35 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797051` — `NoSeries.GET(NoSeriesCode);`
+  - Evidence: `AllObjects.txt:247` — `NoSeries.GET(NoSeriesCode);`
 - **exit** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797055` — `EXIT('');`
+  - Evidence: `AllObjects.txt:251` — `EXIT('');`
 - **record_filter** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797056` — `NoSeriesLine.SETRANGE("Starting Date");`
+  - Evidence: `AllObjects.txt:252` — `NoSeriesLine.SETRANGE("Starting Date");`
 - **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NOT NoSeriesLine.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797058-2797060` — `ERROR(
+  - Evidence: `AllObjects.txt:254-256` — `ERROR(
               Text004,
               NoSeriesCode,SeriesDate);`
 - **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797061-2797063` — `ERROR(
+  - Evidence: `AllObjects.txt:257-259` — `ERROR(
             Text005,
             NoSeriesCode);`
 - **exit** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797070` — `EXIT('');`
+  - Evidence: `AllObjects.txt:266` — `EXIT('');`
 - **error** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797071-2797073` — `ERROR(
+  - Evidence: `AllObjects.txt:267-269` — `ERROR(
           Text006,
           NoSeries.Code,NoSeriesLine."Last Date Used");`
 - **exit** — IF (NoSeriesLine."Last No. Used" = '') THEN → IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797078` — `EXIT('');`
+  - Evidence: `AllObjects.txt:274` — `EXIT('');`
 - **record_validation** — IF (NoSeriesLine."Last No. Used" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797079` — `NoSeriesLine.TESTFIELD("Starting No.");`
+  - Evidence: `AllObjects.txt:275` — `NoSeriesLine.TESTFIELD("Starting No.");`
 - **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797090` — `EXIT('');`
+  - Evidence: `AllObjects.txt:286` — `EXIT('');`
 - **error** — IF ((NoSeriesLine."Ending No." <> '') AND
          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797091-2797093` — `ERROR(
+  - Evidence: `AllObjects.txt:287-289` — `ERROR(
           Text007,
           NoSeriesLine."Ending No.",NoSeriesCode);`
 - **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
@@ -249,21 +249,21 @@
          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
          (NoSeriesCode <> WarningNoSeriesCode) AND
          (TryNoSeriesCode = '')) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797102` — `EXIT('');`
+  - Evidence: `AllObjects.txt:298` — `EXIT('');`
 - **message** — IF ((NoSeriesLine."Ending No." <> '') AND
          (NoSeriesLine."Warning No." <> '') AND
          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
          (NoSeriesCode <> WarningNoSeriesCode) AND
          (TryNoSeriesCode = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797104-2797106` — `MESSAGE(
+  - Evidence: `AllObjects.txt:300-302` — `MESSAGE(
           Text007,
           NoSeriesLine."Ending No.",NoSeriesCode);`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797108` — `NoSeriesLine.VALIDATE(Open);`
+  - Evidence: `AllObjects.txt:304` — `NoSeriesLine.VALIDATE(Open);`
 - **record_write** — IF (ModifySeries) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797111` — `NoSeriesLine.MODIFY`
+  - Evidence: `AllObjects.txt:307` — `NoSeriesLine.MODIFY`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797114` — `EXIT(NoSeriesLine."Last No. Used");`
+  - Evidence: `AllObjects.txt:310` — `EXIT(NoSeriesLine."Last No. Used");`
 
 ---
 
@@ -279,7 +279,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (StartPos <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797262` — `EXIT(COPYSTR(No,StartPos,EndPos - StartPos + 1));`
+  - Evidence: `AllObjects.txt:458` — `EXIT(COPYSTR(No,StartPos,EndPos - StartPos + 1));`
 
 ---
 
@@ -312,14 +312,14 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NewNo = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796860` — `NoSeries.GET(DefaultNoSeriesCode);`
+  - Evidence: `AllObjects.txt:56` — `NoSeries.GET(DefaultNoSeriesCode);`
 - **error** — IF (NewNo = '') THEN → IF (NOT NoSeries."Default Nos.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796862-2796865` — `ERROR(
+  - Evidence: `AllObjects.txt:58-61` — `ERROR(
             Text002 +
             Text003,
             NoSeries.FIELDCAPTION("Default Nos."),NoSeries.TABLECAPTION,NoSeries.Code);`
 - **record_lookup** — IF (NewNo = '') THEN → IF (OldNoSeriesCode <> '') THEN → IF (NOT NoSeries.FIND) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796871` — `NoSeries.GET(DefaultNoSeriesCode);`
+  - Evidence: `AllObjects.txt:67` — `NoSeries.GET(DefaultNoSeriesCode);`
 
 ---
 
@@ -335,7 +335,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796905` — `EXIT(SelectSeries(DefaultNoSeriesCode,NewNoSeriesCode,NewNoSeriesCode));`
+  - Evidence: `AllObjects.txt:101` — `EXIT(SelectSeries(DefaultNoSeriesCode,NewNoSeriesCode,NewNoSeriesCode));`
 
 ---
 
@@ -351,7 +351,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (STRLEN(StartNo) + STRLEN(ZeroNo) + STRLEN(NewNo) + STRLEN(EndNo) > 20) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797249-2797251` — `ERROR(
+  - Evidence: `AllObjects.txt:445-447` — `ERROR(
           Text010,
           No);`
 
@@ -377,26 +377,26 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797297` — `NoSeries.GET(NoSeriesCode);`
+  - Evidence: `AllObjects.txt:493` — `NoSeries.GET(NoSeriesCode);`
 - **record_filter** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797300` — `NoSeriesLine.SETRANGE("Starting Date");`
+  - Evidence: `AllObjects.txt:496` — `NoSeriesLine.SETRANGE("Starting Date");`
 - **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FIND('-')) THEN → IF (NoSeriesLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797302-2797304` — `ERROR(
+  - Evidence: `AllObjects.txt:498-500` — `ERROR(
               Text004,
               NoSeriesCode,SeriesDate);`
 - **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797305-2797307` — `ERROR(
+  - Evidence: `AllObjects.txt:501-503` — `ERROR(
             Text005,
             NoSeriesCode);`
 - **error** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797313-2797315` — `ERROR(
+  - Evidence: `AllObjects.txt:509-511` — `ERROR(
           Text006,
           NoSeries.Code,NoSeriesLine."Last Date Used");`
 - **record_validation** — IF (NoSeriesLine."Last No. Used" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797318` — `NoSeriesLine.TESTFIELD("Starting No.");`
+  - Evidence: `AllObjects.txt:514` — `NoSeriesLine.TESTFIELD("Starting No.");`
 - **error** — IF ((NoSeriesLine."Ending No." <> '') AND
          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797325-2797327` — `ERROR(
+  - Evidence: `AllObjects.txt:521-523` — `ERROR(
           Text007,
           NoSeriesLine."Ending No.",NoSeriesCode);`
 - **message** — IF ((NoSeriesLine."Ending No." <> '') AND
@@ -404,15 +404,15 @@
          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
          (NoSeriesCode <> WarningNoSeriesCode) AND
          (TryNoSeriesCode = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797335-2797337` — `MESSAGE(
+  - Evidence: `AllObjects.txt:531-533` — `MESSAGE(
           Text007,
           NoSeriesLine."Ending No.",NoSeriesCode);`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797339` — `NoSeriesLine.VALIDATE(Open);`
+  - Evidence: `AllObjects.txt:535` — `NoSeriesLine.VALIDATE(Open);`
 - **record_write** — IF (ModifySeries) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797342` — `NoSeriesLine.MODIFY`
+  - Evidence: `AllObjects.txt:538` — `NoSeriesLine.MODIFY`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797345` — `EXIT(NoSeriesLine."Last No. Used");`
+  - Evidence: `AllObjects.txt:541` — `EXIT(NoSeriesLine."Last No. Used");`
 
 ---
 
@@ -434,7 +434,7 @@
 **Source-level effects by branch**
 
 - **record_write** — IF (LastNoSeriesLine."Series Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797140` — `LastNoSeriesLine.MODIFY;`
+  - Evidence: `AllObjects.txt:336` — `LastNoSeriesLine.MODIFY;`
 
 ---
 
@@ -450,7 +450,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PAGE.RUNMODAL(0,NoSeries) = ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796899` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:95` — `EXIT(TRUE);`
 
 ---
 
@@ -472,7 +472,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NoSeriesCode <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796882` — `NoSeries.GET(NoSeriesCode);`
+  - Evidence: `AllObjects.txt:78` — `NoSeries.GET(NoSeriesCode);`
 
 ---
 
@@ -494,17 +494,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797147` — `NoSeriesLine.RESET;`
+  - Evidence: `AllObjects.txt:343` — `NoSeriesLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797148` — `NoSeriesLine.SETCURRENTKEY("Series Code","Starting Date");`
+  - Evidence: `AllObjects.txt:344` — `NoSeriesLine.SETCURRENTKEY("Series Code","Starting Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797149` — `NoSeriesLine.SETRANGE("Series Code",NoSeriesCode);`
+  - Evidence: `AllObjects.txt:345` — `NoSeriesLine.SETRANGE("Series Code",NoSeriesCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797150` — `NoSeriesLine.SETRANGE("Starting Date",0D,StartDate);`
+  - Evidence: `AllObjects.txt:346` — `NoSeriesLine.SETRANGE("Starting Date",0D,StartDate);`
 - **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797152` — `NoSeriesLine.SETRANGE("Starting Date",NoSeriesLine."Starting Date");`
+  - Evidence: `AllObjects.txt:348` — `NoSeriesLine.SETRANGE("Starting Date",NoSeriesLine."Starting Date");`
 - **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797153` — `NoSeriesLine.SETRANGE(Open,TRUE);`
+  - Evidence: `AllObjects.txt:349` — `NoSeriesLine.SETRANGE(Open,TRUE);`
 
 ---
 
@@ -526,7 +526,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796923` — `NoSeries.FIND;`
+  - Evidence: `AllObjects.txt:119` — `NoSeries.FIND;`
 
 ---
 
@@ -548,9 +548,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (DefaultNoSeriesCode <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796848` — `NoSeries.GET(DefaultNoSeriesCode);`
+  - Evidence: `AllObjects.txt:44` — `NoSeries.GET(DefaultNoSeriesCode);`
 - **error** — IF (DefaultNoSeriesCode <> '') THEN → IF (NOT NoSeries."Manual Nos.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796850-2796853` — `ERROR(
+  - Evidence: `AllObjects.txt:46-49` — `ERROR(
             Text000 +
             Text001,
             NoSeries.FIELDCAPTION("Manual Nos."),NoSeries.TABLECAPTION,NoSeries.Code);`
@@ -575,7 +575,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2796913` — `NoSeries.FIND;`
+  - Evidence: `AllObjects.txt:109` — `NoSeries.FIND;`
 
 ---
 
@@ -591,7 +591,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NoSeriesMgt.RUN) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797123` — `EXIT(NoSeriesMgt.GetNextNo2);`
+  - Evidence: `AllObjects.txt:319` — `EXIT(NoSeriesMgt.GetNextNo2);`
 
 ---
 
@@ -629,10 +629,10 @@
 **Source-level effects by branch**
 
 - **error** — IF (NewNo <> '') THEN → IF (INCSTR(NewNo) = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797177` — `ERROR(Text008,NewFieldName);`
+  - Evidence: `AllObjects.txt:373` — `ERROR(Text008,NewFieldName);`
 - **error** — IF (NewNo <> '') THEN → IF ((NewFieldName <> NoSeriesLine.FIELDCAPTION("Last No. Used")) AND
            (NoSeriesLine."Last No. Used" <> NoSeriesLine2."Last No. Used")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797195-2797197` — `ERROR(
+  - Evidence: `AllObjects.txt:391-393` — `ERROR(
             Text009,
             NewFieldName,NoSeriesLine.FIELDCAPTION("Last No. Used"));`
 
@@ -643,12 +643,12 @@
 ### Codeunit 396.FilterSeries
 
 IF condition: NoSeries.FIND('-')
-- Source: AllObjects.txt:2796955
+- Source: AllObjects.txt:151
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeries.Code = NoSeriesCode
-- Source: AllObjects.txt:2796959
+- Source: AllObjects.txt:155
 - Table field references:
   - NoSeries -> Table 308 (No. Series).Code [Field 1, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -659,7 +659,7 @@ IF condition: NoSeries.Code = NoSeriesCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UserSetup.FIND('-')
-- Source: AllObjects.txt:2796966
+- Source: AllObjects.txt:162
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True
   - Incoming path 2: IF (NoSeries.FIND('-')) = False -> IF (NoSeries.Code = NoSeriesCode) = True
@@ -668,18 +668,18 @@ IF condition: UserSetup.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: NoSeriesCode
-- Source: AllObjects.txt:2796976
+- Source: AllObjects.txt:172
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: tWE.FIND('-')
-- Source: AllObjects.txt:2797012
+- Source: AllObjects.txt:208
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NoSeries.FIND('-')) = False -> IF (NoSeries.Code = NoSeriesCode) = False -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (WhseSetup."Penerimaan Barang Nos."           , WhseSetup."Packing List Nos."      …
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeriesRelationship.FIND('-')
-- Source: AllObjects.txt:2797022
+- Source: AllObjects.txt:218
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (SalesSetup."Proforma Invoice Nos.",          SalesSetup."Order Nos.",          Sal…
   - Incoming path 2: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (PurchaseSetup."Order Nos.",          PurchaseSetup."Quote Nos.",          Purchase…
@@ -688,7 +688,7 @@ IF condition: NoSeriesRelationship.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeriesTemp.GET(NoSeriesRelationship."Series Code")
-- Source: AllObjects.txt:2797025
+- Source: AllObjects.txt:221
 - Table field references:
   - NoSeriesRelationship -> Table 310 (No. Series Relationship).Series Code [Field 2, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -704,20 +704,20 @@ IF condition: NoSeriesTemp.GET(NoSeriesRelationship."Series Code")
 ### Codeunit 396.GetIntegerPos
 
 IF condition: No <> ''
-- Source: AllObjects.txt:2797272
+- Source: AllObjects.txt:468
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: No
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsDigit
-- Source: AllObjects.txt:2797276
+- Source: AllObjects.txt:472
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No <> '') = True
     - Unresolved incoming values: IsDigit
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: EndPos = 0
-- Source: AllObjects.txt:2797277
+- Source: AllObjects.txt:473
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No <> '') = True -> IF (IsDigit) = True
     - Unresolved incoming values: EndPos
@@ -726,13 +726,13 @@ IF condition: EndPos = 0
 ### Codeunit 396.GetNextNo3
 
 IF condition: SeriesDate = 0D
-- Source: AllObjects.txt:2797045
+- Source: AllObjects.txt:241
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SeriesDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
-- Source: AllObjects.txt:2797048
+- Source: AllObjects.txt:244
 - Table field references:
   - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -743,7 +743,7 @@ IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries
-- Source: AllObjects.txt:2797049
+- Source: AllObjects.txt:245
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
     - Unresolved incoming values: ModifySeries
@@ -752,7 +752,7 @@ IF condition: ModifySeries
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NoSeriesLine.FINDFIRST
-- Source: AllObjects.txt:2797053
+- Source: AllObjects.txt:249
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
     - Unresolved incoming values: NoSeriesLine.FINDFIRST
@@ -764,7 +764,7 @@ IF condition: NOT NoSeriesLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
-- Source: AllObjects.txt:2797054
+- Source: AllObjects.txt:250
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True
     - Unresolved incoming values: NoErrorsOrWarnings
@@ -776,7 +776,7 @@ IF condition: NoErrorsOrWarnings
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NoSeriesLine.ISEMPTY
-- Source: AllObjects.txt:2797057
+- Source: AllObjects.txt:253
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
     - Unresolved incoming values: NoSeriesLine.ISEMPTY
@@ -788,7 +788,7 @@ IF condition: NOT NoSeriesLine.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")
-- Source: AllObjects.txt:2797068
+- Source: AllObjects.txt:264
 - Table field references:
   - NoSeries -> Table 308 (No. Series).Date Order [Field 5, Boolean]
   - NoSeriesLine -> Table 309 (No. Series Line).Last Date Used [Field 10, Date]
@@ -803,7 +803,7 @@ IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Us
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
-- Source: AllObjects.txt:2797069
+- Source: AllObjects.txt:265
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
     - Unresolved incoming values: NoErrorsOrWarnings
@@ -815,7 +815,7 @@ IF condition: NoErrorsOrWarnings
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeriesLine."Last No. Used" = ''
-- Source: AllObjects.txt:2797076
+- Source: AllObjects.txt:272
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -829,7 +829,7 @@ IF condition: NoSeriesLine."Last No. Used" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
-- Source: AllObjects.txt:2797077
+- Source: AllObjects.txt:273
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Starting No. [Field 4, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -843,7 +843,7 @@ IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeriesLine."Increment-by No." <= 1
-- Source: AllObjects.txt:2797082
+- Source: AllObjects.txt:278
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Increment-by No. [Field 7, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -857,28 +857,28 @@ IF condition: NoSeriesLine."Increment-by No." <= 1
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")
-- Source: AllObjects.txt:2797086
+- Source: AllObjects.txt:282
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
   - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
-    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
   - Incoming path 2: CASE  -> CASE 
-    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
   - Incoming path 3: CASE  -> CASE 
-    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797080)
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
   - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
-- Source: AllObjects.txt:2797089
+- Source: AllObjects.txt:285
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
@@ -890,7 +890,7 @@ IF condition: NoErrorsOrWarnings
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND          (NoSeriesCode <> WarningNoSeriesCode) AND          (TryNoSeriesCode = …
-- Source: AllObjects.txt:2797095
+- Source: AllObjects.txt:291
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
   - NoSeriesLine -> Table 309 (No. Series Line).Warning No. [Field 6, Code20]
@@ -906,7 +906,7 @@ IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warn
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoErrorsOrWarnings
-- Source: AllObjects.txt:2797101
+- Source: AllObjects.txt:297
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
     - Unresolved incoming values: NoErrorsOrWarnings
@@ -918,7 +918,7 @@ IF condition: NoErrorsOrWarnings
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries
-- Source: AllObjects.txt:2797110
+- Source: AllObjects.txt:306
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
@@ -932,21 +932,21 @@ IF condition: ModifySeries
 ### Codeunit 396.GetNoText
 
 IF condition: StartPos <> 0
-- Source: AllObjects.txt:2797261
+- Source: AllObjects.txt:457
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - StartPos := 0 (source line 2797260)
+    - StartPos := 0 (source line 456)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 396.InitSeries
 
 IF condition: NewNo = ''
-- Source: AllObjects.txt:2796859
+- Source: AllObjects.txt:55
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NoSeries."Default Nos."
-- Source: AllObjects.txt:2796861
+- Source: AllObjects.txt:57
 - Table field references:
   - NoSeries -> Table 308 (No. Series).Default Nos. [Field 3, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -955,7 +955,7 @@ IF condition: NOT NoSeries."Default Nos."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldNoSeriesCode <> ''
-- Source: AllObjects.txt:2796866
+- Source: AllObjects.txt:62
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewNo = '') = True -> IF (NOT NoSeries."Default Nos.") = True
     - Unresolved incoming values: OldNoSeriesCode
@@ -964,7 +964,7 @@ IF condition: OldNoSeriesCode <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NoSeries.FIND
-- Source: AllObjects.txt:2796870
+- Source: AllObjects.txt:66
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewNo = '') = True -> IF (NOT NoSeries."Default Nos.") = True -> IF (OldNoSeriesCode <> '') = True
     - Unresolved incoming values: NoSeries.FIND
@@ -975,13 +975,13 @@ IF condition: NOT NoSeries.FIND
 ### Codeunit 396.ReplaceNoText
 
 IF condition: StartPos > 1
-- Source: AllObjects.txt:2797238
+- Source: AllObjects.txt:434
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: StartPos
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: EndPos < STRLEN(No)
-- Source: AllObjects.txt:2797240
+- Source: AllObjects.txt:436
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StartPos > 1) = True
     - Unresolved incoming values: EndPos, No
@@ -990,20 +990,20 @@ IF condition: EndPos < STRLEN(No)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FixedLength > OldLength
-- Source: AllObjects.txt:2797244
+- Source: AllObjects.txt:440
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True
-    - OldLength := EndPos - StartPos + 1 (source line 2797243)
+    - OldLength := EndPos - StartPos + 1 (source line 439)
       - Upstream EndPos has no tracked assignment on this path
       - Upstream StartPos has no tracked assignment on this path
     - Unresolved incoming values: FixedLength
   - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True
-    - OldLength := EndPos - StartPos + 1 (source line 2797243)
+    - OldLength := EndPos - StartPos + 1 (source line 439)
       - Upstream EndPos has no tracked assignment on this path
       - Upstream StartPos has no tracked assignment on this path
     - Unresolved incoming values: FixedLength
   - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False
-    - OldLength := EndPos - StartPos + 1 (source line 2797243)
+    - OldLength := EndPos - StartPos + 1 (source line 439)
       - Upstream EndPos has no tracked assignment on this path
       - Upstream StartPos has no tracked assignment on this path
     - Unresolved incoming values: FixedLength
@@ -1011,41 +1011,41 @@ IF condition: FixedLength > OldLength
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldLength > NewLength
-- Source: AllObjects.txt:2797246
+- Source: AllObjects.txt:442
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True
-    - OldLength := FixedLength (source line 2797245)
+    - OldLength := FixedLength (source line 441)
       - Upstream FixedLength has no tracked assignment on this path
-    - NewLength := STRLEN(NewNo) (source line 2797242)
+    - NewLength := STRLEN(NewNo) (source line 438)
       - Upstream NewNo has no tracked assignment on this path
   - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True
-    - OldLength := FixedLength (source line 2797245)
+    - OldLength := FixedLength (source line 441)
       - Upstream FixedLength has no tracked assignment on this path
-    - NewLength := STRLEN(NewNo) (source line 2797242)
+    - NewLength := STRLEN(NewNo) (source line 438)
       - Upstream NewNo has no tracked assignment on this path
   - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False -> IF (FixedLength > OldLength) = True
-    - OldLength := FixedLength (source line 2797245)
+    - OldLength := FixedLength (source line 441)
       - Upstream FixedLength has no tracked assignment on this path
-    - NewLength := STRLEN(NewNo) (source line 2797242)
+    - NewLength := STRLEN(NewNo) (source line 438)
       - Upstream NewNo has no tracked assignment on this path
   - 5 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STRLEN(StartNo) + STRLEN(ZeroNo) + STRLEN(NewNo) + STRLEN(EndNo) > 20
-- Source: AllObjects.txt:2797248
+- Source: AllObjects.txt:444
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
-    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 2797247)
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
       - Upstream OldLength has no tracked assignment on this path
       - Upstream NewLength has no tracked assignment on this path
     - Unresolved incoming values: StartNo, NewNo, EndNo
   - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
-    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 2797247)
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
       - Upstream OldLength has no tracked assignment on this path
       - Upstream NewLength has no tracked assignment on this path
     - Unresolved incoming values: StartNo, NewNo, EndNo
   - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
-    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 2797247)
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
       - Upstream OldLength has no tracked assignment on this path
       - Upstream NewLength has no tracked assignment on this path
     - Unresolved incoming values: StartNo, NewNo, EndNo
@@ -1055,13 +1055,13 @@ IF condition: STRLEN(StartNo) + STRLEN(ZeroNo) + STRLEN(NewNo) + STRLEN(EndNo) >
 ### Codeunit 396.ReverseGetNextNo
 
 IF condition: SeriesDate = 0D
-- Source: AllObjects.txt:2797291
+- Source: AllObjects.txt:487
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SeriesDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
-- Source: AllObjects.txt:2797294
+- Source: AllObjects.txt:490
 - Table field references:
   - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1072,7 +1072,7 @@ IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries
-- Source: AllObjects.txt:2797295
+- Source: AllObjects.txt:491
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
     - Unresolved incoming values: ModifySeries
@@ -1081,7 +1081,7 @@ IF condition: ModifySeries
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NoSeriesLine.FIND('-')
-- Source: AllObjects.txt:2797299
+- Source: AllObjects.txt:495
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
   - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
@@ -1090,7 +1090,7 @@ IF condition: NOT NoSeriesLine.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeriesLine.FIND('-')
-- Source: AllObjects.txt:2797301
+- Source: AllObjects.txt:497
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FIND('-')) = True
   - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FIND('-')) = True
@@ -1099,7 +1099,7 @@ IF condition: NoSeriesLine.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")
-- Source: AllObjects.txt:2797312
+- Source: AllObjects.txt:508
 - Table field references:
   - NoSeries -> Table 308 (No. Series).Date Order [Field 5, Boolean]
   - NoSeriesLine -> Table 309 (No. Series Line).Last Date Used [Field 10, Date]
@@ -1114,7 +1114,7 @@ IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Us
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeriesLine."Last No. Used" = ''
-- Source: AllObjects.txt:2797317
+- Source: AllObjects.txt:513
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1128,28 +1128,28 @@ IF condition: NoSeriesLine."Last No. Used" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")
-- Source: AllObjects.txt:2797322
+- Source: AllObjects.txt:518
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
   - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FIND('-')) = True -> IF (NoSeriesLine.FIND('-')) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
-    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797319)
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 515)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
   - Incoming path 2: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FIND('-')) = True -> IF (NoSeriesLine.FIND('-')) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
-    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797319)
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 515)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
   - Incoming path 3: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FIND('-')) = True -> IF (NoSeriesLine.FIND('-')) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
-    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 2797319)
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 515)
       - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
     - Unresolved incoming values: NoSeriesLine."Ending No."
   - 53 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND          (NoSeriesCode <> WarningNoSeriesCode) AND          (TryNoSeriesCode = …
-- Source: AllObjects.txt:2797328
+- Source: AllObjects.txt:524
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
   - NoSeriesLine -> Table 309 (No. Series Line).Warning No. [Field 6, Code20]
@@ -1165,7 +1165,7 @@ IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warn
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifySeries
-- Source: AllObjects.txt:2797341
+- Source: AllObjects.txt:537
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: ModifySeries
@@ -1179,7 +1179,7 @@ IF condition: ModifySeries
 ### Codeunit 396.SaveNoSeries
 
 IF condition: LastNoSeriesLine."Series Code" <> ''
-- Source: AllObjects.txt:2797139
+- Source: AllObjects.txt:335
 - Table field references:
   - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1189,20 +1189,20 @@ IF condition: LastNoSeriesLine."Series Code" <> ''
 ### Codeunit 396.SelectSeries
 
 IF condition: NewNoSeriesCode = ''
-- Source: AllObjects.txt:2796892
+- Source: AllObjects.txt:88
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewNoSeriesCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldNoSeriesCode <> ''
-- Source: AllObjects.txt:2796893
+- Source: AllObjects.txt:89
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NewNoSeriesCode = '') = True
     - Unresolved incoming values: OldNoSeriesCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PAGE.RUNMODAL(0,NoSeries) = ACTION::LookupOK
-- Source: AllObjects.txt:2796897
+- Source: AllObjects.txt:93
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewNoSeriesCode = '') = True -> IF (OldNoSeriesCode <> '') = True
     - Unresolved incoming values: NoSeries, ACTION
@@ -1215,13 +1215,13 @@ IF condition: PAGE.RUNMODAL(0,NoSeries) = ACTION::LookupOK
 ### Codeunit 396.SetDefaultSeries
 
 IF condition: NoSeriesCode <> ''
-- Source: AllObjects.txt:2796881
+- Source: AllObjects.txt:77
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NoSeriesCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeries."Default Nos."
-- Source: AllObjects.txt:2796883
+- Source: AllObjects.txt:79
 - Table field references:
   - NoSeries -> Table 308 (No. Series).Default Nos. [Field 3, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1232,13 +1232,13 @@ IF condition: NoSeries."Default Nos."
 ### Codeunit 396.SetNoSeriesLineFilter
 
 IF condition: StartDate = 0D
-- Source: AllObjects.txt:2797145
+- Source: AllObjects.txt:341
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: StartDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoSeriesLine.FINDLAST
-- Source: AllObjects.txt:2797151
+- Source: AllObjects.txt:347
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StartDate = 0D) = True
     - Unresolved incoming values: NoSeriesLine.FINDLAST
@@ -1249,13 +1249,13 @@ IF condition: NoSeriesLine.FINDLAST
 ### Codeunit 396.TestManual
 
 IF condition: DefaultNoSeriesCode <> ''
-- Source: AllObjects.txt:2796847
+- Source: AllObjects.txt:43
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DefaultNoSeriesCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NoSeries."Manual Nos."
-- Source: AllObjects.txt:2796849
+- Source: AllObjects.txt:45
 - Table field references:
   - NoSeries -> Table 308 (No. Series).Manual Nos. [Field 4, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1266,7 +1266,7 @@ IF condition: NOT NoSeries."Manual Nos."
 ### Codeunit 396.TryGetNextNo
 
 IF condition: NoSeriesMgt.RUN
-- Source: AllObjects.txt:2797122
+- Source: AllObjects.txt:318
 - Table field references:
   - NoSeriesMgt.RUN: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1276,16 +1276,16 @@ IF condition: NoSeriesMgt.RUN
 ### Codeunit 396.UpdateLength
 
 IF condition: No <> ''
-- Source: AllObjects.txt:2797205
+- Source: AllObjects.txt:401
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: No
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Length > MaxLength
-- Source: AllObjects.txt:2797207
+- Source: AllObjects.txt:403
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No <> '') = True
-    - Length := STRLEN(DELCHR(GetNoText(No),'<','0')) (source line 2797206)
+    - Length := STRLEN(DELCHR(GetNoText(No),'<','0')) (source line 402)
       - Upstream No has no tracked assignment on this path
     - Unresolved incoming values: MaxLength
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1293,13 +1293,13 @@ IF condition: Length > MaxLength
 ### Codeunit 396.UpdateNo
 
 IF condition: No <> ''
-- Source: AllObjects.txt:2797218
+- Source: AllObjects.txt:414
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: No
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Length <> 0
-- Source: AllObjects.txt:2797219
+- Source: AllObjects.txt:415
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No <> '') = True
     - Unresolved incoming values: Length
@@ -1308,20 +1308,20 @@ IF condition: Length <> 0
 ### Codeunit 396.UpdateNoSeriesLine
 
 IF condition: NewNo <> ''
-- Source: AllObjects.txt:2797175
+- Source: AllObjects.txt:371
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: INCSTR(NewNo) = ''
-- Source: AllObjects.txt:2797176
+- Source: AllObjects.txt:372
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NewNo <> '') = True
     - Unresolved incoming values: NewNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NewNo = GetNoText(NewNo)
-- Source: AllObjects.txt:2797179
+- Source: AllObjects.txt:375
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewNo <> '') = True -> IF (INCSTR(NewNo) = '') = True
     - Unresolved incoming values: NewNo
@@ -1330,7 +1330,7 @@ IF condition: NewNo = GetNoText(NewNo)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NewFieldName <> NoSeriesLine.FIELDCAPTION("Last No. Used")) AND            (NoSeriesLine."Last No. Used" <> NoSeriesLine2."Last No. Used")
-- Source: AllObjects.txt:2797192
+- Source: AllObjects.txt:388
 - Table field references:
   - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
   - NoSeriesLine2 -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]

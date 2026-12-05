@@ -54,11 +54,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895869` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:389` — `Item.GET(ItemNo);`
 - **exit** — IF (Depth > 1) THEN → CASE (STRMENU(Text001,1,Instruction)) = 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895874` — `EXIT;`
+  - Evidence: `AllObjects.txt:394` — `EXIT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895883` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:403` — `Item.GET(ItemNo);`
 
 ---
 
@@ -80,13 +80,13 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895665` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:185` — `Item.GET(ItemNo);`
 - **exit** — IF (NewUseAssemblyList) ELSE → IF (NOT Item.IsMfgItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895670` — `EXIT;`
+  - Evidence: `AllObjects.txt:190` — `EXIT;`
 - **exit** — IF (NOT NewUseAssemblyList OR (Depth > 1)) THEN → CASE (STRMENU(Text001,1,Instruction)) = 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895674` — `EXIT;`
+  - Evidence: `AllObjects.txt:194` — `EXIT;`
 - **confirmation** — IF (NewUseAssemblyList) THEN → IF (NewCalcMultiLevel AND AssemblyContainsProdBOM) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895685` — `CalcMfgItems := CONFIRM(CalcMfgPrompt,FALSE,Item."No.");`
+  - Evidence: `AllObjects.txt:205` — `CalcMfgItems := CONFIRM(CalcMfgPrompt,FALSE,Item."No.");`
 
 ---
 
@@ -109,12 +109,12 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894140-2894141` — `WITH FromItem DO BEGIN
+  - Evidence: `AllObjects.txt:80-81` — `WITH FromItem DO BEGIN
         Item.GET("No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894142` — `Item.VALIDATE("Standard Cost","Standard Cost");`
+  - Evidence: `AllObjects.txt:82` — `Item.VALIDATE("Standard Cost","Standard Cost");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894154` — `Item.MODIFY;`
+  - Evidence: `AllObjects.txt:94` — `Item.MODIFY;`
 
 ---
 
@@ -137,21 +137,21 @@
 **Source-level effects by branch**
 
 - **error** — IF (Level > MaxLevel) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895742` — `ERROR(Text000,MaxLevel);`
+  - Evidence: `AllObjects.txt:262` — `ERROR(Text000,MaxLevel);`
 - **exit** — IF (GetItem(ItemNo,Item)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895745` — `EXIT;`
+  - Evidence: `AllObjects.txt:265` — `EXIT;`
 - **exit** — IF (NOT Item.IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895748` — `EXIT;`
+  - Evidence: `AllObjects.txt:268` — `EXIT;`
 - **exit** — IF (NOT CalcMultiLevel AND (Level <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895751` — `EXIT;`
+  - Evidence: `AllObjects.txt:271` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895753` — `BOMComp.SETRANGE("Parent Item No.",ItemNo);`
+  - Evidence: `AllObjects.txt:273` — `BOMComp.SETRANGE("Parent Item No.",ItemNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895754` — `BOMComp.SETFILTER(Type,'<>%1',BOMComp.Type::" ");`
+  - Evidence: `AllObjects.txt:274` — `BOMComp.SETFILTER(Type,'<>%1',BOMComp.Type::" ");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895799` — `Res.GET(BOMComp."No.");`
+  - Evidence: `AllObjects.txt:319` — `Res.GET(BOMComp."No.");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895857` — `TempItem.INSERT`
+  - Evidence: `AllObjects.txt:377` — `TempItem.INSERT`
 
 ---
 
@@ -167,15 +167,15 @@
 **Source-level effects by branch**
 
 - **error** — IF (Level > MaxLevel) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895945` — `ERROR(Text000,MaxLevel);`
+  - Evidence: `AllObjects.txt:465` — `ERROR(Text000,MaxLevel);`
 - **exit** — IF (GetItem(ItemNo,Item)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895948` — `EXIT;`
+  - Evidence: `AllObjects.txt:468` — `EXIT;`
 - **exit** — IF (NOT CalcMultiLevel AND (Level <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895951` — `EXIT;`
+  - Evidence: `AllObjects.txt:471` — `EXIT;`
 - **exit** — IF (IsMfgItem) ELSE → IF (IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895972` — `EXIT`
+  - Evidence: `AllObjects.txt:492` — `EXIT`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895997` — `TempItem.INSERT;`
+  - Evidence: `AllObjects.txt:517` — `TempItem.INSERT;`
 
 ---
 
@@ -200,30 +200,30 @@
 **Source-level effects by branch**
 
 - **error** — IF (Level > MaxLevel) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895895` — `ERROR(Text000,MaxLevel);`
+  - Evidence: `AllObjects.txt:415` — `ERROR(Text000,MaxLevel);`
 - **exit** — IF (NOT CalcMultiLevel AND (Level <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895898` — `EXIT;`
+  - Evidence: `AllObjects.txt:418` — `EXIT;`
 - **exit** — IF (NOT Item.IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895901` — `EXIT;`
+  - Evidence: `AllObjects.txt:421` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895903` — `BOMComp.SETRANGE("Parent Item No.",Item."No.");`
+  - Evidence: `AllObjects.txt:423` — `BOMComp.SETRANGE("Parent Item No.",Item."No.");`
 - **record_lookup** — IF (BOMComp.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895905-2895909` — `REPEAT
+  - Evidence: `AllObjects.txt:425-429` — `REPEAT
           CASE BOMComp.Type OF
             BOMComp.Type::Item:
               IF CompItem.GET(BOMComp."No.")THEN BEGIN
                 DoCalcAssemblyItemPrice(CompItem,Level + 1);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895915-2895920` — `BOMComp.Type::Resource:
+  - Evidence: `AllObjects.txt:435-440` — `BOMComp.Type::Resource:
               IF CompResource.GET(BOMComp."No.") THEN
                 UnitPrice +=
                   BOMComp."Quantity per" *
                   UOMMgt.GetResQtyPerUnitOfMeasure(CompResource,BOMComp."Unit of Measure Code") *
                   CompResource."Unit Price";`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895924` — `Item.VALIDATE("Unit Price",UnitPrice);`
+  - Evidence: `AllObjects.txt:444` — `Item.VALIDATE("Unit Price",UnitPrice);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895925` — `Item.MODIFY(TRUE)`
+  - Evidence: `AllObjects.txt:445` — `Item.MODIFY(TRUE)`
 
 ---
 
@@ -239,9 +239,9 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT Item.IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895646` — `ERROR(NonAssemblyItemError,Item."No.",Item.Description,CalculationTarget);`
+  - Evidence: `AllObjects.txt:166` — `ERROR(NonAssemblyItemError,Item."No.",Item.Description,CalculationTarget);`
 - **error** — IF (Depth = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895649` — `ERROR(NoAssemblyListError,Item."No.",Item.Description,CalculationTarget);`
+  - Evidence: `AllObjects.txt:169` — `ERROR(NoAssemblyListError,Item."No.",Item.Description,CalculationTarget);`
 
 ---
 
@@ -264,15 +264,15 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895531` — `TempItem.DELETEALL;`
+  - Evidence: `AllObjects.txt:51` — `TempItem.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895532` — `ProdBOMVersionErrBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:52` — `ProdBOMVersionErrBuf.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895533` — `RtngVersionErrBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:53` — `RtngVersionErrBuf.DELETEALL;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895544` — `MfgSetup.GET;`
+  - Evidence: `AllObjects.txt:64` — `MfgSetup.GET;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895545` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:65` — `GLSetup.GET;`
 
 ---
 
@@ -288,7 +288,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:9185` — `EXIT("Replenishment System" = "Replenishment System"::"Prod. Order");`
+  - Evidence: `AllObjects.txt:2210` — `EXIT("Replenishment System" = "Replenishment System"::"Prod. Order");`
 
 ---
 
@@ -297,26 +297,26 @@
 ### Codeunit 5812.CalcAssemblyItemPrice
 
 IF condition: Depth > 1
-- Source: AllObjects.txt:2895871
+- Source: AllObjects.txt:391
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Depth
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: STRMENU(Text001,1,Instruction)
-- Source: AllObjects.txt:2895872
+- Source: AllObjects.txt:392
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5812.CalcItem
 
 IF condition: NewUseAssemblyList
-- Source: AllObjects.txt:2895666
+- Source: AllObjects.txt:186
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewUseAssemblyList
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Item.IsMfgItem
-- Source: AllObjects.txt:2895669
+- Source: AllObjects.txt:189
 - Table field references:
   - Item.IsMfgItem: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -325,7 +325,7 @@ IF condition: NOT Item.IsMfgItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NewUseAssemblyList OR (Depth > 1)
-- Source: AllObjects.txt:2895671
+- Source: AllObjects.txt:191
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True
     - Unresolved incoming values: NewUseAssemblyList, Depth
@@ -336,12 +336,12 @@ IF condition: NOT NewUseAssemblyList OR (Depth > 1)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: STRMENU(Text001,1,Instruction)
-- Source: AllObjects.txt:2895672
+- Source: AllObjects.txt:192
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NewUseAssemblyList
-- Source: AllObjects.txt:2895683
+- Source: AllObjects.txt:203
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (0)
     - Unresolved incoming values: NewUseAssemblyList
@@ -353,7 +353,7 @@ IF condition: NewUseAssemblyList
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NewCalcMultiLevel AND AssemblyContainsProdBOM
-- Source: AllObjects.txt:2895684
+- Source: AllObjects.txt:204
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (0) -> IF (NewUseAssemblyList) = True
     - Unresolved incoming values: NewCalcMultiLevel, AssemblyContainsProdBOM
@@ -365,7 +365,7 @@ IF condition: NewCalcMultiLevel AND AssemblyContainsProdBOM
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempItem.FIND('-')
-- Source: AllObjects.txt:2895690
+- Source: AllObjects.txt:210
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (0) -> IF (NewUseAssemblyList) = True -> IF (NewCalcMultiLevel AND AssemblyContainsProdBOM) = True
   - Incoming path 2: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (1) -> IF (NewUseAssemblyList) = True -> IF (NewCalcMultiLevel AND AssemblyContainsProdBOM) = True
@@ -376,13 +376,13 @@ IF condition: TempItem.FIND('-')
 ### Codeunit 5812.CalcAssemblyItem
 
 IF condition: Level > MaxLevel
-- Source: AllObjects.txt:2895741
+- Source: AllObjects.txt:261
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Level, MaxLevel
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetItem(ItemNo,Item)
-- Source: AllObjects.txt:2895744
+- Source: AllObjects.txt:264
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True
     - Unresolved incoming values: ItemNo, Item
@@ -391,7 +391,7 @@ IF condition: GetItem(ItemNo,Item)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Item.IsAssemblyItem
-- Source: AllObjects.txt:2895747
+- Source: AllObjects.txt:267
 - Table field references:
   - Item.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -405,7 +405,7 @@ IF condition: NOT Item.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CalcMultiLevel AND (Level <> 0)
-- Source: AllObjects.txt:2895750
+- Source: AllObjects.txt:270
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT Item.IsAssemblyItem) = True
     - Unresolved incoming values: CalcMultiLevel, Level
@@ -417,7 +417,7 @@ IF condition: NOT CalcMultiLevel AND (Level <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BOMComp.FINDSET
-- Source: AllObjects.txt:2895755
+- Source: AllObjects.txt:275
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT Item.IsAssemblyItem) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True
     - Unresolved incoming values: BOMComp.FINDSET
@@ -429,7 +429,7 @@ IF condition: BOMComp.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CompItem.IsAssemblyItem OR CompItem.IsMfgItem
-- Source: AllObjects.txt:2895774
+- Source: AllObjects.txt:294
 - Table field references:
   - CompItem.IsAssemblyItem OR CompItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -443,7 +443,7 @@ IF condition: CompItem.IsAssemblyItem OR CompItem.IsMfgItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CompItem.IsAssemblyItem
-- Source: AllObjects.txt:2895775
+- Source: AllObjects.txt:295
 - Table field references:
   - CompItem.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -457,7 +457,7 @@ IF condition: CompItem.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcMfgItems
-- Source: AllObjects.txt:2895778
+- Source: AllObjects.txt:298
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GetItem(ItemNo,Item)) = True -> IF (NOT Item.IsAssemblyItem) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (BOMComp.FINDSET) = True -> IF (CompItem.IsAssemblyItem OR CompItem.IsMfgItem) = True -> IF (CompItem.IsAssemblyItem) = False
     - Unresolved incoming values: CalcMfgItems
@@ -469,7 +469,7 @@ IF condition: CalcMfgItems
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BOMComp."Resource Usage Type" = BOMComp."Resource Usage Type"::Fixed
-- Source: AllObjects.txt:2895794
+- Source: AllObjects.txt:314
 - Table field references:
   - BOMComp -> Table 90 (BOM Component).Resource Usage Type [Field 20, Option]
 - Option member: Resource Usage Type::Fixed - resolved; allowed values: Direct, Fixed
@@ -484,7 +484,7 @@ IF condition: BOMComp."Resource Usage Type" = BOMComp."Resource Usage Type"::Fix
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Lot Size" <> 0
-- Source: AllObjects.txt:2895795
+- Source: AllObjects.txt:315
 - Table field references:
   - Item -> Table 27 (Item).Lot Size [Field 5401, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -500,13 +500,13 @@ IF condition: Item."Lot Size" <> 0
 ### Codeunit 5812.CalcMfgItem
 
 IF condition: Level > MaxLevel
-- Source: AllObjects.txt:2895944
+- Source: AllObjects.txt:464
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Level, MaxLevel
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetItem(ItemNo,Item)
-- Source: AllObjects.txt:2895947
+- Source: AllObjects.txt:467
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True
     - Unresolved incoming values: ItemNo, Item
@@ -515,7 +515,7 @@ IF condition: GetItem(ItemNo,Item)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CalcMultiLevel AND (Level <> 0)
-- Source: AllObjects.txt:2895950
+- Source: AllObjects.txt:470
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True
     - Unresolved incoming values: CalcMultiLevel, Level
@@ -527,7 +527,7 @@ IF condition: NOT CalcMultiLevel AND (Level <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsMfgItem
-- Source: AllObjects.txt:2895956
+- Source: AllObjects.txt:476
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True
     - Unresolved incoming values: IsMfgItem
@@ -539,7 +539,7 @@ IF condition: IsMfgItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Lot Size" <> 0
-- Source: AllObjects.txt:2895957
+- Source: AllObjects.txt:477
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (IsMfgItem) = True
   - Incoming path 2: IF (Level > MaxLevel) = False -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (IsMfgItem) = True
@@ -548,7 +548,7 @@ IF condition: "Lot Size" <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsAssemblyItem
-- Source: AllObjects.txt:2895970
+- Source: AllObjects.txt:490
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (IsMfgItem) = False
     - Unresolved incoming values: IsAssemblyItem
@@ -562,13 +562,13 @@ IF condition: IsAssemblyItem
 ### Codeunit 5812.DoCalcAssemblyItemPrice
 
 IF condition: Level > MaxLevel
-- Source: AllObjects.txt:2895894
+- Source: AllObjects.txt:414
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Level, MaxLevel
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CalcMultiLevel AND (Level <> 0)
-- Source: AllObjects.txt:2895897
+- Source: AllObjects.txt:417
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True
     - Unresolved incoming values: CalcMultiLevel, Level
@@ -577,7 +577,7 @@ IF condition: NOT CalcMultiLevel AND (Level <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Item.IsAssemblyItem
-- Source: AllObjects.txt:2895900
+- Source: AllObjects.txt:420
 - Table field references:
   - Item.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -591,7 +591,7 @@ IF condition: NOT Item.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BOMComp.FIND('-')
-- Source: AllObjects.txt:2895904
+- Source: AllObjects.txt:424
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (NOT Item.IsAssemblyItem) = True
   - Incoming path 2: IF (Level > MaxLevel) = False -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (NOT Item.IsAssemblyItem) = True
@@ -602,7 +602,7 @@ IF condition: BOMComp.FIND('-')
 ### Codeunit 5812.PrepareAssemblyCalculation
 
 IF condition: NOT Item.IsAssemblyItem
-- Source: AllObjects.txt:2895645
+- Source: AllObjects.txt:165
 - Table field references:
   - Item.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -610,7 +610,7 @@ IF condition: NOT Item.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Depth = 0
-- Source: AllObjects.txt:2895648
+- Source: AllObjects.txt:168
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Item.IsAssemblyItem) = True
     - Unresolved incoming values: Depth
@@ -619,7 +619,7 @@ IF condition: Depth = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SubNonAssemblyItemWithList
-- Source: AllObjects.txt:2895651
+- Source: AllObjects.txt:171
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Item.IsAssemblyItem) = True -> IF (Depth = 0) = True
     - Unresolved incoming values: SubNonAssemblyItemWithList

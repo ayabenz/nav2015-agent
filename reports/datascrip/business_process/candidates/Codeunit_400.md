@@ -43,11 +43,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Attachment = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798408` — `EXIT;`
+  - Evidence: `AllObjects.txt:122` — `EXIT;`
 - **error** — IF (NOT EXISTS(Attachment)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798410` — `ERROR(Text002,Attachment);`
+  - Evidence: `AllObjects.txt:124` — `ERROR(Text002,Attachment);`
 - **error** — IF (Result <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798413` — `ERROR(Text003,Result);`
+  - Evidence: `AllObjects.txt:127` — `ERROR(Text003,Result);`
 
 ---
 
@@ -74,7 +74,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (Result <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798391` — `ERROR(Text003,Result);`
+  - Evidence: `AllObjects.txt:105` — `ERROR(Text003,Result);`
 
 ---
 
@@ -90,7 +90,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (Result <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798381` — `ERROR(Text003,Result);`
+  - Evidence: `AllObjects.txt:95` — `ERROR(Text003,Result);`
 
 ---
 
@@ -106,7 +106,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (Result <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798371` — `ERROR(Text003,Result);`
+  - Evidence: `AllObjects.txt:85` — `ERROR(Text003,Result);`
 
 ---
 
@@ -122,7 +122,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (Result <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798400` — `ERROR(Text003,Result);`
+  - Evidence: `AllObjects.txt:114` — `ERROR(Text003,Result);`
 
 ---
 
@@ -166,9 +166,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798321` — `SMTPMailSetup.GET;`
+  - Evidence: `AllObjects.txt:35` — `SMTPMailSetup.GET;`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798322` — `SMTPMailSetup.TESTFIELD("SMTP Server");`
+  - Evidence: `AllObjects.txt:36` — `SMTPMailSetup.TESTFIELD("SMTP Server");`
 
 ---
 
@@ -184,7 +184,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798430` — `EXIT(SendResult);`
+  - Evidence: `AllObjects.txt:144` — `EXIT(SendResult);`
 
 ---
 
@@ -217,9 +217,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (SMTPMailSetup.FIND) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798441` — `EXIT(NOT (SMTPMailSetup."SMTP Server" = ''));`
+  - Evidence: `AllObjects.txt:155` — `EXIT(NOT (SMTPMailSetup."SMTP Server" = ''));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798443` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:157` — `EXIT(FALSE);`
 
 ---
 
@@ -235,7 +235,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT TrySend) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798361` — `ERROR(Text003,SendResult+' : '+RecipientList);`
+  - Evidence: `AllObjects.txt:75` — `ERROR(Text003,SendResult+' : '+RecipientList);`
 
 ---
 
@@ -251,7 +251,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2798355` — `EXIT(SendResult = '');`
+  - Evidence: `AllObjects.txt:69` — `EXIT(SendResult = '');`
 
 ---
 
@@ -267,9 +267,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Text <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797654` — `EXIT(String.Replace(FORMAT(Char13) + FORMAT(Char10),'<br />'));`
+  - Evidence: `AllObjects.txt:281` — `EXIT(String.Replace(FORMAT(Char13) + FORMAT(Char10),'<br />'));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797657` — `EXIT('');`
+  - Evidence: `AllObjects.txt:284` — `EXIT('');`
 
 ---
 
@@ -285,7 +285,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (Recipients = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2973395` — `ERROR(InvalidEmailAddressErr,Recipients);`
+  - Evidence: `AllObjects.txt:112` — `ERROR(InvalidEmailAddressErr,Recipients);`
 
 ---
 
@@ -301,13 +301,13 @@
 **Source-level effects by branch**
 
 - **error** — IF (EmailAddress = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2973413` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+  - Evidence: `AllObjects.txt:130` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
 - **error** — IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2973416` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+  - Evidence: `AllObjects.txt:133` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
 - **error** — IF (EmailAddress[i] = ' ') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2973423` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+  - Evidence: `AllObjects.txt:140` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
 - **error** — IF (NoOfAtSigns <> 1) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2973427` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+  - Evidence: `AllObjects.txt:144` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
 
 ---
 
@@ -316,13 +316,13 @@
 ### Codeunit 400.AddAttachment
 
 IF condition: Attachment = ''
-- Source: AllObjects.txt:2798407
+- Source: AllObjects.txt:121
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Attachment
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT EXISTS(Attachment)
-- Source: AllObjects.txt:2798409
+- Source: AllObjects.txt:123
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Attachment = '') = True
     - Unresolved incoming values: Attachment
@@ -331,18 +331,18 @@ IF condition: NOT EXISTS(Attachment)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Result <> ''
-- Source: AllObjects.txt:2798412
+- Source: AllObjects.txt:126
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Attachment = '') = True -> IF (NOT EXISTS(Attachment)) = True
-    - Result := Mail.AddAttachmentWithName(Attachment,FileName) (source line 2798411)
+    - Result := Mail.AddAttachmentWithName(Attachment,FileName) (source line 125)
       - Upstream Attachment has no tracked assignment on this path
       - Upstream FileName has no tracked assignment on this path
   - Incoming path 2: IF (Attachment = '') = False -> IF (NOT EXISTS(Attachment)) = True
-    - Result := Mail.AddAttachmentWithName(Attachment,FileName) (source line 2798411)
+    - Result := Mail.AddAttachmentWithName(Attachment,FileName) (source line 125)
       - Upstream Attachment has no tracked assignment on this path
       - Upstream FileName has no tracked assignment on this path
   - Incoming path 3: IF (Attachment = '') = True -> IF (NOT EXISTS(Attachment)) = False
-    - Result := Mail.AddAttachmentWithName(Attachment,FileName) (source line 2798411)
+    - Result := Mail.AddAttachmentWithName(Attachment,FileName) (source line 125)
       - Upstream Attachment has no tracked assignment on this path
       - Upstream FileName has no tracked assignment on this path
   - 1 additional incoming paths omitted.
@@ -351,49 +351,49 @@ IF condition: Result <> ''
 ### Codeunit 400.AddBCC
 
 IF condition: Result <> ''
-- Source: AllObjects.txt:2798390
+- Source: AllObjects.txt:104
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Result := Mail.AddBCC(Recipients) (source line 2798389)
+    - Result := Mail.AddBCC(Recipients) (source line 103)
       - Upstream Recipients has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 400.AddCC
 
 IF condition: Result <> ''
-- Source: AllObjects.txt:2798380
+- Source: AllObjects.txt:94
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Result := Mail.AddCC(Recipients) (source line 2798379)
+    - Result := Mail.AddCC(Recipients) (source line 93)
       - Upstream Recipients has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 400.AddRecipients
 
 IF condition: Result <> ''
-- Source: AllObjects.txt:2798370
+- Source: AllObjects.txt:84
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Result := Mail.AddRecipients(Recipients) (source line 2798369)
+    - Result := Mail.AddRecipients(Recipients) (source line 83)
       - Upstream Recipients has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 400.AppendBody
 
 IF condition: Result <> ''
-- Source: AllObjects.txt:2798399
+- Source: AllObjects.txt:113
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Result := Mail.AppendBody(BodyPart) (source line 2798398)
+    - Result := Mail.AppendBody(BodyPart) (source line 112)
       - Upstream BodyPart has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 400.CreateMessage
 
 IF condition: Recipients <> ''
-- Source: AllObjects.txt:2798318
+- Source: AllObjects.txt:32
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Recipients
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ISNULL(Mail)
-- Source: AllObjects.txt:2798323
+- Source: AllObjects.txt:37
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Recipients <> '') = True
     - Unresolved incoming values: Mail
@@ -402,7 +402,7 @@ IF condition: NOT ISNULL(Mail)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: HtmlFormatted
-- Source: AllObjects.txt:2798333
+- Source: AllObjects.txt:47
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Recipients <> '') = True -> IF (NOT ISNULL(Mail)) = True
     - Unresolved incoming values: HtmlFormatted
@@ -416,7 +416,7 @@ IF condition: HtmlFormatted
 ### Codeunit 400.IsEnabled
 
 IF condition: SMTPMailSetup.FIND
-- Source: AllObjects.txt:2798440
+- Source: AllObjects.txt:154
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SMTPMailSetup.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -424,7 +424,7 @@ IF condition: SMTPMailSetup.FIND
 ### Codeunit 400.Send
 
 IF condition: NOT TrySend
-- Source: AllObjects.txt:2798360
+- Source: AllObjects.txt:74
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TrySend
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -432,7 +432,7 @@ IF condition: NOT TrySend
 ### Codeunit 397.FormatTextForHtml
 
 IF condition: Text <> ''
-- Source: AllObjects.txt:2797650
+- Source: AllObjects.txt:277
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Text
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -440,7 +440,7 @@ IF condition: Text <> ''
 ### Codeunit 9520.CheckValidEmailAddresses
 
 IF condition: Recipients = ''
-- Source: AllObjects.txt:2973394
+- Source: AllObjects.txt:111
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Recipients
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -448,24 +448,24 @@ IF condition: Recipients = ''
 ### Codeunit 9520.CheckValidEmailAddress
 
 IF condition: EmailAddress = ''
-- Source: AllObjects.txt:2973412
+- Source: AllObjects.txt:129
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 2973410)
-      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 2973410
+    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 127)
+      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 127
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')
-- Source: AllObjects.txt:2973415
+- Source: AllObjects.txt:132
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (EmailAddress = '') = True
     - Unresolved incoming values: EmailAddress
   - Incoming path 2: IF (EmailAddress = '') = False
-    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 2973410)
-      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 2973410
+    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 127)
+      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 127
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: EmailAddress[i] = ' '
-- Source: AllObjects.txt:2973422
+- Source: AllObjects.txt:139
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True
     - Unresolved incoming values: EmailAddress, i
@@ -477,7 +477,7 @@ IF condition: EmailAddress[i] = ' '
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NoOfAtSigns <> 1
-- Source: AllObjects.txt:2973426
+- Source: AllObjects.txt:143
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True -> IF (EmailAddress[i] = ' ') = True
     - Unresolved incoming values: NoOfAtSigns

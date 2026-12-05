@@ -53,11 +53,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2636975` — `STBUHeader.FIND;`
+  - Evidence: `AllObjects.txt:230` — `STBUHeader.FIND;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2636977` — `STBUHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:232` — `STBUHeader.MODIFY;`
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2636978` — `COMMIT;`
+  - Evidence: `AllObjects.txt:233` — `COMMIT;`
 
 ---
 
@@ -79,7 +79,7 @@
 **Source-level effects by branch**
 
 - **record_calculation** — IF (PurchCrMemoHdr.GET(PurchCrMemoLine."Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763285` — `PurchCrMemoHdr.CALCFIELDS(Amount,"Amount Including VAT","Invoice Discount Amount");`
+  - Evidence: `AllObjects.txt:211` — `PurchCrMemoHdr.CALCFIELDS(Amount,"Amount Including VAT","Invoice Discount Amount");`
 
 ---
 
@@ -95,7 +95,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1195830` — `EXIT(strTgl);`
+  - Evidence: `AllObjects.txt:1515` — `EXIT(strTgl);`
 
 ---
 
@@ -111,7 +111,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1195849` — `EXIT (st)`
+  - Evidence: `AllObjects.txt:1534` — `EXIT (st)`
 
 ---
 
@@ -120,7 +120,7 @@
 ### Codeunit 57.CalculatePostedPurchCreditMemoTotals
 
 IF condition: PurchCrMemoHdr.GET(PurchCrMemoLine."Document No.")
-- Source: AllObjects.txt:2763284
+- Source: AllObjects.txt:210
 - Table field references:
   - PurchCrMemoLine -> Table 125 (Purch. Cr. Memo Line).Document No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated

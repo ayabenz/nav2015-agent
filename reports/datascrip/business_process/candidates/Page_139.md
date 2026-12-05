@@ -47,7 +47,7 @@
 **Source-level effects by branch**
 
 - **record_calculation** — IF (PurchInvHeader.GET(PurchInvLine."Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763277` — `PurchInvHeader.CALCFIELDS(Amount,"Amount Including VAT","Invoice Discount Amount");`
+  - Evidence: `AllObjects.txt:203` — `PurchInvHeader.CALCFIELDS(Amount,"Amount Including VAT","Invoice Discount Amount");`
 
 ---
 
@@ -63,7 +63,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763342` — `EXIT(GetCaptionWithVATInfo(InvoiceDiscountAmountLbl,IncludesVAT));`
+  - Evidence: `AllObjects.txt:268` — `EXIT(GetCaptionWithVATInfo(InvoiceDiscountAmountLbl,IncludesVAT));`
 
 ---
 
@@ -79,7 +79,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763313` — `EXIT(GetCaptionWithCurrencyCode(TotalAmountExclVATLbl,CurrencyCode));`
+  - Evidence: `AllObjects.txt:239` — `EXIT(GetCaptionWithCurrencyCode(TotalAmountExclVATLbl,CurrencyCode));`
 
 ---
 
@@ -95,7 +95,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763308` — `EXIT(GetCaptionWithCurrencyCode(TotalAmountInclVatLbl,CurrencyCode));`
+  - Evidence: `AllObjects.txt:234` — `EXIT(GetCaptionWithCurrencyCode(TotalAmountInclVatLbl,CurrencyCode));`
 
 ---
 
@@ -111,7 +111,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763303` — `EXIT(GetCaptionWithCurrencyCode(TotalVATLbl,CurrencyCode));`
+  - Evidence: `AllObjects.txt:229` — `EXIT(GetCaptionWithCurrencyCode(TotalVATLbl,CurrencyCode));`
 
 ---
 
@@ -133,11 +133,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763321` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:247` — `GLSetup.GET;`
 - **exit** — IF (CurrencyCode <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763327` — `EXIT('3,' + CaptionWithoutCurrencyCode + STRSUBSTNO(' (%1)',CurrencyCode));`
+  - Evidence: `AllObjects.txt:253` — `EXIT('3,' + CaptionWithoutCurrencyCode + STRSUBSTNO(' (%1)',CurrencyCode));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763329` — `EXIT('3,' + CaptionWithoutCurrencyCode);`
+  - Evidence: `AllObjects.txt:255` — `EXIT('3,' + CaptionWithoutCurrencyCode);`
 
 ---
 
@@ -153,9 +153,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (IncludesVAT) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763335` — `EXIT('2,1,' + CaptionWithoutVATInfo);`
+  - Evidence: `AllObjects.txt:261` — `EXIT('2,1,' + CaptionWithoutVATInfo);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2763337` — `EXIT('2,0,' + CaptionWithoutVATInfo);`
+  - Evidence: `AllObjects.txt:263` — `EXIT('2,0,' + CaptionWithoutVATInfo);`
 
 ---
 
@@ -164,7 +164,7 @@
 ### Codeunit 57.CalculatePostedPurchInvoiceTotals
 
 IF condition: PurchInvHeader.GET(PurchInvLine."Document No.")
-- Source: AllObjects.txt:2763276
+- Source: AllObjects.txt:202
 - Table field references:
   - PurchInvLine -> Table 123 (Purch. Inv. Line).Document No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -174,17 +174,17 @@ IF condition: PurchInvHeader.GET(PurchInvLine."Document No.")
 ### Codeunit 57.GetCaptionWithCurrencyCode
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:2763320
+- Source: AllObjects.txt:246
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrencyCode <> ''
-- Source: AllObjects.txt:2763326
+- Source: AllObjects.txt:252
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
-    - CurrencyCode := GLSetup.GetCurrencyCode(CurrencyCode) (source line 2763322)
-      - Depends on CurrencyCode assigned GLSetup.GetCurrencyCode(CurrencyCode) at line 2763322
+    - CurrencyCode := GLSetup.GetCurrencyCode(CurrencyCode) (source line 248)
+      - Depends on CurrencyCode assigned GLSetup.GetCurrencyCode(CurrencyCode) at line 248
   - Incoming path 2: IF (CurrencyCode = '') = False
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -192,7 +192,7 @@ IF condition: CurrencyCode <> ''
 ### Codeunit 57.GetCaptionWithVATInfo
 
 IF condition: IncludesVAT
-- Source: AllObjects.txt:2763334
+- Source: AllObjects.txt:260
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: IncludesVAT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

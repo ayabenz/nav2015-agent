@@ -57,7 +57,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3052489` — `EXIT(SelectionFilterManagement.GetSelectionFilterForGLAccount(GLAcc));`
+  - Evidence: `AllObjects.txt:221` — `EXIT(SelectionFilterManagement.GetSelectionFilterForGLAccount(GLAcc));`
 
 ---
 
@@ -79,7 +79,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148131` — `TempDefaultDim2.DELETEALL;`
+  - Evidence: `AllObjects.txt:91` — `TempDefaultDim2.DELETEALL;`
 
 ---
 
@@ -102,9 +102,9 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2781530` — `GLAccWhereUsed.DELETEALL;`
+  - Evidence: `AllObjects.txt:210` — `GLAccWhereUsed.DELETEALL;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2781531` — `GLAcc.GET(GLAccNo);`
+  - Evidence: `AllObjects.txt:211` — `GLAcc.GET(GLAccNo);`
 
 ---
 
@@ -126,11 +126,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2781490` — `GLAccWhereUsed.SETCURRENTKEY("Table Name");`
+  - Evidence: `AllObjects.txt:170` — `GLAccWhereUsed.SETCURRENTKEY("Table Name");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2781491` — `EXIT(PAGE.RUNMODAL(0,GLAccWhereUsed) = ACTION::LookupOK);`
+  - Evidence: `AllObjects.txt:171` — `EXIT(PAGE.RUNMODAL(0,GLAccWhereUsed) = ACTION::LookupOK);`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2781491` — `EXIT(PAGE.RUNMODAL(0,GLAccWhereUsed) = ACTION::LookupOK);`
+  - Evidence: `AllObjects.txt:171` — `EXIT(PAGE.RUNMODAL(0,GLAccWhereUsed) = ACTION::LookupOK);`
 
 ---
 
@@ -146,7 +146,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762377` — `EXIT(GetSelectionFilter(RecRef,GLAccount.FIELDNO("No.")));`
+  - Evidence: `AllObjects.txt:121` — `EXIT(GetSelectionFilter(RecRef,GLAccount.FIELDNO("No.")));`
 
 ---
 
@@ -168,13 +168,13 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148338` — `TempDefaultDim3.INSERT;`
+  - Evidence: `AllObjects.txt:298` — `TempDefaultDim3.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148340` — `DefaultDim.SETRANGE("Table ID",TableID);`
+  - Evidence: `AllObjects.txt:300` — `DefaultDim.SETRANGE("Table ID",TableID);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148341` — `DefaultDim.SETRANGE("No.",No);`
+  - Evidence: `AllObjects.txt:301` — `DefaultDim.SETRANGE("No.",No);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148345` — `TempDefaultDim2.INSERT;`
+  - Evidence: `AllObjects.txt:305` — `TempDefaultDim2.INSERT;`
 
 ---
 
@@ -183,7 +183,7 @@
 ### Page 542.CopyDefaultDimToDefaultDim
 
 IF condition: DefaultDim.FIND('-')
-- Source: AllObjects.txt:3148342
+- Source: AllObjects.txt:302
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

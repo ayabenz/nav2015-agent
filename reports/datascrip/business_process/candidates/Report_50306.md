@@ -72,11 +72,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2891658` — `TransferShptHeader.FIND;`
+  - Evidence: `AllObjects.txt:37` — `TransferShptHeader.FIND;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2891660` — `TransferShptHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:39` — `TransferShptHeader.MODIFY;`
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2891661` — `COMMIT;`
+  - Evidence: `AllObjects.txt:40` — `COMMIT;`
 
 ---
 
@@ -99,9 +99,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (CountryCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2792330` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:38` — `GLSetup.GET;`
 - **record_lookup** — IF (CountryCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2792335` — `Country.GET(CountryCode);`
+  - Evidence: `AllObjects.txt:43` — `Country.GET(CountryCode);`
 
 ---
 
@@ -110,27 +110,27 @@
 ### Codeunit 365.FormatAddr
 
 IF condition: CountryCode = ''
-- Source: AllObjects.txt:2792329
+- Source: AllObjects.txt:37
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CountryCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Country."Contact Address Format"
-- Source: AllObjects.txt:2792337
+- Source: AllObjects.txt:45
 - Table field references:
   - Country -> Table 9 (Country/Region).Contact Address Format [Field 9, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Country."Address Format"
-- Source: AllObjects.txt:2792378
+- Source: AllObjects.txt:86
 - Table field references:
   - Country -> Table 9 (Country/Region).Address Format [Field 8, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ContLineNo < PostCodeCityLineNo
-- Source: AllObjects.txt:2792390
+- Source: AllObjects.txt:98
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CountryCode = '') = False -> CASE Country."Contact Address Format" unmatched -> CASE Country."Address Format" IN (Country."Address Format"::"Blank Line+Post Code+City")
     - Unresolved incoming values: ContLineNo, PostCodeCityLineNo

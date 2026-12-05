@@ -54,25 +54,25 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786190-2786191` — `WITH ItemJnlLine DO BEGIN
+  - Evidence: `AllObjects.txt:51-52` — `WITH ItemJnlLine DO BEGIN
         ItemJnlTemplate.GET("Journal Template Name");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786192` — `ItemJnlTemplate.TESTFIELD("Posting Report ID");`
+  - Evidence: `AllObjects.txt:53` — `ItemJnlTemplate.TESTFIELD("Posting Report ID");`
 - **exit** — IF (NOT CONFIRM(Text001,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786197` — `EXIT;`
+  - Evidence: `AllObjects.txt:58` — `EXIT;`
 - **object_run** — IF (ItemReg.GET(ItemJnlPostBatch.GetItemRegNo)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786205` — `REPORT.RUN(ItemJnlTemplate."Posting Report ID",FALSE,FALSE,ItemReg);`
+  - Evidence: `AllObjects.txt:66` — `REPORT.RUN(ItemJnlTemplate."Posting Report ID",FALSE,FALSE,ItemReg);`
 - **object_run** — IF (WhseReg.GET(ItemJnlPostBatch.GetWhseRegNo)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786210` — `REPORT.RUN(ItemJnlTemplate."Whse. Register Report ID",FALSE,FALSE,WhseReg);`
+  - Evidence: `AllObjects.txt:71` — `REPORT.RUN(ItemJnlTemplate."Whse. Register Report ID",FALSE,FALSE,WhseReg);`
 - **message** — IF ((ItemJnlPostBatch.GetItemRegNo = 0) AND
            (ItemJnlPostBatch.GetWhseRegNo = 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786216` — `MESSAGE(Text002)`
+  - Evidence: `AllObjects.txt:77` — `MESSAGE(Text002)`
 - **message** — IF ((ItemJnlPostBatch.GetItemRegNo = 0) AND
            (ItemJnlPostBatch.GetWhseRegNo = 0)) ELSE → IF (TempJnlBatchName = "Journal Batch Name") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786219` — `MESSAGE(Text003)`
+  - Evidence: `AllObjects.txt:80` — `MESSAGE(Text003)`
 - **message** — IF ((ItemJnlPostBatch.GetItemRegNo = 0) AND
            (ItemJnlPostBatch.GetWhseRegNo = 0)) ELSE → IF (TempJnlBatchName = "Journal Batch Name") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786221-2786224` — `MESSAGE(
+  - Evidence: `AllObjects.txt:82-85` — `MESSAGE(
               Text004 +
               Text005,
               "Journal Batch Name");`
@@ -91,7 +91,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760723` — `EXIT(ItemRegNo);`
+  - Evidence: `AllObjects.txt:695` — `EXIT(ItemRegNo);`
 
 ---
 
@@ -107,7 +107,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760718` — `EXIT(WhseRegNo);`
+  - Evidence: `AllObjects.txt:690` — `EXIT(WhseRegNo);`
 
 ---
 
@@ -116,12 +116,12 @@
 ### Codeunit 242.Code
 
 IF condition: ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')
-- Source: AllObjects.txt:2786193
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CONFIRM(Text001,FALSE)
-- Source: AllObjects.txt:2786196
+- Source: AllObjects.txt:57
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True
     - Unresolved incoming values: Text001
@@ -130,7 +130,7 @@ IF condition: NOT CONFIRM(Text001,FALSE)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemReg.GET(ItemJnlPostBatch.GetItemRegNo)
-- Source: AllObjects.txt:2786203
+- Source: AllObjects.txt:64
 - Table field references:
   - ItemJnlPostBatch.GetItemRegNo: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -144,7 +144,7 @@ IF condition: ItemReg.GET(ItemJnlPostBatch.GetItemRegNo)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WhseReg.GET(ItemJnlPostBatch.GetWhseRegNo)
-- Source: AllObjects.txt:2786208
+- Source: AllObjects.txt:69
 - Table field references:
   - ItemJnlPostBatch.GetWhseRegNo: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -158,7 +158,7 @@ IF condition: WhseReg.GET(ItemJnlPostBatch.GetWhseRegNo)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ItemJnlPostBatch.GetItemRegNo = 0) AND            (ItemJnlPostBatch.GetWhseRegNo = 0)
-- Source: AllObjects.txt:2786213
+- Source: AllObjects.txt:74
 - Table field references:
   - ItemJnlPostBatch.GetItemRegNo: unresolved (record_variable_not_found)
   - ItemJnlPostBatch.GetWhseRegNo: unresolved (record_variable_not_found)
@@ -173,7 +173,7 @@ IF condition: (ItemJnlPostBatch.GetItemRegNo = 0) AND            (ItemJnlPostBat
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempJnlBatchName = "Journal Batch Name"
-- Source: AllObjects.txt:2786218
+- Source: AllObjects.txt:79
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF (ItemReg.GET(ItemJnlPostBatch.GetItemRegNo)) = True -> IF (WhseReg.GET(ItemJnlPostBatch.GetWhseRegNo)) = True -> IF ((ItemJnlPostBatch.GetItemRegNo = 0) AND            (ItemJnlPostBatch.GetWhseRegNo = 0)) = False
     - Unresolved incoming values: TempJnlBatchName
@@ -185,7 +185,7 @@ IF condition: TempJnlBatchName = "Journal Batch Name"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FIND('=><') OR (TempJnlBatchName <> "Journal Batch Name")
-- Source: AllObjects.txt:2786226
+- Source: AllObjects.txt:87
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF (ItemReg.GET(ItemJnlPostBatch.GetItemRegNo)) = True -> IF (WhseReg.GET(ItemJnlPostBatch.GetWhseRegNo)) = True -> IF ((ItemJnlPostBatch.GetItemRegNo = 0) AND            (ItemJnlPostBatch.GetWhseRegNo = 0)) = True
     - Unresolved incoming values: TempJnlBatchName

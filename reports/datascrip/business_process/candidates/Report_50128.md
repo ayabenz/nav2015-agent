@@ -59,23 +59,23 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123406` — `ItemApplnEntry.SETCURRENTKEY("Item Ledger Entry No.");`
+  - Evidence: `AllObjects.txt:412` — `ItemApplnEntry.SETCURRENTKEY("Item Ledger Entry No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123407` — `ItemApplnEntry.SETRANGE("Item Ledger Entry No.",ItemLedgerEntryNo);`
+  - Evidence: `AllObjects.txt:413` — `ItemApplnEntry.SETRANGE("Item Ledger Entry No.",ItemLedgerEntryNo);`
 - **exit** — IF (NOT ItemApplnEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123409` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:415` — `EXIT(TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123411` — `ItemLedgEntry.SETRANGE("Item No.",Item."No.");`
+  - Evidence: `AllObjects.txt:417` — `ItemLedgEntry.SETRANGE("Item No.",Item."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123412` — `ItemLedgEntry.SETFILTER("Variant Code",Item.GETFILTER("Variant Filter"));`
+  - Evidence: `AllObjects.txt:418` — `ItemLedgEntry.SETFILTER("Variant Code",Item.GETFILTER("Variant Filter"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123413` — `ItemLedgEntry.SETFILTER("Location Code",Item.GETFILTER("Location Filter"));`
+  - Evidence: `AllObjects.txt:419` — `ItemLedgEntry.SETFILTER("Location Code",Item.GETFILTER("Location Filter"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123414` — `ItemLedgEntry.SETFILTER("Global Dimension 1 Code",Item.GETFILTER("Global Dimension 1 Filter"));`
+  - Evidence: `AllObjects.txt:420` — `ItemLedgEntry.SETFILTER("Global Dimension 1 Code",Item.GETFILTER("Global Dimension 1 Filter"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123415` — `ItemLedgEntry.SETFILTER("Global Dimension 2 Code",Item.GETFILTER("Global Dimension 2 Filter"));`
+  - Evidence: `AllObjects.txt:421` — `ItemLedgEntry.SETFILTER("Global Dimension 2 Code",Item.GETFILTER("Global Dimension 2 Filter"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123417` — `EXIT(NOT ItemLedgEntry.FIND);`
+  - Evidence: `AllObjects.txt:423` — `EXIT(NOT ItemLedgEntry.FIND);`
 
 ---
 
@@ -91,7 +91,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2123444-2123445` — `EXIT(GETURL(CLIENTTYPE::Current,COMPANYNAME,OBJECTTYPE::Report,REPORT::"Invt. Valuation - Cost Spec.") +
+  - Evidence: `AllObjects.txt:450-451` — `EXIT(GETURL(CLIENTTYPE::Current,COMPANYNAME,OBJECTTYPE::Report,REPORT::"Invt. Valuation - Cost Spec.") +
         STRSUBSTNO('&filter=Item.Field1:%1',ItemNumber));`
 
 ---
@@ -134,7 +134,7 @@
 ### Report 50128.GetOutboundItemEntry
 
 IF condition: NOT ItemApplnEntry.FINDFIRST
-- Source: AllObjects.txt:2123408
+- Source: AllObjects.txt:414
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemApplnEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

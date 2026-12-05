@@ -58,9 +58,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2507212` — `tItem.SETRANGE("No.", ItemNo);`
+  - Evidence: `AllObjects.txt:274` — `tItem.SETRANGE("No.", ItemNo);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2507213` — `EXIT(NOT tItem.ISEMPTY);`
+  - Evidence: `AllObjects.txt:275` — `EXIT(NOT tItem.ISEMPTY);`
 
 ---
 
@@ -80,12 +80,12 @@
 ### Report 50378.MakeExcelInfo
 
 IF condition: "Sales Header".GETFILTERS <> ''
-- Source: AllObjects.txt:2507193
+- Source: AllObjects.txt:255
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Sales Line".GETFILTERS <> ''
-- Source: AllObjects.txt:2507199
+- Source: AllObjects.txt:261
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Sales Header".GETFILTERS <> '') = True
   - Incoming path 2: IF ("Sales Header".GETFILTERS <> '') = False

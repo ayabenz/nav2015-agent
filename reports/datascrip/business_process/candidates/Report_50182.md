@@ -40,7 +40,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2743874` — `EXIT(TextManagement.MakeDateTimeFilter(DateTimeFilterText));`
+  - Evidence: `AllObjects.txt:108` — `EXIT(TextManagement.MakeDateTimeFilter(DateTimeFilterText));`
 
 ---
 
@@ -56,7 +56,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761292` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:241` — `EXIT(0);`
 
 ---
 
@@ -65,23 +65,23 @@
 ### Codeunit 41.MakeDateTimeFilter
 
 IF condition: Position > 1
-- Source: AllObjects.txt:2761272
+- Source: AllObjects.txt:221
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Position
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Length <> 0
-- Source: AllObjects.txt:2761278
+- Source: AllObjects.txt:227
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Position > 1) = True
-    - Length := STRLEN(DateTimeFilterText) (source line 2761276)
+    - Length := STRLEN(DateTimeFilterText) (source line 225)
       - Upstream DateTimeFilterText has no tracked assignment on this path
   - Incoming path 2: IF (Position > 1) = False
     - Unresolved incoming values: Length
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Position > 1
-- Source: AllObjects.txt:2761280
+- Source: AllObjects.txt:229
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Position > 1) = True -> IF (Length <> 0) = True
     - Unresolved incoming values: Position

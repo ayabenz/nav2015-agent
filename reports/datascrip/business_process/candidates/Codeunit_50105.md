@@ -52,27 +52,27 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989518` — `STBULine.RESET;`
+  - Evidence: `AllObjects.txt:249` — `STBULine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989519` — `STBULine.SETFILTER(STBULine."No.", Rec."No.");`
+  - Evidence: `AllObjects.txt:250` — `STBULine.SETFILTER(STBULine."No.", Rec."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989520` — `STBULine.SETFILTER(STBULine."Line No.", '<>%1', Rec."Line No.");`
+  - Evidence: `AllObjects.txt:251` — `STBULine.SETFILTER(STBULine."Line No.", '<>%1', Rec."Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989521` — `STBULine.SETFILTER(STBULine.Status,'<>%1',STBULine.Status::Reject);`
+  - Evidence: `AllObjects.txt:252` — `STBULine.SETFILTER(STBULine.Status,'<>%1',STBULine.Status::Reject);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989534` — `STBUHeader.RESET;`
+  - Evidence: `AllObjects.txt:265` — `STBUHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989535` — `STBUHeader.SETFILTER(STBUHeader."No.", Rec."No.");`
+  - Evidence: `AllObjects.txt:266` — `STBUHeader.SETFILTER(STBUHeader."No.", Rec."No.");`
 - **error** — IF (STBUHeader.FINDFIRST) THEN → IF (STBUHeader."Nomor Polisi" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989540` — `ERROR('Kendaraan belum dipilih');`
+  - Evidence: `AllObjects.txt:271` — `ERROR('Kendaraan belum dipilih');`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989543` — `Kendaraan.RESET;`
+  - Evidence: `AllObjects.txt:274` — `Kendaraan.RESET;`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989544` — `Kendaraan.SETFILTER(Kendaraan."Nomor Polisi", STBUHeader."Nomor Polisi");`
+  - Evidence: `AllObjects.txt:275` — `Kendaraan.SETFILTER(Kendaraan."Nomor Polisi", STBUHeader."Nomor Polisi");`
 - **error** — IF (STBUHeader.FINDFIRST) THEN → IF (Kendaraan.FINDFIRST) THEN → IF ((Kendaraan."Muatan Maksimal (M3)"*1000000) < TotalKubikasiCM3) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989549` — `ERROR('Total muatan %1 M3 melebihi kapasitas kendaraan %2 NoPol %3', TotalKubikasiM3, Kendaraan."Tipe Kendaraan", Kendaraan."Nomor Polisi");`
+  - Evidence: `AllObjects.txt:280` — `ERROR('Total muatan %1 M3 melebihi kapasitas kendaraan %2 NoPol %3', TotalKubikasiM3, Kendaraan."Tipe Kendaraan", Kendaraan."Nomor Polisi");`
 - **error** — IF (STBUHeader.FINDFIRST) THEN → IF (Kendaraan.FINDFIRST) THEN → IF (Kendaraan."Muatan Maksimal (Kg)" < TotalBerat) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989552` — `ERROR('Total berat %1 melebihi kapasitas kendaraan %2 NoPol %3', TotalBerat, Kendaraan."Tipe Kendaraan", Kendaraan."Nomor Polisi");`
+  - Evidence: `AllObjects.txt:283` — `ERROR('Total berat %1 melebihi kapasitas kendaraan %2 NoPol %3', TotalBerat, Kendaraan."Tipe Kendaraan", Kendaraan."Nomor Polisi");`
 
 ---
 
@@ -95,9 +95,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989300` — `STBUHeader.RESET;`
+  - Evidence: `AllObjects.txt:31` — `STBUHeader.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989303` — `STBUHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:34` — `STBUHeader.MODIFY;`
 
 ---
 
@@ -128,49 +128,49 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989317` — `STBUHeader.RESET;`
+  - Evidence: `AllObjects.txt:48` — `STBUHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989318` — `STBUHeader.SETFILTER(STBUHeader."No.", DocumentNo);`
+  - Evidence: `AllObjects.txt:49` — `STBUHeader.SETFILTER(STBUHeader."No.", DocumentNo);`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989321` — `STBULine.RESET;`
+  - Evidence: `AllObjects.txt:52` — `STBULine.RESET;`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989322` — `STBULine.SETFILTER(STBULine."No.", STBUHeader."No.");`
+  - Evidence: `AllObjects.txt:53` — `STBULine.SETFILTER(STBULine."No.", STBUHeader."No.");`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989323` — `STBULine.SETRANGE(Status, STBULine.Status::" ");`
+  - Evidence: `AllObjects.txt:54` — `STBULine.SETRANGE(Status, STBULine.Status::" ");`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN → IF (STBULine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989325-2989329` — `REPEAT
+  - Evidence: `AllObjects.txt:56-60` — `REPEAT
             CASE STBULine."Source Doc." OF
               STBULine."Source Doc."::"Sales Order":
               BEGIN
                 SlsShptHeader.RESET;`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989330` — `SlsShptHeader.SETFILTER(SlsShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:61` — `SlsShptHeader.SETFILTER(SlsShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (STBUHeader.FINDFIRST) THEN → IF (SlsShptHeader.FINDFIRST) THEN → IF (SlsShptHeader."Truck Status" = SlsShptHeader."Truck Status"::"Belum Jalan") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989335` — `SlsShptHeader.MODIFY(TRUE);`
+  - Evidence: `AllObjects.txt:66` — `SlsShptHeader.MODIFY(TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989340-2989342` — `STBULine."Source Doc."::"Purchase Return Order":
+  - Evidence: `AllObjects.txt:71-73` — `STBULine."Source Doc."::"Purchase Return Order":
               BEGIN
                 RetShptHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989343` — `RetShptHeader.SETFILTER(RetShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:74` — `RetShptHeader.SETFILTER(RetShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (RetShptHeader.FINDFIRST) THEN → IF (RetShptHeader."Truck Status" = RetShptHeader."Truck Status"::"Belum Jalan") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989348` — `RetShptHeader.MODIFY(TRUE);`
+  - Evidence: `AllObjects.txt:79` — `RetShptHeader.MODIFY(TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989353-2989355` — `STBULine."Source Doc."::"Outbound Transfer":
+  - Evidence: `AllObjects.txt:84-86` — `STBULine."Source Doc."::"Outbound Transfer":
               BEGIN
                 TrnfShptHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989356` — `TrnfShptHeader.SETFILTER(TrnfShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:87` — `TrnfShptHeader.SETFILTER(TrnfShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (TrnfShptHeader.FINDFIRST) THEN → IF (TrnfShptHeader."Truck Status" = TrnfShptHeader."Truck Status"::"Belum Jalan") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989361` — `TrnfShptHeader.MODIFY(TRUE);`
+  - Evidence: `AllObjects.txt:92` — `TrnfShptHeader.MODIFY(TRUE);`
 - **record_filter** — IF (TrnfShptHeader.FINDFIRST) THEN → IF (TrnfShptHeader."Truck Status" = TrnfShptHeader."Truck Status"::"Belum Jalan") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989363` — `TrnfHeader.RESET;`
+  - Evidence: `AllObjects.txt:94` — `TrnfHeader.RESET;`
 - **record_filter** — IF (TrnfShptHeader.FINDFIRST) THEN → IF (TrnfShptHeader."Truck Status" = TrnfShptHeader."Truck Status"::"Belum Jalan") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989364` — `TrnfHeader.SETFILTER(TrnfHeader."No.", TrnfShptHeader."Transfer Order No.");`
+  - Evidence: `AllObjects.txt:95` — `TrnfHeader.SETFILTER(TrnfHeader."No.", TrnfShptHeader."Transfer Order No.");`
 - **record_write** — IF (TrnfShptHeader.FINDFIRST) THEN → IF (TrnfShptHeader."Truck Status" = TrnfShptHeader."Truck Status"::"Belum Jalan") THEN → IF (TrnfHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989368` — `TrnfHeader.MODIFY(TRUE);`
+  - Evidence: `AllObjects.txt:99` — `TrnfHeader.MODIFY(TRUE);`
 - **message** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989375` — `MESSAGE('Register truk jalan berhasil');`
+  - Evidence: `AllObjects.txt:106` — `MESSAGE('Register truk jalan berhasil');`
 
 ---
 
@@ -192,7 +192,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989564` — `STBUHeader.MODIFY`
+  - Evidence: `AllObjects.txt:295` — `STBUHeader.MODIFY`
 
 ---
 
@@ -208,7 +208,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989291` — `EXIT(ROUND("Kubikasi CM3"/1000000,0.001));`
+  - Evidence: `AllObjects.txt:22` — `EXIT(ROUND("Kubikasi CM3"/1000000,0.001));`
 
 ---
 
@@ -239,45 +239,45 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989390` — `STBUHeader.RESET;`
+  - Evidence: `AllObjects.txt:121` — `STBUHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989391` — `STBUHeader.SETFILTER(STBUHeader."No.", DocumentNo);`
+  - Evidence: `AllObjects.txt:122` — `STBUHeader.SETFILTER(STBUHeader."No.", DocumentNo);`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989394` — `STBULine.RESET;`
+  - Evidence: `AllObjects.txt:125` — `STBULine.RESET;`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989395` — `STBULine.SETFILTER(STBULine."No.", STBUHeader."No.");`
+  - Evidence: `AllObjects.txt:126` — `STBULine.SETFILTER(STBULine."No.", STBUHeader."No.");`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN → IF (STBULine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989397-2989401` — `REPEAT
+  - Evidence: `AllObjects.txt:128-132` — `REPEAT
             CASE STBULine."Source Doc." OF
               STBULine."Source Doc."::"Sales Order":
               BEGIN
                 SlsShptHeader.RESET;`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989403` — `SlsShptHeader.SETFILTER(SlsShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:134` — `SlsShptHeader.SETFILTER(SlsShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (STBUHeader.FINDFIRST) THEN → IF (SlsShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989408` — `SlsShptHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:139` — `SlsShptHeader.MODIFY;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989412-2989414` — `STBULine."Source Doc."::"Purchase Return Order":
+  - Evidence: `AllObjects.txt:143-145` — `STBULine."Source Doc."::"Purchase Return Order":
               BEGIN
                 RetShptHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989415` — `RetShptHeader.SETFILTER(RetShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:146` — `RetShptHeader.SETFILTER(RetShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (RetShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989419` — `RetShptHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:150` — `RetShptHeader.MODIFY;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989423-2989425` — `STBULine."Source Doc."::"Outbound Transfer":
+  - Evidence: `AllObjects.txt:154-156` — `STBULine."Source Doc."::"Outbound Transfer":
               BEGIN
                 TrnfShptHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989426` — `TrnfShptHeader.SETFILTER(TrnfShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:157` — `TrnfShptHeader.SETFILTER(TrnfShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (TrnfShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989430` — `TrnfShptHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:161` — `TrnfShptHeader.MODIFY;`
 - **record_filter** — IF (TrnfShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989432` — `TrnfHeader.RESET;`
+  - Evidence: `AllObjects.txt:163` — `TrnfHeader.RESET;`
 - **record_filter** — IF (TrnfShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989433` — `TrnfHeader.SETFILTER(TrnfHeader."No.", TrnfShptHeader."Transfer Order No.");`
+  - Evidence: `AllObjects.txt:164` — `TrnfHeader.SETFILTER(TrnfHeader."No.", TrnfShptHeader."Transfer Order No.");`
 - **record_write** — IF (TrnfShptHeader.FINDFIRST) THEN → IF (TrnfHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989437` — `TrnfHeader.MODIFY(TRUE);`
+  - Evidence: `AllObjects.txt:168` — `TrnfHeader.MODIFY(TRUE);`
 
 ---
 
@@ -306,41 +306,41 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989457` — `STBUHeader.RESET;`
+  - Evidence: `AllObjects.txt:188` — `STBUHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989458` — `STBUHeader.SETFILTER(STBUHeader."No.", DocumentNo);`
+  - Evidence: `AllObjects.txt:189` — `STBUHeader.SETFILTER(STBUHeader."No.", DocumentNo);`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989461` — `STBULine.RESET;`
+  - Evidence: `AllObjects.txt:192` — `STBULine.RESET;`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989462` — `STBULine.SETFILTER(STBULine."No.", STBUHeader."No.");`
+  - Evidence: `AllObjects.txt:193` — `STBULine.SETFILTER(STBULine."No.", STBUHeader."No.");`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989463` — `STBULine.SETFILTER(STBULine."Nomor DO", DONo);`
+  - Evidence: `AllObjects.txt:194` — `STBULine.SETFILTER(STBULine."Nomor DO", DONo);`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN → IF (STBULine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989465-2989469` — `REPEAT
+  - Evidence: `AllObjects.txt:196-200` — `REPEAT
             CASE STBULine."Source Doc." OF
               STBULine."Source Doc."::"Sales Order":
               BEGIN
                 SlsShptHeader.RESET;`
 - **record_filter** — IF (STBUHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989470` — `SlsShptHeader.SETFILTER(SlsShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:201` — `SlsShptHeader.SETFILTER(SlsShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (STBUHeader.FINDFIRST) THEN → IF (SlsShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989474` — `SlsShptHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:205` — `SlsShptHeader.MODIFY;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989478-2989480` — `STBULine."Source Doc."::"Purchase Return Order":
+  - Evidence: `AllObjects.txt:209-211` — `STBULine."Source Doc."::"Purchase Return Order":
               BEGIN
                 RetShptHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989481` — `RetShptHeader.SETFILTER(RetShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:212` — `RetShptHeader.SETFILTER(RetShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (RetShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989485` — `RetShptHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:216` — `RetShptHeader.MODIFY;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989489-2989491` — `STBULine."Source Doc."::"Outbound Transfer":
+  - Evidence: `AllObjects.txt:220-222` — `STBULine."Source Doc."::"Outbound Transfer":
               BEGIN
                 TrnfShptHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989492` — `TrnfShptHeader.SETFILTER(TrnfShptHeader."Shipment No.", STBULine."Nomor DO");`
+  - Evidence: `AllObjects.txt:223` — `TrnfShptHeader.SETFILTER(TrnfShptHeader."Shipment No.", STBULine."Nomor DO");`
 - **record_write** — IF (TrnfShptHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989496` — `TrnfShptHeader.MODIFY;`
+  - Evidence: `AllObjects.txt:227` — `TrnfShptHeader.MODIFY;`
 
 ---
 
@@ -349,12 +349,12 @@
 ### Codeunit 50105.CalcLineKubikasiM3
 
 IF condition: STBULine.FIND('-')
-- Source: AllObjects.txt:2989522
+- Source: AllObjects.txt:253
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STBUHeader.FINDFIRST
-- Source: AllObjects.txt:2989536
+- Source: AllObjects.txt:267
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBULine.FIND('-')) = True
     - Unresolved incoming values: STBUHeader.FINDFIRST
@@ -363,7 +363,7 @@ IF condition: STBUHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STBUHeader."Nomor Polisi" = ''
-- Source: AllObjects.txt:2989538
+- Source: AllObjects.txt:269
 - Table field references:
   - STBUHeader -> Table 50045 (STBU Header).Nomor Polisi [Field 7, Code30]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -374,7 +374,7 @@ IF condition: STBUHeader."Nomor Polisi" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Kendaraan.FINDFIRST
-- Source: AllObjects.txt:2989545
+- Source: AllObjects.txt:276
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBULine.FIND('-')) = True -> IF (STBUHeader.FINDFIRST) = True -> IF (STBUHeader."Nomor Polisi" = '') = True
     - Unresolved incoming values: Kendaraan.FINDFIRST
@@ -386,7 +386,7 @@ IF condition: Kendaraan.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Kendaraan."Muatan Maksimal (M3)"*1000000) < TotalKubikasiCM3
-- Source: AllObjects.txt:2989548
+- Source: AllObjects.txt:279
 - Table field references:
   - Kendaraan -> Table 50048 (Kendaraan).Muatan Maksimal (M3) [Field 3, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -400,7 +400,7 @@ IF condition: (Kendaraan."Muatan Maksimal (M3)"*1000000) < TotalKubikasiCM3
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Kendaraan."Muatan Maksimal (Kg)" < TotalBerat
-- Source: AllObjects.txt:2989551
+- Source: AllObjects.txt:282
 - Table field references:
   - Kendaraan -> Table 50048 (Kendaraan).Muatan Maksimal (Kg) [Field 4, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -416,26 +416,26 @@ IF condition: Kendaraan."Muatan Maksimal (Kg)" < TotalBerat
 ### Codeunit 50105.Register
 
 IF condition: STBUHeader.GET("No.")
-- Source: AllObjects.txt:2989301
+- Source: AllObjects.txt:32
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 50105.RegisterTrukJalan
 
 IF condition: STBUHeader.FINDFIRST
-- Source: AllObjects.txt:2989319
+- Source: AllObjects.txt:50
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: STBUHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STBULine.FIND('-')
-- Source: AllObjects.txt:2989324
+- Source: AllObjects.txt:55
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SlsShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989331
+- Source: AllObjects.txt:62
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True
     - Unresolved incoming values: SlsShptHeader.FINDFIRST
@@ -444,7 +444,7 @@ IF condition: SlsShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SlsShptHeader."Truck Status" = SlsShptHeader."Truck Status"::"Belum Jalan"
-- Source: AllObjects.txt:2989332
+- Source: AllObjects.txt:63
 - Table field references:
   - SlsShptHeader -> Table 110 (Sales Shipment Header).Truck Status [Field 50041, Option]
 - Option member: Truck Status::Belum Jalan - resolved; allowed values: Belum Jalan, Jalan
@@ -456,7 +456,7 @@ IF condition: SlsShptHeader."Truck Status" = SlsShptHeader."Truck Status"::"Belu
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RetShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989344
+- Source: AllObjects.txt:75
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True -> IF (SlsShptHeader.FINDFIRST) = True -> IF (SlsShptHeader."Truck Status" = SlsShptHeader."Truck Status"::"Belum Jalan") = True
     - Unresolved incoming values: RetShptHeader.FINDFIRST
@@ -468,7 +468,7 @@ IF condition: RetShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RetShptHeader."Truck Status" = RetShptHeader."Truck Status"::"Belum Jalan"
-- Source: AllObjects.txt:2989345
+- Source: AllObjects.txt:76
 - Table field references:
   - RetShptHeader -> Table 6650 (Return Shipment Header).Truck Status [Field 50041, Option]
 - Option member: Truck Status::Belum Jalan - resolved; allowed values: Belum Jalan, Jalan
@@ -483,7 +483,7 @@ IF condition: RetShptHeader."Truck Status" = RetShptHeader."Truck Status"::"Belu
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TrnfShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989357
+- Source: AllObjects.txt:88
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True -> IF (SlsShptHeader.FINDFIRST) = True -> IF (SlsShptHeader."Truck Status" = SlsShptHeader."Truck Status"::"Belum Jalan") = True -> IF (RetShptHeader.FINDFIRST) = True -> IF (RetShptHeader."Truck Status" = RetShptHeader."Truck Status"::"Belum Jalan") = True
     - Unresolved incoming values: TrnfShptHeader.FINDFIRST
@@ -495,7 +495,7 @@ IF condition: TrnfShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TrnfShptHeader."Truck Status" = TrnfShptHeader."Truck Status"::"Belum Jalan"
-- Source: AllObjects.txt:2989358
+- Source: AllObjects.txt:89
 - Table field references:
   - TrnfShptHeader -> Table 5744 (Transfer Shipment Header).Truck Status [Field 50059, Option]
 - Option member: Truck Status::Belum Jalan - resolved; allowed values: Belum Jalan, Jalan
@@ -510,7 +510,7 @@ IF condition: TrnfShptHeader."Truck Status" = TrnfShptHeader."Truck Status"::"Be
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TrnfHeader.FINDFIRST
-- Source: AllObjects.txt:2989365
+- Source: AllObjects.txt:96
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SlsShptHeader.FINDFIRST) = True -> IF (SlsShptHeader."Truck Status" = SlsShptHeader."Truck Status"::"Belum Jalan") = True -> IF (RetShptHeader.FINDFIRST) = True -> IF (RetShptHeader."Truck Status" = RetShptHeader."Truck Status"::"Belum Jalan") = True -> IF (TrnfShptHeader.FINDFIRST) = True -> IF (TrnfShptHeader."Truck Status" = TrnfShptHeader."Truck Status"::"Belum Jalan") = True
     - Unresolved incoming values: TrnfHeader.FINDFIRST
@@ -524,19 +524,19 @@ IF condition: TrnfHeader.FINDFIRST
 ### Codeunit 50105.UnregisterTrukJalan
 
 IF condition: STBUHeader.FINDFIRST
-- Source: AllObjects.txt:2989392
+- Source: AllObjects.txt:123
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: STBUHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STBULine.FIND('-')
-- Source: AllObjects.txt:2989396
+- Source: AllObjects.txt:127
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SlsShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989405
+- Source: AllObjects.txt:136
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True
     - Unresolved incoming values: SlsShptHeader.FINDFIRST
@@ -545,7 +545,7 @@ IF condition: SlsShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RetShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989416
+- Source: AllObjects.txt:147
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True -> IF (SlsShptHeader.FINDFIRST) = True
     - Unresolved incoming values: RetShptHeader.FINDFIRST
@@ -557,7 +557,7 @@ IF condition: RetShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TrnfShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989427
+- Source: AllObjects.txt:158
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True -> IF (SlsShptHeader.FINDFIRST) = True -> IF (RetShptHeader.FINDFIRST) = True
     - Unresolved incoming values: TrnfShptHeader.FINDFIRST
@@ -569,7 +569,7 @@ IF condition: TrnfShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TrnfHeader.FINDFIRST
-- Source: AllObjects.txt:2989434
+- Source: AllObjects.txt:165
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True -> IF (SlsShptHeader.FINDFIRST) = True -> IF (RetShptHeader.FINDFIRST) = True -> IF (TrnfShptHeader.FINDFIRST) = True
     - Unresolved incoming values: TrnfHeader.FINDFIRST
@@ -583,19 +583,19 @@ IF condition: TrnfHeader.FINDFIRST
 ### Codeunit 50105.UnregisterTrukJalanPerNoDO
 
 IF condition: STBUHeader.FINDFIRST
-- Source: AllObjects.txt:2989459
+- Source: AllObjects.txt:190
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: STBUHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STBULine.FIND('-')
-- Source: AllObjects.txt:2989464
+- Source: AllObjects.txt:195
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SlsShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989471
+- Source: AllObjects.txt:202
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True
     - Unresolved incoming values: SlsShptHeader.FINDFIRST
@@ -604,7 +604,7 @@ IF condition: SlsShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RetShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989482
+- Source: AllObjects.txt:213
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True -> IF (SlsShptHeader.FINDFIRST) = True
     - Unresolved incoming values: RetShptHeader.FINDFIRST
@@ -616,7 +616,7 @@ IF condition: RetShptHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TrnfShptHeader.FINDFIRST
-- Source: AllObjects.txt:2989493
+- Source: AllObjects.txt:224
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STBUHeader.FINDFIRST) = True -> IF (STBULine.FIND('-')) = True -> IF (SlsShptHeader.FINDFIRST) = True -> IF (RetShptHeader.FINDFIRST) = True
     - Unresolved incoming values: TrnfShptHeader.FINDFIRST

@@ -60,9 +60,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (ReservEntry.GET(ReservEntry."Entry No.",TRUE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003192` — `EXIT(CreateText(ReservEntry));`
+  - Evidence: `AllObjects.txt:278` — `EXIT(CreateText(ReservEntry));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003194` — `EXIT('');`
+  - Evidence: `AllObjects.txt:280` — `EXIT('');`
 
 ---
 
@@ -84,14 +84,14 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003362` — `FilterReservEntry.RESET;`
+  - Evidence: `AllObjects.txt:448` — `FilterReservEntry.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003363-3003366` — `FilterReservEntry.SETCURRENTKEY(
+  - Evidence: `AllObjects.txt:449-452` — `FilterReservEntry.SETCURRENTKEY(
         "Source ID","Source Ref. No.","Source Type","Source Subtype",
         "Source Batch Name","Source Prod. Order Line","Reservation Status",
         "Shipment Date","Expected Receipt Date");`
 - **record_filter** — IF (SetFilters) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003368` — `FilterReservEntry.SETRANGE("Reservation Status",FilterReservEntry."Reservation Status"::Reservation);`
+  - Evidence: `AllObjects.txt:454` — `FilterReservEntry.SETRANGE("Reservation Status",FilterReservEntry."Reservation Status"::Reservation);`
 
 ---
 
@@ -114,17 +114,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3005938` — `FilterReservEntry.SETRANGE("Source Type",DATABASE::"Purchase Line");`
+  - Evidence: `AllObjects.txt:113` — `FilterReservEntry.SETRANGE("Source Type",DATABASE::"Purchase Line");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3005939` — `FilterReservEntry.SETRANGE("Source Subtype",PurchLine."Document Type");`
+  - Evidence: `AllObjects.txt:114` — `FilterReservEntry.SETRANGE("Source Subtype",PurchLine."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3005940` — `FilterReservEntry.SETRANGE("Source ID",PurchLine."Document No.");`
+  - Evidence: `AllObjects.txt:115` — `FilterReservEntry.SETRANGE("Source ID",PurchLine."Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3005941` — `FilterReservEntry.SETRANGE("Source Batch Name",'');`
+  - Evidence: `AllObjects.txt:116` — `FilterReservEntry.SETRANGE("Source Batch Name",'');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3005942` — `FilterReservEntry.SETRANGE("Source Prod. Order Line",0);`
+  - Evidence: `AllObjects.txt:117` — `FilterReservEntry.SETRANGE("Source Prod. Order Line",0);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3005943` — `FilterReservEntry.SETRANGE("Source Ref. No.",PurchLine."Line No.");`
+  - Evidence: `AllObjects.txt:118` — `FilterReservEntry.SETRANGE("Source Ref. No.",PurchLine."Line No.");`
 
 ---
 
@@ -170,48 +170,48 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003208-3003209` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:294-295` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   CalcSalesLine."Document Type","Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003215-3003216` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:301-302` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   CalcPurchLine."Document Type","Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003221-3003222` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:307-308` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   "Source ID","Source Batch Name"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003227-3003228` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:313-314` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   "Source ID","Source Batch Name"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003234-3003235` — `EXIT(STRSUBSTNO('%1 %2 %3 %4',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:320-321` — `EXIT(STRSUBSTNO('%1 %2 %3 %4',SELECTSTR(SourceType,SourceTypeText),
                   CalcItemJnlLine."Entry Type","Source ID","Source Batch Name"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003240-3003241` — `EXIT(STRSUBSTNO('%1 %2 %3 %4',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:326-327` — `EXIT(STRSUBSTNO('%1 %2 %3 %4',SELECTSTR(SourceType,SourceTypeText),
                   CalcJobJnlLine."Entry Type","Source ID","Source Batch Name"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003246` — `EXIT(STRSUBSTNO('%1 %2',SELECTSTR(SourceType,SourceTypeText),"Source Ref. No."));`
+  - Evidence: `AllObjects.txt:332` — `EXIT(STRSUBSTNO('%1 %2',SELECTSTR(SourceType,SourceTypeText),"Source Ref. No."));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003252-3003253` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:338-339` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   CalcProdOrderLine.Status,"Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003259-3003260` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:345-346` — `EXIT(STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   CalcProdOrderLine.Status,"Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003265-3003266` — `EXIT(STRSUBSTNO('%1 %2, %3',SELECTSTR(SourceType,SourceTypeText),
+  - Evidence: `AllObjects.txt:351-352` — `EXIT(STRSUBSTNO('%1 %2, %3',SELECTSTR(SourceType,SourceTypeText),
                   "Source ID",SELECTSTR("Source Subtype" + 1,Text005)));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003271` — `EXIT(STRSUBSTNO('%1 %2',SELECTSTR(SourceType,SourceTypeText),"Source ID"));`
+  - Evidence: `AllObjects.txt:357` — `EXIT(STRSUBSTNO('%1 %2',SELECTSTR(SourceType,SourceTypeText),"Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003276` — `EXIT(STRSUBSTNO('%1 %2',SELECTSTR(SourceType,SourceTypeText),"Source ID"));`
+  - Evidence: `AllObjects.txt:362` — `EXIT(STRSUBSTNO('%1 %2',SELECTSTR(SourceType,SourceTypeText),"Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003283-3003285` — `EXIT(
+  - Evidence: `AllObjects.txt:369-371` — `EXIT(
                 STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   CalcAsmHeader."Document Type","Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003292-3003294` — `EXIT(
+  - Evidence: `AllObjects.txt:378-380` — `EXIT(
                 STRSUBSTNO('%1 %2 %3',SELECTSTR(SourceType,SourceTypeText),
                   CalcAsmLine."Document Type","Source ID"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3003298` — `EXIT('');`
+  - Evidence: `AllObjects.txt:384` — `EXIT('');`
 
 ---
 
@@ -220,7 +220,7 @@
 ### Codeunit 99000831.CreateFromText
 
 IF condition: ReservEntry.GET(ReservEntry."Entry No.",TRUE)
-- Source: AllObjects.txt:3003191
+- Source: AllObjects.txt:277
 - Table field references:
   - ReservEntry -> Table 337 (Reservation Entry).Entry No. [Field 1, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -230,7 +230,7 @@ IF condition: ReservEntry.GET(ReservEntry."Entry No.",TRUE)
 ### Codeunit 99000831.InitFilterAndSortingLookupFor
 
 IF condition: SetFilters
-- Source: AllObjects.txt:3003367
+- Source: AllObjects.txt:453
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SetFilters
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -238,7 +238,7 @@ IF condition: SetFilters
 ### Codeunit 99000834.ReservQuantity
 
 CASE condition: PurchLine."Document Type"
-- Source: AllObjects.txt:3005948
+- Source: AllObjects.txt:123
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.

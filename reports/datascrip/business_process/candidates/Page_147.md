@@ -50,13 +50,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:45279` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Cr.Memo");`
+  - Evidence: `AllObjects.txt:300` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Cr.Memo");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:45280` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:301` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:45281` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:302` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:45282-45283` — `REPEAT
+  - Evidence: `AllObjects.txt:303-304` — `REPEAT
           REPORT.RUNMODAL(ReportSelection."Report ID",ShowRequestForm,FALSE,PurchCrMemoHeader);`
 
 ---

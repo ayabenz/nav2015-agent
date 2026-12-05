@@ -56,9 +56,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (AccountingPeriod.FIND('>')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745383` — `EXIT(AccountingPeriod."Starting Date" - 1);`
+  - Evidence: `AllObjects.txt:315` — `EXIT(AccountingPeriod."Starting Date" - 1);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745384` — `EXIT(12319999D);`
+  - Evidence: `AllObjects.txt:316` — `EXIT(12319999D);`
 
 ---
 
@@ -80,23 +80,23 @@
 **Source-level effects by branch**
 
 - **exit** — CASE (TRUE) = AccPeriodNo > 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745393` — `EXIT;`
+  - Evidence: `AllObjects.txt:325` — `EXIT;`
 - **exit** — CASE (TRUE) = AccPeriodNo = 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745396` — `EXIT;`
+  - Evidence: `AllObjects.txt:328` — `EXIT;`
 - **record_filter** — CASE (TRUE) = AccPeriodNo < 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745399` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE);`
+  - Evidence: `AllObjects.txt:331` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE);`
 - **record_filter** — CASE (TRUE) = AccPeriodNo < 0 → IF (NOT AccountingPeriod.FIND('>')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745401` — `AccountingPeriod.RESET;`
+  - Evidence: `AllObjects.txt:333` — `AccountingPeriod.RESET;`
 - **record_lookup** — CASE (TRUE) = AccPeriodNo < 0 → IF (NOT AccountingPeriod.FIND('>')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745402` — `AccountingPeriod.FIND('+');`
+  - Evidence: `AllObjects.txt:334` — `AccountingPeriod.FIND('+');`
 - **exit** — CASE (TRUE) = AccPeriodNo < 0 → IF (NOT AccountingPeriod.FIND('>')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745403` — `EXIT;`
+  - Evidence: `AllObjects.txt:335` — `EXIT;`
 - **record_filter** — CASE (TRUE) = AccPeriodNo < 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745405` — `AccountingPeriod.RESET;`
+  - Evidence: `AllObjects.txt:337` — `AccountingPeriod.RESET;`
 - **record_lookup** — CASE (TRUE) = AccPeriodNo < 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745406` — `AccountingPeriod.FIND('<');`
+  - Evidence: `AllObjects.txt:338` — `AccountingPeriod.FIND('<');`
 - **exit** — CASE (TRUE) = AccPeriodNo < 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745407` — `EXIT;`
+  - Evidence: `AllObjects.txt:339` — `EXIT;`
 
 ---
 
@@ -118,23 +118,23 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Formula = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745336` — `EXIT;`
+  - Evidence: `AllObjects.txt:268` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745342` — `AccountingPeriod.SETFILTER("Starting Date",'<=%1',Date);`
+  - Evidence: `AllObjects.txt:274` — `AccountingPeriod.SETFILTER("Starting Date",'<=%1',Date);`
 - **record_filter** — IF (NOT AccountingPeriod.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745344` — `AccountingPeriod.RESET;`
+  - Evidence: `AllObjects.txt:276` — `AccountingPeriod.RESET;`
 - **record_lookup** — IF (NOT AccountingPeriod.FIND('+')) THEN → IF (Steps < 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745346` — `AccountingPeriod.FIND('-')`
+  - Evidence: `AllObjects.txt:278` — `AccountingPeriod.FIND('-')`
 - **record_lookup** — IF (NOT AccountingPeriod.FIND('+')) THEN → IF (Steps < 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745348` — `AccountingPeriod.FIND('+')`
+  - Evidence: `AllObjects.txt:280` — `AccountingPeriod.FIND('+')`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745350` — `AccountingPeriod.RESET;`
+  - Evidence: `AllObjects.txt:282` — `AccountingPeriod.RESET;`
 - **record_lookup** — CASE (Type) = Type::"Fiscal year" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745363-2745365` — `WHILE NOT AccountingPeriodFY."New Fiscal Year" DO
+  - Evidence: `AllObjects.txt:295-297` — `WHILE NOT AccountingPeriodFY."New Fiscal Year" DO
               IF AccountingPeriodFY.FIND('<') THEN
                 CurrentPeriodNo += 1`
 - **record_filter** — CASE (Type) = Type::"Fiscal year" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745368` — `AccountingPeriodFY.SETRANGE("New Fiscal Year",TRUE);`
+  - Evidence: `AllObjects.txt:300` — `AccountingPeriodFY.SETRANGE("New Fiscal Year",TRUE);`
 
 ---
 
@@ -166,16 +166,16 @@
          (OldColumnLayoutName <> ColumnLayout."Column Layout Name") OR
          (OldCalcAddCurr <> CalcAddCurr) OR
          Recalculate) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745505` — `AccSchedCellValue.RESET;`
+  - Evidence: `AllObjects.txt:437` — `AccSchedCellValue.RESET;`
 - **record_write** — IF ((OldAccSchedLineFilters <> AccSchedLine.GETFILTERS) OR
          (OldColumnLayoutFilters <> ColumnLayout.GETFILTERS) OR
          (OldAccSchedLineName <> AccSchedLine."Schedule Name") OR
          (OldColumnLayoutName <> ColumnLayout."Column Layout Name") OR
          (OldCalcAddCurr <> CalcAddCurr) OR
          Recalculate) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745506` — `AccSchedCellValue.DELETEALL;`
+  - Evidence: `AllObjects.txt:438` — `AccSchedCellValue.DELETEALL;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745530` — `EXIT(Result);`
+  - Evidence: `AllObjects.txt:462` — `EXIT(Result);`
 
 ---
 
@@ -199,9 +199,9 @@
 **Source-level effects by branch**
 
 - **record_write** — IF (AccSchedLine.Totaling <> '') THEN → IF (AccSchedCellValue.GET(AccSchedLine."Line No.",ColumnLayout."Line No.")) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745628` — `AccSchedCellValue.INSERT;`
+  - Evidence: `AllObjects.txt:560` — `AccSchedCellValue.INSERT;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745630` — `EXIT(Result);`
+  - Evidence: `AllObjects.txt:562` — `EXIT(Result);`
 
 ---
 
@@ -223,11 +223,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (AccSchedName.Name <> AccSchedLine."Schedule Name") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746006` — `AccSchedName.GET(AccSchedLine."Schedule Name");`
+  - Evidence: `AllObjects.txt:938` — `AccSchedName.GET(AccSchedLine."Schedule Name");`
 - **exit** — IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746009` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:941` — `EXIT(0);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746081` — `EXIT(ColValue);`
+  - Evidence: `AllObjects.txt:1013` — `EXIT(ColValue);`
 
 ---
 
@@ -262,33 +262,33 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (AccSchedName.Name <> AccSchedLine."Schedule Name") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746680` — `AccSchedName.GET(AccSchedLine."Schedule Name");`
+  - Evidence: `AllObjects.txt:1612` — `AccSchedName.GET(AccSchedLine."Schedule Name");`
 - **exit** — IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746683` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:1615` — `EXIT(0);`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Net Amount" → IF (CalcAddCurr) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746715` — `CostEntry.CALCSUMS("Additional-Currency Amount");`
+  - Evidence: `AllObjects.txt:1647` — `CostEntry.CALCSUMS("Additional-Currency Amount");`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Net Amount" → IF (CalcAddCurr) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746718` — `CostEntry.CALCSUMS(Amount);`
+  - Evidence: `AllObjects.txt:1650` — `CostEntry.CALCSUMS(Amount);`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Debit Amount" → IF (CalcAddCurr) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746726` — `CostEntry.CALCSUMS("Add.-Currency Debit Amount","Additional-Currency Amount");`
+  - Evidence: `AllObjects.txt:1658` — `CostEntry.CALCSUMS("Add.-Currency Debit Amount","Additional-Currency Amount");`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Debit Amount" → IF (CalcAddCurr) ELSE → IF (TestBalance) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746732` — `CostEntry.CALCSUMS("Debit Amount",Amount);`
+  - Evidence: `AllObjects.txt:1664` — `CostEntry.CALCSUMS("Debit Amount",Amount);`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Debit Amount" → IF (CalcAddCurr) ELSE → IF (TestBalance) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746735` — `CostEntry.CALCSUMS("Debit Amount");`
+  - Evidence: `AllObjects.txt:1667` — `CostEntry.CALCSUMS("Debit Amount");`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Credit Amount" → IF (CalcAddCurr) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746742` — `CostEntry.CALCSUMS("Add.-Currency Credit Amount","Additional-Currency Amount");`
+  - Evidence: `AllObjects.txt:1674` — `CostEntry.CALCSUMS("Add.-Currency Credit Amount","Additional-Currency Amount");`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Credit Amount" → IF (CalcAddCurr) ELSE → IF (TestBalance) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746748` — `CostEntry.CALCSUMS("Credit Amount",Amount);`
+  - Evidence: `AllObjects.txt:1680` — `CostEntry.CALCSUMS("Credit Amount",Amount);`
 - **record_calculation** — IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) THEN → CASE (AmountType) = AmountType::"Credit Amount" → IF (CalcAddCurr) ELSE → IF (TestBalance) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746751` — `CostEntry.CALCSUMS("Credit Amount");`
+  - Evidence: `AllObjects.txt:1683` — `CostEntry.CALCSUMS("Credit Amount");`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746781` — `CostBudgEntry.CALCSUMS(Amount);`
+  - Evidence: `AllObjects.txt:1713` — `CostBudgEntry.CALCSUMS(Amount);`
 - **exit** — IF (TestBalance) THEN → IF (AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance") THEN → IF (Balance < 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746799` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:1731` — `EXIT(0);`
 - **exit** — IF (TestBalance) THEN → IF (AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance") THEN → IF (Balance > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746802` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:1734` — `EXIT(0);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746805` — `EXIT(ColValue);`
+  - Evidence: `AllObjects.txt:1737` — `EXIT(ColValue);`
 
 ---
 
@@ -304,13 +304,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747180` — `AccSchedCellValue.SETRANGE("Row No.",RowNo);`
+  - Evidence: `AllObjects.txt:2112` — `AccSchedCellValue.SETRANGE("Row No.",RowNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747181` — `AccSchedCellValue.SETRANGE("Column No.",ColumnNo);`
+  - Evidence: `AllObjects.txt:2113` — `AccSchedCellValue.SETRANGE("Column No.",ColumnNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747193` — `AccSchedCellValue.SETRANGE("Row No.");`
+  - Evidence: `AllObjects.txt:2125` — `AccSchedCellValue.SETRANGE("Row No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747194` — `AccSchedCellValue.SETRANGE("Column No.");`
+  - Evidence: `AllObjects.txt:2126` — `AccSchedCellValue.SETRANGE("Column No.");`
 
 ---
 
@@ -334,19 +334,19 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (AccSchedName.Name <> AccSchedLine."Schedule Name") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745648` — `AccSchedName.GET(AccSchedLine."Schedule Name");`
+  - Evidence: `AllObjects.txt:580` — `AccSchedName.GET(AccSchedLine."Schedule Name");`
 - **exit** — IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745651` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:583` — `EXIT(0);`
 - **record_lookup** — IF (CalcAddCurr) THEN → IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745974` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:906` — `GLSetup.GET;`
 - **record_lookup** — IF (CalcAddCurr) THEN → IF (NOT GLSetupRead) THEN → IF (GLSetup."Additional Reporting Currency" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745977` — `AddRepCurrency.GET(GLSetup."Additional Reporting Currency");`
+  - Evidence: `AllObjects.txt:909` — `AddRepCurrency.GET(GLSetup."Additional Reporting Currency");`
 - **exit** — IF (TestBalance) THEN → IF (AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance") THEN → IF (Balance < 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745989` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:921` — `EXIT(0);`
 - **exit** — IF (TestBalance) THEN → IF (AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance") THEN → IF (Balance > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745992` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:924` — `EXIT(0);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745995` — `EXIT(ColValue);`
+  - Evidence: `AllObjects.txt:927` — `EXIT(ColValue);`
 
 ---
 
@@ -373,17 +373,17 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT AnalysisViewRead) THEN → IF (CurrentSchedName <> AccSchedName.Name) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745258` — `AccSchedName.GET(CurrentSchedName);`
+  - Evidence: `AllObjects.txt:190` — `AccSchedName.GET(CurrentSchedName);`
 - **record_lookup** — IF (NOT AnalysisViewRead) THEN → IF (TestColumnName) THEN → IF (CurrentColumnName <> ColumnLayoutName.Name) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745263` — `ColumnLayoutName.GET(CurrentColumnName);`
+  - Evidence: `AllObjects.txt:195` — `ColumnLayoutName.GET(CurrentColumnName);`
 - **record_lookup** — IF (NOT AnalysisViewRead) THEN → IF (AccSchedName."Analysis View Name" = '') THEN → IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745267` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:199` — `GLSetup.GET;`
 - **record_lookup** — IF (NOT AnalysisViewRead) THEN → IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745273` — `AnalysisView.GET(AccSchedName."Analysis View Name");`
+  - Evidence: `AllObjects.txt:205` — `AnalysisView.GET(AccSchedName."Analysis View Name");`
 - **record_filter** — IF (NOT AnalysisViewRead) THEN → IF (AccSchedName."Analysis View Name" <> ColumnLayoutName."Analysis View Name") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745276` — `ColumnLayout2.SETRANGE("Column Layout Name",ColumnLayoutName.Name);`
+  - Evidence: `AllObjects.txt:208` — `ColumnLayout2.SETRANGE("Column Layout Name",ColumnLayoutName.Name);`
 - **error** — IF (NOT AnalysisViewRead) THEN → IF (AccSchedName."Analysis View Name" <> ColumnLayoutName."Analysis View Name") THEN → IF (AnyColumnDimensions) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745286-2745293` — `ERROR(
+  - Evidence: `AllObjects.txt:218-225` — `ERROR(
               Text024,
               AccSchedName.FIELDCAPTION("Analysis View Name"),
               AccSchedName.TABLECAPTION,
@@ -412,7 +412,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745212` — `ColumnLayoutName.GET(CurrentColumnName);`
+  - Evidence: `AllObjects.txt:144` — `ColumnLayoutName.GET(CurrentColumnName);`
 
 ---
 
@@ -435,9 +435,9 @@
 **Source-level effects by branch**
 
 - **record_write** — IF (NOT ColumnLayoutName.GET(CurrentColumnName)) THEN → IF (NOT ColumnLayoutName.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745201` — `ColumnLayoutName.INSERT;`
+  - Evidence: `AllObjects.txt:133` — `ColumnLayoutName.INSERT;`
 - **commit** — IF (NOT ColumnLayoutName.GET(CurrentColumnName)) THEN → IF (NOT ColumnLayoutName.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745202` — `COMMIT;`
+  - Evidence: `AllObjects.txt:134` — `COMMIT;`
 
 ---
 
@@ -459,7 +459,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745161` — `AccSchedName.GET(CurrentSchedName);`
+  - Evidence: `AllObjects.txt:93` — `AccSchedName.GET(CurrentSchedName);`
 
 ---
 
@@ -482,9 +482,9 @@
 **Source-level effects by branch**
 
 - **record_write** — IF (NOT AccSchedName.GET(CurrentSchedName)) THEN → IF (NOT AccSchedName.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745150` — `AccSchedName.INSERT;`
+  - Evidence: `AllObjects.txt:82` — `AccSchedName.INSERT;`
 - **commit** — IF (NOT AccSchedName.GET(CurrentSchedName)) THEN → IF (NOT AccSchedName.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745151` — `COMMIT;`
+  - Evidence: `AllObjects.txt:83` — `COMMIT;`
 
 ---
 
@@ -501,9 +501,9 @@
 
 - **exit** — IF ((ColumnLayoutAmtType = AccSchedLine."Amount Type") OR
          (AccSchedLine."Amount Type" = AccSchedLine."Amount Type"::"Net Amount")) ELSE → IF (ColumnLayoutAmtType = ColumnLayoutAmtType::"Net Amount") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746975` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:1907` — `EXIT(TRUE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746976` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:1908` — `EXIT(FALSE);`
 
 ---
 
@@ -526,19 +526,19 @@
 **Source-level effects by branch**
 
 - **exit** — IF (DimTotaling = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746626` — `EXIT(DimTotaling);`
+  - Evidence: `AllObjects.txt:1558` — `EXIT(DimTotaling);`
 - **exit** — IF (DimCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746645` — `EXIT(DimTotaling);`
+  - Evidence: `AllObjects.txt:1577` — `EXIT(DimTotaling);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746647` — `DimVal.SETRANGE("Dimension Code",DimCode);`
+  - Evidence: `AllObjects.txt:1579` — `DimVal.SETRANGE("Dimension Code",DimCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746648` — `DimVal.SETFILTER(Code,DimTotaling);`
+  - Evidence: `AllObjects.txt:1580` — `DimVal.SETFILTER(Code,DimTotaling);`
 - **error** — IF (DimValTotaling AND (DimVal.Totaling <> '')) THEN → IF (STRLEN(ResultFilter) + STRLEN(DimVal.Totaling) + 1 > MAXSTRLEN(ResultFilter)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746656` — `ERROR(Text021,DimTotaling);`
+  - Evidence: `AllObjects.txt:1588` — `ERROR(Text021,DimTotaling);`
 - **exit** — IF (DimValTotaling) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746664` — `EXIT(ResultFilter);`
+  - Evidence: `AllObjects.txt:1596` — `EXIT(ResultFilter);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746666` — `EXIT(DimTotaling);`
+  - Evidence: `AllObjects.txt:1598` — `EXIT(DimTotaling);`
 
 ---
 
@@ -561,11 +561,11 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745227` — `TempColumnLayout.DELETEALL;`
+  - Evidence: `AllObjects.txt:159` — `TempColumnLayout.DELETEALL;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745228` — `ColumnLayout.SETRANGE("Column Layout Name",NewColumnName);`
+  - Evidence: `AllObjects.txt:160` — `ColumnLayout.SETRANGE("Column Layout Name",NewColumnName);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745232` — `TempColumnLayout.INSERT;`
+  - Evidence: `AllObjects.txt:164` — `TempColumnLayout.INSERT;`
 
 ---
 
@@ -581,15 +581,15 @@
 **Source-level effects by branch**
 
 - **message** — IF (ErrorType <> ErrorType::None) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746988` — `MESSAGE(STRSUBSTNO(ColumnFormulaErrorMsg,TempColumnLayout.Formula,FORMAT(ErrorType)))`
+  - Evidence: `AllObjects.txt:1920` — `MESSAGE(STRSUBSTNO(ColumnFormulaErrorMsg,TempColumnLayout.Formula,FORMAT(ErrorType)))`
 - **message** — IF (ErrorType <> ErrorType::None) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746990` — `MESSAGE(ColumnFormulaMsg,TempColumnLayout.Formula);`
+  - Evidence: `AllObjects.txt:1922` — `MESSAGE(ColumnFormulaMsg,TempColumnLayout.Formula);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746991` — `EXIT;`
+  - Evidence: `AllObjects.txt:1923` — `EXIT;`
 - **exit** — IF ("Totaling Type" IN ["Totaling Type"::Formula,"Totaling Type"::"Set Base For Percent"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747000` — `EXIT;`
+  - Evidence: `AllObjects.txt:1932` — `EXIT;`
 - **exit** — IF (Totaling = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747004` — `EXIT;`
+  - Evidence: `AllObjects.txt:1936` — `EXIT;`
 
 ---
 
@@ -613,45 +613,45 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747108` — `AccSchedName.GET("Schedule Name");`
+  - Evidence: `AllObjects.txt:2040` — `AccSchedName.GET("Schedule Name");`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747113` — `CFAccount.SETFILTER("Global Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
+  - Evidence: `AllObjects.txt:2045` — `CFAccount.SETFILTER("Global Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747114` — `CFAccount.SETFILTER("Global Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
+  - Evidence: `AllObjects.txt:2046` — `CFAccount.SETFILTER("Global Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747116-2747118` — `CFAccount.SETFILTER(
+  - Evidence: `AllObjects.txt:2048-2050` — `CFAccount.SETFILTER(
             "Global Dimension 1 Filter",
             GetDimTotalingFilter(1,TempColumnLayout."Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747119-2747121` — `CFAccount.SETFILTER(
+  - Evidence: `AllObjects.txt:2051-2053` — `CFAccount.SETFILTER(
             "Global Dimension 2 Filter",
             GetDimTotalingFilter(2,TempColumnLayout."Dimension 2 Totaling"));`
 - **object_run** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747123` — `PAGE.RUN(PAGE::"Chart of Cash Flow Accounts",CFAccount)`
+  - Evidence: `AllObjects.txt:2055` — `PAGE.RUN(PAGE::"Chart of Cash Flow Accounts",CFAccount)`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747127` — `GLAccAnalysisView.SETRANGE("Analysis View Filter",AccSchedName."Analysis View Name");`
+  - Evidence: `AllObjects.txt:2059` — `GLAccAnalysisView.SETRANGE("Analysis View Filter",AccSchedName."Analysis View Name");`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747133` — `GLAccAnalysisView.SETFILTER("Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
+  - Evidence: `AllObjects.txt:2065` — `GLAccAnalysisView.SETFILTER("Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747134` — `GLAccAnalysisView.SETFILTER("Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
+  - Evidence: `AllObjects.txt:2066` — `GLAccAnalysisView.SETFILTER("Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747135` — `GLAccAnalysisView.SETFILTER("Dimension 3 Filter",GetDimTotalingFilter(3,"Dimension 3 Totaling"));`
+  - Evidence: `AllObjects.txt:2067` — `GLAccAnalysisView.SETFILTER("Dimension 3 Filter",GetDimTotalingFilter(3,"Dimension 3 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747136` — `GLAccAnalysisView.SETFILTER("Dimension 4 Filter",GetDimTotalingFilter(4,"Dimension 4 Totaling"));`
+  - Evidence: `AllObjects.txt:2068` — `GLAccAnalysisView.SETFILTER("Dimension 4 Filter",GetDimTotalingFilter(4,"Dimension 4 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747138-2747140` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2070-2072` — `GLAccAnalysisView.SETFILTER(
             "Dimension 1 Filter",
             GetDimTotalingFilter(1,TempColumnLayout."Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747141-2747143` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2073-2075` — `GLAccAnalysisView.SETFILTER(
             "Dimension 2 Filter",
             GetDimTotalingFilter(2,TempColumnLayout."Dimension 2 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747144-2747146` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2076-2078` — `GLAccAnalysisView.SETFILTER(
             "Dimension 3 Filter",
             GetDimTotalingFilter(3,TempColumnLayout."Dimension 3 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747147-2747149` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2079-2081` — `GLAccAnalysisView.SETFILTER(
             "Dimension 4 Filter",
             GetDimTotalingFilter(4,TempColumnLayout."Dimension 4 Totaling"));`
 
@@ -678,63 +678,63 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747028` — `CostType.SETFILTER("Cost Center Filter",GetDimTotalingFilter(1,"Cost Center Totaling"));`
+  - Evidence: `AllObjects.txt:1960` — `CostType.SETFILTER("Cost Center Filter",GetDimTotalingFilter(1,"Cost Center Totaling"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747029` — `CostType.SETFILTER("Cost Object Filter",GetDimTotalingFilter(1,"Cost Object Totaling"));`
+  - Evidence: `AllObjects.txt:1961` — `CostType.SETFILTER("Cost Object Filter",GetDimTotalingFilter(1,"Cost Object Totaling"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747031-2747033` — `CostType.SETFILTER(
+  - Evidence: `AllObjects.txt:1963-1965` — `CostType.SETFILTER(
             "Cost Center Filter",
             GetDimTotalingFilter(1,TempColumnLayout."Cost Center Totaling"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747034-2747036` — `CostType.SETFILTER(
+  - Evidence: `AllObjects.txt:1966-1968` — `CostType.SETFILTER(
             "Cost Object Filter",
             GetDimTotalingFilter(1,TempColumnLayout."Cost Object Totaling"));`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747038` — `PAGE.RUN(PAGE::"Chart of Cost Types",CostType);`
+  - Evidence: `AllObjects.txt:1970` — `PAGE.RUN(PAGE::"Chart of Cost Types",CostType);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747044` — `AccSchedName.GET("Schedule Name");`
+  - Evidence: `AllObjects.txt:1976` — `AccSchedName.GET("Schedule Name");`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747050` — `GLAcc.SETFILTER("Global Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
+  - Evidence: `AllObjects.txt:1982` — `GLAcc.SETFILTER("Global Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747051` — `GLAcc.SETFILTER("Global Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
+  - Evidence: `AllObjects.txt:1983` — `GLAcc.SETFILTER("Global Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747053` — `GLAcc.SETFILTER("Business Unit Filter",TempColumnLayout."Business Unit Totaling");`
+  - Evidence: `AllObjects.txt:1985` — `GLAcc.SETFILTER("Business Unit Filter",TempColumnLayout."Business Unit Totaling");`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747054-2747055` — `GLAcc.SETFILTER(
+  - Evidence: `AllObjects.txt:1986-1987` — `GLAcc.SETFILTER(
               "Global Dimension 1 Filter",GetDimTotalingFilter(1,TempColumnLayout."Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747056-2747057` — `GLAcc.SETFILTER(
+  - Evidence: `AllObjects.txt:1988-1989` — `GLAcc.SETFILTER(
               "Global Dimension 2 Filter",GetDimTotalingFilter(2,TempColumnLayout."Dimension 2 Totaling"));`
 - **object_run** — IF (AccSchedName."Analysis View Name" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747059` — `PAGE.RUN(PAGE::"Chart of Accounts (G/L)",GLAcc)`
+  - Evidence: `AllObjects.txt:1991` — `PAGE.RUN(PAGE::"Chart of Accounts (G/L)",GLAcc)`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747064` — `GLAccAnalysisView.SETRANGE("Analysis View Filter",AccSchedName."Analysis View Name");`
+  - Evidence: `AllObjects.txt:1996` — `GLAccAnalysisView.SETRANGE("Analysis View Filter",AccSchedName."Analysis View Name");`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747070` — `GLAccAnalysisView.SETFILTER("Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
+  - Evidence: `AllObjects.txt:2002` — `GLAccAnalysisView.SETFILTER("Dimension 1 Filter",GetDimTotalingFilter(1,"Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747071` — `GLAccAnalysisView.SETFILTER("Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
+  - Evidence: `AllObjects.txt:2003` — `GLAccAnalysisView.SETFILTER("Dimension 2 Filter",GetDimTotalingFilter(2,"Dimension 2 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747072` — `GLAccAnalysisView.SETFILTER("Dimension 3 Filter",GetDimTotalingFilter(3,"Dimension 3 Totaling"));`
+  - Evidence: `AllObjects.txt:2004` — `GLAccAnalysisView.SETFILTER("Dimension 3 Filter",GetDimTotalingFilter(3,"Dimension 3 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747073` — `GLAccAnalysisView.SETFILTER("Dimension 4 Filter",GetDimTotalingFilter(4,"Dimension 4 Totaling"));`
+  - Evidence: `AllObjects.txt:2005` — `GLAccAnalysisView.SETFILTER("Dimension 4 Filter",GetDimTotalingFilter(4,"Dimension 4 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747075-2747077` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2007-2009` — `GLAccAnalysisView.SETFILTER(
               "Dimension 1 Filter",
               GetDimTotalingFilter(1,TempColumnLayout."Dimension 1 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747078-2747080` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2010-2012` — `GLAccAnalysisView.SETFILTER(
               "Dimension 2 Filter",
               GetDimTotalingFilter(2,TempColumnLayout."Dimension 2 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747081-2747083` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2013-2015` — `GLAccAnalysisView.SETFILTER(
               "Dimension 3 Filter",
               GetDimTotalingFilter(3,TempColumnLayout."Dimension 3 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747084-2747086` — `GLAccAnalysisView.SETFILTER(
+  - Evidence: `AllObjects.txt:2016-2018` — `GLAccAnalysisView.SETFILTER(
               "Dimension 4 Filter",
               GetDimTotalingFilter(4,TempColumnLayout."Dimension 4 Totaling"));`
 - **record_filter** — IF (AccSchedName."Analysis View Name" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747087` — `GLAccAnalysisView.SETFILTER("Business Unit Filter",TempColumnLayout."Business Unit Totaling");`
+  - Evidence: `AllObjects.txt:2019` — `GLAccAnalysisView.SETFILTER("Business Unit Filter",TempColumnLayout."Business Unit Totaling");`
 
 ---
 
@@ -758,17 +758,17 @@
 
 - **record_lookup** — IF (STRLEN(Expression) > 0) THEN → IF (IsExpression) THEN → IF ((RightOperand = '') AND (Operator = '%') AND NOT IsAccSchedLineExpression AND
              (AccSchedLine."Totaling Type" <> AccSchedLine."Totaling Type"::"Set Base For Percent")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746331` — `AccSchedLine2.FIND;`
+  - Evidence: `AllObjects.txt:1263` — `AccSchedLine2.FIND;`
 - **record_filter** — IF (STRLEN(Expression) > 0) THEN → IF (IsExpression) ELSE → IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) ELSE → IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) ELSE → IF (IsAccSchedLineExpression) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746379` — `AccSchedLine.SETRANGE("Schedule Name",AccSchedLine."Schedule Name");`
+  - Evidence: `AllObjects.txt:1311` — `AccSchedLine.SETRANGE("Schedule Name",AccSchedLine."Schedule Name");`
 - **record_filter** — IF (STRLEN(Expression) > 0) THEN → IF (IsExpression) ELSE → IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) ELSE → IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) ELSE → IF (IsAccSchedLineExpression) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746380` — `AccSchedLine.SETFILTER("Row No.",Expression);`
+  - Evidence: `AllObjects.txt:1312` — `AccSchedLine.SETFILTER("Row No.",Expression);`
 - **record_filter** — IF (STRLEN(Expression) > 0) THEN → IF (IsExpression) ELSE → IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) ELSE → IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) ELSE → IF (IsAccSchedLineExpression) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746391` — `ColumnLayout.SETRANGE("Column Layout Name",ColumnLayout."Column Layout Name");`
+  - Evidence: `AllObjects.txt:1323` — `ColumnLayout.SETRANGE("Column Layout Name",ColumnLayout."Column Layout Name");`
 - **record_filter** — IF (STRLEN(Expression) > 0) THEN → IF (IsExpression) ELSE → IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) ELSE → IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) ELSE → IF (IsAccSchedLineExpression) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746392` — `ColumnLayout.SETFILTER("Column No.",Expression);`
+  - Evidence: `AllObjects.txt:1324` — `ColumnLayout.SETFILTER("Column No.",Expression);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746406` — `EXIT(Result);`
+  - Evidence: `AllObjects.txt:1338` — `EXIT(Result);`
 
 ---
 
@@ -790,9 +790,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746568` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:1500` — `GLSetup.GET;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746572-2746575` — `EXIT(
+  - Evidence: `AllObjects.txt:1504-1507` — `EXIT(
         CurrExchRate.ExchangeAmtLCYToFCY(
           WORKDATE,GLSetup."Additional Reporting Currency",AmountLCY,
           CurrExchRate.ExchangeRate(WORKDATE,GLSetup."Additional Reporting Currency")));`
@@ -817,13 +817,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745315` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE);`
+  - Evidence: `AllObjects.txt:247` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745316` — `AccountingPeriod.SETFILTER("Starting Date",'>%1',FindFiscalYear(BalanceDate));`
+  - Evidence: `AllObjects.txt:248` — `AccountingPeriod.SETFILTER("Starting Date",'>%1',FindFiscalYear(BalanceDate));`
 - **exit** — IF (AccountingPeriod.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745318` — `EXIT(CALCDATE('<-1D>',AccountingPeriod."Starting Date"));`
+  - Evidence: `AllObjects.txt:250` — `EXIT(CALCDATE('<-1D>',AccountingPeriod."Starting Date"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745319` — `EXIT(12319999D);`
+  - Evidence: `AllObjects.txt:251` — `EXIT(12319999D);`
 
 ---
 
@@ -845,17 +845,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745302` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE);`
+  - Evidence: `AllObjects.txt:234` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745303` — `AccountingPeriod.SETRANGE("Starting Date",0D,BalanceDate);`
+  - Evidence: `AllObjects.txt:235` — `AccountingPeriod.SETRANGE("Starting Date",0D,BalanceDate);`
 - **exit** — IF (AccountingPeriod.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745305` — `EXIT(AccountingPeriod."Starting Date");`
+  - Evidence: `AllObjects.txt:237` — `EXIT(AccountingPeriod."Starting Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745306` — `AccountingPeriod.RESET;`
+  - Evidence: `AllObjects.txt:238` — `AccountingPeriod.RESET;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745307` — `AccountingPeriod.FINDFIRST;`
+  - Evidence: `AllObjects.txt:239` — `AccountingPeriod.FINDFIRST;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745308` — `EXIT(AccountingPeriod."Starting Date");`
+  - Evidence: `AllObjects.txt:240` — `EXIT(AccountingPeriod."Starting Date");`
 
 ---
 
@@ -871,11 +871,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747164-2747166` — `WITH AccScheduleLine DO BEGIN
+  - Evidence: `AllObjects.txt:2096-2098` — `WITH AccScheduleLine DO BEGIN
         IF GETFILTER("Date Filter") <> '' THEN BEGIN
           Calendar.SETFILTER("Period Start",GETFILTER("Date Filter"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2747169` — `Calendar.SETRANGE("Period Start");`
+  - Evidence: `AllObjects.txt:2101` — `Calendar.SETRANGE("Period Start");`
 
 ---
 
@@ -902,7 +902,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746421` — `EXIT(ValueAsText);`
+  - Evidence: `AllObjects.txt:1353` — `EXIT(ValueAsText);`
 
 ---
 
@@ -936,7 +936,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745466-2745469` — `REPEAT
+  - Evidence: `AllObjects.txt:398-401` — `REPEAT
         IF BasePercentLine[BaseIdx] <> 0 THEN
           IF BasePercentLine[BaseIdx] < AccSchedLine."Line No." THEN
             EXIT(BasePercentLine[BaseIdx]);`
@@ -955,11 +955,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (DimTotaling = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746592` — `EXIT(DimTotaling);`
+  - Evidence: `AllObjects.txt:1524` — `EXIT(DimTotaling);`
 - **error** — IF (ResultFilter2 <> '') THEN → IF (STRLEN(ResultFilter) + STRLEN(ResultFilter2) + 1 > MAXSTRLEN(ResultFilter)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746607` — `ERROR(Text021,DimTotaling);`
+  - Evidence: `AllObjects.txt:1539` — `ERROR(Text021,DimTotaling);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746613` — `EXIT(ResultFilter);`
+  - Evidence: `AllObjects.txt:1545` — `EXIT(ResultFilter);`
 
 ---
 
@@ -975,7 +975,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746426` — `EXIT(DivisionError);`
+  - Evidence: `AllObjects.txt:1358` — `EXIT(DivisionError);`
 
 ---
 
@@ -991,7 +991,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746431` — `EXIT(PeriodError);`
+  - Evidence: `AllObjects.txt:1363` — `EXIT(PeriodError);`
 
 ---
 
@@ -1007,7 +1007,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746913-2746916` — `EXIT((AccSchedLine."Cost Center Totaling" <> '') OR
+  - Evidence: `AllObjects.txt:1845-1848` — `EXIT((AccSchedLine."Cost Center Totaling" <> '') OR
         (AccSchedLine."Cost Object Totaling" <> '') OR
         (AccSchedLine.GETFILTER("Cost Center Filter") <> '') OR
         (AccSchedLine.GETFILTER("Cost Object Filter") <> ''));`
@@ -1026,7 +1026,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746895-2746908` — `EXIT((AccSchedLine."Dimension 1 Totaling" <> '') OR
+  - Evidence: `AllObjects.txt:1827-1840` — `EXIT((AccSchedLine."Dimension 1 Totaling" <> '') OR
         (AccSchedLine."Dimension 2 Totaling" <> '') OR
         (AccSchedLine."Dimension 3 Totaling" <> '') OR
         (AccSchedLine."Dimension 4 Totaling" <> '') OR
@@ -1073,9 +1073,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (CashFlowAccList.RUNMODAL = ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746499` — `AccCounter := CashFlowAcc.COUNT;`
+  - Evidence: `AllObjects.txt:1431` — `AccCounter := CashFlowAcc.COUNT;`
 - **record_write** — IF (CashFlowAccList.RUNMODAL = ACTION::LookupOK) THEN → IF (AccCounter > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746521` — `AccSchedLine.INSERT;`
+  - Evidence: `AllObjects.txt:1453` — `AccSchedLine.INSERT;`
 
 ---
 
@@ -1098,9 +1098,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (CostTypeList.RUNMODAL = ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746537` — `AccCounter := CostType.COUNT;`
+  - Evidence: `AllObjects.txt:1469` — `AccCounter := CostType.COUNT;`
 - **record_write** — IF (CostTypeList.RUNMODAL = ACTION::LookupOK) THEN → IF (AccCounter > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746559` — `AccSchedLine.INSERT;`
+  - Evidence: `AllObjects.txt:1491` — `AccSchedLine.INSERT;`
 
 ---
 
@@ -1123,9 +1123,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (GLAccList.RUNMODAL = ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746461` — `AccCounter := GLAcc.COUNT;`
+  - Evidence: `AllObjects.txt:1393` — `AccCounter := GLAcc.COUNT;`
 - **record_write** — IF (GLAccList.RUNMODAL = ACTION::LookupOK) THEN → IF (AccCounter > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746483` — `AccSchedLine.INSERT;`
+  - Evidence: `AllObjects.txt:1415` — `AccSchedLine.INSERT;`
 
 ---
 
@@ -1141,9 +1141,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PAGE.RUNMODAL(0,ColumnLayoutName) <> ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745243` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:175` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745246` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:178` — `EXIT(TRUE);`
 
 ---
 
@@ -1159,9 +1159,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PAGE.RUNMODAL(0,AccSchedName) <> ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745178` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:110` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745181` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:113` — `EXIT(TRUE);`
 
 ---
 
@@ -1184,11 +1184,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746947` — `AccSchedLine.SETRANGE("Schedule Name",AccSchedLine."Schedule Name");`
+  - Evidence: `AllObjects.txt:1879` — `AccSchedLine.SETRANGE("Schedule Name",AccSchedLine."Schedule Name");`
 - **record_write** — IF (I > AccSchedLineNo) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746952` — `AccSchedLine.DELETE;`
+  - Evidence: `AllObjects.txt:1884` — `AccSchedLine.DELETE;`
 - **record_write** — IF (I > AccSchedLineNo) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746954` — `AccSchedLine.INSERT;`
+  - Evidence: `AllObjects.txt:1886` — `AccSchedLine.INSERT;`
 
 ---
 
@@ -1210,7 +1210,7 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745188` — `ColumnLayout.SETRANGE("Column Layout Name",CurrentColumnName);`
+  - Evidence: `AllObjects.txt:120` — `ColumnLayout.SETRANGE("Column Layout Name",CurrentColumnName);`
 
 ---
 
@@ -1232,7 +1232,7 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745137` — `AccSchedLine.SETRANGE("Schedule Name",CurrentSchedName);`
+  - Evidence: `AllObjects.txt:69` — `AccSchedLine.SETRANGE("Schedule Name",CurrentSchedName);`
 
 ---
 
@@ -1265,42 +1265,42 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746215` — `CFAccount.SETRANGE("Date Filter",FromDate,ToDate);`
+  - Evidence: `AllObjects.txt:1147` — `CFAccount.SETRANGE("Date Filter",FromDate,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746217` — `CFAccount.SETFILTER("Date Filter",'..%1',FromDate - 1);`
+  - Evidence: `AllObjects.txt:1149` — `CFAccount.SETFILTER("Date Filter",'..%1',FromDate - 1);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746219` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1151` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Balance at Date" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746223` — `CFAccount.SETRANGE("Date Filter",0D)`
+  - Evidence: `AllObjects.txt:1155` — `CFAccount.SETRANGE("Date Filter",0D)`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Balance at Date" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746225` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1157` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Beginning Balance" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746228` — `CFAccount.SETRANGE("Date Filter",0D)`
+  - Evidence: `AllObjects.txt:1160` — `CFAccount.SETRANGE("Date Filter",0D)`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Beginning Balance" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746230-2746231` — `CFAccount.SETRANGE(
+  - Evidence: `AllObjects.txt:1162-1163` — `CFAccount.SETRANGE(
                 "Date Filter",0D,CALCDATE('<-1D>',FromDate));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746235` — `CFAccount.SETRANGE("Date Filter",FiscalStartDate2,ToDate);`
+  - Evidence: `AllObjects.txt:1167` — `CFAccount.SETRANGE("Date Filter",FiscalStartDate2,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746237` — `CFAccount.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
+  - Evidence: `AllObjects.txt:1169` — `CFAccount.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746239` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1171` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746244-2746246` — `CFAccount.SETRANGE(
+  - Evidence: `AllObjects.txt:1176-1178` — `CFAccount.SETRANGE(
                   "Date Filter",
                   CALCDATE('<+1D>',ToDate),FindEndOfFiscalYear(FiscalStartDate2));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746248` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1180` — `CFAccount.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746250` — `CFAccount.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
+  - Evidence: `AllObjects.txt:1182` — `CFAccount.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746255-2746257` — `CFAccount.SETRANGE(
+  - Evidence: `AllObjects.txt:1187-1189` — `CFAccount.SETRANGE(
                   "Date Filter",
                   FiscalStartDate2,FindEndOfFiscalYear(FiscalStartDate2));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746259` — `CFAccount.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
+  - Evidence: `AllObjects.txt:1191` — `CFAccount.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746261` — `CFAccount.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
+  - Evidence: `AllObjects.txt:1193` — `CFAccount.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
 
 ---
 
@@ -1322,13 +1322,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE ("Totaling Type") = "Totaling Type"::"Cash Flow Entry Accounts" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746109` — `CFAccount.SETFILTER("No.",Totaling);`
+  - Evidence: `AllObjects.txt:1041` — `CFAccount.SETFILTER("No.",Totaling);`
 - **record_filter** — CASE ("Totaling Type") = "Totaling Type"::"Cash Flow Entry Accounts" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746110` — `CFAccount.SETRANGE("Account Type",CFAccount."Account Type"::Entry);`
+  - Evidence: `AllObjects.txt:1042` — `CFAccount.SETRANGE("Account Type",CFAccount."Account Type"::Entry);`
 - **record_filter** — CASE ("Totaling Type") = "Totaling Type"::"Cash Flow Total Accounts" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746114` — `CFAccount.SETFILTER("No.",Totaling);`
+  - Evidence: `AllObjects.txt:1046` — `CFAccount.SETFILTER("No.",Totaling);`
 - **record_filter** — CASE ("Totaling Type") = "Totaling Type"::"Cash Flow Total Accounts" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746115` — `CFAccount.SETFILTER("Account Type",'<>%1',CFAccount."Account Type"::Entry);`
+  - Evidence: `AllObjects.txt:1047` — `CFAccount.SETFILTER("Account Type",'<>%1',CFAccount."Account Type"::Entry);`
 
 ---
 
@@ -1350,9 +1350,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745217` — `ColumnLayout.RESET;`
+  - Evidence: `AllObjects.txt:149` — `ColumnLayout.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745219` — `ColumnLayout.SETRANGE("Column Layout Name",CurrentColumnName);`
+  - Evidence: `AllObjects.txt:151` — `ColumnLayout.SETRANGE("Column Layout Name",CurrentColumnName);`
 
 ---
 
@@ -1374,40 +1374,40 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746843` — `CostType.SETRANGE("Date Filter",FromDate,ToDate);`
+  - Evidence: `AllObjects.txt:1775` — `CostType.SETRANGE("Date Filter",FromDate,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746845` — `CostType.SETFILTER("Date Filter",'<%1',FromDate);`
+  - Evidence: `AllObjects.txt:1777` — `CostType.SETFILTER("Date Filter",'<%1',FromDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746847` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1779` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Balance at Date" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746851` — `CostType.SETRANGE("Date Filter",0D)`
+  - Evidence: `AllObjects.txt:1783` — `CostType.SETRANGE("Date Filter",0D)`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Balance at Date" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746853` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1785` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Beginning Balance" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746856` — `CostType.SETRANGE("Date Filter",0D)`
+  - Evidence: `AllObjects.txt:1788` — `CostType.SETRANGE("Date Filter",0D)`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Beginning Balance" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746858-2746859` — `CostType.SETRANGE(
+  - Evidence: `AllObjects.txt:1790-1791` — `CostType.SETRANGE(
                 "Date Filter",0D,CALCDATE('<-1D>',FromDate));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746863` — `CostType.SETRANGE("Date Filter",FiscalStartDate2,ToDate);`
+  - Evidence: `AllObjects.txt:1795` — `CostType.SETRANGE("Date Filter",FiscalStartDate2,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746865` — `CostType.SETFILTER("Date Filter",'<%1',FiscalStartDate2);`
+  - Evidence: `AllObjects.txt:1797` — `CostType.SETFILTER("Date Filter",'<%1',FiscalStartDate2);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746867` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1799` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746872-2746873` — `CostType.SETRANGE(
+  - Evidence: `AllObjects.txt:1804-1805` — `CostType.SETRANGE(
                   "Date Filter",CALCDATE('<+1D>',ToDate),FindEndOfFiscalYear(FiscalStartDate2));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746875` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1807` — `CostType.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746877` — `CostType.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
+  - Evidence: `AllObjects.txt:1809` — `CostType.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746882-2746883` — `CostType.SETRANGE(
+  - Evidence: `AllObjects.txt:1814-1815` — `CostType.SETRANGE(
                   "Date Filter",FiscalStartDate2,FindEndOfFiscalYear(FiscalStartDate2));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746885` — `CostType.SETFILTER("Date Filter",'<%1',FiscalStartDate2);`
+  - Evidence: `AllObjects.txt:1817` — `CostType.SETFILTER("Date Filter",'<%1',FiscalStartDate2);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746887` — `CostType.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
+  - Evidence: `AllObjects.txt:1819` — `CostType.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
 
 ---
 
@@ -1429,25 +1429,25 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746810-2746814` — `WITH AccSchedLine2 DO BEGIN
+  - Evidence: `AllObjects.txt:1742-1746` — `WITH AccSchedLine2 DO BEGIN
         CASE "Totaling Type" OF
           "Totaling Type"::"Cost Type":
             BEGIN
               CostType.SETFILTER("No.",Totaling);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746815` — `CostType.SETRANGE(Type,CostType.Type::"Cost Type");`
+  - Evidence: `AllObjects.txt:1747` — `CostType.SETRANGE(Type,CostType.Type::"Cost Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746817-2746819` — `"Totaling Type"::"Cost Type Total":
+  - Evidence: `AllObjects.txt:1749-1751` — `"Totaling Type"::"Cost Type Total":
             BEGIN
               CostType.SETFILTER("No.",Totaling);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746820` — `CostType.SETFILTER(Type,'<>%1',CostType.Type::"Cost Type");`
+  - Evidence: `AllObjects.txt:1752` — `CostType.SETFILTER(Type,'<>%1',CostType.Type::"Cost Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746824` — `CostType.SETFILTER("Cost Center Filter",GETFILTER("Cost Center Filter"));`
+  - Evidence: `AllObjects.txt:1756` — `CostType.SETFILTER("Cost Center Filter",GETFILTER("Cost Center Filter"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746825` — `CostType.SETFILTER("Cost Object Filter",GETFILTER("Cost Object Filter"));`
+  - Evidence: `AllObjects.txt:1757` — `CostType.SETFILTER("Cost Object Filter",GETFILTER("Cost Object Filter"));`
 - **record_filter** — IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::"Budget Entries") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746827` — `CostType.SETFILTER("Budget Filter",GETFILTER("Cost Budget Filter"));`
+  - Evidence: `AllObjects.txt:1759` — `CostType.SETFILTER("Budget Filter",GETFILTER("Cost Budget Filter"));`
 
 ---
 
@@ -1469,42 +1469,42 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746133` — `GLAcc.SETRANGE("Date Filter",FromDate,ToDate);`
+  - Evidence: `AllObjects.txt:1065` — `GLAcc.SETRANGE("Date Filter",FromDate,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746135` — `GLAcc.SETFILTER("Date Filter",'..%1',FromDate - 1);`
+  - Evidence: `AllObjects.txt:1067` — `GLAcc.SETFILTER("Date Filter",'..%1',FromDate - 1);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Net Change" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746137` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1069` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Balance at Date" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746141` — `GLAcc.SETRANGE("Date Filter",0D)`
+  - Evidence: `AllObjects.txt:1073` — `GLAcc.SETRANGE("Date Filter",0D)`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Balance at Date" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746143` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1075` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Beginning Balance" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746146` — `GLAcc.SETRANGE("Date Filter",0D)`
+  - Evidence: `AllObjects.txt:1078` — `GLAcc.SETRANGE("Date Filter",0D)`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Beginning Balance" → IF (AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746148-2746149` — `GLAcc.SETRANGE(
+  - Evidence: `AllObjects.txt:1080-1081` — `GLAcc.SETRANGE(
                 "Date Filter",0D,CLOSINGDATE(FromDate - 1));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746153` — `GLAcc.SETRANGE("Date Filter",FiscalStartDate2,ToDate);`
+  - Evidence: `AllObjects.txt:1085` — `GLAcc.SETRANGE("Date Filter",FiscalStartDate2,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746155` — `GLAcc.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
+  - Evidence: `AllObjects.txt:1087` — `GLAcc.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Year to Date" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746157` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1089` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746162-2746163` — `GLAcc.SETRANGE(
+  - Evidence: `AllObjects.txt:1094-1095` — `GLAcc.SETRANGE(
                   "Date Filter",CALCDATE('<+1D>',ToDate),FindEndOfFiscalYear(FiscalStartDate2));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746165` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
+  - Evidence: `AllObjects.txt:1097` — `GLAcc.SETRANGE("Date Filter",0D,ToDate);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Rest of Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746167` — `GLAcc.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
+  - Evidence: `AllObjects.txt:1099` — `GLAcc.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Net Change" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746172-2746175` — `GLAcc.SETRANGE(
+  - Evidence: `AllObjects.txt:1104-1107` — `GLAcc.SETRANGE(
                   "Date Filter",
                   FiscalStartDate2,
                   FindEndOfFiscalYear(FiscalStartDate2));`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Beginning Balance" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746177` — `GLAcc.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
+  - Evidence: `AllObjects.txt:1109` — `GLAcc.SETFILTER("Date Filter",'..%1',FiscalStartDate2 - 1);`
 - **record_filter** — CASE ("Column Type") = "Column Type"::"Entire Fiscal Year" → CASE (AccSchedLine2."Row Type") = AccSchedLine2."Row Type"::"Balance at Date" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746179` — `GLAcc.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
+  - Evidence: `AllObjects.txt:1111` — `GLAcc.SETRANGE("Date Filter",0D,FindEndOfFiscalYear(ToDate));`
 
 ---
 
@@ -1526,19 +1526,19 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746086-2746090` — `WITH AccSchedLine2 DO
+  - Evidence: `AllObjects.txt:1018-1022` — `WITH AccSchedLine2 DO
         CASE "Totaling Type" OF
           "Totaling Type"::"Posting Accounts":
             BEGIN
               GLAcc.SETFILTER("No.",Totaling);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746091` — `GLAcc.SETRANGE("Account Type",GLAcc."Account Type"::Posting);`
+  - Evidence: `AllObjects.txt:1023` — `GLAcc.SETRANGE("Account Type",GLAcc."Account Type"::Posting);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746093-2746095` — `"Totaling Type"::"Total Accounts":
+  - Evidence: `AllObjects.txt:1025-1027` — `"Totaling Type"::"Total Accounts":
             BEGIN
               GLAcc.SETFILTER("No.",Totaling);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746096` — `GLAcc.SETFILTER("Account Type",'<>%1',GLAcc."Account Type"::Posting);`
+  - Evidence: `AllObjects.txt:1028` — `GLAcc.SETFILTER("Account Type",'<>%1',GLAcc."Account Type"::Posting);`
 
 ---
 
@@ -1560,7 +1560,7 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2745167` — `AccSchedLine.SETRANGE("Schedule Name",CurrentSchedName);`
+  - Evidence: `AllObjects.txt:99` — `AccSchedLine.SETRANGE("Schedule Name",CurrentSchedName);`
 
 ---
 
@@ -1594,15 +1594,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746436` — `AccSchedLine.SETRANGE("Schedule Name",AccSchedLine."Schedule Name");`
+  - Evidence: `AllObjects.txt:1368` — `AccSchedLine.SETRANGE("Schedule Name",AccSchedLine."Schedule Name");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746437` — `AccSchedLine.SETRANGE("Line No.",CallingAccSchedLineID);`
+  - Evidence: `AllObjects.txt:1369` — `AccSchedLine.SETRANGE("Line No.",CallingAccSchedLineID);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746439` — `ColumnLayout.SETRANGE("Column Layout Name",ColumnLayout."Column Layout Name");`
+  - Evidence: `AllObjects.txt:1371` — `ColumnLayout.SETRANGE("Column Layout Name",ColumnLayout."Column Layout Name");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746440` — `ColumnLayout.SETRANGE("Line No.",CallingColumnLayoutID);`
+  - Evidence: `AllObjects.txt:1372` — `ColumnLayout.SETRANGE("Line No.",CallingColumnLayoutID);`
 - **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2746442-2746448` — `ERROR(
+  - Evidence: `AllObjects.txt:1374-1380` — `ERROR(
         STRSUBSTNO(
           Text016,
           MessageLine,
@@ -1630,13 +1630,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791301` — `Calendar.SETRANGE("Period Type",PeriodType);`
+  - Evidence: `AllObjects.txt:28` — `Calendar.SETRANGE("Period Type",PeriodType);`
 - **record_lookup** — IF (PeriodType = PeriodType::"Accounting Period") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791309` — `Found := AccountingPeriod.FIND(SearchString);`
+  - Evidence: `AllObjects.txt:36` — `Found := AccountingPeriod.FIND(SearchString);`
 - **record_lookup** — IF (PeriodType = PeriodType::"Accounting Period") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791313` — `Found := Calendar.FIND(SearchString);`
+  - Evidence: `AllObjects.txt:40` — `Found := Calendar.FIND(SearchString);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791317` — `EXIT(Found);`
+  - Evidence: `AllObjects.txt:44` — `EXIT(Found);`
 
 ---
 
@@ -1652,7 +1652,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Value <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2972789` — `EXIT(FORMAT(Value,0,GetFormatString(RoundingFactor,AddCurrency)));`
+  - Evidence: `AllObjects.txt:584` — `EXIT(FORMAT(Value,0,GetFormatString(RoundingFactor,AddCurrency)));`
 
 ---
 
@@ -1763,9 +1763,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69783` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:137` — `EXIT(Amount);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69824` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:178` — `EXIT(Amount);`
 
 ---
 
@@ -1781,9 +1781,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69897` — `EXIT(1);`
+  - Evidence: `AllObjects.txt:251` — `EXIT(1);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69926` — `EXIT(CurrencyFactor);`
+  - Evidence: `AllObjects.txt:280` — `EXIT(CurrencyFactor);`
 
 ---
 
@@ -1799,11 +1799,11 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT ParseFormula(Formula,Steps,Type)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70589` — `ERROR(Text001,OriginalFormula);`
+  - Evidence: `AllObjects.txt:145` — `ERROR(Text001,OriginalFormula);`
 - **error** — IF (Type = Type::"Fiscal Year") THEN → IF (NOT ParseRange(Formula,RangeFromType,RangeFromInt,RangeToType,RangeToInt)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70593` — `ERROR(Text001,OriginalFormula);`
+  - Evidence: `AllObjects.txt:149` — `ERROR(Text001,OriginalFormula);`
 - **error** — IF (Formula <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70596` — `ERROR(Text001,OriginalFormula);`
+  - Evidence: `AllObjects.txt:152` — `ERROR(Text001,OriginalFormula);`
 
 ---
 
@@ -1842,9 +1842,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791361` — `AccountingPeriod.SETFILTER("Starting Date",Calendar.GETFILTER("Period Start"));`
+  - Evidence: `AllObjects.txt:88` — `AccountingPeriod.SETFILTER("Starting Date",Calendar.GETFILTER("Period Start"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791362` — `AccountingPeriod.SETFILTER(Name,Calendar.GETFILTER("Period Name"));`
+  - Evidence: `AllObjects.txt:89` — `AccountingPeriod.SETFILTER(Name,Calendar.GETFILTER("Period Name"));`
 
 ---
 
@@ -1860,7 +1860,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2972823` — `EXIT(STRSUBSTNO(RoundingFormatTxt,AmountDecimal));`
+  - Evidence: `AllObjects.txt:618` — `EXIT(STRSUBSTNO(RoundingFormatTxt,AmountDecimal));`
 
 ---
 
@@ -1876,13 +1876,13 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Value <> 0) THEN → CASE (RoundingFactor) = RoundingFactor::"1" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2972774` — `EXIT(ROUND(Value,1));`
+  - Evidence: `AllObjects.txt:569` — `EXIT(ROUND(Value,1));`
 - **exit** — IF (Value <> 0) THEN → CASE (RoundingFactor) = RoundingFactor::"1000" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2972776` — `EXIT(ROUND(Value / 1000,0.1));`
+  - Evidence: `AllObjects.txt:571` — `EXIT(ROUND(Value / 1000,0.1));`
 - **exit** — IF (Value <> 0) THEN → CASE (RoundingFactor) = RoundingFactor::"1000000" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2972778` — `EXIT(ROUND(Value / 1000000,0.1));`
+  - Evidence: `AllObjects.txt:573` — `EXIT(ROUND(Value / 1000000,0.1));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2972781` — `EXIT(Value);`
+  - Evidence: `AllObjects.txt:576` — `EXIT(Value);`
 
 ---
 
@@ -1909,15 +1909,15 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Formula = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70605` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:161` — `EXIT(TRUE);`
 - **exit** — IF (NOT ParseSignedInteger(Formula,Steps)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70608` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:164` — `EXIT(FALSE);`
 - **exit** — IF (Formula = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70611` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:167` — `EXIT(FALSE);`
 - **exit** — IF (NOT ParseType(Formula,Type)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70614` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:170` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70616` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:172` — `EXIT(TRUE);`
 
 ---
 
@@ -1933,21 +1933,21 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Formula = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70681` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:237` — `EXIT(TRUE);`
 - **exit** — IF (NOT ParseToken(Formula,'[')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70684` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:240` — `EXIT(FALSE);`
 - **exit** — IF (NOT ParseIndex(Formula,FromType,FromInt)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70687` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:243` — `EXIT(FALSE);`
 - **exit** — IF (Formula = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70689` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:245` — `EXIT(FALSE);`
 - **exit** — IF (COPYSTR(Formula,1,1) = '.') THEN → IF (NOT ParseToken(Formula,'..')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70693` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:249` — `EXIT(FALSE);`
 - **exit** — IF (COPYSTR(Formula,1,1) = '.') THEN → IF (NOT ParseIndex(Formula,ToType,ToInt)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70695` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:251` — `EXIT(FALSE);`
 - **exit** — IF (NOT ParseToken(Formula,']')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70702` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:258` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:70704` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:260` — `EXIT(TRUE);`
 
 ---
 
@@ -1956,19 +1956,19 @@
 ### Codeunit 8.AccPeriodEndDate
 
 IF condition: AccountingPeriod.FIND('>')
-- Source: AllObjects.txt:2745382
+- Source: AllObjects.txt:314
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 8.AccPeriodGetPeriod
 
 CASE condition: TRUE
-- Source: AllObjects.txt:2745389
+- Source: AllObjects.txt:321
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT AccountingPeriod.FIND('>')
-- Source: AllObjects.txt:2745400
+- Source: AllObjects.txt:332
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (AccPeriodNo < 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1976,20 +1976,20 @@ IF condition: NOT AccountingPeriod.FIND('>')
 ### Codeunit 8.AccPeriodStartEnd
 
 IF condition: Formula = ''
-- Source: AllObjects.txt:2745335
+- Source: AllObjects.txt:267
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT AccountingPeriod.FIND('+')
-- Source: AllObjects.txt:2745343
+- Source: AllObjects.txt:275
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True
   - Incoming path 2: IF (Formula = '') = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Steps < 0
-- Source: AllObjects.txt:2745345
+- Source: AllObjects.txt:277
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT AccountingPeriod.FIND('+')) = True
     - Unresolved incoming values: Steps
@@ -1998,12 +1998,12 @@ IF condition: Steps < 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Type
-- Source: AllObjects.txt:2745352
+- Source: AllObjects.txt:284
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccountingPeriod.NEXT(Steps) <> Steps
-- Source: AllObjects.txt:2745355
+- Source: AllObjects.txt:287
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = False -> IF (NOT AccountingPeriod.FIND('+')) = False -> CASE Type IN (Type::Period)
     - Unresolved incoming values: Steps
@@ -2012,12 +2012,12 @@ IF condition: AccountingPeriod.NEXT(Steps) <> Steps
 ### Codeunit 8.AccPeriodStartOrEnd
 
 CASE condition: RangeType
-- Source: AllObjects.txt:2745414
+- Source: AllObjects.txt:346
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: EndDate
-- Source: AllObjects.txt:2745422
+- Source: AllObjects.txt:354
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE RangeType IN (RangeType::CP)
     - Unresolved incoming values: EndDate
@@ -2031,13 +2031,13 @@ IF condition: EndDate
 ### Codeunit 8.CalcCell
 
 IF condition: EndDate <> AccountScheduleLine.GETRANGEMAX("Date Filter")
-- Source: AllObjects.txt:2745488
+- Source: AllObjects.txt:420
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: EndDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OldAccSchedLineFilters <> AccSchedLine.GETFILTERS) OR          (OldColumnLayoutFilters <> ColumnLayout.GETFILTERS) OR          (OldAccSchedLineName <> AccSchedLine."Schedule Name") OR          (OldColumnLayoutName <> ColumnLayout."Column …
-- Source: AllObjects.txt:2745498
+- Source: AllObjects.txt:430
 - Table field references:
   - AccSchedLine.GETFILTERS: unresolved (field_not_found)
   - ColumnLayout.GETFILTERS: unresolved (field_not_found)
@@ -2051,7 +2051,7 @@ IF condition: (OldAccSchedLineFilters <> AccSchedLine.GETFILTERS) OR          (O
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Show Opposite Sign"
-- Source: AllObjects.txt:2745525
+- Source: AllObjects.txt:457
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (EndDate <> AccountScheduleLine.GETRANGEMAX("Date Filter")) = True -> IF ((OldAccSchedLineFilters <> AccSchedLine.GETFILTERS) OR          (OldColumnLayoutFilters <> ColumnLa…) = True
   - Incoming path 2: IF (EndDate <> AccountScheduleLine.GETRANGEMAX("Date Filter")) = False -> IF ((OldAccSchedLineFilters <> AccSchedLine.GETFILTERS) OR          (OldColumnLayoutFilters <> ColumnLa…) = True
@@ -2060,7 +2060,7 @@ IF condition: "Show Opposite Sign"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine."Show Opposite Sign"
-- Source: AllObjects.txt:2745528
+- Source: AllObjects.txt:460
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Show Opposite Sign [Field 26, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2076,7 +2076,7 @@ IF condition: AccSchedLine."Show Opposite Sign"
 ### Codeunit 8.CalcCellValue
 
 IF condition: AccSchedLine.Totaling <> ''
-- Source: AllObjects.txt:2745541
+- Source: AllObjects.txt:473
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling [Field 5, Text250]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2084,7 +2084,7 @@ IF condition: AccSchedLine.Totaling <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedCellValue.GET(AccSchedLine."Line No.",ColumnLayout."Line No.")
-- Source: AllObjects.txt:2745542
+- Source: AllObjects.txt:474
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Line No. [Field 2, Integer]
   - ColumnLayout -> Table 334 (Column Layout).Line No. [Field 2, Integer]
@@ -2094,7 +2094,7 @@ IF condition: AccSchedCellValue.GET(AccSchedLine."Line No.",ColumnLayout."Line N
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout."Column Type" = ColumnLayout."Column Type"::Formula
-- Source: AllObjects.txt:2745547
+- Source: AllObjects.txt:479
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Column Type [Field 5, Option]
 - Option member: Column Type::Formula - resolved; allowed values: Formula, Net Change, Balance at Date, Beginning Balance, Year to Date, Rest of Fiscal Year, Entire Fiscal Year
@@ -2104,7 +2104,7 @@ IF condition: ColumnLayout."Column Type" = ColumnLayout."Column Type"::Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine."Totaling Type" IN                [AccSchedLine."Totaling Type"::Formula,AccSchedLine."Totaling Type"::"Set Base For Percent"]
-- Source: AllObjects.txt:2745552
+- Source: AllObjects.txt:484
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
 - Option member: Totaling Type::Formula - resolved; allowed values: Posting Accounts, Total Accounts, Formula, , , Set Base For Percent, Cost Type, Cost Type Total, Cash Flow Entry Accounts, Cash Flow Total Accounts
@@ -2115,14 +2115,14 @@ IF condition: AccSchedLine."Totaling Type" IN                [AccSchedLine."Tota
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (StartDate = 0D) OR (EndDate = 0D) OR (EndDate = 12319999D)
-- Source: AllObjects.txt:2745559
+- Source: AllObjects.txt:491
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedLine.Totaling <> '') = True -> IF (AccSchedCellValue.GET(AccSchedLine."Line No.",ColumnLayout."Line No.")) = False -> IF (ColumnLayout."Column Type" = ColumnLayout."Column Type"::Formula) = False -> IF (AccSchedLine."Totaling Type" IN                [AccSchedLine."Totaling Type"::Formula,AccSchedLine.…) = False
     - Unresolved incoming values: StartDate, EndDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Posting Accounts",AccSchedLine."Totaling Type"::"Total Accounts"]
-- Source: AllObjects.txt:2745563
+- Source: AllObjects.txt:495
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
 - Option member: Totaling Type::Posting Accounts - resolved; allowed values: Posting Accounts, Total Accounts, Formula, , , Set Base For Percent, Cost Type, Cost Type Total, Cash Flow Entry Accounts, Cash Flow Total Accounts
@@ -2133,7 +2133,7 @@ IF condition: AccSchedLine."Totaling Type" IN                    [AccSchedLine."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Posting Accounts") AND                      (STRLEN(AccSchedLine.Totaling) <= MAXSTRLEN(GLAcc.Totaling)) AND (STRPOS(AccSchedLine.Totaling,'*') = 0)
-- Source: AllObjects.txt:2745569
+- Source: AllObjects.txt:501
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling [Field 5, Text250]
@@ -2145,13 +2145,13 @@ IF condition: (AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Pos
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc.FIND('-')
-- Source: AllObjects.txt:2745576
+- Source: AllObjects.txt:508
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedCellValue.GET(AccSchedLine."Line No.",ColumnLayout."Line No.")) = False -> IF (ColumnLayout."Column Type" = ColumnLayout."Column Type"::Formula) = False -> IF (AccSchedLine."Totaling Type" IN                [AccSchedLine."Totaling Type"::Formula,AccSchedLine.…) = False -> IF ((StartDate = 0D) OR (EndDate = 0D) OR (EndDate = 12319999D)) = False -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Posting Accounts…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Posting Accounts") AND              …) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cost Type",AccSchedLine."Totaling Type"::"Cost Type Total"]
-- Source: AllObjects.txt:2745582
+- Source: AllObjects.txt:514
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
 - Option member: Totaling Type::Cost Type - resolved; allowed values: Posting Accounts, Total Accounts, Formula, , , Set Base For Percent, Cost Type, Cost Type Total, Cash Flow Entry Accounts, Cash Flow Total Accounts
@@ -2167,7 +2167,7 @@ IF condition: AccSchedLine."Totaling Type" IN                    [AccSchedLine."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cost Type") AND                      (STRLEN(AccSchedLine.Totaling) <= MAXSTRLEN(GLAcc.Totaling)) AND (STRPOS(AccSchedLine.Totaling,'*') = 0)
-- Source: AllObjects.txt:2745589
+- Source: AllObjects.txt:521
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling [Field 5, Text250]
@@ -2184,7 +2184,7 @@ IF condition: (AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cos
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostType.FIND('-')
-- Source: AllObjects.txt:2745596
+- Source: AllObjects.txt:528
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedLine."Totaling Type" IN                [AccSchedLine."Totaling Type"::Formula,AccSchedLine.…) = False -> IF ((StartDate = 0D) OR (EndDate = 0D) OR (EndDate = 12319999D)) = False -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Posting Accounts…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Posting Accounts") AND              …) = True -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cost Type",AccSc…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cost Type") AND                     …) = False
   - Incoming path 2: IF ((StartDate = 0D) OR (EndDate = 0D) OR (EndDate = 12319999D)) = False -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Posting Accounts…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Posting Accounts") AND              …) = False -> IF (GLAcc.FIND('-')) = True -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cost Type",AccSc…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cost Type") AND                     …) = False
@@ -2193,7 +2193,7 @@ IF condition: CostType.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cash Flow Entry Accounts",AccSchedLine."Totaling Type"::"Cash Flow Total Accounts"]
-- Source: AllObjects.txt:2745603
+- Source: AllObjects.txt:535
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
 - Option member: Totaling Type::Cash Flow Entry Accounts - resolved; allowed values: Posting Accounts, Total Accounts, Formula, , , Set Base For Percent, Cost Type, Cost Type Total, Cash Flow Entry Accounts, Cash Flow Total Accounts
@@ -2209,7 +2209,7 @@ IF condition: AccSchedLine."Totaling Type" IN                    [AccSchedLine."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cash Flow Entry Accounts") AND                      (STRLEN(AccSchedLine.Totaling) <= 30)
-- Source: AllObjects.txt:2745609
+- Source: AllObjects.txt:541
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling [Field 5, Text250]
@@ -2225,7 +2225,7 @@ IF condition: (AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cas
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CFAccount.FIND('-')
-- Source: AllObjects.txt:2745616
+- Source: AllObjects.txt:548
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Posting Accounts…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Posting Accounts") AND              …) = True -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cost Type",AccSc…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cost Type") AND                     …) = True -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cash Flow Entry …) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cash Flow Entry Accounts") AND      …) = False
   - Incoming path 2: IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Posting Accounts") AND              …) = False -> IF (GLAcc.FIND('-')) = True -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cost Type",AccSc…) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cost Type") AND                     …) = True -> IF (AccSchedLine."Totaling Type" IN                    [AccSchedLine."Totaling Type"::"Cash Flow Entry …) = True -> IF ((AccSchedLine."Totaling Type" = AccSchedLine."Totaling Type"::"Cash Flow Entry Accounts") AND      …) = False
@@ -2236,7 +2236,7 @@ IF condition: CFAccount.FIND('-')
 ### Codeunit 8.CalcCFAccount
 
 IF condition: AccSchedName.Name <> AccSchedLine."Schedule Name"
-- Source: AllObjects.txt:2746005
+- Source: AllObjects.txt:937
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Name [Field 1, Code10]
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Schedule Name [Field 1, Code10]
@@ -2245,7 +2245,7 @@ IF condition: AccSchedName.Name <> AccSchedLine."Schedule Name"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)
-- Source: AllObjects.txt:2746008
+- Source: AllObjects.txt:940
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Amount Type [Field 7, Option]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2256,7 +2256,7 @@ IF condition: ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula
-- Source: AllObjects.txt:2746011
+- Source: AllObjects.txt:943
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Column Type [Field 5, Option]
 - Option member: Column Type::Formula - resolved; allowed values: Formula, Net Change, Balance at Date, Beginning Balance, Year to Date, Rest of Fiscal Year, Entire Fiscal Year
@@ -2271,14 +2271,14 @@ IF condition: ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ColumnLayout."Ledger Entry Type"
-- Source: AllObjects.txt:2746012
+- Source: AllObjects.txt:944
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Ledger Entry Type [Field 6, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedName."Analysis View Name" = ''
-- Source: AllObjects.txt:2746015
+- Source: AllObjects.txt:947
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Analysis View Name [Field 4, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2287,7 +2287,7 @@ IF condition: AccSchedName."Analysis View Name" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CFAccount.Totaling = ''
-- Source: AllObjects.txt:2746020
+- Source: AllObjects.txt:952
 - Table field references:
   - CFAccount -> Table 841 (Cash Flow Account).Totaling [Field 34, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2298,14 +2298,14 @@ IF condition: CFAccount.Totaling = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ColumnLayout."Amount Type"
-- Source: AllObjects.txt:2746035
+- Source: AllObjects.txt:967
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Amount Type [Field 7, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ColumnLayout."Amount Type"
-- Source: AllObjects.txt:2746070
+- Source: AllObjects.txt:1002
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Amount Type [Field 7, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -2314,20 +2314,20 @@ CASE condition: ColumnLayout."Amount Type"
 ### Codeunit 8.CalcColumnDates
 
 IF condition: (FORMAT(ComparisonDateFormula) <> '0') AND (FORMAT(ComparisonDateFormula) <> '')
-- Source: AllObjects.txt:2746921
+- Source: AllObjects.txt:1853
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ComparisonDateFormula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (StartDate = CALCDATE('<-CM>',StartDate)) AND            (FromDate = CALCDATE('<-CM>',FromDate)) AND            (EndDate = CALCDATE('<CM>',EndDate))
-- Source: AllObjects.txt:2746924
+- Source: AllObjects.txt:1856
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((FORMAT(ComparisonDateFormula) <> '0') AND (FORMAT(ComparisonDateFormula) <> '')) = True
     - Unresolved incoming values: StartDate, FromDate, EndDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ComparisonPeriodFormula <> ''
-- Source: AllObjects.txt:2746931
+- Source: AllObjects.txt:1863
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((FORMAT(ComparisonDateFormula) <> '0') AND (FORMAT(ComparisonDateFormula) <> '')) = False
     - Unresolved incoming values: ComparisonPeriodFormula
@@ -2336,7 +2336,7 @@ IF condition: ComparisonPeriodFormula <> ''
 ### Codeunit 8.CalcCostType
 
 IF condition: AccSchedName.Name <> AccSchedLine."Schedule Name"
-- Source: AllObjects.txt:2746679
+- Source: AllObjects.txt:1611
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Name [Field 1, Code10]
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Schedule Name [Field 1, Code10]
@@ -2345,7 +2345,7 @@ IF condition: AccSchedName.Name <> AccSchedLine."Schedule Name"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)
-- Source: AllObjects.txt:2746682
+- Source: AllObjects.txt:1614
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Amount Type [Field 7, Option]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2356,7 +2356,7 @@ IF condition: ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula
-- Source: AllObjects.txt:2746688
+- Source: AllObjects.txt:1620
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Column Type [Field 5, Option]
 - Option member: Column Type::Formula - resolved; allowed values: Formula, Net Change, Balance at Date, Beginning Balance, Year to Date, Rest of Fiscal Year, Entire Fiscal Year
@@ -2371,7 +2371,7 @@ IF condition: ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries
-- Source: AllObjects.txt:2746690
+- Source: AllObjects.txt:1622
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Ledger Entry Type [Field 6, Option]
 - Option member: Ledger Entry Type::Entries - resolved; allowed values: Entries, Budget Entries
@@ -2386,7 +2386,7 @@ IF condition: ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostType.Totaling = ''
-- Source: AllObjects.txt:2746696
+- Source: AllObjects.txt:1628
 - Table field references:
   - CostType -> Table 1103 (Cost Type).Totaling [Field 34, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2400,61 +2400,61 @@ IF condition: CostType.Totaling = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AmountType
-- Source: AllObjects.txt:2746711
+- Source: AllObjects.txt:1643
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2746714
+- Source: AllObjects.txt:1646
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = False -> CASE AmountType IN (AmountType::"Net Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2746725
+- Source: AllObjects.txt:1657
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = False -> CASE AmountType IN (AmountType::"Debit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2746727
+- Source: AllObjects.txt:1659
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = False -> CASE AmountType IN (AmountType::"Debit Amount") -> IF (CalcAddCurr) = True
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2746731
+- Source: AllObjects.txt:1663
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = False -> CASE AmountType IN (AmountType::"Debit Amount") -> IF (CalcAddCurr) = False
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2746741
+- Source: AllObjects.txt:1673
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = False -> CASE AmountType IN (AmountType::"Credit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2746743
+- Source: AllObjects.txt:1675
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = False -> CASE AmountType IN (AmountType::"Credit Amount") -> IF (CalcAddCurr) = True
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2746747
+- Source: AllObjects.txt:1679
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = False -> CASE AmountType IN (AmountType::"Credit Amount") -> IF (CalcAddCurr) = False
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::"Budget Entries"
-- Source: AllObjects.txt:2746758
+- Source: AllObjects.txt:1690
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Ledger Entry Type [Field 6, Option]
 - Option member: Ledger Entry Type::Budget Entries - resolved; allowed values: Entries, Budget Entries
@@ -2469,7 +2469,7 @@ IF condition: ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostType.Totaling = ''
-- Source: AllObjects.txt:2746762
+- Source: AllObjects.txt:1694
 - Table field references:
   - CostType -> Table 1103 (Cost Type).Totaling [Field 34, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2483,12 +2483,12 @@ IF condition: CostType.Totaling = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AmountType
-- Source: AllObjects.txt:2746783
+- Source: AllObjects.txt:1715
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostBudgEntry.Amount > 0
-- Source: AllObjects.txt:2746787
+- Source: AllObjects.txt:1719
 - Table field references:
   - CostBudgEntry -> Table 1109 (Cost Budget Entry).Amount [Field 7, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2497,7 +2497,7 @@ IF condition: CostBudgEntry.Amount > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostBudgEntry.Amount < 0
-- Source: AllObjects.txt:2746790
+- Source: AllObjects.txt:1722
 - Table field references:
   - CostBudgEntry -> Table 1109 (Cost Budget Entry).Amount [Field 7, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2506,7 +2506,7 @@ IF condition: CostBudgEntry.Amount < 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2746796
+- Source: AllObjects.txt:1728
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> IF (ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::Entries) = True -> IF (CostType.Totaling = '') = True -> CASE  -> CASE  -> CASE 
     - Unresolved incoming values: TestBalance
@@ -2518,7 +2518,7 @@ IF condition: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance"
-- Source: AllObjects.txt:2746797
+- Source: AllObjects.txt:1729
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Show [Field 16, Option]
 - Option member: Show::When Positive Balance - resolved; allowed values: Yes, No, If Any Column Not Zero, When Positive Balance, When Negative Balance
@@ -2533,22 +2533,22 @@ IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Balance < 0
-- Source: AllObjects.txt:2746798
+- Source: AllObjects.txt:1730
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CostType.Totaling = '') = True -> CASE  -> CASE  -> CASE  -> IF (TestBalance) = True -> IF (AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance") = True
-    - Balance := CostBudgEntry.Amount (source line 2746793)
+    - Balance := CostBudgEntry.Amount (source line 1725)
       - Upstream CostBudgEntry.Amount has no tracked assignment on this path
   - Incoming path 2: CASE  -> IF (TestBalance) = True -> IF (AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance") = True
-    - Balance := CostBudgEntry.Amount (source line 2746793)
+    - Balance := CostBudgEntry.Amount (source line 1725)
       - Upstream CostBudgEntry.Amount has no tracked assignment on this path
   - Incoming path 3: CASE  -> CASE  -> IF (TestBalance) = True -> IF (AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance") = True
-    - Balance := CostBudgEntry.Amount (source line 2746793)
+    - Balance := CostBudgEntry.Amount (source line 1725)
       - Upstream CostBudgEntry.Amount has no tracked assignment on this path
   - 102 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance"
-- Source: AllObjects.txt:2746800
+- Source: AllObjects.txt:1732
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Show [Field 16, Option]
 - Option member: Show::When Negative Balance - resolved; allowed values: Yes, No, If Any Column Not Zero, When Positive Balance, When Negative Balance
@@ -2563,7 +2563,7 @@ IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Balance > 0
-- Source: AllObjects.txt:2746801
+- Source: AllObjects.txt:1733
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance") = True
     - Unresolved incoming values: Balance
@@ -2577,20 +2577,20 @@ IF condition: Balance > 0
 ### Codeunit 8.CalcFieldError
 
 IF condition: AccSchedCellValue.FINDFIRST
-- Source: AllObjects.txt:2747183
+- Source: AllObjects.txt:2115
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AccSchedCellValue.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: TRUE
-- Source: AllObjects.txt:2747184
+- Source: AllObjects.txt:2116
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 8.CalcGLAcc
 
 IF condition: AccSchedName.Name <> AccSchedLine."Schedule Name"
-- Source: AllObjects.txt:2745647
+- Source: AllObjects.txt:579
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Name [Field 1, Code10]
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Schedule Name [Field 1, Code10]
@@ -2599,7 +2599,7 @@ IF condition: AccSchedName.Name <> AccSchedLine."Schedule Name"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)
-- Source: AllObjects.txt:2745650
+- Source: AllObjects.txt:582
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Amount Type [Field 7, Option]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2610,7 +2610,7 @@ IF condition: ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula
-- Source: AllObjects.txt:2745654
+- Source: AllObjects.txt:586
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Column Type [Field 5, Option]
 - Option member: Column Type::Formula - resolved; allowed values: Formula, Net Change, Balance at Date, Beginning Balance, Year to Date, Rest of Fiscal Year, Entire Fiscal Year
@@ -2625,14 +2625,14 @@ IF condition: ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ColumnLayout."Ledger Entry Type"
-- Source: AllObjects.txt:2745657
+- Source: AllObjects.txt:589
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Ledger Entry Type [Field 6, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedName."Analysis View Name" = ''
-- Source: AllObjects.txt:2745660
+- Source: AllObjects.txt:592
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Analysis View Name [Field 4, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2641,7 +2641,7 @@ IF condition: AccSchedName."Analysis View Name" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UseDimFilter
-- Source: AllObjects.txt:2745670
+- Source: AllObjects.txt:602
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = True
     - Unresolved incoming values: UseDimFilter
@@ -2650,7 +2650,7 @@ IF condition: UseDimFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc.Totaling = ''
-- Source: AllObjects.txt:2745674
+- Source: AllObjects.txt:606
 - Table field references:
   - GLAcc -> Table 15 (G/L Account).Totaling [Field 34, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2664,108 +2664,108 @@ IF condition: GLAcc.Totaling = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AmountType
-- Source: AllObjects.txt:2745690
+- Source: AllObjects.txt:622
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745693
+- Source: AllObjects.txt:625
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = False -> IF (UseDimFilter) = False -> IF (GLAcc.Totaling = '') = False -> CASE AmountType IN (AmountType::"Net Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745704
+- Source: AllObjects.txt:636
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = False -> IF (UseDimFilter) = False -> IF (GLAcc.Totaling = '') = False -> CASE AmountType IN (AmountType::"Debit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2745705
+- Source: AllObjects.txt:637
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = False -> IF (UseDimFilter) = False -> IF (GLAcc.Totaling = '') = False -> CASE AmountType IN (AmountType::"Debit Amount") -> IF (CalcAddCurr) = True
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2745712
+- Source: AllObjects.txt:644
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = False -> IF (UseDimFilter) = False -> IF (GLAcc.Totaling = '') = False -> CASE AmountType IN (AmountType::"Debit Amount") -> IF (CalcAddCurr) = False
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745722
+- Source: AllObjects.txt:654
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = False -> IF (UseDimFilter) = False -> IF (GLAcc.Totaling = '') = False -> CASE AmountType IN (AmountType::"Credit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2745723
+- Source: AllObjects.txt:655
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = False -> IF (UseDimFilter) = False -> IF (GLAcc.Totaling = '') = False -> CASE AmountType IN (AmountType::"Credit Amount") -> IF (CalcAddCurr) = True
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2745730
+- Source: AllObjects.txt:662
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE ColumnLayout."Ledger Entry Type" IN (ColumnLayout."Ledger Entry Type"::Entries) -> IF (AccSchedName."Analysis View Name" = '') = False -> IF (UseDimFilter) = False -> IF (GLAcc.Totaling = '') = False -> CASE AmountType IN (AmountType::"Credit Amount") -> IF (CalcAddCurr) = False
     - Unresolved incoming values: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AmountType
-- Source: AllObjects.txt:2745767
+- Source: AllObjects.txt:699
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745821
+- Source: AllObjects.txt:753
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE  -> CASE AmountType IN (AmountType::"Net Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745830
+- Source: AllObjects.txt:762
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE  -> CASE AmountType IN (AmountType::"Debit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745838
+- Source: AllObjects.txt:770
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE  -> CASE AmountType IN (AmountType::"Credit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745846
+- Source: AllObjects.txt:778
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE  -> CASE AmountType IN (ColumnLayout."Amount Type"::"Eliminated Net Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745853
+- Source: AllObjects.txt:785
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE  -> CASE AmountType IN (ColumnLayout."Amount Type"::"Eliminated Debit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745860
+- Source: AllObjects.txt:792
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName.Name <> AccSchedLine."Schedule Name") = False -> IF (ConflictAmountType(AccSchedLine,ColumnLayout."Amount Type",AmountType)) = False -> IF (ColumnLayout."Column Type" <> ColumnLayout."Column Type"::Formula) = True -> CASE  -> CASE AmountType IN (ColumnLayout."Amount Type"::"Eliminated Credit Amount")
     - Unresolved incoming values: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc.Totaling = ''
-- Source: AllObjects.txt:2745881
+- Source: AllObjects.txt:813
 - Table field references:
   - GLAcc -> Table 15 (G/L Account).Totaling [Field 34, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2779,49 +2779,49 @@ IF condition: GLAcc.Totaling = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AmountType
-- Source: AllObjects.txt:2745899
+- Source: AllObjects.txt:831
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColValue < 0
-- Source: AllObjects.txt:2745909
+- Source: AllObjects.txt:841
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE AmountType IN (AmountType::"Debit Amount")
-    - ColValue := Amount (source line 2745908)
+    - ColValue := Amount (source line 840)
       - Upstream Amount has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColValue < 0
-- Source: AllObjects.txt:2745916
+- Source: AllObjects.txt:848
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE AmountType IN (AmountType::"Credit Amount")
-    - ColValue := -Amount (source line 2745915)
+    - ColValue := -Amount (source line 847)
       - Upstream Amount has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AmountType
-- Source: AllObjects.txt:2745949
+- Source: AllObjects.txt:881
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColValue < 0
-- Source: AllObjects.txt:2745959
+- Source: AllObjects.txt:891
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> CASE AmountType IN (AmountType::"Debit Amount")
-    - ColValue := Amount (source line 2745958)
+    - ColValue := Amount (source line 890)
       - Upstream Amount has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColValue < 0
-- Source: AllObjects.txt:2745966
+- Source: AllObjects.txt:898
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> CASE AmountType IN (AmountType::"Credit Amount")
-    - ColValue := -Amount (source line 2745965)
+    - ColValue := -Amount (source line 897)
       - Upstream Amount has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAddCurr
-- Source: AllObjects.txt:2745972
+- Source: AllObjects.txt:904
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedName."Analysis View Name" = '') = True -> IF (UseDimFilter) = True -> IF (GLAcc.Totaling = '') = True -> CASE  -> CASE  -> CASE 
     - Unresolved incoming values: CalcAddCurr
@@ -2833,7 +2833,7 @@ IF condition: CalcAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT GLSetupRead
-- Source: AllObjects.txt:2745973
+- Source: AllObjects.txt:905
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (UseDimFilter) = True -> IF (GLAcc.Totaling = '') = True -> CASE  -> CASE  -> CASE  -> IF (CalcAddCurr) = True
     - Unresolved incoming values: GLSetupRead
@@ -2845,7 +2845,7 @@ IF condition: NOT GLSetupRead
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLSetup."Additional Reporting Currency" <> ''
-- Source: AllObjects.txt:2745976
+- Source: AllObjects.txt:908
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2859,7 +2859,7 @@ IF condition: GLSetup."Additional Reporting Currency" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLSetup."Additional Reporting Currency" <> ''
-- Source: AllObjects.txt:2745979
+- Source: AllObjects.txt:911
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2873,7 +2873,7 @@ IF condition: GLSetup."Additional Reporting Currency" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestBalance
-- Source: AllObjects.txt:2745986
+- Source: AllObjects.txt:918
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: TestBalance
@@ -2885,7 +2885,7 @@ IF condition: TestBalance
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance"
-- Source: AllObjects.txt:2745987
+- Source: AllObjects.txt:919
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Show [Field 16, Option]
 - Option member: Show::When Positive Balance - resolved; allowed values: Yes, No, If Any Column Not Zero, When Positive Balance, When Negative Balance
@@ -2900,7 +2900,7 @@ IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Balance < 0
-- Source: AllObjects.txt:2745988
+- Source: AllObjects.txt:920
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (TestBalance) = True -> IF (AccSchedLine.Show = AccSchedLine.Show::"When Positive Balance") = True
     - Unresolved incoming values: Balance
@@ -2912,7 +2912,7 @@ IF condition: Balance < 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance"
-- Source: AllObjects.txt:2745990
+- Source: AllObjects.txt:922
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Show [Field 16, Option]
 - Option member: Show::When Negative Balance - resolved; allowed values: Yes, No, If Any Column Not Zero, When Positive Balance, When Negative Balance
@@ -2927,7 +2927,7 @@ IF condition: AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Balance > 0
-- Source: AllObjects.txt:2745991
+- Source: AllObjects.txt:923
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (AccSchedLine.Show = AccSchedLine.Show::"When Negative Balance") = True
     - Unresolved incoming values: Balance
@@ -2941,13 +2941,13 @@ IF condition: Balance > 0
 ### Codeunit 8.CheckAnalysisView
 
 IF condition: NOT AnalysisViewRead
-- Source: AllObjects.txt:2745254
+- Source: AllObjects.txt:186
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AnalysisViewRead
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrentSchedName <> AccSchedName.Name
-- Source: AllObjects.txt:2745256
+- Source: AllObjects.txt:188
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Name [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2956,7 +2956,7 @@ IF condition: CurrentSchedName <> AccSchedName.Name
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TestColumnName
-- Source: AllObjects.txt:2745260
+- Source: AllObjects.txt:192
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT AnalysisViewRead) = True -> IF (CurrentSchedName <> AccSchedName.Name) = True
     - Unresolved incoming values: TestColumnName
@@ -2965,7 +2965,7 @@ IF condition: TestColumnName
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrentColumnName <> ColumnLayoutName.Name
-- Source: AllObjects.txt:2745261
+- Source: AllObjects.txt:193
 - Table field references:
   - ColumnLayoutName -> Table 333 (Column Layout Name).Name [Field 1, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2976,7 +2976,7 @@ IF condition: CurrentColumnName <> ColumnLayoutName.Name
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedName."Analysis View Name" = ''
-- Source: AllObjects.txt:2745265
+- Source: AllObjects.txt:197
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Analysis View Name [Field 4, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2990,7 +2990,7 @@ IF condition: AccSchedName."Analysis View Name" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT GLSetupRead
-- Source: AllObjects.txt:2745266
+- Source: AllObjects.txt:198
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT AnalysisViewRead) = True -> IF (CurrentSchedName <> AccSchedName.Name) = True -> IF (TestColumnName) = True -> IF (CurrentColumnName <> ColumnLayoutName.Name) = True -> IF (AccSchedName."Analysis View Name" = '') = True
     - Unresolved incoming values: GLSetupRead
@@ -3002,7 +3002,7 @@ IF condition: NOT GLSetupRead
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedName."Analysis View Name" <> ColumnLayoutName."Analysis View Name"
-- Source: AllObjects.txt:2745274
+- Source: AllObjects.txt:206
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Analysis View Name [Field 4, Code10]
   - ColumnLayoutName -> Table 333 (Column Layout Name).Analysis View Name [Field 4, Code10]
@@ -3017,7 +3017,7 @@ IF condition: AccSchedName."Analysis View Name" <> ColumnLayoutName."Analysis Vi
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout2.FIND('-')
-- Source: AllObjects.txt:2745277
+- Source: AllObjects.txt:209
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrentSchedName <> AccSchedName.Name) = True -> IF (TestColumnName) = True -> IF (CurrentColumnName <> ColumnLayoutName.Name) = True -> IF (AccSchedName."Analysis View Name" = '') = True -> IF (NOT GLSetupRead) = True -> IF (AccSchedName."Analysis View Name" <> ColumnLayoutName."Analysis View Name") = True
   - Incoming path 2: IF (CurrentSchedName <> AccSchedName.Name) = False -> IF (TestColumnName) = True -> IF (CurrentColumnName <> ColumnLayoutName.Name) = True -> IF (AccSchedName."Analysis View Name" = '') = True -> IF (NOT GLSetupRead) = True -> IF (AccSchedName."Analysis View Name" <> ColumnLayoutName."Analysis View Name") = True
@@ -3026,7 +3026,7 @@ IF condition: ColumnLayout2.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnyColumnDimensions
-- Source: AllObjects.txt:2745285
+- Source: AllObjects.txt:217
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TestColumnName) = True -> IF (CurrentColumnName <> ColumnLayoutName.Name) = True -> IF (AccSchedName."Analysis View Name" = '') = True -> IF (NOT GLSetupRead) = True -> IF (AccSchedName."Analysis View Name" <> ColumnLayoutName."Analysis View Name") = True -> IF (ColumnLayout2.FIND('-')) = True
     - Unresolved incoming values: AnyColumnDimensions
@@ -3040,13 +3040,13 @@ IF condition: AnyColumnDimensions
 ### Codeunit 8.CheckColumnTemplateName
 
 IF condition: NOT ColumnLayoutName.GET(CurrentColumnName)
-- Source: AllObjects.txt:2745196
+- Source: AllObjects.txt:128
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrentColumnName
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ColumnLayoutName.FINDFIRST
-- Source: AllObjects.txt:2745197
+- Source: AllObjects.txt:129
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ColumnLayoutName.GET(CurrentColumnName)) = True
     - Unresolved incoming values: ColumnLayoutName.FINDFIRST
@@ -3055,13 +3055,13 @@ IF condition: NOT ColumnLayoutName.FINDFIRST
 ### Codeunit 8.CheckTemplateName
 
 IF condition: NOT AccSchedName.GET(CurrentSchedName)
-- Source: AllObjects.txt:2745145
+- Source: AllObjects.txt:77
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrentSchedName
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT AccSchedName.FINDFIRST
-- Source: AllObjects.txt:2745146
+- Source: AllObjects.txt:78
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT AccSchedName.GET(CurrentSchedName)) = True
     - Unresolved incoming values: AccSchedName.FINDFIRST
@@ -3070,7 +3070,7 @@ IF condition: NOT AccSchedName.FINDFIRST
 ### Codeunit 8.ConflictAmountType
 
 IF condition: (ColumnLayoutAmtType = AccSchedLine."Amount Type") OR          (AccSchedLine."Amount Type" = AccSchedLine."Amount Type"::"Net Amount")
-- Source: AllObjects.txt:2746967
+- Source: AllObjects.txt:1899
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Amount Type [Field 28, Option]
 - Option member: Amount Type::Net Amount - resolved; allowed values: Net Amount, Debit Amount, Credit Amoun
@@ -3079,7 +3079,7 @@ IF condition: (ColumnLayoutAmtType = AccSchedLine."Amount Type") OR          (Ac
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayoutAmtType = ColumnLayoutAmtType::"Net Amount"
-- Source: AllObjects.txt:2746972
+- Source: AllObjects.txt:1904
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ColumnLayoutAmtType = AccSchedLine."Amount Type") OR          (AccSchedLine."Amount Type" = AccSch…) = False
     - Unresolved incoming values: ColumnLayoutAmtType
@@ -3088,13 +3088,13 @@ IF condition: ColumnLayoutAmtType = ColumnLayoutAmtType::"Net Amount"
 ### Codeunit 8.ConvDimTotalingFilter
 
 IF condition: CostAccSetup.GET
-- Source: AllObjects.txt:2746624
+- Source: AllObjects.txt:1556
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CostAccSetup.GET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimTotaling = ''
-- Source: AllObjects.txt:2746625
+- Source: AllObjects.txt:1557
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CostAccSetup.GET) = True
     - Unresolved incoming values: DimTotaling
@@ -3103,27 +3103,27 @@ IF condition: DimTotaling = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: DimNo
-- Source: AllObjects.txt:2746630
+- Source: AllObjects.txt:1562
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimCode = ''
-- Source: AllObjects.txt:2746644
+- Source: AllObjects.txt:1576
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CostAccSetup.GET) = True -> IF (DimTotaling = '') = True -> CASE DimNo IN (1)
-    - DimCode := AnalysisView."Dimension 1 Code" (source line 2746632)
+    - DimCode := AnalysisView."Dimension 1 Code" (source line 1564)
       - Upstream AnalysisView."Dimension 1 Code" has no tracked assignment on this path
   - Incoming path 2: IF (CostAccSetup.GET) = True -> IF (DimTotaling = '') = True -> CASE DimNo IN (2)
-    - DimCode := AnalysisView."Dimension 2 Code" (source line 2746634)
+    - DimCode := AnalysisView."Dimension 2 Code" (source line 1566)
       - Upstream AnalysisView."Dimension 2 Code" has no tracked assignment on this path
   - Incoming path 3: IF (CostAccSetup.GET) = True -> IF (DimTotaling = '') = True -> CASE DimNo IN (3)
-    - DimCode := AnalysisView."Dimension 3 Code" (source line 2746636)
+    - DimCode := AnalysisView."Dimension 3 Code" (source line 1568)
       - Upstream AnalysisView."Dimension 3 Code" has no tracked assignment on this path
   - 25 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimVal.FIND('-')
-- Source: AllObjects.txt:2746649
+- Source: AllObjects.txt:1581
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CostAccSetup.GET) = True -> IF (DimTotaling = '') = True -> CASE DimNo IN (1) -> IF (DimCode = '') = True
   - Incoming path 2: IF (CostAccSetup.GET) = True -> IF (DimTotaling = '') = True -> CASE DimNo IN (2) -> IF (DimCode = '') = True
@@ -3132,7 +3132,7 @@ IF condition: DimVal.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimValTotaling AND (DimVal.Totaling <> '')
-- Source: AllObjects.txt:2746654
+- Source: AllObjects.txt:1586
 - Table field references:
   - DimVal -> Table 349 (Dimension Value).Totaling [Field 5, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3146,7 +3146,7 @@ IF condition: DimValTotaling AND (DimVal.Totaling <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STRLEN(ResultFilter) + STRLEN(DimVal.Totaling) + 1 > MAXSTRLEN(ResultFilter)
-- Source: AllObjects.txt:2746655
+- Source: AllObjects.txt:1587
 - Table field references:
   - DimVal -> Table 349 (Dimension Value).Totaling [Field 5, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3160,7 +3160,7 @@ IF condition: STRLEN(ResultFilter) + STRLEN(DimVal.Totaling) + 1 > MAXSTRLEN(Res
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultFilter <> ''
-- Source: AllObjects.txt:2746657
+- Source: AllObjects.txt:1589
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CostAccSetup.GET) = True -> IF (DimTotaling = '') = True -> CASE 
     - Unresolved incoming values: ResultFilter
@@ -3172,7 +3172,7 @@ IF condition: ResultFilter <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimValTotaling
-- Source: AllObjects.txt:2746663
+- Source: AllObjects.txt:1595
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: DimValTotaling
@@ -3186,12 +3186,12 @@ IF condition: DimValTotaling
 ### Codeunit 8.CopyColumnsToTemp
 
 IF condition: ColumnLayout.FIND('-')
-- Source: AllObjects.txt:2745229
+- Source: AllObjects.txt:161
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempColumnLayout.FIND('-')
-- Source: AllObjects.txt:2745234
+- Source: AllObjects.txt:166
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ColumnLayout.FIND('-')) = True
   - Incoming path 2: IF (ColumnLayout.FIND('-')) = False
@@ -3200,20 +3200,20 @@ IF condition: TempColumnLayout.FIND('-')
 ### Codeunit 8.DrillDown
 
 IF condition: ErrorType <> ErrorType::None
-- Source: AllObjects.txt:2746987
+- Source: AllObjects.txt:1919
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ErrorType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Totaling Type" IN ["Totaling Type"::Formula,"Totaling Type"::"Set Base For Percent"]
-- Source: AllObjects.txt:2746994
+- Source: AllObjects.txt:1926
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ErrorType <> ErrorType::None) = True
   - Incoming path 2: IF (ErrorType <> ErrorType::None) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Totaling = ''
-- Source: AllObjects.txt:2747003
+- Source: AllObjects.txt:1935
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ErrorType <> ErrorType::None) = True -> IF ("Totaling Type" IN ["Totaling Type"::Formula,"Totaling Type"::"Set Base For Percent"]) = True
     - Unresolved incoming values: Totaling
@@ -3225,7 +3225,7 @@ IF condition: Totaling = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Totaling Type" IN ["Totaling Type"::"Cash Flow Entry Accounts","Totaling Type"::"Cash Flow Total Accounts"]
-- Source: AllObjects.txt:2747006
+- Source: AllObjects.txt:1938
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ErrorType <> ErrorType::None) = True -> IF ("Totaling Type" IN ["Totaling Type"::Formula,"Totaling Type"::"Set Base For Percent"]) = True -> IF (Totaling = '') = True
   - Incoming path 2: IF (ErrorType <> ErrorType::None) = False -> IF ("Totaling Type" IN ["Totaling Type"::Formula,"Totaling Type"::"Set Base For Percent"]) = True -> IF (Totaling = '') = True
@@ -3236,7 +3236,7 @@ IF condition: "Totaling Type" IN ["Totaling Type"::"Cash Flow Entry Accounts","T
 ### Codeunit 8.DrillDownOnCFAccount
 
 IF condition: AccSchedName."Analysis View Name" = ''
-- Source: AllObjects.txt:2747109
+- Source: AllObjects.txt:2041
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Analysis View Name [Field 4, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3246,7 +3246,7 @@ IF condition: AccSchedName."Analysis View Name" = ''
 ### Codeunit 8.DrillDownOnGLAccount
 
 IF condition: AccSchedName."Analysis View Name" = ''
-- Source: AllObjects.txt:2747045
+- Source: AllObjects.txt:1977
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Analysis View Name [Field 4, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3256,25 +3256,25 @@ IF condition: AccSchedName."Analysis View Name" = ''
 ### Codeunit 8.EvaluateExpression
 
 IF condition: CallLevel > 25
-- Source: AllObjects.txt:2746287
+- Source: AllObjects.txt:1219
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - CallLevel := CallLevel + 1 (source line 2746286)
-      - Depends on CallLevel assigned CallLevel + 1 at line 2746286
+    - CallLevel := CallLevel + 1 (source line 1218)
+      - Depends on CallLevel assigned CallLevel + 1 at line 1218
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STRLEN(Expression) > 0
-- Source: AllObjects.txt:2746292
+- Source: AllObjects.txt:1224
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CallLevel > 25) = True
-    - Expression := DELCHR(Expression,'<>',' ') (source line 2746291)
-      - Depends on Expression assigned DELCHR(Expression,'<>',' ') at line 2746291
+    - Expression := DELCHR(Expression,'<>',' ') (source line 1223)
+      - Depends on Expression assigned DELCHR(Expression,'<>',' ') at line 1223
   - Incoming path 2: IF (CallLevel > 25) = False
-    - Expression := DELCHR(Expression,'<>',' ') (source line 2746291)
-      - Depends on Expression assigned DELCHR(Expression,'<>',' ') at line 2746291
+    - Expression := DELCHR(Expression,'<>',' ') (source line 1223)
+      - Depends on Expression assigned DELCHR(Expression,'<>',' ') at line 1223
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Expression[i] = ')'
-- Source: AllObjects.txt:2746303
+- Source: AllObjects.txt:1235
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CallLevel > 25) = True -> IF (STRLEN(Expression) > 0) = True
     - Unresolved incoming values: Expression, i
@@ -3283,15 +3283,15 @@ IF condition: Expression[i] = ')'
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])
-- Source: AllObjects.txt:2746305
+- Source: AllObjects.txt:1237
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CallLevel > 25) = True -> IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True
-    - Parantheses := Parantheses - 1 (source line 2746304)
-      - Depends on Parantheses assigned Parantheses - 1 at line 2746304
+    - Parantheses := Parantheses - 1 (source line 1236)
+      - Depends on Parantheses assigned Parantheses - 1 at line 1236
     - Unresolved incoming values: Expression, i, Operators, OperatorNo
   - Incoming path 2: IF (CallLevel > 25) = False -> IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True
-    - Parantheses := Parantheses - 1 (source line 2746304)
-      - Depends on Parantheses assigned Parantheses - 1 at line 2746304
+    - Parantheses := Parantheses - 1 (source line 1236)
+      - Depends on Parantheses assigned Parantheses - 1 at line 1236
     - Unresolved incoming values: Expression, i, Operators, OperatorNo
   - Incoming path 3: IF (CallLevel > 25) = True -> IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = False
     - Unresolved incoming values: Parantheses, Expression, i, Operators, OperatorNo
@@ -3299,7 +3299,7 @@ IF condition: (Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IsExpression
-- Source: AllObjects.txt:2746310
+- Source: AllObjects.txt:1242
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CallLevel > 25) = True -> IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True
     - Unresolved incoming values: IsExpression
@@ -3311,7 +3311,7 @@ IF condition: NOT IsExpression
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsExpression
-- Source: AllObjects.txt:2746313
+- Source: AllObjects.txt:1245
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CallLevel > 25) = True -> IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True
     - Unresolved incoming values: IsExpression
@@ -3323,7 +3323,7 @@ IF condition: IsExpression
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i > 1
-- Source: AllObjects.txt:2746314
+- Source: AllObjects.txt:1246
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CallLevel > 25) = True -> IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = True
     - Unresolved incoming values: i
@@ -3335,7 +3335,7 @@ IF condition: i > 1
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i < STRLEN(Expression)
-- Source: AllObjects.txt:2746318
+- Source: AllObjects.txt:1250
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = True -> IF (i > 1) = True
     - Unresolved incoming values: i, Expression
@@ -3347,7 +3347,7 @@ IF condition: i < STRLEN(Expression)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (RightOperand = '') AND (Operator = '%') AND NOT IsAccSchedLineExpression AND              (AccSchedLine."Totaling Type" <> AccSchedLine."Totaling Type"::"Set Base For Percent")
-- Source: AllObjects.txt:2746326
+- Source: AllObjects.txt:1258
 - Table field references:
   - AccSchedLine -> Table 85 (Acc. Schedule Line).Totaling Type [Field 6, Option]
 - Option member: Totaling Type::Set Base For Percent - resolved; allowed values: Posting Accounts, Total Accounts, Formula, , , Set Base For Percent, Cost Type, Cost Type Total, Cash Flow Entry Accounts, Cash Flow Total Accounts
@@ -3362,30 +3362,30 @@ IF condition: (RightOperand = '') AND (Operator = '%') AND NOT IsAccSchedLineExp
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Operator
-- Source: AllObjects.txt:2746339
+- Source: AllObjects.txt:1271
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RightResult = 0
-- Source: AllObjects.txt:2746343
+- Source: AllObjects.txt:1275
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsExpression) = False -> IF (IsExpression) = True -> IF (i > 1) = False -> IF (i < STRLEN(Expression)) = False -> IF ((RightOperand = '') AND (Operator = '%') AND NOT IsAccSchedLineExpression AND              (AccSche…) = False -> CASE Operator IN ('%')
-    - RightResult := EvaluateExpression(                 IsAccSchedLineExpression,RightOperand,AccSchedLine,ColumnLayout,CalcAddCurr) (source line 2746336)
+    - RightResult := EvaluateExpression(                 IsAccSchedLineExpression,RightOperand,AccSchedLine,ColumnLayout,CalcAddCurr) (source line 1268)
       - Upstream IsAccSchedLineExpression has no tracked assignment on this path
       - Upstream RightOperand has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RightResult = 0
-- Source: AllObjects.txt:2746351
+- Source: AllObjects.txt:1283
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsExpression) = False -> IF (IsExpression) = True -> IF (i > 1) = False -> IF (i < STRLEN(Expression)) = False -> IF ((RightOperand = '') AND (Operator = '%') AND NOT IsAccSchedLineExpression AND              (AccSche…) = False -> CASE Operator IN ('/')
-    - RightResult := EvaluateExpression(                 IsAccSchedLineExpression,RightOperand,AccSchedLine,ColumnLayout,CalcAddCurr) (source line 2746336)
+    - RightResult := EvaluateExpression(                 IsAccSchedLineExpression,RightOperand,AccSchedLine,ColumnLayout,CalcAddCurr) (source line 1268)
       - Upstream IsAccSchedLineExpression has no tracked assignment on this path
       - Upstream RightOperand has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')
-- Source: AllObjects.txt:2746362
+- Source: AllObjects.txt:1294
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CallLevel > 25) = True -> IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False
     - Unresolved incoming values: Expression
@@ -3397,25 +3397,25 @@ IF condition: (Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (STRLEN(Expression) > 10) AND (NOT IsFilter)
-- Source: AllObjects.txt:2746375
+- Source: AllObjects.txt:1307
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False
-    - IsFilter := (STRPOS(Expression,'..') +                STRPOS(Expression,'|') +                STRPOS(Expression,'<') +                STRPOS(Expression,'>') +                STRPOS(Expression,'&') +                STRPOS(Expression,'=') > 0) (source line 2746368)
+    - IsFilter := (STRPOS(Expression,'..') +                STRPOS(Expression,'|') +                STRPOS(Expression,'<') +                STRPOS(Expression,'>') +                STRPOS(Expression,'&') +                STRPOS(Expression,'=') > 0) (source line 1300)
       - Upstream Expression has no tracked assignment on this path
     - Unresolved incoming values: Expression
   - Incoming path 2: IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False
-    - IsFilter := (STRPOS(Expression,'..') +                STRPOS(Expression,'|') +                STRPOS(Expression,'<') +                STRPOS(Expression,'>') +                STRPOS(Expression,'&') +                STRPOS(Expression,'=') > 0) (source line 2746368)
+    - IsFilter := (STRPOS(Expression,'..') +                STRPOS(Expression,'|') +                STRPOS(Expression,'<') +                STRPOS(Expression,'>') +                STRPOS(Expression,'&') +                STRPOS(Expression,'=') > 0) (source line 1300)
       - Upstream Expression has no tracked assignment on this path
     - Unresolved incoming values: Expression
   - Incoming path 3: IF (STRLEN(Expression) > 0) = True -> IF (Expression[i] = ')') = False -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False
-    - IsFilter := (STRPOS(Expression,'..') +                STRPOS(Expression,'|') +                STRPOS(Expression,'<') +                STRPOS(Expression,'>') +                STRPOS(Expression,'&') +                STRPOS(Expression,'=') > 0) (source line 2746368)
+    - IsFilter := (STRPOS(Expression,'..') +                STRPOS(Expression,'|') +                STRPOS(Expression,'<') +                STRPOS(Expression,'>') +                STRPOS(Expression,'&') +                STRPOS(Expression,'=') > 0) (source line 1300)
       - Upstream Expression has no tracked assignment on this path
     - Unresolved incoming values: Expression
   - 13 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsAccSchedLineExpression
-- Source: AllObjects.txt:2746378
+- Source: AllObjects.txt:1310
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Expression[i] = ')') = True -> IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False -> IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) = False
     - Unresolved incoming values: IsAccSchedLineExpression
@@ -3427,7 +3427,7 @@ IF condition: IsAccSchedLineExpression
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine.FIND('-')
-- Source: AllObjects.txt:2746382
+- Source: AllObjects.txt:1314
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False -> IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) = False -> IF (IsAccSchedLineExpression) = True
   - Incoming path 2: IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False -> IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) = False -> IF (IsAccSchedLineExpression) = True
@@ -3436,7 +3436,7 @@ IF condition: AccSchedLine.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsFilter OR (NOT EVALUATE(Result,Expression))
-- Source: AllObjects.txt:2746388
+- Source: AllObjects.txt:1320
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False -> IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) = False -> IF (IsAccSchedLineExpression) = True -> IF (AccSchedLine.FIND('-')) = True
     - Unresolved incoming values: IsFilter, Result, Expression
@@ -3448,7 +3448,7 @@ IF condition: IsFilter OR (NOT EVALUATE(Result,Expression))
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout.FIND('-')
-- Source: AllObjects.txt:2746394
+- Source: AllObjects.txt:1326
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False -> IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) = False -> IF (IsAccSchedLineExpression) = False
   - Incoming path 2: IF ((Parantheses = 0) AND (Expression[i] = Operators[OperatorNo])) = True -> IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False -> IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) = False -> IF (IsAccSchedLineExpression) = False
@@ -3457,7 +3457,7 @@ IF condition: ColumnLayout.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsFilter OR (NOT EVALUATE(Result,Expression))
-- Source: AllObjects.txt:2746400
+- Source: AllObjects.txt:1332
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT IsExpression) = True -> IF (IsExpression) = False -> IF ((Expression[1] = '(') AND (Expression[STRLEN(Expression)] = ')')) = False -> IF ((STRLEN(Expression) > 10) AND (NOT IsFilter)) = False -> IF (IsAccSchedLineExpression) = False -> IF (ColumnLayout.FIND('-')) = True
     - Unresolved incoming values: IsFilter, Result, Expression
@@ -3471,7 +3471,7 @@ IF condition: IsFilter OR (NOT EVALUATE(Result,Expression))
 ### Codeunit 8.ExchangeAmtAddCurrToLCY
 
 IF condition: NOT GLSetupRead
-- Source: AllObjects.txt:2746567
+- Source: AllObjects.txt:1499
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: GLSetupRead
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3479,7 +3479,7 @@ IF condition: NOT GLSetupRead
 ### Codeunit 8.FindEndOfFiscalYear
 
 IF condition: AccountingPeriod.FINDFIRST
-- Source: AllObjects.txt:2745317
+- Source: AllObjects.txt:249
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AccountingPeriod.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3487,7 +3487,7 @@ IF condition: AccountingPeriod.FINDFIRST
 ### Codeunit 8.FindFiscalYear
 
 IF condition: AccountingPeriod.FINDLAST
-- Source: AllObjects.txt:2745304
+- Source: AllObjects.txt:236
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AccountingPeriod.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3495,13 +3495,13 @@ IF condition: AccountingPeriod.FINDLAST
 ### Codeunit 8.FindPeriod
 
 IF condition: NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)
-- Source: AllObjects.txt:2747167
+- Source: AllObjects.txt:2099
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Calendar, PeriodType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GETRANGEMIN("Date Filter") = GETRANGEMAX("Date Filter")
-- Source: AllObjects.txt:2747173
+- Source: AllObjects.txt:2105
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = True
   - Incoming path 2: IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = False
@@ -3510,13 +3510,13 @@ IF condition: GETRANGEMIN("Date Filter") = GETRANGEMAX("Date Filter")
 ### Codeunit 8.FormatCellAsText
 
 IF condition: (ValueAsText <> '') AND          (ColumnLayout2."Column Type" = ColumnLayout2."Column Type"::Formula) AND          (STRPOS(ColumnLayout2.Formula,'%') > 1)
-- Source: AllObjects.txt:2746415
+- Source: AllObjects.txt:1347
 - Table field references:
   - ColumnLayout2 -> Table 334 (Column Layout).Column Type [Field 5, Option]
   - ColumnLayout2 -> Table 334 (Column Layout).Formula [Field 8, Code80]
 - Option member: Column Type::Formula - resolved; allowed values: Formula, Net Change, Balance at Date, Beginning Balance, Year to Date, Rest of Fiscal Year, Entire Fiscal Year
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - ValueAsText := MatrixMgt.FormatValue(Value,ColumnLayout2."Rounding Factor",CalcAddCurr) (source line 2746413)
+    - ValueAsText := MatrixMgt.FormatValue(Value,ColumnLayout2."Rounding Factor",CalcAddCurr) (source line 1345)
       - Upstream Value has no tracked assignment on this path
       - Upstream ColumnLayout2."Rounding Factor" has no tracked assignment on this path
     - Unresolved incoming values: ColumnLayout2."Column Type", ColumnLayout2.Formula
@@ -3525,14 +3525,14 @@ IF condition: (ValueAsText <> '') AND          (ColumnLayout2."Column Type" = Co
 ### Codeunit 8.GetAnalysisAmount
 
 IF condition: AnalysisView.FIND('-')
-- Source: AllObjects.txt:2747205
+- Source: AllObjects.txt:2137
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 8.GetBasePercentLine
 
 IF condition: BasePercentLine[1] = 0
-- Source: AllObjects.txt:2745462
+- Source: AllObjects.txt:394
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: BasePercentLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3540,13 +3540,13 @@ IF condition: BasePercentLine[1] = 0
 ### Codeunit 8.GetDimTotalingFilter
 
 IF condition: DimTotaling = ''
-- Source: AllObjects.txt:2746591
+- Source: AllObjects.txt:1523
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DimTotaling
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i > 0
-- Source: AllObjects.txt:2746596
+- Source: AllObjects.txt:1528
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DimTotaling = '') = True
     - Unresolved incoming values: i
@@ -3555,7 +3555,7 @@ IF condition: i > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i < STRLEN(DimTotaling2)
-- Source: AllObjects.txt:2746598
+- Source: AllObjects.txt:1530
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DimTotaling = '') = True -> IF (i > 0) = True
     - Unresolved incoming values: i, DimTotaling2
@@ -3564,38 +3564,38 @@ IF condition: i < STRLEN(DimTotaling2)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultFilter2 <> ''
-- Source: AllObjects.txt:2746605
+- Source: AllObjects.txt:1537
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DimTotaling = '') = True -> IF (i > 0) = True -> IF (i < STRLEN(DimTotaling2)) = True
-    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 2746604)
+    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 1536)
       - Upstream DimNo has no tracked assignment on this path
       - Upstream DimTotalPart has no tracked assignment on this path
   - Incoming path 2: IF (DimTotaling = '') = False -> IF (i > 0) = True -> IF (i < STRLEN(DimTotaling2)) = True
-    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 2746604)
+    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 1536)
       - Upstream DimNo has no tracked assignment on this path
       - Upstream DimTotalPart has no tracked assignment on this path
   - Incoming path 3: IF (DimTotaling = '') = True -> IF (i > 0) = True -> IF (i < STRLEN(DimTotaling2)) = False
-    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 2746604)
+    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 1536)
       - Upstream DimNo has no tracked assignment on this path
       - Upstream DimTotalPart has no tracked assignment on this path
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STRLEN(ResultFilter) + STRLEN(ResultFilter2) + 1 > MAXSTRLEN(ResultFilter)
-- Source: AllObjects.txt:2746606
+- Source: AllObjects.txt:1538
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DimTotaling = '') = True -> IF (i > 0) = True -> IF (i < STRLEN(DimTotaling2)) = True -> IF (ResultFilter2 <> '') = True
-    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 2746604)
+    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 1536)
       - Upstream DimNo has no tracked assignment on this path
       - Upstream DimTotalPart has no tracked assignment on this path
     - Unresolved incoming values: ResultFilter
   - Incoming path 2: IF (DimTotaling = '') = False -> IF (i > 0) = True -> IF (i < STRLEN(DimTotaling2)) = True -> IF (ResultFilter2 <> '') = True
-    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 2746604)
+    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 1536)
       - Upstream DimNo has no tracked assignment on this path
       - Upstream DimTotalPart has no tracked assignment on this path
     - Unresolved incoming values: ResultFilter
   - Incoming path 3: IF (DimTotaling = '') = True -> IF (i > 0) = True -> IF (i < STRLEN(DimTotaling2)) = False -> IF (ResultFilter2 <> '') = True
-    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 2746604)
+    - ResultFilter2 := ConvDimTotalingFilter(DimNo,DimTotalPart) (source line 1536)
       - Upstream DimNo has no tracked assignment on this path
       - Upstream DimTotalPart has no tracked assignment on this path
     - Unresolved incoming values: ResultFilter
@@ -3603,7 +3603,7 @@ IF condition: STRLEN(ResultFilter) + STRLEN(ResultFilter2) + 1 > MAXSTRLEN(Resul
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultFilter <> ''
-- Source: AllObjects.txt:2746609
+- Source: AllObjects.txt:1541
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DimTotaling = '') = True -> IF (i > 0) = True -> IF (i < STRLEN(DimTotaling2)) = True -> IF (ResultFilter2 <> '') = True -> IF (STRLEN(ResultFilter) + STRLEN(ResultFilter2) + 1 > MAXSTRLEN(ResultFilter)) = True
     - Unresolved incoming values: ResultFilter
@@ -3617,12 +3617,12 @@ IF condition: ResultFilter <> ''
 ### Codeunit 8.InitBasePercents
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2745437
+- Source: AllObjects.txt:369
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BaseIdx > ARRAYLEN(BasePercentLine)
-- Source: AllObjects.txt:2745441
+- Source: AllObjects.txt:373
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True
     - Unresolved incoming values: BaseIdx, BasePercentLine
@@ -3631,7 +3631,7 @@ IF condition: BaseIdx > ARRAYLEN(BasePercentLine)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BaseIdx = 0
-- Source: AllObjects.txt:2745450
+- Source: AllObjects.txt:382
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (BaseIdx > ARRAYLEN(BasePercentLine)) = True
     - Unresolved incoming values: BaseIdx
@@ -3645,7 +3645,7 @@ IF condition: BaseIdx = 0
 ### Codeunit 8.InsertCFAccounts
 
 IF condition: CashFlowAccList.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:2746497
+- Source: AllObjects.txt:1429
 - Table field references:
   - CashFlowAccList.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3653,22 +3653,22 @@ IF condition: CashFlowAccList.RUNMODAL = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccCounter > 0
-- Source: AllObjects.txt:2746500
+- Source: AllObjects.txt:1432
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CashFlowAccList.RUNMODAL = ACTION::LookupOK) = True
-    - AccCounter := CashFlowAcc.COUNT (source line 2746499)
+    - AccCounter := CashFlowAcc.COUNT (source line 1431)
       - Upstream CashFlowAcc.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CashFlowAcc.FINDSET
-- Source: AllObjects.txt:2746503
+- Source: AllObjects.txt:1435
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CashFlowAccList.RUNMODAL = ACTION::LookupOK) = True -> IF (AccCounter > 0) = True
     - Unresolved incoming values: CashFlowAcc.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CashFlowAcc."Account Type" IN                  [CashFlowAcc."Account Type"::Entry,CashFlowAcc."Account Type"::Total,CashFlowAcc."Account Type"::"End-Total"]
-- Source: AllObjects.txt:2746509
+- Source: AllObjects.txt:1441
 - Table field references:
   - CashFlowAcc -> Table 841 (Cash Flow Account).Account Type [Field 4, Option]
 - Option member: Account Type::Entry - resolved; allowed values: Entry, Heading, Total, Begin-Total, End-Total
@@ -3682,7 +3682,7 @@ IF condition: CashFlowAcc."Account Type" IN                  [CashFlowAcc."Accou
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CashFlowAcc."Account Type" IN                  [CashFlowAcc."Account Type"::Total,CashFlowAcc."Account Type"::"End-Total"]
-- Source: AllObjects.txt:2746515
+- Source: AllObjects.txt:1447
 - Table field references:
   - CashFlowAcc -> Table 841 (Cash Flow Account).Account Type [Field 4, Option]
 - Option member: Account Type::Total - resolved; allowed values: Entry, Heading, Total, Begin-Total, End-Total
@@ -3700,7 +3700,7 @@ IF condition: CashFlowAcc."Account Type" IN                  [CashFlowAcc."Accou
 ### Codeunit 8.InsertCostTypes
 
 IF condition: CostTypeList.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:2746535
+- Source: AllObjects.txt:1467
 - Table field references:
   - CostTypeList.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3708,22 +3708,22 @@ IF condition: CostTypeList.RUNMODAL = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccCounter > 0
-- Source: AllObjects.txt:2746538
+- Source: AllObjects.txt:1470
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CostTypeList.RUNMODAL = ACTION::LookupOK) = True
-    - AccCounter := CostType.COUNT (source line 2746537)
+    - AccCounter := CostType.COUNT (source line 1469)
       - Upstream CostType.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostType.FINDSET
-- Source: AllObjects.txt:2746541
+- Source: AllObjects.txt:1473
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CostTypeList.RUNMODAL = ACTION::LookupOK) = True -> IF (AccCounter > 0) = True
     - Unresolved incoming values: CostType.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostType.Type IN                  [CostType.Type::"Cost Type",CostType.Type::Total,CostType.Type::"End-Total"]
-- Source: AllObjects.txt:2746547
+- Source: AllObjects.txt:1479
 - Table field references:
   - CostType.Type IN: unresolved (field_not_found)
   - CostType -> Table 1103 (Cost Type).Type [Field 4, Option]
@@ -3738,7 +3738,7 @@ IF condition: CostType.Type IN                  [CostType.Type::"Cost Type",Cost
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CostType.Type IN                  [CostType.Type::Total,CostType.Type::"End-Total"]
-- Source: AllObjects.txt:2746553
+- Source: AllObjects.txt:1485
 - Table field references:
   - CostType.Type IN: unresolved (field_not_found)
   - CostType -> Table 1103 (Cost Type).Type [Field 4, Option]
@@ -3757,7 +3757,7 @@ IF condition: CostType.Type IN                  [CostType.Type::Total,CostType.T
 ### Codeunit 8.InsertGLAccounts
 
 IF condition: GLAccList.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:2746459
+- Source: AllObjects.txt:1391
 - Table field references:
   - GLAccList.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3765,22 +3765,22 @@ IF condition: GLAccList.RUNMODAL = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccCounter > 0
-- Source: AllObjects.txt:2746462
+- Source: AllObjects.txt:1394
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (GLAccList.RUNMODAL = ACTION::LookupOK) = True
-    - AccCounter := GLAcc.COUNT (source line 2746461)
+    - AccCounter := GLAcc.COUNT (source line 1393)
       - Upstream GLAcc.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc.FINDSET
-- Source: AllObjects.txt:2746465
+- Source: AllObjects.txt:1397
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (GLAccList.RUNMODAL = ACTION::LookupOK) = True -> IF (AccCounter > 0) = True
     - Unresolved incoming values: GLAcc.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc."Account Type" IN                  [GLAcc."Account Type"::Posting,GLAcc."Account Type"::Total,GLAcc."Account Type"::"End-Total"]
-- Source: AllObjects.txt:2746471
+- Source: AllObjects.txt:1403
 - Table field references:
   - GLAcc -> Table 15 (G/L Account).Account Type [Field 4, Option]
 - Option member: Account Type::Posting - resolved; allowed values: Posting, Heading, Total, Begin-Total, End-Total
@@ -3794,7 +3794,7 @@ IF condition: GLAcc."Account Type" IN                  [GLAcc."Account Type"::Po
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc."Account Type" IN                  [GLAcc."Account Type"::Total,GLAcc."Account Type"::"End-Total"]
-- Source: AllObjects.txt:2746477
+- Source: AllObjects.txt:1409
 - Table field references:
   - GLAcc -> Table 15 (G/L Account).Account Type [Field 4, Option]
 - Option member: Account Type::Total - resolved; allowed values: Posting, Heading, Total, Begin-Total, End-Total
@@ -3812,7 +3812,7 @@ IF condition: GLAcc."Account Type" IN                  [GLAcc."Account Type"::To
 ### Codeunit 8.LookupColumnName
 
 IF condition: PAGE.RUNMODAL(0,ColumnLayoutName) <> ACTION::LookupOK
-- Source: AllObjects.txt:2745242
+- Source: AllObjects.txt:174
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ColumnLayoutName, ACTION
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3820,7 +3820,7 @@ IF condition: PAGE.RUNMODAL(0,ColumnLayoutName) <> ACTION::LookupOK
 ### Codeunit 8.LookupName
 
 IF condition: PAGE.RUNMODAL(0,AccSchedName) <> ACTION::LookupOK
-- Source: AllObjects.txt:2745177
+- Source: AllObjects.txt:109
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AccSchedName, ACTION
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3828,19 +3828,19 @@ IF condition: PAGE.RUNMODAL(0,AccSchedName) <> ACTION::LookupOK
 ### Codeunit 8.MoveAccSchedLines
 
 IF condition: AccSchedLine.FIND('+')
-- Source: AllObjects.txt:2746948
+- Source: AllObjects.txt:1880
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: I > AccSchedLineNo
-- Source: AllObjects.txt:2746951
+- Source: AllObjects.txt:1883
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedLine.FIND('+')) = True
-    - AccSchedLineNo := AccSchedLine."Line No." (source line 2746946)
+    - AccSchedLineNo := AccSchedLine."Line No." (source line 1878)
       - Upstream AccSchedLine."Line No." has no tracked assignment on this path
     - Unresolved incoming values: I
   - Incoming path 2: IF (AccSchedLine.FIND('+')) = False
-    - AccSchedLineNo := AccSchedLine."Line No." (source line 2746946)
+    - AccSchedLineNo := AccSchedLine."Line No." (source line 1878)
       - Upstream AccSchedLine."Line No." has no tracked assignment on this path
     - Unresolved incoming values: I
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3848,32 +3848,32 @@ IF condition: I > AccSchedLineNo
 ### Codeunit 8.SetCFAccColumnFilter
 
 IF condition: (StartDate = CALCDATE('<-CM>',StartDate)) AND              (FromDate = CALCDATE('<-CM>',FromDate)) AND              (EndDate = CALCDATE('<CM>',EndDate))
-- Source: AllObjects.txt:2746194
+- Source: AllObjects.txt:1126
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: StartDate, FromDate, EndDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Comparison Period Formula" <> ''
-- Source: AllObjects.txt:2746203
+- Source: AllObjects.txt:1135
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((StartDate = CALCDATE('<-CM>',StartDate)) AND              (FromDate = CALCDATE('<-CM>',FromDate)) …) = True
   - Incoming path 2: IF ((StartDate = CALCDATE('<-CM>',StartDate)) AND              (FromDate = CALCDATE('<-CM>',FromDate)) …) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Column Type"
-- Source: AllObjects.txt:2746211
+- Source: AllObjects.txt:1143
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746213
+- Source: AllObjects.txt:1145
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance"
-- Source: AllObjects.txt:2746222
+- Source: AllObjects.txt:1154
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Option member: Row Type::Beginning Balance - resolved; allowed values: Net Change, Balance at Date, Beginning Balance
@@ -3883,7 +3883,7 @@ IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Ba
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date"
-- Source: AllObjects.txt:2746227
+- Source: AllObjects.txt:1159
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Option member: Row Type::Balance at Date - resolved; allowed values: Net Change, Balance at Date, Beginning Balance
@@ -3893,21 +3893,21 @@ IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746233
+- Source: AllObjects.txt:1165
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746242
+- Source: AllObjects.txt:1174
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746253
+- Source: AllObjects.txt:1185
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -3916,26 +3916,26 @@ CASE condition: AccSchedLine2."Row Type"
 ### Codeunit 8.SetCFAccRowFilter
 
 CASE condition: "Totaling Type"
-- Source: AllObjects.txt:2746106
+- Source: AllObjects.txt:1038
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 8.SetCostTypeColumnFilters
 
 CASE condition: "Column Type"
-- Source: AllObjects.txt:2746839
+- Source: AllObjects.txt:1771
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746841
+- Source: AllObjects.txt:1773
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance"
-- Source: AllObjects.txt:2746850
+- Source: AllObjects.txt:1782
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Option member: Row Type::Beginning Balance - resolved; allowed values: Net Change, Balance at Date, Beginning Balance
@@ -3945,7 +3945,7 @@ IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Ba
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date"
-- Source: AllObjects.txt:2746855
+- Source: AllObjects.txt:1787
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Option member: Row Type::Balance at Date - resolved; allowed values: Net Change, Balance at Date, Beginning Balance
@@ -3955,21 +3955,21 @@ IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746861
+- Source: AllObjects.txt:1793
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746870
+- Source: AllObjects.txt:1802
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746880
+- Source: AllObjects.txt:1812
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -3978,7 +3978,7 @@ CASE condition: AccSchedLine2."Row Type"
 ### Codeunit 8.SetCostTypeRowFilters
 
 IF condition: ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type"::"Budget Entries"
-- Source: AllObjects.txt:2746826
+- Source: AllObjects.txt:1758
 - Table field references:
   - ColumnLayout -> Table 334 (Column Layout).Ledger Entry Type [Field 6, Option]
 - Option member: Ledger Entry Type::Budget Entries - resolved; allowed values: Entries, Budget Entries
@@ -3989,19 +3989,19 @@ IF condition: ColumnLayout."Ledger Entry Type" = ColumnLayout."Ledger Entry Type
 ### Codeunit 8.SetGLAccColumnFilters
 
 CASE condition: "Column Type"
-- Source: AllObjects.txt:2746129
+- Source: AllObjects.txt:1061
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746131
+- Source: AllObjects.txt:1063
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Balance"
-- Source: AllObjects.txt:2746140
+- Source: AllObjects.txt:1072
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Option member: Row Type::Beginning Balance - resolved; allowed values: Net Change, Balance at Date, Beginning Balance
@@ -4011,7 +4011,7 @@ IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Beginning Ba
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at Date"
-- Source: AllObjects.txt:2746145
+- Source: AllObjects.txt:1077
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Option member: Row Type::Balance at Date - resolved; allowed values: Net Change, Balance at Date, Beginning Balance
@@ -4021,21 +4021,21 @@ IF condition: AccSchedLine2."Row Type" = AccSchedLine2."Row Type"::"Balance at D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746151
+- Source: AllObjects.txt:1083
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746160
+- Source: AllObjects.txt:1092
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccSchedLine2."Row Type"
-- Source: AllObjects.txt:2746170
+- Source: AllObjects.txt:1102
 - Table field references:
   - AccSchedLine2 -> Table 85 (Acc. Schedule Line).Row Type [Field 27, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -4044,20 +4044,20 @@ CASE condition: AccSchedLine2."Row Type"
 ### Codeunit 8.SetName
 
 IF condition: AccSchedLine.FIND('-')
-- Source: AllObjects.txt:2745169
+- Source: AllObjects.txt:101
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 8.ShowError
 
 IF condition: AccSchedLine.FINDFIRST
-- Source: AllObjects.txt:2746438
+- Source: AllObjects.txt:1370
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AccSchedLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnLayout.FINDFIRST
-- Source: AllObjects.txt:2746441
+- Source: AllObjects.txt:1373
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AccSchedLine.FINDFIRST) = True
     - Unresolved incoming values: ColumnLayout.FINDFIRST
@@ -4068,7 +4068,7 @@ IF condition: ColumnLayout.FINDFIRST
 ### Codeunit 359.FindDate
 
 IF condition: Calendar."Period Start" = 0D
-- Source: AllObjects.txt:2791303
+- Source: AllObjects.txt:30
 - Table field references:
   - Calendar.Period Start: unresolved (table_metadata_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -4076,7 +4076,7 @@ IF condition: Calendar."Period Start" = 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SearchString IN ['','=><']
-- Source: AllObjects.txt:2791305
+- Source: AllObjects.txt:32
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True
     - Unresolved incoming values: SearchString
@@ -4085,7 +4085,7 @@ IF condition: SearchString IN ['','=><']
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PeriodType = PeriodType::"Accounting Period"
-- Source: AllObjects.txt:2791307
+- Source: AllObjects.txt:34
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = True
     - Unresolved incoming values: PeriodType
@@ -4097,31 +4097,31 @@ IF condition: PeriodType = PeriodType::"Accounting Period"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:2791310
+- Source: AllObjects.txt:37
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = True
-    - Found := AccountingPeriod.FIND(SearchString) (source line 2791309)
+    - Found := AccountingPeriod.FIND(SearchString) (source line 36)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 2: IF (Calendar."Period Start" = 0D) = False -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = True
-    - Found := AccountingPeriod.FIND(SearchString) (source line 2791309)
+    - Found := AccountingPeriod.FIND(SearchString) (source line 36)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 3: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = False -> IF (PeriodType = PeriodType::"Accounting Period") = True
-    - Found := AccountingPeriod.FIND(SearchString) (source line 2791309)
+    - Found := AccountingPeriod.FIND(SearchString) (source line 36)
       - Upstream SearchString has no tracked assignment on this path
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:2791314
+- Source: AllObjects.txt:41
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = False
-    - Found := Calendar.FIND(SearchString) (source line 2791313)
+    - Found := Calendar.FIND(SearchString) (source line 40)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 2: IF (Calendar."Period Start" = 0D) = False -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = False
-    - Found := Calendar.FIND(SearchString) (source line 2791313)
+    - Found := Calendar.FIND(SearchString) (source line 40)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 3: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = False -> IF (PeriodType = PeriodType::"Accounting Period") = False
-    - Found := Calendar.FIND(SearchString) (source line 2791313)
+    - Found := Calendar.FIND(SearchString) (source line 40)
       - Upstream SearchString has no tracked assignment on this path
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -4129,24 +4129,24 @@ IF condition: Found
 ### Codeunit 9200.FormatValue
 
 IF condition: Value <> 0
-- Source: AllObjects.txt:2972788
+- Source: AllObjects.txt:583
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Value := RoundValue(Value,RoundingFactor) (source line 2972786)
-      - Depends on Value assigned RoundValue(Value,RoundingFactor) at line 2972786
+    - Value := RoundValue(Value,RoundingFactor) (source line 581)
+      - Depends on Value assigned RoundValue(Value,RoundingFactor) at line 581
       - Upstream RoundingFactor has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 490.SetAccSchedName
 
 IF condition: AccSchedName.GET(NewCurrentSchedName)
-- Source: AllObjects.txt:3135700
+- Source: AllObjects.txt:675
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - NewCurrentSchedName := NewAccSchedName (source line 3135699)
+    - NewCurrentSchedName := NewAccSchedName (source line 674)
       - Upstream NewAccSchedName has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedName."Default Column Layout" <> ''
-- Source: AllObjects.txt:3135701
+- Source: AllObjects.txt:676
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Default Column Layout [Field 3, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -4157,59 +4157,59 @@ IF condition: AccSchedName."Default Column Layout" <> ''
 ### Page 569.InsertTempCFAccountAnalysisVie
 
 IF condition: CFAccount.FIND('-')
-- Source: AllObjects.txt:3151798
+- Source: AllObjects.txt:233
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 569.InsertTempGLAccAnalysisViews
 
 IF condition: GLAcc.FIND('-')
-- Source: AllObjects.txt:3151787
+- Source: AllObjects.txt:222
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.ExchangeAmtLCYToFCY
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:69782
+- Source: AllObjects.txt:136
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Relational Currency Code" = ''
-- Source: AllObjects.txt:69787
+- Source: AllObjects.txt:141
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
-- Source: AllObjects.txt:69788
+- Source: AllObjects.txt:142
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF ("Relational Currency Code" = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF ("Relational Currency Code" = '') = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FixExchangeRateAmt
-- Source: AllObjects.txt:69800
+- Source: AllObjects.txt:154
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Fix Exchange Rate Amount"
-- Source: AllObjects.txt:69810
+- Source: AllObjects.txt:164
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.ExchangeRate
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:69896
+- Source: AllObjects.txt:250
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69899
+- Source: AllObjects.txt:253
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
     - Unresolved incoming values: UseAdjmtAmounts
@@ -4218,7 +4218,7 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Relational Currency Code" = ''
-- Source: AllObjects.txt:69911
+- Source: AllObjects.txt:265
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True
@@ -4227,7 +4227,7 @@ IF condition: "Relational Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69915
+- Source: AllObjects.txt:269
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = False
     - Unresolved incoming values: UseAdjmtAmounts
@@ -4241,15 +4241,15 @@ IF condition: NOT UseAdjmtAmounts
 ### Table 334.ParsePeriodFormula
 
 IF condition: NOT ParseFormula(Formula,Steps,Type)
-- Source: AllObjects.txt:70588
+- Source: AllObjects.txt:144
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Formula := DELCHR(Formula) (source line 70586)
-      - Depends on Formula assigned DELCHR(Formula) at line 70586
+    - Formula := DELCHR(Formula) (source line 142)
+      - Depends on Formula assigned DELCHR(Formula) at line 142
     - Unresolved incoming values: Steps, Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Type = Type::"Fiscal Year"
-- Source: AllObjects.txt:70591
+- Source: AllObjects.txt:147
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ParseFormula(Formula,Steps,Type)) = True
     - Unresolved incoming values: Type
@@ -4258,18 +4258,18 @@ IF condition: Type = Type::"Fiscal Year"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseRange(Formula,RangeFromType,RangeFromInt,RangeToType,RangeToInt)
-- Source: AllObjects.txt:70592
+- Source: AllObjects.txt:148
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ParseFormula(Formula,Steps,Type)) = True -> IF (Type = Type::"Fiscal Year") = True
     - Unresolved incoming values: Formula, RangeFromType, RangeFromInt, RangeToType, RangeToInt
   - Incoming path 2: IF (NOT ParseFormula(Formula,Steps,Type)) = False -> IF (Type = Type::"Fiscal Year") = True
-    - Formula := DELCHR(Formula) (source line 70586)
-      - Depends on Formula assigned DELCHR(Formula) at line 70586
+    - Formula := DELCHR(Formula) (source line 142)
+      - Depends on Formula assigned DELCHR(Formula) at line 142
     - Unresolved incoming values: RangeFromType, RangeFromInt, RangeToType, RangeToInt
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Formula <> ''
-- Source: AllObjects.txt:70595
+- Source: AllObjects.txt:151
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ParseFormula(Formula,Steps,Type)) = True -> IF (Type = Type::"Fiscal Year") = True -> IF (NOT ParseRange(Formula,RangeFromType,RangeFromInt,RangeToType,RangeToInt)) = True
     - Unresolved incoming values: Formula
@@ -4283,7 +4283,7 @@ IF condition: Formula <> ''
 ### Codeunit 359.CopyAccountingPeriod
 
 IF condition: AccountingPeriod.NEXT = 0
-- Source: AllObjects.txt:2791371
+- Source: AllObjects.txt:98
 - Table field references:
   - AccountingPeriod.NEXT: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -4293,33 +4293,33 @@ IF condition: AccountingPeriod.NEXT = 0
 ### Codeunit 9200.GetFormatString
 
 CASE condition: RoundingFactor
-- Source: AllObjects.txt:2972815
+- Source: AllObjects.txt:610
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 9200.RoundValue
 
 IF condition: Value <> 0
-- Source: AllObjects.txt:2972771
+- Source: AllObjects.txt:566
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Value
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: RoundingFactor
-- Source: AllObjects.txt:2972772
+- Source: AllObjects.txt:567
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.FindCurrency
 
 IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
-- Source: AllObjects.txt:69969
+- Source: AllObjects.txt:323
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:69972
+- Source: AllObjects.txt:326
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
     - Unresolved incoming values: Date
@@ -4328,23 +4328,23 @@ IF condition: Date = 0D
 ### Table 334.ParseFormula
 
 IF condition: Formula = ''
-- Source: AllObjects.txt:70604
+- Source: AllObjects.txt:160
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseSignedInteger(Formula,Steps)
-- Source: AllObjects.txt:70607
+- Source: AllObjects.txt:163
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True
     - Unresolved incoming values: Formula, Steps
   - Incoming path 2: IF (Formula = '') = False
-    - Steps := 0 (source line 70601)
+    - Steps := 0 (source line 157)
     - Unresolved incoming values: Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Formula = ''
-- Source: AllObjects.txt:70610
+- Source: AllObjects.txt:166
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT ParseSignedInteger(Formula,Steps)) = True
     - Unresolved incoming values: Formula
@@ -4356,7 +4356,7 @@ IF condition: Formula = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseType(Formula,Type)
-- Source: AllObjects.txt:70613
+- Source: AllObjects.txt:169
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT ParseSignedInteger(Formula,Steps)) = True -> IF (Formula = '') = True
     - Unresolved incoming values: Formula, Type
@@ -4370,13 +4370,13 @@ IF condition: NOT ParseType(Formula,Type)
 ### Table 334.ParseRange
 
 IF condition: Formula = ''
-- Source: AllObjects.txt:70680
+- Source: AllObjects.txt:236
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Formula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseToken(Formula,'[')
-- Source: AllObjects.txt:70683
+- Source: AllObjects.txt:239
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True
     - Unresolved incoming values: Formula
@@ -4385,7 +4385,7 @@ IF condition: NOT ParseToken(Formula,'[')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseIndex(Formula,FromType,FromInt)
-- Source: AllObjects.txt:70686
+- Source: AllObjects.txt:242
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT ParseToken(Formula,'[')) = True
     - Unresolved incoming values: Formula, FromType, FromInt
@@ -4397,7 +4397,7 @@ IF condition: NOT ParseIndex(Formula,FromType,FromInt)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Formula = ''
-- Source: AllObjects.txt:70688
+- Source: AllObjects.txt:244
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT ParseToken(Formula,'[')) = True -> IF (NOT ParseIndex(Formula,FromType,FromInt)) = True
     - Unresolved incoming values: Formula
@@ -4409,7 +4409,7 @@ IF condition: Formula = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: COPYSTR(Formula,1,1) = '.'
-- Source: AllObjects.txt:70691
+- Source: AllObjects.txt:247
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT ParseToken(Formula,'[')) = True -> IF (NOT ParseIndex(Formula,FromType,FromInt)) = True -> IF (Formula = '') = True
     - Unresolved incoming values: Formula
@@ -4421,7 +4421,7 @@ IF condition: COPYSTR(Formula,1,1) = '.'
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseToken(Formula,'..')
-- Source: AllObjects.txt:70692
+- Source: AllObjects.txt:248
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT ParseToken(Formula,'[')) = True -> IF (NOT ParseIndex(Formula,FromType,FromInt)) = True -> IF (Formula = '') = True -> IF (COPYSTR(Formula,1,1) = '.') = True
     - Unresolved incoming values: Formula
@@ -4433,7 +4433,7 @@ IF condition: NOT ParseToken(Formula,'..')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseIndex(Formula,ToType,ToInt)
-- Source: AllObjects.txt:70694
+- Source: AllObjects.txt:250
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Formula = '') = True -> IF (NOT ParseToken(Formula,'[')) = True -> IF (NOT ParseIndex(Formula,FromType,FromInt)) = True -> IF (Formula = '') = True -> IF (COPYSTR(Formula,1,1) = '.') = True -> IF (NOT ParseToken(Formula,'..')) = True
     - Unresolved incoming values: Formula, ToType, ToInt
@@ -4445,7 +4445,7 @@ IF condition: NOT ParseIndex(Formula,ToType,ToInt)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ParseToken(Formula,']')
-- Source: AllObjects.txt:70701
+- Source: AllObjects.txt:257
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ParseToken(Formula,'[')) = True -> IF (NOT ParseIndex(Formula,FromType,FromInt)) = True -> IF (Formula = '') = True -> IF (COPYSTR(Formula,1,1) = '.') = True -> IF (NOT ParseToken(Formula,'..')) = True -> IF (NOT ParseIndex(Formula,ToType,ToInt)) = True
     - Unresolved incoming values: Formula

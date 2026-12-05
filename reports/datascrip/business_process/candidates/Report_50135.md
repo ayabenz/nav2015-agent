@@ -48,19 +48,19 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2144986` — `PurchInvLine.RESET;`
+  - Evidence: `AllObjects.txt:263` — `PurchInvLine.RESET;`
 - **record_filter** — IF (ProdGroup <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2144988` — `PurchInvLine.SETFILTER("Item Category Code",ProdGroup);`
+  - Evidence: `AllObjects.txt:265` — `PurchInvLine.SETFILTER("Item Category Code",ProdGroup);`
 - **record_filter** — IF (SubGroup <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2144990` — `PurchInvLine.SETFILTER("Product Group Code",SubGroup);`
+  - Evidence: `AllObjects.txt:267` — `PurchInvLine.SETFILTER("Product Group Code",SubGroup);`
 - **record_filter** — IF (FilterItem <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2144992` — `PurchInvLine.SETFILTER("No.",FilterItem);`
+  - Evidence: `AllObjects.txt:269` — `PurchInvLine.SETFILTER("No.",FilterItem);`
 - **record_filter** — IF (PPostingDate <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2144995` — `PurchInvLine.SETFILTER("Posting Date",PPostingDate);`
+  - Evidence: `AllObjects.txt:272` — `PurchInvLine.SETFILTER("Posting Date",PPostingDate);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2144997` — `Exist := PurchInvLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:274` — `Exist := PurchInvLine.FINDFIRST;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2144998` — `EXIT(Exist);`
+  - Evidence: `AllObjects.txt:275` — `EXIT(Exist);`
 
 ---
 
@@ -82,13 +82,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2145007` — `tbSubGroup.RESET;`
+  - Evidence: `AllObjects.txt:284` — `tbSubGroup.RESET;`
 - **record_filter** — IF (ProdGroup <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2145009` — `tbSubGroup.SETFILTER("Item Category Code",ProdGroup);`
+  - Evidence: `AllObjects.txt:286` — `tbSubGroup.SETFILTER("Item Category Code",ProdGroup);`
 - **record_filter** — IF (SubGroup <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2145011` — `tbSubGroup.SETFILTER(Code,SubGroup);`
+  - Evidence: `AllObjects.txt:288` — `tbSubGroup.SETFILTER(Code,SubGroup);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2145016` — `EXIT(Exist);`
+  - Evidence: `AllObjects.txt:293` — `EXIT(Exist);`
 
 ---
 
@@ -97,13 +97,13 @@
 ### Report 50135.ExistPurchInvLine
 
 IF condition: ProdGroup <> ''
-- Source: AllObjects.txt:2144987
+- Source: AllObjects.txt:264
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ProdGroup
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SubGroup <> ''
-- Source: AllObjects.txt:2144989
+- Source: AllObjects.txt:266
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProdGroup <> '') = True
     - Unresolved incoming values: SubGroup
@@ -112,7 +112,7 @@ IF condition: SubGroup <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FilterItem <> ''
-- Source: AllObjects.txt:2144991
+- Source: AllObjects.txt:268
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProdGroup <> '') = True -> IF (SubGroup <> '') = True
     - Unresolved incoming values: FilterItem
@@ -124,7 +124,7 @@ IF condition: FilterItem <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PPostingDate <> ''
-- Source: AllObjects.txt:2144994
+- Source: AllObjects.txt:271
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProdGroup <> '') = True -> IF (SubGroup <> '') = True -> IF (FilterItem <> '') = True
     - Unresolved incoming values: PPostingDate
@@ -138,13 +138,13 @@ IF condition: PPostingDate <> ''
 ### Report 50135.ExistSubGroup
 
 IF condition: ProdGroup <> ''
-- Source: AllObjects.txt:2145008
+- Source: AllObjects.txt:285
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ProdGroup
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SubGroup <> ''
-- Source: AllObjects.txt:2145010
+- Source: AllObjects.txt:287
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProdGroup <> '') = True
     - Unresolved incoming values: SubGroup
@@ -153,7 +153,7 @@ IF condition: SubGroup <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: tbSubGroup.FINDFIRST
-- Source: AllObjects.txt:2145012
+- Source: AllObjects.txt:289
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProdGroup <> '') = True -> IF (SubGroup <> '') = True
     - Unresolved incoming values: tbSubGroup.FINDFIRST

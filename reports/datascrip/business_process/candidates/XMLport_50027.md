@@ -50,13 +50,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF ((NoCust <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029606` — `recCust.SETRANGE("No.",NoCust);`
+  - Evidence: `AllObjects.txt:279` — `recCust.SETRANGE("No.",NoCust);`
 - **record_filter** — IF ((NoCust <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029607` — `recCust.SETFILTER("Date Filter",'..%1',WORKDATE);`
+  - Evidence: `AllObjects.txt:280` — `recCust.SETFILTER("Date Filter",'..%1',WORKDATE);`
 - **record_calculation** — IF ((NoCust <> '')) THEN → IF (recCust.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029610` — `recCust.CALCFIELDS("Balance (LCY)","Outstanding Orders (LCY)","Shipped Not Invoiced (LCY)");`
+  - Evidence: `AllObjects.txt:283` — `recCust.CALCFIELDS("Balance (LCY)","Outstanding Orders (LCY)","Shipped Not Invoiced (LCY)");`
 - **error** — IF ((NoCust <> '')) THEN → IF (recCust.FINDFIRST) THEN → IF (recCust."Credit Limit (LCY)" > 0) THEN → IF (CustCreditAmountLCY > recCust."Credit Limit (LCY)") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029639-3029646` — `ERROR('COS Melebihi Kredit Limit...'
+  - Evidence: `AllObjects.txt:312-319` — `ERROR('COS Melebihi Kredit Limit...'
                      + '\Balance (LCY) : '+ FORMAT(recCust."Balance (LCY)")
                      + '\Outstanding Amt. LCY : '+ FORMAT(OrderAmountTotalLCY)
                      + '\Shipped/Ret.Rcd. Not : '+ FORMAT((recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY))
@@ -96,15 +96,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029663` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:336` — `SalesLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029664` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
+  - Evidence: `AllObjects.txt:337` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029665` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
+  - Evidence: `AllObjects.txt:338` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029666` — `SalesLine.SETRANGE("Bill-to Customer No.",NoCust);`
+  - Evidence: `AllObjects.txt:339` — `SalesLine.SETRANGE("Bill-to Customer No.",NoCust);`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029667` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
+  - Evidence: `AllObjects.txt:340` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
 
 ---
 
@@ -131,7 +131,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (SplitCounter = number) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029705` — `ExitValue += FORMAT(options[i]);`
+  - Evidence: `AllObjects.txt:378` — `ExitValue += FORMAT(options[i]);`
 
 ---
 
@@ -158,7 +158,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3029598` — `EXIT (st)`
+  - Evidence: `AllObjects.txt:271` — `EXIT (st)`
 
 ---
 
@@ -191,15 +191,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788214` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:129` — `SalesLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788215` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
+  - Evidence: `AllObjects.txt:130` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788216` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
+  - Evidence: `AllObjects.txt:131` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788217` — `SalesLine.SETRANGE("Bill-to Customer No.",NoCust);`
+  - Evidence: `AllObjects.txt:132` — `SalesLine.SETRANGE("Bill-to Customer No.",NoCust);`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788218` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
+  - Evidence: `AllObjects.txt:133` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
 
 ---
 
@@ -215,7 +215,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (SalesLineShowWarning(SalesLine)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113541-3113548` — `ERROR('COS Melebihi Kredit Limit...'
+  - Evidence: `AllObjects.txt:588-595` — `ERROR('COS Melebihi Kredit Limit...'
              + '\\Balance (LCY) : '+ FORMAT("Balance (LCY)")
              + '\Outstanding Amt. LCY : '+ FORMAT(OrderAmountTotalLCY)
              + '\Shipped/Ret.Rcd. Not : '+ FORMAT(ShippedRetRcdNotIndLCY)
@@ -231,27 +231,27 @@
 ### XMLport 50027.CalcCreditLimitLCY
 
 IF condition: (NoCust <> '')
-- Source: AllObjects.txt:3029605
+- Source: AllObjects.txt:278
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NoCust
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: recCust.FINDFIRST
-- Source: AllObjects.txt:3029608
+- Source: AllObjects.txt:281
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((NoCust <> '')) = True
     - Unresolved incoming values: recCust.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OrderAmountTotalLCY > 0)
-- Source: AllObjects.txt:3029619
+- Source: AllObjects.txt:292
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True
     - Unresolved incoming values: OrderAmountTotalLCY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: recCust."Credit Limit (LCY)" > 0
-- Source: AllObjects.txt:3029637
+- Source: AllObjects.txt:310
 - Table field references:
   - recCust -> Table 18 (Customer).Credit Limit (LCY) [Field 20, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -262,17 +262,17 @@ IF condition: recCust."Credit Limit (LCY)" > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustCreditAmountLCY > recCust."Credit Limit (LCY)"
-- Source: AllObjects.txt:3029638
+- Source: AllObjects.txt:311
 - Table field references:
   - recCust -> Table 18 (Customer).Credit Limit (LCY) [Field 20, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True -> IF ((OrderAmountTotalLCY > 0)) = True -> IF (recCust."Credit Limit (LCY)" > 0) = True
-    - CustCreditAmountLCY := recCust."Balance (LCY)" +               (recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY) +               OrderAmountTotalLCY + OrderAmountThisOrderLCY (source line 3029624)
+    - CustCreditAmountLCY := recCust."Balance (LCY)" +               (recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY) +               OrderAmountTotalLCY + OrderAmountThisOrderLCY (source line 297)
       - Upstream recCust."Balance (LCY)" has no tracked assignment on this path
       - Upstream recCust."Shipped Not Invoiced (LCY)" has no tracked assignment on this path
     - Unresolved incoming values: recCust."Credit Limit (LCY)"
   - Incoming path 2: IF ((NoCust <> '')) = True -> IF (recCust.FINDFIRST) = True -> IF ((OrderAmountTotalLCY > 0)) = False -> IF (recCust."Credit Limit (LCY)" > 0) = True
-    - CustCreditAmountLCY := recCust."Balance (LCY)" +               (recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY) +               OrderAmountTotalLCY + OrderAmountThisOrderLCY (source line 3029624)
+    - CustCreditAmountLCY := recCust."Balance (LCY)" +               (recCust."Shipped Not Invoiced (LCY)" - RcdNotInvdRetOrdersLCY) +               OrderAmountTotalLCY + OrderAmountThisOrderLCY (source line 297)
       - Upstream recCust."Balance (LCY)" has no tracked assignment on this path
       - Upstream recCust."Shipped Not Invoiced (LCY)" has no tracked assignment on this path
     - Unresolved incoming values: recCust."Credit Limit (LCY)"
@@ -281,7 +281,7 @@ IF condition: CustCreditAmountLCY > recCust."Credit Limit (LCY)"
 ### XMLport 50027.SelectStr2
 
 IF condition: SplitCounter = number
-- Source: AllObjects.txt:3029704
+- Source: AllObjects.txt:377
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SplitCounter, number
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -289,7 +289,7 @@ IF condition: SplitCounter = number
 ### Page 343.SalesLineShowError
 
 IF condition: SalesLineShowWarning(SalesLine)
-- Source: AllObjects.txt:3113539
+- Source: AllObjects.txt:586
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

@@ -53,29 +53,29 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785297-2785298` — `WITH GenJnlLine DO BEGIN
+  - Evidence: `AllObjects.txt:99-100` — `WITH GenJnlLine DO BEGIN
         GenJnlTemplate.GET("Journal Template Name");`
 - **record_lookup** — IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785300` — `SourceCodeSetup.GET;`
+  - Evidence: `AllObjects.txt:102` — `SourceCodeSetup.GET;`
 - **error** — IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) THEN → IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785302-2785303` — `ERROR(Text006,GenJnlTemplate.FIELDCAPTION("Source Code"),GenJnlTemplate.TABLECAPTION,
+  - Evidence: `AllObjects.txt:104-105` — `ERROR(Text006,GenJnlTemplate.FIELDCAPTION("Source Code"),GenJnlTemplate.TABLECAPTION,
               SourceCodeSetup.FIELDCAPTION("Job G/L WIP"),SourceCodeSetup.TABLECAPTION);`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785305` — `GenJnlTemplate.TESTFIELD("Force Posting Report",FALSE);`
+  - Evidence: `AllObjects.txt:107` — `GenJnlTemplate.TESTFIELD("Force Posting Report",FALSE);`
 - **exit** — IF (NOT CONFIRM(Text001,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785310` — `EXIT;`
+  - Evidence: `AllObjects.txt:112` — `EXIT;`
 - **record_filter** — IF ("Account Type" = "Account Type"::"Fixed Asset") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785313` — `FALedgEntry.SETRANGE("FA No.","Account No.");`
+  - Evidence: `AllObjects.txt:115` — `FALedgEntry.SETRANGE("FA No.","Account No.");`
 - **record_filter** — IF ("Account Type" = "Account Type"::"Fixed Asset") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785314` — `FALedgEntry.SETRANGE("FA Posting Type","FA Posting Type"::"Acquisition Cost");`
+  - Evidence: `AllObjects.txt:116` — `FALedgEntry.SETRANGE("FA Posting Type","FA Posting Type"::"Acquisition Cost");`
 - **exit** — IF ("Account Type" = "Account Type"::"Fixed Asset") THEN → IF (FALedgEntry.FINDFIRST AND "Depr. Acquisition Cost") THEN → IF (NOT CONFIRM(Text005,FALSE,FIELDCAPTION("Depr. Acquisition Cost"))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785317` — `EXIT;`
+  - Evidence: `AllObjects.txt:119` — `EXIT;`
 - **message** — IF ("Line No." = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785325` — `MESSAGE(Text002)`
+  - Evidence: `AllObjects.txt:127` — `MESSAGE(Text002)`
 - **message** — IF ("Line No." = 0) ELSE → IF (TempJnlBatchName = "Journal Batch Name") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785328` — `MESSAGE(Text003)`
+  - Evidence: `AllObjects.txt:130` — `MESSAGE(Text003)`
 - **message** — IF ("Line No." = 0) ELSE → IF (TempJnlBatchName = "Journal Batch Name") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2785330-2785332` — `MESSAGE(
+  - Evidence: `AllObjects.txt:132-134` — `MESSAGE(
               Text004,
               "Journal Batch Name");`
 
@@ -86,7 +86,7 @@
 ### Codeunit 231.Code
 
 IF condition: GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs
-- Source: AllObjects.txt:2785299
+- Source: AllObjects.txt:101
 - Table field references:
   - GenJnlTemplate -> Table 80 (Gen. Journal Template).Type [Field 9, Option]
 - Option member: Type::Jobs - resolved; allowed values: General, Sales, Purchases, Cash Receipts, Payments, Assets, Intercompany, Jobs
@@ -95,7 +95,7 @@ IF condition: GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP"
-- Source: AllObjects.txt:2785301
+- Source: AllObjects.txt:103
 - Table field references:
   - GenJnlTemplate -> Table 80 (Gen. Journal Template).Source Code [Field 10, Code10]
   - SourceCodeSetup -> Table 242 (Source Code Setup).Job G/L WIP [Field 1001, Code10]
@@ -105,7 +105,7 @@ IF condition: GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')
-- Source: AllObjects.txt:2785306
+- Source: AllObjects.txt:108
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) = True -> IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = True
   - Incoming path 2: IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) = True -> IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = False
@@ -113,7 +113,7 @@ IF condition: GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CONFIRM(Text001,FALSE)
-- Source: AllObjects.txt:2785309
+- Source: AllObjects.txt:111
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) = True -> IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = True -> IF (GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True
     - Unresolved incoming values: Text001
@@ -125,7 +125,7 @@ IF condition: NOT CONFIRM(Text001,FALSE)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Account Type" = "Account Type"::"Fixed Asset"
-- Source: AllObjects.txt:2785312
+- Source: AllObjects.txt:114
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) = True -> IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = True -> IF (GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True
   - Incoming path 2: IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) = True -> IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = False -> IF (GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True
@@ -134,7 +134,7 @@ IF condition: "Account Type" = "Account Type"::"Fixed Asset"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FALedgEntry.FINDFIRST AND "Depr. Acquisition Cost"
-- Source: AllObjects.txt:2785315
+- Source: AllObjects.txt:117
 - Table field references:
   - FALedgEntry.FINDFIRST AND: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -148,7 +148,7 @@ IF condition: FALedgEntry.FINDFIRST AND "Depr. Acquisition Cost"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CONFIRM(Text005,FALSE,FIELDCAPTION("Depr. Acquisition Cost"))
-- Source: AllObjects.txt:2785316
+- Source: AllObjects.txt:118
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) = True -> IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = True -> IF (GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF ("Account Type" = "Account Type"::"Fixed Asset") = True -> IF (FALedgEntry.FINDFIRST AND "Depr. Acquisition Cost") = True
     - Unresolved incoming values: Text005
@@ -160,7 +160,7 @@ IF condition: NOT CONFIRM(Text005,FALSE,FIELDCAPTION("Depr. Acquisition Cost"))
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Line No." = 0
-- Source: AllObjects.txt:2785324
+- Source: AllObjects.txt:126
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = True -> IF (GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF ("Account Type" = "Account Type"::"Fixed Asset") = True -> IF (FALedgEntry.FINDFIRST AND "Depr. Acquisition Cost") = True -> IF (NOT CONFIRM(Text005,FALSE,FIELDCAPTION("Depr. Acquisition Cost"))) = True
   - Incoming path 2: IF (GenJnlTemplate."Source Code" = SourceCodeSetup."Job G/L WIP") = False -> IF (GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF ("Account Type" = "Account Type"::"Fixed Asset") = True -> IF (FALedgEntry.FINDFIRST AND "Depr. Acquisition Cost") = True -> IF (NOT CONFIRM(Text005,FALSE,FIELDCAPTION("Depr. Acquisition Cost"))) = True
@@ -169,7 +169,7 @@ IF condition: "Line No." = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempJnlBatchName = "Journal Batch Name"
-- Source: AllObjects.txt:2785327
+- Source: AllObjects.txt:129
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GenJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF ("Account Type" = "Account Type"::"Fixed Asset") = True -> IF (FALedgEntry.FINDFIRST AND "Depr. Acquisition Cost") = True -> IF (NOT CONFIRM(Text005,FALSE,FIELDCAPTION("Depr. Acquisition Cost"))) = True -> IF ("Line No." = 0) = False
     - Unresolved incoming values: TempJnlBatchName
@@ -181,7 +181,7 @@ IF condition: TempJnlBatchName = "Journal Batch Name"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FIND('=><') OR (TempJnlBatchName <> "Journal Batch Name")
-- Source: AllObjects.txt:2785334
+- Source: AllObjects.txt:136
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GenJnlTemplate.Type = GenJnlTemplate.Type::Jobs) = True -> CASE 
     - Unresolved incoming values: TempJnlBatchName

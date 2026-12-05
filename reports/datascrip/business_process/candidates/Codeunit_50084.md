@@ -53,14 +53,14 @@
 **Source-level effects by branch**
 
 - **exit** — CASE ("Document Type") = "Document Type"::Order → IF (Selection = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982835` — `EXIT;`
+  - Evidence: `AllObjects.txt:57` — `EXIT;`
 - **exit** — CASE ("Document Type") = "Document Type"::"Return Order" → IF (Selection = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982850` — `EXIT;`
+  - Evidence: `AllObjects.txt:72` — `EXIT;`
 - **exit** — CASE ("Document Type") ELSE → IF (NOT
                  CONFIRM(
                    Text001,FALSE,
                    "Document Type")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982859` — `EXIT;`
+  - Evidence: `AllObjects.txt:81` — `EXIT;`
 
 ---
 
@@ -82,22 +82,22 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982917` — `ReportSelection.RESET;`
+  - Evidence: `AllObjects.txt:139` — `ReportSelection.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982918` — `ReportSelection.SETRANGE(Usage,ReportUsage);`
+  - Evidence: `AllObjects.txt:140` — `ReportSelection.SETRANGE(Usage,ReportUsage);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982919` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:141` — `ReportSelection.FIND('-');`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982920-2982921` — `REPEAT
+  - Evidence: `AllObjects.txt:142-143` — `REPEAT
         ReportSelection.TESTFIELD("Report ID");`
 - **object_run** — CASE (ReportUsage) = ReportSelection.Usage::"S.Invoice" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982924` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,SalesInvHeader);`
+  - Evidence: `AllObjects.txt:146` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,SalesInvHeader);`
 - **object_run** — CASE (ReportUsage) = ReportSelection.Usage::"S.Cr.Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982926` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,SalesCrMemoHeader);`
+  - Evidence: `AllObjects.txt:148` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,SalesCrMemoHeader);`
 - **object_run** — CASE (ReportUsage) = ReportSelection.Usage::"SM.Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982928` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,SalesShptHeader);`
+  - Evidence: `AllObjects.txt:150` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,SalesShptHeader);`
 - **object_run** — CASE (ReportUsage) = ReportSelection.Usage::"SM.Invoice" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982930` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ReturnRcptHeader);`
+  - Evidence: `AllObjects.txt:152` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ReturnRcptHeader);`
 
 ---
 
@@ -106,47 +106,47 @@
 ### Codeunit 50084.Code
 
 CASE condition: "Document Type"
-- Source: AllObjects.txt:2982823
+- Source: AllObjects.txt:45
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Selection = 0
-- Source: AllObjects.txt:2982834
+- Source: AllObjects.txt:56
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" IN ("Document Type"::Order)
-    - Selection := STRMENU(Text000,1) (source line 2982833)
+    - Selection := STRMENU(Text000,1) (source line 55)
       - Upstream Text000 has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Selection = 0
-- Source: AllObjects.txt:2982849
+- Source: AllObjects.txt:71
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" IN ("Document Type"::"Return Order")
-    - Selection := STRMENU(Text002,1) (source line 2982848)
+    - Selection := STRMENU(Text002,1) (source line 70)
       - Upstream Text002 has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")
-- Source: AllObjects.txt:2982854
+- Source: AllObjects.txt:76
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched
     - Unresolved incoming values: Text001
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Document Type"
-- Source: AllObjects.txt:2982864
+- Source: AllObjects.txt:86
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ship
-- Source: AllObjects.txt:2982867
+- Source: AllObjects.txt:89
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched -> IF (NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")) = False -> CASE "Document Type" IN ("Document Type"::Order)
     - Unresolved incoming values: Ship
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice
-- Source: AllObjects.txt:2982872
+- Source: AllObjects.txt:94
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched -> IF (NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")) = False -> CASE "Document Type" IN ("Document Type"::Order) -> IF (Ship) = True
     - Unresolved incoming values: Invoice
@@ -155,20 +155,20 @@ IF condition: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Last Posting No." = ''
-- Source: AllObjects.txt:2982880
+- Source: AllObjects.txt:102
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched -> IF (NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")) = False -> CASE "Document Type" IN ("Document Type"::Invoice)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Receive
-- Source: AllObjects.txt:2982889
+- Source: AllObjects.txt:111
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched -> IF (NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")) = False -> CASE "Document Type" IN ("Document Type"::"Return Order")
     - Unresolved incoming values: Receive
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice
-- Source: AllObjects.txt:2982894
+- Source: AllObjects.txt:116
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched -> IF (NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")) = False -> CASE "Document Type" IN ("Document Type"::"Return Order") -> IF (Receive) = True
     - Unresolved incoming values: Invoice
@@ -177,7 +177,7 @@ IF condition: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Last Posting No." = ''
-- Source: AllObjects.txt:2982902
+- Source: AllObjects.txt:124
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched -> IF (NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")) = False -> CASE "Document Type" IN ("Document Type"::"Credit Memo")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -185,7 +185,7 @@ IF condition: "Last Posting No." = ''
 ### Codeunit 50084.PrintReport
 
 CASE condition: ReportUsage
-- Source: AllObjects.txt:2982922
+- Source: AllObjects.txt:144
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

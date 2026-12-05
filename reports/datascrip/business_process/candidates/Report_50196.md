@@ -45,35 +45,35 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980795` — `lrecTmpAPT.DELETEALL;`
+  - Evidence: `AllObjects.txt:666` — `lrecTmpAPT.DELETEALL;`
 - **error** — IF (NOT (pintSize IN [1,2,3,4,5])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980800` — `ERROR(txcErrorSize);`
+  - Evidence: `AllObjects.txt:671` — `ERROR(txcErrorSize);`
 - **record_filter** — IF (pblnCheckDigit) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980806-2980808` — `FOR lintCount1 := 1 TO STRLEN(pcodBarcode) DO
+  - Evidence: `AllObjects.txt:677-679` — `FOR lintCount1 := 1 TO STRLEN(pcodBarcode) DO
         BEGIN
           lrecTmpAPT.RESET;`
 - **record_filter** — IF (pblnCheckDigit) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980809` — `lrecTmpAPT.SETRANGE(Code10_1, FORMAT(pcodBarcode[lintCount1]));`
+  - Evidence: `AllObjects.txt:680` — `lrecTmpAPT.SETRANGE(Code10_1, FORMAT(pcodBarcode[lintCount1]));`
 - **record_lookup** — IF (pblnCheckDigit) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980810` — `lrecTmpAPT.FIND('-');`
+  - Evidence: `AllObjects.txt:681` — `lrecTmpAPT.FIND('-');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980821` — `lrecTmpAPT.RESET;`
+  - Evidence: `AllObjects.txt:692` — `lrecTmpAPT.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980822` — `lrecTmpAPT.SETRANGE(Code10_1, '*');`
+  - Evidence: `AllObjects.txt:693` — `lrecTmpAPT.SETRANGE(Code10_1, '*');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980823` — `lrecTmpAPT.FIND('-');`
+  - Evidence: `AllObjects.txt:694` — `lrecTmpAPT.FIND('-');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980834` — `lrecTmpAPT.RESET;`
+  - Evidence: `AllObjects.txt:705` — `lrecTmpAPT.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980836` — `lrecTmpAPT.SETFILTER(Code10_1, '=%1', FORMAT(pcodBarcode[lintCount1]));`
+  - Evidence: `AllObjects.txt:707` — `lrecTmpAPT.SETFILTER(Code10_1, '=%1', FORMAT(pcodBarcode[lintCount1]));`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980837` — `lrecTmpAPT.FIND('-');`
+  - Evidence: `AllObjects.txt:708` — `lrecTmpAPT.FIND('-');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980846` — `lrecTmpAPT.RESET;`
+  - Evidence: `AllObjects.txt:717` — `lrecTmpAPT.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980847` — `lrecTmpAPT.SETRANGE(Code10_1, '*');`
+  - Evidence: `AllObjects.txt:718` — `lrecTmpAPT.SETRANGE(Code10_1, '*');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980848` — `lrecTmpAPT.FIND('-');`
+  - Evidence: `AllObjects.txt:719` — `lrecTmpAPT.FIND('-');`
 
 ---
 
@@ -95,15 +95,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (USERID <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2947237` — `WhseEmployee.SETCURRENTKEY(Default);`
+  - Evidence: `AllObjects.txt:821` — `WhseEmployee.SETCURRENTKEY(Default);`
 - **record_filter** — IF (USERID <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2947238` — `WhseEmployee.SETRANGE(Default,TRUE);`
+  - Evidence: `AllObjects.txt:822` — `WhseEmployee.SETRANGE(Default,TRUE);`
 - **record_filter** — IF (USERID <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2947239` — `WhseEmployee.SETRANGE("User ID",USERID);`
+  - Evidence: `AllObjects.txt:823` — `WhseEmployee.SETRANGE("User ID",USERID);`
 - **error** — IF (USERID <> '') THEN → IF (NOT WhseEmployee.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2947241` — `ERROR(Text003,USERID);`
+  - Evidence: `AllObjects.txt:825` — `ERROR(Text003,USERID);`
 - **exit** — IF (USERID <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2947242` — `EXIT(WhseEmployee."Location Code");`
+  - Evidence: `AllObjects.txt:826` — `EXIT(WhseEmployee."Location Code");`
 
 ---
 
@@ -141,93 +141,93 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980971` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:842` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980980` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:851` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980989` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:860` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2980998` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:869` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981007` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:878` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981016` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:887` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981025` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:896` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981034` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:905` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981043` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:914` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981052` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:923` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981061` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:932` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981070` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:941` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981079` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:950` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981088` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:959` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981097` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:968` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981106` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:977` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981115` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:986` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981124` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:995` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981133` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1004` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981142` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1013` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981151` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1022` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981160` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1031` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981169` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1040` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981178` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1049` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981187` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1058` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981196` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1067` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981205` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1076` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981214` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1085` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981223` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1094` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981232` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1103` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981241` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1112` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981250` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1121` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981259` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1130` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981268` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1139` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981277` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1148` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981286` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1157` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981295` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1166` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981304` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1175` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981313` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1184` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981322` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1193` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981331` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1202` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981340` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1211` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981349` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1220` — `_tmpAPT.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2981358` — `_tmpAPT.INSERT;`
+  - Evidence: `AllObjects.txt:1229` — `_tmpAPT.INSERT;`
 
 ---
 
@@ -236,13 +236,13 @@
 ### Codeunit 50051.EncodeCode39
 
 IF condition: NOT (pintSize IN [1,2,3,4,5])
-- Source: AllObjects.txt:2980799
+- Source: AllObjects.txt:670
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: pintSize
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: pblnCheckDigit
-- Source: AllObjects.txt:2980805
+- Source: AllObjects.txt:676
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT (pintSize IN [1,2,3,4,5])) = True
     - Unresolved incoming values: pblnCheckDigit
@@ -253,13 +253,13 @@ IF condition: pblnCheckDigit
 ### Codeunit 7302.GetDefaultLocation
 
 IF condition: USERID <> ''
-- Source: AllObjects.txt:2947236
+- Source: AllObjects.txt:820
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: USERID
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT WhseEmployee.FINDFIRST
-- Source: AllObjects.txt:2947240
+- Source: AllObjects.txt:824
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (USERID <> '') = True
     - Unresolved incoming values: WhseEmployee.FINDFIRST
@@ -268,20 +268,20 @@ IF condition: NOT WhseEmployee.FINDFIRST
 ### Codeunit 50051.CreateBarcodeDetail
 
 IF condition: pblnVertical
-- Source: AllObjects.txt:2980911
+- Source: AllObjects.txt:782
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: pblnVertical
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ltxtByte = '1'
-- Source: AllObjects.txt:2980917
+- Source: AllObjects.txt:788
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (pblnVertical) = True
     - Unresolved incoming values: ltxtByte
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ltxtByte = '1'
-- Source: AllObjects.txt:2980938
+- Source: AllObjects.txt:809
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (pblnVertical) = True -> IF (ltxtByte = '1') = True
     - Unresolved incoming values: ltxtByte
@@ -294,7 +294,7 @@ IF condition: ltxtByte = '1'
 ### Codeunit 50051.CreateBMPHeader
 
 IF condition: pblnVertical
-- Source: AllObjects.txt:2980874
+- Source: AllObjects.txt:745
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: pblnVertical
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

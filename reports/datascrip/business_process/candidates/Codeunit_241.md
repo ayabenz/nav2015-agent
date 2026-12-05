@@ -49,18 +49,18 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786089-2786090` — `WITH ItemJnlLine DO BEGIN
+  - Evidence: `AllObjects.txt:48-49` — `WITH ItemJnlLine DO BEGIN
         ItemJnlTemplate.GET("Journal Template Name");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786091` — `ItemJnlTemplate.TESTFIELD("Force Posting Report",FALSE);`
+  - Evidence: `AllObjects.txt:50` — `ItemJnlTemplate.TESTFIELD("Force Posting Report",FALSE);`
 - **exit** — IF (NOT gVar_SkipConfirm) THEN → IF (NOT CONFIRM(Text001,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786097` — `EXIT;`
+  - Evidence: `AllObjects.txt:56` — `EXIT;`
 - **message** — IF ("Line No." = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786104` — `MESSAGE(Text002)`
+  - Evidence: `AllObjects.txt:63` — `MESSAGE(Text002)`
 - **message** — IF ("Line No." = 0) ELSE → IF (NOT gVar_SkipConfirm) THEN → IF (TempJnlBatchName = "Journal Batch Name") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786108` — `MESSAGE(Text003)`
+  - Evidence: `AllObjects.txt:67` — `MESSAGE(Text003)`
 - **message** — IF ("Line No." = 0) ELSE → IF (NOT gVar_SkipConfirm) THEN → IF (TempJnlBatchName = "Journal Batch Name") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2786110-2786113` — `MESSAGE(
+  - Evidence: `AllObjects.txt:69-72` — `MESSAGE(
                 Text004 +
                 Text005,
                 "Journal Batch Name");`
@@ -83,12 +83,12 @@
 ### Codeunit 241.Code
 
 IF condition: ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')
-- Source: AllObjects.txt:2786092
+- Source: AllObjects.txt:51
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT gVar_SkipConfirm
-- Source: AllObjects.txt:2786095
+- Source: AllObjects.txt:54
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True
     - Unresolved incoming values: gVar_SkipConfirm
@@ -97,7 +97,7 @@ IF condition: NOT gVar_SkipConfirm
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CONFIRM(Text001,FALSE)
-- Source: AllObjects.txt:2786096
+- Source: AllObjects.txt:55
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT gVar_SkipConfirm) = True
     - Unresolved incoming values: Text001
@@ -106,7 +106,7 @@ IF condition: NOT CONFIRM(Text001,FALSE)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Line No." = 0
-- Source: AllObjects.txt:2786103
+- Source: AllObjects.txt:62
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT gVar_SkipConfirm) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True
   - Incoming path 2: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = False -> IF (NOT gVar_SkipConfirm) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True
@@ -115,7 +115,7 @@ IF condition: "Line No." = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT gVar_SkipConfirm
-- Source: AllObjects.txt:2786106
+- Source: AllObjects.txt:65
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT gVar_SkipConfirm) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF ("Line No." = 0) = False
     - Unresolved incoming values: gVar_SkipConfirm
@@ -127,7 +127,7 @@ IF condition: NOT gVar_SkipConfirm
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempJnlBatchName = "Journal Batch Name"
-- Source: AllObjects.txt:2786107
+- Source: AllObjects.txt:66
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT gVar_SkipConfirm) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF ("Line No." = 0) = False -> IF (NOT gVar_SkipConfirm) = True
     - Unresolved incoming values: TempJnlBatchName
@@ -139,7 +139,7 @@ IF condition: TempJnlBatchName = "Journal Batch Name"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FIND('=><') OR (TempJnlBatchName <> "Journal Batch Name")
-- Source: AllObjects.txt:2786116
+- Source: AllObjects.txt:75
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemJnlTemplate.Recurring AND (GETFILTER("Posting Date") <> '')) = True -> IF (NOT gVar_SkipConfirm) = True -> IF (NOT CONFIRM(Text001,FALSE)) = True -> IF ("Line No." = 0) = True
     - Unresolved incoming values: TempJnlBatchName

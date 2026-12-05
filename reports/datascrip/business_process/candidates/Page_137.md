@@ -63,7 +63,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF ("Item Rcpt. Entry No." <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3087202` — `ItemLedgEntry.GET("Item Rcpt. Entry No.");`
+  - Evidence: `AllObjects.txt:194` — `ItemLedgEntry.GET("Item Rcpt. Entry No.");`
 
 ---
 
@@ -79,7 +79,7 @@
 **Source-level effects by branch**
 
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3087217` — `CODEUNIT.RUN(CODEUNIT::"Undo Purchase Receipt Line",PurchRcptLine);`
+  - Evidence: `AllObjects.txt:209` — `CODEUNIT.RUN(CODEUNIT::"Undo Purchase Receipt Line",PurchRcptLine);`
 
 ---
 
@@ -106,7 +106,7 @@
 **Source-level effects by branch**
 
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3470071` — `TempItemLedgEntry.CALCSUMS(TempItemLedgEntry."Remaining Quantity");`
+  - Evidence: `AllObjects.txt:311` — `TempItemLedgEntry.CALCSUMS(TempItemLedgEntry."Remaining Quantity");`
 
 ---
 
@@ -133,9 +133,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2995651` — `TempItemLedgEntry.SETFILTER("Remaining Quantity",'<>%1',0);`
+  - Evidence: `AllObjects.txt:268` — `TempItemLedgEntry.SETFILTER("Remaining Quantity",'<>%1',0);`
 - **exit** — IF (NOT TempItemLedgEntry.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2995653` — `EXIT;`
+  - Evidence: `AllObjects.txt:270` — `EXIT;`
 
 ---
 
@@ -144,7 +144,7 @@
 ### Page 137.ShowTracking
 
 IF condition: "Item Rcpt. Entry No." <> 0
-- Source: AllObjects.txt:3087201
+- Source: AllObjects.txt:193
 - Table field references:
   - Rec -> Table 121 (Purch. Rcpt. Line).Item Rcpt. Entry No. [Field 39, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -153,7 +153,7 @@ IF condition: "Item Rcpt. Entry No." <> 0
 ### Codeunit 99000778.SetMultipleItemLedgEntries
 
 IF condition: NOT TempItemLedgEntry.FIND('-')
-- Source: AllObjects.txt:2995652
+- Source: AllObjects.txt:269
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

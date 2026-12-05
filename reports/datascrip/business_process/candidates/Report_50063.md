@@ -40,9 +40,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF ((ItemCategoryAll) AND (ProductGroupAll)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003455` — `EXIT(Result)`
+  - Evidence: `AllObjects.txt:1032` — `EXIT(Result)`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003463` — `EXIT(Result);`
+  - Evidence: `AllObjects.txt:1040` — `EXIT(Result);`
 
 ---
 
@@ -58,9 +58,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003404` — `GLAccount.SETRANGE("No.",ItemNo);`
+  - Evidence: `AllObjects.txt:981` — `GLAccount.SETRANGE("No.",ItemNo);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003405` — `EXIT(NOT GLAccount.ISEMPTY);`
+  - Evidence: `AllObjects.txt:982` — `EXIT(NOT GLAccount.ISEMPTY);`
 
 ---
 
@@ -76,13 +76,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003384` — `gItem.SETRANGE("No.",ItemNo);`
+  - Evidence: `AllObjects.txt:961` — `gItem.SETRANGE("No.",ItemNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003385` — `gItem.SETRANGE("Item Category Code", "Item Category".Code);`
+  - Evidence: `AllObjects.txt:962` — `gItem.SETRANGE("Item Category Code", "Item Category".Code);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003386` — `gItem.SETRANGE("Product Group Code", "Product Group".Code);`
+  - Evidence: `AllObjects.txt:963` — `gItem.SETRANGE("Product Group Code", "Product Group".Code);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003388` — `EXIT(NOT gItem.ISEMPTY);`
+  - Evidence: `AllObjects.txt:965` — `EXIT(NOT gItem.ISEMPTY);`
 
 ---
 
@@ -98,13 +98,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003395` — `gResource.SETRANGE("No.", ResourceNo);`
+  - Evidence: `AllObjects.txt:972` — `gResource.SETRANGE("No.", ResourceNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003396` — `gResource.SETRANGE("Item Category Code", "Item Category".Code);`
+  - Evidence: `AllObjects.txt:973` — `gResource.SETRANGE("Item Category Code", "Item Category".Code);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003397` — `gResource.SETRANGE("Product Group Code", "Product Group".Code);`
+  - Evidence: `AllObjects.txt:974` — `gResource.SETRANGE("Product Group Code", "Product Group".Code);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003398` — `EXIT(NOT gResource.ISEMPTY);`
+  - Evidence: `AllObjects.txt:975` — `EXIT(NOT gResource.ISEMPTY);`
 
 ---
 
@@ -120,9 +120,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003468` — `ItemCategory.SETRANGE(Code,PCode);`
+  - Evidence: `AllObjects.txt:1045` — `ItemCategory.SETRANGE(Code,PCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003469` — `EXIT(NOT ItemCategory.ISEMPTY);`
+  - Evidence: `AllObjects.txt:1046` — `EXIT(NOT ItemCategory.ISEMPTY);`
 
 ---
 
@@ -138,13 +138,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003475` — `ItemCategory.SETRANGE(Code,PItemCategoryCode);`
+  - Evidence: `AllObjects.txt:1052` — `ItemCategory.SETRANGE(Code,PItemCategoryCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003478` — `ProductGroup.SETRANGE("Item Category Code",PItemCategoryCode);`
+  - Evidence: `AllObjects.txt:1055` — `ProductGroup.SETRANGE("Item Category Code",PItemCategoryCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003479` — `ProductGroup.SETRANGE(Code,PProductGroupCode);`
+  - Evidence: `AllObjects.txt:1056` — `ProductGroup.SETRANGE(Code,PProductGroupCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003481` — `EXIT((NOT ProductGroup.ISEMPTY) AND (NOT ItemCategory.ISEMPTY));`
+  - Evidence: `AllObjects.txt:1058` — `EXIT((NOT ProductGroup.ISEMPTY) AND (NOT ItemCategory.ISEMPTY));`
 
 ---
 
@@ -160,43 +160,43 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003415` — `SIH.RESET;`
+  - Evidence: `AllObjects.txt:992` — `SIH.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003416` — `SIH.SETFILTER("Posting Date", DateFilter);`
+  - Evidence: `AllObjects.txt:993` — `SIH.SETFILTER("Posting Date", DateFilter);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003417` — `SIH.SETFILTER("Salesperson Code", Salesperson);`
+  - Evidence: `AllObjects.txt:994` — `SIH.SETFILTER("Salesperson Code", Salesperson);`
 - **record_filter** — IF (SIH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003420-2003421` — `REPEAT
+  - Evidence: `AllObjects.txt:997-998` — `REPEAT
             SIL.RESET;`
 - **record_filter** — IF (SIH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003422` — `SIL.SETFILTER("Document No.", SIH."No.");`
+  - Evidence: `AllObjects.txt:999` — `SIL.SETFILTER("Document No.", SIH."No.");`
 - **record_filter** — IF (SIH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003423` — `SIL.SETFILTER("Item Category Code", ItemCategoryFilter);`
+  - Evidence: `AllObjects.txt:1000` — `SIL.SETFILTER("Item Category Code", ItemCategoryFilter);`
 - **record_filter** — IF (SIH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003424` — `SIL.SETFILTER("Product Group Code", ProductGroupFilter);`
+  - Evidence: `AllObjects.txt:1001` — `SIL.SETFILTER("Product Group Code", ProductGroupFilter);`
 - **exit** — IF (SIH.FINDFIRST) THEN → IF (SIL.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003426-2003427` — `EXIT(FALSE)
+  - Evidence: `AllObjects.txt:1003-1004` — `EXIT(FALSE)
           UNTIL SIH.NEXT = 0;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003430` — `CMH.RESET;`
+  - Evidence: `AllObjects.txt:1007` — `CMH.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003431` — `CMH.SETFILTER("Posting Date", DateFilter);`
+  - Evidence: `AllObjects.txt:1008` — `CMH.SETFILTER("Posting Date", DateFilter);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003432` — `CMH.SETFILTER("Salesperson Code", Salesperson);`
+  - Evidence: `AllObjects.txt:1009` — `CMH.SETFILTER("Salesperson Code", Salesperson);`
 - **record_filter** — IF (CMH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003435-2003436` — `REPEAT
+  - Evidence: `AllObjects.txt:1012-1013` — `REPEAT
             CML.RESET;`
 - **record_filter** — IF (CMH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003437` — `CML.SETFILTER("Document No.", CMH."No.");`
+  - Evidence: `AllObjects.txt:1014` — `CML.SETFILTER("Document No.", CMH."No.");`
 - **record_filter** — IF (CMH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003438` — `CML.SETFILTER("Item Category Code", ItemCategoryFilter);`
+  - Evidence: `AllObjects.txt:1015` — `CML.SETFILTER("Item Category Code", ItemCategoryFilter);`
 - **record_filter** — IF (CMH.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003439` — `CML.SETFILTER("Product Group Code", ProductGroupFilter);`
+  - Evidence: `AllObjects.txt:1016` — `CML.SETFILTER("Product Group Code", ProductGroupFilter);`
 - **exit** — IF (CMH.FINDFIRST) THEN → IF (CML.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003441-2003442` — `EXIT(FALSE)
+  - Evidence: `AllObjects.txt:1018-1019` — `EXIT(FALSE)
           UNTIL SIH.NEXT = 0;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003445` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:1022` — `EXIT(TRUE);`
 
 ---
 
@@ -212,36 +212,36 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003278` — `LItem.SETCURRENTKEY("Global Dimension 1 Code","Item Category Code","Product Group Code");`
+  - Evidence: `AllObjects.txt:855` — `LItem.SETCURRENTKEY("Global Dimension 1 Code","Item Category Code","Product Group Code");`
 - **record_filter** — IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003282` — `LItem.SETFILTER("Global Dimension 1 Code", LItem.GETFILTER("Global Dimension 1 Code"));`
+  - Evidence: `AllObjects.txt:859` — `LItem.SETFILTER("Global Dimension 1 Code", LItem.GETFILTER("Global Dimension 1 Code"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003283` — `LCustLedgEntry.SETCURRENTKEY("Salesperson Code","Posting Date");`
+  - Evidence: `AllObjects.txt:860` — `LCustLedgEntry.SETCURRENTKEY("Salesperson Code","Posting Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003284` — `LCustLedgEntry.SETFILTER("Salesperson Code","Salesperson/Purchaser".Code);`
+  - Evidence: `AllObjects.txt:861` — `LCustLedgEntry.SETFILTER("Salesperson Code","Salesperson/Purchaser".Code);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003285` — `LCustLedgEntry.SETFILTER("Posting Date",DateFilter);`
+  - Evidence: `AllObjects.txt:862` — `LCustLedgEntry.SETFILTER("Posting Date",DateFilter);`
 - **record_filter** — IF (LCustLedgEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003287-2003290` — `REPEAT
+  - Evidence: `AllObjects.txt:864-867` — `REPEAT
         IF (LCustLedgEntry."Document Type" = LCustLedgEntry."Document Type"::Invoice) THEN BEGIN
           IF LSalesInvHeader.GET(LCustLedgEntry."Document No.") THEN BEGIN
             LSalesInvLine.SETRANGE("Document No.",LSalesInvHeader."No.");`
 - **record_lookup** — IF (LCustLedgEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003287-2003290` — `REPEAT
+  - Evidence: `AllObjects.txt:864-867` — `REPEAT
         IF (LCustLedgEntry."Document Type" = LCustLedgEntry."Document Type"::Invoice) THEN BEGIN
           IF LSalesInvHeader.GET(LCustLedgEntry."Document No.") THEN BEGIN
             LSalesInvLine.SETRANGE("Document No.",LSalesInvHeader."No.");`
 - **record_lookup** — IF (LSalesInvLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003291-2003296` — `REPEAT
+  - Evidence: `AllObjects.txt:868-873` — `REPEAT
               IF PTypeGroup = 1 THEN BEGIN
                 IF (LSalesInvLine.Type = LSalesInvLine.Type::Item) THEN BEGIN
                   IF LItem.GET(LSalesInvLine."No.") THEN
                     IF LItem."Item Category Code" = PCode THEN
                       RESULT := TRUE;`
 - **record_filter** — IF (LSalesCMHeader.GET(LCustLedgEntry."Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003325` — `LSalesCMLine.SETRANGE("Document No.",LSalesCMHeader."No.");`
+  - Evidence: `AllObjects.txt:902` — `LSalesCMLine.SETRANGE("Document No.",LSalesCMHeader."No.");`
 - **record_lookup** — IF (LSalesCMHeader.GET(LCustLedgEntry."Document No.")) THEN → IF (LSalesCMLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2003326-2003331` — `REPEAT
+  - Evidence: `AllObjects.txt:903-908` — `REPEAT
               IF PTypeGroup = 1 THEN BEGIN
                 IF (LSalesCMLine.Type = LSalesCMLine.Type::Item) THEN BEGIN
                   IF LItem.GET(LSalesCMLine."No.") THEN
@@ -255,27 +255,27 @@
 ### Report 50063.ExistChargeItem
 
 IF condition: (ItemCategoryAll) AND (ProductGroupAll)
-- Source: AllObjects.txt:2003454
+- Source: AllObjects.txt:1031
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ItemCategoryAll) AND (NOT ProductGroupAll)
-- Source: AllObjects.txt:2003456
+- Source: AllObjects.txt:1033
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryAll) AND (ProductGroupAll)) = False
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NOT ItemCategoryAll) AND (ProductGroupAll)
-- Source: AllObjects.txt:2003458
+- Source: AllObjects.txt:1035
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryAll) AND (ProductGroupAll)) = False -> IF ((ItemCategoryAll) AND (NOT ProductGroupAll)) = False
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NOT ItemCategoryAll) AND (NOT ProductGroupAll)
-- Source: AllObjects.txt:2003460
+- Source: AllObjects.txt:1037
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryAll) AND (ProductGroupAll)) = False -> IF ((ItemCategoryAll) AND (NOT ProductGroupAll)) = False -> IF ((NOT ItemCategoryAll) AND (ProductGroupAll)) = False
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
@@ -284,20 +284,20 @@ IF condition: (NOT ItemCategoryAll) AND (NOT ProductGroupAll)
 ### Report 50063.SkipSalesperson
 
 IF condition: SIH.FINDFIRST
-- Source: AllObjects.txt:2003418
+- Source: AllObjects.txt:995
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SIH.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SIL.FINDFIRST
-- Source: AllObjects.txt:2003425
+- Source: AllObjects.txt:1002
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (SIH.FINDFIRST) = True
     - Unresolved incoming values: SIL.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CMH.FINDFIRST
-- Source: AllObjects.txt:2003433
+- Source: AllObjects.txt:1010
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SIH.FINDFIRST) = True -> IF (SIL.FINDFIRST) = True
     - Unresolved incoming values: CMH.FINDFIRST
@@ -308,7 +308,7 @@ IF condition: CMH.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CML.FINDFIRST
-- Source: AllObjects.txt:2003440
+- Source: AllObjects.txt:1017
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SIH.FINDFIRST) = True -> IF (SIL.FINDFIRST) = True -> IF (CMH.FINDFIRST) = True
     - Unresolved incoming values: CML.FINDFIRST
@@ -321,12 +321,12 @@ IF condition: CML.FINDFIRST
 ### Report 50063.ValidGroup
 
 IF condition: LItem.GETFILTER("Global Dimension 1 Code") <> ''
-- Source: AllObjects.txt:2003281
+- Source: AllObjects.txt:858
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LCustLedgEntry.FINDFIRST
-- Source: AllObjects.txt:2003286
+- Source: AllObjects.txt:863
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True
     - Unresolved incoming values: LCustLedgEntry.FINDFIRST
@@ -335,7 +335,7 @@ IF condition: LCustLedgEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LSalesInvLine.FINDFIRST
-- Source: AllObjects.txt:2003291
+- Source: AllObjects.txt:868
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LCustLedgEntry.FINDFIRST) = True
     - Unresolved incoming values: LSalesInvLine.FINDFIRST
@@ -347,7 +347,7 @@ IF condition: LSalesInvLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::Resource)
-- Source: AllObjects.txt:2003297
+- Source: AllObjects.txt:874
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Type [Field 5, Option]
 - Option member: Type::Resource - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -362,7 +362,7 @@ IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::Resource)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource.GET(LSalesInvLine."No.")
-- Source: AllObjects.txt:2003298
+- Source: AllObjects.txt:875
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -376,7 +376,7 @@ IF condition: LResource.GET(LSalesInvLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource."Item Category Code" = PCode
-- Source: AllObjects.txt:2003299
+- Source: AllObjects.txt:876
 - Table field references:
   - LResource -> Table 156 (Resource).Item Category Code [Field 50001, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -390,7 +390,7 @@ IF condition: LResource."Item Category Code" = PCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::"Charge (Item)")
-- Source: AllObjects.txt:2003301
+- Source: AllObjects.txt:878
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Type [Field 5, Option]
 - Option member: Type::Charge (Item) - unverified; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -405,7 +405,7 @@ IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::"Charge (Item)")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LSalesInvLine."Item Category Code" = PCode
-- Source: AllObjects.txt:2003302
+- Source: AllObjects.txt:879
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Item Category Code [Field 5709, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -419,7 +419,7 @@ IF condition: LSalesInvLine."Item Category Code" = PCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PTypeGroup = 2
-- Source: AllObjects.txt:2003306
+- Source: AllObjects.txt:883
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LCustLedgEntry.FINDFIRST) = True -> IF (LSalesInvLine.FINDFIRST) = True -> IF ((LSalesInvLine.Type = LSalesInvLine.Type::Resource)) = True -> IF (LResource.GET(LSalesInvLine."No.")) = True -> IF (LResource."Item Category Code" = PCode) = True
     - Unresolved incoming values: PTypeGroup
@@ -431,7 +431,7 @@ IF condition: PTypeGroup = 2
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::Item)
-- Source: AllObjects.txt:2003307
+- Source: AllObjects.txt:884
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Type [Field 5, Option]
 - Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -446,7 +446,7 @@ IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::Item)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItem.GET(LSalesInvLine."No.")
-- Source: AllObjects.txt:2003308
+- Source: AllObjects.txt:885
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -460,7 +460,7 @@ IF condition: LItem.GET(LSalesInvLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LItem."Product Group Code" = PSubGroupCode) AND (LItem."Item Category Code" = PCode)
-- Source: AllObjects.txt:2003309
+- Source: AllObjects.txt:886
 - Table field references:
   - LItem -> Table 27 (Item).Product Group Code [Field 5704, Code10]
   - LItem -> Table 27 (Item).Item Category Code [Field 5702, Code10]
@@ -475,7 +475,7 @@ IF condition: (LItem."Product Group Code" = PSubGroupCode) AND (LItem."Item Cate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::Resource)
-- Source: AllObjects.txt:2003311
+- Source: AllObjects.txt:888
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Type [Field 5, Option]
 - Option member: Type::Resource - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -490,7 +490,7 @@ IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::Resource)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource.GET(LSalesInvLine."No.")
-- Source: AllObjects.txt:2003312
+- Source: AllObjects.txt:889
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -504,7 +504,7 @@ IF condition: LResource.GET(LSalesInvLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LResource."Product Group Code" = PSubGroupCode) AND (LResource."Item Category Code" = PCode)
-- Source: AllObjects.txt:2003313
+- Source: AllObjects.txt:890
 - Table field references:
   - LResource -> Table 156 (Resource).Product Group Code [Field 50002, Code10]
   - LResource -> Table 156 (Resource).Item Category Code [Field 50001, Code10]
@@ -519,7 +519,7 @@ IF condition: (LResource."Product Group Code" = PSubGroupCode) AND (LResource."I
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::"Charge (Item)")
-- Source: AllObjects.txt:2003315
+- Source: AllObjects.txt:892
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Type [Field 5, Option]
 - Option member: Type::Charge (Item) - unverified; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -534,7 +534,7 @@ IF condition: (LSalesInvLine.Type = LSalesInvLine.Type::"Charge (Item)")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesInvLine."Product Group Code" = PSubGroupCode) AND (LSalesInvLine."Item Category Code" = PCode)
-- Source: AllObjects.txt:2003316
+- Source: AllObjects.txt:893
 - Table field references:
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Product Group Code [Field 5712, Code10]
   - LSalesInvLine -> Table 113 (Sales Invoice Line).Item Category Code [Field 5709, Code10]
@@ -549,7 +549,7 @@ IF condition: (LSalesInvLine."Product Group Code" = PSubGroupCode) AND (LSalesIn
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LSalesCMHeader.GET(LCustLedgEntry."Document No.")
-- Source: AllObjects.txt:2003324
+- Source: AllObjects.txt:901
 - Table field references:
   - LCustLedgEntry -> Table 21 (Cust. Ledger Entry).Document No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -563,7 +563,7 @@ IF condition: LSalesCMHeader.GET(LCustLedgEntry."Document No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LSalesCMLine.FINDFIRST
-- Source: AllObjects.txt:2003326
+- Source: AllObjects.txt:903
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (LSalesCMHeader.GET(LCustLedgEntry."Document No.")) = True
     - Unresolved incoming values: LSalesCMLine.FINDFIRST
@@ -575,7 +575,7 @@ IF condition: LSalesCMLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::Resource)
-- Source: AllObjects.txt:2003332
+- Source: AllObjects.txt:909
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Type [Field 5, Option]
 - Option member: Type::Resource - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -590,7 +590,7 @@ IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::Resource)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource.GET(LSalesCMLine."No.")
-- Source: AllObjects.txt:2003333
+- Source: AllObjects.txt:910
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -604,7 +604,7 @@ IF condition: LResource.GET(LSalesCMLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource."Item Category Code" = PCode
-- Source: AllObjects.txt:2003334
+- Source: AllObjects.txt:911
 - Table field references:
   - LResource -> Table 156 (Resource).Item Category Code [Field 50001, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -618,7 +618,7 @@ IF condition: LResource."Item Category Code" = PCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::"Charge (Item)")
-- Source: AllObjects.txt:2003336
+- Source: AllObjects.txt:913
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Type [Field 5, Option]
 - Option member: Type::Charge (Item) - unverified; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -633,7 +633,7 @@ IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::"Charge (Item)")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LSalesCMLine."Item Category Code" = PCode
-- Source: AllObjects.txt:2003337
+- Source: AllObjects.txt:914
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Item Category Code [Field 5709, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -647,7 +647,7 @@ IF condition: LSalesCMLine."Item Category Code" = PCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PTypeGroup = 2
-- Source: AllObjects.txt:2003350
+- Source: AllObjects.txt:927
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (LSalesCMHeader.GET(LCustLedgEntry."Document No.")) = True -> IF (LSalesCMLine.FINDFIRST) = True -> CASE  -> CASE 
     - Unresolved incoming values: PTypeGroup
@@ -659,7 +659,7 @@ IF condition: PTypeGroup = 2
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::Item)
-- Source: AllObjects.txt:2003351
+- Source: AllObjects.txt:928
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Type [Field 5, Option]
 - Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -674,7 +674,7 @@ IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::Item)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItem.GET(LSalesCMLine."No.")
-- Source: AllObjects.txt:2003352
+- Source: AllObjects.txt:929
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -688,7 +688,7 @@ IF condition: LItem.GET(LSalesCMLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LItem."Product Group Code" = PSubGroupCode) AND (LItem."Item Category Code" = PCode)
-- Source: AllObjects.txt:2003353
+- Source: AllObjects.txt:930
 - Table field references:
   - LItem -> Table 27 (Item).Product Group Code [Field 5704, Code10]
   - LItem -> Table 27 (Item).Item Category Code [Field 5702, Code10]
@@ -703,7 +703,7 @@ IF condition: (LItem."Product Group Code" = PSubGroupCode) AND (LItem."Item Cate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::Resource)
-- Source: AllObjects.txt:2003355
+- Source: AllObjects.txt:932
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Type [Field 5, Option]
 - Option member: Type::Resource - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -718,7 +718,7 @@ IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::Resource)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource.GET(LSalesCMLine."No.")
-- Source: AllObjects.txt:2003356
+- Source: AllObjects.txt:933
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -732,7 +732,7 @@ IF condition: LResource.GET(LSalesCMLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LResource."Product Group Code" = PSubGroupCode) AND (LResource."Item Category Code" = PCode)
-- Source: AllObjects.txt:2003357
+- Source: AllObjects.txt:934
 - Table field references:
   - LResource -> Table 156 (Resource).Product Group Code [Field 50002, Code10]
   - LResource -> Table 156 (Resource).Item Category Code [Field 50001, Code10]
@@ -747,7 +747,7 @@ IF condition: (LResource."Product Group Code" = PSubGroupCode) AND (LResource."I
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::"Charge (Item)")
-- Source: AllObjects.txt:2003359
+- Source: AllObjects.txt:936
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Type [Field 5, Option]
 - Option member: Type::Charge (Item) - unverified; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
@@ -762,7 +762,7 @@ IF condition: (LSalesCMLine.Type = LSalesCMLine.Type::"Charge (Item)")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LSalesCMLine."Product Group Code" = PSubGroupCode) AND (LSalesCMLine."Item Category Code" = PCode)
-- Source: AllObjects.txt:2003360
+- Source: AllObjects.txt:937
 - Table field references:
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Product Group Code [Field 5712, Code10]
   - LSalesCMLine -> Table 115 (Sales Cr.Memo Line).Item Category Code [Field 5709, Code10]

@@ -54,37 +54,37 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784501` — `SalesHeader.SETRANGE("No.",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:47` — `SalesHeader.SETRANGE("No.",SalesHeader."No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784502` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:48` — `SalesSetup.GET;`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784504` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:50` — `SalesLine.RESET;`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784505` — `SalesLine.SETRANGE("Document Type",SalesHeader."Document Type");`
+  - Evidence: `AllObjects.txt:51` — `SalesLine.SETRANGE("Document Type",SalesHeader."Document Type");`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784506` — `SalesLine.SETRANGE("Document No.",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:52` — `SalesLine.SETRANGE("Document No.",SalesHeader."No.");`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784507` — `SalesLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:53` — `SalesLine.FINDFIRST;`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784509` — `SalesHeader.GET(SalesHeader."Document Type",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:55` — `SalesHeader.GET(SalesHeader."Document Type",SalesHeader."No.");`
 - **commit** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784510` — `COMMIT;`
+  - Evidence: `AllObjects.txt:56` — `COMMIT;`
 - **record_filter** — CASE (SalesHeader."Document Type") = SalesHeader."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784514` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Quote");`
+  - Evidence: `AllObjects.txt:60` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Quote");`
 - **record_filter** — CASE (SalesHeader."Document Type") = SalesHeader."Document Type"::"Blanket Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784516` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Blanket");`
+  - Evidence: `AllObjects.txt:62` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Blanket");`
 - **record_filter** — CASE (SalesHeader."Document Type") = SalesHeader."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784518` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Order");`
+  - Evidence: `AllObjects.txt:64` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Order");`
 - **record_filter** — CASE (SalesHeader."Document Type") = SalesHeader."Document Type"::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784520` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"SM.Credit Memo");`
+  - Evidence: `AllObjects.txt:66` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"SM.Credit Memo");`
 - **exit** — CASE (SalesHeader."Document Type") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784522` — `EXIT;`
+  - Evidence: `AllObjects.txt:68` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784524` — `ReportSelections.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:70` — `ReportSelections.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784525` — `ReportSelections.FIND('-');`
+  - Evidence: `AllObjects.txt:71` — `ReportSelections.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784531-2784532` — `REPORT.RUNMODAL(ReportSelections."Report ID",TRUE,FALSE,SalesHeader)
+  - Evidence: `AllObjects.txt:77-78` — `REPORT.RUNMODAL(ReportSelections."Report ID",TRUE,FALSE,SalesHeader)
       UNTIL ReportSelections.NEXT = 0;`
 
 ---
@@ -109,23 +109,23 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784818` — `SalesHeader.SETRANGE("No.",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:364` — `SalesHeader.SETRANGE("No.",SalesHeader."No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784819` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:365` — `SalesSetup.GET;`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784821` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:367` — `SalesLine.RESET;`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784822` — `SalesLine.SETRANGE("Document Type",SalesHeader."Document Type");`
+  - Evidence: `AllObjects.txt:368` — `SalesLine.SETRANGE("Document Type",SalesHeader."Document Type");`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784823` — `SalesLine.SETRANGE("Document No.",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:369` — `SalesLine.SETRANGE("Document No.",SalesHeader."No.");`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784824` — `SalesLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:370` — `SalesLine.FINDFIRST;`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784826` — `SalesHeader.GET(SalesHeader."Document Type",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:372` — `SalesHeader.GET(SalesHeader."Document Type",SalesHeader."No.");`
 - **commit** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784827` — `COMMIT;`
+  - Evidence: `AllObjects.txt:373` — `COMMIT;`
 - **object_run** — IF (SendAsEmail) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784833` — `REPORT.RUNMODAL(REPORT::"Return Ord. Conf. IT SC",TRUE,FALSE,SalesHeader)`
+  - Evidence: `AllObjects.txt:379` — `REPORT.RUNMODAL(REPORT::"Return Ord. Conf. IT SC",TRUE,FALSE,SalesHeader)`
 
 ---
 
@@ -159,19 +159,19 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784687` — `AsmHeader.SETRANGE("No.",AsmHeader."No.");`
+  - Evidence: `AllObjects.txt:233` — `AsmHeader.SETRANGE("No.",AsmHeader."No.");`
 - **record_filter** — CASE (AsmHeader."Document Type") = AsmHeader."Document Type"::Quote,
         AsmHeader."Document Type"::"Blanket Order",
         AsmHeader."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784692` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"P.Arch. Quote");`
+  - Evidence: `AllObjects.txt:238` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"P.Arch. Quote");`
 - **exit** — CASE (AsmHeader."Document Type") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784694` — `EXIT;`
+  - Evidence: `AllObjects.txt:240` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784696` — `ReportSelections.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:242` — `ReportSelections.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784697` — `ReportSelections.FIND('-');`
+  - Evidence: `AllObjects.txt:243` — `ReportSelections.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784698-2784700` — `REPEAT
+  - Evidence: `AllObjects.txt:244-246` — `REPEAT
         REPORT.RUNMODAL(ReportSelections."Report ID",TRUE,FALSE,AsmHeader)
       UNTIL ReportSelections.NEXT = 0;`
 
@@ -196,13 +196,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784588` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"B.Stmt");`
+  - Evidence: `AllObjects.txt:134` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"B.Stmt");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784589` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:135` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784591` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:137` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784592-2784593` — `REPEAT
+  - Evidence: `AllObjects.txt:138-139` — `REPEAT
         REPORT.RUN(ReportSelection."Report ID",TRUE,FALSE,BankAccStmt);`
 
 ---
@@ -225,13 +225,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784603` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"B.Check");`
+  - Evidence: `AllObjects.txt:149` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"B.Check");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784604` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:150` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784605` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:151` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784606-2784607` — `REPEAT
+  - Evidence: `AllObjects.txt:152-153` — `REPEAT
         REPORT.RUNMODAL(ReportSelection."Report ID",TRUE,FALSE,GenJnlLine);`
 
 ---
@@ -257,37 +257,37 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784553` — `PurchHeader.SETRANGE("No.",PurchHeader."No.");`
+  - Evidence: `AllObjects.txt:99` — `PurchHeader.SETRANGE("No.",PurchHeader."No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784554` — `PurchSetup.GET;`
+  - Evidence: `AllObjects.txt:100` — `PurchSetup.GET;`
 - **record_filter** — IF (PurchSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784556` — `PurchLine.RESET;`
+  - Evidence: `AllObjects.txt:102` — `PurchLine.RESET;`
 - **record_filter** — IF (PurchSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784557` — `PurchLine.SETRANGE("Document Type",PurchHeader."Document Type");`
+  - Evidence: `AllObjects.txt:103` — `PurchLine.SETRANGE("Document Type",PurchHeader."Document Type");`
 - **record_filter** — IF (PurchSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784558` — `PurchLine.SETRANGE("Document No.",PurchHeader."No.");`
+  - Evidence: `AllObjects.txt:104` — `PurchLine.SETRANGE("Document No.",PurchHeader."No.");`
 - **record_lookup** — IF (PurchSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784559` — `PurchLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:105` — `PurchLine.FINDFIRST;`
 - **record_lookup** — IF (PurchSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784561` — `PurchHeader.GET(PurchHeader."Document Type",PurchHeader."No.");`
+  - Evidence: `AllObjects.txt:107` — `PurchHeader.GET(PurchHeader."Document Type",PurchHeader."No.");`
 - **commit** — IF (PurchSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784562` — `COMMIT;`
+  - Evidence: `AllObjects.txt:108` — `COMMIT;`
 - **record_filter** — CASE (PurchHeader."Document Type") = PurchHeader."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784566` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Quote");`
+  - Evidence: `AllObjects.txt:112` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Quote");`
 - **record_filter** — CASE (PurchHeader."Document Type") = PurchHeader."Document Type"::"Blanket Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784568` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Blanket");`
+  - Evidence: `AllObjects.txt:114` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Blanket");`
 - **record_filter** — CASE (PurchHeader."Document Type") = PurchHeader."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784570` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Order");`
+  - Evidence: `AllObjects.txt:116` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Order");`
 - **record_filter** — CASE (PurchHeader."Document Type") = PurchHeader."Document Type"::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784572` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Contract Quote");`
+  - Evidence: `AllObjects.txt:118` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Contract Quote");`
 - **exit** — CASE (PurchHeader."Document Type") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784574` — `EXIT;`
+  - Evidence: `AllObjects.txt:120` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784576` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:122` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784577` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:123` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784578-2784580` — `REPEAT
+  - Evidence: `AllObjects.txt:124-126` — `REPEAT
         REPORT.RUNMODAL(ReportSelection."Report ID",TRUE,FALSE,PurchHeader)
       UNTIL ReportSelection.NEXT = 0;`
 
@@ -312,31 +312,31 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784777` — `PurchHeaderArch.SETRANGE("No.",PurchHeaderArch."No.");`
+  - Evidence: `AllObjects.txt:323` — `PurchHeaderArch.SETRANGE("No.",PurchHeaderArch."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784778` — `PurchHeaderArch.SETRANGE("Doc. No. Occurrence",PurchHeaderArch."Doc. No. Occurrence");`
+  - Evidence: `AllObjects.txt:324` — `PurchHeaderArch.SETRANGE("Doc. No. Occurrence",PurchHeaderArch."Doc. No. Occurrence");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784779` — `PurchHeaderArch.SETRANGE("Version No.",PurchHeaderArch."Version No.");`
+  - Evidence: `AllObjects.txt:325` — `PurchHeaderArch.SETRANGE("Version No.",PurchHeaderArch."Version No.");`
 - **record_filter** — CASE (PurchHeaderArch."Document Type") = PurchHeaderArch."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784784` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Test Prepmt.");`
+  - Evidence: `AllObjects.txt:330` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Test Prepmt.");`
 - **record_filter** — CASE (PurchHeaderArch."Document Type") = PurchHeaderArch."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784785` — `PurchHeaderArch.SETRANGE("Document Type",PurchHeaderArch."Document Type"::Quote);`
+  - Evidence: `AllObjects.txt:331` — `PurchHeaderArch.SETRANGE("Document Type",PurchHeaderArch."Document Type"::Quote);`
 - **record_filter** — CASE (PurchHeaderArch."Document Type") = PurchHeaderArch."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784789` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Test Prepmt.");`
+  - Evidence: `AllObjects.txt:335` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Test Prepmt.");`
 - **record_filter** — CASE (PurchHeaderArch."Document Type") = PurchHeaderArch."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784790` — `PurchHeaderArch.SETRANGE("Document Type",PurchHeaderArch."Document Type"::Order);`
+  - Evidence: `AllObjects.txt:336` — `PurchHeaderArch.SETRANGE("Document Type",PurchHeaderArch."Document Type"::Order);`
 - **record_filter** — CASE (PurchHeaderArch."Document Type") = PurchHeaderArch."Document Type"::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784794` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Arch. Order");`
+  - Evidence: `AllObjects.txt:340` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Arch. Order");`
 - **record_filter** — CASE (PurchHeaderArch."Document Type") = PurchHeaderArch."Document Type"::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784795` — `PurchHeaderArch.SETRANGE("Document Type",PurchHeaderArch."Document Type"::"Return Order");`
+  - Evidence: `AllObjects.txt:341` — `PurchHeaderArch.SETRANGE("Document Type",PurchHeaderArch."Document Type"::"Return Order");`
 - **exit** — CASE (PurchHeaderArch."Document Type") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784798` — `EXIT;`
+  - Evidence: `AllObjects.txt:344` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784800` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:346` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784801` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:347` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784802-2784804` — `REPEAT
+  - Evidence: `AllObjects.txt:348-350` — `REPEAT
         REPORT.RUNMODAL(ReportSelection."Report ID",TRUE,FALSE,PurchHeaderArch)
       UNTIL ReportSelection.NEXT = 0;`
 
@@ -372,31 +372,31 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784744` — `SalesHeaderArch.SETRANGE("No.",SalesHeaderArch."No.");`
+  - Evidence: `AllObjects.txt:290` — `SalesHeaderArch.SETRANGE("No.",SalesHeaderArch."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784745` — `SalesHeaderArch.SETRANGE("Doc. No. Occurrence",SalesHeaderArch."Doc. No. Occurrence");`
+  - Evidence: `AllObjects.txt:291` — `SalesHeaderArch.SETRANGE("Doc. No. Occurrence",SalesHeaderArch."Doc. No. Occurrence");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784746` — `SalesHeaderArch.SETRANGE("Version No.",SalesHeaderArch."Version No.");`
+  - Evidence: `AllObjects.txt:292` — `SalesHeaderArch.SETRANGE("Version No.",SalesHeaderArch."Version No.");`
 - **record_filter** — CASE (SalesHeaderArch."Document Type") = SalesHeaderArch."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784750` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"Invt. Period Test");`
+  - Evidence: `AllObjects.txt:296` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"Invt. Period Test");`
 - **record_filter** — CASE (SalesHeaderArch."Document Type") = SalesHeaderArch."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784751` — `SalesHeaderArch.SETRANGE("Document Type",SalesHeaderArch."Document Type"::Quote);`
+  - Evidence: `AllObjects.txt:297` — `SalesHeaderArch.SETRANGE("Document Type",SalesHeaderArch."Document Type"::Quote);`
 - **record_filter** — CASE (SalesHeaderArch."Document Type") = SalesHeaderArch."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784755` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Shipment");`
+  - Evidence: `AllObjects.txt:301` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Shipment");`
 - **record_filter** — CASE (SalesHeaderArch."Document Type") = SalesHeaderArch."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784756` — `SalesHeaderArch.SETRANGE("Document Type",SalesHeaderArch."Document Type"::Order);`
+  - Evidence: `AllObjects.txt:302` — `SalesHeaderArch.SETRANGE("Document Type",SalesHeaderArch."Document Type"::Order);`
 - **record_filter** — CASE (SalesHeaderArch."Document Type") = SalesHeaderArch."Document Type"::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784760` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Arch. Quote");`
+  - Evidence: `AllObjects.txt:306` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Arch. Quote");`
 - **record_filter** — CASE (SalesHeaderArch."Document Type") = SalesHeaderArch."Document Type"::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784761` — `SalesHeaderArch.SETRANGE("Document Type",SalesHeaderArch."Document Type"::"Return Order");`
+  - Evidence: `AllObjects.txt:307` — `SalesHeaderArch.SETRANGE("Document Type",SalesHeaderArch."Document Type"::"Return Order");`
 - **exit** — CASE (SalesHeaderArch."Document Type") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784764` — `EXIT;`
+  - Evidence: `AllObjects.txt:310` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784766` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:312` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784767` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:313` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784768-2784770` — `REPEAT
+  - Evidence: `AllObjects.txt:314-316` — `REPEAT
         REPORT.RUNMODAL(ReportSelection."Report ID",TRUE,FALSE,SalesHeaderArch)
       UNTIL ReportSelection.NEXT = 0;`
 
@@ -434,37 +434,37 @@
 **Source-level effects by branch**
 
 - **exit** — IF (SalesHeader."Document Type" <> SalesHeader."Document Type"::Order) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784708` — `EXIT;`
+  - Evidence: `AllObjects.txt:254` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784710` — `SalesHeader.SETRANGE("No.",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:256` — `SalesHeader.SETRANGE("No.",SalesHeader."No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784711` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:257` — `SalesSetup.GET;`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784713` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:259` — `SalesLine.RESET;`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784714` — `SalesLine.SETRANGE("Document Type",SalesHeader."Document Type");`
+  - Evidence: `AllObjects.txt:260` — `SalesLine.SETRANGE("Document Type",SalesHeader."Document Type");`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784715` — `SalesLine.SETRANGE("Document No.",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:261` — `SalesLine.SETRANGE("Document No.",SalesHeader."No.");`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784716` — `SalesLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:262` — `SalesLine.FINDFIRST;`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784718` — `SalesHeader.GET(SalesHeader."Document Type",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:264` — `SalesHeader.GET(SalesHeader."Document Type",SalesHeader."No.");`
 - **commit** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784719` — `COMMIT;`
+  - Evidence: `AllObjects.txt:265` — `COMMIT;`
 - **record_filter** — CASE (Usage) = Usage::"Order Confirmation" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784724` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Order");`
+  - Evidence: `AllObjects.txt:270` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Order");`
 - **record_filter** — CASE (Usage) = Usage::"Work Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784726` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Return");`
+  - Evidence: `AllObjects.txt:272` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S.Return");`
 - **record_filter** — CASE (Usage) = Usage::"Pick Instruction" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784728` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S. Arch. Return Order");`
+  - Evidence: `AllObjects.txt:274` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"S. Arch. Return Order");`
 - **exit** — CASE (Usage) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784730` — `EXIT;`
+  - Evidence: `AllObjects.txt:276` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784733` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:279` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784734` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:280` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784735-2784737` — `REPEAT
+  - Evidence: `AllObjects.txt:281-283` — `REPEAT
         REPORT.RUNMODAL(ReportSelection."Report ID",GUIALLOWED,FALSE,SalesHeader)
       UNTIL ReportSelection.NEXT = 0;`
 
@@ -489,21 +489,21 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784628` — `ServiceContract.SETRANGE("Contract No.",ServiceContract."Contract No.");`
+  - Evidence: `AllObjects.txt:174` — `ServiceContract.SETRANGE("Contract No.",ServiceContract."Contract No.");`
 - **record_filter** — CASE (ServiceContract."Contract Type") = ServiceContract."Contract Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784631` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Quote");`
+  - Evidence: `AllObjects.txt:177` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Quote");`
 - **record_filter** — CASE (ServiceContract."Contract Type") = ServiceContract."Contract Type"::Contract (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784633` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Order");`
+  - Evidence: `AllObjects.txt:179` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"SM.Order");`
 - **exit** — CASE (ServiceContract."Contract Type") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784635` — `EXIT;`
+  - Evidence: `AllObjects.txt:181` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784638` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:184` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **object_run** — IF (ReportSelection.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784640-2784642` — `REPEAT
+  - Evidence: `AllObjects.txt:186-188` — `REPEAT
           REPORT.RUNMODAL(ReportSelection."Report ID",TRUE,FALSE,ServiceContract)
         UNTIL ReportSelection.NEXT = 0;`
 - **error** — IF (ReportSelection.FIND('-')) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784644` — `ERROR(Text001,ReportSelection.TABLECAPTION,FORMAT(ServiceContract."Contract Type"),ServiceContract."Contract No.");`
+  - Evidence: `AllObjects.txt:190` — `ERROR(Text001,ReportSelection.TABLECAPTION,FORMAT(ServiceContract."Contract Type"),ServiceContract."Contract No.");`
 
 ---
 
@@ -528,38 +528,38 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784651` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:197` — `SalesSetup.GET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784652` — `ServiceHeader.SETRANGE("No.",ServiceHeader."No.");`
+  - Evidence: `AllObjects.txt:198` — `ServiceHeader.SETRANGE("No.",ServiceHeader."No.");`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784654` — `ServLine.RESET;`
+  - Evidence: `AllObjects.txt:200` — `ServLine.RESET;`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784655` — `ServLine.SETRANGE("Document Type",ServiceHeader."Document Type");`
+  - Evidence: `AllObjects.txt:201` — `ServLine.SETRANGE("Document Type",ServiceHeader."Document Type");`
 - **record_filter** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784656` — `ServLine.SETRANGE("Document No.",ServiceHeader."No.");`
+  - Evidence: `AllObjects.txt:202` — `ServLine.SETRANGE("Document No.",ServiceHeader."No.");`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784657` — `ServLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:203` — `ServLine.FINDFIRST;`
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784659` — `ServiceHeader.GET(ServiceHeader."Document Type",ServiceHeader."No.");`
+  - Evidence: `AllObjects.txt:205` — `ServiceHeader.GET(ServiceHeader."Document Type",ServiceHeader."No.");`
 - **commit** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784660` — `COMMIT;`
+  - Evidence: `AllObjects.txt:206` — `COMMIT;`
 - **record_filter** — CASE (ServiceHeader."Document Type") = ServiceHeader."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784664` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv4);`
+  - Evidence: `AllObjects.txt:210` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv4);`
 - **record_filter** — CASE (ServiceHeader."Document Type") = ServiceHeader."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784666` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv5);`
+  - Evidence: `AllObjects.txt:212` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv5);`
 - **record_filter** — CASE (ServiceHeader."Document Type") = ServiceHeader."Document Type"::Invoice (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784668` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv6);`
+  - Evidence: `AllObjects.txt:214` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv6);`
 - **record_filter** — CASE (ServiceHeader."Document Type") = ServiceHeader."Document Type"::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784670` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv7);`
+  - Evidence: `AllObjects.txt:216` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv7);`
 - **exit** — CASE (ServiceHeader."Document Type") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784672` — `EXIT;`
+  - Evidence: `AllObjects.txt:218` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784674` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:220` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **object_run** — IF (ReportSelection.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784676-2784677` — `REPEAT
+  - Evidence: `AllObjects.txt:222-223` — `REPEAT
           REPORT.RUNMODAL(ReportSelection."Report ID",TRUE,FALSE,ServiceHeader);`
 - **error** — IF (ReportSelection.FIND('-')) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784680` — `ERROR(Text002,ReportSelection.FIELDCAPTION("Report ID"),ServiceHeader.TABLECAPTION,ReportSelection.TABLECAPTION);`
+  - Evidence: `AllObjects.txt:226` — `ERROR(Text002,ReportSelection.FIELDCAPTION("Report ID"),ServiceHeader.TABLECAPTION,ReportSelection.TABLECAPTION);`
 
 ---
 
@@ -582,15 +582,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784615` — `TransHeader.SETRANGE("No.",TransHeader."No.");`
+  - Evidence: `AllObjects.txt:161` — `TransHeader.SETRANGE("No.",TransHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784616` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv1);`
+  - Evidence: `AllObjects.txt:162` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::Inv1);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784617` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:163` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784618` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:164` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784619-2784621` — `REPEAT
+  - Evidence: `AllObjects.txt:165-167` — `REPEAT
         REPORT.RUNMODAL(ReportSelection."Report ID",TRUE,FALSE,TransHeader)
       UNTIL ReportSelection.NEXT = 0;`
 
@@ -608,9 +608,9 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT EXISTS(ServerAttachmentFilePath)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784544` — `ERROR(ServerSaveAsPdfFailedErr);`
+  - Evidence: `AllObjects.txt:90` — `ERROR(ServerSaveAsPdfFailedErr);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2784546` — `EXIT(ServerAttachmentFilePath);`
+  - Evidence: `AllObjects.txt:92` — `EXIT(ServerAttachmentFilePath);`
 
 ---
 
@@ -663,7 +663,7 @@
 ### Codeunit 229.DoPrintSalesHeader
 
 IF condition: SalesSetup."Calc. Inv. Discount"
-- Source: AllObjects.txt:2784503
+- Source: AllObjects.txt:49
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Calc. Inv. Discount [Field 24, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -671,7 +671,7 @@ IF condition: SalesSetup."Calc. Inv. Discount"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: SalesHeader."Document Type"
-- Source: AllObjects.txt:2784512
+- Source: AllObjects.txt:58
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -680,7 +680,7 @@ CASE condition: SalesHeader."Document Type"
 ### Codeunit 229.DoPrintSalesHeaderWithSCIT
 
 IF condition: SalesSetup."Calc. Inv. Discount"
-- Source: AllObjects.txt:2784820
+- Source: AllObjects.txt:366
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Calc. Inv. Discount [Field 24, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -688,7 +688,7 @@ IF condition: SalesSetup."Calc. Inv. Discount"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SendAsEmail
-- Source: AllObjects.txt:2784829
+- Source: AllObjects.txt:375
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesSetup."Calc. Inv. Discount") = True
     - Unresolved incoming values: SendAsEmail
@@ -699,7 +699,7 @@ IF condition: SendAsEmail
 ### Codeunit 229.PrintAsmHeader
 
 CASE condition: AsmHeader."Document Type"
-- Source: AllObjects.txt:2784688
+- Source: AllObjects.txt:234
 - Table field references:
   - AsmHeader -> Table 900 (Assembly Header).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -708,7 +708,7 @@ CASE condition: AsmHeader."Document Type"
 ### Codeunit 229.PrintPurchHeader
 
 IF condition: PurchSetup."Calc. Inv. Discount"
-- Source: AllObjects.txt:2784555
+- Source: AllObjects.txt:101
 - Table field references:
   - PurchSetup -> Table 312 (Purchases & Payables Setup).Calc. Inv. Discount [Field 20, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -716,7 +716,7 @@ IF condition: PurchSetup."Calc. Inv. Discount"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: PurchHeader."Document Type"
-- Source: AllObjects.txt:2784564
+- Source: AllObjects.txt:110
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -725,7 +725,7 @@ CASE condition: PurchHeader."Document Type"
 ### Codeunit 229.PrintPurchHeaderArch
 
 CASE condition: PurchHeaderArch."Document Type"
-- Source: AllObjects.txt:2784781
+- Source: AllObjects.txt:327
 - Table field references:
   - PurchHeaderArch -> Table 5109 (Purchase Header Archive).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -734,7 +734,7 @@ CASE condition: PurchHeaderArch."Document Type"
 ### Codeunit 229.PrintSalesHeaderArch
 
 CASE condition: SalesHeaderArch."Document Type"
-- Source: AllObjects.txt:2784747
+- Source: AllObjects.txt:293
 - Table field references:
   - SalesHeaderArch -> Table 5107 (Sales Header Archive).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -743,7 +743,7 @@ CASE condition: SalesHeaderArch."Document Type"
 ### Codeunit 229.PrintSalesOrder
 
 IF condition: SalesHeader."Document Type" <> SalesHeader."Document Type"::Order
-- Source: AllObjects.txt:2784707
+- Source: AllObjects.txt:253
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -752,7 +752,7 @@ IF condition: SalesHeader."Document Type" <> SalesHeader."Document Type"::Order
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesSetup."Calc. Inv. Discount"
-- Source: AllObjects.txt:2784712
+- Source: AllObjects.txt:258
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Calc. Inv. Discount [Field 24, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -763,21 +763,21 @@ IF condition: SalesSetup."Calc. Inv. Discount"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Usage
-- Source: AllObjects.txt:2784722
+- Source: AllObjects.txt:268
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 229.PrintServiceContract
 
 CASE condition: ServiceContract."Contract Type"
-- Source: AllObjects.txt:2784629
+- Source: AllObjects.txt:175
 - Table field references:
   - ServiceContract -> Table 5965 (Service Contract Header).Contract Type [Field 2, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReportSelection.FIND('-')
-- Source: AllObjects.txt:2784639
+- Source: AllObjects.txt:185
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE ServiceContract."Contract Type" IN (ServiceContract."Contract Type"::Quote)
   - Incoming path 2: CASE ServiceContract."Contract Type" IN (ServiceContract."Contract Type"::Contract)
@@ -787,7 +787,7 @@ IF condition: ReportSelection.FIND('-')
 ### Codeunit 229.PrintServiceHeader
 
 IF condition: SalesSetup."Calc. Inv. Discount"
-- Source: AllObjects.txt:2784653
+- Source: AllObjects.txt:199
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Calc. Inv. Discount [Field 24, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -795,14 +795,14 @@ IF condition: SalesSetup."Calc. Inv. Discount"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ServiceHeader."Document Type"
-- Source: AllObjects.txt:2784662
+- Source: AllObjects.txt:208
 - Table field references:
   - ServiceHeader -> Table 5900 (Service Header).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReportSelection.FIND('-')
-- Source: AllObjects.txt:2784675
+- Source: AllObjects.txt:221
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesSetup."Calc. Inv. Discount") = True -> CASE ServiceHeader."Document Type" IN (ServiceHeader."Document Type"::Quote)
   - Incoming path 2: IF (SalesSetup."Calc. Inv. Discount") = True -> CASE ServiceHeader."Document Type" IN (ServiceHeader."Document Type"::Order)
@@ -813,7 +813,7 @@ IF condition: ReportSelection.FIND('-')
 ### Codeunit 229.SaveSalesHeaderReportAsPdf
 
 IF condition: NOT EXISTS(ServerAttachmentFilePath)
-- Source: AllObjects.txt:2784543
+- Source: AllObjects.txt:89
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ServerAttachmentFilePath
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -821,13 +821,13 @@ IF condition: NOT EXISTS(ServerAttachmentFilePath)
 ### Codeunit 419.CreateFileNameWithExtension
 
 IF condition: Extension <> ''
-- Source: AllObjects.txt:2804139
+- Source: AllObjects.txt:690
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Extension
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Extension[1] <> '.'
-- Source: AllObjects.txt:2804140
+- Source: AllObjects.txt:691
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Extension <> '') = True
     - Unresolved incoming values: Extension

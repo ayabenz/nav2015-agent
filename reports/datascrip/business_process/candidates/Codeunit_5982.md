@@ -48,11 +48,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Selection = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918423` — `EXIT;`
+  - Evidence: `AllObjects.txt:55` — `EXIT;`
 - **exit** — IF (NOT CONFIRM(Text001,FALSE,"Document Type")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918430` — `EXIT;`
+  - Evidence: `AllObjects.txt:62` — `EXIT;`
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918434` — `COMMIT;`
+  - Evidence: `AllObjects.txt:66` — `COMMIT;`
 
 ---
 
@@ -115,20 +115,20 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918478` — `ReportSelection.RESET;`
+  - Evidence: `AllObjects.txt:110` — `ReportSelection.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918479` — `ReportSelection.SETRANGE(Usage,ReportUsage);`
+  - Evidence: `AllObjects.txt:111` — `ReportSelection.SETRANGE(Usage,ReportUsage);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918480` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:112` — `ReportSelection.FIND('-');`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918481-2918482` — `REPEAT
+  - Evidence: `AllObjects.txt:113-114` — `REPEAT
         ReportSelection.TESTFIELD("Report ID");`
 - **object_run** — CASE (ReportUsage) = ReportSelection.Usage::Inv6 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918485` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ServInvHeader);`
+  - Evidence: `AllObjects.txt:117` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ServInvHeader);`
 - **object_run** — CASE (ReportUsage) = ReportSelection.Usage::Inv7 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918487` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ServCrMemoHeader);`
+  - Evidence: `AllObjects.txt:119` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ServCrMemoHeader);`
 - **object_run** — CASE (ReportUsage) = ReportSelection.Usage::"S.Shipment" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918489` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ServShptHeader);`
+  - Evidence: `AllObjects.txt:121` — `REPORT.RUN(ReportSelection."Report ID",FALSE,FALSE,ServShptHeader);`
 
 ---
 
@@ -151,17 +151,17 @@
 **Source-level effects by branch**
 
 - **record_validation** — IF (PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2917903` — `ServiceHeader.VALIDATE("Currency Code");`
+  - Evidence: `AllObjects.txt:85` — `ServiceHeader.VALIDATE("Currency Code");`
 - **record_validation** — IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2917906` — `ServiceHeader.VALIDATE("Document Date",PostingDate);`
+  - Evidence: `AllObjects.txt:88` — `ServiceHeader.VALIDATE("Document Date",PostingDate);`
 - **record_lookup** — IF (Ship) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2917937` — `WhseShip := NOT TempWarehouseShipmentHeader.ISEMPTY;`
+  - Evidence: `AllObjects.txt:119` — `WhseShip := NOT TempWarehouseShipmentHeader.ISEMPTY;`
 - **record_lookup** — IF (WhseShip) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2917946` — `WarehouseShipmentHeader.GET(TempWarehouseShipmentHeader."No.");`
+  - Evidence: `AllObjects.txt:128` — `WarehouseShipmentHeader.GET(TempWarehouseShipmentHeader."No.");`
 - **record_lookup** — IF (WhseShip) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2917966` — `WarehouseShipmentLine.GET(TempWarehouseShipmentLine."No.",TempWarehouseShipmentLine."Line No.");`
+  - Evidence: `AllObjects.txt:148` — `WarehouseShipmentLine.GET(TempWarehouseShipmentLine."No.",TempWarehouseShipmentLine."Line No.");`
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2917979` — `COMMIT;`
+  - Evidence: `AllObjects.txt:161` — `COMMIT;`
 
 ---
 
@@ -183,13 +183,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2800910` — `AnalysisView2.SETRANGE(Blocked,FALSE);`
+  - Evidence: `AllObjects.txt:97` — `AnalysisView2.SETRANGE(Blocked,FALSE);`
 - **record_filter** — IF (DirectlyFromPosting) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2800912` — `AnalysisView2.SETRANGE("Update on Posting",TRUE);`
+  - Evidence: `AllObjects.txt:99` — `AnalysisView2.SETRANGE("Update on Posting",TRUE);`
 - **exit** — IF (AnalysisView2.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2800915` — `EXIT;`
+  - Evidence: `AllObjects.txt:102` — `EXIT;`
 - **record_filter** — IF (DirectlyFromPosting) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2800920` — `AnalysisView2.SETFILTER("Last Entry No.",'<%1',LastGLEntryNo);`
+  - Evidence: `AllObjects.txt:107` — `AnalysisView2.SETFILTER("Last Entry No.",'<%1',LastGLEntryNo);`
 
 ---
 
@@ -214,19 +214,19 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT WhseShptHeader."Create Posted Header") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888639` — `PostedWhseShptHeader.GET(WhseShptHeader."Last Shipping No.");`
+  - Evidence: `AllObjects.txt:593` — `PostedWhseShptHeader.GET(WhseShptHeader."Last Shipping No.");`
 - **exit** — IF (NOT WhseShptHeader."Create Posted Header") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888640` — `EXIT;`
+  - Evidence: `AllObjects.txt:594` — `EXIT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888701` — `PostedWhseShptHeader.INSERT;`
+  - Evidence: `AllObjects.txt:655` — `PostedWhseShptHeader.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888703` — `WhseComment.SETRANGE("Table Name",WhseComment."Table Name"::"Whse. Shipment");`
+  - Evidence: `AllObjects.txt:657` — `WhseComment.SETRANGE("Table Name",WhseComment."Table Name"::"Whse. Shipment");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888704` — `WhseComment.SETRANGE(Type,WhseComment.Type::" ");`
+  - Evidence: `AllObjects.txt:658` — `WhseComment.SETRANGE(Type,WhseComment.Type::" ");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888705` — `WhseComment.SETRANGE("No.",WhseShptHeader."No.");`
+  - Evidence: `AllObjects.txt:659` — `WhseComment.SETRANGE("No.",WhseShptHeader."No.");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888712` — `WhseComment2.INSERT;`
+  - Evidence: `AllObjects.txt:666` — `WhseComment2.INSERT;`
 
 ---
 
@@ -261,22 +261,22 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888579-2888582` — `WITH WhseShptLineBuf DO
+  - Evidence: `AllObjects.txt:533-536` — `WITH WhseShptLineBuf DO
         IF FIND('-') THEN BEGIN
           REPEAT
             WhseShptLine2.GET("No.","Line No.");`
 - **record_write** — IF ("Qty. Outstanding" = "Qty. to Ship") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888584` — `WhseShptLine2.DELETE`
+  - Evidence: `AllObjects.txt:538` — `WhseShptLine2.DELETE`
 - **record_validation** — IF ("Qty. Outstanding" = "Qty. to Ship") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888587` — `WhseShptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Ship");`
+  - Evidence: `AllObjects.txt:541` — `WhseShptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Ship");`
 - **record_write** — IF ("Qty. Outstanding" = "Qty. to Ship") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888591` — `WhseShptLine2.MODIFY;`
+  - Evidence: `AllObjects.txt:545` — `WhseShptLine2.MODIFY;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888597` — `WhseShptLine2.SETRANGE("No.",WhseShptHeaderParam."No.");`
+  - Evidence: `AllObjects.txt:551` — `WhseShptLine2.SETRANGE("No.",WhseShptHeaderParam."No.");`
 - **record_write** — IF (NOT WhseShptLine2.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888600` — `WhseShptHeaderParam.DELETE;`
+  - Evidence: `AllObjects.txt:554` — `WhseShptHeaderParam.DELETE;`
 - **record_write** — IF (NOT WhseShptLine2.FINDFIRST) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2888608` — `WhseShptHeaderParam.MODIFY;`
+  - Evidence: `AllObjects.txt:562` — `WhseShptHeaderParam.MODIFY;`
 
 ---
 
@@ -299,21 +299,21 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2889503-2889505` — `WITH ServiceHeader DO BEGIN
+  - Evidence: `AllObjects.txt:29-31` — `WITH ServiceHeader DO BEGIN
         IF "Document Type" <> "Document Type"::Order THEN
           EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2889508` — `ServiceLine.SETCURRENTKEY("Document Type","Document No.","Location Code");`
+  - Evidence: `AllObjects.txt:34` — `ServiceLine.SETCURRENTKEY("Document Type","Document No.","Location Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2889509` — `ServiceLine.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:35` — `ServiceLine.SETRANGE("Document Type","Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2889510` — `ServiceLine.SETRANGE("Document No.","No.");`
+  - Evidence: `AllObjects.txt:36` — `ServiceLine.SETRANGE("Document No.","No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2889511` — `ServiceLine.SETRANGE(Type,ServiceLine.Type::Item);`
+  - Evidence: `AllObjects.txt:37` — `ServiceLine.SETRANGE(Type,ServiceLine.Type::Item);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2889512` — `ServiceLine.SETRANGE("Job No.",'');`
+  - Evidence: `AllObjects.txt:38` — `ServiceLine.SETRANGE("Job No.",'');`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2889532` — `WhseRqst.DELETEALL(TRUE);`
+  - Evidence: `AllObjects.txt:58` — `WhseRqst.DELETEALL(TRUE);`
 
 ---
 
@@ -329,11 +329,11 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918232` — `TempTrackingSpecification.DELETEALL;`
+  - Evidence: `AllObjects.txt:414` — `TempTrackingSpecification.DELETEALL;`
 - **exit** — IF (NOT FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918241` — `EXIT;`
+  - Evidence: `AllObjects.txt:423` — `EXIT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918245` — `TempTrackingSpecification.INSERT;`
+  - Evidence: `AllObjects.txt:427` — `TempTrackingSpecification.INSERT;`
 
 ---
 
@@ -358,36 +358,36 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918201` — `TempWarehouseShipmentHeader.DELETEALL;`
+  - Evidence: `AllObjects.txt:383` — `TempWarehouseShipmentHeader.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918202` — `TempWarehouseShipmentLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:384` — `TempWarehouseShipmentLine.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918203` — `TempReservationEntry.DELETEALL;`
+  - Evidence: `AllObjects.txt:385` — `TempReservationEntry.DELETEALL;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918204` — `ServiceLine.SETRANGE("Document Type",ServiceHeader."Document Type");`
+  - Evidence: `AllObjects.txt:386` — `ServiceLine.SETRANGE("Document Type",ServiceHeader."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918205` — `ServiceLine.SETRANGE("Document No.",ServiceHeader."No.");`
+  - Evidence: `AllObjects.txt:387` — `ServiceLine.SETRANGE("Document No.",ServiceHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918206` — `ServiceLine.SETRANGE(Type,ServiceLine.Type::Item);`
+  - Evidence: `AllObjects.txt:388` — `ServiceLine.SETRANGE(Type,ServiceLine.Type::Item);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918207` — `ServiceLine.SETFILTER("Qty. to Ship",'<>%1',0);`
+  - Evidence: `AllObjects.txt:389` — `ServiceLine.SETFILTER("Qty. to Ship",'<>%1',0);`
 - **exit** — IF (NOT ServiceLine.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918209` — `EXIT;`
+  - Evidence: `AllObjects.txt:391` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918210` — `WarehouseShipmentLineLocal.SETCURRENTKEY("Source Type","Source Subtype","Source No.","Source Line No.");`
+  - Evidence: `AllObjects.txt:392` — `WarehouseShipmentLineLocal.SETCURRENTKEY("Source Type","Source Subtype","Source No.","Source Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918211` — `WarehouseShipmentLineLocal.SETRANGE("Source Type",DATABASE::"Service Line");`
+  - Evidence: `AllObjects.txt:393` — `WarehouseShipmentLineLocal.SETRANGE("Source Type",DATABASE::"Service Line");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918212` — `WarehouseShipmentLineLocal.SETRANGE("Source Subtype",ServiceHeader."Document Type");`
+  - Evidence: `AllObjects.txt:394` — `WarehouseShipmentLineLocal.SETRANGE("Source Subtype",ServiceHeader."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918213` — `WarehouseShipmentLineLocal.SETRANGE("Source No.",ServiceHeader."No.");`
+  - Evidence: `AllObjects.txt:395` — `WarehouseShipmentLineLocal.SETRANGE("Source No.",ServiceHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918214-2918215` — `REPEAT
+  - Evidence: `AllObjects.txt:396-397` — `REPEAT
         WarehouseShipmentLineLocal.SETRANGE("Source Line No.",ServiceLine."Line No.");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918220` — `TempWarehouseShipmentLine.INSERT;`
+  - Evidence: `AllObjects.txt:402` — `TempWarehouseShipmentLine.INSERT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918222` — `WarehouseShipmentHeaderLocal.GET(WarehouseShipmentLineLocal."No.");`
+  - Evidence: `AllObjects.txt:404` — `WarehouseShipmentHeaderLocal.GET(WarehouseShipmentLineLocal."No.");`
 
 ---
 
@@ -432,7 +432,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2918155` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:337` — `GLSetup.GET;`
 
 ---
 
@@ -448,7 +448,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (SalesSetup."Calc. Inv. Discount") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920524` — `ServLine.FIND('-');`
+  - Evidence: `AllObjects.txt:120` — `ServLine.FIND('-');`
 
 ---
 
@@ -471,7 +471,7 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921668` — `ServLine.RESET;`
+  - Evidence: `AllObjects.txt:1264` — `ServLine.RESET;`
 
 ---
 
@@ -506,17 +506,17 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920557` — `TempVATAmountLineRemainder.DELETEALL;`
+  - Evidence: `AllObjects.txt:153` — `TempVATAmountLineRemainder.DELETEALL;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920566` — `ServLine.RESET;`
+  - Evidence: `AllObjects.txt:162` — `ServLine.RESET;`
 - **record_filter** — IF (Consume AND ("Document Type" = "Document Type"::Order)) THEN → IF (ServPostingJnlsMgt.PostJobJnlLine(ServHeader,ServLine,RemQtyToBeConsumed,ItemLedgShptEntryNo)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920757` — `ServLedgEntry.RESET;`
+  - Evidence: `AllObjects.txt:353` — `ServLedgEntry.RESET;`
 - **record_lookup** — IF (Consume AND ("Document Type" = "Document Type"::Order)) THEN → IF (ServPostingJnlsMgt.PostJobJnlLine(ServHeader,ServLine,RemQtyToBeConsumed,ItemLedgShptEntryNo)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920758` — `ServLedgEntry.GET(NextServLedgerEntryNo - 1);`
+  - Evidence: `AllObjects.txt:354` — `ServLedgEntry.GET(NextServLedgerEntryNo - 1);`
 - **record_write** — IF (Consume AND ("Document Type" = "Document Type"::Order)) THEN → IF (ServPostingJnlsMgt.PostJobJnlLine(ServHeader,ServLine,RemQtyToBeConsumed,ItemLedgShptEntryNo)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920760` — `ServLedgEntry.MODIFY;`
+  - Evidence: `AllObjects.txt:356` — `ServLedgEntry.MODIFY;`
 - **record_write** — IF ((Type <> Type::" ") AND ("Qty. to Invoice" <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920776` — `TempDimBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:372` — `TempDimBuf.DELETEALL;`
 
 ---
 
@@ -532,7 +532,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921192` — `ServCrMemoHeader.INSERT;`
+  - Evidence: `AllObjects.txt:788` — `ServCrMemoHeader.INSERT;`
 
 ---
 
@@ -548,7 +548,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921137` — `ServInvHeader.INSERT;`
+  - Evidence: `AllObjects.txt:733` — `ServInvHeader.INSERT;`
 
 ---
 
@@ -570,22 +570,22 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2920997` — `ServShptHeader.INSERT;`
+  - Evidence: `AllObjects.txt:593` — `ServShptHeader.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921009` — `ServItemLine.RESET;`
+  - Evidence: `AllObjects.txt:605` — `ServItemLine.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921015` — `ServShptItemLine.INSERT;`
+  - Evidence: `AllObjects.txt:611` — `ServShptItemLine.INSERT;`
 - **record_filter** — IF ((ServItemLine."Contract No." <> '') AND (ServItemLine."Contract Line No." <> 0) AND
                  ("Contract No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921021` — `ServLine.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:617` — `ServLine.SETRANGE("Document Type","Document Type");`
 - **record_filter** — IF ((ServItemLine."Contract No." <> '') AND (ServItemLine."Contract Line No." <> 0) AND
                  ("Contract No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921022` — `ServLine.SETRANGE("Document No.","No.");`
+  - Evidence: `AllObjects.txt:618` — `ServLine.SETRANGE("Document No.","No.");`
 - **record_filter** — IF ((ServItemLine."Contract No." <> '') AND (ServItemLine."Contract Line No." <> 0) AND
                  ("Contract No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921023` — `ServLine.SETFILTER("Quantity Shipped",'>%1',0);`
+  - Evidence: `AllObjects.txt:619` — `ServLine.SETFILTER("Quantity Shipped",'>%1',0);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921034` — `ServShptItemLine.INSERT;`
+  - Evidence: `AllObjects.txt:630` — `ServShptItemLine.INSERT;`
 
 ---
 
@@ -612,7 +612,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2921840` — `EXIT(ModifyHeader);`
+  - Evidence: `AllObjects.txt:1436` — `EXIT(ModifyHeader);`
 
 ---
 
@@ -645,13 +645,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2942063` — `ItemAnalysisView2.SETRANGE(Blocked,FALSE);`
+  - Evidence: `AllObjects.txt:93` — `ItemAnalysisView2.SETRANGE(Blocked,FALSE);`
 - **record_filter** — IF (DirectlyFromPosting) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2942065` — `ItemAnalysisView2.SETRANGE("Update on Posting",TRUE);`
+  - Evidence: `AllObjects.txt:95` — `ItemAnalysisView2.SETRANGE("Update on Posting",TRUE);`
 - **exit** — IF (ItemAnalysisView2.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2942068` — `EXIT;`
+  - Evidence: `AllObjects.txt:98` — `EXIT;`
 - **record_filter** — IF (DirectlyFromPosting) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2942073` — `ItemAnalysisView2.SETFILTER("Last Entry No.",'<%1',LastValueEntryNo);`
+  - Evidence: `AllObjects.txt:103` — `ItemAnalysisView2.SETFILTER("Last Entry No.",'<%1',LastValueEntryNo);`
 
 ---
 
@@ -675,19 +675,19 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE (SalesDocType) = SalesDocType::Invoice (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:173199` — `ServDocReg.SETCURRENTKEY("Destination Document Type","Destination Document No.");`
+  - Evidence: `AllObjects.txt:85` — `ServDocReg.SETCURRENTKEY("Destination Document Type","Destination Document No.");`
 - **record_filter** — CASE (SalesDocType) = SalesDocType::Invoice (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:173200` — `ServDocReg.SETRANGE("Destination Document Type",ServDocReg."Destination Document Type"::Invoice);`
+  - Evidence: `AllObjects.txt:86` — `ServDocReg.SETRANGE("Destination Document Type",ServDocReg."Destination Document Type"::Invoice);`
 - **record_filter** — CASE (SalesDocType) = SalesDocType::Invoice (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:173201` — `ServDocReg.SETRANGE("Destination Document No.",SalesDocNo);`
+  - Evidence: `AllObjects.txt:87` — `ServDocReg.SETRANGE("Destination Document No.",SalesDocNo);`
 - **record_filter** — CASE (SalesDocType) = SalesDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:173219` — `ServDocReg.SETCURRENTKEY("Destination Document Type","Destination Document No.");`
+  - Evidence: `AllObjects.txt:105` — `ServDocReg.SETCURRENTKEY("Destination Document Type","Destination Document No.");`
 - **record_filter** — CASE (SalesDocType) = SalesDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:173220` — `ServDocReg.SETRANGE("Destination Document Type",ServDocReg."Destination Document Type"::"Credit Memo");`
+  - Evidence: `AllObjects.txt:106` — `ServDocReg.SETRANGE("Destination Document Type",ServDocReg."Destination Document Type"::"Credit Memo");`
 - **record_filter** — CASE (SalesDocType) = SalesDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:173221` — `ServDocReg.SETRANGE("Destination Document No.",SalesDocNo);`
+  - Evidence: `AllObjects.txt:107` — `ServDocReg.SETRANGE("Destination Document No.",SalesDocNo);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:173238` — `EXIT(ServTable <> 0)`
+  - Evidence: `AllObjects.txt:124` — `EXIT(ServTable <> 0)`
 
 ---
 
@@ -696,13 +696,13 @@
 ### Codeunit 5982.Code
 
 IF condition: Selection = 0
-- Source: AllObjects.txt:2918422
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Selection
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CONFIRM(Text001,FALSE,"Document Type")
-- Source: AllObjects.txt:2918429
+- Source: AllObjects.txt:61
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Selection = 0) = True
     - Unresolved incoming values: Text001
@@ -713,7 +713,7 @@ IF condition: NOT CONFIRM(Text001,FALSE,"Document Type")
 ### Codeunit 5982.GetReport
 
 IF condition: Invoice
-- Source: AllObjects.txt:2918449
+- Source: AllObjects.txt:81
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -721,14 +721,14 @@ IF condition: Invoice
 ### Codeunit 5982.PrintReport
 
 CASE condition: ReportUsage
-- Source: AllObjects.txt:2918483
+- Source: AllObjects.txt:115
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5980.PostWithLines
 
 IF condition: PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))
-- Source: AllObjects.txt:2917901
+- Source: AllObjects.txt:83
 - Table field references:
   - ServiceHeader -> Table 5900 (Service Header).Posting Date [Field 20, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -736,7 +736,7 @@ IF condition: PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posti
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))
-- Source: AllObjects.txt:2917905
+- Source: AllObjects.txt:87
 - Table field references:
   - ServiceHeader -> Table 5900 (Service Header).Document Date [Field 99, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -747,7 +747,7 @@ IF condition: PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Docu
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServDocumentsMgt.SetNoSeries(ServiceHeader)
-- Source: AllObjects.txt:2917916
+- Source: AllObjects.txt:98
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))) = True -> IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) = True
     - Unresolved incoming values: ServiceHeader
@@ -759,7 +759,7 @@ IF condition: ServDocumentsMgt.SetNoSeries(ServiceHeader)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ship
-- Source: AllObjects.txt:2917935
+- Source: AllObjects.txt:117
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))) = True -> IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) = True -> IF (ServDocumentsMgt.SetNoSeries(ServiceHeader)) = True
     - Unresolved incoming values: Ship
@@ -771,7 +771,7 @@ IF condition: Ship
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice
-- Source: AllObjects.txt:2917939
+- Source: AllObjects.txt:121
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))) = True -> IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) = True -> IF (ServDocumentsMgt.SetNoSeries(ServiceHeader)) = True -> IF (Ship) = True
     - Unresolved incoming values: Invoice
@@ -783,7 +783,7 @@ IF condition: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]
-- Source: AllObjects.txt:2917940
+- Source: AllObjects.txt:122
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))) = True -> IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) = True -> IF (ServDocumentsMgt.SetNoSeries(ServiceHeader)) = True -> IF (Ship) = True -> IF (Invoice) = True
   - Incoming path 2: IF (PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))) = False -> IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) = True -> IF (ServDocumentsMgt.SetNoSeries(ServiceHeader)) = True -> IF (Ship) = True -> IF (Invoice) = True
@@ -792,7 +792,7 @@ IF condition: "Document Type" IN ["Document Type"::Order,"Document Type"::Invoic
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WhseShip
-- Source: AllObjects.txt:2917945
+- Source: AllObjects.txt:127
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PostingDateExists AND (ReplacePostingDate OR (ServiceHeader."Posting Date" = 0D))) = True -> IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) = True -> IF (ServDocumentsMgt.SetNoSeries(ServiceHeader)) = True -> IF (Ship) = True -> IF (Invoice) = True -> IF ("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) = True
     - Unresolved incoming values: WhseShip
@@ -804,7 +804,7 @@ IF condition: WhseShip
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WhseShip
-- Source: AllObjects.txt:2917962
+- Source: AllObjects.txt:144
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PostingDateExists AND (ReplaceDocumentDate OR (ServiceHeader."Document Date" = 0D))) = True -> IF (ServDocumentsMgt.SetNoSeries(ServiceHeader)) = True -> IF (Ship) = True -> IF (Invoice) = True -> IF ("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) = True -> IF (WhseShip) = True
     - Unresolved incoming values: WhseShip
@@ -816,7 +816,7 @@ IF condition: WhseShip
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempWarehouseShipmentLine.FINDSET
-- Source: AllObjects.txt:2917963
+- Source: AllObjects.txt:145
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServDocumentsMgt.SetNoSeries(ServiceHeader)) = True -> IF (Ship) = True -> IF (Invoice) = True -> IF ("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) = True -> IF (WhseShip) = True -> IF (WhseShip) = True
     - Unresolved incoming values: TempWarehouseShipmentLine.FINDSET
@@ -828,7 +828,7 @@ IF condition: TempWarehouseShipmentLine.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WarehouseShipmentHeaderLocal.GET(WarehouseShipmentHeader."No.")
-- Source: AllObjects.txt:2917970
+- Source: AllObjects.txt:152
 - Table field references:
   - WarehouseShipmentHeader -> Table 7320 (Warehouse Shipment Header).No. [Field 1, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -842,7 +842,7 @@ IF condition: WarehouseShipmentHeaderLocal.GET(WarehouseShipmentHeader."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WhseShip
-- Source: AllObjects.txt:2917977
+- Source: AllObjects.txt:159
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (WarehouseShipmentHeaderLocal.GET(WarehouseShipmentHeader."No.")) = True -> CASE  -> CASE 
     - Unresolved incoming values: WhseShip
@@ -856,13 +856,13 @@ IF condition: WhseShip
 ### Codeunit 410.UpdateAll
 
 IF condition: DirectlyFromPosting
-- Source: AllObjects.txt:2800911
+- Source: AllObjects.txt:98
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DirectlyFromPosting
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView2.ISEMPTY
-- Source: AllObjects.txt:2800914
+- Source: AllObjects.txt:101
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DirectlyFromPosting) = True
     - Unresolved incoming values: AnalysisView2.ISEMPTY
@@ -871,7 +871,7 @@ IF condition: AnalysisView2.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DirectlyFromPosting
-- Source: AllObjects.txt:2800919
+- Source: AllObjects.txt:106
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DirectlyFromPosting) = True -> IF (AnalysisView2.ISEMPTY) = True
     - Unresolved incoming values: DirectlyFromPosting
@@ -883,7 +883,7 @@ IF condition: DirectlyFromPosting
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView2.FINDSET
-- Source: AllObjects.txt:2800923
+- Source: AllObjects.txt:110
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DirectlyFromPosting) = True -> IF (AnalysisView2.ISEMPTY) = True -> IF (DirectlyFromPosting) = True
     - Unresolved incoming values: AnalysisView2.FINDSET
@@ -897,7 +897,7 @@ IF condition: AnalysisView2.FINDSET
 ### Codeunit 5763.CreatePostedShptHeader
 
 IF condition: NOT WhseShptHeader."Create Posted Header"
-- Source: AllObjects.txt:2888638
+- Source: AllObjects.txt:592
 - Table field references:
   - WhseShptHeader -> Table 7320 (Warehouse Shipment Header).Create Posted Header [Field 50, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -905,7 +905,7 @@ IF condition: NOT WhseShptHeader."Create Posted Header"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WhseComment.FIND('-')
-- Source: AllObjects.txt:2888706
+- Source: AllObjects.txt:660
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT WhseShptHeader."Create Posted Header") = True
   - Incoming path 2: IF (NOT WhseShptHeader."Create Posted Header") = False
@@ -914,7 +914,7 @@ IF condition: WhseComment.FIND('-')
 ### Codeunit 5763.CreatePostedShptLine
 
 IF condition: WhseShptHeader."Shipment Date" <> 0D
-- Source: AllObjects.txt:2888725
+- Source: AllObjects.txt:679
 - Table field references:
   - WhseShptHeader -> Table 7320 (Warehouse Shipment Header).Shipment Date [Field 45, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -922,19 +922,19 @@ IF condition: WhseShptHeader."Shipment Date" <> 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Source Document"
-- Source: AllObjects.txt:2888732
+- Source: AllObjects.txt:686
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5763.PostUpdateWhseDocuments
 
 IF condition: "Qty. Outstanding" = "Qty. to Ship"
-- Source: AllObjects.txt:2888583
+- Source: AllObjects.txt:537
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT WhseShptLine2.FINDFIRST
-- Source: AllObjects.txt:2888598
+- Source: AllObjects.txt:552
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Qty. Outstanding" = "Qty. to Ship") = True
     - Unresolved incoming values: WhseShptLine2.FINDFIRST
@@ -943,7 +943,7 @@ IF condition: NOT WhseShptLine2.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WhseShptHeaderParam."Create Posted Header"
-- Source: AllObjects.txt:2888603
+- Source: AllObjects.txt:557
 - Table field references:
   - WhseShptHeaderParam -> Table 7320 (Warehouse Shipment Header).Create Posted Header [Field 50, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -956,26 +956,26 @@ IF condition: WhseShptHeaderParam."Create Posted Header"
 ### Codeunit 5770.Release
 
 IF condition: ServiceLine.FINDSET
-- Source: AllObjects.txt:2889513
+- Source: AllObjects.txt:39
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ServiceLine.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: First OR (ServiceLine."Location Code" <> OldLocationCode) OR                (WhseType <> OldWhseType)
-- Source: AllObjects.txt:2889521
+- Source: AllObjects.txt:47
 - Table field references:
   - ServiceLine -> Table 5902 (Service Line).Location Code [Field 7, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ServiceLine.FINDSET) = True
-    - WhseType := WhseType::Inbound (source line 2889519)
-      - Depends on WhseType assigned WhseType::Inbound at line 2889519
+    - WhseType := WhseType::Inbound (source line 45)
+      - Depends on WhseType assigned WhseType::Inbound at line 45
     - Unresolved incoming values: First, ServiceLine."Location Code", OldLocationCode, OldWhseType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5980.CollectItemTrackingInformationFromWhseShptLine
 
 IF condition: NOT FINDSET
-- Source: AllObjects.txt:2918240
+- Source: AllObjects.txt:422
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -983,13 +983,13 @@ IF condition: NOT FINDSET
 ### Codeunit 5980.CollectWhseShipmentInformation
 
 IF condition: NOT ServiceLine.FINDSET
-- Source: AllObjects.txt:2918208
+- Source: AllObjects.txt:390
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ServiceLine.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: WarehouseShipmentLineLocal.FINDSET
-- Source: AllObjects.txt:2918216
+- Source: AllObjects.txt:398
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ServiceLine.FINDSET) = True
     - Unresolved incoming values: WarehouseShipmentLineLocal.FINDSET
@@ -998,7 +998,7 @@ IF condition: WarehouseShipmentLineLocal.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempWarehouseShipmentHeader.INSERT
-- Source: AllObjects.txt:2918224
+- Source: AllObjects.txt:406
 - Table field references:
   - TempWarehouseShipmentHeader.INSERT: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1014,7 +1014,7 @@ IF condition: TempWarehouseShipmentHeader.INSERT
 ### Codeunit 5980.Initialize
 
 IF condition: (NOT HideValidationDialog OR NOT GUIALLOWED) AND          Invoice AND (PassedServiceHeader."Document Type" = PassedServiceHeader."Document Type"::Order)
-- Source: AllObjects.txt:2917998
+- Source: AllObjects.txt:180
 - Table field references:
   - PassedServiceHeader -> Table 5900 (Service Header).Document Type [Field 1, Option]
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo
@@ -1025,7 +1025,7 @@ IF condition: (NOT HideValidationDialog OR NOT GUIALLOWED) AND          Invoice 
 ### Codeunit 5980.LockTables
 
 IF condition: NOT GLSetup.OptimGLEntLockForMultiuserEnv
-- Source: AllObjects.txt:2918156
+- Source: AllObjects.txt:338
 - Table field references:
   - GLSetup.OptimGLEntLockForMultiuserEnv: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1033,7 +1033,7 @@ IF condition: NOT GLSetup.OptimGLEntLockForMultiuserEnv
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLEntry.FIND('+')
-- Source: AllObjects.txt:2918158
+- Source: AllObjects.txt:340
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT GLSetup.OptimGLEntLockForMultiuserEnv) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1041,7 +1041,7 @@ IF condition: GLEntry.FIND('+')
 ### Codeunit 5988.CalcInvDiscount
 
 IF condition: SalesSetup."Calc. Inv. Discount"
-- Source: AllObjects.txt:2920523
+- Source: AllObjects.txt:119
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Calc. Inv. Discount [Field 24, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1051,12 +1051,12 @@ IF condition: SalesSetup."Calc. Inv. Discount"
 ### Codeunit 5988.CheckAndBlankQtys
 
 IF condition: ServLine.FIND('-')
-- Source: AllObjects.txt:2921669
+- Source: AllObjects.txt:1265
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServDocType = DATABASE::"Service Header"
-- Source: AllObjects.txt:2921676
+- Source: AllObjects.txt:1272
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True
     - Unresolved incoming values: ServDocType, DATABASE
@@ -1065,7 +1065,7 @@ IF condition: ServDocType = DATABASE::"Service Header"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Qty. per Unit of Measure" = 0
-- Source: AllObjects.txt:2921680
+- Source: AllObjects.txt:1276
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServDocType = DATABASE::"Service Header") = True
   - Incoming path 2: IF (ServLine.FIND('-')) = False -> IF (ServDocType = DATABASE::"Service Header") = True
@@ -1074,18 +1074,18 @@ IF condition: "Qty. per Unit of Measure" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Document Type"
-- Source: AllObjects.txt:2921682
+- Source: AllObjects.txt:1278
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Shipment No." = ''
-- Source: AllObjects.txt:2921685
+- Source: AllObjects.txt:1281
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = False -> IF (ServDocType = DATABASE::"Service Header") = False -> IF ("Qty. per Unit of Measure" = 0) = False -> CASE "Document Type" IN ("Document Type"::Invoice)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (Ship OR ServAmountsMgt.RoundingLineInserted)
-- Source: AllObjects.txt:2921696
+- Source: AllObjects.txt:1292
 - Table field references:
   - ServAmountsMgt.RoundingLineInserted: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1099,7 +1099,7 @@ IF condition: NOT (Ship OR ServAmountsMgt.RoundingLineInserted)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ("Document Type" = "Document Type"::Invoice) AND ("Shipment No." <> '')
-- Source: AllObjects.txt:2921701
+- Source: AllObjects.txt:1297
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServDocType = DATABASE::"Service Header") = True -> IF ("Qty. per Unit of Measure" = 0) = True -> CASE "Document Type" IN ("Document Type"::Invoice) -> IF ("Shipment No." = '') = True -> IF (NOT (Ship OR ServAmountsMgt.RoundingLineInserted)) = True
   - Incoming path 2: IF (ServLine.FIND('-')) = True -> IF (ServDocType = DATABASE::"Service Header") = True -> IF ("Qty. per Unit of Measure" = 0) = True -> CASE "Document Type" IN ("Document Type"::Invoice) -> IF ("Shipment No." = '') = False -> IF (NOT (Ship OR ServAmountsMgt.RoundingLineInserted)) = True
@@ -1108,7 +1108,7 @@ IF condition: ("Document Type" = "Document Type"::Invoice) AND ("Shipment No." <
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice
-- Source: AllObjects.txt:2921708
+- Source: AllObjects.txt:1304
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServDocType = DATABASE::"Service Header") = True -> IF ("Qty. per Unit of Measure" = 0) = True -> CASE "Document Type" IN ("Document Type"::Invoice) -> IF ("Shipment No." = '') = True -> IF (NOT (Ship OR ServAmountsMgt.RoundingLineInserted)) = True -> IF (("Document Type" = "Document Type"::Invoice) AND ("Shipment No." <> '')) = True
     - Unresolved incoming values: Invoice
@@ -1120,7 +1120,7 @@ IF condition: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ABS("Qty. to Invoice") > ABS(MaxQtyToInvoice)
-- Source: AllObjects.txt:2921709
+- Source: AllObjects.txt:1305
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Qty. per Unit of Measure" = 0) = True -> CASE "Document Type" IN ("Document Type"::Invoice) -> IF ("Shipment No." = '') = True -> IF (NOT (Ship OR ServAmountsMgt.RoundingLineInserted)) = True -> IF (("Document Type" = "Document Type"::Invoice) AND ("Shipment No." <> '')) = True -> IF (Invoice) = True
     - Unresolved incoming values: MaxQtyToInvoice
@@ -1132,7 +1132,7 @@ IF condition: ABS("Qty. to Invoice") > ABS(MaxQtyToInvoice)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Consume
-- Source: AllObjects.txt:2921719
+- Source: AllObjects.txt:1315
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServDocType = DATABASE::"Service Header") = True -> IF ("Qty. per Unit of Measure" = 0) = True -> CASE 
     - Unresolved incoming values: Consume
@@ -1144,7 +1144,7 @@ IF condition: Consume
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ABS("Qty. to Consume") > ABS(MaxQtyToConsume)
-- Source: AllObjects.txt:2921720
+- Source: AllObjects.txt:1316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServDocType = DATABASE::"Service Header") = True -> IF ("Qty. per Unit of Measure" = 0) = True -> CASE  -> IF (Consume) = True
     - Unresolved incoming values: MaxQtyToConsume
@@ -1158,12 +1158,12 @@ IF condition: ABS("Qty. to Consume") > ABS(MaxQtyToConsume)
 ### Codeunit 5988.PostDocumentLines
 
 IF condition: ServLine.FIND('-')
-- Source: AllObjects.txt:2920569
+- Source: AllObjects.txt:165
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServLine.Type = ServLine.Type::Item
-- Source: AllObjects.txt:2920572
+- Source: AllObjects.txt:168
 - Table field references:
   - ServLine -> Table 5902 (Service Line).Type [Field 5, Option]
 - Option member: Type::Item - resolved; allowed values: [, Item, Resource, Cost, G/L Account]
@@ -1175,7 +1175,7 @@ IF condition: ServLine.Type = ServLine.Type::Item
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Type = Type::Item
-- Source: AllObjects.txt:2920583
+- Source: AllObjects.txt:179
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServLine.Type = ServLine.Type::Item) = True
     - Unresolved incoming values: Type
@@ -1187,7 +1187,7 @@ IF condition: Type = Type::Item
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Spare Part Action" IN                ["Spare Part Action"::"Component Replaced",                 "Spare Part Action"::Permanent,                 "Spare Part Action"::"Temporary"]
-- Source: AllObjects.txt:2920587
+- Source: AllObjects.txt:183
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServLine.Type = ServLine.Type::Item) = True -> IF (Type = Type::Item) = True
   - Incoming path 2: IF (ServLine.FIND('-')) = False -> IF (ServLine.Type = ServLine.Type::Item) = True -> IF (Type = Type::Item) = True
@@ -1196,7 +1196,7 @@ IF condition: "Spare Part Action" IN                ["Spare Part Action"::"Compo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Ship AND ("Document Type" = "Document Type"::Order) OR                 ("Document Type" = "Document Type"::Invoice)) AND                ("Qty. to Ship" <> 0) AND NOT ServAmountsMgt.RoundingLineInserted
-- Source: AllObjects.txt:2920597
+- Source: AllObjects.txt:193
 - Table field references:
   - ServAmountsMgt.RoundingLineInserted: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1210,7 +1210,7 @@ IF condition: (Ship AND ("Document Type" = "Document Type"::Order) OR           
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Appl.-to Service Entry" = 0
-- Source: AllObjects.txt:2920608
+- Source: AllObjects.txt:204
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServLine.Type = ServLine.Type::Item) = True -> IF (Type = Type::Item) = True -> IF ("Spare Part Action" IN                ["Spare Part Action"::"Component Replaced",                 "…) = True -> IF ((Ship AND ("Document Type" = "Document Type"::Order) OR                 ("Document Type" = "Documen…) = True
   - Incoming path 2: IF (ServLine.FIND('-')) = False -> IF (ServLine.Type = ServLine.Type::Item) = True -> IF (Type = Type::Item) = True -> IF ("Spare Part Action" IN                ["Spare Part Action"::"Component Replaced",                 "…) = True -> IF ((Ship AND ("Document Type" = "Document Type"::Order) OR                 ("Document Type" = "Documen…) = True
@@ -1219,7 +1219,7 @@ IF condition: "Appl.-to Service Entry" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type = Type::Item) AND ("No." <> '')
-- Source: AllObjects.txt:2920612
+- Source: AllObjects.txt:208
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ServLine.FIND('-')) = True -> IF (ServLine.Type = ServLine.Type::Item) = True -> IF (Type = Type::Item) = True -> IF ("Spare Part Action" IN                ["Spare Part Action"::"Component Replaced",                 "…) = True -> IF ((Ship AND ("Document Type" = "Document Type"::Order) OR                 ("Document Type" = "Documen…) = True -> IF ("Appl.-to Service Entry" = 0) = True
     - Unresolved incoming values: Type
@@ -1231,7 +1231,7 @@ IF condition: (Type = Type::Item) AND ("No." <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Item."Costing Method" = Item."Costing Method"::Standard) AND NOT IsShipment
-- Source: AllObjects.txt:2920614
+- Source: AllObjects.txt:210
 - Table field references:
   - Item -> Table 27 (Item).Costing Method [Field 21, Option]
 - Option member: Costing Method::Standard - resolved; allowed values: FIFO, LIFO, Specific, Average, Standard
@@ -1246,7 +1246,7 @@ IF condition: (Item."Costing Method" = Item."Costing Method"::Standard) AND NOT 
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CheckCloseCondition(                  Quantity,"Qty. to Invoice","Qty. to Consume","Quantity Invoiced","Quantity Consumed") = FALSE
-- Source: AllObjects.txt:2920618
+- Source: AllObjects.txt:214
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: Quantity
@@ -1258,7 +1258,7 @@ IF condition: CheckCloseCondition(                  Quantity,"Qty. to Invoice","
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Quantity = 0
-- Source: AllObjects.txt:2920623
+- Source: AllObjects.txt:219
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (CheckCloseCondition(                  Quantity,"Qty. to Invoice","Qty. to Consume","Quantity Invoic…) = True -> CASE 
     - Unresolved incoming values: Quantity
@@ -1270,7 +1270,7 @@ IF condition: Quantity = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" <> "Document Type"::"Credit Memo"
-- Source: AllObjects.txt:2920638
+- Source: AllObjects.txt:234
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (CheckCloseCondition(                  Quantity,"Qty. to Invoice","Qty. to Consume","Quantity Invoic…) = True -> CASE  -> IF (Quantity = 0) = True -> CASE 
   - Incoming path 2: CASE  -> IF (CheckCloseCondition(                  Quantity,"Qty. to Invoice","Qty. to Consume","Quantity Invoic…) = True -> CASE  -> IF (Quantity = 0) = True -> CASE 
@@ -1279,7 +1279,7 @@ IF condition: "Document Type" <> "Document Type"::"Credit Memo"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" = "Document Type"::"Credit Memo"
-- Source: AllObjects.txt:2920644
+- Source: AllObjects.txt:240
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CheckCloseCondition(                  Quantity,"Qty. to Invoice","Qty. to Consume","Quantity Invoic…) = True -> CASE  -> IF (Quantity = 0) = True -> CASE  -> IF ("Document Type" <> "Document Type"::"Credit Memo") = True -> CASE 
   - Incoming path 2: IF (CheckCloseCondition(                  Quantity,"Qty. to Invoice","Qty. to Consume","Quantity Invoic…) = True -> CASE  -> IF (Quantity = 0) = True -> CASE  -> IF ("Document Type" <> "Document Type"::"Credit Memo") = True -> CASE 
@@ -1288,7 +1288,7 @@ IF condition: "Document Type" = "Document Type"::"Credit Memo"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Invoice OR ("Document Type" = "Document Type"::Invoice)) AND                  ("Qty. to Invoice" <> 0) AND NOT ServAmountsMgt.RoundingLineInserted
-- Source: AllObjects.txt:2920649
+- Source: AllObjects.txt:245
 - Table field references:
   - ServAmountsMgt.RoundingLineInserted: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1302,7 +1302,7 @@ IF condition: (Invoice OR ("Document Type" = "Document Type"::Invoice)) AND     
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Consume AND ("Document Type" = "Document Type"::Order) AND                ("Qty. to Consume" <> 0)
-- Source: AllObjects.txt:2920657
+- Source: AllObjects.txt:253
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Quantity = 0) = True -> CASE  -> IF ("Document Type" <> "Document Type"::"Credit Memo") = True -> CASE  -> IF ("Document Type" = "Document Type"::"Credit Memo") = True -> CASE 
     - Unresolved incoming values: Consume
@@ -1314,7 +1314,7 @@ IF condition: Consume AND ("Document Type" = "Document Type"::Order) AND        
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice
-- Source: AllObjects.txt:2920668
+- Source: AllObjects.txt:264
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Document Type" <> "Document Type"::"Credit Memo") = True -> CASE  -> IF ("Document Type" = "Document Type"::"Credit Memo") = True -> CASE  -> IF (Consume AND ("Document Type" = "Document Type"::Order) AND                ("Qty. to Consume" <> 0)) = True -> CASE 
     - Unresolved incoming values: Invoice
@@ -1326,7 +1326,7 @@ IF condition: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Qty. to Invoice" = 0
-- Source: AllObjects.txt:2920669
+- Source: AllObjects.txt:265
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document Type" = "Document Type"::"Credit Memo") = True -> CASE  -> IF (Consume AND ("Document Type" = "Document Type"::Order) AND                ("Qty. to Consume" <> 0)) = True -> CASE  -> IF (Invoice) = True
   - Incoming path 2: CASE  -> IF ("Document Type" = "Document Type"::"Credit Memo") = True -> CASE  -> IF (Consume AND ("Document Type" = "Document Type"::Order) AND                ("Qty. to Consume" <> 0)) = True -> CASE  -> IF (Invoice) = True
@@ -1335,7 +1335,7 @@ IF condition: "Qty. to Invoice" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Consume
-- Source: AllObjects.txt:2920675
+- Source: AllObjects.txt:271
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: Consume
@@ -1347,7 +1347,7 @@ IF condition: Consume
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Qty. to Consume" = 0
-- Source: AllObjects.txt:2920676
+- Source: AllObjects.txt:272
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (Consume) = True
   - Incoming path 2: CASE  -> CASE  -> CASE  -> IF (Consume) = True
@@ -1356,7 +1356,7 @@ IF condition: "Qty. to Consume" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" = "Document Type"::"Credit Memo"
-- Source: AllObjects.txt:2920683
+- Source: AllObjects.txt:279
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
   - Incoming path 2: CASE  -> CASE 
@@ -1365,31 +1365,31 @@ IF condition: "Document Type" = "Document Type"::"Credit Memo"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TrackingSpecificationExists
-- Source: AllObjects.txt:2920690
+- Source: AllObjects.txt:286
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
-    - TrackingSpecificationExists := FALSE (source line 2920677)
+    - TrackingSpecificationExists := FALSE (source line 273)
   - Incoming path 2: CASE  -> CASE 
-    - TrackingSpecificationExists := FALSE (source line 2920677)
+    - TrackingSpecificationExists := FALSE (source line 273)
   - Incoming path 3: CASE  -> CASE 
-    - TrackingSpecificationExists := FALSE (source line 2920677)
+    - TrackingSpecificationExists := FALSE (source line 273)
   - 69 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Type
-- Source: AllObjects.txt:2920694
+- Source: AllObjects.txt:290
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ship AND ("Document Type" = "Document Type"::Order)
-- Source: AllObjects.txt:2920701
+- Source: AllObjects.txt:297
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Item)
     - Unresolved incoming values: Ship
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice AND (RemQtyToBeInvoiced <> 0)
-- Source: AllObjects.txt:2920710
+- Source: AllObjects.txt:306
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Item) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = True
     - Unresolved incoming values: Invoice, RemQtyToBeInvoiced
@@ -1398,7 +1398,7 @@ IF condition: Invoice AND (RemQtyToBeInvoiced <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Consume AND (RemQtyToBeConsumed <> 0)
-- Source: AllObjects.txt:2920719
+- Source: AllObjects.txt:315
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Item) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = True -> IF (Invoice AND (RemQtyToBeInvoiced <> 0)) = True
     - Unresolved incoming values: Consume, RemQtyToBeConsumed
@@ -1410,7 +1410,7 @@ IF condition: Consume AND (RemQtyToBeConsumed <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ("Document Type" IN ["Document Type"::"Credit Memo"])
-- Source: AllObjects.txt:2920728
+- Source: AllObjects.txt:324
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Item) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = True -> IF (Invoice AND (RemQtyToBeInvoiced <> 0)) = True -> IF (Consume AND (RemQtyToBeConsumed <> 0)) = True
   - Incoming path 2: IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Item) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = False -> IF (Invoice AND (RemQtyToBeInvoiced <> 0)) = True -> IF (Consume AND (RemQtyToBeConsumed <> 0)) = True
@@ -1419,7 +1419,7 @@ IF condition: NOT ("Document Type" IN ["Document Type"::"Credit Memo"])
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ((ABS("Qty. to Ship") - ABS("Qty. to Consume") - ABS("Qty. to Invoice")) > ABS(RemQtyToBeConsumed)) OR                        ((ABS("Qty. to Ship") - ABS("Qty. to Consume") - ABS("Qty. to Invoice")) > ABS(RemQtyToBeInvoiced))
-- Source: AllObjects.txt:2920729
+- Source: AllObjects.txt:325
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE Type IN (Type::Item) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = True -> IF (Invoice AND (RemQtyToBeInvoiced <> 0)) = True -> IF (Consume AND (RemQtyToBeConsumed <> 0)) = True -> IF (NOT ("Document Type" IN ["Document Type"::"Credit Memo"])) = True
     - Unresolved incoming values: RemQtyToBeConsumed, RemQtyToBeInvoiced
@@ -1431,21 +1431,21 @@ IF condition: ((ABS("Qty. to Ship") - ABS("Qty. to Consume") - ABS("Qty. to Invo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ship AND ("Document Type" = "Document Type"::Order)
-- Source: AllObjects.txt:2920744
+- Source: AllObjects.txt:340
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Resource)
     - Unresolved incoming values: Ship
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NOT Consume) AND ("Qty. to Ship" <> 0)
-- Source: AllObjects.txt:2920747
+- Source: AllObjects.txt:343
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Resource) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = True
     - Unresolved incoming values: Consume
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Qty. to Invoice" <> 0
-- Source: AllObjects.txt:2920750
+- Source: AllObjects.txt:346
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Resource) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = True -> IF ((NOT Consume) AND ("Qty. to Ship" <> 0)) = True
   - Incoming path 2: CASE  -> IF (TrackingSpecificationExists) = False -> CASE  -> CASE Type IN (Type::Resource) -> IF (Ship AND ("Document Type" = "Document Type"::Order)) = True -> IF ((NOT Consume) AND ("Qty. to Ship" <> 0)) = False
@@ -1453,7 +1453,7 @@ IF condition: "Qty. to Invoice" <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Consume AND ("Document Type" = "Document Type"::Order)
-- Source: AllObjects.txt:2920755
+- Source: AllObjects.txt:351
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecificationExists) = True -> CASE  -> CASE 
     - Unresolved incoming values: Consume
@@ -1465,7 +1465,7 @@ IF condition: Consume AND ("Document Type" = "Document Type"::Order)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServPostingJnlsMgt.PostJobJnlLine(ServHeader,ServLine,RemQtyToBeConsumed,ItemLedgShptEntryNo)
-- Source: AllObjects.txt:2920756
+- Source: AllObjects.txt:352
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (TrackingSpecificationExists) = True -> CASE  -> CASE  -> IF (Consume AND ("Document Type" = "Document Type"::Order)) = True
     - Unresolved incoming values: ServHeader, ServLine, RemQtyToBeConsumed, ItemLedgShptEntryNo
@@ -1477,7 +1477,7 @@ IF condition: ServPostingJnlsMgt.PostJobJnlLine(ServHeader,ServLine,RemQtyToBeCo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type = Type::Resource) AND (RemQtyToBeConsumed <> 0)
-- Source: AllObjects.txt:2920762
+- Source: AllObjects.txt:358
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (TrackingSpecificationExists) = True -> CASE  -> CASE  -> IF (Consume AND ("Document Type" = "Document Type"::Order)) = True -> IF (ServPostingJnlsMgt.PostJobJnlLine(ServHeader,ServLine,RemQtyToBeConsumed,ItemLedgShptEntryNo)) = False
     - Unresolved incoming values: Type, RemQtyToBeConsumed
@@ -1489,7 +1489,7 @@ IF condition: (Type = Type::Resource) AND (RemQtyToBeConsumed <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ship AND ("Document Type" = "Document Type"::Order)
-- Source: AllObjects.txt:2920766
+- Source: AllObjects.txt:362
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: Ship
@@ -1501,7 +1501,7 @@ IF condition: Ship AND ("Document Type" = "Document Type"::Order)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type <> Type::" ") AND ("Qty. to Invoice" <> 0)
-- Source: AllObjects.txt:2920774
+- Source: AllObjects.txt:370
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: Type
@@ -1513,7 +1513,7 @@ IF condition: (Type <> Type::" ") AND ("Qty. to Invoice" <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ship
-- Source: AllObjects.txt:2920781
+- Source: AllObjects.txt:377
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: Ship
@@ -1525,7 +1525,7 @@ IF condition: Ship
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice
-- Source: AllObjects.txt:2920783
+- Source: AllObjects.txt:379
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: Invoice
@@ -1537,7 +1537,7 @@ IF condition: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]
-- Source: AllObjects.txt:2920784
+- Source: AllObjects.txt:380
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (Invoice) = True
   - Incoming path 2: CASE  -> CASE  -> IF (Invoice) = True
@@ -1546,7 +1546,7 @@ IF condition: "Document Type" IN ["Document Type"::Order,"Document Type"::Invoic
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice OR Consume
-- Source: AllObjects.txt:2920789
+- Source: AllObjects.txt:385
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: Invoice, Consume
@@ -1558,7 +1558,7 @@ IF condition: Invoice OR Consume
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServAmountsMgt.RoundingLineInserted
-- Source: AllObjects.txt:2920792
+- Source: AllObjects.txt:388
 - Table field references:
   - ServAmountsMgt.RoundingLineInserted: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1572,20 +1572,20 @@ IF condition: ServAmountsMgt.RoundingLineInserted
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LastLineRetrieved AND SalesSetup."Invoice Rounding"
-- Source: AllObjects.txt:2920797
+- Source: AllObjects.txt:393
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Invoice Rounding [Field 7, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (ServAmountsMgt.RoundingLineInserted) = False
-    - LastLineRetrieved := NEXT = 0 (source line 2920796)
+    - LastLineRetrieved := NEXT = 0 (source line 392)
       - Upstream NEXT has no tracked assignment on this path
     - Unresolved incoming values: SalesSetup."Invoice Rounding"
   - Incoming path 2: CASE  -> CASE  -> IF (ServAmountsMgt.RoundingLineInserted) = False
-    - LastLineRetrieved := NEXT = 0 (source line 2920796)
+    - LastLineRetrieved := NEXT = 0 (source line 392)
       - Upstream NEXT has no tracked assignment on this path
     - Unresolved incoming values: SalesSetup."Invoice Rounding"
   - Incoming path 3: CASE  -> CASE  -> IF (ServAmountsMgt.RoundingLineInserted) = False
-    - LastLineRetrieved := NEXT = 0 (source line 2920796)
+    - LastLineRetrieved := NEXT = 0 (source line 392)
       - Upstream NEXT has no tracked assignment on this path
     - Unresolved incoming values: SalesSetup."Invoice Rounding"
   - 123 additional incoming paths omitted.
@@ -1596,25 +1596,25 @@ IF condition: LastLineRetrieved AND SalesSetup."Invoice Rounding"
 ### Codeunit 5988.PrepareCrMemoHeader
 
 IF condition: "Posting No." <> ''
-- Source: AllObjects.txt:2921182
+- Source: AllObjects.txt:778
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5988.PrepareInvoiceHeader
 
 IF condition: "Document Type" = "Document Type"::Order
-- Source: AllObjects.txt:2921116
+- Source: AllObjects.txt:712
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Posting No." <> ''
-- Source: AllObjects.txt:2921125
+- Source: AllObjects.txt:721
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ("Document Type" = "Document Type"::Order) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServMgtSetup."Copy Comments Order to Invoice"
-- Source: AllObjects.txt:2921131
+- Source: AllObjects.txt:727
 - Table field references:
   - ServMgtSetup -> Table 5911 (Service Mgt. Setup).Copy Comments Order to Invoice [Field 81, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1627,12 +1627,12 @@ IF condition: ServMgtSetup."Copy Comments Order to Invoice"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Document Type"
-- Source: AllObjects.txt:2921140
+- Source: AllObjects.txt:736
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ("Document Type" = "Document Type"::Invoice) OR            ("Document Type" = "Document Type"::Order) AND ServMgtSetup."Copy Comments Order to Invoice"
-- Source: AllObjects.txt:2921150
+- Source: AllObjects.txt:746
 - Table field references:
   - ServMgtSetup -> Table 5911 (Service Mgt. Setup).Copy Comments Order to Invoice [Field 81, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1648,12 +1648,12 @@ IF condition: ("Document Type" = "Document Type"::Invoice) OR            ("Docum
 ### Codeunit 5988.PrepareShipmentHeader
 
 IF condition: "Document Type" = "Document Type"::Order
-- Source: AllObjects.txt:2920986
+- Source: AllObjects.txt:582
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServMgtSetup."Copy Comments Order to Shpt."
-- Source: AllObjects.txt:2920991
+- Source: AllObjects.txt:587
 - Table field references:
   - ServMgtSetup -> Table 5911 (Service Mgt. Setup).Copy Comments Order to Shpt. [Field 82, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1664,7 +1664,7 @@ IF condition: ServMgtSetup."Copy Comments Order to Shpt."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ("Document Type" = "Document Type"::Order) AND ServMgtSetup."Copy Comments Order to Shpt."
-- Source: AllObjects.txt:2921002
+- Source: AllObjects.txt:598
 - Table field references:
   - ServMgtSetup -> Table 5911 (Service Mgt. Setup).Copy Comments Order to Shpt. [Field 82, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1678,7 +1678,7 @@ IF condition: ("Document Type" = "Document Type"::Order) AND ServMgtSetup."Copy 
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServItemLine.FIND('-')
-- Source: AllObjects.txt:2921010
+- Source: AllObjects.txt:606
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Document Type" = "Document Type"::Order) = True -> IF (ServMgtSetup."Copy Comments Order to Shpt.") = True -> IF (("Document Type" = "Document Type"::Order) AND ServMgtSetup."Copy Comments Order to Shpt.") = True
   - Incoming path 2: IF ("Document Type" = "Document Type"::Order) = False -> IF (ServMgtSetup."Copy Comments Order to Shpt.") = True -> IF (("Document Type" = "Document Type"::Order) AND ServMgtSetup."Copy Comments Order to Shpt.") = True
@@ -1687,7 +1687,7 @@ IF condition: ServItemLine.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ServItemLine."Contract No." <> '') AND (ServItemLine."Contract Line No." <> 0) AND                  ("Contract No." <> '')
-- Source: AllObjects.txt:2921018
+- Source: AllObjects.txt:614
 - Table field references:
   - ServItemLine -> Table 5901 (Service Item Line).Contract No. [Field 26, Code20]
   - ServItemLine -> Table 5901 (Service Item Line).Contract Line No. [Field 63, Integer]
@@ -1702,7 +1702,7 @@ IF condition: (ServItemLine."Contract No." <> '') AND (ServItemLine."Contract Li
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ServLine.FINDFIRST
-- Source: AllObjects.txt:2921024
+- Source: AllObjects.txt:620
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Document Type" = "Document Type"::Order) = True -> IF (ServMgtSetup."Copy Comments Order to Shpt.") = True -> IF (("Document Type" = "Document Type"::Order) AND ServMgtSetup."Copy Comments Order to Shpt.") = True -> IF (ServItemLine.FIND('-')) = True -> IF ((ServItemLine."Contract No." <> '') AND (ServItemLine."Contract Line No." <> 0) AND                …) = True
     - Unresolved incoming values: ServLine.FINDFIRST
@@ -1716,13 +1716,13 @@ IF condition: NOT ServLine.FINDFIRST
 ### Codeunit 5988.SetLastNos
 
 IF condition: Ship
-- Source: AllObjects.txt:2921845
+- Source: AllObjects.txt:1441
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Ship
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Invoice
-- Source: AllObjects.txt:2921850
+- Source: AllObjects.txt:1446
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Ship) = True
     - Unresolved incoming values: Invoice
@@ -1731,7 +1731,7 @@ IF condition: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServLinesPassed AND CloseCondition
-- Source: AllObjects.txt:2921854
+- Source: AllObjects.txt:1450
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Ship) = True -> IF (Invoice) = True
     - Unresolved incoming values: ServLinesPassed, CloseCondition
@@ -1745,31 +1745,31 @@ IF condition: ServLinesPassed AND CloseCondition
 ### Codeunit 5988.SetNoSeries
 
 IF condition: Invoice AND ("Posting No." = '')
-- Source: AllObjects.txt:2921822
+- Source: AllObjects.txt:1418
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ("No. Series" <> '') OR ("Document Type" = "Document Type"::Order)
-- Source: AllObjects.txt:2921823
+- Source: AllObjects.txt:1419
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Invoice AND ("Posting No." = '')) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ("No. Series" <> "Posting No. Series") OR ("Document Type" = "Document Type"::Order)
-- Source: AllObjects.txt:2921826
+- Source: AllObjects.txt:1422
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Invoice AND ("Posting No." = '')) = True -> IF (("No. Series" <> '') OR ("Document Type" = "Document Type"::Order)) = True
   - Incoming path 2: IF (Invoice AND ("Posting No." = '')) = True -> IF (("No. Series" <> '') OR ("Document Type" = "Document Type"::Order)) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifyHeader
-- Source: AllObjects.txt:2921835
+- Source: AllObjects.txt:1431
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Invoice AND ("Posting No." = '')) = True -> IF (("No. Series" <> '') OR ("Document Type" = "Document Type"::Order)) = True -> IF (("No. Series" <> "Posting No. Series") OR ("Document Type" = "Document Type"::Order)) = True
-    - ModifyHeader := TRUE (source line 2921829)
+    - ModifyHeader := TRUE (source line 1425)
   - Incoming path 2: IF (Invoice AND ("Posting No." = '')) = True -> IF (("No. Series" <> '') OR ("Document Type" = "Document Type"::Order)) = False -> IF (("No. Series" <> "Posting No. Series") OR ("Document Type" = "Document Type"::Order)) = True
-    - ModifyHeader := TRUE (source line 2921829)
+    - ModifyHeader := TRUE (source line 1425)
   - Incoming path 3: IF (Invoice AND ("Posting No." = '')) = True -> IF (("No. Series" <> '') OR ("Document Type" = "Document Type"::Order)) = True -> IF (("No. Series" <> "Posting No. Series") OR ("Document Type" = "Document Type"::Order)) = False
     - Unresolved incoming values: ModifyHeader
   - 2 additional incoming paths omitted.
@@ -1778,33 +1778,33 @@ IF condition: ModifyHeader
 ### Codeunit 5988.UpdateDocumentLines
 
 IF condition: ("Document Type" = "Document Type"::Order) AND NOT CloseCondition
-- Source: AllObjects.txt:2920898
+- Source: AllObjects.txt:494
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CloseCondition
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServLinesPassed
-- Source: AllObjects.txt:2920906
+- Source: AllObjects.txt:502
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (("Document Type" = "Document Type"::Order) AND NOT CloseCondition) = False
     - Unresolved incoming values: ServLinesPassed
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Document Type"
-- Source: AllObjects.txt:2920909
+- Source: AllObjects.txt:505
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 7150.UpdateAll
 
 IF condition: DirectlyFromPosting
-- Source: AllObjects.txt:2942064
+- Source: AllObjects.txt:94
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DirectlyFromPosting
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemAnalysisView2.ISEMPTY
-- Source: AllObjects.txt:2942067
+- Source: AllObjects.txt:97
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DirectlyFromPosting) = True
     - Unresolved incoming values: ItemAnalysisView2.ISEMPTY
@@ -1813,7 +1813,7 @@ IF condition: ItemAnalysisView2.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DirectlyFromPosting
-- Source: AllObjects.txt:2942072
+- Source: AllObjects.txt:102
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DirectlyFromPosting) = True -> IF (ItemAnalysisView2.ISEMPTY) = True
     - Unresolved incoming values: DirectlyFromPosting
@@ -1825,7 +1825,7 @@ IF condition: DirectlyFromPosting
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemAnalysisView2.FINDSET
-- Source: AllObjects.txt:2942076
+- Source: AllObjects.txt:106
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DirectlyFromPosting) = True -> IF (ItemAnalysisView2.ISEMPTY) = True -> IF (DirectlyFromPosting) = True
     - Unresolved incoming values: ItemAnalysisView2.FINDSET
@@ -1839,33 +1839,33 @@ IF condition: ItemAnalysisView2.FINDSET
 ### Table 5936.ServiceDocument
 
 CASE condition: SalesDocType
-- Source: AllObjects.txt:173195
+- Source: AllObjects.txt:81
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServDocReg.FINDFIRST
-- Source: AllObjects.txt:173202
+- Source: AllObjects.txt:88
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE SalesDocType IN (SalesDocType::Invoice)
     - Unresolved incoming values: ServDocReg.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ServDocReg."Source Document Type"
-- Source: AllObjects.txt:173203
+- Source: AllObjects.txt:89
 - Table field references:
   - ServDocReg -> Table 5936 (Service Document Register).Source Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServDocReg.FINDFIRST
-- Source: AllObjects.txt:173222
+- Source: AllObjects.txt:108
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE SalesDocType IN (SalesDocType::"Credit Memo")
     - Unresolved incoming values: ServDocReg.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ServDocReg."Source Document Type"
-- Source: AllObjects.txt:173223
+- Source: AllObjects.txt:109
 - Table field references:
   - ServDocReg -> Table 5936 (Service Document Register).Source Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.

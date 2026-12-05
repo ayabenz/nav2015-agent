@@ -41,7 +41,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (SplitCounter = number) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3030116` — `ExitValue += FORMAT(options[i]);`
+  - Evidence: `AllObjects.txt:165` — `ExitValue += FORMAT(options[i]);`
 
 ---
 
@@ -68,7 +68,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3030101` — `EXIT (st)`
+  - Evidence: `AllObjects.txt:150` — `EXIT (st)`
 
 ---
 
@@ -77,7 +77,7 @@
 ### XMLport 50053.SelectStr
 
 IF condition: SplitCounter = number
-- Source: AllObjects.txt:3030115
+- Source: AllObjects.txt:164
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SplitCounter, number
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

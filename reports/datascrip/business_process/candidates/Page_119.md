@@ -60,7 +60,7 @@
 ### Page 119.GetUserIDSelected
 
 IF condition: UserSetup.FIND('-')
-- Source: AllObjects.txt:3083393
+- Source: AllObjects.txt:271
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

@@ -41,9 +41,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (UseExchRate OR NOT FAUsed) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143754` — `EXIT(CurrencyFactor);`
+  - Evidence: `AllObjects.txt:202` — `EXIT(CurrencyFactor);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143756` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:204` — `EXIT(0);`
 
 ---
 
@@ -59,9 +59,9 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143793` — `EXIT;`
+  - Evidence: `AllObjects.txt:241` — `EXIT;`
 - **error** — IF (RefCurrencyCode <> '') THEN → IF ((Fix <> "Fix Exchange Rate Amount"::Both) AND (Fix2 <> "Fix Exchange Rate Amount"::Both)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143843` — `ERROR(Text001,FIELDCAPTION("Fix Exchange Rate Amount"),CurrencyCode,FIELDCAPTION("Relational Currency Code"));`
+  - Evidence: `AllObjects.txt:291` — `ERROR(Text001,FIELDCAPTION("Fix Exchange Rate Amount"),CurrencyCode,FIELDCAPTION("Relational Currency Code"));`
 
 ---
 
@@ -110,11 +110,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT DoShow) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143881` — `EXIT('');`
+  - Evidence: `AllObjects.txt:329` — `EXIT('');`
 - **exit** — IF (ShowCurrency = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143883` — `EXIT(GLSetup."LCY Code");`
+  - Evidence: `AllObjects.txt:331` — `EXIT(GLSetup."LCY Code");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143885` — `EXIT(ShowCurrency);`
+  - Evidence: `AllObjects.txt:333` — `EXIT(ShowCurrency);`
 
 ---
 
@@ -130,9 +130,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69897` — `EXIT(1);`
+  - Evidence: `AllObjects.txt:251` — `EXIT(1);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69926` — `EXIT(CurrencyFactor);`
+  - Evidence: `AllObjects.txt:280` — `EXIT(CurrencyFactor);`
 
 ---
 
@@ -152,7 +152,7 @@
 ### Page 511.GetParameter
 
 IF condition: UseExchRate OR NOT FAUsed
-- Source: AllObjects.txt:3143753
+- Source: AllObjects.txt:201
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UseExchRate, FAUsed
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -160,32 +160,32 @@ IF condition: UseExchRate OR NOT FAUsed
 ### Page 511.InitForm
 
 IF condition: FINDLAST
-- Source: AllObjects.txt:3143807
+- Source: AllObjects.txt:255
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Fix
-- Source: AllObjects.txt:3143815
+- Source: AllObjects.txt:263
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RefCurrencyCode = ''
-- Source: AllObjects.txt:3143820
+- Source: AllObjects.txt:268
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FINDLAST) = False -> CASE Fix IN ("Fix Exchange Rate Amount"::Currency)
     - Unresolved incoming values: RefCurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RefCurrencyCode = ''
-- Source: AllObjects.txt:3143829
+- Source: AllObjects.txt:277
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FINDLAST) = False -> CASE Fix IN ("Fix Exchange Rate Amount"::"Relational Currency")
     - Unresolved incoming values: RefCurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RefCurrencyCode <> ''
-- Source: AllObjects.txt:3143841
+- Source: AllObjects.txt:289
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FINDLAST) = True -> CASE Fix IN ("Fix Exchange Rate Amount"::Currency) -> IF (RefCurrencyCode = '') = True
     - Unresolved incoming values: RefCurrencyCode
@@ -197,27 +197,27 @@ IF condition: RefCurrencyCode <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Fix <> "Fix Exchange Rate Amount"::Both) AND (Fix2 <> "Fix Exchange Rate Amount"::Both)
-- Source: AllObjects.txt:3143842
+- Source: AllObjects.txt:290
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FINDLAST) = True -> CASE Fix IN ("Fix Exchange Rate Amount"::Currency) -> IF (RefCurrencyCode = '') = True -> IF (RefCurrencyCode <> '') = True
-    - Fix2 := "Fix Exchange Rate Amount" (source line 3143812)
+    - Fix2 := "Fix Exchange Rate Amount" (source line 260)
     - Unresolved incoming values: Fix
   - Incoming path 2: IF (FINDLAST) = True -> CASE Fix IN ("Fix Exchange Rate Amount"::Currency) -> IF (RefCurrencyCode = '') = False -> IF (RefCurrencyCode <> '') = True
-    - Fix2 := "Fix Exchange Rate Amount" (source line 3143812)
+    - Fix2 := "Fix Exchange Rate Amount" (source line 260)
     - Unresolved incoming values: Fix
   - Incoming path 3: IF (FINDLAST) = True -> CASE Fix IN ("Fix Exchange Rate Amount"::"Relational Currency") -> IF (RefCurrencyCode = '') = True -> IF (RefCurrencyCode <> '') = True
-    - Fix2 := "Fix Exchange Rate Amount" (source line 3143812)
+    - Fix2 := "Fix Exchange Rate Amount" (source line 260)
     - Unresolved incoming values: Fix
   - 9 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Fix2
-- Source: AllObjects.txt:3143844
+- Source: AllObjects.txt:292
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:3143868
+- Source: AllObjects.txt:316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FINDLAST) = True -> CASE Fix IN ("Fix Exchange Rate Amount"::Currency) -> IF (RefCurrencyCode = '') = True -> IF (RefCurrencyCode <> '') = False
     - Unresolved incoming values: CurrencyCode
@@ -231,7 +231,7 @@ IF condition: CurrencyCode = ''
 ### Page 511.SetParameterFA
 
 IF condition: NewFactor = 0
-- Source: AllObjects.txt:3143761
+- Source: AllObjects.txt:209
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewFactor
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -239,13 +239,13 @@ IF condition: NewFactor = 0
 ### Page 511.ShowCurrencyCode
 
 IF condition: NOT DoShow
-- Source: AllObjects.txt:3143880
+- Source: AllObjects.txt:328
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DoShow
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ShowCurrency = ''
-- Source: AllObjects.txt:3143882
+- Source: AllObjects.txt:330
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT DoShow) = True
     - Unresolved incoming values: ShowCurrency
@@ -256,13 +256,13 @@ IF condition: ShowCurrency = ''
 ### Table 330.ExchangeRate
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:69896
+- Source: AllObjects.txt:250
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69899
+- Source: AllObjects.txt:253
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
     - Unresolved incoming values: UseAdjmtAmounts
@@ -271,7 +271,7 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Relational Currency Code" = ''
-- Source: AllObjects.txt:69911
+- Source: AllObjects.txt:265
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True
@@ -280,7 +280,7 @@ IF condition: "Relational Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69915
+- Source: AllObjects.txt:269
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = False
     - Unresolved incoming values: UseAdjmtAmounts
@@ -294,13 +294,13 @@ IF condition: NOT UseAdjmtAmounts
 ### Table 330.FindCurrency
 
 IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
-- Source: AllObjects.txt:69969
+- Source: AllObjects.txt:323
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:69972
+- Source: AllObjects.txt:326
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
     - Unresolved incoming values: Date

@@ -43,7 +43,7 @@
 **Source-level effects by branch**
 
 - **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1940063` — `ERROR('');`
+  - Evidence: `AllObjects.txt:912` — `ERROR('');`
 
 ---
 
@@ -98,13 +98,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939852` — `LProductGroup.RESET;`
+  - Evidence: `AllObjects.txt:701` — `LProductGroup.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939855` — `LProductGroup.SETCURRENTKEY("Item Category Code",Code);`
+  - Evidence: `AllObjects.txt:704` — `LProductGroup.SETCURRENTKEY("Item Category Code",Code);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939856` — `LProductGroup.SETFILTER("Item Category Code",PCode);`
+  - Evidence: `AllObjects.txt:705` — `LProductGroup.SETFILTER("Item Category Code",PCode);`
 - **record_filter** — IF (ProductGroupCode <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939858` — `LProductGroup.SETFILTER(Code,ProductGroupCode);`
+  - Evidence: `AllObjects.txt:707` — `LProductGroup.SETFILTER(Code,ProductGroupCode);`
 
 ---
 
@@ -129,65 +129,65 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939881` — `LItem.RESET;`
+  - Evidence: `AllObjects.txt:730` — `LItem.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939882` — `LItem.SETCURRENTKEY("Global Dimension 1 Code","Item Category Code","Product Group Code");`
+  - Evidence: `AllObjects.txt:731` — `LItem.SETCURRENTKEY("Global Dimension 1 Code","Item Category Code","Product Group Code");`
 - **record_filter** — IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939886` — `LItem.SETFILTER("Global Dimension 1 Code", LItem.GETFILTER("Global Dimension 1 Code"));`
+  - Evidence: `AllObjects.txt:735` — `LItem.SETFILTER("Global Dimension 1 Code", LItem.GETFILTER("Global Dimension 1 Code"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939887` — `LItem.SETFILTER("Product Group Code",PProductGroupCode);`
+  - Evidence: `AllObjects.txt:736` — `LItem.SETFILTER("Product Group Code",PProductGroupCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939888` — `LItem.SETFILTER("Item Category Code",PItemCategoryCode);`
+  - Evidence: `AllObjects.txt:737` — `LItem.SETFILTER("Item Category Code",PItemCategoryCode);`
 - **record_filter** — IF (LItem.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939890-1939891` — `REPEAT
+  - Evidence: `AllObjects.txt:739-740` — `REPEAT
          LValueEntry.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939892-1939895` — `LValueEntry.SETCURRENTKEY(
+  - Evidence: `AllObjects.txt:741-744` — `LValueEntry.SETCURRENTKEY(
          "Item No.","Posting Date","Entry Type","Item Ledger Entry Type","Expected Cost",
          "Undo Shipment",Adjustment,"Salespers./Purch. Code","Source No.",
          "Global Dimension 1 Code","Global Dimension 2 Code");`
 - **record_filter** — IF (ProductGroupCode <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939897` — `LValueEntry.SETFILTER(LValueEntry."Global Dimension 1 Code",GlobalDim1);`
+  - Evidence: `AllObjects.txt:746` — `LValueEntry.SETFILTER(LValueEntry."Global Dimension 1 Code",GlobalDim1);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939898` — `LValueEntry.SETFILTER(LValueEntry."Global Dimension 2 Code",GlobalDim2);`
+  - Evidence: `AllObjects.txt:747` — `LValueEntry.SETFILTER(LValueEntry."Global Dimension 2 Code",GlobalDim2);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939899` — `LValueEntry.SETRANGE(LValueEntry."Item Ledger Entry Type",LValueEntry."Item Ledger Entry Type"::Sale);`
+  - Evidence: `AllObjects.txt:748` — `LValueEntry.SETRANGE(LValueEntry."Item Ledger Entry Type",LValueEntry."Item Ledger Entry Type"::Sale);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939900` — `LValueEntry.SETRANGE(LValueEntry."Expected Cost",FALSE);`
+  - Evidence: `AllObjects.txt:749` — `LValueEntry.SETRANGE(LValueEntry."Expected Cost",FALSE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939901` — `LValueEntry.SETRANGE("Item No.",LItem."No.");`
+  - Evidence: `AllObjects.txt:750` — `LValueEntry.SETRANGE("Item No.",LItem."No.");`
 - **record_filter** — IF (ValueEntryPostingDateFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939903` — `LValueEntry.SETFILTER("Posting Date",ValueEntryPostingDateFilter);`
+  - Evidence: `AllObjects.txt:752` — `LValueEntry.SETFILTER("Posting Date",ValueEntryPostingDateFilter);`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939915` — `LResource.RESET;`
+  - Evidence: `AllObjects.txt:764` — `LResource.RESET;`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939916` — `LResource.SETCURRENTKEY("Global Dimension 1 Code","Item Category Code","Product Group Code");`
+  - Evidence: `AllObjects.txt:765` — `LResource.SETCURRENTKEY("Global Dimension 1 Code","Item Category Code","Product Group Code");`
 - **record_filter** — IF (RESULT = FALSE) THEN → IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939920` — `LResource.SETFILTER("Global Dimension 1 Code", LResource.GETFILTER("Global Dimension 1 Code"));`
+  - Evidence: `AllObjects.txt:769` — `LResource.SETFILTER("Global Dimension 1 Code", LResource.GETFILTER("Global Dimension 1 Code"));`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939921` — `LResource.SETFILTER("Product Group Code",PProductGroupCode);`
+  - Evidence: `AllObjects.txt:770` — `LResource.SETFILTER("Product Group Code",PProductGroupCode);`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939922` — `LResource.SETFILTER("Item Category Code",PItemCategoryCode);`
+  - Evidence: `AllObjects.txt:771` — `LResource.SETFILTER("Item Category Code",PItemCategoryCode);`
 - **record_filter** — IF (RESULT = FALSE) THEN → IF (LResource.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939924-1939925` — `REPEAT
+  - Evidence: `AllObjects.txt:773-774` — `REPEAT
          LResLedgerEntry.RESET;`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939926-1939927` — `LResLedgerEntry.SETCURRENTKEY("Resource No.","Posting Date",
+  - Evidence: `AllObjects.txt:775-776` — `LResLedgerEntry.SETCURRENTKEY("Resource No.","Posting Date",
          "Global Dimension 1 Code","Global Dimension 2 Code","Source No.");`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939928` — `LResLedgerEntry.SETFILTER(LResLedgerEntry."Posting Date",ValueEntryPostingDateFilter);`
+  - Evidence: `AllObjects.txt:777` — `LResLedgerEntry.SETFILTER(LResLedgerEntry."Posting Date",ValueEntryPostingDateFilter);`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939929` — `LResLedgerEntry.SETFILTER(LResLedgerEntry."Global Dimension 1 Code",GlobalDim1);`
+  - Evidence: `AllObjects.txt:778` — `LResLedgerEntry.SETFILTER(LResLedgerEntry."Global Dimension 1 Code",GlobalDim1);`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939930` — `LResLedgerEntry.SETFILTER(LResLedgerEntry."Global Dimension 2 Code",GlobalDim2);`
+  - Evidence: `AllObjects.txt:779` — `LResLedgerEntry.SETFILTER(LResLedgerEntry."Global Dimension 2 Code",GlobalDim2);`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939931` — `LResLedgerEntry.SETRANGE(LResLedgerEntry."Entry Type",LResLedgerEntry."Entry Type"::Sale);`
+  - Evidence: `AllObjects.txt:780` — `LResLedgerEntry.SETRANGE(LResLedgerEntry."Entry Type",LResLedgerEntry."Entry Type"::Sale);`
 - **record_filter** — IF (RESULT = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939932` — `LResLedgerEntry.SETRANGE("Resource No.",LResource."No.");`
+  - Evidence: `AllObjects.txt:781` — `LResLedgerEntry.SETRANGE("Resource No.",LResource."No.");`
 - **record_filter** — IF (RESULT = FALSE) THEN → IF (ValueEntryPostingDateFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939934` — `LResLedgerEntry.SETFILTER("Posting Date",ValueEntryPostingDateFilter);`
+  - Evidence: `AllObjects.txt:783` — `LResLedgerEntry.SETFILTER("Posting Date",ValueEntryPostingDateFilter);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1939944` — `EXIT(RESULT);`
+  - Evidence: `AllObjects.txt:793` — `EXIT(RESULT);`
 
 ---
 
@@ -203,7 +203,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2881322` — `EXIT(GetSalesFilter2(USERID));`
+  - Evidence: `AllObjects.txt:39` — `EXIT(GetSalesFilter2(USERID));`
 
 ---
 
@@ -226,9 +226,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT HasGotSalesUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2881338` — `CompanyInfo.GET;`
+  - Evidence: `AllObjects.txt:55` — `CompanyInfo.GET;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2881346` — `EXIT(SalesUserRespCenter);`
+  - Evidence: `AllObjects.txt:63` — `EXIT(SalesUserRespCenter);`
 
 ---
 
@@ -237,19 +237,19 @@
 ### Report 50039.MakeExcelDataBody
 
 CASE condition: Tipe
-- Source: AllObjects.txt:1940018
+- Source: AllObjects.txt:867
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IsReportFormat
-- Source: AllObjects.txt:1940022
+- Source: AllObjects.txt:871
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Tipe IN ('1')
     - Unresolved incoming values: IsReportFormat
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IsReportFormat
-- Source: AllObjects.txt:1940040
+- Source: AllObjects.txt:889
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Tipe IN ('2')
     - Unresolved incoming values: IsReportFormat
@@ -258,7 +258,7 @@ IF condition: NOT IsReportFormat
 ### Report 50039.MakeExcelDataHeader
 
 IF condition: NOT IsReportFormat
-- Source: AllObjects.txt:1940000
+- Source: AllObjects.txt:849
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: IsReportFormat
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -266,13 +266,13 @@ IF condition: NOT IsReportFormat
 ### Report 50039.MakeExcelInfo
 
 IF condition: ValueEntryFilter <> ''
-- Source: AllObjects.txt:1939968
+- Source: AllObjects.txt:817
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ValueEntryFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemCategoryCode <> ''
-- Source: AllObjects.txt:1939974
+- Source: AllObjects.txt:823
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ValueEntryFilter <> '') = True
     - Unresolved incoming values: ItemCategoryCode
@@ -281,7 +281,7 @@ IF condition: ItemCategoryCode <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProductGroupCode <> ''
-- Source: AllObjects.txt:1939981
+- Source: AllObjects.txt:830
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ValueEntryFilter <> '') = True -> IF (ItemCategoryCode <> '') = True
     - Unresolved incoming values: ProductGroupCode
@@ -293,7 +293,7 @@ IF condition: ProductGroupCode <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: EliminasiPCM
-- Source: AllObjects.txt:1939989
+- Source: AllObjects.txt:838
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ValueEntryFilter <> '') = True -> IF (ItemCategoryCode <> '') = True -> IF (ProductGroupCode <> '') = True
     - Unresolved incoming values: EliminasiPCM
@@ -307,13 +307,13 @@ IF condition: EliminasiPCM
 ### Report 50039.ValidateItemCategory
 
 IF condition: ProductGroupCode <> ''
-- Source: AllObjects.txt:1939857
+- Source: AllObjects.txt:706
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ProductGroupCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LProductGroup.FIND('-')
-- Source: AllObjects.txt:1939859
+- Source: AllObjects.txt:708
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProductGroupCode <> '') = True
   - Incoming path 2: IF (ProductGroupCode <> '') = False
@@ -322,19 +322,19 @@ IF condition: LProductGroup.FIND('-')
 ### Report 50039.ValidateProductGroup
 
 IF condition: LItem.GETFILTER("Global Dimension 1 Code") <> ''
-- Source: AllObjects.txt:1939885
+- Source: AllObjects.txt:734
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItem.FIND('-')
-- Source: AllObjects.txt:1939889
+- Source: AllObjects.txt:738
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True
   - Incoming path 2: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProductGroupCode <> ''
-- Source: AllObjects.txt:1939896
+- Source: AllObjects.txt:745
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LItem.FIND('-')) = True
     - Unresolved incoming values: ProductGroupCode
@@ -346,7 +346,7 @@ IF condition: ProductGroupCode <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ValueEntryPostingDateFilter <> ''
-- Source: AllObjects.txt:1939902
+- Source: AllObjects.txt:751
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LItem.FIND('-')) = True -> IF (ProductGroupCode <> '') = True
     - Unresolved incoming values: ValueEntryPostingDateFilter
@@ -358,7 +358,7 @@ IF condition: ValueEntryPostingDateFilter <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LValueEntry.FIND('-')
-- Source: AllObjects.txt:1939904
+- Source: AllObjects.txt:753
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LItem.FIND('-')) = True -> IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True
   - Incoming path 2: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = False -> IF (LItem.FIND('-')) = True -> IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True
@@ -367,7 +367,7 @@ IF condition: LValueEntry.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)
-- Source: AllObjects.txt:1939910
+- Source: AllObjects.txt:759
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LItem.FIND('-')) = True -> IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True
     - Unresolved incoming values: LTotalQty, LTotalAdjustedCost, LTotalAmount
@@ -379,7 +379,7 @@ IF condition: (LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RESULT = FALSE
-- Source: AllObjects.txt:1939913
+- Source: AllObjects.txt:762
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.GETFILTER("Global Dimension 1 Code") <> '') = True -> IF (LItem.FIND('-')) = True -> IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True
     - Unresolved incoming values: RESULT
@@ -391,7 +391,7 @@ IF condition: RESULT = FALSE
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource.GETFILTER("Global Dimension 1 Code") <> ''
-- Source: AllObjects.txt:1939919
+- Source: AllObjects.txt:768
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.FIND('-')) = True -> IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True
   - Incoming path 2: IF (LItem.FIND('-')) = True -> IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True
@@ -400,7 +400,7 @@ IF condition: LResource.GETFILTER("Global Dimension 1 Code") <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResource.FIND('-')
-- Source: AllObjects.txt:1939923
+- Source: AllObjects.txt:772
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True
   - Incoming path 2: IF (ProductGroupCode <> '') = True -> IF (ValueEntryPostingDateFilter <> '') = True -> IF (LValueEntry.FIND('-')) = True -> IF ((LTotalQty <> 0) OR (LTotalAdjustedCost <> 0) OR (LTotalAmount <> 0)) = True -> IF (RESULT = FALSE) = True -> IF (LResource.GETFILTER("Global Dimension 1 Code") <> '') = True
@@ -409,7 +409,7 @@ IF condition: LResource.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ValueEntryPostingDateFilter <> ''
-- Source: AllObjects.txt:1939933
+- Source: AllObjects.txt:782
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: ValueEntryPostingDateFilter
@@ -421,7 +421,7 @@ IF condition: ValueEntryPostingDateFilter <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResLedgerEntry.FIND('-')
-- Source: AllObjects.txt:1939935
+- Source: AllObjects.txt:784
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE 
   - Incoming path 2: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE 
@@ -430,7 +430,7 @@ IF condition: LResLedgerEntry.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LTotalQty <> 0)
-- Source: AllObjects.txt:1939940
+- Source: AllObjects.txt:789
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (ValueEntryPostingDateFilter <> '') = True -> CASE  -> IF (LResLedgerEntry.FIND('-')) = True -> CASE 
     - Unresolved incoming values: LTotalQty
@@ -444,20 +444,20 @@ IF condition: (LTotalQty <> 0)
 ### Codeunit 5700.GetSalesFilter2
 
 IF condition: NOT HasGotSalesUserSetup
-- Source: AllObjects.txt:2881337
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: HasGotSalesUserSetup
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
-- Source: AllObjects.txt:2881341
+- Source: AllObjects.txt:58
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True
     - Unresolved incoming values: UserCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UserSetup."Sales Resp. Ctr. Filter" <> ''
-- Source: AllObjects.txt:2881342
+- Source: AllObjects.txt:59
 - Table field references:
   - UserSetup -> Table 91 (User Setup).Sales Resp. Ctr. Filter [Field 5700, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated

@@ -52,7 +52,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2881327` — `EXIT(GetPurchasesFilter2(USERID));`
+  - Evidence: `AllObjects.txt:44` — `EXIT(GetPurchasesFilter2(USERID));`
 
 ---
 
@@ -75,9 +75,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT HasGotPurchUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2881352` — `CompanyInfo.GET;`
+  - Evidence: `AllObjects.txt:69` — `CompanyInfo.GET;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2881360` — `EXIT(PurchUserRespCenter);`
+  - Evidence: `AllObjects.txt:77` — `EXIT(PurchUserRespCenter);`
 
 ---
 
@@ -86,20 +86,20 @@
 ### Codeunit 5700.GetPurchasesFilter2
 
 IF condition: NOT HasGotPurchUserSetup
-- Source: AllObjects.txt:2881351
+- Source: AllObjects.txt:68
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: HasGotPurchUserSetup
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
-- Source: AllObjects.txt:2881355
+- Source: AllObjects.txt:72
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT HasGotPurchUserSetup) = True
     - Unresolved incoming values: UserCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UserSetup."Purchase Resp. Ctr. Filter" <> ''
-- Source: AllObjects.txt:2881356
+- Source: AllObjects.txt:73
 - Table field references:
   - UserSetup -> Table 91 (User Setup).Purchase Resp. Ctr. Filter [Field 5701, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated

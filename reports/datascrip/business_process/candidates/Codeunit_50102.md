@@ -50,21 +50,21 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988418` — `LP2BHeader.RESET;`
+  - Evidence: `AllObjects.txt:4919` — `LP2BHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988419` — `LP2BHeader.SETFILTER(Status,'CLOSE|CANCEL');`
+  - Evidence: `AllObjects.txt:4920` — `LP2BHeader.SETFILTER(Status,'CLOSE|CANCEL');`
 - **record_write** — IF (LP2BHeader.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988422` — `TmpP2BHeader.DELETEALL;`
+  - Evidence: `AllObjects.txt:4923` — `TmpP2BHeader.DELETEALL;`
 - **record_filter** — IF (LP2BHeader.FINDSET) THEN → IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH','AQ','AD','SSN'])) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988429` — `LP2BLog.RESET;`
+  - Evidence: `AllObjects.txt:4930` — `LP2BLog.RESET;`
 - **record_filter** — IF (LP2BHeader.FINDSET) THEN → IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH','AQ','AD','SSN'])) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988430` — `LP2BLog.SETFILTER("P2B No.",LP2BHeader."No.");`
+  - Evidence: `AllObjects.txt:4931` — `LP2BLog.SETFILTER("P2B No.",LP2BHeader."No.");`
 - **record_filter** — IF (LP2BHeader.FINDSET) THEN → IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH','AQ','AD','SSN'])) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988431` — `LP2BLog.SETFILTER(Reason,'EMAIL');`
+  - Evidence: `AllObjects.txt:4932` — `LP2BLog.SETFILTER(Reason,'EMAIL');`
 - **record_filter** — IF (LP2BHeader.FINDSET) THEN → IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH','AQ','AD','SSN'])) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988432` — `LP2BLog.SETFILTER("User ID",USERID);`
+  - Evidence: `AllObjects.txt:4933` — `LP2BLog.SETFILTER("User ID",USERID);`
 - **record_write** — IF (LP2BHeader.FINDSET) THEN → IF (AppendData) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2988444` — `TmpP2BHeader.INSERT;`
+  - Evidence: `AllObjects.txt:4945` — `TmpP2BHeader.INSERT;`
 
 ---
 
@@ -86,11 +86,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2983980` — `LUserSetup.RESET;`
+  - Evidence: `AllObjects.txt:481` — `LUserSetup.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2983981` — `LUserSetup.SETRANGE("User ID",PUserID);`
+  - Evidence: `AllObjects.txt:482` — `LUserSetup.SETRANGE("User ID",PUserID);`
 - **exit** — IF (LUserSetup.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2983983` — `EXIT(LUserSetup."P2B User Level");`
+  - Evidence: `AllObjects.txt:484` — `EXIT(LUserSetup."P2B User Level");`
 
 ---
 
@@ -112,11 +112,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2983970` — `LUserSetup.RESET;`
+  - Evidence: `AllObjects.txt:471` — `LUserSetup.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2983971` — `LUserSetup.SETFILTER("User ID",PUserID);`
+  - Evidence: `AllObjects.txt:472` — `LUserSetup.SETFILTER("User ID",PUserID);`
 - **exit** — IF (LUserSetup.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2983973` — `EXIT(LUserSetup."P2B Resp. Ctr. Filter");`
+  - Evidence: `AllObjects.txt:474` — `EXIT(LUserSetup."P2B Resp. Ctr. Filter");`
 
 ---
 
@@ -125,13 +125,13 @@
 ### Codeunit 50100.GetHistoryRecordByUserID
 
 IF condition: LP2BHeader.FINDSET
-- Source: AllObjects.txt:2988420
+- Source: AllObjects.txt:4921
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LP2BHeader.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH','AQ','AD','SSN'])
-- Source: AllObjects.txt:2988425
+- Source: AllObjects.txt:4926
 - Table field references:
   - LP2BHeader -> Table 50013 (P2B Header).Requester [Field 4, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -140,13 +140,13 @@ IF condition: (LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LP2BLog.FIND('-')
-- Source: AllObjects.txt:2988433
+- Source: AllObjects.txt:4934
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LP2BHeader.FINDSET) = True -> IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH'…) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LP2BHeader."Salesperson Code"=USERID)
-- Source: AllObjects.txt:2988437
+- Source: AllObjects.txt:4938
 - Table field references:
   - LP2BHeader -> Table 50013 (P2B Header).Salesperson Code [Field 30, Code50]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -159,21 +159,21 @@ IF condition: (LP2BHeader."Salesperson Code"=USERID)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AppendData
-- Source: AllObjects.txt:2988440
+- Source: AllObjects.txt:4941
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LP2BHeader.FINDSET) = True -> IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH'…) = True -> IF ((LP2BHeader."Salesperson Code"=USERID)) = True
-    - AppendData := TRUE (source line 2988438)
+    - AppendData := TRUE (source line 4939)
   - Incoming path 2: IF (LP2BHeader.FINDSET) = True -> IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH'…) = False -> IF (LP2BLog.FIND('-')) = True -> IF ((LP2BHeader."Salesperson Code"=USERID)) = True
-    - AppendData := TRUE (source line 2988438)
+    - AppendData := TRUE (source line 4939)
   - Incoming path 3: IF (LP2BHeader.FINDSET) = True -> IF ((LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH'…) = False -> IF (LP2BLog.FIND('-')) = False -> IF ((LP2BHeader."Salesperson Code"=USERID)) = True
-    - AppendData := TRUE (source line 2988438)
+    - AppendData := TRUE (source line 4939)
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 50100.GetUserLevelP2B
 
 IF condition: LUserSetup.FINDFIRST
-- Source: AllObjects.txt:2983982
+- Source: AllObjects.txt:483
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LUserSetup.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -181,7 +181,7 @@ IF condition: LUserSetup.FINDFIRST
 ### Codeunit 50100.GetUserP2BRespCenter
 
 IF condition: LUserSetup.FINDFIRST
-- Source: AllObjects.txt:2983972
+- Source: AllObjects.txt:473
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LUserSetup.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

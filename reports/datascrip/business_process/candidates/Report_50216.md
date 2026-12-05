@@ -47,29 +47,29 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283884` — `SlsInvHeader.RESET;`
+  - Evidence: `AllObjects.txt:187` — `SlsInvHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283885` — `SlsInvHeader.SETRANGE("Sell-to Customer No.",CustNo);`
+  - Evidence: `AllObjects.txt:188` — `SlsInvHeader.SETRANGE("Sell-to Customer No.",CustNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283886` — `SlsInvHeader.SETFILTER("Customer Price Group",'DEALER');`
+  - Evidence: `AllObjects.txt:189` — `SlsInvHeader.SETFILTER("Customer Price Group",'DEALER');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283887` — `dealer := SlsInvHeader.COUNT;`
+  - Evidence: `AllObjects.txt:190` — `dealer := SlsInvHeader.COUNT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283889` — `SlsInvHeader.RESET;`
+  - Evidence: `AllObjects.txt:192` — `SlsInvHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283890` — `SlsInvHeader.SETRANGE("Sell-to Customer No.",CustNo);`
+  - Evidence: `AllObjects.txt:193` — `SlsInvHeader.SETRANGE("Sell-to Customer No.",CustNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283891` — `SlsInvHeader.SETFILTER("Customer Price Group",'HYPER');`
+  - Evidence: `AllObjects.txt:194` — `SlsInvHeader.SETFILTER("Customer Price Group",'HYPER');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283892` — `hyper := SlsInvHeader.COUNT;`
+  - Evidence: `AllObjects.txt:195` — `hyper := SlsInvHeader.COUNT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283894` — `SlsInvHeader.RESET;`
+  - Evidence: `AllObjects.txt:197` — `SlsInvHeader.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283895` — `SlsInvHeader.SETRANGE("Sell-to Customer No.",CustNo);`
+  - Evidence: `AllObjects.txt:198` — `SlsInvHeader.SETRANGE("Sell-to Customer No.",CustNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283896` — `SlsInvHeader.SETFILTER("Customer Price Group",'ENDUSER');`
+  - Evidence: `AllObjects.txt:199` — `SlsInvHeader.SETFILTER("Customer Price Group",'ENDUSER');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2283897` — `enduser := SlsInvHeader.COUNT;`
+  - Evidence: `AllObjects.txt:200` — `enduser := SlsInvHeader.COUNT;`
 
 ---
 
@@ -78,47 +78,47 @@
 ### Report 50216.GetCustPriceGroup
 
 IF condition: (dealer <> 0) OR (enduser <> 0) OR (hyper <> 0)
-- Source: AllObjects.txt:2283900
+- Source: AllObjects.txt:203
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - dealer := SlsInvHeader.COUNT (source line 2283887)
+    - dealer := SlsInvHeader.COUNT (source line 190)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
-    - enduser := SlsInvHeader.COUNT (source line 2283897)
+    - enduser := SlsInvHeader.COUNT (source line 200)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
-    - hyper := SlsInvHeader.COUNT (source line 2283892)
+    - hyper := SlsInvHeader.COUNT (source line 195)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (dealer >= hyper) AND (enduser <= dealer )
-- Source: AllObjects.txt:2283901
+- Source: AllObjects.txt:204
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((dealer <> 0) OR (enduser <> 0) OR (hyper <> 0)) = True
-    - dealer := SlsInvHeader.COUNT (source line 2283887)
+    - dealer := SlsInvHeader.COUNT (source line 190)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
-    - hyper := SlsInvHeader.COUNT (source line 2283892)
+    - hyper := SlsInvHeader.COUNT (source line 195)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
-    - enduser := SlsInvHeader.COUNT (source line 2283897)
+    - enduser := SlsInvHeader.COUNT (source line 200)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (hyper >= enduser)
-- Source: AllObjects.txt:2283903
+- Source: AllObjects.txt:206
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((dealer <> 0) OR (enduser <> 0) OR (hyper <> 0)) = True -> IF ((dealer >= hyper) AND (enduser <= dealer )) = False
-    - hyper := SlsInvHeader.COUNT (source line 2283892)
+    - hyper := SlsInvHeader.COUNT (source line 195)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
-    - enduser := SlsInvHeader.COUNT (source line 2283897)
+    - enduser := SlsInvHeader.COUNT (source line 200)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (enduser > hyper) OR (enduser > dealer)
-- Source: AllObjects.txt:2283905
+- Source: AllObjects.txt:208
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((dealer <> 0) OR (enduser <> 0) OR (hyper <> 0)) = True -> IF ((dealer >= hyper) AND (enduser <= dealer )) = False -> IF ((hyper >= enduser)) = False
-    - enduser := SlsInvHeader.COUNT (source line 2283897)
+    - enduser := SlsInvHeader.COUNT (source line 200)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
-    - hyper := SlsInvHeader.COUNT (source line 2283892)
+    - hyper := SlsInvHeader.COUNT (source line 195)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
-    - dealer := SlsInvHeader.COUNT (source line 2283887)
+    - dealer := SlsInvHeader.COUNT (source line 190)
       - Upstream SlsInvHeader.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

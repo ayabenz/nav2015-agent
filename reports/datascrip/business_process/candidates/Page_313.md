@@ -16,7 +16,7 @@
 
 | Target | Source | Line | Section |
 |---|---|---:|---|
-| Page 314 | AllObjects.txt | 21 | PROPERTIES |
+| Page 314 | AllObjects.txt::Page 313 | 21 | PROPERTIES |
 
 ## Unique targets
 

@@ -63,7 +63,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF ("Item Shpt. Entry No." <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3084836` — `ItemLedgEntry.GET("Item Shpt. Entry No.");`
+  - Evidence: `AllObjects.txt:203` — `ItemLedgEntry.GET("Item Shpt. Entry No.");`
 
 ---
 
@@ -79,7 +79,7 @@
 **Source-level effects by branch**
 
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3084851` — `CODEUNIT.RUN(CODEUNIT::"Undo Sales Shipment Line",SalesShptLine);`
+  - Evidence: `AllObjects.txt:218` — `CODEUNIT.RUN(CODEUNIT::"Undo Sales Shipment Line",SalesShptLine);`
 
 ---
 
@@ -106,7 +106,7 @@
 **Source-level effects by branch**
 
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3470071` — `TempItemLedgEntry.CALCSUMS(TempItemLedgEntry."Remaining Quantity");`
+  - Evidence: `AllObjects.txt:311` — `TempItemLedgEntry.CALCSUMS(TempItemLedgEntry."Remaining Quantity");`
 
 ---
 
@@ -133,9 +133,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2995651` — `TempItemLedgEntry.SETFILTER("Remaining Quantity",'<>%1',0);`
+  - Evidence: `AllObjects.txt:268` — `TempItemLedgEntry.SETFILTER("Remaining Quantity",'<>%1',0);`
 - **exit** — IF (NOT TempItemLedgEntry.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2995653` — `EXIT;`
+  - Evidence: `AllObjects.txt:270` — `EXIT;`
 
 ---
 
@@ -144,7 +144,7 @@
 ### Page 131.ShowTracking
 
 IF condition: "Item Shpt. Entry No." <> 0
-- Source: AllObjects.txt:3084835
+- Source: AllObjects.txt:202
 - Table field references:
   - Rec -> Table 111 (Sales Shipment Line).Item Shpt. Entry No. [Field 39, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -153,7 +153,7 @@ IF condition: "Item Shpt. Entry No." <> 0
 ### Codeunit 99000778.SetMultipleItemLedgEntries
 
 IF condition: NOT TempItemLedgEntry.FIND('-')
-- Source: AllObjects.txt:2995652
+- Source: AllObjects.txt:269
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

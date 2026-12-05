@@ -75,22 +75,22 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (STRPOS(COMPANYNAME,Text000) = 1) THEN → IF (GLEntry.READPERMISSION) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761024` — `GLEntry.SETCURRENTKEY("G/L Account No.","Posting Date");`
+  - Evidence: `AllObjects.txt:195` — `GLEntry.SETCURRENTKEY("G/L Account No.","Posting Date");`
 - **record_filter** — IF (STRPOS(COMPANYNAME,Text000) = 1) THEN → IF (GLEntry.READPERMISSION) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761026-2761027` — `REPEAT
+  - Evidence: `AllObjects.txt:197-198` — `REPEAT
             GLEntry.SETFILTER("G/L Account No.",'>%1',GLEntry."G/L Account No.");`
 - **record_filter** — IF (STRPOS(COMPANYNAME,Text000) = 1) THEN → IF (GLEntry.READPERMISSION) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761028` — `GLEntry.SETFILTER("Posting Date",'>%1',GLEntry."Posting Date");`
+  - Evidence: `AllObjects.txt:199` — `GLEntry.SETFILTER("Posting Date",'>%1',GLEntry."Posting Date");`
 - **record_filter** — IF (STRPOS(COMPANYNAME,Text000) = 1) THEN → IF (GLEntry.READPERMISSION) THEN → IF (GLEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761030` — `GLEntry.SETRANGE("G/L Account No.",GLEntry."G/L Account No.");`
+  - Evidence: `AllObjects.txt:201` — `GLEntry.SETRANGE("G/L Account No.",GLEntry."G/L Account No.");`
 - **record_filter** — IF (STRPOS(COMPANYNAME,Text000) = 1) THEN → IF (GLEntry.READPERMISSION) THEN → IF (GLEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761031` — `GLEntry.SETRANGE("Posting Date");`
+  - Evidence: `AllObjects.txt:202` — `GLEntry.SETRANGE("Posting Date");`
 - **record_lookup** — IF (STRPOS(COMPANYNAME,Text000) = 1) THEN → IF (GLEntry.READPERMISSION) THEN → IF (GLEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761032` — `GLEntry.FINDLAST;`
+  - Evidence: `AllObjects.txt:203` — `GLEntry.FINDLAST;`
 - **exit** — IF (STRPOS(COMPANYNAME,Text000) = 1) THEN → IF (GLEntry.READPERMISSION) THEN → IF (NOT (GLEntry."Posting Date" IN [0D,WORKDATE])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761038` — `EXIT(NORMALDATE(GLEntry."Posting Date"));`
+  - Evidence: `AllObjects.txt:209` — `EXIT(NORMALDATE(GLEntry."Posting Date"));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761041` — `EXIT(WORKDATE);`
+  - Evidence: `AllObjects.txt:212` — `EXIT(WORKDATE);`
 
 ---
 
@@ -112,9 +112,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761013` — `GLSetupRead := GLSetup.GET;`
+  - Evidence: `AllObjects.txt:184` — `GLSetupRead := GLSetup.GET;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761014` — `EXIT(GLSetupRead);`
+  - Evidence: `AllObjects.txt:185` — `EXIT(GLSetupRead);`
 
 ---
 
@@ -138,9 +138,9 @@
 **Source-level effects by branch**
 
 - **record_write** — IF (USERID <> '') THEN → IF (RegisterTime) THEN → IF (UserTimeRegister.FIND) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761001` — `UserTimeRegister.MODIFY;`
+  - Evidence: `AllObjects.txt:172` — `UserTimeRegister.MODIFY;`
 - **record_write** — IF (USERID <> '') THEN → IF (RegisterTime) THEN → IF (UserTimeRegister.FIND) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761004` — `UserTimeRegister.INSERT;`
+  - Evidence: `AllObjects.txt:175` — `UserTimeRegister.INSERT;`
 
 ---
 
@@ -165,33 +165,33 @@
 **Source-level effects by branch**
 
 - **object_run** — IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) THEN → IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760896` — `PAGE.RUNMODAL(PAGE::"License Agreement Accept");`
+  - Evidence: `AllObjects.txt:67` — `PAGE.RUNMODAL(PAGE::"License Agreement Accept");`
 - **record_lookup** — IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) THEN → IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760897` — `LicenseAgreement.GET;`
+  - Evidence: `AllObjects.txt:68` — `LicenseAgreement.GET;`
 - **message** — IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) THEN → IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) THEN → IF (NOT LicenseAgreement.Accepted) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760899` — `MESSAGE(Text019);`
+  - Evidence: `AllObjects.txt:70` — `MESSAGE(Text019);`
 - **message** — IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) THEN → IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) ELSE → IF (TODAY < LicenseAgreement."Effective Date") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760902` — `MESSAGE(Text020,LicenseAgreement."Effective Date");`
+  - Evidence: `AllObjects.txt:73` — `MESSAGE(Text020,LicenseAgreement."Effective Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760904` — `Language.SETRANGE("Localization Exist",TRUE);`
+  - Evidence: `AllObjects.txt:75` — `Language.SETRANGE("Localization Exist",TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760905` — `Language.SETRANGE("Globally Enabled",TRUE);`
+  - Evidence: `AllObjects.txt:76` — `Language.SETRANGE("Globally Enabled",TRUE);`
 - **record_filter** — IF (0 <> User.COUNT) THEN → IF (IdentityManagement.IsUserNamePasswordAuthentication) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760920` — `User.SETRANGE("User Security ID",USERSECURITYID);`
+  - Evidence: `AllObjects.txt:91` — `User.SETRANGE("User Security ID",USERSECURITYID);`
 - **record_lookup** — IF (0 <> User.COUNT) THEN → IF (IdentityManagement.IsUserNamePasswordAuthentication) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760921` — `User.FINDFIRST;`
+  - Evidence: `AllObjects.txt:92` — `User.FINDFIRST;`
 - **object_run** — IF (0 <> User.COUNT) THEN → IF (IdentityManagement.IsUserNamePasswordAuthentication) THEN → IF (User."Change Password") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760923` — `PAGE.RUNMODAL(PAGE::"Change Password");`
+  - Evidence: `AllObjects.txt:94` — `PAGE.RUNMODAL(PAGE::"Change Password");`
 - **record_lookup** — IF (0 <> User.COUNT) THEN → IF (IdentityManagement.IsUserNamePasswordAuthentication) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760926` — `User.FINDFIRST;`
+  - Evidence: `AllObjects.txt:97` — `User.FINDFIRST;`
 - **error** — IF (0 <> User.COUNT) THEN → IF (IdentityManagement.IsUserNamePasswordAuthentication) THEN → IF (User."Change Password") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760928` — `ERROR(Text022);`
+  - Evidence: `AllObjects.txt:99` — `ERROR(Text022);`
 - **record_filter** — IF (0 <> User.COUNT) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760930` — `User.SETRANGE("User Security ID");`
+  - Evidence: `AllObjects.txt:101` — `User.SETRANGE("User Security ID");`
 - **commit** — IF (NOT GLSetup.GET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760935` — `COMMIT;`
+  - Evidence: `AllObjects.txt:106` — `COMMIT;`
 - **commit** — IF (Profile.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2760941` — `COMMIT;`
+  - Evidence: `AllObjects.txt:112` — `COMMIT;`
 
 ---
 
@@ -207,7 +207,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2743837` — `EXIT(1033);`
+  - Evidence: `AllObjects.txt:71` — `EXIT(1033);`
 
 ---
 
@@ -223,7 +223,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT HasAnyJobQueueEntries) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2821336` — `EXIT;`
+  - Evidence: `AllObjects.txt:55` — `EXIT;`
 
 ---
 
@@ -256,7 +256,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2821321` — `EXIT(NOT JobQueueEntry.ISEMPTY);`
+  - Evidence: `AllObjects.txt:40` — `EXIT(NOT JobQueueEntry.ISEMPTY);`
 
 ---
 
@@ -265,7 +265,7 @@
 ### Codeunit 40.CompanyClose
 
 IF condition: GUIALLOWED
-- Source: AllObjects.txt:2760876
+- Source: AllObjects.txt:47
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: GUIALLOWED
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -273,7 +273,7 @@ IF condition: GUIALLOWED
 ### Codeunit 40.CompanyOpen
 
 IF condition: GUIALLOWED
-- Source: AllObjects.txt:2760870
+- Source: AllObjects.txt:41
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: GUIALLOWED
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -281,13 +281,13 @@ IF condition: GUIALLOWED
 ### Codeunit 40.GetDefaultWorkDate
 
 IF condition: STRPOS(COMPANYNAME,Text000) = 1
-- Source: AllObjects.txt:2761022
+- Source: AllObjects.txt:193
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: COMPANYNAME, Text000
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLEntry.READPERMISSION
-- Source: AllObjects.txt:2761023
+- Source: AllObjects.txt:194
 - Table field references:
   - GLEntry.READPERMISSION: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -296,14 +296,14 @@ IF condition: GLEntry.READPERMISSION
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLEntry.FINDFIRST
-- Source: AllObjects.txt:2761029
+- Source: AllObjects.txt:200
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (STRPOS(COMPANYNAME,Text000) = 1) = True -> IF (GLEntry.READPERMISSION) = True
     - Unresolved incoming values: GLEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (GLEntry."Posting Date" IN [0D,WORKDATE])
-- Source: AllObjects.txt:2761036
+- Source: AllObjects.txt:207
 - Table field references:
   - GLEntry -> Table 17 (G/L Entry).Posting Date [Field 4, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -316,7 +316,7 @@ IF condition: NOT (GLEntry."Posting Date" IN [0D,WORKDATE])
 ### Codeunit 40.GetGLSetup
 
 IF condition: NOT GLSetupRead
-- Source: AllObjects.txt:2761012
+- Source: AllObjects.txt:183
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: GLSetupRead
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -324,20 +324,20 @@ IF condition: NOT GLSetupRead
 ### Codeunit 40.LogInEnd
 
 IF condition: LogInWorkDate <> 0D
-- Source: AllObjects.txt:2760975
+- Source: AllObjects.txt:146
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LogInWorkDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LogInWorkDate = LogInDate
-- Source: AllObjects.txt:2760976
+- Source: AllObjects.txt:147
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LogInWorkDate <> 0D) = True
     - Unresolved incoming values: LogInWorkDate, LogInDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: USERID <> ''
-- Source: AllObjects.txt:2760981
+- Source: AllObjects.txt:152
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LogInWorkDate <> 0D) = True -> IF (LogInWorkDate = LogInDate) = True
     - Unresolved incoming values: USERID
@@ -348,7 +348,7 @@ IF condition: USERID <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UserSetup.GET(USERID)
-- Source: AllObjects.txt:2760982
+- Source: AllObjects.txt:153
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LogInWorkDate <> 0D) = True -> IF (LogInWorkDate = LogInDate) = True -> IF (USERID <> '') = True
     - Unresolved incoming values: USERID
@@ -359,19 +359,19 @@ IF condition: UserSetup.GET(USERID)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UserSetupFound
-- Source: AllObjects.txt:2760986
+- Source: AllObjects.txt:157
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LogInWorkDate <> 0D) = True -> IF (LogInWorkDate = LogInDate) = True -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True
-    - UserSetupFound := TRUE (source line 2760983)
+    - UserSetupFound := TRUE (source line 154)
   - Incoming path 2: IF (LogInWorkDate <> 0D) = True -> IF (LogInWorkDate = LogInDate) = False -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True
-    - UserSetupFound := TRUE (source line 2760983)
+    - UserSetupFound := TRUE (source line 154)
   - Incoming path 3: IF (LogInWorkDate <> 0D) = False -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True
-    - UserSetupFound := TRUE (source line 2760983)
+    - UserSetupFound := TRUE (source line 154)
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetGLSetup
-- Source: AllObjects.txt:2760987
+- Source: AllObjects.txt:158
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LogInWorkDate <> 0D) = True -> IF (LogInWorkDate = LogInDate) = True -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True
     - Unresolved incoming values: GetGLSetup
@@ -383,64 +383,64 @@ IF condition: GetGLSetup
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RegisterTime
-- Source: AllObjects.txt:2760989
+- Source: AllObjects.txt:160
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LogInWorkDate <> 0D) = True -> IF (LogInWorkDate = LogInDate) = True -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True
-    - RegisterTime := GLSetup."Register Time" (source line 2760988)
+    - RegisterTime := GLSetup."Register Time" (source line 159)
       - Upstream GLSetup."Register Time" has no tracked assignment on this path
   - Incoming path 2: IF (LogInWorkDate <> 0D) = True -> IF (LogInWorkDate = LogInDate) = False -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True
-    - RegisterTime := GLSetup."Register Time" (source line 2760988)
+    - RegisterTime := GLSetup."Register Time" (source line 159)
       - Upstream GLSetup."Register Time" has no tracked assignment on this path
   - Incoming path 3: IF (LogInWorkDate <> 0D) = False -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True
-    - RegisterTime := GLSetup."Register Time" (source line 2760988)
+    - RegisterTime := GLSetup."Register Time" (source line 159)
       - Upstream GLSetup."Register Time" has no tracked assignment on this path
   - 15 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LogOutDate > LogInDate) OR (LogOutDate = LogInDate) AND (LogOutTime > LogInTime)
-- Source: AllObjects.txt:2760992
+- Source: AllObjects.txt:163
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LogInWorkDate = LogInDate) = True -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True -> IF (RegisterTime) = True
-    - LogOutDate := TODAY (source line 2760990)
+    - LogOutDate := TODAY (source line 161)
       - Upstream TODAY has no tracked assignment on this path
-    - LogOutTime := TIME (source line 2760991)
+    - LogOutTime := TIME (source line 162)
       - Upstream TIME has no tracked assignment on this path
     - Unresolved incoming values: LogInDate, LogInTime
   - Incoming path 2: IF (LogInWorkDate = LogInDate) = False -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True -> IF (RegisterTime) = True
-    - LogOutDate := TODAY (source line 2760990)
+    - LogOutDate := TODAY (source line 161)
       - Upstream TODAY has no tracked assignment on this path
-    - LogOutTime := TIME (source line 2760991)
+    - LogOutTime := TIME (source line 162)
       - Upstream TIME has no tracked assignment on this path
     - Unresolved incoming values: LogInDate, LogInTime
   - Incoming path 3: IF (LogInWorkDate <> 0D) = False -> IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True -> IF (RegisterTime) = True
-    - LogOutDate := TODAY (source line 2760990)
+    - LogOutDate := TODAY (source line 161)
       - Upstream TODAY has no tracked assignment on this path
-    - LogOutTime := TIME (source line 2760991)
+    - LogOutTime := TIME (source line 162)
       - Upstream TIME has no tracked assignment on this path
     - Unresolved incoming values: LogInDate, LogInTime
   - 15 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Minutes = 0
-- Source: AllObjects.txt:2760994
+- Source: AllObjects.txt:165
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True -> IF (RegisterTime) = True -> IF ((LogOutDate > LogInDate) OR (LogOutDate = LogInDate) AND (LogOutTime > LogInTime)) = True
-    - Minutes := ROUND((1440 * (LogOutDate - LogInDate)) + ((LogOutTime - LogInTime) / 60000),1) (source line 2760993)
+    - Minutes := ROUND((1440 * (LogOutDate - LogInDate)) + ((LogOutTime - LogInTime) / 60000),1) (source line 164)
       - Upstream LogOutDate has no tracked assignment on this path
       - Upstream LogInDate has no tracked assignment on this path
   - Incoming path 2: IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True -> IF (RegisterTime) = True -> IF ((LogOutDate > LogInDate) OR (LogOutDate = LogInDate) AND (LogOutTime > LogInTime)) = True
-    - Minutes := ROUND((1440 * (LogOutDate - LogInDate)) + ((LogOutTime - LogInTime) / 60000),1) (source line 2760993)
+    - Minutes := ROUND((1440 * (LogOutDate - LogInDate)) + ((LogOutTime - LogInTime) / 60000),1) (source line 164)
       - Upstream LogOutDate has no tracked assignment on this path
       - Upstream LogInDate has no tracked assignment on this path
   - Incoming path 3: IF (USERID <> '') = True -> IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True -> IF (RegisterTime) = True -> IF ((LogOutDate > LogInDate) OR (LogOutDate = LogInDate) AND (LogOutTime > LogInTime)) = True
-    - Minutes := ROUND((1440 * (LogOutDate - LogInDate)) + ((LogOutTime - LogInTime) / 60000),1) (source line 2760993)
+    - Minutes := ROUND((1440 * (LogOutDate - LogInDate)) + ((LogOutTime - LogInTime) / 60000),1) (source line 164)
       - Upstream LogOutDate has no tracked assignment on this path
       - Upstream LogInDate has no tracked assignment on this path
   - 33 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UserTimeRegister.FIND
-- Source: AllObjects.txt:2760999
+- Source: AllObjects.txt:170
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (UserSetup.GET(USERID)) = True -> IF (NOT UserSetupFound) = True -> IF (GetGLSetup) = True -> IF (RegisterTime) = True -> IF ((LogOutDate > LogInDate) OR (LogOutDate = LogInDate) AND (LogOutTime > LogInTime)) = True -> IF (Minutes = 0) = True
     - Unresolved incoming values: UserTimeRegister.FIND
@@ -454,13 +454,13 @@ IF condition: UserTimeRegister.FIND
 ### Codeunit 40.LogInStart
 
 IF condition: (STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET
-- Source: AllObjects.txt:2760894
+- Source: AllObjects.txt:65
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: COMPANYNAME, Text000, LicenseAgreement.GET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted
-- Source: AllObjects.txt:2760895
+- Source: AllObjects.txt:66
 - Table field references:
   - LicenseAgreement -> Table 140 (License Agreement).Effective Date [Field 3, Date]
   - LicenseAgreement -> Table 140 (License Agreement).Accepted [Field 6, Boolean]
@@ -470,7 +470,7 @@ IF condition: (TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT LicenseAgreement.Accepted
-- Source: AllObjects.txt:2760898
+- Source: AllObjects.txt:69
 - Table field references:
   - LicenseAgreement -> Table 140 (License Agreement).Accepted [Field 6, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -479,7 +479,7 @@ IF condition: NOT LicenseAgreement.Accepted
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TODAY < LicenseAgreement."Effective Date"
-- Source: AllObjects.txt:2760901
+- Source: AllObjects.txt:72
 - Table field references:
   - LicenseAgreement -> Table 140 (License Agreement).Effective Date [Field 3, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -488,7 +488,7 @@ IF condition: TODAY < LicenseAgreement."Effective Date"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Language.FIND
-- Source: AllObjects.txt:2760907
+- Source: AllObjects.txt:78
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) = True -> IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) = True -> IF (NOT LicenseAgreement.Accepted) = True
     - Unresolved incoming values: Language.FIND
@@ -500,7 +500,7 @@ IF condition: NOT Language.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Language.FIND
-- Source: AllObjects.txt:2760909
+- Source: AllObjects.txt:80
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) = True -> IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) = True -> IF (NOT LicenseAgreement.Accepted) = True -> IF (NOT Language.FIND) = True
     - Unresolved incoming values: Language.FIND
@@ -512,7 +512,7 @@ IF condition: NOT Language.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: 0 <> User.COUNT
-- Source: AllObjects.txt:2760918
+- Source: AllObjects.txt:89
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) = True -> IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) = True -> IF (NOT LicenseAgreement.Accepted) = True -> IF (NOT Language.FIND) = True -> IF (NOT Language.FIND) = True
     - Unresolved incoming values: User.COUNT
@@ -524,7 +524,7 @@ IF condition: 0 <> User.COUNT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IdentityManagement.IsUserNamePasswordAuthentication
-- Source: AllObjects.txt:2760919
+- Source: AllObjects.txt:90
 - Table field references:
   - IdentityManagement.IsUserNamePasswordAuthentication: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -538,7 +538,7 @@ IF condition: IdentityManagement.IsUserNamePasswordAuthentication
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: User."Change Password"
-- Source: AllObjects.txt:2760922
+- Source: AllObjects.txt:93
 - Table field references:
   - User -> Table 2000000120 (User).Change Password [Field 8, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -552,7 +552,7 @@ IF condition: User."Change Password"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: User."Change Password"
-- Source: AllObjects.txt:2760927
+- Source: AllObjects.txt:98
 - Table field references:
   - User -> Table 2000000120 (User).Change Password [Field 8, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -566,7 +566,7 @@ IF condition: User."Change Password"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT GLSetup.GET
-- Source: AllObjects.txt:2760933
+- Source: AllObjects.txt:104
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Language.FIND) = True -> IF (NOT Language.FIND) = True -> IF (0 <> User.COUNT) = True -> IF (IdentityManagement.IsUserNamePasswordAuthentication) = True -> IF (User."Change Password") = True -> IF (User."Change Password") = True
     - Unresolved incoming values: GLSetup.GET
@@ -578,7 +578,7 @@ IF condition: NOT GLSetup.GET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Profile.ISEMPTY
-- Source: AllObjects.txt:2760939
+- Source: AllObjects.txt:110
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((STRPOS(COMPANYNAME,Text000) < 1) AND LicenseAgreement.GET) = True -> IF ((TODAY >= LicenseAgreement."Effective Date") AND NOT LicenseAgreement.Accepted) = True -> CASE 
     - Unresolved incoming values: Profile.ISEMPTY
@@ -592,19 +592,19 @@ IF condition: Profile.ISEMPTY
 ### Codeunit 455.CheckAndRestartUserSessions
 
 IF condition: NOT HasAnyJobQueueEntries
-- Source: AllObjects.txt:2821335
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: HasAnyJobQueueEntries
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STARTSESSION(NewSessionID,CODEUNIT::"Job Queue Restart User Session")
-- Source: AllObjects.txt:2821339
+- Source: AllObjects.txt:58
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT HasAnyJobQueueEntries) = True
-    - NewSessionID := 0 (source line 2821338)
+    - NewSessionID := 0 (source line 57)
     - Unresolved incoming values: CODEUNIT
   - Incoming path 2: IF (NOT HasAnyJobQueueEntries) = False
-    - NewSessionID := 0 (source line 2821338)
+    - NewSessionID := 0 (source line 57)
     - Unresolved incoming values: CODEUNIT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

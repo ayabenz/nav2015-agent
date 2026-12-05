@@ -42,7 +42,7 @@
                  CONFIRM(
                    Text001,FALSE,
                    "Document Type")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982757` — `EXIT;`
+  - Evidence: `AllObjects.txt:56` — `EXIT;`
 
 ---
 
@@ -51,12 +51,12 @@
 ### Codeunit 50082.Code
 
 CASE condition: "Document Type"
-- Source: AllObjects.txt:2982741
+- Source: AllObjects.txt:40
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")
-- Source: AllObjects.txt:2982752
+- Source: AllObjects.txt:51
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched
     - Unresolved incoming values: Text001

@@ -61,19 +61,19 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2978177` — `CompInfo.GET;`
+  - Evidence: `AllObjects.txt:32` — `CompInfo.GET;`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2978178` — `CompInfo.TESTFIELD("Base Calendar Code");`
+  - Evidence: `AllObjects.txt:33` — `CompInfo.TESTFIELD("Base Calendar Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2978182` — `GDate.RESET;`
+  - Evidence: `AllObjects.txt:37` — `GDate.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2978183` — `GDate.SETRANGE("Period Type",GDate."Period Type"::Date);`
+  - Evidence: `AllObjects.txt:38` — `GDate.SETRANGE("Period Type",GDate."Period Type"::Date);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2978184` — `GDate.SETRANGE("Period Start",StartDate,EndDate);`
+  - Evidence: `AllObjects.txt:39` — `GDate.SETRANGE("Period Start",StartDate,EndDate);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2978185` — `GDate.FIND('-');`
+  - Evidence: `AllObjects.txt:40` — `GDate.FIND('-');`
 - **exit** — IF (NOT LHoliday) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2978190` — `EXIT(GDate."Period Start");`
+  - Evidence: `AllObjects.txt:45` — `EXIT(GDate."Period Start");`
 
 ---
 
@@ -95,15 +95,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961291` — `BaseCalChange.RESET;`
+  - Evidence: `AllObjects.txt:86` — `BaseCalChange.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961292` — `BaseCalChange.SETRANGE("Base Calendar Code",CalendarCode);`
+  - Evidence: `AllObjects.txt:87` — `BaseCalChange.SETRANGE("Base Calendar Code",CalendarCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961299` — `EXIT(BaseCalChange.Nonworking);`
+  - Evidence: `AllObjects.txt:94` — `EXIT(BaseCalChange.Nonworking);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961304` — `EXIT(BaseCalChange.Nonworking);`
+  - Evidence: `AllObjects.txt:99` — `EXIT(BaseCalChange.Nonworking);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961311` — `EXIT(BaseCalChange.Nonworking);`
+  - Evidence: `AllObjects.txt:106` — `EXIT(BaseCalChange.Nonworking);`
 
 ---
 
@@ -112,16 +112,16 @@
 ### Report 50100.cek_thn
 
 IF condition: (thn < 2016)
-- Source: AllObjects.txt:2063975
+- Source: AllObjects.txt:244
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - thn := DATE2DMY(DateFilter,3) (source line 2063974)
+    - thn := DATE2DMY(DateFilter,3) (source line 243)
       - Upstream DateFilter has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 50020.FirstWorkingDay
 
 IF condition: NOT LHoliday
-- Source: AllObjects.txt:2978188
+- Source: AllObjects.txt:43
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LHoliday
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -129,7 +129,7 @@ IF condition: NOT LHoliday
 ### Codeunit 7600.CheckDateStatus
 
 IF condition: BaseCalChange.FINDSET
-- Source: AllObjects.txt:2961293
+- Source: AllObjects.txt:88
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: BaseCalChange.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

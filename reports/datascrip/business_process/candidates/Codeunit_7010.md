@@ -69,7 +69,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938591-2938592` — `WITH PurchPrice DO
+  - Evidence: `AllObjects.txt:402-403` — `WITH PurchPrice DO
         EXIT("Direct Unit Cost" * (1 - LineDiscPerCent / 100));`
 
 ---
@@ -132,9 +132,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938275` — `Item.GET("Item No.");`
+  - Evidence: `AllObjects.txt:86` — `Item.GET("Item No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938276` — `PriceInSKU := SKU.GET("Location Code","Item No.","Variant Code");`
+  - Evidence: `AllObjects.txt:87` — `PriceInSKU := SKU.GET("Location Code","Item No.","Variant Code");`
 
 ---
 
@@ -159,13 +159,13 @@
 **Source-level effects by branch**
 
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938703` — `Item.GET("No.");`
+  - Evidence: `AllObjects.txt:514` — `Item.GET("No.");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938704` — `PriceInSKU := SKU.GET('',"No.","Variant Code");`
+  - Evidence: `AllObjects.txt:515` — `PriceInSKU := SKU.GET('',"No.","Variant Code");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938705` — `JTHeader.GET("Job No.");`
+  - Evidence: `AllObjects.txt:516` — `JTHeader.GET("Job No.");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938710` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:521` — `GLSetup.GET;`
 
 ---
 
@@ -190,13 +190,13 @@
 **Source-level effects by branch**
 
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938654` — `Item.GET("No.");`
+  - Evidence: `AllObjects.txt:465` — `Item.GET("No.");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938655` — `PriceInSKU := SKU.GET('',"No.","Variant Code");`
+  - Evidence: `AllObjects.txt:466` — `PriceInSKU := SKU.GET('',"No.","Variant Code");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938656` — `JTHeader.GET("Job No.");`
+  - Evidence: `AllObjects.txt:467` — `JTHeader.GET("Job No.");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938661` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:472` — `GLSetup.GET;`
 
 ---
 
@@ -218,11 +218,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938502` — `ToPurchLineDisc.RESET;`
+  - Evidence: `AllObjects.txt:313` — `ToPurchLineDisc.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938503` — `ToPurchLineDisc.DELETEALL;`
+  - Evidence: `AllObjects.txt:314` — `ToPurchLineDisc.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938509` — `ToPurchLineDisc.INSERT;`
+  - Evidence: `AllObjects.txt:320` — `ToPurchLineDisc.INSERT;`
 
 ---
 
@@ -257,13 +257,13 @@
 **Source-level effects by branch**
 
 - **record_validation** — IF (PricesInCurrency) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938243` — `PurchHeader.TESTFIELD("Currency Factor");`
+  - Evidence: `AllObjects.txt:54` — `PurchHeader.TESTFIELD("Currency Factor");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938248` — `Item.GET("No.");`
+  - Evidence: `AllObjects.txt:59` — `Item.GET("No.");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938249` — `Vend.GET("Pay-to Vendor No.");`
+  - Evidence: `AllObjects.txt:60` — `Vend.GET("Pay-to Vendor No.");`
 - **record_lookup** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938250` — `PriceInSKU := SKU.GET("Location Code","No.","Variant Code");`
+  - Evidence: `AllObjects.txt:61` — `PriceInSKU := SKU.GET("Location Code","No.","Variant Code");`
 
 ---
 
@@ -285,11 +285,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938475` — `ToPurchPrice.RESET;`
+  - Evidence: `AllObjects.txt:286` — `ToPurchPrice.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938476` — `ToPurchPrice.DELETEALL;`
+  - Evidence: `AllObjects.txt:287` — `ToPurchPrice.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938481` — `ToPurchPrice.INSERT;`
+  - Evidence: `AllObjects.txt:292` — `ToPurchPrice.INSERT;`
 
 ---
 
@@ -324,14 +324,14 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938295-2938298` — `WITH ReqLine DO
+  - Evidence: `AllObjects.txt:106-109` — `WITH ReqLine DO
         IF Type = Type::Item THEN BEGIN
           IF NOT Vend.GET("Vendor No.") THEN
             Vend.INIT`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938316` — `Item.GET("No.");`
+  - Evidence: `AllObjects.txt:127` — `Item.GET("No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938317` — `PriceInSKU := SKU.GET("Location Code","No.","Variant Code");`
+  - Evidence: `AllObjects.txt:128` — `PriceInSKU := SKU.GET("Location Code","No.","Variant Code");`
 
 ---
 
@@ -354,9 +354,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938357` — `Item.GET("Item No.");`
+  - Evidence: `AllObjects.txt:168` — `Item.GET("Item No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938358` — `PriceInSKU := SKU.GET("Location Code","Item No.","Variant Code");`
+  - Evidence: `AllObjects.txt:169` — `PriceInSKU := SKU.GET("Location Code","Item No.","Variant Code");`
 
 ---
 
@@ -372,29 +372,29 @@
 **Source-level effects by branch**
 
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938800-2938803` — `WITH PurchLine DO
+  - Evidence: `AllObjects.txt:611-614` — `WITH PurchLine DO
         IF PAGE.RUNMODAL(PAGE::"Get Purchase Line Disc.",TempPurchLineDisc) = ACTION::LookupOK THEN
           BEGIN
           SetCurrency(PurchHeader."Currency Code",0,0D);`
 - **error** — IF (NOT IsInMinQty(TempPurchLineDisc."Unit of Measure Code",TempPurchLineDisc."Minimum Quantity")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938808-2938811` — `ERROR(
+  - Evidence: `AllObjects.txt:619-622` — `ERROR(
               Text000,FIELDCAPTION(Quantity),
               TempPurchLineDisc.FIELDCAPTION("Minimum Quantity"),
               TempPurchLineDisc.TABLECAPTION);`
 - **error** — IF (NOT (TempPurchLineDisc."Currency Code" IN ["Currency Code",''])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938813-2938817` — `ERROR(
+  - Evidence: `AllObjects.txt:624-628` — `ERROR(
               Text001,
               FIELDCAPTION("Currency Code"),
               TABLECAPTION,
               TempPurchLineDisc.TABLECAPTION);`
 - **error** — IF (NOT (TempPurchLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938819-2938823` — `ERROR(
+  - Evidence: `AllObjects.txt:630-634` — `ERROR(
               Text001,
               FIELDCAPTION("Unit of Measure Code"),
               TABLECAPTION,
               TempPurchLineDisc.TABLECAPTION);`
 - **error** — IF (TempPurchLineDisc."Starting Date" > PurchHeaderStartDate(PurchHeader,DateCaption)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938825-2938829` — `ERROR(
+  - Evidence: `AllObjects.txt:636-640` — `ERROR(
               Text000,
               DateCaption,
               TempPurchLineDisc.FIELDCAPTION("Starting Date"),
@@ -414,29 +414,29 @@
 **Source-level effects by branch**
 
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938754-2938756` — `WITH PurchLine DO
+  - Evidence: `AllObjects.txt:565-567` — `WITH PurchLine DO
         IF PAGE.RUNMODAL(PAGE::"Get Purchase Price",TempPurchPrice) = ACTION::LookupOK THEN BEGIN
           SetVAT(PurchHeader."Prices Including VAT","VAT %","VAT Bus. Posting Group");`
 - **error** — IF (NOT IsInMinQty(TempPurchPrice."Unit of Measure Code",TempPurchPrice."Minimum Quantity")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938762-2938766` — `ERROR(
+  - Evidence: `AllObjects.txt:573-577` — `ERROR(
               Text000,
               FIELDCAPTION(Quantity),
               TempPurchPrice.FIELDCAPTION("Minimum Quantity"),
               TempPurchPrice.TABLECAPTION);`
 - **error** — IF (NOT (TempPurchPrice."Currency Code" IN ["Currency Code",''])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938768-2938772` — `ERROR(
+  - Evidence: `AllObjects.txt:579-583` — `ERROR(
               Text001,
               FIELDCAPTION("Currency Code"),
               TABLECAPTION,
               TempPurchPrice.TABLECAPTION);`
 - **error** — IF (NOT (TempPurchPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938774-2938778` — `ERROR(
+  - Evidence: `AllObjects.txt:585-589` — `ERROR(
               Text001,
               FIELDCAPTION("Unit of Measure Code"),
               TABLECAPTION,
               TempPurchPrice.TABLECAPTION);`
 - **error** — IF (TempPurchPrice."Starting Date" > PurchHeaderStartDate(PurchHeader,DateCaption)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938780-2938784` — `ERROR(
+  - Evidence: `AllObjects.txt:591-595` — `ERROR(
               Text000,
               DateCaption,
               TempPurchPrice.FIELDCAPTION("Starting Date"),
@@ -456,9 +456,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (UnitofMeasureCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938548` — `EXIT(MinQty <= QtyPerUOM * Qty);`
+  - Evidence: `AllObjects.txt:359` — `EXIT(MinQty <= QtyPerUOM * Qty);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938549` — `EXIT(MinQty <= Qty);`
+  - Evidence: `AllObjects.txt:360` — `EXIT(MinQty <= Qty);`
 
 ---
 
@@ -474,7 +474,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PurchLineLineDiscExists(PurchHeader,PurchLine,ShowAll)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938747` — `EXIT(TempPurchLineDisc.COUNT);`
+  - Evidence: `AllObjects.txt:558` — `EXIT(TempPurchLineDisc.COUNT);`
 
 ---
 
@@ -490,7 +490,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PurchLinePriceExists(PurchHeader,PurchLine,ShowAll)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938741` — `EXIT(TempPurchPrice.COUNT);`
+  - Evidence: `AllObjects.txt:552` — `EXIT(TempPurchPrice.COUNT);`
 
 ---
 
@@ -506,11 +506,11 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938621-2938623` — `WITH PurchHeader DO BEGIN
+  - Evidence: `AllObjects.txt:432-434` — `WITH PurchHeader DO BEGIN
         IF "Posting Date" <> 0D THEN
           EXIT("Posting Date");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938624` — `EXIT(WORKDATE);`
+  - Evidence: `AllObjects.txt:435` — `EXIT(WORKDATE);`
 
 ---
 
@@ -526,9 +526,9 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938633` — `EXIT("Posting Date")`
+  - Evidence: `AllObjects.txt:444` — `EXIT("Posting Date")`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938636` — `EXIT("Order Date");`
+  - Evidence: `AllObjects.txt:447` — `EXIT("Order Date");`
 
 ---
 
@@ -550,17 +550,17 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938609-2938613` — `WITH PurchLine DO
+  - Evidence: `AllObjects.txt:420-424` — `WITH PurchLine DO
         IF (Type = Type::Item) AND Item.GET("No.") THEN BEGIN
           FindPurchLineDisc(
             TempPurchLineDisc,"Pay-to Vendor No.","No.","Variant Code","Unit of Measure Code",
             PurchHeader."Currency Code",PurchHeaderStartDate(PurchHeader,DateCaption),ShowAll);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938614` — `EXIT(TempPurchLineDisc.FIND('-'));`
+  - Evidence: `AllObjects.txt:425` — `EXIT(TempPurchLineDisc.FIND('-'));`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938614` — `EXIT(TempPurchLineDisc.FIND('-'));`
+  - Evidence: `AllObjects.txt:425` — `EXIT(TempPurchLineDisc.FIND('-'));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938616` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:427` — `EXIT(FALSE);`
 
 ---
 
@@ -582,17 +582,17 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938597-2938601` — `WITH PurchLine DO
+  - Evidence: `AllObjects.txt:408-412` — `WITH PurchLine DO
         IF (Type = Type::Item) AND Item.GET("No.") THEN BEGIN
           FindPurchPrice(
             TempPurchPrice,"Pay-to Vendor No.","No.","Variant Code","Unit of Measure Code",
             PurchHeader."Currency Code",PurchHeaderStartDate(PurchHeader,DateCaption),ShowAll);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938602` — `EXIT(TempPurchPrice.FIND('-'));`
+  - Evidence: `AllObjects.txt:413` — `EXIT(TempPurchPrice.FIND('-'));`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938602` — `EXIT(TempPurchPrice.FIND('-'));`
+  - Evidence: `AllObjects.txt:413` — `EXIT(TempPurchPrice.FIND('-'));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938604` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:415` — `EXIT(FALSE);`
 
 ---
 
@@ -615,11 +615,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (PricesInCurrency) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938519` — `Currency.GET(CurrencyCode2);`
+  - Evidence: `AllObjects.txt:330` — `Currency.GET(CurrencyCode2);`
 - **record_validation** — IF (PricesInCurrency) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938520` — `Currency.TESTFIELD("Unit-Amount Rounding Precision");`
+  - Evidence: `AllObjects.txt:331` — `Currency.TESTFIELD("Unit-Amount Rounding Precision");`
 - **record_lookup** — IF (PricesInCurrency) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2938524` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:335` — `GLSetup.GET;`
 
 ---
 
@@ -668,9 +668,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69783` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:137` — `EXIT(Amount);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69824` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:178` — `EXIT(Amount);`
 
 ---
 
@@ -690,18 +690,18 @@
 ### Codeunit 7010.CalcBestDirectUnitCost
 
 IF condition: FoundPurchPrice
-- Source: AllObjects.txt:2938398
+- Source: AllObjects.txt:209
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FoundPurchPrice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: TRUE
-- Source: AllObjects.txt:2938407
+- Source: AllObjects.txt:218
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (BestPurchPrice."Direct Unit Cost" = 0) OR                      (CalcLineAmount(BestPurchPrice) > CalcLineAmount(PurchPrice))
-- Source: AllObjects.txt:2938413
+- Source: AllObjects.txt:224
 - Table field references:
   - BestPurchPrice -> Table 7012 (Purchase Price).Direct Unit Cost [Field 5, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -710,7 +710,7 @@ IF condition: (BestPurchPrice."Direct Unit Cost" = 0) OR                      (C
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BestPurchPrice."Direct Unit Cost" = 0
-- Source: AllObjects.txt:2938423
+- Source: AllObjects.txt:234
 - Table field references:
   - BestPurchPrice -> Table 7012 (Purchase Price).Direct Unit Cost [Field 5, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -724,19 +724,19 @@ IF condition: BestPurchPrice."Direct Unit Cost" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PriceInSKU
-- Source: AllObjects.txt:2938425
+- Source: AllObjects.txt:236
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FoundPurchPrice) = True -> CASE TRUE IN (((BestPurchPrice."Currency Code" = '') AND ("Currency Code" <> '')) OR                 ((B… -> IF (BestPurchPrice."Direct Unit Cost" = 0) = True
-    - PriceInSKU := PriceInSKU AND (SKU."Last Direct Cost" <> 0) (source line 2938424)
-      - Depends on PriceInSKU assigned PriceInSKU AND (SKU."Last Direct Cost" <> 0) at line 2938424
+    - PriceInSKU := PriceInSKU AND (SKU."Last Direct Cost" <> 0) (source line 235)
+      - Depends on PriceInSKU assigned PriceInSKU AND (SKU."Last Direct Cost" <> 0) at line 235
       - Upstream SKU."Last Direct Cost" has no tracked assignment on this path
   - Incoming path 2: IF (FoundPurchPrice) = True -> CASE TRUE IN (((BestPurchPrice."Currency Code" = '') OR ("Currency Code" <> '')) AND                 ((B… -> IF ((BestPurchPrice."Direct Unit Cost" = 0) OR                      (CalcLineAmount(BestPurchPrice) > C…) = True -> IF (BestPurchPrice."Direct Unit Cost" = 0) = True
-    - PriceInSKU := PriceInSKU AND (SKU."Last Direct Cost" <> 0) (source line 2938424)
-      - Depends on PriceInSKU assigned PriceInSKU AND (SKU."Last Direct Cost" <> 0) at line 2938424
+    - PriceInSKU := PriceInSKU AND (SKU."Last Direct Cost" <> 0) (source line 235)
+      - Depends on PriceInSKU assigned PriceInSKU AND (SKU."Last Direct Cost" <> 0) at line 235
       - Upstream SKU."Last Direct Cost" has no tracked assignment on this path
   - Incoming path 3: IF (FoundPurchPrice) = True -> CASE TRUE IN (((BestPurchPrice."Currency Code" = '') OR ("Currency Code" <> '')) AND                 ((B… -> IF ((BestPurchPrice."Direct Unit Cost" = 0) OR                      (CalcLineAmount(BestPurchPrice) > C…) = False -> IF (BestPurchPrice."Direct Unit Cost" = 0) = True
-    - PriceInSKU := PriceInSKU AND (SKU."Last Direct Cost" <> 0) (source line 2938424)
-      - Depends on PriceInSKU assigned PriceInSKU AND (SKU."Last Direct Cost" <> 0) at line 2938424
+    - PriceInSKU := PriceInSKU AND (SKU."Last Direct Cost" <> 0) (source line 235)
+      - Depends on PriceInSKU assigned PriceInSKU AND (SKU."Last Direct Cost" <> 0) at line 235
       - Upstream SKU."Last Direct Cost" has no tracked assignment on this path
   - 5 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -744,13 +744,13 @@ IF condition: PriceInSKU
 ### Codeunit 7010.ConvertPriceLCYToFCY
 
 IF condition: PricesInCurrency
-- Source: AllObjects.txt:2938580
+- Source: AllObjects.txt:391
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PricesInCurrency
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:2938581
+- Source: AllObjects.txt:392
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PricesInCurrency) = True
     - Unresolved incoming values: CurrencyCode
@@ -759,7 +759,7 @@ IF condition: CurrencyCode = ''
 ### Codeunit 7010.ConvertPriceToUoM
 
 IF condition: UnitOfMeasureCode = ''
-- Source: AllObjects.txt:2938572
+- Source: AllObjects.txt:383
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UnitOfMeasureCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -767,20 +767,20 @@ IF condition: UnitOfMeasureCode = ''
 ### Codeunit 7010.ConvertPriceToVAT
 
 IF condition: FromPriceInclVAT
-- Source: AllObjects.txt:2938556
+- Source: AllObjects.txt:367
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FromPriceInclVAT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT VATPostingSetup.GET(FromVATBusPostingGr,FromVATProdPostingGr)
-- Source: AllObjects.txt:2938557
+- Source: AllObjects.txt:368
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromPriceInclVAT) = True
     - Unresolved incoming values: FromVATBusPostingGr, FromVATProdPostingGr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PricesInclVAT
-- Source: AllObjects.txt:2938560
+- Source: AllObjects.txt:371
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromPriceInclVAT) = True -> IF (NOT VATPostingSetup.GET(FromVATBusPostingGr,FromVATProdPostingGr)) = True
     - Unresolved incoming values: PricesInclVAT
@@ -789,7 +789,7 @@ IF condition: PricesInclVAT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATBusPostingGr <> FromVATBusPostingGr
-- Source: AllObjects.txt:2938561
+- Source: AllObjects.txt:372
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromPriceInclVAT) = True -> IF (NOT VATPostingSetup.GET(FromVATBusPostingGr,FromVATProdPostingGr)) = True -> IF (PricesInclVAT) = True
     - Unresolved incoming values: VATBusPostingGr, FromVATBusPostingGr
@@ -798,7 +798,7 @@ IF condition: VATBusPostingGr <> FromVATBusPostingGr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PricesInclVAT
-- Source: AllObjects.txt:2938566
+- Source: AllObjects.txt:377
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromPriceInclVAT) = False
     - Unresolved incoming values: PricesInclVAT
@@ -807,7 +807,7 @@ IF condition: PricesInclVAT
 ### Codeunit 7010.FindItemJnlLinePrice
 
 IF condition: FoundPurchPrice OR            NOT ((CalledByFieldNo = FIELDNO(Quantity)) OR                 ((CalledByFieldNo = FIELDNO("Variant Code")) AND NOT PriceInSKU))
-- Source: AllObjects.txt:2938283
+- Source: AllObjects.txt:94
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FoundPurchPrice, CalledByFieldNo, Quantity, PriceInSKU
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -815,12 +815,12 @@ IF condition: FoundPurchPrice OR            NOT ((CalledByFieldNo = FIELDNO(Quan
 ### Codeunit 7010.FindJobJnlLinePrice
 
 CASE condition: Type
-- Source: AllObjects.txt:2938700
+- Source: AllObjects.txt:511
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FoundPurchPrice OR                  NOT ((CalledByFieldNo = FIELDNO(Quantity)) OR                       ((CalledByFieldNo = FIELDNO("Variant Code")) AND NOT PriceInSKU))
-- Source: AllObjects.txt:2938714
+- Source: AllObjects.txt:525
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Type IN (Type::Item)
     - Unresolved incoming values: FoundPurchPrice, CalledByFieldNo, Quantity, PriceInSKU
@@ -829,12 +829,12 @@ IF condition: FoundPurchPrice OR                  NOT ((CalledByFieldNo = FIELDN
 ### Codeunit 7010.FindJobPlanningLinePrice
 
 CASE condition: Type
-- Source: AllObjects.txt:2938651
+- Source: AllObjects.txt:462
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FoundPurchPrice OR                  NOT ((CalledByFieldNo = FIELDNO(Quantity)) OR                       ((CalledByFieldNo = FIELDNO("Variant Code")) AND NOT PriceInSKU))
-- Source: AllObjects.txt:2938665
+- Source: AllObjects.txt:476
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Type IN (Type::Item)
     - Unresolved incoming values: FoundPurchPrice, CalledByFieldNo, Quantity, PriceInSKU
@@ -843,13 +843,13 @@ IF condition: FoundPurchPrice OR                  NOT ((CalledByFieldNo = FIELDN
 ### Codeunit 7010.FindPurchLineDisc
 
 IF condition: NOT ShowAll
-- Source: AllObjects.txt:2938496
+- Source: AllObjects.txt:307
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ShowAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2938505
+- Source: AllObjects.txt:316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ShowAll) = True
   - Incoming path 2: IF (NOT ShowAll) = False
@@ -858,7 +858,7 @@ IF condition: FIND('-')
 ### Codeunit 7010.FindPurchLineLineDisc
 
 IF condition: Type = Type::Item
-- Source: AllObjects.txt:2938340
+- Source: AllObjects.txt:151
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -866,25 +866,25 @@ IF condition: Type = Type::Item
 ### Codeunit 7010.FindPurchLinePrice
 
 IF condition: PricesInCurrency
-- Source: AllObjects.txt:2938242
+- Source: AllObjects.txt:53
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PricesInCurrency
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Type
-- Source: AllObjects.txt:2938245
+- Source: AllObjects.txt:56
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (FoundPurchPrice OR                   NOT ((CalledByFieldNo = FIELDNO(Quantity)) OR                        ((CalledByFieldNo = FIELDNO("Variant Code")) AND NOT PriceInSKU))) AND                  ("Prepmt. Amt. Inv." = 0)
-- Source: AllObjects.txt:2938255
+- Source: AllObjects.txt:66
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PricesInCurrency) = False -> CASE Type IN (Type::Item)
     - Unresolved incoming values: FoundPurchPrice, CalledByFieldNo, Quantity, PriceInSKU
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT "Is Qty. Split"
-- Source: AllObjects.txt:2938260
+- Source: AllObjects.txt:71
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PricesInCurrency) = False -> CASE Type IN (Type::Item) -> IF ((FoundPurchPrice OR                   NOT ((CalledByFieldNo = FIELDNO(Quantity)) OR                …) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -892,13 +892,13 @@ IF condition: NOT "Is Qty. Split"
 ### Codeunit 7010.FindPurchPrice
 
 IF condition: NOT ShowAll
-- Source: AllObjects.txt:2938469
+- Source: AllObjects.txt:280
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ShowAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2938477
+- Source: AllObjects.txt:288
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ShowAll) = True
   - Incoming path 2: IF (NOT ShowAll) = False
@@ -907,7 +907,7 @@ IF condition: FIND('-')
 ### Codeunit 7010.FindReqLineDisc
 
 IF condition: Type = Type::Item
-- Source: AllObjects.txt:2938381
+- Source: AllObjects.txt:192
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -915,7 +915,7 @@ IF condition: Type = Type::Item
 ### Codeunit 7010.FindReqLinePrice
 
 IF condition: Vend."Pay-to Vendor No." <> ''
-- Source: AllObjects.txt:2938300
+- Source: AllObjects.txt:111
 - Table field references:
   - Vend -> Table 23 (Vendor).Pay-to Vendor No. [Field 45, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -923,7 +923,7 @@ IF condition: Vend."Pay-to Vendor No." <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Vend.GET(Vend."Pay-to Vendor No.")
-- Source: AllObjects.txt:2938301
+- Source: AllObjects.txt:112
 - Table field references:
   - Vend -> Table 23 (Vendor).Pay-to Vendor No. [Field 45, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -932,7 +932,7 @@ IF condition: NOT Vend.GET(Vend."Pay-to Vendor No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Vend."No." <> ''
-- Source: AllObjects.txt:2938303
+- Source: AllObjects.txt:114
 - Table field references:
   - Vend -> Table 23 (Vendor).No. [Field 1, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -945,7 +945,7 @@ IF condition: Vend."No." <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PricesInCurrency
-- Source: AllObjects.txt:2938313
+- Source: AllObjects.txt:124
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Vend."Pay-to Vendor No." <> '') = True -> IF (NOT Vend.GET(Vend."Pay-to Vendor No.")) = True -> IF (Vend."No." <> '') = True
     - Unresolved incoming values: PricesInCurrency
@@ -957,7 +957,7 @@ IF condition: PricesInCurrency
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FoundPurchPrice OR              NOT ((CalledByFieldNo = FIELDNO(Quantity)) OR                   ((CalledByFieldNo = FIELDNO("Variant Code")) AND NOT PriceInSKU))
-- Source: AllObjects.txt:2938324
+- Source: AllObjects.txt:135
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Vend."Pay-to Vendor No." <> '') = True -> IF (NOT Vend.GET(Vend."Pay-to Vendor No.")) = True -> IF (Vend."No." <> '') = True -> IF (PricesInCurrency) = True
     - Unresolved incoming values: FoundPurchPrice, CalledByFieldNo, Quantity, PriceInSKU
@@ -971,7 +971,7 @@ IF condition: FoundPurchPrice OR              NOT ((CalledByFieldNo = FIELDNO(Qu
 ### Codeunit 7010.FindStdItemJnlLinePrice
 
 IF condition: FoundPurchPrice OR            NOT ((CalledByFieldNo = FIELDNO(Quantity)) OR                 ((CalledByFieldNo = FIELDNO("Variant Code")) AND NOT PriceInSKU))
-- Source: AllObjects.txt:2938365
+- Source: AllObjects.txt:176
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FoundPurchPrice, CalledByFieldNo, Quantity, PriceInSKU
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -979,7 +979,7 @@ IF condition: FoundPurchPrice OR            NOT ((CalledByFieldNo = FIELDNO(Quan
 ### Codeunit 7010.GetPurchLineLineDisc
 
 IF condition: NOT IsInMinQty(TempPurchLineDisc."Unit of Measure Code",TempPurchLineDisc."Minimum Quantity")
-- Source: AllObjects.txt:2938806
+- Source: AllObjects.txt:617
 - Table field references:
   - TempPurchLineDisc -> Table 7014 (Purchase Line Discount).Unit of Measure Code [Field 5400, Code10]
   - TempPurchLineDisc -> Table 7014 (Purchase Line Discount).Minimum Quantity [Field 11, Decimal]
@@ -988,7 +988,7 @@ IF condition: NOT IsInMinQty(TempPurchLineDisc."Unit of Measure Code",TempPurchL
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (TempPurchLineDisc."Currency Code" IN ["Currency Code",''])
-- Source: AllObjects.txt:2938812
+- Source: AllObjects.txt:623
 - Table field references:
   - TempPurchLineDisc -> Table 7014 (Purchase Line Discount).Currency Code [Field 3, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -999,7 +999,7 @@ IF condition: NOT (TempPurchLineDisc."Currency Code" IN ["Currency Code",''])
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (TempPurchLineDisc."Unit of Measure Code" IN ["Unit of Measure Code",''])
-- Source: AllObjects.txt:2938818
+- Source: AllObjects.txt:629
 - Table field references:
   - TempPurchLineDisc -> Table 7014 (Purchase Line Discount).Unit of Measure Code [Field 5400, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1013,7 +1013,7 @@ IF condition: NOT (TempPurchLineDisc."Unit of Measure Code" IN ["Unit of Measure
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempPurchLineDisc."Starting Date" > PurchHeaderStartDate(PurchHeader,DateCaption)
-- Source: AllObjects.txt:2938824
+- Source: AllObjects.txt:635
 - Table field references:
   - TempPurchLineDisc -> Table 7014 (Purchase Line Discount).Starting Date [Field 4, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1029,7 +1029,7 @@ IF condition: TempPurchLineDisc."Starting Date" > PurchHeaderStartDate(PurchHead
 ### Codeunit 7010.GetPurchLinePrice
 
 IF condition: NOT IsInMinQty(TempPurchPrice."Unit of Measure Code",TempPurchPrice."Minimum Quantity")
-- Source: AllObjects.txt:2938761
+- Source: AllObjects.txt:572
 - Table field references:
   - TempPurchPrice -> Table 7012 (Purchase Price).Unit of Measure Code [Field 5400, Code10]
   - TempPurchPrice -> Table 7012 (Purchase Price).Minimum Quantity [Field 14, Decimal]
@@ -1038,7 +1038,7 @@ IF condition: NOT IsInMinQty(TempPurchPrice."Unit of Measure Code",TempPurchPric
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (TempPurchPrice."Currency Code" IN ["Currency Code",''])
-- Source: AllObjects.txt:2938767
+- Source: AllObjects.txt:578
 - Table field references:
   - TempPurchPrice -> Table 7012 (Purchase Price).Currency Code [Field 3, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1049,7 +1049,7 @@ IF condition: NOT (TempPurchPrice."Currency Code" IN ["Currency Code",''])
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (TempPurchPrice."Unit of Measure Code" IN ["Unit of Measure Code",''])
-- Source: AllObjects.txt:2938773
+- Source: AllObjects.txt:584
 - Table field references:
   - TempPurchPrice -> Table 7012 (Purchase Price).Unit of Measure Code [Field 5400, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1063,7 +1063,7 @@ IF condition: NOT (TempPurchPrice."Unit of Measure Code" IN ["Unit of Measure Co
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempPurchPrice."Starting Date" > PurchHeaderStartDate(PurchHeader,DateCaption)
-- Source: AllObjects.txt:2938779
+- Source: AllObjects.txt:590
 - Table field references:
   - TempPurchPrice -> Table 7012 (Purchase Price).Starting Date [Field 4, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1079,7 +1079,7 @@ IF condition: TempPurchPrice."Starting Date" > PurchHeaderStartDate(PurchHeader,
 ### Codeunit 7010.IsInMinQty
 
 IF condition: UnitofMeasureCode = ''
-- Source: AllObjects.txt:2938547
+- Source: AllObjects.txt:358
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UnitofMeasureCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1087,7 +1087,7 @@ IF condition: UnitofMeasureCode = ''
 ### Codeunit 7010.NoOfPurchLineLineDisc
 
 IF condition: PurchLineLineDiscExists(PurchHeader,PurchLine,ShowAll)
-- Source: AllObjects.txt:2938746
+- Source: AllObjects.txt:557
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PurchHeader, PurchLine, ShowAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1095,7 +1095,7 @@ IF condition: PurchLineLineDiscExists(PurchHeader,PurchLine,ShowAll)
 ### Codeunit 7010.NoOfPurchLinePrice
 
 IF condition: PurchLinePriceExists(PurchHeader,PurchLine,ShowAll)
-- Source: AllObjects.txt:2938740
+- Source: AllObjects.txt:551
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PurchHeader, PurchLine, ShowAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1103,54 +1103,54 @@ IF condition: PurchLinePriceExists(PurchHeader,PurchLine,ShowAll)
 ### Codeunit 7010.SetCurrency
 
 IF condition: PricesInCurrency
-- Source: AllObjects.txt:2938518
+- Source: AllObjects.txt:329
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - PricesInCurrency := CurrencyCode2 <> '' (source line 2938517)
+    - PricesInCurrency := CurrencyCode2 <> '' (source line 328)
       - Upstream CurrencyCode2 has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.ExchangeAmtLCYToFCY
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:69782
+- Source: AllObjects.txt:136
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Relational Currency Code" = ''
-- Source: AllObjects.txt:69787
+- Source: AllObjects.txt:141
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
-- Source: AllObjects.txt:69788
+- Source: AllObjects.txt:142
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF ("Relational Currency Code" = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF ("Relational Currency Code" = '') = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FixExchangeRateAmt
-- Source: AllObjects.txt:69800
+- Source: AllObjects.txt:154
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Fix Exchange Rate Amount"
-- Source: AllObjects.txt:69810
+- Source: AllObjects.txt:164
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.FindCurrency
 
 IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
-- Source: AllObjects.txt:69969
+- Source: AllObjects.txt:323
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:69972
+- Source: AllObjects.txt:326
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
     - Unresolved incoming values: Date

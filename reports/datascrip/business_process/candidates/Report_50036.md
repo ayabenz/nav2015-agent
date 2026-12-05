@@ -50,17 +50,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930805` — `CurrExchRate.SETCURRENTKEY("Currency Code","Starting Date");`
+  - Evidence: `AllObjects.txt:446` — `CurrExchRate.SETCURRENTKEY("Currency Code","Starting Date");`
 - **record_filter** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930807` — `CurrExchRate.SETFILTER("Currency Code",GLSetup."LCY Code")`
+  - Evidence: `AllObjects.txt:448` — `CurrExchRate.SETFILTER("Currency Code",GLSetup."LCY Code")`
 - **record_filter** — IF (CurrencyCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930809` — `CurrExchRate.SETFILTER("Currency Code",CurrencyCode);`
+  - Evidence: `AllObjects.txt:450` — `CurrExchRate.SETFILTER("Currency Code",CurrencyCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930810` — `CurrExchRate.SETRANGE("Starting Date",0D,CurrencyDate);`
+  - Evidence: `AllObjects.txt:451` — `CurrExchRate.SETRANGE("Starting Date",0D,CurrencyDate);`
 - **exit** — IF (CurrExchRate.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930812` — `EXIT(CurrExchRate."Relational Exch. Rate Amount"/CurrExchRate."Exchange Rate Amount")`
+  - Evidence: `AllObjects.txt:453` — `EXIT(CurrExchRate."Relational Exch. Rate Amount"/CurrExchRate."Exchange Rate Amount")`
 - **error** — IF (CurrExchRate.FIND('+')) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930814` — `ERROR('Currency Exchange Rate must be entry first !');`
+  - Evidence: `AllObjects.txt:455` — `ERROR('Currency Exchange Rate must be entry first !');`
 
 ---
 
@@ -86,51 +86,51 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930655` — `LPurchRcptHdr.SETCURRENTKEY("No.");`
+  - Evidence: `AllObjects.txt:296` — `LPurchRcptHdr.SETCURRENTKEY("No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930656` — `LPurchRcptHdr.SETFILTER("No.",DocNo);`
+  - Evidence: `AllObjects.txt:297` — `LPurchRcptHdr.SETFILTER("No.",DocNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930660` — `LItemLedgerEntry.SETCURRENTKEY("Document No.","Document Type","Document Line No.");`
+  - Evidence: `AllObjects.txt:301` — `LItemLedgerEntry.SETCURRENTKEY("Document No.","Document Type","Document Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930661` — `LItemLedgerEntry.SETFILTER("Document No.",LPurchRcptHdr."No.");`
+  - Evidence: `AllObjects.txt:302` — `LItemLedgerEntry.SETFILTER("Document No.",LPurchRcptHdr."No.");`
 - **record_filter** — IF (LItemLedgerEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930663-1930664` — `REPEAT
+  - Evidence: `AllObjects.txt:304-305` — `REPEAT
             LValueEntry.SETCURRENTKEY("Item Ledger Entry No.","Source Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930665` — `LValueEntry.SETRANGE(LValueEntry."Item Ledger Entry No.",LItemLedgerEntry."Entry No.");`
+  - Evidence: `AllObjects.txt:306` — `LValueEntry.SETRANGE(LValueEntry."Item Ledger Entry No.",LItemLedgerEntry."Entry No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930666` — `LValueEntry.SETFILTER(LValueEntry."Source Code",'PURCHASES');`
+  - Evidence: `AllObjects.txt:307` — `LValueEntry.SETFILTER(LValueEntry."Source Code",'PURCHASES');`
 - **record_filter** — IF (LValueEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930668-1930669` — `REPEAT
+  - Evidence: `AllObjects.txt:309-310` — `REPEAT
                LPurchInvHeader.SETCURRENTKEY("No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930670` — `LPurchInvHeader.SETFILTER("No.",LValueEntry."Document No.");`
+  - Evidence: `AllObjects.txt:311` — `LPurchInvHeader.SETFILTER("No.",LValueEntry."Document No.");`
 - **record_filter** — IF (LPurchInvHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930672-1930673` — `REPEAT
+  - Evidence: `AllObjects.txt:313-314` — `REPEAT
                   LPurchInvHeaderTemp.SETCURRENTKEY("No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930674` — `LPurchInvHeaderTemp.SETFILTER("No.",LPurchInvHeader."No.");`
+  - Evidence: `AllObjects.txt:315` — `LPurchInvHeaderTemp.SETFILTER("No.",LPurchInvHeader."No.");`
 - **record_write** — IF (NOT LPurchInvHeaderTemp.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930679` — `LPurchInvHeaderTemp.INSERT;`
+  - Evidence: `AllObjects.txt:320` — `LPurchInvHeaderTemp.INSERT;`
 - **record_filter** — IF (NOT LPurchInvHeaderTemp.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930686` — `LValueEntry2.SETCURRENTKEY("Document No.");`
+  - Evidence: `AllObjects.txt:327` — `LValueEntry2.SETCURRENTKEY("Document No.");`
 - **record_filter** — IF (NOT LPurchInvHeaderTemp.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930687` — `LValueEntry2.SETRANGE(LValueEntry2."Document No.",LPurchInvHeader."No.");`
+  - Evidence: `AllObjects.txt:328` — `LValueEntry2.SETRANGE(LValueEntry2."Document No.",LPurchInvHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930715` — `LPurchCrMemoHeader.SETCURRENTKEY("No.");`
+  - Evidence: `AllObjects.txt:356` — `LPurchCrMemoHeader.SETCURRENTKEY("No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930716` — `LPurchCrMemoHeader.SETFILTER("No.",LValueEntry."Document No.");`
+  - Evidence: `AllObjects.txt:357` — `LPurchCrMemoHeader.SETFILTER("No.",LValueEntry."Document No.");`
 - **record_filter** — IF (LPurchCrMemoHeader.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930718-1930719` — `REPEAT
+  - Evidence: `AllObjects.txt:359-360` — `REPEAT
                   LPurchCrMemoHeaderTemp.SETCURRENTKEY("No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930720` — `LPurchCrMemoHeaderTemp.SETFILTER("No.",LPurchCrMemoHeader."No.");`
+  - Evidence: `AllObjects.txt:361` — `LPurchCrMemoHeaderTemp.SETFILTER("No.",LPurchCrMemoHeader."No.");`
 - **record_write** — IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930725` — `LPurchCrMemoHeaderTemp.INSERT;`
+  - Evidence: `AllObjects.txt:366` — `LPurchCrMemoHeaderTemp.INSERT;`
 - **record_filter** — IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930732` — `LValueEntry2.SETCURRENTKEY("Document No.");`
+  - Evidence: `AllObjects.txt:373` — `LValueEntry2.SETCURRENTKEY("Document No.");`
 - **record_filter** — IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930733` — `LValueEntry2.SETRANGE(LValueEntry2."Document No.",LPurchCrMemoHeader."No.");`
+  - Evidence: `AllObjects.txt:374` — `LValueEntry2.SETRANGE(LValueEntry2."Document No.",LPurchCrMemoHeader."No.");`
 
 ---
 
@@ -152,9 +152,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930774` — `LValueEntry.SETCURRENTKEY("Item Ledger Entry No.","Entry Type");`
+  - Evidence: `AllObjects.txt:415` — `LValueEntry.SETCURRENTKEY("Item Ledger Entry No.","Entry Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930775` — `LValueEntry.SETRANGE("Item Ledger Entry No.",EntryNo);`
+  - Evidence: `AllObjects.txt:416` — `LValueEntry.SETRANGE("Item Ledger Entry No.",EntryNo);`
 
 ---
 
@@ -177,27 +177,27 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930838` — `LItem.SETCURRENTKEY("No.");`
+  - Evidence: `AllObjects.txt:479` — `LItem.SETCURRENTKEY("No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930839` — `LItem.SETFILTER("No.",PItemNo);`
+  - Evidence: `AllObjects.txt:480` — `LItem.SETFILTER("No.",PItemNo);`
 - **record_filter** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930844` — `LItemUnitMeasure.SETCURRENTKEY("Item No.",Code);`
+  - Evidence: `AllObjects.txt:485` — `LItemUnitMeasure.SETCURRENTKEY("Item No.",Code);`
 - **record_filter** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930845` — `LItemUnitMeasure.SETFILTER("Item No.",PItemNo);`
+  - Evidence: `AllObjects.txt:486` — `LItemUnitMeasure.SETFILTER("Item No.",PItemNo);`
 - **record_filter** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930846` — `LItemUnitMeasure.SETFILTER(Code,PBaseUnitMeasure);`
+  - Evidence: `AllObjects.txt:487` — `LItemUnitMeasure.SETFILTER(Code,PBaseUnitMeasure);`
 - **record_filter** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930849` — `LItemUnitMeasure.RESET;`
+  - Evidence: `AllObjects.txt:490` — `LItemUnitMeasure.RESET;`
 - **record_filter** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930850` — `LItemUnitMeasure.SETFILTER("Item No.",PItemNo);`
+  - Evidence: `AllObjects.txt:491` — `LItemUnitMeasure.SETFILTER("Item No.",PItemNo);`
 - **record_filter** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930851` — `LItemUnitMeasure.SETFILTER(Code,LItem."Base Unit of Measure");`
+  - Evidence: `AllObjects.txt:492` — `LItemUnitMeasure.SETFILTER(Code,LItem."Base Unit of Measure");`
 - **exit** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930855` — `EXIT(UnitFactorBM/UnitFactorSystem);`
+  - Evidence: `AllObjects.txt:496` — `EXIT(UnitFactorBM/UnitFactorSystem);`
 - **exit** — IF (LItem.FIND('-')) THEN → IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930860` — `EXIT(1);`
+  - Evidence: `AllObjects.txt:501` — `EXIT(1);`
 - **error** — IF (LItem.FIND('-')) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930863` — `ERROR('Item not register');`
+  - Evidence: `AllObjects.txt:504` — `ERROR('Item not register');`
 
 ---
 
@@ -221,19 +221,19 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930872` — `LGLSetup.GET;`
+  - Evidence: `AllObjects.txt:513` — `LGLSetup.GET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930873-1930875` — `LItemPrice.SETCURRENTKEY
+  - Evidence: `AllObjects.txt:514-516` — `LItemPrice.SETCURRENTKEY
       ("Item No.","Sales Type","Responsibility Center","Sales Code",
       "Starting Date","Currency Code","Variant Code","Unit of Measure Code","Minimum Quantity");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930876` — `LItemPrice.SETFILTER("Item No.",PItemNo);`
+  - Evidence: `AllObjects.txt:517` — `LItemPrice.SETFILTER("Item No.",PItemNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930877` — `LItemPrice.SETRANGE("Starting Date",0D,TODAY);`
+  - Evidence: `AllObjects.txt:518` — `LItemPrice.SETRANGE("Starting Date",0D,TODAY);`
 - **record_filter** — IF (LItemPrice.FIND('+')) THEN → IF (LItemPrice."Currency Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930882` — `LCurrExcRate.SETRANGE("Starting Date",0D,TODAY);`
+  - Evidence: `AllObjects.txt:523` — `LCurrExcRate.SETRANGE("Starting Date",0D,TODAY);`
 - **record_filter** — IF (LItemPrice.FIND('+')) THEN → IF (LItemPrice."Currency Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930883` — `LCurrExcRate.SETFILTER("Currency Code",LItemPrice."Currency Code");`
+  - Evidence: `AllObjects.txt:524` — `LCurrExcRate.SETFILTER("Currency Code",LItemPrice."Currency Code");`
 
 ---
 
@@ -255,9 +255,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930822` — `LItemLedgerEntry.SETCURRENTKEY("Document No.","Posting Date");`
+  - Evidence: `AllObjects.txt:463` — `LItemLedgerEntry.SETCURRENTKEY("Document No.","Posting Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1930823` — `LItemLedgerEntry.SETFILTER("Document No.",DocNo);`
+  - Evidence: `AllObjects.txt:464` — `LItemLedgerEntry.SETFILTER("Document No.",DocNo);`
 
 ---
 
@@ -266,13 +266,13 @@
 ### Report 50036.GetExchangeRate
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:1930806
+- Source: AllObjects.txt:447
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrExchRate.FIND('+')
-- Source: AllObjects.txt:1930811
+- Source: AllObjects.txt:452
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False
@@ -281,13 +281,13 @@ IF condition: CurrExchRate.FIND('+')
 ### Report 50036.GetMultiplicator
 
 IF condition: LPurchRcptHdr.FINDFIRST
-- Source: AllObjects.txt:1930657
+- Source: AllObjects.txt:298
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LPurchRcptHdr.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItemLedgerEntry.FINDFIRST
-- Source: AllObjects.txt:1930662
+- Source: AllObjects.txt:303
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LPurchRcptHdr.FINDFIRST) = True
     - Unresolved incoming values: LItemLedgerEntry.FINDFIRST
@@ -296,7 +296,7 @@ IF condition: LItemLedgerEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LValueEntry.FINDFIRST
-- Source: AllObjects.txt:1930667
+- Source: AllObjects.txt:308
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LPurchRcptHdr.FINDFIRST) = True -> IF (LItemLedgerEntry.FINDFIRST) = True
     - Unresolved incoming values: LValueEntry.FINDFIRST
@@ -308,7 +308,7 @@ IF condition: LValueEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LPurchInvHeader.FINDFIRST
-- Source: AllObjects.txt:1930671
+- Source: AllObjects.txt:312
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LPurchRcptHdr.FINDFIRST) = True -> IF (LItemLedgerEntry.FINDFIRST) = True -> IF (LValueEntry.FINDFIRST) = True
     - Unresolved incoming values: LPurchInvHeader.FINDFIRST
@@ -320,7 +320,7 @@ IF condition: LPurchInvHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT LPurchInvHeaderTemp.FINDFIRST
-- Source: AllObjects.txt:1930675
+- Source: AllObjects.txt:316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LPurchRcptHdr.FINDFIRST) = True -> IF (LItemLedgerEntry.FINDFIRST) = True -> IF (LValueEntry.FINDFIRST) = True -> IF (LPurchInvHeader.FINDFIRST) = True
     - Unresolved incoming values: LPurchInvHeaderTemp.FINDFIRST
@@ -332,7 +332,7 @@ IF condition: NOT LPurchInvHeaderTemp.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LPurchInvHeader."Currency Factor"<>0
-- Source: AllObjects.txt:1930683
+- Source: AllObjects.txt:324
 - Table field references:
   - LPurchInvHeader -> Table 122 (Purch. Inv. Header).Currency Factor [Field 33, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -346,7 +346,7 @@ IF condition: LPurchInvHeader."Currency Factor"<>0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LValueEntry2.FINDFIRST
-- Source: AllObjects.txt:1930688
+- Source: AllObjects.txt:329
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LPurchRcptHdr.FINDFIRST) = True -> IF (LItemLedgerEntry.FINDFIRST) = True -> IF (LValueEntry.FINDFIRST) = True -> IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True
     - Unresolved incoming values: LValueEntry2.FINDFIRST
@@ -358,7 +358,7 @@ IF condition: LValueEntry2.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: j=0
-- Source: AllObjects.txt:1930703
+- Source: AllObjects.txt:344
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItemLedgerEntry.FINDFIRST) = True -> IF (LValueEntry.FINDFIRST) = True -> IF (LPurchInvHeader.FINDFIRST) = True -> IF (NOT LPurchInvHeaderTemp.FINDFIRST) = True -> IF (LPurchInvHeader."Currency Factor"<>0) = True -> IF (LValueEntry2.FINDFIRST) = True
     - Unresolved incoming values: j
@@ -370,7 +370,7 @@ IF condition: j=0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LPurchCrMemoHeader.FINDFIRST
-- Source: AllObjects.txt:1930717
+- Source: AllObjects.txt:358
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: LPurchCrMemoHeader.FINDFIRST
@@ -382,7 +382,7 @@ IF condition: LPurchCrMemoHeader.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT LPurchCrMemoHeaderTemp.FIND('-')
-- Source: AllObjects.txt:1930721
+- Source: AllObjects.txt:362
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE 
   - Incoming path 2: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE 
@@ -391,7 +391,7 @@ IF condition: NOT LPurchCrMemoHeaderTemp.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LPurchCrMemoHeader."Currency Factor"<>0
-- Source: AllObjects.txt:1930729
+- Source: AllObjects.txt:370
 - Table field references:
   - LPurchCrMemoHeader -> Table 124 (Purch. Cr. Memo Hdr.).Currency Factor [Field 33, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -405,7 +405,7 @@ IF condition: LPurchCrMemoHeader."Currency Factor"<>0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LValueEntry2.FINDFIRST
-- Source: AllObjects.txt:1930734
+- Source: AllObjects.txt:375
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (LPurchCrMemoHeader.FINDFIRST) = True -> CASE  -> IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE 
     - Unresolved incoming values: LValueEntry2.FINDFIRST
@@ -417,7 +417,7 @@ IF condition: LValueEntry2.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: j=0
-- Source: AllObjects.txt:1930749
+- Source: AllObjects.txt:390
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT LPurchCrMemoHeaderTemp.FIND('-')) = True -> IF (LPurchCrMemoHeader."Currency Factor"<>0) = True -> CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE 
     - Unresolved incoming values: j
@@ -429,22 +429,22 @@ IF condition: j=0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BM2 > 0
-- Source: AllObjects.txt:1930758
+- Source: AllObjects.txt:399
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE  -> IF (j=0) = True -> CASE 
-    - BM2 := UnitCost (source line 1930749)
+    - BM2 := UnitCost (source line 390)
       - Upstream UnitCost has no tracked assignment on this path
   - Incoming path 2: CASE  -> IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE  -> IF (j=0) = True -> CASE 
-    - BM2 := UnitCost (source line 1930749)
+    - BM2 := UnitCost (source line 390)
       - Upstream UnitCost has no tracked assignment on this path
   - Incoming path 3: CASE  -> CASE 
-    - BM2 := UnitCost (source line 1930749)
+    - BM2 := UnitCost (source line 390)
       - Upstream UnitCost has no tracked assignment on this path
   - 77 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RateBM
-- Source: AllObjects.txt:1930759
+- Source: AllObjects.txt:400
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LValueEntry2.FINDFIRST) = True -> CASE  -> CASE  -> IF (j=0) = True -> CASE  -> IF (BM2 > 0) = True
     - Unresolved incoming values: RateBM
@@ -458,13 +458,13 @@ IF condition: RateBM
 ### Report 50036.GetMultiplicatorItem
 
 IF condition: LValueEntry.FINDFIRST
-- Source: AllObjects.txt:1930776
+- Source: AllObjects.txt:417
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LValueEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchRcptLine."Unit Cost" <= 0
-- Source: AllObjects.txt:1930790
+- Source: AllObjects.txt:431
 - Table field references:
   - PurchRcptLine -> Table 121 (Purch. Rcpt. Line).Unit Cost [Field 100, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -477,12 +477,12 @@ IF condition: PurchRcptLine."Unit Cost" <= 0
 ### Report 50036.GetUnitFactor
 
 IF condition: LItem.FIND('-')
-- Source: AllObjects.txt:1930840
+- Source: AllObjects.txt:481
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItem."Base Unit of Measure" <> PBaseUnitMeasure
-- Source: AllObjects.txt:1930842
+- Source: AllObjects.txt:483
 - Table field references:
   - LItem -> Table 27 (Item).Base Unit of Measure [Field 8, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -491,13 +491,13 @@ IF condition: LItem."Base Unit of Measure" <> PBaseUnitMeasure
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItemUnitMeasure.FIND('-')
-- Source: AllObjects.txt:1930847
+- Source: AllObjects.txt:488
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.FIND('-')) = True -> IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItemUnitMeasure.FIND('-')
-- Source: AllObjects.txt:1930852
+- Source: AllObjects.txt:493
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LItem.FIND('-')) = True -> IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) = True -> IF (LItemUnitMeasure.FIND('-')) = True
   - Incoming path 2: IF (LItem.FIND('-')) = True -> IF (LItem."Base Unit of Measure" <> PBaseUnitMeasure) = True -> IF (LItemUnitMeasure.FIND('-')) = False
@@ -506,12 +506,12 @@ IF condition: LItemUnitMeasure.FIND('-')
 ### Report 50036.GetUnitPrice
 
 IF condition: LItemPrice.FIND('+')
-- Source: AllObjects.txt:1930878
+- Source: AllObjects.txt:519
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LItemPrice."Currency Code" <> ''
-- Source: AllObjects.txt:1930880
+- Source: AllObjects.txt:521
 - Table field references:
   - LItemPrice -> Table 7002 (Sales Price).Currency Code [Field 3, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -520,7 +520,7 @@ IF condition: LItemPrice."Currency Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LCurrExcRate.FIND('+')
-- Source: AllObjects.txt:1930884
+- Source: AllObjects.txt:525
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LItemPrice.FIND('+')) = True -> IF (LItemPrice."Currency Code" <> '') = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -528,7 +528,7 @@ IF condition: LCurrExcRate.FIND('+')
 ### Report 50036.IncludeInBM
 
 IF condition: LItemLedgerEntry.FIND('-')
-- Source: AllObjects.txt:1930824
+- Source: AllObjects.txt:465
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

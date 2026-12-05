@@ -53,27 +53,27 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975166` — `TableSSH.RESET;`
+  - Evidence: `AllObjects.txt:62` — `TableSSH.RESET;`
 - **exit** — IF (SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"Feedback Cancel") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975171` — `EXIT;`
+  - Evidence: `AllObjects.txt:67` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975175` — `SalesShptLine.RESET;`
+  - Evidence: `AllObjects.txt:71` — `SalesShptLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975176` — `SalesShptLine.SETRANGE("Document No.",TableSSH."No.");`
+  - Evidence: `AllObjects.txt:72` — `SalesShptLine.SETRANGE("Document No.",TableSSH."No.");`
 - **record_filter** — IF (SalesShptLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975178` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:74` — `SalesLine.RESET;`
 - **record_write** — IF (SalesShptLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975182` — `SalesShptLine.MODIFY;`
+  - Evidence: `AllObjects.txt:78` — `SalesShptLine.MODIFY;`
 - **record_filter** — IF (SalesShptLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975183` — `SalesLine.SETRANGE(SalesLine."Document Type",SalesLine."Document Type"::Order);`
+  - Evidence: `AllObjects.txt:79` — `SalesLine.SETRANGE(SalesLine."Document Type",SalesLine."Document Type"::Order);`
 - **record_filter** — IF (SalesShptLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975184` — `SalesLine.SETRANGE("Document No.",SalesShptLine."Order No.");`
+  - Evidence: `AllObjects.txt:80` — `SalesLine.SETRANGE("Document No.",SalesShptLine."Order No.");`
 - **record_filter** — IF (SalesShptLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975185` — `SalesLine.SETRANGE("Line No.",SalesShptLine."Line No.");`
+  - Evidence: `AllObjects.txt:81` — `SalesLine.SETRANGE("Line No.",SalesShptLine."Line No.");`
 - **record_write** — IF (SalesShptLine.FIND('-')) THEN → IF (SalesLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975189` — `SalesLine.MODIFY;`
+  - Evidence: `AllObjects.txt:85` — `SalesLine.MODIFY;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2975199` — `TableSSH.MODIFY;`
+  - Evidence: `AllObjects.txt:95` — `TableSSH.MODIFY;`
 
 ---
 
@@ -82,7 +82,7 @@
 ### Codeunit 50000.FBCancel
 
 IF condition: SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"Feedback Cancel"
-- Source: AllObjects.txt:2975169
+- Source: AllObjects.txt:65
 - Table field references:
   - SalesShptHeader -> Table 110 (Sales Shipment Header).Delivery Status [Field 50014, Option]
   - TableSSH -> Table 110 (Sales Shipment Header).Delivery Status [Field 50014, Option]
@@ -92,14 +92,14 @@ IF condition: SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"F
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesShptLine.FIND('-')
-- Source: AllObjects.txt:2975177
+- Source: AllObjects.txt:73
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"Feedback Cancel") = True
   - Incoming path 2: IF (SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"Feedback Cancel") = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.FIND('-')
-- Source: AllObjects.txt:2975186
+- Source: AllObjects.txt:82
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"Feedback Cancel") = True -> IF (SalesShptLine.FIND('-')) = True
   - Incoming path 2: IF (SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"Feedback Cancel") = False -> IF (SalesShptLine.FIND('-')) = True

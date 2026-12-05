@@ -62,7 +62,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2887702` — `EXIT(CreatePutAway.GetFirstPutAwayDocument(WhseActivHeader));`
+  - Evidence: `AllObjects.txt:628` — `EXIT(CreatePutAway.GetFirstPutAwayDocument(WhseActivHeader));`
 
 ---
 
@@ -78,7 +78,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2887707` — `EXIT(CreatePutAway.GetNextPutAwayDocument(WhseActivHeader));`
+  - Evidence: `AllObjects.txt:633` — `EXIT(CreatePutAway.GetNextPutAwayDocument(WhseActivHeader));`
 
 ---
 
@@ -94,7 +94,7 @@
 **Source-level effects by branch**
 
 - **message** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2887496` — `MESSAGE(MessageText,CounterSourceDocOK,CounterSourceDocTotal,CounterPutAways);`
+  - Evidence: `AllObjects.txt:422` — `MESSAGE(MessageText,CounterSourceDocOK,CounterSourceDocTotal,CounterPutAways);`
 
 ---
 
@@ -116,15 +116,15 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955835` — `Found := TempWhseActivHeader.FIND('-');`
+  - Evidence: `AllObjects.txt:703` — `Found := TempWhseActivHeader.FIND('-');`
 - **record_filter** — IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955838` — `WhseActivLine.SETRANGE("Activity Type",WhseActivHeader.Type);`
+  - Evidence: `AllObjects.txt:706` — `WhseActivLine.SETRANGE("Activity Type",WhseActivHeader.Type);`
 - **record_filter** — IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955839` — `WhseActivLine.SETRANGE("No.",WhseActivHeader."No.");`
+  - Evidence: `AllObjects.txt:707` — `WhseActivLine.SETRANGE("No.",WhseActivHeader."No.");`
 - **record_lookup** — IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955840` — `Found := WhseActivLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:708` — `Found := WhseActivLine.FINDFIRST;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955842` — `EXIT(Found);`
+  - Evidence: `AllObjects.txt:710` — `EXIT(Found);`
 
 ---
 
@@ -146,13 +146,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955853` — `WhseActivLine.SETRANGE("Activity Type",WhseActivHeader.Type);`
+  - Evidence: `AllObjects.txt:721` — `WhseActivLine.SETRANGE("Activity Type",WhseActivHeader.Type);`
 - **record_filter** — IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955854` — `WhseActivLine.SETRANGE("No.",WhseActivHeader."No.");`
+  - Evidence: `AllObjects.txt:722` — `WhseActivLine.SETRANGE("No.",WhseActivHeader."No.");`
 - **record_lookup** — IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955855` — `Found := WhseActivLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:723` — `Found := WhseActivLine.FINDFIRST;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2955857` — `EXIT(Found);`
+  - Evidence: `AllObjects.txt:725` — `EXIT(Found);`
 
 ---
 
@@ -161,7 +161,7 @@
 ### Codeunit 5760.GetResultMessage
 
 IF condition: CounterPutAways > 0
-- Source: AllObjects.txt:2887494
+- Source: AllObjects.txt:420
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CounterPutAways
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -169,17 +169,17 @@ IF condition: CounterPutAways > 0
 ### Codeunit 7313.GetFirstPutAwayDocument
 
 IF condition: Found
-- Source: AllObjects.txt:2955836
+- Source: AllObjects.txt:704
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Found := TempWhseActivHeader.FIND('-') (source line 2955835)
+    - Found := TempWhseActivHeader.FIND('-') (source line 703)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 7313.GetNextPutAwayDocument
 
 IF condition: Found
-- Source: AllObjects.txt:2955851
+- Source: AllObjects.txt:719
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Found := TempWhseActivHeader.NEXT <> 0 (source line 2955850)
+    - Found := TempWhseActivHeader.NEXT <> 0 (source line 718)
       - Upstream TempWhseActivHeader.NEXT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

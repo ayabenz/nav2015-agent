@@ -49,15 +49,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619504` — `SalesShipmentBuffer.SETRANGE("Document No.",SalesCrMemoLine."Document No.");`
+  - Evidence: `AllObjects.txt:1173` — `SalesShipmentBuffer.SETRANGE("Document No.",SalesCrMemoLine."Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619505` — `SalesShipmentBuffer.SETRANGE("Line No.",SalesCrMemoLine."Line No.");`
+  - Evidence: `AllObjects.txt:1174` — `SalesShipmentBuffer.SETRANGE("Line No.",SalesCrMemoLine."Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619506` — `SalesShipmentBuffer.SETRANGE("Posting Date",PostingDate);`
+  - Evidence: `AllObjects.txt:1175` — `SalesShipmentBuffer.SETRANGE("Posting Date",PostingDate);`
 - **record_write** — IF (SalesShipmentBuffer.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619509` — `SalesShipmentBuffer.MODIFY;`
+  - Evidence: `AllObjects.txt:1178` — `SalesShipmentBuffer.MODIFY;`
 - **exit** — IF (SalesShipmentBuffer.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619510` — `EXIT;`
+  - Evidence: `AllObjects.txt:1179` — `EXIT;`
 
 ---
 
@@ -79,11 +79,11 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619493` — `SalesCrMemoLine.SETCURRENTKEY("Return Receipt No.","Return Receipt Line No.");`
+  - Evidence: `AllObjects.txt:1162` — `SalesCrMemoLine.SETCURRENTKEY("Return Receipt No.","Return Receipt Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619494` — `SalesCrMemoLine.SETRANGE("Return Receipt No.",ReturnReceiptLine."Document No.");`
+  - Evidence: `AllObjects.txt:1163` — `SalesCrMemoLine.SETRANGE("Return Receipt No.",ReturnReceiptLine."Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619495` — `SalesCrMemoLine.SETRANGE("Return Receipt Line No.",ReturnReceiptLine."Line No.");`
+  - Evidence: `AllObjects.txt:1164` — `SalesCrMemoLine.SETRANGE("Return Receipt Line No.",ReturnReceiptLine."Line No.");`
 
 ---
 
@@ -99,9 +99,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF ("Sales Cr.Memo Header"."Prepayment Credit Memo") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619530` — `EXIT(Text011);`
+  - Evidence: `AllObjects.txt:1199` — `EXIT(Text011);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619531` — `EXIT(Text005);`
+  - Evidence: `AllObjects.txt:1200` — `EXIT(Text005);`
 
 ---
 
@@ -123,32 +123,32 @@
 **Source-level effects by branch**
 
 - **exit** — IF ("Sales Cr.Memo Line"."Return Receipt No." <> '') THEN → IF (ReturnReceiptHeader.GET("Sales Cr.Memo Line"."Return Receipt No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619365` — `EXIT(ReturnReceiptHeader."Posting Date");`
+  - Evidence: `AllObjects.txt:1034` — `EXIT(ReturnReceiptHeader."Posting Date");`
 - **exit** — IF ("Sales Cr.Memo Header"."Return Order No." = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619367` — `EXIT("Sales Cr.Memo Header"."Posting Date");`
+  - Evidence: `AllObjects.txt:1036` — `EXIT("Sales Cr.Memo Header"."Posting Date");`
 - **exit** — CASE ("Sales Cr.Memo Line".Type) = "Sales Cr.Memo Line".Type::" " (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619376` — `EXIT(0D);`
+  - Evidence: `AllObjects.txt:1045` — `EXIT(0D);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619379` — `SalesShipmentBuffer.RESET;`
+  - Evidence: `AllObjects.txt:1048` — `SalesShipmentBuffer.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619380` — `SalesShipmentBuffer.SETRANGE("Document No.","Sales Cr.Memo Line"."Document No.");`
+  - Evidence: `AllObjects.txt:1049` — `SalesShipmentBuffer.SETRANGE("Document No.","Sales Cr.Memo Line"."Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619381` — `SalesShipmentBuffer.SETRANGE("Line No." ,"Sales Cr.Memo Line"."Line No.");`
+  - Evidence: `AllObjects.txt:1050` — `SalesShipmentBuffer.SETRANGE("Line No." ,"Sales Cr.Memo Line"."Line No.");`
 - **record_lookup** — IF (SalesShipmentBuffer.FIND('-')) THEN → IF (SalesShipmentBuffer.NEXT = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619386-619387` — `SalesShipmentBuffer.GET(
+  - Evidence: `AllObjects.txt:1055-1056` — `SalesShipmentBuffer.GET(
             SalesShipmentBuffer2."Document No.",SalesShipmentBuffer2."Line No.",SalesShipmentBuffer2."Entry No.");`
 - **record_write** — IF (SalesShipmentBuffer.FIND('-')) THEN → IF (SalesShipmentBuffer.NEXT = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619388` — `SalesShipmentBuffer.DELETE;`
+  - Evidence: `AllObjects.txt:1057` — `SalesShipmentBuffer.DELETE;`
 - **exit** — IF (SalesShipmentBuffer.FIND('-')) THEN → IF (SalesShipmentBuffer.NEXT = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619389` — `EXIT(SalesShipmentBuffer2."Posting Date");`
+  - Evidence: `AllObjects.txt:1058` — `EXIT(SalesShipmentBuffer2."Posting Date");`
 - **record_calculation** — IF (SalesShipmentBuffer.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619391` — `SalesShipmentBuffer.CALCSUMS(Quantity);`
+  - Evidence: `AllObjects.txt:1060` — `SalesShipmentBuffer.CALCSUMS(Quantity);`
 - **record_write** — IF (SalesShipmentBuffer.FIND('-')) THEN → IF (SalesShipmentBuffer.Quantity <> "Sales Cr.Memo Line".Quantity) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619393` — `SalesShipmentBuffer.DELETEALL;`
+  - Evidence: `AllObjects.txt:1062` — `SalesShipmentBuffer.DELETEALL;`
 - **exit** — IF (SalesShipmentBuffer.FIND('-')) THEN → IF (SalesShipmentBuffer.Quantity <> "Sales Cr.Memo Line".Quantity) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619394` — `EXIT("Sales Cr.Memo Header"."Posting Date");`
+  - Evidence: `AllObjects.txt:1063` — `EXIT("Sales Cr.Memo Header"."Posting Date");`
 - **exit** — IF (SalesShipmentBuffer.FIND('-')) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619397` — `EXIT("Sales Cr.Memo Header"."Posting Date");`
+  - Evidence: `AllObjects.txt:1066` — `EXIT("Sales Cr.Memo Header"."Posting Date");`
 
 ---
 
@@ -173,38 +173,38 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619440` — `SalesCrMemoHeader.SETCURRENTKEY("Return Order No.");`
+  - Evidence: `AllObjects.txt:1109` — `SalesCrMemoHeader.SETCURRENTKEY("Return Order No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619441` — `SalesCrMemoHeader.SETFILTER("No.",'..%1',"Sales Cr.Memo Header"."No.");`
+  - Evidence: `AllObjects.txt:1110` — `SalesCrMemoHeader.SETFILTER("No.",'..%1',"Sales Cr.Memo Header"."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619442` — `SalesCrMemoHeader.SETRANGE("Return Order No.","Sales Cr.Memo Header"."Return Order No.");`
+  - Evidence: `AllObjects.txt:1111` — `SalesCrMemoHeader.SETRANGE("Return Order No.","Sales Cr.Memo Header"."Return Order No.");`
 - **record_filter** — IF (SalesCrMemoHeader.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619444-619445` — `REPEAT
+  - Evidence: `AllObjects.txt:1113-1114` — `REPEAT
           SalesCrMemoLine2.SETRANGE("Document No.",SalesCrMemoHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619446` — `SalesCrMemoLine2.SETRANGE("Line No.",SalesCrMemoLine."Line No.");`
+  - Evidence: `AllObjects.txt:1115` — `SalesCrMemoLine2.SETRANGE("Line No.",SalesCrMemoLine."Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619447` — `SalesCrMemoLine2.SETRANGE(Type,SalesCrMemoLine.Type);`
+  - Evidence: `AllObjects.txt:1116` — `SalesCrMemoLine2.SETRANGE(Type,SalesCrMemoLine.Type);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619448` — `SalesCrMemoLine2.SETRANGE("No.",SalesCrMemoLine."No.");`
+  - Evidence: `AllObjects.txt:1117` — `SalesCrMemoLine2.SETRANGE("No.",SalesCrMemoLine."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619449` — `SalesCrMemoLine2.SETRANGE("Unit of Measure Code",SalesCrMemoLine."Unit of Measure Code");`
+  - Evidence: `AllObjects.txt:1118` — `SalesCrMemoLine2.SETRANGE("Unit of Measure Code",SalesCrMemoLine."Unit of Measure Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619456` — `ReturnReceiptLine.SETCURRENTKEY("Return Order No.","Return Order Line No.");`
+  - Evidence: `AllObjects.txt:1125` — `ReturnReceiptLine.SETCURRENTKEY("Return Order No.","Return Order Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619457` — `ReturnReceiptLine.SETRANGE("Return Order No.","Sales Cr.Memo Header"."Return Order No.");`
+  - Evidence: `AllObjects.txt:1126` — `ReturnReceiptLine.SETRANGE("Return Order No.","Sales Cr.Memo Header"."Return Order No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619458` — `ReturnReceiptLine.SETRANGE("Return Order Line No.",SalesCrMemoLine."Line No.");`
+  - Evidence: `AllObjects.txt:1127` — `ReturnReceiptLine.SETRANGE("Return Order Line No.",SalesCrMemoLine."Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619459` — `ReturnReceiptLine.SETRANGE("Line No.",SalesCrMemoLine."Line No.");`
+  - Evidence: `AllObjects.txt:1128` — `ReturnReceiptLine.SETRANGE("Line No.",SalesCrMemoLine."Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619460` — `ReturnReceiptLine.SETRANGE(Type,SalesCrMemoLine.Type);`
+  - Evidence: `AllObjects.txt:1129` — `ReturnReceiptLine.SETRANGE(Type,SalesCrMemoLine.Type);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619461` — `ReturnReceiptLine.SETRANGE("No.",SalesCrMemoLine."No.");`
+  - Evidence: `AllObjects.txt:1130` — `ReturnReceiptLine.SETRANGE("No.",SalesCrMemoLine."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619462` — `ReturnReceiptLine.SETRANGE("Unit of Measure Code",SalesCrMemoLine."Unit of Measure Code");`
+  - Evidence: `AllObjects.txt:1131` — `ReturnReceiptLine.SETRANGE("Unit of Measure Code",SalesCrMemoLine."Unit of Measure Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619463` — `ReturnReceiptLine.SETFILTER(Quantity,'<>%1',0);`
+  - Evidence: `AllObjects.txt:1132` — `ReturnReceiptLine.SETFILTER(Quantity,'<>%1',0);`
 
 ---
 
@@ -227,17 +227,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619408` — `ValueEntry.SETCURRENTKEY("Document No.");`
+  - Evidence: `AllObjects.txt:1077` — `ValueEntry.SETCURRENTKEY("Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619409` — `ValueEntry.SETRANGE("Document No.",SalesCrMemoLine2."Document No.");`
+  - Evidence: `AllObjects.txt:1078` — `ValueEntry.SETRANGE("Document No.",SalesCrMemoLine2."Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619410` — `ValueEntry.SETRANGE("Posting Date","Sales Cr.Memo Header"."Posting Date");`
+  - Evidence: `AllObjects.txt:1079` — `ValueEntry.SETRANGE("Posting Date","Sales Cr.Memo Header"."Posting Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619411` — `ValueEntry.SETRANGE("Item Charge No.",'');`
+  - Evidence: `AllObjects.txt:1080` — `ValueEntry.SETRANGE("Item Charge No.",'');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619412` — `ValueEntry.SETFILTER("Entry No.",'%1..',FirstValueEntryNo);`
+  - Evidence: `AllObjects.txt:1081` — `ValueEntry.SETFILTER("Entry No.",'%1..',FirstValueEntryNo);`
 - **record_lookup** — IF (ValueEntry.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:619414-619417` — `REPEAT
+  - Evidence: `AllObjects.txt:1083-1086` — `REPEAT
           IF ItemLedgerEntry.GET(ValueEntry."Item Ledger Entry No.") THEN BEGIN
             IF SalesCrMemoLine2."Qty. per Unit of Measure" <> 0 THEN
               Quantity := ValueEntry."Invoiced Quantity" / SalesCrMemoLine2."Qty. per Unit of Measure"`
@@ -328,7 +328,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854102` — `EXIT(InteractTmplCode);`
+  - Evidence: `AllObjects.txt:380` — `EXIT(InteractTmplCode);`
 
 ---
 
@@ -356,33 +356,33 @@
 **Source-level effects by branch**
 
 - **exit** — IF (InteractTmplCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853987` — `EXIT;`
+  - Evidence: `AllObjects.txt:265` — `EXIT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853989` — `InteractTmpl.GET(InteractTmplCode);`
+  - Evidence: `AllObjects.txt:267` — `InteractTmpl.GET(InteractTmplCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853991` — `InteractTmplLanguage.SETRANGE("Interaction Template Code",InteractTmplCode);`
+  - Evidence: `AllObjects.txt:269` — `InteractTmplLanguage.SETRANGE("Interaction Template Code",InteractTmplCode);`
 - **error** — IF (InteractTmplLanguage.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853993` — `ERROR(Text003,InteractTmplCode,InteractTmplLanguage."Language Code");`
+  - Evidence: `AllObjects.txt:271` — `ERROR(Text003,InteractTmplCode,InteractTmplLanguage."Language Code");`
 - **exit** — IF (NOT FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854014` — `EXIT;`
+  - Evidence: `AllObjects.txt:292` — `EXIT;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854017-2854020` — `DATABASE::Contact:
+  - Evidence: `AllObjects.txt:295-298` — `DATABASE::Contact:
           BEGIN
             IF NOT Cont.GET(AccountNo) THEN
               EXIT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854017-2854020` — `DATABASE::Contact:
+  - Evidence: `AllObjects.txt:295-298` — `DATABASE::Contact:
           BEGIN
             IF NOT Cont.GET(AccountNo) THEN
               EXIT;`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854032` — `SegLine.VALIDATE("Contact No.",ContNo);`
+  - Evidence: `AllObjects.txt:310` — `SegLine.VALIDATE("Contact No.",ContNo);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854038` — `SegLine.INSERT;`
+  - Evidence: `AllObjects.txt:316` — `SegLine.INSERT;`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854039` — `SegLine.VALIDATE("Interaction Template Code",InteractTmpl.Code);`
+  - Evidence: `AllObjects.txt:317` — `SegLine.VALIDATE("Interaction Template Code",InteractTmpl.Code);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2854042` — `SegLine.MODIFY;`
+  - Evidence: `AllObjects.txt:320` — `SegLine.MODIFY;`
 
 ---
 
@@ -426,9 +426,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (LanguageCode <> '') THEN → IF (GET(LanguageCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:727` — `EXIT("Windows Language ID");`
+  - Evidence: `AllObjects.txt:55` — `EXIT("Windows Language ID");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:729` — `EXIT("Windows Language ID");`
+  - Evidence: `AllObjects.txt:57` — `EXIT("Windows Language ID");`
 
 ---
 
@@ -451,9 +451,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (CountryCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2792330` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:38` — `GLSetup.GET;`
 - **record_lookup** — IF (CountryCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2792335` — `Country.GET(CountryCode);`
+  - Evidence: `AllObjects.txt:43` — `Country.GET(CountryCode);`
 
 ---
 
@@ -481,35 +481,35 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853886` — `CampaignEntry.SETCURRENTKEY("Campaign No.",Date,"Document Type");`
+  - Evidence: `AllObjects.txt:164` — `CampaignEntry.SETCURRENTKEY("Campaign No.",Date,"Document Type");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853887` — `CampaignEntry.SETRANGE("Document Type",SegLine."Document Type");`
+  - Evidence: `AllObjects.txt:165` — `CampaignEntry.SETRANGE("Document Type",SegLine."Document Type");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853888` — `CampaignEntry.SETRANGE("Campaign No.",SegLine."Campaign No.");`
+  - Evidence: `AllObjects.txt:166` — `CampaignEntry.SETRANGE("Campaign No.",SegLine."Campaign No.");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853889` — `CampaignEntry.SETRANGE("Segment No.",SegLine."Segment No.");`
+  - Evidence: `AllObjects.txt:167` — `CampaignEntry.SETRANGE("Segment No.",SegLine."Segment No.");`
 - **record_filter** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN → IF (CampaignEntry.FINDFIRST) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853893` — `CampaignEntry.RESET;`
+  - Evidence: `AllObjects.txt:171` — `CampaignEntry.RESET;`
 - **record_write** — IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) THEN → IF (CampaignEntry.FINDFIRST) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853901` — `CampaignEntry.INSERT;`
+  - Evidence: `AllObjects.txt:179` — `CampaignEntry.INSERT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853920` — `MarketingSetup.GET;`
+  - Evidence: `AllObjects.txt:198` — `MarketingSetup.GET;`
 - **record_filter** — IF (SegLine."Line No." = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853931` — `InteractLogEntry.RESET;`
+  - Evidence: `AllObjects.txt:209` — `InteractLogEntry.RESET;`
 - **record_write** — IF (SegLine."Line No." = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853942` — `InteractLogEntry.INSERT`
+  - Evidence: `AllObjects.txt:220` — `InteractLogEntry.INSERT`
 - **record_lookup** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853944` — `InteractLogEntry.GET(SegLine."Line No.");`
+  - Evidence: `AllObjects.txt:222` — `InteractLogEntry.GET(SegLine."Line No.");`
 - **record_write** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853947` — `InteractLogEntry.MODIFY;`
+  - Evidence: `AllObjects.txt:225` — `InteractLogEntry.MODIFY;`
 - **record_filter** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853948` — `InterLogEntryCommentLine.SETRANGE("Entry No.",InteractLogEntry."Entry No.");`
+  - Evidence: `AllObjects.txt:226` — `InterLogEntryCommentLine.SETRANGE("Entry No.",InteractLogEntry."Entry No.");`
 - **record_write** — IF (SegLine."Line No." = 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853949` — `InterLogEntryCommentLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:227` — `InterLogEntryCommentLine.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853957` — `InterLogEntryCommentLine.INSERT;`
+  - Evidence: `AllObjects.txt:235` — `InterLogEntryCommentLine.INSERT;`
 - **record_write** — IF (Deliver AND (SegLine."Correspondence Type" <> 0) AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2853968` — `DeliverySorterTemp.INSERT;`
+  - Evidence: `AllObjects.txt:246` — `DeliverySorterTemp.INSERT;`
 
 ---
 
@@ -518,39 +518,39 @@
 ### Report 207.AddBufferEntry
 
 IF condition: SalesShipmentBuffer.FIND('-')
-- Source: AllObjects.txt:619507
+- Source: AllObjects.txt:1176
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Report 207.CorrectShipment
 
 IF condition: SalesCrMemoLine.FIND('-')
-- Source: AllObjects.txt:619496
+- Source: AllObjects.txt:1165
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Report 207.DocumentCaption
 
 IF condition: "Sales Cr.Memo Header"."Prepayment Credit Memo"
-- Source: AllObjects.txt:619529
+- Source: AllObjects.txt:1198
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Report 207.FindPostedShipmentDate
 
 IF condition: "Sales Cr.Memo Line"."Return Receipt No." <> ''
-- Source: AllObjects.txt:619363
+- Source: AllObjects.txt:1032
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReturnReceiptHeader.GET("Sales Cr.Memo Line"."Return Receipt No.")
-- Source: AllObjects.txt:619364
+- Source: AllObjects.txt:1033
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ("Sales Cr.Memo Line"."Return Receipt No." <> '') = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Sales Cr.Memo Header"."Return Order No." = ''
-- Source: AllObjects.txt:619366
+- Source: AllObjects.txt:1035
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Sales Cr.Memo Line"."Return Receipt No." <> '') = True -> IF (ReturnReceiptHeader.GET("Sales Cr.Memo Line"."Return Receipt No.")) = True
   - Incoming path 2: IF ("Sales Cr.Memo Line"."Return Receipt No." <> '') = True -> IF (ReturnReceiptHeader.GET("Sales Cr.Memo Line"."Return Receipt No.")) = False
@@ -558,12 +558,12 @@ IF condition: "Sales Cr.Memo Header"."Return Order No." = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Sales Cr.Memo Line".Type
-- Source: AllObjects.txt:619369
+- Source: AllObjects.txt:1038
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesShipmentBuffer.FIND('-')
-- Source: AllObjects.txt:619383
+- Source: AllObjects.txt:1052
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Sales Cr.Memo Line"."Return Receipt No." <> '') = True -> IF (ReturnReceiptHeader.GET("Sales Cr.Memo Line"."Return Receipt No.")) = True -> IF ("Sales Cr.Memo Header"."Return Order No." = '') = True -> CASE "Sales Cr.Memo Line".Type IN ("Sales Cr.Memo Line".Type::Item)
   - Incoming path 2: IF ("Sales Cr.Memo Line"."Return Receipt No." <> '') = True -> IF (ReturnReceiptHeader.GET("Sales Cr.Memo Line"."Return Receipt No.")) = True -> IF ("Sales Cr.Memo Header"."Return Order No." = '') = True -> CASE "Sales Cr.Memo Line".Type IN ("Sales Cr.Memo Line".Type::"G/L Account","Sales Cr.Memo Line".Type::R…
@@ -572,7 +572,7 @@ IF condition: SalesShipmentBuffer.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesShipmentBuffer.NEXT = 0
-- Source: AllObjects.txt:619385
+- Source: AllObjects.txt:1054
 - Table field references:
   - SalesShipmentBuffer.NEXT: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -586,7 +586,7 @@ IF condition: SalesShipmentBuffer.NEXT = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesShipmentBuffer.Quantity <> "Sales Cr.Memo Line".Quantity
-- Source: AllObjects.txt:619392
+- Source: AllObjects.txt:1061
 - Table field references:
   - SalesShipmentBuffer -> Table 7190 (Sales Shipment Buffer).Quantity [Field 7, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -602,19 +602,19 @@ IF condition: SalesShipmentBuffer.Quantity <> "Sales Cr.Memo Line".Quantity
 ### Report 207.GenerateBufferFromShipment
 
 IF condition: SalesCrMemoHeader.FIND('-')
-- Source: AllObjects.txt:619443
+- Source: AllObjects.txt:1112
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesCrMemoLine2.FIND('-')
-- Source: AllObjects.txt:619450
+- Source: AllObjects.txt:1119
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesCrMemoHeader.FIND('-')) = True
   - Incoming path 2: IF (SalesCrMemoHeader.FIND('-')) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReturnReceiptLine.FIND('-')
-- Source: AllObjects.txt:619465
+- Source: AllObjects.txt:1134
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesCrMemoHeader.FIND('-')) = True -> IF (SalesCrMemoLine2.FIND('-')) = True
   - Incoming path 2: IF (SalesCrMemoHeader.FIND('-')) = False -> IF (SalesCrMemoLine2.FIND('-')) = True
@@ -623,7 +623,7 @@ IF condition: ReturnReceiptLine.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ABS(ReturnReceiptLine.Quantity) <= ABS(TotalQuantity - SalesCrMemoLine.Quantity)
-- Source: AllObjects.txt:619469
+- Source: AllObjects.txt:1138
 - Table field references:
   - ReturnReceiptLine -> Table 6661 (Return Receipt Line).Quantity [Field 15, Decimal]
   - SalesCrMemoLine -> Table 115 (Sales Cr.Memo Line).Quantity [Field 15, Decimal]
@@ -638,7 +638,7 @@ IF condition: ABS(ReturnReceiptLine.Quantity) <= ABS(TotalQuantity - SalesCrMemo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ABS(ReturnReceiptLine.Quantity) > ABS(TotalQuantity)
-- Source: AllObjects.txt:619472
+- Source: AllObjects.txt:1141
 - Table field references:
   - ReturnReceiptLine -> Table 6661 (Return Receipt Line).Quantity [Field 15, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -652,7 +652,7 @@ IF condition: ABS(ReturnReceiptLine.Quantity) > ABS(TotalQuantity)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReturnReceiptHeader.GET(ReturnReceiptLine."Document No.")
-- Source: AllObjects.txt:619480
+- Source: AllObjects.txt:1149
 - Table field references:
   - ReturnReceiptLine -> Table 6661 (Return Receipt Line).Document No. [Field 3, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -668,34 +668,34 @@ IF condition: ReturnReceiptHeader.GET(ReturnReceiptLine."Document No.")
 ### Report 207.GenerateBufferFromValueEntry
 
 IF condition: ValueEntry.FIND('-')
-- Source: AllObjects.txt:619413
+- Source: AllObjects.txt:1082
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5051.FindInteractTmplCode
 
 IF condition: InteractionTmplSetup.GET
-- Source: AllObjects.txt:2854049
+- Source: AllObjects.txt:327
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: InteractionTmplSetup.GET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: DocumentType
-- Source: AllObjects.txt:2854050
+- Source: AllObjects.txt:328
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5051.LogDocument
 
 IF condition: InteractTmplCode = ''
-- Source: AllObjects.txt:2853986
+- Source: AllObjects.txt:264
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - InteractTmplCode := FindInteractTmplCode(DocumentType) (source line 2853985)
+    - InteractTmplCode := FindInteractTmplCode(DocumentType) (source line 263)
       - Upstream DocumentType has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InteractTmplLanguage.FINDFIRST
-- Source: AllObjects.txt:2853992
+- Source: AllObjects.txt:270
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True
     - Unresolved incoming values: InteractTmplLanguage.FINDFIRST
@@ -704,7 +704,7 @@ IF condition: InteractTmplLanguage.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Description = ''
-- Source: AllObjects.txt:2853995
+- Source: AllObjects.txt:273
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True
     - Unresolved incoming values: Description
@@ -716,12 +716,12 @@ IF condition: Description = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AccountTableNo
-- Source: AllObjects.txt:2853998
+- Source: AllObjects.txt:276
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FINDFIRST
-- Source: AllObjects.txt:2854013
+- Source: AllObjects.txt:291
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True -> IF (Description = '') = True -> CASE AccountTableNo IN (DATABASE::Customer)
     - Unresolved incoming values: FINDFIRST
@@ -733,7 +733,7 @@ IF condition: NOT FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalespersonCode = ''
-- Source: AllObjects.txt:2854021
+- Source: AllObjects.txt:299
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True -> IF (Description = '') = True -> CASE AccountTableNo IN (DATABASE::Customer) -> IF (NOT FINDFIRST) = True
     - Unresolved incoming values: SalespersonCode
@@ -745,7 +745,7 @@ IF condition: SalespersonCode = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CampaignNo <> ''
-- Source: AllObjects.txt:2854040
+- Source: AllObjects.txt:318
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InteractTmplCode = '') = True -> IF (InteractTmplLanguage.FINDFIRST) = True -> IF (Description = '') = True -> CASE AccountTableNo IN (DATABASE::Customer) -> IF (NOT FINDFIRST) = True -> IF (SalespersonCode = '') = True
     - Unresolved incoming values: CampaignNo
@@ -759,13 +759,13 @@ IF condition: CampaignNo <> ''
 ### Table 330.FindCurrency
 
 IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
-- Source: AllObjects.txt:69969
+- Source: AllObjects.txt:323
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:69972
+- Source: AllObjects.txt:326
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
     - Unresolved incoming values: Date
@@ -774,13 +774,13 @@ IF condition: Date = 0D
 ### Table 560.TranslateDescription
 
 IF condition: VATClauseTranslation.GET(Code,Language)
-- Source: AllObjects.txt:87178
+- Source: AllObjects.txt:47
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Code, Language
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATClauseTranslation.Description <> ''
-- Source: AllObjects.txt:87179
+- Source: AllObjects.txt:48
 - Table field references:
   - VATClauseTranslation -> Table 561 (VAT Clause Translation).Description [Field 3, Text250]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -789,7 +789,7 @@ IF condition: VATClauseTranslation.Description <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATClauseTranslation."Description 2" <> ''
-- Source: AllObjects.txt:87181
+- Source: AllObjects.txt:50
 - Table field references:
   - VATClauseTranslation -> Table 561 (VAT Clause Translation).Description 2 [Field 4, Text250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -802,13 +802,13 @@ IF condition: VATClauseTranslation."Description 2" <> ''
 ### Table 8.GetLanguageID
 
 IF condition: LanguageCode <> ''
-- Source: AllObjects.txt:725
+- Source: AllObjects.txt:53
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LanguageCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GET(LanguageCode)
-- Source: AllObjects.txt:726
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LanguageCode <> '') = True
     - Unresolved incoming values: LanguageCode
@@ -817,27 +817,27 @@ IF condition: GET(LanguageCode)
 ### Codeunit 365.FormatAddr
 
 IF condition: CountryCode = ''
-- Source: AllObjects.txt:2792329
+- Source: AllObjects.txt:37
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CountryCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Country."Contact Address Format"
-- Source: AllObjects.txt:2792337
+- Source: AllObjects.txt:45
 - Table field references:
   - Country -> Table 9 (Country/Region).Contact Address Format [Field 9, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Country."Address Format"
-- Source: AllObjects.txt:2792378
+- Source: AllObjects.txt:86
 - Table field references:
   - Country -> Table 9 (Country/Region).Address Format [Field 8, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ContLineNo < PostCodeCityLineNo
-- Source: AllObjects.txt:2792390
+- Source: AllObjects.txt:98
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CountryCode = '') = False -> CASE Country."Contact Address Format" unmatched -> CASE Country."Address Format" IN (Country."Address Format"::"Blank Line+Post Code+City")
     - Unresolved incoming values: ContLineNo, PostCodeCityLineNo
@@ -846,13 +846,13 @@ IF condition: ContLineNo < PostCodeCityLineNo
 ### Codeunit 5051.LogInteraction
 
 IF condition: NOT Postponed
-- Source: AllObjects.txt:2853882
+- Source: AllObjects.txt:160
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Postponed
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (SegLine."Campaign No." <> '') AND (NOT Postponed)
-- Source: AllObjects.txt:2853884
+- Source: AllObjects.txt:162
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Campaign No. [Field 4, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -863,7 +863,7 @@ IF condition: (SegLine."Campaign No." <> '') AND (NOT Postponed)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CampaignEntry.FINDFIRST
-- Source: AllObjects.txt:2853890
+- Source: AllObjects.txt:168
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Postponed) = True -> IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True
     - Unresolved incoming values: CampaignEntry.FINDFIRST
@@ -872,7 +872,7 @@ IF condition: CampaignEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CampaignEntry.FINDLAST
-- Source: AllObjects.txt:2853894
+- Source: AllObjects.txt:172
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Postponed) = True -> IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True -> IF (CampaignEntry.FINDFIRST) = False
     - Unresolved incoming values: CampaignEntry.FINDLAST
@@ -881,7 +881,7 @@ IF condition: CampaignEntry.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AttachmentTemp.Attachment.HASVALUE
-- Source: AllObjects.txt:2853906
+- Source: AllObjects.txt:184
 - Table field references:
   - AttachmentTemp -> Table 5062 (Attachment).Attachment [Field 2, BLOB]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -895,7 +895,7 @@ IF condition: AttachmentTemp.Attachment.HASVALUE
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")
-- Source: AllObjects.txt:2853909
+- Source: AllObjects.txt:187
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Line No. [Field 2, Integer]
   - SegLine -> Table 5077 (Segment Line).Attachment No. [Field 10, Integer]
@@ -910,7 +910,7 @@ IF condition: (SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File"
-- Source: AllObjects.txt:2853921
+- Source: AllObjects.txt:199
 - Table field references:
   - MarketingSetup -> Table 5079 (Marketing Setup).Attachment Storage Type [Field 35, Option]
 - Option member: Attachment Storage Type::Disk File - resolved; allowed values: Embedded, Disk File
@@ -925,7 +925,7 @@ IF condition: MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachm
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Attachment."No." <> 0
-- Source: AllObjects.txt:2853922
+- Source: AllObjects.txt:200
 - Table field references:
   - Attachment -> Table 5062 (Attachment).No. [Field 1, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -939,22 +939,22 @@ IF condition: Attachment."No." <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FileName <> ''
-- Source: AllObjects.txt:2853924
+- Source: AllObjects.txt:202
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True -> IF (CampaignEntry.FINDFIRST) = True -> IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True
-    - FileName := Attachment.ConstDiskFileName (source line 2853923)
+    - FileName := Attachment.ConstDiskFileName (source line 201)
       - Upstream Attachment.ConstDiskFileName has no tracked assignment on this path
   - Incoming path 2: IF ((SegLine."Campaign No." <> '') AND (NOT Postponed)) = True -> IF (CampaignEntry.FINDFIRST) = True -> IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True
-    - FileName := Attachment.ConstDiskFileName (source line 2853923)
+    - FileName := Attachment.ConstDiskFileName (source line 201)
       - Upstream Attachment.ConstDiskFileName has no tracked assignment on this path
   - Incoming path 3: IF (CampaignEntry.FINDFIRST) = False -> IF (CampaignEntry.FINDLAST) = True -> IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True
-    - FileName := Attachment.ConstDiskFileName (source line 2853923)
+    - FileName := Attachment.ConstDiskFileName (source line 201)
       - Upstream Attachment.ConstDiskFileName has no tracked assignment on this path
   - 21 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SegLine."Line No." = 0
-- Source: AllObjects.txt:2853930
+- Source: AllObjects.txt:208
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Line No. [Field 2, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -968,7 +968,7 @@ IF condition: SegLine."Line No." = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InteractLogEntry.FINDLAST
-- Source: AllObjects.txt:2853933
+- Source: AllObjects.txt:211
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AttachmentTemp.Attachment.HASVALUE) = True -> IF ((SegLine."Line No." <> 0) AND GET(SegLine."Attachment No.")) = True -> IF (MarketingSetup."Attachment Storage Type" = MarketingSetup."Attachment Storage Type"::"Disk File") = True -> IF (Attachment."No." <> 0) = True -> IF (FileName <> '') = True -> IF (SegLine."Line No." = 0) = True
     - Unresolved incoming values: InteractLogEntry.FINDLAST
@@ -980,7 +980,7 @@ IF condition: InteractLogEntry.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InterLogEntryCommentLineTmp.FINDSET
-- Source: AllObjects.txt:2853952
+- Source: AllObjects.txt:230
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: InterLogEntryCommentLineTmp.FINDSET
@@ -992,7 +992,7 @@ IF condition: InterLogEntryCommentLineTmp.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Deliver AND (SegLine."Correspondence Type" <> 0) AND (NOT Postponed)
-- Source: AllObjects.txt:2853960
+- Source: AllObjects.txt:238
 - Table field references:
   - SegLine -> Table 5077 (Segment Line).Correspondence Type [Field 6, Option]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated

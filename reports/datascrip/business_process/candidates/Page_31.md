@@ -51,7 +51,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3059614` — `EXIT(SelectionFilterManagement.GetSelectionFilterForItem(Item));`
+  - Evidence: `AllObjects.txt:1055` — `EXIT(SelectionFilterManagement.GetSelectionFilterForItem(Item));`
 
 ---
 
@@ -89,7 +89,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791099` — `EXIT(AvailabilityType::BOM);`
+  - Evidence: `AllObjects.txt:815` — `EXIT(AvailabilityType::BOM);`
 
 ---
 
@@ -105,7 +105,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791079` — `EXIT(AvailabilityType::"Event");`
+  - Evidence: `AllObjects.txt:795` — `EXIT(AvailabilityType::"Event");`
 
 ---
 
@@ -132,7 +132,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762337` — `EXIT(GetSelectionFilter(RecRef,Item.FIELDNO("No.")));`
+  - Evidence: `AllObjects.txt:81` — `EXIT(GetSelectionFilter(RecRef,Item.FIELDNO("No.")));`
 
 ---
 
@@ -154,11 +154,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895869` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:389` — `Item.GET(ItemNo);`
 - **exit** — IF (Depth > 1) THEN → CASE (STRMENU(Text001,1,Instruction)) = 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895874` — `EXIT;`
+  - Evidence: `AllObjects.txt:394` — `EXIT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895883` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:403` — `Item.GET(ItemNo);`
 
 ---
 
@@ -180,13 +180,13 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895665` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:185` — `Item.GET(ItemNo);`
 - **exit** — IF (NewUseAssemblyList) ELSE → IF (NOT Item.IsMfgItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895670` — `EXIT;`
+  - Evidence: `AllObjects.txt:190` — `EXIT;`
 - **exit** — IF (NOT NewUseAssemblyList OR (Depth > 1)) THEN → CASE (STRMENU(Text001,1,Instruction)) = 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895674` — `EXIT;`
+  - Evidence: `AllObjects.txt:194` — `EXIT;`
 - **confirmation** — IF (NewUseAssemblyList) THEN → IF (NewCalcMultiLevel AND AssemblyContainsProdBOM) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895685` — `CalcMfgItems := CONFIRM(CalcMfgPrompt,FALSE,Item."No.");`
+  - Evidence: `AllObjects.txt:205` — `CalcMfgItems := CONFIRM(CalcMfgPrompt,FALSE,Item."No.");`
 
 ---
 
@@ -209,31 +209,31 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (SourceNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923676` — `ItemLedgEntry.SETCURRENTKEY("Source Type","Source No.","Item No.","Variant Code");`
+  - Evidence: `AllObjects.txt:687` — `ItemLedgEntry.SETCURRENTKEY("Source Type","Source No.","Item No.","Variant Code");`
 - **record_filter** — IF (SourceNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923677` — `ItemLedgEntry.SETRANGE("Source No.",SourceNo);`
+  - Evidence: `AllObjects.txt:688` — `ItemLedgEntry.SETRANGE("Source No.",SourceNo);`
 - **record_filter** — IF (SourceNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923678` — `ItemLedgEntry.SETRANGE("Source Type",SourceType);`
+  - Evidence: `AllObjects.txt:689` — `ItemLedgEntry.SETRANGE("Source Type",SourceType);`
 - **record_filter** — IF (SourceNo <> '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923680` — `ItemLedgEntry.SETCURRENTKEY("Item No.",Open,"Variant Code");`
+  - Evidence: `AllObjects.txt:691` — `ItemLedgEntry.SETCURRENTKEY("Item No.",Open,"Variant Code");`
 - **record_filter** — IF (LocationCode <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923683` — `ItemLedgEntry.SETRANGE("Location Code",LocationCode);`
+  - Evidence: `AllObjects.txt:694` — `ItemLedgEntry.SETRANGE("Location Code",LocationCode);`
 - **record_lookup** — IF (ItemNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923686` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:697` — `Item.GET(ItemNo);`
 - **record_validation** — IF (ItemNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923687` — `Item.TESTFIELD("Item Tracking Code");`
+  - Evidence: `AllObjects.txt:698` — `Item.TESTFIELD("Item Tracking Code");`
 - **record_filter** — IF (ItemNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923688` — `ItemLedgEntry.SETRANGE("Item No.",ItemNo);`
+  - Evidence: `AllObjects.txt:699` — `ItemLedgEntry.SETRANGE("Item No.",ItemNo);`
 - **record_filter** — IF (SourceType = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923691` — `ItemLedgEntry.SETRANGE("Variant Code",VariantCode);`
+  - Evidence: `AllObjects.txt:702` — `ItemLedgEntry.SETRANGE("Variant Code",VariantCode);`
 - **record_filter** — IF (SerialNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923693` — `ItemLedgEntry.SETRANGE("Serial No.",SerialNo);`
+  - Evidence: `AllObjects.txt:704` — `ItemLedgEntry.SETRANGE("Serial No.",SerialNo);`
 - **record_filter** — IF (LotNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923695` — `ItemLedgEntry.SETRANGE("Lot No.",LotNo);`
+  - Evidence: `AllObjects.txt:706` — `ItemLedgEntry.SETRANGE("Lot No.",LotNo);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923701` — `TempItemLedgEntry.INSERT;`
+  - Evidence: `AllObjects.txt:712` — `TempItemLedgEntry.INSERT;`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2923705` — `PAGE.RUNMODAL(PAGE::"Item Tracking Entries",TempItemLedgEntry);`
+  - Evidence: `AllObjects.txt:716` — `PAGE.RUNMODAL(PAGE::"Item Tracking Entries",TempItemLedgEntry);`
 
 ---
 
@@ -249,9 +249,9 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT HideValidationDialog) THEN → IF (NOT CONFIRM(Text001,FALSE,TABLECAPTION)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961113` — `ERROR(Text002);`
+  - Evidence: `AllObjects.txt:431` — `ERROR(Text002);`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961118` — `PhysInvtCount.TESTFIELD("Count Frequency per Year");`
+  - Evidence: `AllObjects.txt:436` — `PhysInvtCount.TESTFIELD("Count Frequency per Year");`
 
 ---
 
@@ -284,7 +284,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148203` — `TempDefaultDim2.DELETEALL;`
+  - Evidence: `AllObjects.txt:163` — `TempDefaultDim2.DELETEALL;`
 
 ---
 
@@ -306,7 +306,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3269873` — `Item.GET(NewItem."No.");`
+  - Evidence: `AllObjects.txt:793` — `Item.GET(NewItem."No.");`
 
 ---
 
@@ -372,21 +372,21 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174551` — `TblshtgSetup.RESET;`
+  - Evidence: `AllObjects.txt:127` — `TblshtgSetup.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174552` — `TblshtgSetup.SETRANGE(Type,TblshtgSetup.Type::Item);`
+  - Evidence: `AllObjects.txt:128` — `TblshtgSetup.SETRANGE(Type,TblshtgSetup.Type::Item);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174553` — `TblshtgSetup.SETRANGE("No.",Item."No.");`
+  - Evidence: `AllObjects.txt:129` — `TblshtgSetup.SETRANGE("No.",Item."No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174554` — `TblshtFound := TblshtgSetup.FINDFIRST;`
+  - Evidence: `AllObjects.txt:130` — `TblshtFound := TblshtgSetup.FINDFIRST;`
 - **record_filter** — IF (NOT TblshtFound) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174556` — `TblshtgSetup.SETRANGE(Type,TblshtgSetup.Type::"Service Item Group");`
+  - Evidence: `AllObjects.txt:132` — `TblshtgSetup.SETRANGE(Type,TblshtgSetup.Type::"Service Item Group");`
 - **record_filter** — IF (NOT TblshtFound) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174557` — `TblshtgSetup.SETRANGE("No.",Item."Service Item Group");`
+  - Evidence: `AllObjects.txt:133` — `TblshtgSetup.SETRANGE("No.",Item."Service Item Group");`
 - **record_lookup** — IF (NOT TblshtFound) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174558` — `TblshtFound := TblshtgSetup.FINDFIRST;`
+  - Evidence: `AllObjects.txt:134` — `TblshtFound := TblshtgSetup.FINDFIRST;`
 - **message** — IF (TblshtFound) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174563` — `MESSAGE(Text001,TblshtgSetup.TABLECAPTION,Item.TABLECAPTION,Item."No.");`
+  - Evidence: `AllObjects.txt:139` — `MESSAGE(Text001,TblshtgSetup.TABLECAPTION,Item.TABLECAPTION,Item."No.");`
 
 ---
 
@@ -408,9 +408,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791035` — `Item.SETRANGE("Date Filter");`
+  - Evidence: `AllObjects.txt:751` — `Item.SETRANGE("Date Filter");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791038` — `EXIT(ShowBOMLevelAbleToMake(FieldCaption,OldDate,NewDate));`
+  - Evidence: `AllObjects.txt:754` — `EXIT(ShowBOMLevelAbleToMake(FieldCaption,OldDate,NewDate));`
 
 ---
 
@@ -432,9 +432,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791002` — `Item.SETRANGE("Date Filter");`
+  - Evidence: `AllObjects.txt:718` — `Item.SETRANGE("Date Filter");`
 - **exit** — IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) THEN → IF (OldDate <> NewDate) THEN → IF (CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791011` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:727` — `EXIT(TRUE);`
 
 ---
 
@@ -450,7 +450,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) THEN → IF ((NewDate <> 0D) AND (NewDate <> OldDate)) THEN → IF (CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2790977` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:693` — `EXIT(TRUE);`
 
 ---
 
@@ -472,9 +472,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2790985` — `Item.SETRANGE("Location Filter");`
+  - Evidence: `AllObjects.txt:701` — `Item.SETRANGE("Location Filter");`
 - **exit** — IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) THEN → IF (OldLocationCode <> NewLocationCode) THEN → IF (CONFIRM(Text012,TRUE,FieldCaption,OldLocationCode,NewLocationCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2790994` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:710` — `EXIT(TRUE);`
 
 ---
 
@@ -496,9 +496,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791019` — `Item.SETRANGE("Variant Filter");`
+  - Evidence: `AllObjects.txt:735` — `Item.SETRANGE("Variant Filter");`
 - **exit** — IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) THEN → IF (OldVariant <> NewVariant) THEN → IF (CONFIRM(Text012,TRUE,FieldCaption,OldVariant,NewVariant)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791028` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:744` — `EXIT(TRUE);`
 
 ---
 
@@ -514,13 +514,13 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762286` — `TempRecRefCount := TempRecRef.COUNT;`
+  - Evidence: `AllObjects.txt:30` — `TempRecRefCount := TempRecRef.COUNT;`
 - **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762288` — `TempRecRef.FIND('-');`
+  - Evidence: `AllObjects.txt:32` — `TempRecRef.FIND('-');`
 - **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762292` — `RecRef.FIND;`
+  - Evidence: `AllObjects.txt:36` — `RecRef.FIND;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762323` — `EXIT(SelectionFilter);`
+  - Evidence: `AllObjects.txt:67` — `EXIT(SelectionFilter);`
 
 ---
 
@@ -543,12 +543,12 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894140-2894141` — `WITH FromItem DO BEGIN
+  - Evidence: `AllObjects.txt:80-81` — `WITH FromItem DO BEGIN
         Item.GET("No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894142` — `Item.VALIDATE("Standard Cost","Standard Cost");`
+  - Evidence: `AllObjects.txt:82` — `Item.VALIDATE("Standard Cost","Standard Cost");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894154` — `Item.MODIFY;`
+  - Evidence: `AllObjects.txt:94` — `Item.MODIFY;`
 
 ---
 
@@ -571,21 +571,21 @@
 **Source-level effects by branch**
 
 - **error** — IF (Level > MaxLevel) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895742` — `ERROR(Text000,MaxLevel);`
+  - Evidence: `AllObjects.txt:262` — `ERROR(Text000,MaxLevel);`
 - **exit** — IF (GetItem(ItemNo,Item)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895745` — `EXIT;`
+  - Evidence: `AllObjects.txt:265` — `EXIT;`
 - **exit** — IF (NOT Item.IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895748` — `EXIT;`
+  - Evidence: `AllObjects.txt:268` — `EXIT;`
 - **exit** — IF (NOT CalcMultiLevel AND (Level <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895751` — `EXIT;`
+  - Evidence: `AllObjects.txt:271` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895753` — `BOMComp.SETRANGE("Parent Item No.",ItemNo);`
+  - Evidence: `AllObjects.txt:273` — `BOMComp.SETRANGE("Parent Item No.",ItemNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895754` — `BOMComp.SETFILTER(Type,'<>%1',BOMComp.Type::" ");`
+  - Evidence: `AllObjects.txt:274` — `BOMComp.SETFILTER(Type,'<>%1',BOMComp.Type::" ");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895799` — `Res.GET(BOMComp."No.");`
+  - Evidence: `AllObjects.txt:319` — `Res.GET(BOMComp."No.");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895857` — `TempItem.INSERT`
+  - Evidence: `AllObjects.txt:377` — `TempItem.INSERT`
 
 ---
 
@@ -601,15 +601,15 @@
 **Source-level effects by branch**
 
 - **error** — IF (Level > MaxLevel) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895945` — `ERROR(Text000,MaxLevel);`
+  - Evidence: `AllObjects.txt:465` — `ERROR(Text000,MaxLevel);`
 - **exit** — IF (GetItem(ItemNo,Item)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895948` — `EXIT;`
+  - Evidence: `AllObjects.txt:468` — `EXIT;`
 - **exit** — IF (NOT CalcMultiLevel AND (Level <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895951` — `EXIT;`
+  - Evidence: `AllObjects.txt:471` — `EXIT;`
 - **exit** — IF (IsMfgItem) ELSE → IF (IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895972` — `EXIT`
+  - Evidence: `AllObjects.txt:492` — `EXIT`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895997` — `TempItem.INSERT;`
+  - Evidence: `AllObjects.txt:517` — `TempItem.INSERT;`
 
 ---
 
@@ -634,30 +634,30 @@
 **Source-level effects by branch**
 
 - **error** — IF (Level > MaxLevel) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895895` — `ERROR(Text000,MaxLevel);`
+  - Evidence: `AllObjects.txt:415` — `ERROR(Text000,MaxLevel);`
 - **exit** — IF (NOT CalcMultiLevel AND (Level <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895898` — `EXIT;`
+  - Evidence: `AllObjects.txt:418` — `EXIT;`
 - **exit** — IF (NOT Item.IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895901` — `EXIT;`
+  - Evidence: `AllObjects.txt:421` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895903` — `BOMComp.SETRANGE("Parent Item No.",Item."No.");`
+  - Evidence: `AllObjects.txt:423` — `BOMComp.SETRANGE("Parent Item No.",Item."No.");`
 - **record_lookup** — IF (BOMComp.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895905-2895909` — `REPEAT
+  - Evidence: `AllObjects.txt:425-429` — `REPEAT
           CASE BOMComp.Type OF
             BOMComp.Type::Item:
               IF CompItem.GET(BOMComp."No.")THEN BEGIN
                 DoCalcAssemblyItemPrice(CompItem,Level + 1);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895915-2895920` — `BOMComp.Type::Resource:
+  - Evidence: `AllObjects.txt:435-440` — `BOMComp.Type::Resource:
               IF CompResource.GET(BOMComp."No.") THEN
                 UnitPrice +=
                   BOMComp."Quantity per" *
                   UOMMgt.GetResQtyPerUnitOfMeasure(CompResource,BOMComp."Unit of Measure Code") *
                   CompResource."Unit Price";`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895924` — `Item.VALIDATE("Unit Price",UnitPrice);`
+  - Evidence: `AllObjects.txt:444` — `Item.VALIDATE("Unit Price",UnitPrice);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895925` — `Item.MODIFY(TRUE)`
+  - Evidence: `AllObjects.txt:445` — `Item.MODIFY(TRUE)`
 
 ---
 
@@ -673,9 +673,9 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT Item.IsAssemblyItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895646` — `ERROR(NonAssemblyItemError,Item."No.",Item.Description,CalculationTarget);`
+  - Evidence: `AllObjects.txt:166` — `ERROR(NonAssemblyItemError,Item."No.",Item.Description,CalculationTarget);`
 - **error** — IF (Depth = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895649` — `ERROR(NoAssemblyListError,Item."No.",Item.Description,CalculationTarget);`
+  - Evidence: `AllObjects.txt:169` — `ERROR(NoAssemblyListError,Item."No.",Item.Description,CalculationTarget);`
 
 ---
 
@@ -698,15 +698,15 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895531` — `TempItem.DELETEALL;`
+  - Evidence: `AllObjects.txt:51` — `TempItem.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895532` — `ProdBOMVersionErrBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:52` — `ProdBOMVersionErrBuf.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895533` — `RtngVersionErrBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:53` — `RtngVersionErrBuf.DELETEALL;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895544` — `MfgSetup.GET;`
+  - Evidence: `AllObjects.txt:64` — `MfgSetup.GET;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2895545` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:65` — `GLSetup.GET;`
 
 ---
 
@@ -722,41 +722,41 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2960985` — `Calendar.RESET;`
+  - Evidence: `AllObjects.txt:303` — `Calendar.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2960986` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Year);`
+  - Evidence: `AllObjects.txt:304` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Year);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2960987` — `Calendar.SETRANGE("Period No.",i);`
+  - Evidence: `AllObjects.txt:305` — `Calendar.SETRANGE("Period No.",i);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2960988` — `Calendar.FIND('-');`
+  - Evidence: `AllObjects.txt:306` — `Calendar.FIND('-');`
 - **record_filter** — CASE (CountFrequency) = 1,2,3,4,6,12 → IF (StartDate > LastCountDate) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2960997` — `Calendar.RESET;`
+  - Evidence: `AllObjects.txt:315` — `Calendar.RESET;`
 - **record_filter** — CASE (CountFrequency) = 1,2,3,4,6,12 → IF (StartDate > LastCountDate) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2960998` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Year);`
+  - Evidence: `AllObjects.txt:316` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Year);`
 - **record_filter** — CASE (CountFrequency) = 1,2,3,4,6,12 → IF (StartDate > LastCountDate) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2960999` — `Calendar.SETRANGE("Period No.",i);`
+  - Evidence: `AllObjects.txt:317` — `Calendar.SETRANGE("Period No.",i);`
 - **record_lookup** — CASE (CountFrequency) = 1,2,3,4,6,12 → IF (StartDate > LastCountDate) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961000` — `Calendar.FIND('-');`
+  - Evidence: `AllObjects.txt:318` — `Calendar.FIND('-');`
 - **record_filter** — CASE (CountFrequency) = 1,2,3,4,6,12 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961003` — `Calendar.RESET;`
+  - Evidence: `AllObjects.txt:321` — `Calendar.RESET;`
 - **record_filter** — CASE (CountFrequency) = 1,2,3,4,6,12 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961004` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Month);`
+  - Evidence: `AllObjects.txt:322` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Month);`
 - **record_filter** — CASE (CountFrequency) = 1,2,3,4,6,12 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961005` — `Calendar.SETFILTER("Period Start",'>= %1',StartDate);`
+  - Evidence: `AllObjects.txt:323` — `Calendar.SETFILTER("Period Start",'>= %1',StartDate);`
 - **record_lookup** — CASE (CountFrequency) = 1,2,3,4,6,12 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961006` — `Calendar.FIND('-');`
+  - Evidence: `AllObjects.txt:324` — `Calendar.FIND('-');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961025` — `Calendar.RESET;`
+  - Evidence: `AllObjects.txt:343` — `Calendar.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961026` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Date);`
+  - Evidence: `AllObjects.txt:344` — `Calendar.SETRANGE("Period Type",Calendar."Period Type"::Date);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961027` — `Calendar.SETRANGE("Period Start",StartDate,YearEndDate);`
+  - Evidence: `AllObjects.txt:345` — `Calendar.SETRANGE("Period Start",StartDate,YearEndDate);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961028` — `Calendar.SETRANGE("Period No.");`
+  - Evidence: `AllObjects.txt:346` — `Calendar.SETRANGE("Period No.");`
 - **record_filter** — IF (NextCountingStartDate <> 0D) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961031` — `Calendar.RESET;`
+  - Evidence: `AllObjects.txt:349` — `Calendar.RESET;`
 - **record_filter** — IF (NextCountingStartDate <> 0D) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961032` — `Calendar.SETRANGE("Period Start",NextCountingStartDate,NextCountingEndDate);`
+  - Evidence: `AllObjects.txt:350` — `Calendar.SETRANGE("Period Start",NextCountingStartDate,NextCountingEndDate);`
 
 ---
 
@@ -778,7 +778,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (PhysInvtCount.Code <> PhysInvtCountCode) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2961052` — `PhysInvtCount.GET(PhysInvtCountCode);`
+  - Evidence: `AllObjects.txt:370` — `PhysInvtCount.GET(PhysInvtCountCode);`
 
 ---
 
@@ -800,13 +800,13 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148338` — `TempDefaultDim3.INSERT;`
+  - Evidence: `AllObjects.txt:298` — `TempDefaultDim3.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148340` — `DefaultDim.SETRANGE("Table ID",TableID);`
+  - Evidence: `AllObjects.txt:300` — `DefaultDim.SETRANGE("Table ID",TableID);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148341` — `DefaultDim.SETRANGE("No.",No);`
+  - Evidence: `AllObjects.txt:301` — `DefaultDim.SETRANGE("No.",No);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3148345` — `TempDefaultDim2.INSERT;`
+  - Evidence: `AllObjects.txt:305` — `TempDefaultDim2.INSERT;`
 
 ---
 
@@ -822,7 +822,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:9185` — `EXIT("Replenishment System" = "Replenishment System"::"Prod. Order");`
+  - Evidence: `AllObjects.txt:2210` — `EXIT("Replenishment System" = "Replenishment System"::"Prod. Order");`
 
 ---
 
@@ -844,9 +844,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174577` — `TblshtgHeader.GET(TblshtgSetup."Troubleshooting No.");`
+  - Evidence: `AllObjects.txt:153` — `TblshtgHeader.GET(TblshtgSetup."Troubleshooting No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:174586` — `TblshtgHeader2.RESET;`
+  - Evidence: `AllObjects.txt:162` — `TblshtgHeader2.RESET;`
 
 ---
 
@@ -855,33 +855,33 @@
 ### Codeunit 353.ShowItemAvailFromItem
 
 CASE condition: AvailabilityType
-- Source: AllObjects.txt:2790507
+- Source: AllObjects.txt:223
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5812.CalcAssemblyItemPrice
 
 IF condition: Depth > 1
-- Source: AllObjects.txt:2895871
+- Source: AllObjects.txt:391
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Depth
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: STRMENU(Text001,1,Instruction)
-- Source: AllObjects.txt:2895872
+- Source: AllObjects.txt:392
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5812.CalcItem
 
 IF condition: NewUseAssemblyList
-- Source: AllObjects.txt:2895666
+- Source: AllObjects.txt:186
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewUseAssemblyList
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Item.IsMfgItem
-- Source: AllObjects.txt:2895669
+- Source: AllObjects.txt:189
 - Table field references:
   - Item.IsMfgItem: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -890,7 +890,7 @@ IF condition: NOT Item.IsMfgItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT NewUseAssemblyList OR (Depth > 1)
-- Source: AllObjects.txt:2895671
+- Source: AllObjects.txt:191
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True
     - Unresolved incoming values: NewUseAssemblyList, Depth
@@ -901,12 +901,12 @@ IF condition: NOT NewUseAssemblyList OR (Depth > 1)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: STRMENU(Text001,1,Instruction)
-- Source: AllObjects.txt:2895672
+- Source: AllObjects.txt:192
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NewUseAssemblyList
-- Source: AllObjects.txt:2895683
+- Source: AllObjects.txt:203
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (0)
     - Unresolved incoming values: NewUseAssemblyList
@@ -918,7 +918,7 @@ IF condition: NewUseAssemblyList
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NewCalcMultiLevel AND AssemblyContainsProdBOM
-- Source: AllObjects.txt:2895684
+- Source: AllObjects.txt:204
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (0) -> IF (NewUseAssemblyList) = True
     - Unresolved incoming values: NewCalcMultiLevel, AssemblyContainsProdBOM
@@ -930,7 +930,7 @@ IF condition: NewCalcMultiLevel AND AssemblyContainsProdBOM
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempItem.FIND('-')
-- Source: AllObjects.txt:2895690
+- Source: AllObjects.txt:210
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (0) -> IF (NewUseAssemblyList) = True -> IF (NewCalcMultiLevel AND AssemblyContainsProdBOM) = True
   - Incoming path 2: IF (NewUseAssemblyList) = True -> IF (NOT NewUseAssemblyList OR (Depth > 1)) = True -> CASE STRMENU(Text001,1,Instruction) IN (1) -> IF (NewUseAssemblyList) = True -> IF (NewCalcMultiLevel AND AssemblyContainsProdBOM) = True
@@ -941,13 +941,13 @@ IF condition: TempItem.FIND('-')
 ### Codeunit 6500.CallItemTrackingEntryForm
 
 IF condition: SourceNo <> ''
-- Source: AllObjects.txt:2923675
+- Source: AllObjects.txt:686
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SourceNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LocationCode <> ''
-- Source: AllObjects.txt:2923682
+- Source: AllObjects.txt:693
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SourceNo <> '') = True
     - Unresolved incoming values: LocationCode
@@ -956,7 +956,7 @@ IF condition: LocationCode <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemNo <> ''
-- Source: AllObjects.txt:2923685
+- Source: AllObjects.txt:696
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SourceNo <> '') = True -> IF (LocationCode <> '') = True
     - Unresolved incoming values: ItemNo
@@ -968,7 +968,7 @@ IF condition: ItemNo <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SourceType = 0
-- Source: AllObjects.txt:2923690
+- Source: AllObjects.txt:701
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SourceNo <> '') = True -> IF (LocationCode <> '') = True -> IF (ItemNo <> '') = True
     - Unresolved incoming values: SourceType
@@ -980,7 +980,7 @@ IF condition: SourceType = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SerialNo <> ''
-- Source: AllObjects.txt:2923692
+- Source: AllObjects.txt:703
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SourceNo <> '') = True -> IF (LocationCode <> '') = True -> IF (ItemNo <> '') = True -> IF (SourceType = 0) = True
     - Unresolved incoming values: SerialNo
@@ -992,7 +992,7 @@ IF condition: SerialNo <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LotNo <> ''
-- Source: AllObjects.txt:2923694
+- Source: AllObjects.txt:705
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SourceNo <> '') = True -> IF (LocationCode <> '') = True -> IF (ItemNo <> '') = True -> IF (SourceType = 0) = True -> IF (SerialNo <> '') = True
     - Unresolved incoming values: LotNo
@@ -1004,7 +1004,7 @@ IF condition: LotNo <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemLedgEntry.FINDSET
-- Source: AllObjects.txt:2923697
+- Source: AllObjects.txt:708
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SourceNo <> '') = True -> IF (LocationCode <> '') = True -> IF (ItemNo <> '') = True -> IF (SourceType = 0) = True -> IF (SerialNo <> '') = True -> IF (LotNo <> '') = True
     - Unresolved incoming values: ItemLedgEntry.FINDSET
@@ -1018,13 +1018,13 @@ IF condition: ItemLedgEntry.FINDSET
 ### Codeunit 7380.UpdateItemPhysInvtCount
 
 IF condition: NOT HideValidationDialog
-- Source: AllObjects.txt:2961111
+- Source: AllObjects.txt:429
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: HideValidationDialog
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CONFIRM(Text001,FALSE,TABLECAPTION)
-- Source: AllObjects.txt:2961112
+- Source: AllObjects.txt:430
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT HideValidationDialog) = True
     - Unresolved incoming values: Text001, TABLECAPTION
@@ -1033,33 +1033,33 @@ IF condition: NOT CONFIRM(Text001,FALSE,TABLECAPTION)
 ### Table 5943.ShowForItem
 
 IF condition: NOT TblshtFound
-- Source: AllObjects.txt:174555
+- Source: AllObjects.txt:131
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - TblshtFound := TblshtgSetup.FINDFIRST (source line 174554)
+    - TblshtFound := TblshtgSetup.FINDFIRST (source line 130)
       - Upstream TblshtgSetup.FINDFIRST has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TblshtFound
-- Source: AllObjects.txt:174560
+- Source: AllObjects.txt:136
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TblshtFound) = True
-    - TblshtFound := TblshtgSetup.FINDFIRST (source line 174558)
+    - TblshtFound := TblshtgSetup.FINDFIRST (source line 134)
       - Upstream TblshtgSetup.FINDFIRST has no tracked assignment on this path
   - Incoming path 2: IF (NOT TblshtFound) = False
-    - TblshtFound := TblshtgSetup.FINDFIRST (source line 174554)
+    - TblshtFound := TblshtgSetup.FINDFIRST (source line 130)
       - Upstream TblshtgSetup.FINDFIRST has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 353.ShowItemAvailByDate
 
 IF condition: FieldCaption <> ''
-- Source: AllObjects.txt:2791003
+- Source: AllObjects.txt:719
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FieldCaption
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:2791007
+- Source: AllObjects.txt:723
 - Table field references:
   - ItemAvailByPeriods.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1070,27 +1070,27 @@ IF condition: ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldDate <> NewDate
-- Source: AllObjects.txt:2791009
+- Source: AllObjects.txt:725
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True
-    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 724)
       - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
     - Unresolved incoming values: OldDate
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True
-    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 724)
       - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
     - Unresolved incoming values: OldDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)
-- Source: AllObjects.txt:2791010
+- Source: AllObjects.txt:726
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True -> IF (OldDate <> NewDate) = True
-    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 724)
       - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldDate
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByPeriods.RUNMODAL = ACTION::LookupOK) = True -> IF (OldDate <> NewDate) = True
-    - NewDate := ItemAvailByPeriods.GetLastDate (source line 2791008)
+    - NewDate := ItemAvailByPeriods.GetLastDate (source line 724)
       - Upstream ItemAvailByPeriods.GetLastDate has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1098,13 +1098,13 @@ IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)
 ### Codeunit 353.ShowItemAvailByEvent
 
 IF condition: FieldCaption <> ''
-- Source: AllObjects.txt:2790965
+- Source: AllObjects.txt:681
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FieldCaption
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IncludeForecast
-- Source: AllObjects.txt:2790968
+- Source: AllObjects.txt:684
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True
     - Unresolved incoming values: IncludeForecast
@@ -1113,7 +1113,7 @@ IF condition: IncludeForecast
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ForecastName <> ''
-- Source: AllObjects.txt:2790970
+- Source: AllObjects.txt:686
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True
     - Unresolved incoming values: ForecastName
@@ -1122,7 +1122,7 @@ IF condition: ForecastName <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemAvailByEvent.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:2790973
+- Source: AllObjects.txt:689
 - Table field references:
   - ItemAvailByEvent.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1136,36 +1136,36 @@ IF condition: ItemAvailByEvent.RUNMODAL = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NewDate <> 0D) AND (NewDate <> OldDate)
-- Source: AllObjects.txt:2790975
+- Source: AllObjects.txt:691
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True
-    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 690)
       - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
     - Unresolved incoming values: OldDate
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True
-    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 690)
       - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
     - Unresolved incoming values: OldDate
   - Incoming path 3: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = False -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True
-    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 690)
       - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
     - Unresolved incoming values: OldDate
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)
-- Source: AllObjects.txt:2790976
+- Source: AllObjects.txt:692
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True -> IF ((NewDate <> 0D) AND (NewDate <> OldDate)) = True
-    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 690)
       - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldDate
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = True -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True -> IF ((NewDate <> 0D) AND (NewDate <> OldDate)) = True
-    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 690)
       - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldDate
   - Incoming path 3: IF (FieldCaption <> '') = True -> IF (IncludeForecast) = True -> IF (ForecastName <> '') = False -> IF (ItemAvailByEvent.RUNMODAL = ACTION::LookupOK) = True -> IF ((NewDate <> 0D) AND (NewDate <> OldDate)) = True
-    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 2790974)
+    - NewDate := ItemAvailByEvent.GetSelectedDate (source line 690)
       - Upstream ItemAvailByEvent.GetSelectedDate has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldDate
   - 3 additional incoming paths omitted.
@@ -1174,13 +1174,13 @@ IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldDate,NewDate)
 ### Codeunit 353.ShowItemAvailByLoc
 
 IF condition: FieldCaption <> ''
-- Source: AllObjects.txt:2790986
+- Source: AllObjects.txt:702
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FieldCaption
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemAvailByLoc.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:2790990
+- Source: AllObjects.txt:706
 - Table field references:
   - ItemAvailByLoc.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1191,27 +1191,27 @@ IF condition: ItemAvailByLoc.RUNMODAL = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldLocationCode <> NewLocationCode
-- Source: AllObjects.txt:2790992
+- Source: AllObjects.txt:708
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True
-    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 707)
       - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
     - Unresolved incoming values: OldLocationCode
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True
-    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 707)
       - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
     - Unresolved incoming values: OldLocationCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldLocationCode,NewLocationCode)
-- Source: AllObjects.txt:2790993
+- Source: AllObjects.txt:709
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True -> IF (OldLocationCode <> NewLocationCode) = True
-    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 707)
       - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldLocationCode
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByLoc.RUNMODAL = ACTION::LookupOK) = True -> IF (OldLocationCode <> NewLocationCode) = True
-    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 2790991)
+    - NewLocationCode := ItemAvailByLoc.GetLastLocation (source line 707)
       - Upstream ItemAvailByLoc.GetLastLocation has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldLocationCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1219,13 +1219,13 @@ IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldLocationCode,NewLocationCode)
 ### Codeunit 353.ShowItemAvailVariant
 
 IF condition: FieldCaption <> ''
-- Source: AllObjects.txt:2791020
+- Source: AllObjects.txt:736
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FieldCaption
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemAvailByVariant.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:2791024
+- Source: AllObjects.txt:740
 - Table field references:
   - ItemAvailByVariant.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1236,27 +1236,27 @@ IF condition: ItemAvailByVariant.RUNMODAL = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldVariant <> NewVariant
-- Source: AllObjects.txt:2791026
+- Source: AllObjects.txt:742
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True
-    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 741)
       - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
     - Unresolved incoming values: OldVariant
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True
-    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 741)
       - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
     - Unresolved incoming values: OldVariant
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldVariant,NewVariant)
-- Source: AllObjects.txt:2791027
+- Source: AllObjects.txt:743
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FieldCaption <> '') = True -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True -> IF (OldVariant <> NewVariant) = True
-    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 741)
       - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldVariant
   - Incoming path 2: IF (FieldCaption <> '') = False -> IF (ItemAvailByVariant.RUNMODAL = ACTION::LookupOK) = True -> IF (OldVariant <> NewVariant) = True
-    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 2791025)
+    - NewVariant := ItemAvailByVariant.GetLastVariant (source line 741)
       - Upstream ItemAvailByVariant.GetLastVariant has no tracked assignment on this path
     - Unresolved incoming values: Text012, FieldCaption, OldVariant
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1264,29 +1264,29 @@ IF condition: CONFIRM(Text012,TRUE,FieldCaption,OldVariant,NewVariant)
 ### Codeunit 46.GetSelectionFilter
 
 IF condition: TempRecRefCount > 0
-- Source: AllObjects.txt:2762287
+- Source: AllObjects.txt:31
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - TempRecRefCount := TempRecRef.COUNT (source line 2762286)
+    - TempRecRefCount := TempRecRef.COUNT (source line 30)
       - Upstream TempRecRef.COUNT has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT TempRecRef.FIND
-- Source: AllObjects.txt:2762303
+- Source: AllObjects.txt:47
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True
     - Unresolved incoming values: TempRecRef.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempRecRefCount = 0
-- Source: AllObjects.txt:2762310
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False
-    - TempRecRefCount := TempRecRefCount - 1 (source line 2762309)
-      - Depends on TempRecRefCount assigned TempRecRefCount - 1 at line 2762309
+    - TempRecRefCount := TempRecRefCount - 1 (source line 53)
+      - Depends on TempRecRefCount assigned TempRecRefCount - 1 at line 53
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SelectionFilter <> ''
-- Source: AllObjects.txt:2762314
+- Source: AllObjects.txt:58
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True
     - Unresolved incoming values: SelectionFilter
@@ -1297,23 +1297,23 @@ IF condition: SelectionFilter <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FirstRecRef = LastRecRef
-- Source: AllObjects.txt:2762316
+- Source: AllObjects.txt:60
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True
     - Unresolved incoming values: FirstRecRef, LastRecRef
   - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True
-    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 2762308)
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
       - Upstream FieldRef.VALUE has no tracked assignment on this path
     - Unresolved incoming values: FirstRecRef
   - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True
-    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 2762308)
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
       - Upstream FieldRef.VALUE has no tracked assignment on this path
     - Unresolved incoming values: FirstRecRef
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempRecRefCount > 0
-- Source: AllObjects.txt:2762320
+- Source: AllObjects.txt:64
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
     - Unresolved incoming values: TempRecRefCount
@@ -1327,13 +1327,13 @@ IF condition: TempRecRefCount > 0
 ### Codeunit 5812.CalcAssemblyItem
 
 IF condition: Level > MaxLevel
-- Source: AllObjects.txt:2895741
+- Source: AllObjects.txt:261
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Level, MaxLevel
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetItem(ItemNo,Item)
-- Source: AllObjects.txt:2895744
+- Source: AllObjects.txt:264
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True
     - Unresolved incoming values: ItemNo, Item
@@ -1342,7 +1342,7 @@ IF condition: GetItem(ItemNo,Item)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Item.IsAssemblyItem
-- Source: AllObjects.txt:2895747
+- Source: AllObjects.txt:267
 - Table field references:
   - Item.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1356,7 +1356,7 @@ IF condition: NOT Item.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CalcMultiLevel AND (Level <> 0)
-- Source: AllObjects.txt:2895750
+- Source: AllObjects.txt:270
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT Item.IsAssemblyItem) = True
     - Unresolved incoming values: CalcMultiLevel, Level
@@ -1368,7 +1368,7 @@ IF condition: NOT CalcMultiLevel AND (Level <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BOMComp.FINDSET
-- Source: AllObjects.txt:2895755
+- Source: AllObjects.txt:275
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT Item.IsAssemblyItem) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True
     - Unresolved incoming values: BOMComp.FINDSET
@@ -1380,7 +1380,7 @@ IF condition: BOMComp.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CompItem.IsAssemblyItem OR CompItem.IsMfgItem
-- Source: AllObjects.txt:2895774
+- Source: AllObjects.txt:294
 - Table field references:
   - CompItem.IsAssemblyItem OR CompItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1394,7 +1394,7 @@ IF condition: CompItem.IsAssemblyItem OR CompItem.IsMfgItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CompItem.IsAssemblyItem
-- Source: AllObjects.txt:2895775
+- Source: AllObjects.txt:295
 - Table field references:
   - CompItem.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1408,7 +1408,7 @@ IF condition: CompItem.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcMfgItems
-- Source: AllObjects.txt:2895778
+- Source: AllObjects.txt:298
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GetItem(ItemNo,Item)) = True -> IF (NOT Item.IsAssemblyItem) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (BOMComp.FINDSET) = True -> IF (CompItem.IsAssemblyItem OR CompItem.IsMfgItem) = True -> IF (CompItem.IsAssemblyItem) = False
     - Unresolved incoming values: CalcMfgItems
@@ -1420,7 +1420,7 @@ IF condition: CalcMfgItems
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BOMComp."Resource Usage Type" = BOMComp."Resource Usage Type"::Fixed
-- Source: AllObjects.txt:2895794
+- Source: AllObjects.txt:314
 - Table field references:
   - BOMComp -> Table 90 (BOM Component).Resource Usage Type [Field 20, Option]
 - Option member: Resource Usage Type::Fixed - resolved; allowed values: Direct, Fixed
@@ -1435,7 +1435,7 @@ IF condition: BOMComp."Resource Usage Type" = BOMComp."Resource Usage Type"::Fix
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Lot Size" <> 0
-- Source: AllObjects.txt:2895795
+- Source: AllObjects.txt:315
 - Table field references:
   - Item -> Table 27 (Item).Lot Size [Field 5401, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1451,13 +1451,13 @@ IF condition: Item."Lot Size" <> 0
 ### Codeunit 5812.CalcMfgItem
 
 IF condition: Level > MaxLevel
-- Source: AllObjects.txt:2895944
+- Source: AllObjects.txt:464
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Level, MaxLevel
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetItem(ItemNo,Item)
-- Source: AllObjects.txt:2895947
+- Source: AllObjects.txt:467
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True
     - Unresolved incoming values: ItemNo, Item
@@ -1466,7 +1466,7 @@ IF condition: GetItem(ItemNo,Item)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CalcMultiLevel AND (Level <> 0)
-- Source: AllObjects.txt:2895950
+- Source: AllObjects.txt:470
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True
     - Unresolved incoming values: CalcMultiLevel, Level
@@ -1478,7 +1478,7 @@ IF condition: NOT CalcMultiLevel AND (Level <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsMfgItem
-- Source: AllObjects.txt:2895956
+- Source: AllObjects.txt:476
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True
     - Unresolved incoming values: IsMfgItem
@@ -1490,7 +1490,7 @@ IF condition: IsMfgItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Lot Size" <> 0
-- Source: AllObjects.txt:2895957
+- Source: AllObjects.txt:477
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (IsMfgItem) = True
   - Incoming path 2: IF (Level > MaxLevel) = False -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (IsMfgItem) = True
@@ -1499,7 +1499,7 @@ IF condition: "Lot Size" <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsAssemblyItem
-- Source: AllObjects.txt:2895970
+- Source: AllObjects.txt:490
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (GetItem(ItemNo,Item)) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (IsMfgItem) = False
     - Unresolved incoming values: IsAssemblyItem
@@ -1513,13 +1513,13 @@ IF condition: IsAssemblyItem
 ### Codeunit 5812.DoCalcAssemblyItemPrice
 
 IF condition: Level > MaxLevel
-- Source: AllObjects.txt:2895894
+- Source: AllObjects.txt:414
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Level, MaxLevel
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CalcMultiLevel AND (Level <> 0)
-- Source: AllObjects.txt:2895897
+- Source: AllObjects.txt:417
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True
     - Unresolved incoming values: CalcMultiLevel, Level
@@ -1528,7 +1528,7 @@ IF condition: NOT CalcMultiLevel AND (Level <> 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Item.IsAssemblyItem
-- Source: AllObjects.txt:2895900
+- Source: AllObjects.txt:420
 - Table field references:
   - Item.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1542,7 +1542,7 @@ IF condition: NOT Item.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BOMComp.FIND('-')
-- Source: AllObjects.txt:2895904
+- Source: AllObjects.txt:424
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level > MaxLevel) = True -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (NOT Item.IsAssemblyItem) = True
   - Incoming path 2: IF (Level > MaxLevel) = False -> IF (NOT CalcMultiLevel AND (Level <> 0)) = True -> IF (NOT Item.IsAssemblyItem) = True
@@ -1553,7 +1553,7 @@ IF condition: BOMComp.FIND('-')
 ### Codeunit 5812.PrepareAssemblyCalculation
 
 IF condition: NOT Item.IsAssemblyItem
-- Source: AllObjects.txt:2895645
+- Source: AllObjects.txt:165
 - Table field references:
   - Item.IsAssemblyItem: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1561,7 +1561,7 @@ IF condition: NOT Item.IsAssemblyItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Depth = 0
-- Source: AllObjects.txt:2895648
+- Source: AllObjects.txt:168
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Item.IsAssemblyItem) = True
     - Unresolved incoming values: Depth
@@ -1570,7 +1570,7 @@ IF condition: Depth = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SubNonAssemblyItemWithList
-- Source: AllObjects.txt:2895651
+- Source: AllObjects.txt:171
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT Item.IsAssemblyItem) = True -> IF (Depth = 0) = True
     - Unresolved incoming values: SubNonAssemblyItemWithList
@@ -1584,55 +1584,55 @@ IF condition: SubNonAssemblyItemWithList
 ### Codeunit 7380.CalcPeriod
 
 IF condition: LastDate = 0D
-- Source: AllObjects.txt:2960979
+- Source: AllObjects.txt:297
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LastDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: CountFrequency
-- Source: AllObjects.txt:2960992
+- Source: AllObjects.txt:310
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: StartDate > LastCountDate
-- Source: AllObjects.txt:2960995
+- Source: AllObjects.txt:313
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LastDate = 0D) = False -> CASE CountFrequency IN (1,2,3,4,6,12)
     - Unresolved incoming values: StartDate, LastCountDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NextCountingStartDate <> 0D
-- Source: AllObjects.txt:2961030
+- Source: AllObjects.txt:348
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LastDate = 0D) = True -> CASE CountFrequency IN (1,2,3,4,6,12) -> IF (StartDate > LastCountDate) = True
-    - NextCountingStartDate := StartDate (source line 2961020)
+    - NextCountingStartDate := StartDate (source line 338)
       - Upstream StartDate has no tracked assignment on this path
   - Incoming path 2: IF (LastDate = 0D) = True -> CASE CountFrequency IN (1,2,3,4,6,12) -> IF (StartDate > LastCountDate) = False
-    - NextCountingStartDate := StartDate (source line 2961020)
+    - NextCountingStartDate := StartDate (source line 338)
       - Upstream StartDate has no tracked assignment on this path
   - Incoming path 3: IF (LastDate = 0D) = True -> CASE CountFrequency unmatched
-    - NextCountingStartDate := StartDate (source line 2961020)
+    - NextCountingStartDate := StartDate (source line 338)
       - Upstream StartDate has no tracked assignment on this path
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LastCountDate < OldStartDate
-- Source: AllObjects.txt:2961035
+- Source: AllObjects.txt:353
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LastDate = 0D) = True -> CASE CountFrequency IN (1,2,3,4,6,12) -> IF (StartDate > LastCountDate) = True -> IF (NextCountingStartDate <> 0D) = True
-    - OldStartDate := CALCDATE('<-1D>',Calendar.GETRANGEMIN("Period Start")) (source line 2961034)
+    - OldStartDate := CALCDATE('<-1D>',Calendar.GETRANGEMIN("Period Start")) (source line 352)
     - Unresolved incoming values: LastCountDate
   - Incoming path 2: IF (LastDate = 0D) = True -> CASE CountFrequency IN (1,2,3,4,6,12) -> IF (StartDate > LastCountDate) = False -> IF (NextCountingStartDate <> 0D) = True
-    - OldStartDate := CALCDATE('<-1D>',Calendar.GETRANGEMIN("Period Start")) (source line 2961034)
+    - OldStartDate := CALCDATE('<-1D>',Calendar.GETRANGEMIN("Period Start")) (source line 352)
     - Unresolved incoming values: LastCountDate
   - Incoming path 3: IF (LastDate = 0D) = True -> CASE CountFrequency unmatched -> IF (NextCountingStartDate <> 0D) = True
-    - OldStartDate := CALCDATE('<-1D>',Calendar.GETRANGEMIN("Period Start")) (source line 2961034)
+    - OldStartDate := CALCDATE('<-1D>',Calendar.GETRANGEMIN("Period Start")) (source line 352)
     - Unresolved incoming values: LastCountDate
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UpdateCountingPeriod
-- Source: AllObjects.txt:2961039
+- Source: AllObjects.txt:357
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LastDate = 0D) = True -> CASE CountFrequency IN (1,2,3,4,6,12) -> IF (StartDate > LastCountDate) = True -> IF (NextCountingStartDate <> 0D) = True -> IF (LastCountDate < OldStartDate) = True
     - Unresolved incoming values: UpdateCountingPeriod
@@ -1644,7 +1644,7 @@ IF condition: UpdateCountingPeriod
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LastDate = 0D
-- Source: AllObjects.txt:2961040
+- Source: AllObjects.txt:358
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LastDate = 0D) = True -> CASE CountFrequency IN (1,2,3,4,6,12) -> IF (StartDate > LastCountDate) = True -> IF (NextCountingStartDate <> 0D) = True -> IF (LastCountDate < OldStartDate) = True -> IF (UpdateCountingPeriod) = True
     - Unresolved incoming values: LastDate
@@ -1658,7 +1658,7 @@ IF condition: LastDate = 0D
 ### Codeunit 7380.GetPhysInvtCount
 
 IF condition: PhysInvtCount.Code <> PhysInvtCountCode
-- Source: AllObjects.txt:2961051
+- Source: AllObjects.txt:369
 - Table field references:
   - PhysInvtCount -> Table 7381 (Phys. Invt. Counting Period).Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1668,7 +1668,7 @@ IF condition: PhysInvtCount.Code <> PhysInvtCountCode
 ### Page 542.CopyDefaultDimToDefaultDim
 
 IF condition: DefaultDim.FIND('-')
-- Source: AllObjects.txt:3148342
+- Source: AllObjects.txt:302
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

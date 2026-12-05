@@ -48,17 +48,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539297` — `AnalysisView.RESET;`
+  - Evidence: `AllObjects.txt:510` — `AnalysisView.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539298` — `AnalysisView.SETCURRENTKEY("Analysis View Code","Account No.","Subgroup prefix","Posting Date");`
+  - Evidence: `AllObjects.txt:511` — `AnalysisView.SETCURRENTKEY("Analysis View Code","Account No.","Subgroup prefix","Posting Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539299` — `AnalysisView.SETRANGE(AnalysisView."Analysis View Code", AnalysisViewName);`
+  - Evidence: `AllObjects.txt:512` — `AnalysisView.SETRANGE(AnalysisView."Analysis View Code", AnalysisViewName);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539300` — `AnalysisView.SETFILTER(AnalysisView."Account No.",GLAccount.Totaling);`
+  - Evidence: `AllObjects.txt:513` — `AnalysisView.SETFILTER(AnalysisView."Account No.",GLAccount.Totaling);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539301` — `AnalysisView.SETFILTER(AnalysisView."Dimension 1 Value Code", "Daily Report Sales"."Dept Code");`
+  - Evidence: `AllObjects.txt:514` — `AnalysisView.SETFILTER(AnalysisView."Dimension 1 Value Code", "Daily Report Sales"."Dept Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539302` — `AnalysisView.SETFILTER(AnalysisView."Dimension 4 Value Code", "Daily Report Sales"."Product Group Code");`
+  - Evidence: `AllObjects.txt:515` — `AnalysisView.SETFILTER(AnalysisView."Dimension 4 Value Code", "Daily Report Sales"."Product Group Code");`
 
 ---
 
@@ -102,29 +102,29 @@
 **Source-level effects by branch**
 
 - **exit** — CASE (intMonth) = 1 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539322` — `EXIT('January');`
+  - Evidence: `AllObjects.txt:535` — `EXIT('January');`
 - **exit** — CASE (intMonth) = 2 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539323` — `EXIT('February');`
+  - Evidence: `AllObjects.txt:536` — `EXIT('February');`
 - **exit** — CASE (intMonth) = 3 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539324` — `EXIT('March');`
+  - Evidence: `AllObjects.txt:537` — `EXIT('March');`
 - **exit** — CASE (intMonth) = 4 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539325` — `EXIT('April');`
+  - Evidence: `AllObjects.txt:538` — `EXIT('April');`
 - **exit** — CASE (intMonth) = 5 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539326` — `EXIT('May');`
+  - Evidence: `AllObjects.txt:539` — `EXIT('May');`
 - **exit** — CASE (intMonth) = 6 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539327` — `EXIT('June');`
+  - Evidence: `AllObjects.txt:540` — `EXIT('June');`
 - **exit** — CASE (intMonth) = 7 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539328` — `EXIT('July');`
+  - Evidence: `AllObjects.txt:541` — `EXIT('July');`
 - **exit** — CASE (intMonth) = 8 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539329` — `EXIT('August');`
+  - Evidence: `AllObjects.txt:542` — `EXIT('August');`
 - **exit** — CASE (intMonth) = 9 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539330` — `EXIT('September');`
+  - Evidence: `AllObjects.txt:543` — `EXIT('September');`
 - **exit** — CASE (intMonth) = 10 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539331` — `EXIT('October');`
+  - Evidence: `AllObjects.txt:544` — `EXIT('October');`
 - **exit** — CASE (intMonth) = 11 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539332` — `EXIT('November');`
+  - Evidence: `AllObjects.txt:545` — `EXIT('November');`
 - **exit** — CASE (intMonth) = 12 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2539333` — `EXIT('December');`
+  - Evidence: `AllObjects.txt:546` — `EXIT('December');`
 
 ---
 
@@ -133,7 +133,7 @@
 ### Report 50382.GetAnalysisAmount
 
 IF condition: AnalysisView.FINDFIRST
-- Source: AllObjects.txt:2539284
+- Source: AllObjects.txt:497
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AnalysisView.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -141,7 +141,7 @@ IF condition: AnalysisView.FINDFIRST
 ### Report 50382.Month2Text
 
 CASE condition: intMonth
-- Source: AllObjects.txt:2539321
+- Source: AllObjects.txt:534
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

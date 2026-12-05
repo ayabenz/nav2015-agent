@@ -46,7 +46,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3089313` — `ERROR('Document hanya bisa dicetak di Form Invoice Bayangan');`
+  - Evidence: `AllObjects.txt:412` — `ERROR('Document hanya bisa dicetak di Form Invoice Bayangan');`
 
 ---
 
@@ -90,13 +90,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41457` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Invoice");`
+  - Evidence: `AllObjects.txt:556` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Invoice");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41458` — `ReportSelections.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:557` — `ReportSelections.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41459` — `ReportSelections.FIND('-');`
+  - Evidence: `AllObjects.txt:558` — `ReportSelections.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41460-41462` — `REPEAT
+  - Evidence: `AllObjects.txt:559-561` — `REPEAT
           IF NOT SendAsEmail THEN
             REPORT.RUNMODAL(ReportSelections."Report ID",ShowRequestForm,FALSE,SalesInvoiceHeader)`
 
@@ -107,7 +107,7 @@
 ### Page 143.CheckInvBayangan
 
 IF condition: FlagInvBayangan
-- Source: AllObjects.txt:3089312
+- Source: AllObjects.txt:411
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FlagInvBayangan
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

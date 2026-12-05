@@ -44,7 +44,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2743874` — `EXIT(TextManagement.MakeDateTimeFilter(DateTimeFilterText));`
+  - Evidence: `AllObjects.txt:108` — `EXIT(TextManagement.MakeDateTimeFilter(DateTimeFilterText));`
 
 ---
 
@@ -82,7 +82,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761292` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:241` — `EXIT(0);`
 
 ---
 
@@ -98,7 +98,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (NoTextIndex > ARRAYLEN(NoText)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1195388` — `ERROR(Text029,AddText);`
+  - Evidence: `AllObjects.txt:1073` — `ERROR(Text029,AddText);`
 
 ---
 
@@ -107,40 +107,40 @@
 ### Report 1401.FormatNoTextCent
 
 IF condition: No < 1
-- Source: AllObjects.txt:1195709
+- Source: AllObjects.txt:1394
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: No
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Hundreds > 0
-- Source: AllObjects.txt:1195718
+- Source: AllObjects.txt:1403
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False
-    - Hundreds := Ones DIV 100 (source line 1195715)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
+    - Hundreds := Ones DIV 100 (source line 1400)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrencyCode =''
-- Source: AllObjects.txt:1195720
+- Source: AllObjects.txt:1405
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Tens >= 2
-- Source: AllObjects.txt:1195725
+- Source: AllObjects.txt:1410
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True
     - Unresolved incoming values: Tens
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False
     - Unresolved incoming values: Tens
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = False
-    - Tens := (Ones MOD 100) DIV 10 (source line 1195716)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
+    - Tens := (Ones MOD 100) DIV 10 (source line 1401)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ones > 0
-- Source: AllObjects.txt:1195727
+- Source: AllObjects.txt:1412
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = True
     - Unresolved incoming values: Ones
@@ -151,46 +151,46 @@ IF condition: Ones > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Tens * 10 + Ones) > 0
-- Source: AllObjects.txt:1195730
+- Source: AllObjects.txt:1415
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = False
     - Unresolved incoming values: Tens, Ones
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False -> IF (Tens >= 2) = False
     - Unresolved incoming values: Tens, Ones
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = False -> IF (Tens >= 2) = False
-    - Tens := (Ones MOD 100) DIV 10 (source line 1195716)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
-    - Ones := Ones MOD 10 (source line 1195717)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
+    - Tens := (Ones MOD 100) DIV 10 (source line 1401)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
+    - Ones := Ones MOD 10 (source line 1402)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PrintExponent AND (Exponent > 1)
-- Source: AllObjects.txt:1195732
+- Source: AllObjects.txt:1417
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = True -> IF (Ones > 0) = True
-    - PrintExponent := TRUE (source line 1195728)
+    - PrintExponent := TRUE (source line 1413)
     - Unresolved incoming values: Exponent
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False -> IF (Tens >= 2) = True -> IF (Ones > 0) = True
-    - PrintExponent := TRUE (source line 1195728)
+    - PrintExponent := TRUE (source line 1413)
     - Unresolved incoming values: Exponent
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = False -> IF (Tens >= 2) = True -> IF (Ones > 0) = True
-    - PrintExponent := TRUE (source line 1195728)
+    - PrintExponent := TRUE (source line 1413)
     - Unresolved incoming values: Exponent
   - 9 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: No <> 0
-- Source: AllObjects.txt:1195738
+- Source: AllObjects.txt:1423
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = True
     - Unresolved incoming values: No
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = True -> IF (Ones > 0) = True -> IF (PrintExponent AND (Exponent > 1)) = True
-    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1195734)
-      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1195734
+    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1419)
+      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1419
       - Upstream Hundreds has no tracked assignment on this path
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False -> IF (Tens >= 2) = True -> IF (Ones > 0) = True -> IF (PrintExponent AND (Exponent > 1)) = True
-    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1195734)
-      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1195734
+    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1419)
+      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1419
       - Upstream Hundreds has no tracked assignment on this path
   - 22 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -198,23 +198,23 @@ IF condition: No <> 0
 ### Codeunit 41.MakeDateTimeFilter
 
 IF condition: Position > 1
-- Source: AllObjects.txt:2761272
+- Source: AllObjects.txt:221
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Position
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Length <> 0
-- Source: AllObjects.txt:2761278
+- Source: AllObjects.txt:227
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Position > 1) = True
-    - Length := STRLEN(DateTimeFilterText) (source line 2761276)
+    - Length := STRLEN(DateTimeFilterText) (source line 225)
       - Upstream DateTimeFilterText has no tracked assignment on this path
   - Incoming path 2: IF (Position > 1) = False
     - Unresolved incoming values: Length
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Position > 1
-- Source: AllObjects.txt:2761280
+- Source: AllObjects.txt:229
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Position > 1) = True -> IF (Length <> 0) = True
     - Unresolved incoming values: Position
@@ -225,20 +225,20 @@ IF condition: Position > 1
 ### Report 1401.AddToNoText
 
 IF condition: NoTextIndex > ARRAYLEN(NoText)
-- Source: AllObjects.txt:1195387
+- Source: AllObjects.txt:1072
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NoTextIndex, NoText
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SE = ' SE'
-- Source: AllObjects.txt:1195395
+- Source: AllObjects.txt:1080
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NoTextIndex > ARRAYLEN(NoText)) = True
-    - SE := COPYSTR(NoText[NoTextIndex],(STRLEN(NoText[NoTextIndex])) - 2,3) (source line 1195394)
+    - SE := COPYSTR(NoText[NoTextIndex],(STRLEN(NoText[NoTextIndex])) - 2,3) (source line 1079)
       - Upstream NoText has no tracked assignment on this path
       - Upstream NoTextIndex has no tracked assignment on this path
   - Incoming path 2: IF (NoTextIndex > ARRAYLEN(NoText)) = False
-    - SE := COPYSTR(NoText[NoTextIndex],(STRLEN(NoText[NoTextIndex])) - 2,3) (source line 1195394)
+    - SE := COPYSTR(NoText[NoTextIndex],(STRLEN(NoText[NoTextIndex])) - 2,3) (source line 1079)
       - Upstream NoText has no tracked assignment on this path
       - Upstream NoTextIndex has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

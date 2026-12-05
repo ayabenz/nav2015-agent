@@ -102,7 +102,7 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (DateFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150000` — `Period2.SETFILTER("Period End",DateFilter);`
+  - Evidence: `AllObjects.txt:809` — `Period2.SETFILTER("Period End",DateFilter);`
 
 ---
 
@@ -118,13 +118,13 @@
 **Source-level effects by branch**
 
 - **exit** — CASE (Step) = Step::First → IF ((ColumnDimOption = ColumnDimOption::Period) AND (DateFilter = '')) ELSE → IF (NOT FindRec(ColumnDimOption,RecRef,'-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150279` — `EXIT;`
+  - Evidence: `AllObjects.txt:1088` — `EXIT;`
 - **exit** — CASE (Step) = Step::Previous → IF (NOT FindRec(ColumnDimOption,RecRef,'=')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150287` — `EXIT;`
+  - Evidence: `AllObjects.txt:1096` — `EXIT;`
 - **exit** — CASE (Step) = Step::Same → IF (NOT FindRec(ColumnDimOption,RecRef,'=')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150296` — `EXIT;`
+  - Evidence: `AllObjects.txt:1105` — `EXIT;`
 - **exit** — CASE (Step) = Step::Next → IF (NOT FindRec(ColumnDimOption,RecRef,'=')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150304` — `EXIT;`
+  - Evidence: `AllObjects.txt:1113` — `EXIT;`
 
 ---
 
@@ -140,25 +140,25 @@
 **Source-level effects by branch**
 
 - **exit** — CASE (DimCode) = AccountCaption → IF (GLAccountSource) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149723` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:532` — `EXIT(0);`
 - **exit** — CASE (DimCode) = AccountCaption (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149724` — `EXIT(7);`
+  - Evidence: `AllObjects.txt:533` — `EXIT(7);`
 - **exit** — CASE (DimCode) = Text000 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149727` — `EXIT(1);`
+  - Evidence: `AllObjects.txt:536` — `EXIT(1);`
 - **exit** — CASE (DimCode) = UnitCaption → IF (GLAccountSource) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149731` — `EXIT(2);`
+  - Evidence: `AllObjects.txt:540` — `EXIT(2);`
 - **exit** — CASE (DimCode) = UnitCaption (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149732` — `EXIT(8);`
+  - Evidence: `AllObjects.txt:541` — `EXIT(8);`
 - **exit** — CASE (DimCode) = AnalysisView."Dimension 1 Code" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149735` — `EXIT(3);`
+  - Evidence: `AllObjects.txt:544` — `EXIT(3);`
 - **exit** — CASE (DimCode) = AnalysisView."Dimension 2 Code" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149737` — `EXIT(4);`
+  - Evidence: `AllObjects.txt:546` — `EXIT(4);`
 - **exit** — CASE (DimCode) = AnalysisView."Dimension 3 Code" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149739` — `EXIT(5);`
+  - Evidence: `AllObjects.txt:548` — `EXIT(5);`
 - **exit** — CASE (DimCode) = AnalysisView."Dimension 4 Code" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149741` — `EXIT(6);`
+  - Evidence: `AllObjects.txt:550` — `EXIT(6);`
 - **exit** — CASE (DimCode) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149743` — `EXIT(-1);`
+  - Evidence: `AllObjects.txt:552` — `EXIT(-1);`
 
 ---
 
@@ -180,15 +180,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150048` — `Calendar.SETFILTER("Period Start",DateFilter);`
+  - Evidence: `AllObjects.txt:857` — `Calendar.SETFILTER("Period Start",DateFilter);`
 - **record_filter** — IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150051` — `Calendar.SETRANGE("Period Start");`
+  - Evidence: `AllObjects.txt:860` — `Calendar.SETRANGE("Period Start");`
 - **record_filter** — IF (AmountType = AmountType::"Net Change") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150057` — `AnalysisViewEntry.SETRANGE("Posting Date",Calendar."Period Start",Calendar."Period End");`
+  - Evidence: `AllObjects.txt:866` — `AnalysisViewEntry.SETRANGE("Posting Date",Calendar."Period Start",Calendar."Period End");`
 - **record_filter** — IF (AmountType = AmountType::"Net Change") THEN → IF (AnalysisViewEntry.GETRANGEMIN("Posting Date") = AnalysisViewEntry.GETRANGEMAX("Posting Date")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150059` — `AnalysisViewEntry.SETRANGE("Posting Date",AnalysisViewEntry.GETRANGEMIN("Posting Date"));`
+  - Evidence: `AllObjects.txt:868` — `AnalysisViewEntry.SETRANGE("Posting Date",AnalysisViewEntry.GETRANGEMIN("Posting Date"));`
 - **record_filter** — IF (AmountType = AmountType::"Net Change") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150061` — `AnalysisViewEntry.SETRANGE("Posting Date",0D,Calendar."Period End");`
+  - Evidence: `AllObjects.txt:870` — `AnalysisViewEntry.SETRANGE("Posting Date",0D,Calendar."Period End");`
 
 ---
 
@@ -214,51 +214,51 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE (DimOption) = DimOption::"G/L Account" → IF (AccFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149763` — `GLAcc.SETFILTER("No.",AccFilter);`
+  - Evidence: `AllObjects.txt:572` — `GLAcc.SETFILTER("No.",AccFilter);`
 - **record_lookup** — CASE (DimOption) = DimOption::"G/L Account" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149764` — `Found := GLAcc.FIND(Which);`
+  - Evidence: `AllObjects.txt:573` — `Found := GLAcc.FIND(Which);`
 - **record_filter** — CASE (DimOption) = DimOption::"Cash Flow Account" → IF (AccFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149772` — `CFAccount.SETFILTER("No.",AccFilter);`
+  - Evidence: `AllObjects.txt:581` — `CFAccount.SETFILTER("No.",AccFilter);`
 - **record_lookup** — CASE (DimOption) = DimOption::"Cash Flow Account" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149773` — `Found := CFAccount.FIND(Which);`
+  - Evidence: `AllObjects.txt:582` — `Found := CFAccount.FIND(Which);`
 - **record_filter** — CASE (DimOption) = DimOption::Period → IF (DateFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149784` — `Period.SETFILTER("Period Start",DateFilter)`
+  - Evidence: `AllObjects.txt:593` — `Period.SETFILTER("Period Start",DateFilter)`
 - **record_filter** — CASE (DimOption) = DimOption::Period → IF (DateFilter <> '') ELSE → IF (InternalDateFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149787` — `Period.SETFILTER("Period Start",InternalDateFilter);`
+  - Evidence: `AllObjects.txt:596` — `Period.SETFILTER("Period Start",InternalDateFilter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Business Unit" → IF (BusUnitFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149796` — `BusUnit.SETFILTER(Code,BusUnitFilter);`
+  - Evidence: `AllObjects.txt:605` — `BusUnit.SETFILTER(Code,BusUnitFilter);`
 - **record_lookup** — CASE (DimOption) = DimOption::"Business Unit" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149797` — `Found := BusUnit.FIND(Which);`
+  - Evidence: `AllObjects.txt:606` — `Found := BusUnit.FIND(Which);`
 - **record_filter** — CASE (DimOption) = DimOption::"Cash Flow Forecast" → IF (CashFlowFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149805` — `CashFlowForecast.SETFILTER("No.",CashFlowFilter);`
+  - Evidence: `AllObjects.txt:614` — `CashFlowForecast.SETFILTER("No.",CashFlowFilter);`
 - **record_lookup** — CASE (DimOption) = DimOption::"Cash Flow Forecast" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149806` — `Found := CashFlowForecast.FIND(Which);`
+  - Evidence: `AllObjects.txt:615` — `Found := CashFlowForecast.FIND(Which);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 1" → IF (Dim1Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149813` — `DimVal.SETFILTER(Code,Dim1Filter);`
+  - Evidence: `AllObjects.txt:622` — `DimVal.SETFILTER(Code,Dim1Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 1" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149815` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:624` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **record_lookup** — CASE (DimOption) = DimOption::"Dimension 1" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149817` — `Found := DimVal.FIND(Which);`
+  - Evidence: `AllObjects.txt:626` — `Found := DimVal.FIND(Which);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 2" → IF (Dim2Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149824` — `DimVal.SETFILTER(Code,Dim2Filter);`
+  - Evidence: `AllObjects.txt:633` — `DimVal.SETFILTER(Code,Dim2Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 2" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149826` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:635` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **record_lookup** — CASE (DimOption) = DimOption::"Dimension 2" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149828` — `Found := DimVal.FIND(Which);`
+  - Evidence: `AllObjects.txt:637` — `Found := DimVal.FIND(Which);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 3" → IF (Dim3Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149835` — `DimVal.SETFILTER(Code,Dim3Filter);`
+  - Evidence: `AllObjects.txt:644` — `DimVal.SETFILTER(Code,Dim3Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 3" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149837` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:646` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **record_lookup** — CASE (DimOption) = DimOption::"Dimension 3" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149839` — `Found := DimVal.FIND(Which);`
+  - Evidence: `AllObjects.txt:648` — `Found := DimVal.FIND(Which);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 4" → IF (Dim4Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149846` — `DimVal.SETFILTER(Code,Dim4Filter);`
+  - Evidence: `AllObjects.txt:655` — `DimVal.SETFILTER(Code,Dim4Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 4" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149848` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:657` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **record_lookup** — CASE (DimOption) = DimOption::"Dimension 4" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149850` — `Found := DimVal.FIND(Which);`
+  - Evidence: `AllObjects.txt:659` — `Found := DimVal.FIND(Which);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149855` — `EXIT(Found);`
+  - Evidence: `AllObjects.txt:664` — `EXIT(Found);`
 
 ---
 
@@ -291,23 +291,23 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (AnalysisView.Code <> AnalysisViewCode) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150230` — `AnalysisView.GET(AnalysisViewCode);`
+  - Evidence: `AllObjects.txt:1039` — `AnalysisView.GET(AnalysisViewCode);`
 - **exit** — CASE (AnalysisViewDimType) = 1 → IF (AnalysisView."Dimension 1 Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150235` — `EXIT('1,6,' + AnalysisView."Dimension 1 Code");`
+  - Evidence: `AllObjects.txt:1044` — `EXIT('1,6,' + AnalysisView."Dimension 1 Code");`
 - **exit** — CASE (AnalysisViewDimType) = 1 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150237` — `EXIT(Text005);`
+  - Evidence: `AllObjects.txt:1046` — `EXIT(Text005);`
 - **exit** — CASE (AnalysisViewDimType) = 2 → IF (AnalysisView."Dimension 2 Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150242` — `EXIT('1,6,' + AnalysisView."Dimension 2 Code");`
+  - Evidence: `AllObjects.txt:1051` — `EXIT('1,6,' + AnalysisView."Dimension 2 Code");`
 - **exit** — CASE (AnalysisViewDimType) = 2 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150244` — `EXIT(Text006);`
+  - Evidence: `AllObjects.txt:1053` — `EXIT(Text006);`
 - **exit** — CASE (AnalysisViewDimType) = 3 → IF (AnalysisView."Dimension 3 Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150249` — `EXIT('1,6,' + AnalysisView."Dimension 3 Code");`
+  - Evidence: `AllObjects.txt:1058` — `EXIT('1,6,' + AnalysisView."Dimension 3 Code");`
 - **exit** — CASE (AnalysisViewDimType) = 3 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150251` — `EXIT(Text007);`
+  - Evidence: `AllObjects.txt:1060` — `EXIT(Text007);`
 - **exit** — CASE (AnalysisViewDimType) = 4 → IF (AnalysisView."Dimension 4 Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150256` — `EXIT('1,6,' + AnalysisView."Dimension 4 Code");`
+  - Evidence: `AllObjects.txt:1065` — `EXIT('1,6,' + AnalysisView."Dimension 4 Code");`
 - **exit** — CASE (AnalysisViewDimType) = 4 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150258` — `EXIT(Text008);`
+  - Evidence: `AllObjects.txt:1067` — `EXIT(Text008);`
 
 ---
 
@@ -323,9 +323,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (DimSelection.RUNMODAL = ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150090` — `EXIT(DimSelection.GetDimSelCode);`
+  - Evidence: `AllObjects.txt:899` — `EXIT(DimSelection.GetDimSelCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150092` — `EXIT(OldDimSelCode);`
+  - Evidence: `AllObjects.txt:901` — `EXIT(OldDimSelCode);`
 
 ---
 
@@ -347,13 +347,13 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Dim = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150101` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:910` — `EXIT(FALSE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150103` — `DimVal.SETRANGE("Dimension Code",Dim);`
+  - Evidence: `AllObjects.txt:912` — `DimVal.SETRANGE("Dimension Code",Dim);`
 - **exit** — IF (DimValList.RUNMODAL = ACTION::LookupOK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150108` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:917` — `EXIT(TRUE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150110` — `EXIT(FALSE)`
+  - Evidence: `AllObjects.txt:919` — `EXIT(FALSE)`
 
 ---
 
@@ -379,33 +379,33 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE (DimOption) = DimOption::"G/L Account" → IF (AccFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149874` — `GLAcc.SETFILTER("No.",AccFilter);`
+  - Evidence: `AllObjects.txt:683` — `GLAcc.SETFILTER("No.",AccFilter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Cash Flow Account" → IF (AccFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149883` — `CFAccount.SETFILTER("No.",AccFilter);`
+  - Evidence: `AllObjects.txt:692` — `CFAccount.SETFILTER("No.",AccFilter);`
 - **record_filter** — CASE (DimOption) = DimOption::Period → IF (DateFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149891` — `Period.SETFILTER("Period Start",DateFilter);`
+  - Evidence: `AllObjects.txt:700` — `Period.SETFILTER("Period Start",DateFilter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Business Unit" → IF (BusUnitFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149901` — `BusUnit.SETFILTER(Code,BusUnitFilter);`
+  - Evidence: `AllObjects.txt:710` — `BusUnit.SETFILTER(Code,BusUnitFilter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Cash Flow Forecast" → IF (CashFlowFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149910` — `CashFlowForecast.SETFILTER("No.",CashFlowFilter);`
+  - Evidence: `AllObjects.txt:719` — `CashFlowForecast.SETFILTER("No.",CashFlowFilter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 1" → IF (Dim1Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149918` — `DimVal.SETFILTER(Code,Dim1Filter);`
+  - Evidence: `AllObjects.txt:727` — `DimVal.SETFILTER(Code,Dim1Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 1" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149920` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:729` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 2" → IF (Dim2Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149929` — `DimVal.SETFILTER(Code,Dim2Filter);`
+  - Evidence: `AllObjects.txt:738` — `DimVal.SETFILTER(Code,Dim2Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 2" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149931` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:740` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 3" → IF (Dim3Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149940` — `DimVal.SETFILTER(Code,Dim3Filter);`
+  - Evidence: `AllObjects.txt:749` — `DimVal.SETFILTER(Code,Dim3Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 3" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149942` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:751` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 4" → IF (Dim4Filter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149951` — `DimVal.SETFILTER(Code,Dim4Filter);`
+  - Evidence: `AllObjects.txt:760` — `DimVal.SETFILTER(Code,Dim4Filter);`
 - **record_filter** — CASE (DimOption) = DimOption::"Dimension 4" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149953` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
+  - Evidence: `AllObjects.txt:762` — `DimVal.SETRANGE("Dimension Code",DimVal."Dimension Code");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3149960` — `EXIT(ResultSteps);`
+  - Evidence: `AllObjects.txt:769` — `EXIT(ResultSteps);`
 
 ---
 
@@ -439,9 +439,9 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT AnalysisView.FIND('=<>')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150119` — `ERROR(Text002);`
+  - Evidence: `AllObjects.txt:928` — `ERROR(Text002);`
 - **error** — CASE (AnalysisView."Account Source") ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150166` — `ERROR(Text009,AnalysisView."Account Source");`
+  - Evidence: `AllObjects.txt:975` — `ERROR(Text009,AnalysisView."Account Source");`
 
 ---
 
@@ -464,7 +464,7 @@
          (UPPERCASE(ColumnDimCode) <> AnalysisView."Dimension 3 Code") AND
          (UPPERCASE(ColumnDimCode) <> AnalysisView."Dimension 4 Code") AND
          (ColumnDimCode <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150214` — `MESSAGE(Text004,ColumnDimCode);`
+  - Evidence: `AllObjects.txt:1023` — `MESSAGE(Text004,ColumnDimCode);`
 
 ---
 
@@ -487,7 +487,7 @@
          (UPPERCASE(LineDimCode) <> AnalysisView."Dimension 3 Code") AND
          (UPPERCASE(LineDimCode) <> AnalysisView."Dimension 4 Code") AND
          (LineDimCode <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3150186` — `MESSAGE(Text003,LineDimCode);`
+  - Evidence: `AllObjects.txt:995` — `MESSAGE(Text003,LineDimCode);`
 
 ---
 
@@ -503,7 +503,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2743879` — `EXIT(TextManagement.MakeDateFilter(DateFilterText));`
+  - Evidence: `AllObjects.txt:113` — `EXIT(TextManagement.MakeDateFilter(DateFilterText));`
 
 ---
 
@@ -525,13 +525,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791301` — `Calendar.SETRANGE("Period Type",PeriodType);`
+  - Evidence: `AllObjects.txt:28` — `Calendar.SETRANGE("Period Type",PeriodType);`
 - **record_lookup** — IF (PeriodType = PeriodType::"Accounting Period") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791309` — `Found := AccountingPeriod.FIND(SearchString);`
+  - Evidence: `AllObjects.txt:36` — `Found := AccountingPeriod.FIND(SearchString);`
 - **record_lookup** — IF (PeriodType = PeriodType::"Accounting Period") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791313` — `Found := Calendar.FIND(SearchString);`
+  - Evidence: `AllObjects.txt:40` — `Found := Calendar.FIND(SearchString);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791317` — `EXIT(Found);`
+  - Evidence: `AllObjects.txt:44` — `EXIT(Found);`
 
 ---
 
@@ -553,9 +553,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791322` — `Calendar.SETRANGE("Period Type",PeriodType);`
+  - Evidence: `AllObjects.txt:49` — `Calendar.SETRANGE("Period Type",PeriodType);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791334` — `EXIT(NextStep);`
+  - Evidence: `AllObjects.txt:61` — `EXIT(NextStep);`
 
 ---
 
@@ -571,7 +571,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3052489` — `EXIT(SelectionFilterManagement.GetSelectionFilterForGLAccount(GLAcc));`
+  - Evidence: `AllObjects.txt:221` — `EXIT(SelectionFilterManagement.GetSelectionFilterForGLAccount(GLAcc));`
 
 ---
 
@@ -587,7 +587,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3101262` — `EXIT(SelectionFilterManagement.GetSelectionFilterForBusinessUnit(BusUnit));`
+  - Evidence: `AllObjects.txt:198` — `EXIT(SelectionFilterManagement.GetSelectionFilterForBusinessUnit(BusUnit));`
 
 ---
 
@@ -603,7 +603,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3151058` — `EXIT(SelectionFilterManagement.GetSelectionFilterForDimensionValue(DimVal));`
+  - Evidence: `AllObjects.txt:91` — `EXIT(SelectionFilterManagement.GetSelectionFilterForDimensionValue(DimVal));`
 
 ---
 
@@ -619,7 +619,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3151534` — `EXIT(Code);`
+  - Evidence: `AllObjects.txt:40` — `EXIT(Code);`
 
 ---
 
@@ -654,7 +654,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3172385` — `EXIT(SelectionFilterManagement.GetSelectionFilterForCashFlowAccount(CFAccount));`
+  - Evidence: `AllObjects.txt:108` — `EXIT(SelectionFilterManagement.GetSelectionFilterForCashFlowAccount(CFAccount));`
 
 ---
 
@@ -715,9 +715,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791361` — `AccountingPeriod.SETFILTER("Starting Date",Calendar.GETFILTER("Period Start"));`
+  - Evidence: `AllObjects.txt:88` — `AccountingPeriod.SETFILTER("Starting Date",Calendar.GETFILTER("Period Start"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2791362` — `AccountingPeriod.SETFILTER(Name,Calendar.GETFILTER("Period Name"));`
+  - Evidence: `AllObjects.txt:89` — `AccountingPeriod.SETFILTER(Name,Calendar.GETFILTER("Period Name"));`
 
 ---
 
@@ -733,17 +733,17 @@
 **Source-level effects by branch**
 
 - **exit** — IF (DateFilterText = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761351` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:300` — `EXIT(0);`
 - **exit** — IF (StringPosition = 0) THEN → IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761356` — `EXIT(i);`
+  - Evidence: `AllObjects.txt:305` — `EXIT(i);`
 - **exit** — IF (StringPosition = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761362` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:311` — `EXIT(0);`
 - **exit** — IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761368` — `EXIT(i);`
+  - Evidence: `AllObjects.txt:317` — `EXIT(i);`
 - **exit** — IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761377` — `EXIT(StringPosition + i - 1);`
+  - Evidence: `AllObjects.txt:326` — `EXIT(StringPosition + i - 1);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761382` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:331` — `EXIT(0);`
 
 ---
 
@@ -759,7 +759,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762417` — `EXIT(GetSelectionFilter(RecRef,BusinessUnit.FIELDNO(Code)));`
+  - Evidence: `AllObjects.txt:161` — `EXIT(GetSelectionFilter(RecRef,BusinessUnit.FIELDNO(Code)));`
 
 ---
 
@@ -775,7 +775,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762441` — `EXIT(GetSelectionFilter(RecRef,CashFlowAccount.FIELDNO("No.")));`
+  - Evidence: `AllObjects.txt:185` — `EXIT(GetSelectionFilter(RecRef,CashFlowAccount.FIELDNO("No.")));`
 
 ---
 
@@ -791,7 +791,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762345` — `EXIT(GetSelectionFilter(RecRef,DimVal.FIELDNO(Code)));`
+  - Evidence: `AllObjects.txt:89` — `EXIT(GetSelectionFilter(RecRef,DimVal.FIELDNO(Code)));`
 
 ---
 
@@ -807,7 +807,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2762377` — `EXIT(GetSelectionFilter(RecRef,GLAccount.FIELDNO("No.")));`
+  - Evidence: `AllObjects.txt:121` — `EXIT(GetSelectionFilter(RecRef,GLAccount.FIELDNO("No.")));`
 
 ---
 
@@ -823,7 +823,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2972823` — `EXIT(STRSUBSTNO(RoundingFormatTxt,AmountDecimal));`
+  - Evidence: `AllObjects.txt:618` — `EXIT(STRSUBSTNO(RoundingFormatTxt,AmountDecimal));`
 
 ---
 
@@ -839,7 +839,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:73094` — `EXIT(DimTrans.Name);`
+  - Evidence: `AllObjects.txt:397` — `EXIT(DimTrans.Name);`
 
 ---
 
@@ -848,13 +848,13 @@
 ### Page 554.CopyPeriodToBuf
 
 IF condition: ClosingEntryFilter = ClosingEntryFilter::Include
-- Source: AllObjects.txt:3149995
+- Source: AllObjects.txt:804
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ClosingEntryFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DateFilter <> ''
-- Source: AllObjects.txt:3149999
+- Source: AllObjects.txt:808
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ClosingEntryFilter = ClosingEntryFilter::Include) = True
     - Unresolved incoming values: DateFilter
@@ -863,7 +863,7 @@ IF condition: DateFilter <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Period2.GETRANGEMAX("Period End") < "Period End"
-- Source: AllObjects.txt:3150001
+- Source: AllObjects.txt:810
 - Table field references:
   - Rec -> Table 367 (Dimension Code Buffer).Period End [Field 5, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -874,33 +874,33 @@ IF condition: Period2.GETRANGEMAX("Period End") < "Period End"
 ### Page 554.CreateCaptionSet
 
 CASE condition: Step
-- Source: AllObjects.txt:3150272
+- Source: AllObjects.txt:1081
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ColumnDimOption = ColumnDimOption::Period) AND (DateFilter = '')
-- Source: AllObjects.txt:3150275
+- Source: AllObjects.txt:1084
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::First)
     - Unresolved incoming values: ColumnDimOption, DateFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FindRec(ColumnDimOption,RecRef,'-')
-- Source: AllObjects.txt:3150278
+- Source: AllObjects.txt:1087
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::First) -> IF ((ColumnDimOption = ColumnDimOption::Period) AND (DateFilter = '')) = False
     - Unresolved incoming values: ColumnDimOption, RecRef
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnDimOption = ColumnDimOption::Period
-- Source: AllObjects.txt:3150284
+- Source: AllObjects.txt:1093
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::Previous)
     - Unresolved incoming values: ColumnDimOption
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FindRec(ColumnDimOption,RecRef,'=')
-- Source: AllObjects.txt:3150286
+- Source: AllObjects.txt:1095
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::Previous) -> IF (ColumnDimOption = ColumnDimOption::Period) = True
     - Unresolved incoming values: ColumnDimOption, RecRef
@@ -909,14 +909,14 @@ IF condition: NOT FindRec(ColumnDimOption,RecRef,'=')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnDimOption = ColumnDimOption::Period
-- Source: AllObjects.txt:3150293
+- Source: AllObjects.txt:1102
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::Same)
     - Unresolved incoming values: ColumnDimOption
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FindRec(ColumnDimOption,RecRef,'=')
-- Source: AllObjects.txt:3150295
+- Source: AllObjects.txt:1104
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::Same) -> IF (ColumnDimOption = ColumnDimOption::Period) = True
     - Unresolved incoming values: ColumnDimOption, RecRef
@@ -925,14 +925,14 @@ IF condition: NOT FindRec(ColumnDimOption,RecRef,'=')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ColumnDimOption = ColumnDimOption::Period
-- Source: AllObjects.txt:3150301
+- Source: AllObjects.txt:1110
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::Next)
     - Unresolved incoming values: ColumnDimOption
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FindRec(ColumnDimOption,RecRef,'=')
-- Source: AllObjects.txt:3150303
+- Source: AllObjects.txt:1112
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::Next) -> IF (ColumnDimOption = ColumnDimOption::Period) = True
     - Unresolved incoming values: ColumnDimOption, RecRef
@@ -941,7 +941,7 @@ IF condition: NOT FindRec(ColumnDimOption,RecRef,'=')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (NextRec(ColumnDimOption,RecRef,MaximumNoOfCaptions) = MaximumNoOfCaptions)
-- Source: AllObjects.txt:3150305
+- Source: AllObjects.txt:1114
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::Next) -> IF (ColumnDimOption = ColumnDimOption::Period) = True -> IF (NOT FindRec(ColumnDimOption,RecRef,'=')) = True
     - Unresolved incoming values: ColumnDimOption, RecRef, MaximumNoOfCaptions
@@ -953,7 +953,7 @@ IF condition: NOT (NextRec(ColumnDimOption,RecRef,MaximumNoOfCaptions) = Maximum
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ShowColumnName
-- Source: AllObjects.txt:3150316
+- Source: AllObjects.txt:1125
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::First) -> IF ((ColumnDimOption = ColumnDimOption::Period) AND (DateFilter = '')) = True
     - Unresolved incoming values: ShowColumnName
@@ -965,7 +965,7 @@ IF condition: ShowColumnName
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrentCaptionOrdinal = 1
-- Source: AllObjects.txt:3150322
+- Source: AllObjects.txt:1131
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE Step IN (Step::First) -> IF ((ColumnDimOption = ColumnDimOption::Period) AND (DateFilter = '')) = True -> IF (ShowColumnName) = True
     - Unresolved incoming values: CurrentCaptionOrdinal
@@ -979,19 +979,19 @@ IF condition: CurrentCaptionOrdinal = 1
 ### Page 554.DimCodeToOption
 
 CASE condition: DimCode
-- Source: AllObjects.txt:3149719
+- Source: AllObjects.txt:528
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAccountSource
-- Source: AllObjects.txt:3149722
+- Source: AllObjects.txt:531
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimCode IN (AccountCaption)
     - Unresolved incoming values: GLAccountSource
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAccountSource
-- Source: AllObjects.txt:3149730
+- Source: AllObjects.txt:539
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimCode IN (UnitCaption)
     - Unresolved incoming values: GLAccountSource
@@ -1000,23 +1000,23 @@ IF condition: GLAccountSource
 ### Page 554.FindPeriod
 
 IF condition: NOT PeriodInitialized
-- Source: AllObjects.txt:3150045
+- Source: AllObjects.txt:854
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PeriodInitialized
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (DateFilter <> '') AND EVALUATE(TempDate,DateFilter)
-- Source: AllObjects.txt:3150047
+- Source: AllObjects.txt:856
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT PeriodInitialized) = True
-    - DateFilter := '' (source line 3150046)
+    - DateFilter := '' (source line 855)
     - Unresolved incoming values: TempDate
   - Incoming path 2: IF (NOT PeriodInitialized) = False
     - Unresolved incoming values: DateFilter, TempDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)
-- Source: AllObjects.txt:3150049
+- Source: AllObjects.txt:858
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT PeriodInitialized) = True -> IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) = True
     - Unresolved incoming values: Calendar, PeriodType
@@ -1025,7 +1025,7 @@ IF condition: NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PeriodFormMgt.FindDate(SearchText,Calendar,PeriodType)
-- Source: AllObjects.txt:3150053
+- Source: AllObjects.txt:862
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT PeriodInitialized) = True -> IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) = True -> IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = True
     - Unresolved incoming values: SearchText, Calendar, PeriodType
@@ -1037,7 +1037,7 @@ IF condition: PeriodFormMgt.FindDate(SearchText,Calendar,PeriodType)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ClosingEntryFilter = ClosingEntryFilter::Include
-- Source: AllObjects.txt:3150054
+- Source: AllObjects.txt:863
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT PeriodInitialized) = True -> IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) = True -> IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = True -> IF (PeriodFormMgt.FindDate(SearchText,Calendar,PeriodType)) = True
     - Unresolved incoming values: ClosingEntryFilter
@@ -1049,7 +1049,7 @@ IF condition: ClosingEntryFilter = ClosingEntryFilter::Include
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AmountType = AmountType::"Net Change"
-- Source: AllObjects.txt:3150056
+- Source: AllObjects.txt:865
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT PeriodInitialized) = True -> IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) = True -> IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = True -> IF (PeriodFormMgt.FindDate(SearchText,Calendar,PeriodType)) = True -> IF (ClosingEntryFilter = ClosingEntryFilter::Include) = True
     - Unresolved incoming values: AmountType
@@ -1061,7 +1061,7 @@ IF condition: AmountType = AmountType::"Net Change"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewEntry.GETRANGEMIN("Posting Date") = AnalysisViewEntry.GETRANGEMAX("Posting Date")
-- Source: AllObjects.txt:3150058
+- Source: AllObjects.txt:867
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT PeriodInitialized) = True -> IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) = True -> IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = True -> IF (PeriodFormMgt.FindDate(SearchText,Calendar,PeriodType)) = True -> IF (ClosingEntryFilter = ClosingEntryFilter::Include) = True -> IF (AmountType = AmountType::"Net Change") = True
   - Incoming path 2: IF (NOT PeriodInitialized) = False -> IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) = True -> IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = True -> IF (PeriodFormMgt.FindDate(SearchText,Calendar,PeriodType)) = True -> IF (ClosingEntryFilter = ClosingEntryFilter::Include) = True -> IF (AmountType = AmountType::"Net Change") = True
@@ -1070,7 +1070,7 @@ IF condition: AnalysisViewEntry.GETRANGEMIN("Posting Date") = AnalysisViewEntry.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> ColumnDimOption::Period)
-- Source: AllObjects.txt:3150064
+- Source: AllObjects.txt:873
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((DateFilter <> '') AND EVALUATE(TempDate,DateFilter)) = True -> IF (NOT PeriodFormMgt.FindDate('+',Calendar,PeriodType)) = True -> IF (PeriodFormMgt.FindDate(SearchText,Calendar,PeriodType)) = True -> IF (ClosingEntryFilter = ClosingEntryFilter::Include) = True -> IF (AmountType = AmountType::"Net Change") = True -> IF (AnalysisViewEntry.GETRANGEMIN("Posting Date") = AnalysisViewEntry.GETRANGEMAX("Posting Date")) = True
     - Unresolved incoming values: LineDimOption, ColumnDimOption
@@ -1084,64 +1084,64 @@ IF condition: (LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> C
 ### Page 554.FindRec
 
 CASE condition: DimOption
-- Source: AllObjects.txt:3149758
+- Source: AllObjects.txt:567
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccFilter <> ''
-- Source: AllObjects.txt:3149762
+- Source: AllObjects.txt:571
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"G/L Account")
     - Unresolved incoming values: AccFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149765
+- Source: AllObjects.txt:574
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"G/L Account") -> IF (AccFilter <> '') = True
-    - Found := GLAcc.FIND(Which) (source line 3149764)
+    - Found := GLAcc.FIND(Which) (source line 573)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"G/L Account") -> IF (AccFilter <> '') = False
-    - Found := GLAcc.FIND(Which) (source line 3149764)
+    - Found := GLAcc.FIND(Which) (source line 573)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccFilter <> ''
-- Source: AllObjects.txt:3149771
+- Source: AllObjects.txt:580
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Account")
     - Unresolved incoming values: AccFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149774
+- Source: AllObjects.txt:583
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Account") -> IF (AccFilter <> '') = True
-    - Found := CFAccount.FIND(Which) (source line 3149773)
+    - Found := CFAccount.FIND(Which) (source line 582)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Cash Flow Account") -> IF (AccFilter <> '') = False
-    - Found := CFAccount.FIND(Which) (source line 3149773)
+    - Found := CFAccount.FIND(Which) (source line 582)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT PeriodInitialized
-- Source: AllObjects.txt:3149779
+- Source: AllObjects.txt:588
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::Period)
     - Unresolved incoming values: PeriodInitialized
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DateFilter <> ''
-- Source: AllObjects.txt:3149783
+- Source: AllObjects.txt:592
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::Period) -> IF (NOT PeriodInitialized) = True
-    - DateFilter := '' (source line 3149780)
+    - DateFilter := '' (source line 589)
   - Incoming path 2: CASE DimOption IN (DimOption::Period) -> IF (NOT PeriodInitialized) = False
     - Unresolved incoming values: DateFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InternalDateFilter <> ''
-- Source: AllObjects.txt:3149786
+- Source: AllObjects.txt:595
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::Period) -> IF (NOT PeriodInitialized) = True -> IF (DateFilter <> '') = False
     - Unresolved incoming values: InternalDateFilter
@@ -1150,7 +1150,7 @@ IF condition: InternalDateFilter <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149789
+- Source: AllObjects.txt:598
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::Period) -> IF (NOT PeriodInitialized) = True -> IF (DateFilter <> '') = True
     - Unresolved incoming values: Found
@@ -1162,117 +1162,117 @@ IF condition: Found
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BusUnitFilter <> ''
-- Source: AllObjects.txt:3149795
+- Source: AllObjects.txt:604
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Business Unit")
     - Unresolved incoming values: BusUnitFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149798
+- Source: AllObjects.txt:607
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Business Unit") -> IF (BusUnitFilter <> '') = True
-    - Found := BusUnit.FIND(Which) (source line 3149797)
+    - Found := BusUnit.FIND(Which) (source line 606)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Business Unit") -> IF (BusUnitFilter <> '') = False
-    - Found := BusUnit.FIND(Which) (source line 3149797)
+    - Found := BusUnit.FIND(Which) (source line 606)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CashFlowFilter <> ''
-- Source: AllObjects.txt:3149804
+- Source: AllObjects.txt:613
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Forecast")
     - Unresolved incoming values: CashFlowFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149807
+- Source: AllObjects.txt:616
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Forecast") -> IF (CashFlowFilter <> '') = True
-    - Found := CashFlowForecast.FIND(Which) (source line 3149806)
+    - Found := CashFlowForecast.FIND(Which) (source line 615)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Cash Flow Forecast") -> IF (CashFlowFilter <> '') = False
-    - Found := CashFlowForecast.FIND(Which) (source line 3149806)
+    - Found := CashFlowForecast.FIND(Which) (source line 615)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim1Filter <> ''
-- Source: AllObjects.txt:3149812
+- Source: AllObjects.txt:621
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 1")
     - Unresolved incoming values: Dim1Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149818
+- Source: AllObjects.txt:627
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 1") -> IF (Dim1Filter <> '') = True
-    - Found := DimVal.FIND(Which) (source line 3149817)
+    - Found := DimVal.FIND(Which) (source line 626)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 1") -> IF (Dim1Filter <> '') = False
-    - Found := DimVal.FIND(Which) (source line 3149817)
+    - Found := DimVal.FIND(Which) (source line 626)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim2Filter <> ''
-- Source: AllObjects.txt:3149823
+- Source: AllObjects.txt:632
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 2")
     - Unresolved incoming values: Dim2Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149829
+- Source: AllObjects.txt:638
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 2") -> IF (Dim2Filter <> '') = True
-    - Found := DimVal.FIND(Which) (source line 3149828)
+    - Found := DimVal.FIND(Which) (source line 637)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 2") -> IF (Dim2Filter <> '') = False
-    - Found := DimVal.FIND(Which) (source line 3149828)
+    - Found := DimVal.FIND(Which) (source line 637)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim3Filter <> ''
-- Source: AllObjects.txt:3149834
+- Source: AllObjects.txt:643
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 3")
     - Unresolved incoming values: Dim3Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149840
+- Source: AllObjects.txt:649
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 3") -> IF (Dim3Filter <> '') = True
-    - Found := DimVal.FIND(Which) (source line 3149839)
+    - Found := DimVal.FIND(Which) (source line 648)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 3") -> IF (Dim3Filter <> '') = False
-    - Found := DimVal.FIND(Which) (source line 3149839)
+    - Found := DimVal.FIND(Which) (source line 648)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim4Filter <> ''
-- Source: AllObjects.txt:3149845
+- Source: AllObjects.txt:654
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 4")
     - Unresolved incoming values: Dim4Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:3149851
+- Source: AllObjects.txt:660
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 4") -> IF (Dim4Filter <> '') = True
-    - Found := DimVal.FIND(Which) (source line 3149850)
+    - Found := DimVal.FIND(Which) (source line 659)
       - Upstream Which has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 4") -> IF (Dim4Filter <> '') = False
-    - Found := DimVal.FIND(Which) (source line 3149850)
+    - Found := DimVal.FIND(Which) (source line 659)
       - Upstream Which has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 554.GetAccountCaption
 
 IF condition: GLAccountSource
-- Source: AllObjects.txt:3150340
+- Source: AllObjects.txt:1149
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: GLAccountSource
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1280,7 +1280,7 @@ IF condition: GLAccountSource
 ### Page 554.GetCaptionClass
 
 IF condition: AnalysisView.Code <> AnalysisViewCode
-- Source: AllObjects.txt:3150229
+- Source: AllObjects.txt:1038
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1288,12 +1288,12 @@ IF condition: AnalysisView.Code <> AnalysisViewCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AnalysisViewDimType
-- Source: AllObjects.txt:3150231
+- Source: AllObjects.txt:1040
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView."Dimension 1 Code" <> ''
-- Source: AllObjects.txt:3150234
+- Source: AllObjects.txt:1043
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 1 Code [Field 13, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1302,7 +1302,7 @@ IF condition: AnalysisView."Dimension 1 Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView."Dimension 2 Code" <> ''
-- Source: AllObjects.txt:3150241
+- Source: AllObjects.txt:1050
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 2 Code [Field 14, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1311,7 +1311,7 @@ IF condition: AnalysisView."Dimension 2 Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView."Dimension 3 Code" <> ''
-- Source: AllObjects.txt:3150248
+- Source: AllObjects.txt:1057
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 3 Code [Field 15, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1320,7 +1320,7 @@ IF condition: AnalysisView."Dimension 3 Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView."Dimension 4 Code" <> ''
-- Source: AllObjects.txt:3150255
+- Source: AllObjects.txt:1064
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 4 Code [Field 16, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1331,7 +1331,7 @@ IF condition: AnalysisView."Dimension 4 Code" <> ''
 ### Page 554.GetDimSelection
 
 IF condition: AnalysisView."Dimension 1 Code" <> ''
-- Source: AllObjects.txt:3150079
+- Source: AllObjects.txt:888
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 1 Code [Field 13, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1339,7 +1339,7 @@ IF condition: AnalysisView."Dimension 1 Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView."Dimension 2 Code" <> ''
-- Source: AllObjects.txt:3150081
+- Source: AllObjects.txt:890
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 2 Code [Field 14, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1350,7 +1350,7 @@ IF condition: AnalysisView."Dimension 2 Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView."Dimension 3 Code" <> ''
-- Source: AllObjects.txt:3150083
+- Source: AllObjects.txt:892
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 3 Code [Field 15, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1364,7 +1364,7 @@ IF condition: AnalysisView."Dimension 3 Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisView."Dimension 4 Code" <> ''
-- Source: AllObjects.txt:3150085
+- Source: AllObjects.txt:894
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 4 Code [Field 16, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1378,7 +1378,7 @@ IF condition: AnalysisView."Dimension 4 Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimSelection.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:3150089
+- Source: AllObjects.txt:898
 - Table field references:
   - DimSelection.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1394,13 +1394,13 @@ IF condition: DimSelection.RUNMODAL = ACTION::LookupOK
 ### Page 554.LookUpDimFilter
 
 IF condition: Dim = ''
-- Source: AllObjects.txt:3150100
+- Source: AllObjects.txt:909
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Dim
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimValList.RUNMODAL = ACTION::LookupOK
-- Source: AllObjects.txt:3150105
+- Source: AllObjects.txt:914
 - Table field references:
   - DimValList.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1413,55 +1413,55 @@ IF condition: DimValList.RUNMODAL = ACTION::LookupOK
 ### Page 554.NextRec
 
 CASE condition: DimOption
-- Source: AllObjects.txt:3149869
+- Source: AllObjects.txt:678
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccFilter <> ''
-- Source: AllObjects.txt:3149873
+- Source: AllObjects.txt:682
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"G/L Account")
     - Unresolved incoming values: AccFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149876
+- Source: AllObjects.txt:685
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"G/L Account") -> IF (AccFilter <> '') = True
-    - ResultSteps := GLAcc.NEXT(Steps) (source line 3149875)
+    - ResultSteps := GLAcc.NEXT(Steps) (source line 684)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"G/L Account") -> IF (AccFilter <> '') = False
-    - ResultSteps := GLAcc.NEXT(Steps) (source line 3149875)
+    - ResultSteps := GLAcc.NEXT(Steps) (source line 684)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccFilter <> ''
-- Source: AllObjects.txt:3149882
+- Source: AllObjects.txt:691
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Account")
     - Unresolved incoming values: AccFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149885
+- Source: AllObjects.txt:694
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Account") -> IF (AccFilter <> '') = True
-    - ResultSteps := CFAccount.NEXT(Steps) (source line 3149884)
+    - ResultSteps := CFAccount.NEXT(Steps) (source line 693)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Cash Flow Account") -> IF (AccFilter <> '') = False
-    - ResultSteps := CFAccount.NEXT(Steps) (source line 3149884)
+    - ResultSteps := CFAccount.NEXT(Steps) (source line 693)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DateFilter <> ''
-- Source: AllObjects.txt:3149890
+- Source: AllObjects.txt:699
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::Period)
     - Unresolved incoming values: DateFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149894
+- Source: AllObjects.txt:703
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::Period) -> IF (DateFilter <> '') = True
     - Unresolved incoming values: ResultSteps
@@ -1470,122 +1470,122 @@ IF condition: ResultSteps <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: BusUnitFilter <> ''
-- Source: AllObjects.txt:3149900
+- Source: AllObjects.txt:709
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Business Unit")
     - Unresolved incoming values: BusUnitFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149903
+- Source: AllObjects.txt:712
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Business Unit") -> IF (BusUnitFilter <> '') = True
-    - ResultSteps := BusUnit.NEXT(Steps) (source line 3149902)
+    - ResultSteps := BusUnit.NEXT(Steps) (source line 711)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Business Unit") -> IF (BusUnitFilter <> '') = False
-    - ResultSteps := BusUnit.NEXT(Steps) (source line 3149902)
+    - ResultSteps := BusUnit.NEXT(Steps) (source line 711)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CashFlowFilter <> ''
-- Source: AllObjects.txt:3149909
+- Source: AllObjects.txt:718
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Forecast")
     - Unresolved incoming values: CashFlowFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149912
+- Source: AllObjects.txt:721
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Cash Flow Forecast") -> IF (CashFlowFilter <> '') = True
-    - ResultSteps := CashFlowForecast.NEXT(Steps) (source line 3149911)
+    - ResultSteps := CashFlowForecast.NEXT(Steps) (source line 720)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Cash Flow Forecast") -> IF (CashFlowFilter <> '') = False
-    - ResultSteps := CashFlowForecast.NEXT(Steps) (source line 3149911)
+    - ResultSteps := CashFlowForecast.NEXT(Steps) (source line 720)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim1Filter <> ''
-- Source: AllObjects.txt:3149917
+- Source: AllObjects.txt:726
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 1")
     - Unresolved incoming values: Dim1Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149923
+- Source: AllObjects.txt:732
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 1") -> IF (Dim1Filter <> '') = True
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149922)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 731)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 1") -> IF (Dim1Filter <> '') = False
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149922)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 731)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim2Filter <> ''
-- Source: AllObjects.txt:3149928
+- Source: AllObjects.txt:737
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 2")
     - Unresolved incoming values: Dim2Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149934
+- Source: AllObjects.txt:743
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 2") -> IF (Dim2Filter <> '') = True
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149933)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 742)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 2") -> IF (Dim2Filter <> '') = False
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149933)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 742)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim3Filter <> ''
-- Source: AllObjects.txt:3149939
+- Source: AllObjects.txt:748
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 3")
     - Unresolved incoming values: Dim3Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149945
+- Source: AllObjects.txt:754
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 3") -> IF (Dim3Filter <> '') = True
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149944)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 753)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 3") -> IF (Dim3Filter <> '') = False
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149944)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 753)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim4Filter <> ''
-- Source: AllObjects.txt:3149950
+- Source: AllObjects.txt:759
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 4")
     - Unresolved incoming values: Dim4Filter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ResultSteps <> 0
-- Source: AllObjects.txt:3149956
+- Source: AllObjects.txt:765
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DimOption IN (DimOption::"Dimension 4") -> IF (Dim4Filter <> '') = True
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149955)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 764)
       - Upstream Steps has no tracked assignment on this path
   - Incoming path 2: CASE DimOption IN (DimOption::"Dimension 4") -> IF (Dim4Filter <> '') = False
-    - ResultSteps := DimVal.NEXT(Steps) (source line 3149955)
+    - ResultSteps := DimVal.NEXT(Steps) (source line 764)
       - Upstream Steps has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 554.ValidateAnalysisViewCode
 
 IF condition: NOT AnalysisView.FIND('=<>')
-- Source: AllObjects.txt:3150118
+- Source: AllObjects.txt:927
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim1FilterEnable
-- Source: AllObjects.txt:3150144
+- Source: AllObjects.txt:953
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT AnalysisView.FIND('=<>')) = True
     - Unresolved incoming values: Dim1FilterEnable
@@ -1594,7 +1594,7 @@ IF condition: Dim1FilterEnable
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 1 Code")
-- Source: AllObjects.txt:3150145
+- Source: AllObjects.txt:954
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Code [Field 1, Code10]
   - AnalysisView -> Table 363 (Analysis View).Dimension 1 Code [Field 13, Code20]
@@ -1606,7 +1606,7 @@ IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 1
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim2FilterEnable
-- Source: AllObjects.txt:3150148
+- Source: AllObjects.txt:957
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT AnalysisView.FIND('=<>')) = True -> IF (Dim1FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 1 Code")) = True
     - Unresolved incoming values: Dim2FilterEnable
@@ -1618,7 +1618,7 @@ IF condition: Dim2FilterEnable
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 2 Code")
-- Source: AllObjects.txt:3150149
+- Source: AllObjects.txt:958
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Code [Field 1, Code10]
   - AnalysisView -> Table 363 (Analysis View).Dimension 2 Code [Field 14, Code20]
@@ -1633,7 +1633,7 @@ IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 2
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim3FilterEnable
-- Source: AllObjects.txt:3150152
+- Source: AllObjects.txt:961
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT AnalysisView.FIND('=<>')) = True -> IF (Dim1FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 1 Code")) = True -> IF (Dim2FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 2 Code")) = True
     - Unresolved incoming values: Dim3FilterEnable
@@ -1645,7 +1645,7 @@ IF condition: Dim3FilterEnable
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 3 Code")
-- Source: AllObjects.txt:3150153
+- Source: AllObjects.txt:962
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Code [Field 1, Code10]
   - AnalysisView -> Table 363 (Analysis View).Dimension 3 Code [Field 15, Code20]
@@ -1660,22 +1660,22 @@ IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 3
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim4FilterEnable
-- Source: AllObjects.txt:3150156
+- Source: AllObjects.txt:965
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Dim1FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 1 Code")) = True -> IF (Dim2FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 2 Code")) = True -> IF (Dim3FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 3 Code")) = True
-    - Dim4FilterEnable := (AnalysisView."Dimension 4 Code" <> '') AND         (GETFILTER("Dimension 4 Value Filter") = '') (source line 3150140)
+    - Dim4FilterEnable := (AnalysisView."Dimension 4 Code" <> '') AND         (GETFILTER("Dimension 4 Value Filter") = '') (source line 949)
       - Upstream AnalysisView."Dimension 4 Code" has no tracked assignment on this path
   - Incoming path 2: IF (Dim1FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 1 Code")) = True -> IF (Dim2FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 2 Code")) = True -> IF (Dim3FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 3 Code")) = True
-    - Dim4FilterEnable := (AnalysisView."Dimension 4 Code" <> '') AND         (GETFILTER("Dimension 4 Value Filter") = '') (source line 3150140)
+    - Dim4FilterEnable := (AnalysisView."Dimension 4 Code" <> '') AND         (GETFILTER("Dimension 4 Value Filter") = '') (source line 949)
       - Upstream AnalysisView."Dimension 4 Code" has no tracked assignment on this path
   - Incoming path 3: IF (Dim1FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 1 Code")) = False -> IF (Dim2FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 2 Code")) = True -> IF (Dim3FilterEnable) = True -> IF (AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 3 Code")) = True
-    - Dim4FilterEnable := (AnalysisView."Dimension 4 Code" <> '') AND         (GETFILTER("Dimension 4 Value Filter") = '') (source line 3150140)
+    - Dim4FilterEnable := (AnalysisView."Dimension 4 Code" <> '') AND         (GETFILTER("Dimension 4 Value Filter") = '') (source line 949)
       - Upstream AnalysisView."Dimension 4 Code" has no tracked assignment on this path
   - 51 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 4 Code")
-- Source: AllObjects.txt:3150157
+- Source: AllObjects.txt:966
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Code [Field 1, Code10]
   - AnalysisView -> Table 363 (Analysis View).Dimension 4 Code [Field 16, Code20]
@@ -1690,7 +1690,7 @@ IF condition: AnalysisViewFilter.GET(AnalysisView.Code,AnalysisView."Dimension 4
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AnalysisView."Account Source"
-- Source: AllObjects.txt:3150160
+- Source: AllObjects.txt:969
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Account Source [Field 3, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -1699,7 +1699,7 @@ CASE condition: AnalysisView."Account Source"
 ### Page 554.ValidateColumnDimCode
 
 IF condition: (UPPERCASE(ColumnDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(ColumnDimCode) <> UPPERCASE(UnitCaption)) AND          (UPPERCASE(ColumnDimCode) <> UPPERCASE(Text000)) AND          (UPPERCASE(ColumnDimCode) <> AnalysisView.…
-- Source: AllObjects.txt:3150205
+- Source: AllObjects.txt:1014
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 1 Code [Field 13, Code20]
   - AnalysisView -> Table 363 (Analysis View).Dimension 2 Code [Field 14, Code20]
@@ -1710,7 +1710,7 @@ IF condition: (UPPERCASE(ColumnDimCode) <> UPPERCASE(AccountCaption)) AND       
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> ColumnDimOption::Period)
-- Source: AllObjects.txt:3150219
+- Source: AllObjects.txt:1028
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((UPPERCASE(ColumnDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(ColumnDimCode) <> U…) = True
     - Unresolved incoming values: LineDimOption, ColumnDimOption
@@ -1719,20 +1719,20 @@ IF condition: (LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> C
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STRPOS(DateFilter,'&') > 1
-- Source: AllObjects.txt:3150221
+- Source: AllObjects.txt:1030
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((UPPERCASE(ColumnDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(ColumnDimCode) <> U…) = True -> IF ((LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> ColumnDimOption::Period)) = True
-    - DateFilter := InternalDateFilter (source line 3150220)
-      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 3150218
+    - DateFilter := InternalDateFilter (source line 1029)
+      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 1027
   - Incoming path 2: IF ((UPPERCASE(ColumnDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(ColumnDimCode) <> U…) = False -> IF ((LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> ColumnDimOption::Period)) = True
-    - DateFilter := InternalDateFilter (source line 3150220)
-      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 3150218
+    - DateFilter := InternalDateFilter (source line 1029)
+      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 1027
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 554.ValidateLineDimCode
 
 IF condition: (UPPERCASE(LineDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(LineDimCode) <> UPPERCASE(UnitCaption)) AND          (UPPERCASE(LineDimCode) <> UPPERCASE(Text000)) AND          (UPPERCASE(LineDimCode) <> AnalysisView."Dimensi…
-- Source: AllObjects.txt:3150177
+- Source: AllObjects.txt:986
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 1 Code [Field 13, Code20]
   - AnalysisView -> Table 363 (Analysis View).Dimension 2 Code [Field 14, Code20]
@@ -1743,7 +1743,7 @@ IF condition: (UPPERCASE(LineDimCode) <> UPPERCASE(AccountCaption)) AND         
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> ColumnDimOption::Period)
-- Source: AllObjects.txt:3150191
+- Source: AllObjects.txt:1000
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((UPPERCASE(LineDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(LineDimCode) <> UPPER…) = True
     - Unresolved incoming values: LineDimOption, ColumnDimOption
@@ -1752,20 +1752,20 @@ IF condition: (LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> C
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STRPOS(DateFilter,'&') > 1
-- Source: AllObjects.txt:3150193
+- Source: AllObjects.txt:1002
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((UPPERCASE(LineDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(LineDimCode) <> UPPER…) = True -> IF ((LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> ColumnDimOption::Period)) = True
-    - DateFilter := InternalDateFilter (source line 3150192)
-      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 3150190
+    - DateFilter := InternalDateFilter (source line 1001)
+      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 999
   - Incoming path 2: IF ((UPPERCASE(LineDimCode) <> UPPERCASE(AccountCaption)) AND          (UPPERCASE(LineDimCode) <> UPPER…) = False -> IF ((LineDimOption <> LineDimOption::Period) AND (ColumnDimOption <> ColumnDimOption::Period)) = True
-    - DateFilter := InternalDateFilter (source line 3150192)
-      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 3150190
+    - DateFilter := InternalDateFilter (source line 1001)
+      - Depends on InternalDateFilter assigned AnalysisViewEntry.GETFILTER("Posting Date") at line 999
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 359.FindDate
 
 IF condition: Calendar."Period Start" = 0D
-- Source: AllObjects.txt:2791303
+- Source: AllObjects.txt:30
 - Table field references:
   - Calendar.Period Start: unresolved (table_metadata_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1773,7 +1773,7 @@ IF condition: Calendar."Period Start" = 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SearchString IN ['','=><']
-- Source: AllObjects.txt:2791305
+- Source: AllObjects.txt:32
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True
     - Unresolved incoming values: SearchString
@@ -1782,7 +1782,7 @@ IF condition: SearchString IN ['','=><']
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PeriodType = PeriodType::"Accounting Period"
-- Source: AllObjects.txt:2791307
+- Source: AllObjects.txt:34
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = True
     - Unresolved incoming values: PeriodType
@@ -1794,31 +1794,31 @@ IF condition: PeriodType = PeriodType::"Accounting Period"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:2791310
+- Source: AllObjects.txt:37
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = True
-    - Found := AccountingPeriod.FIND(SearchString) (source line 2791309)
+    - Found := AccountingPeriod.FIND(SearchString) (source line 36)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 2: IF (Calendar."Period Start" = 0D) = False -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = True
-    - Found := AccountingPeriod.FIND(SearchString) (source line 2791309)
+    - Found := AccountingPeriod.FIND(SearchString) (source line 36)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 3: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = False -> IF (PeriodType = PeriodType::"Accounting Period") = True
-    - Found := AccountingPeriod.FIND(SearchString) (source line 2791309)
+    - Found := AccountingPeriod.FIND(SearchString) (source line 36)
       - Upstream SearchString has no tracked assignment on this path
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Found
-- Source: AllObjects.txt:2791314
+- Source: AllObjects.txt:41
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = False
-    - Found := Calendar.FIND(SearchString) (source line 2791313)
+    - Found := Calendar.FIND(SearchString) (source line 40)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 2: IF (Calendar."Period Start" = 0D) = False -> IF (SearchString IN ['','=><']) = True -> IF (PeriodType = PeriodType::"Accounting Period") = False
-    - Found := Calendar.FIND(SearchString) (source line 2791313)
+    - Found := Calendar.FIND(SearchString) (source line 40)
       - Upstream SearchString has no tracked assignment on this path
   - Incoming path 3: IF (Calendar."Period Start" = 0D) = True -> IF (SearchString IN ['','=><']) = False -> IF (PeriodType = PeriodType::"Accounting Period") = False
-    - Found := Calendar.FIND(SearchString) (source line 2791313)
+    - Found := Calendar.FIND(SearchString) (source line 40)
       - Upstream SearchString has no tracked assignment on this path
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1826,51 +1826,51 @@ IF condition: Found
 ### Codeunit 359.NextDate
 
 IF condition: PeriodType = PeriodType::"Accounting Period"
-- Source: AllObjects.txt:2791324
+- Source: AllObjects.txt:51
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PeriodType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NextStep <> 0
-- Source: AllObjects.txt:2791327
+- Source: AllObjects.txt:54
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PeriodType = PeriodType::"Accounting Period") = True
-    - NextStep := AccountingPeriod.NEXT(NextStep) (source line 2791326)
-      - Depends on NextStep assigned AccountingPeriod.NEXT(NextStep) at line 2791326
+    - NextStep := AccountingPeriod.NEXT(NextStep) (source line 53)
+      - Depends on NextStep assigned AccountingPeriod.NEXT(NextStep) at line 53
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NextStep <> 0
-- Source: AllObjects.txt:2791331
+- Source: AllObjects.txt:58
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PeriodType = PeriodType::"Accounting Period") = False
-    - NextStep := Calendar.NEXT(NextStep) (source line 2791330)
-      - Depends on NextStep assigned Calendar.NEXT(NextStep) at line 2791330
+    - NextStep := Calendar.NEXT(NextStep) (source line 57)
+      - Depends on NextStep assigned Calendar.NEXT(NextStep) at line 57
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 568.InsertDimSelBuf
 
 IF condition: NewDescription = ''
-- Source: AllObjects.txt:3151543
+- Source: AllObjects.txt:49
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewDescription
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim.GET(NewCode)
-- Source: AllObjects.txt:3151544
+- Source: AllObjects.txt:50
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NewDescription = '') = True
     - Unresolved incoming values: NewCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Code
-- Source: AllObjects.txt:3151552
+- Source: AllObjects.txt:58
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 359.CopyAccountingPeriod
 
 IF condition: AccountingPeriod.NEXT = 0
-- Source: AllObjects.txt:2791371
+- Source: AllObjects.txt:98
 - Table field references:
   - AccountingPeriod.NEXT: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1880,38 +1880,38 @@ IF condition: AccountingPeriod.NEXT = 0
 ### Codeunit 41.MakeDateFilter
 
 IF condition: DateFilterText = ''
-- Source: AllObjects.txt:2761350
+- Source: AllObjects.txt:299
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - DateFilterText := DELCHR(DateFilterText,'<>') (source line 2761349)
-      - Depends on DateFilterText assigned DELCHR(DateFilterText,'<>') at line 2761349
+    - DateFilterText := DELCHR(DateFilterText,'<>') (source line 298)
+      - Depends on DateFilterText assigned DELCHR(DateFilterText,'<>') at line 298
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: StringPosition = 0
-- Source: AllObjects.txt:2761353
+- Source: AllObjects.txt:302
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True
-    - StringPosition := STRPOS(DateFilterText,'..') (source line 2761352)
+    - StringPosition := STRPOS(DateFilterText,'..') (source line 301)
       - Upstream DateFilterText has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False
-    - StringPosition := STRPOS(DateFilterText,'..') (source line 2761352)
+    - StringPosition := STRPOS(DateFilterText,'..') (source line 301)
       - Upstream DateFilterText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761355
+- Source: AllObjects.txt:304
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 2761354)
+    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 303)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False -> IF (StringPosition = 0) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 2761354)
+    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 303)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761357
+- Source: AllObjects.txt:306
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -1923,7 +1923,7 @@ IF condition: OK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date1 = Date2
-- Source: AllObjects.txt:2761358
+- Source: AllObjects.txt:307
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True
     - Unresolved incoming values: Date1, Date2
@@ -1935,25 +1935,25 @@ IF condition: Date1 = Date2
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761367
+- Source: AllObjects.txt:316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 3: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = False -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - 11 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761369
+- Source: AllObjects.txt:318
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -1965,25 +1965,25 @@ IF condition: OK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761376
+- Source: AllObjects.txt:325
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 3: IF (StringPosition = 0) = True -> IF (i <> 0) = False -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - 53 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761378
+- Source: AllObjects.txt:327
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -1997,7 +1997,7 @@ IF condition: OK
 ### Codeunit 9200.GetFormatString
 
 CASE condition: RoundingFactor
-- Source: AllObjects.txt:2972815
+- Source: AllObjects.txt:610
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

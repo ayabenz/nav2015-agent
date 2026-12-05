@@ -49,7 +49,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (NOT AllowInvDisc) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124792-3124794` — `ERROR(
+  - Evidence: `AllObjects.txt:755-757` — `ERROR(
           Text005,
           VendInvDisc.TABLECAPTION,FIELDCAPTION("Invoice Disc. Code"),"Invoice Disc. Code");`
 
@@ -67,9 +67,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF ("Prices Including VAT" XOR ReverseCaption) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124762` — `EXIT('2,1,' + FieldCaption);`
+  - Evidence: `AllObjects.txt:725` — `EXIT('2,1,' + FieldCaption);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124764` — `EXIT('2,0,' + FieldCaption);`
+  - Evidence: `AllObjects.txt:727` — `EXIT('2,0,' + FieldCaption);`
 
 ---
 
@@ -96,9 +96,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Denominator = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124800` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:763` — `EXIT(0);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124801` — `EXIT(ROUND(Numerator / Denominator * 10000,1));`
+  - Evidence: `AllObjects.txt:764` — `EXIT(ROUND(Numerator / Denominator * 10000,1));`
 
 ---
 
@@ -120,22 +120,22 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PrevNo = "No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124513` — `EXIT;`
+  - Evidence: `AllObjects.txt:476` — `EXIT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124523-3124524` — `FOR i := 1 TO 3 DO BEGIN
+  - Evidence: `AllObjects.txt:486-487` — `FOR i := 1 TO 3 DO BEGIN
         TempPurchLine.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124550` — `TempPurchLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:513` — `TempPurchLine.DELETEALL;`
 - **record_calculation** — IF (Vend.GET("Pay-to Vendor No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124566` — `Vend.CALCFIELDS("Balance (LCY)")`
+  - Evidence: `AllObjects.txt:529` — `Vend.CALCFIELDS("Balance (LCY)")`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124570` — `TempVATAmountLine1.MODIFYALL(Modified,FALSE);`
+  - Evidence: `AllObjects.txt:533` — `TempVATAmountLine1.MODIFYALL(Modified,FALSE);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124571` — `TempVATAmountLine2.MODIFYALL(Modified,FALSE);`
+  - Evidence: `AllObjects.txt:534` — `TempVATAmountLine2.MODIFYALL(Modified,FALSE);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124572` — `TempVATAmountLine3.MODIFYALL(Modified,FALSE);`
+  - Evidence: `AllObjects.txt:535` — `TempVATAmountLine3.MODIFYALL(Modified,FALSE);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124573` — `TempVATAmountLine4.MODIFYALL(Modified,FALSE);`
+  - Evidence: `AllObjects.txt:536` — `TempVATAmountLine4.MODIFYALL(Modified,FALSE);`
 
 ---
 
@@ -162,13 +162,13 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT (ModifiedIndexNo IN [1,2])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124657` — `EXIT;`
+  - Evidence: `AllObjects.txt:620` — `EXIT;`
 - **error** — IF (InvoicedLineExists) THEN → IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124661` — `ERROR('');`
+  - Evidence: `AllObjects.txt:624` — `ERROR('');`
 - **error** — IF (InvDiscBaseAmount = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124669` — `ERROR(Text003,TempVATAmountLine2.FIELDCAPTION("Inv. Disc. Base Amount"));`
+  - Evidence: `AllObjects.txt:632` — `ERROR(Text003,TempVATAmountLine2.FIELDCAPTION("Inv. Disc. Base Amount"));`
 - **error** — IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124672-3124675` — `ERROR(
+  - Evidence: `AllObjects.txt:635-638` — `ERROR(
           Text004,
           TotalPurchLine[ModifiedIndexNo].FIELDCAPTION("Inv. Discount Amount"),
           TempVATAmountLine2.FIELDCAPTION("Inv. Disc. Base Amount"));`
@@ -237,9 +237,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124783` — `VendInvDisc.SETRANGE(Code,InvDiscCode);`
+  - Evidence: `AllObjects.txt:746` — `VendInvDisc.SETRANGE(Code,InvDiscCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3124784` — `EXIT(VendInvDisc.FINDFIRST);`
+  - Evidence: `AllObjects.txt:747` — `EXIT(VendInvDisc.FINDFIRST);`
 
 ---
 
@@ -263,13 +263,13 @@
 **Source-level effects by branch**
 
 - **record_write** — IF (FromPurchLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819358` — `ToPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:959` — `ToPurchLine.INSERT;`
 - **record_lookup** — IF (FromPurchLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819361` — `PurchSetup.GET;`
+  - Evidence: `AllObjects.txt:962` — `PurchSetup.GET;`
 - **record_calculation** — IF (FromPurchLine.FIND('-')) THEN → IF (PurchSetup."Invoice Rounding") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819365` — `ToPurchLine.CALCSUMS("Prepmt. Amt. Incl. VAT");`
+  - Evidence: `AllObjects.txt:966` — `ToPurchLine.CALCSUMS("Prepmt. Amt. Incl. VAT");`
 - **record_lookup** — IF (FromPurchLine.FIND('-')) THEN → IF (PurchSetup."Invoice Rounding") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819367` — `ToPurchLine.FINDLAST;`
+  - Evidence: `AllObjects.txt:968` — `ToPurchLine.FINDLAST;`
 
 ---
 
@@ -302,11 +302,11 @@
 **Source-level effects by branch**
 
 - **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819758` — `ERROR(Text017,FIELDCAPTION("Prepayment %"));`
+  - Evidence: `AllObjects.txt:1359` — `ERROR(Text017,FIELDCAPTION("Prepayment %"));`
 - **error** — IF (TotalLineAmount = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819760` — `ERROR(Text013,NewTotalPrepmtAmount);`
+  - Evidence: `AllObjects.txt:1361` — `ERROR(Text013,NewTotalPrepmtAmount);`
 - **error** — IF (NOT (NewTotalPrepmtAmount IN [TotalPrepmtAmtInv ..TotalLineAmount])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819762` — `ERROR(Text016,TotalPrepmtAmtInv,TotalLineAmount);`
+  - Evidence: `AllObjects.txt:1363` — `ERROR(Text016,TotalPrepmtAmtInv,TotalLineAmount);`
 
 ---
 
@@ -350,9 +350,9 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3417260` — `NewVATAmountLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:180` — `NewVATAmountLine.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3417264` — `NewVATAmountLine.INSERT;`
+  - Evidence: `AllObjects.txt:184` — `NewVATAmountLine.INSERT;`
 
 ---
 
@@ -374,7 +374,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (CurrencyCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3417281` — `Currency.GET(CurrencyCode);`
+  - Evidence: `AllObjects.txt:201` — `Currency.GET(CurrencyCode);`
 
 ---
 
@@ -396,9 +396,9 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3417250` — `TempVATAmountLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:170` — `TempVATAmountLine.DELETEALL;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3417254` — `TempVATAmountLine.INSERT;`
+  - Evidence: `AllObjects.txt:174` — `TempVATAmountLine.INSERT;`
 
 ---
 
@@ -414,7 +414,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:63639` — `EXIT("Amount Including VAT");`
+  - Evidence: `AllObjects.txt:251` — `EXIT("Amount Including VAT");`
 
 ---
 
@@ -430,7 +430,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:63606` — `EXIT("Invoice Discount Amount");`
+  - Evidence: `AllObjects.txt:218` — `EXIT("Invoice Discount Amount");`
 
 ---
 
@@ -446,7 +446,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:63600` — `EXIT("VAT Amount");`
+  - Evidence: `AllObjects.txt:212` — `EXIT("VAT Amount");`
 
 ---
 
@@ -462,11 +462,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69830` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:184` — `EXIT(Amount);`
 - **exit** — IF ("Relational Currency Code" = '') ELSE → CASE (FixExchangeRateAmt) = "Fix Exchange Rate Amount"::Both → CASE ("Fix Exchange Rate Amount") = "Fix Exchange Rate Amount"::Both (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69884` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:238` — `EXIT(Amount);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69891` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:245` — `EXIT(Amount);`
 
 ---
 
@@ -490,21 +490,21 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (PurchHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27275` — `Currency.GET(PurchHeader."Currency Code");`
+  - Evidence: `AllObjects.txt:3916` — `Currency.GET(PurchHeader."Currency Code");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27277` — `VATAmountLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:3918` — `VATAmountLine.DELETEALL;`
 - **record_write** — IF (NOT VATAmountLine.GET(
                    "VAT Identifier","VAT Calculation Type","Tax Group Code","Use Tax","Line Amount" >= 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27302` — `VATAmountLine.INSERT;`
+  - Evidence: `AllObjects.txt:3943` — `VATAmountLine.INSERT;`
 - **record_write** — CASE (QtyType) = QtyType::General (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27317` — `VATAmountLine.MODIFY;`
+  - Evidence: `AllObjects.txt:3958` — `VATAmountLine.MODIFY;`
 - **record_write** — CASE (QtyType) = QtyType::Invoicing (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27363` — `VATAmountLine.MODIFY;`
+  - Evidence: `AllObjects.txt:4004` — `VATAmountLine.MODIFY;`
 - **record_write** — CASE (QtyType) = QtyType::Shipping (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27387` — `VATAmountLine.MODIFY;`
+  - Evidence: `AllObjects.txt:4028` — `VATAmountLine.MODIFY;`
 - **record_write** — IF (RoundingLineInserted AND (TotalVATAmount <> 0)) THEN → IF (VATAmountLine.GET(PurchLine."VAT Identifier",PurchLine."VAT Calculation Type",
              PurchLine."Tax Group Code",PurchLine."Use Tax",PurchLine."Line Amount" >= 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27523` — `VATAmountLine.MODIFY;`
+  - Evidence: `AllObjects.txt:4164` — `VATAmountLine.MODIFY;`
 
 ---
 
@@ -527,20 +527,20 @@
 **Source-level effects by branch**
 
 - **exit** — IF (QtyType = QtyType::Shipping) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27120` — `EXIT;`
+  - Evidence: `AllObjects.txt:3761` — `EXIT;`
 - **record_lookup** — IF (PurchHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27124` — `Currency.GET(PurchHeader."Currency Code");`
+  - Evidence: `AllObjects.txt:3765` — `Currency.GET(PurchHeader."Currency Code");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27126` — `TempVATAmountLineRemainder.DELETEALL;`
+  - Evidence: `AllObjects.txt:3767` — `TempVATAmountLineRemainder.DELETEALL;`
 - **record_lookup** — IF (FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27133-27135` — `REPEAT
+  - Evidence: `AllObjects.txt:3774-3776` — `REPEAT
             IF NOT ZeroAmountLine(QtyType) THEN BEGIN
               VATAmountLine.GET("VAT Identifier","VAT Calculation Type","Tax Group Code","Use Tax","Line Amount" >= 0);`
 - **record_write** — IF (VATAmountLine.Modified) THEN → IF (NOT TempVATAmountLineRemainder.GET(
                      "VAT Identifier","VAT Calculation Type","Tax Group Code","Use Tax","Line Amount" >= 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27142` — `TempVATAmountLineRemainder.INSERT;`
+  - Evidence: `AllObjects.txt:3783` — `TempVATAmountLineRemainder.INSERT;`
 - **record_write** — IF (VATAmountLine.Modified) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27256` — `TempVATAmountLineRemainder.MODIFY;`
+  - Evidence: `AllObjects.txt:3897` — `TempVATAmountLineRemainder.MODIFY;`
 
 ---
 
@@ -564,29 +564,29 @@
 
 - **exit** — IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR
          ((Amount = 0) AND (Quantity = 0))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797710` — `EXIT;`
+  - Evidence: `AllObjects.txt:46` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797719` — `TaxAreaLine.SETCURRENTKEY("Tax Area","Calculation Order");`
+  - Evidence: `AllObjects.txt:55` — `TaxAreaLine.SETCURRENTKEY("Tax Area","Calculation Order");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797720` — `TaxAreaLine.SETRANGE("Tax Area",TaxAreaCode);`
+  - Evidence: `AllObjects.txt:56` — `TaxAreaLine.SETRANGE("Tax Area",TaxAreaCode);`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797730` — `TaxDetail.RESET;`
+  - Evidence: `AllObjects.txt:66` — `TaxDetail.RESET;`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797731` — `TaxDetail.SETRANGE("Tax Jurisdiction Code",TaxAreaLine."Tax Jurisdiction Code");`
+  - Evidence: `AllObjects.txt:67` — `TaxDetail.SETRANGE("Tax Jurisdiction Code",TaxAreaLine."Tax Jurisdiction Code");`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (TaxGroupCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797733` — `TaxDetail.SETFILTER("Tax Group Code",'%1',TaxGroupCode)`
+  - Evidence: `AllObjects.txt:69` — `TaxDetail.SETFILTER("Tax Group Code",'%1',TaxGroupCode)`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (TaxGroupCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797735` — `TaxDetail.SETFILTER("Tax Group Code",'%1|%2','',TaxGroupCode);`
+  - Evidence: `AllObjects.txt:71` — `TaxDetail.SETFILTER("Tax Group Code",'%1|%2','',TaxGroupCode);`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (Date = 0D) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797737` — `TaxDetail.SETFILTER("Effective Date",'<=%1',WORKDATE)`
+  - Evidence: `AllObjects.txt:73` — `TaxDetail.SETFILTER("Effective Date",'<=%1',WORKDATE)`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (Date = 0D) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797739` — `TaxDetail.SETFILTER("Effective Date",'<=%1',Date);`
+  - Evidence: `AllObjects.txt:75` — `TaxDetail.SETFILTER("Effective Date",'<=%1',Date);`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797740` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Sales Tax");`
+  - Evidence: `AllObjects.txt:76` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Sales Tax");`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797758` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Excise Tax");`
+  - Evidence: `AllObjects.txt:94` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Excise Tax");`
 - **error** — IF (TaxAreaLine.FIND('+')) THEN → IF (TaxOnTaxCalculated AND CalculationOrderViolation) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797775-2797778` — `ERROR(
+  - Evidence: `AllObjects.txt:111-114` — `ERROR(
             Text000,
             TaxAreaLine.FIELDCAPTION("Calculation Order"),TaxArea.TABLECAPTION,TaxAreaLine."Tax Area",
             TaxDetail.FIELDCAPTION("Calculate Tax on Tax"),CalculationOrderViolation);`
@@ -613,29 +613,29 @@
 
 - **exit** — IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR
          ((Amount = 0) AND (Quantity = 0))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797804` — `EXIT;`
+  - Evidence: `AllObjects.txt:140` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797813` — `TaxAreaLine.SETCURRENTKEY("Tax Area","Calculation Order");`
+  - Evidence: `AllObjects.txt:149` — `TaxAreaLine.SETCURRENTKEY("Tax Area","Calculation Order");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797814` — `TaxAreaLine.SETRANGE("Tax Area",TaxAreaCode);`
+  - Evidence: `AllObjects.txt:150` — `TaxAreaLine.SETRANGE("Tax Area",TaxAreaCode);`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797828` — `TaxDetail.RESET;`
+  - Evidence: `AllObjects.txt:164` — `TaxDetail.RESET;`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797829` — `TaxDetail.SETRANGE("Tax Jurisdiction Code",TaxAreaLine."Tax Jurisdiction Code");`
+  - Evidence: `AllObjects.txt:165` — `TaxDetail.SETRANGE("Tax Jurisdiction Code",TaxAreaLine."Tax Jurisdiction Code");`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (TaxGroupCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797831` — `TaxDetail.SETFILTER("Tax Group Code",'%1',TaxGroupCode)`
+  - Evidence: `AllObjects.txt:167` — `TaxDetail.SETFILTER("Tax Group Code",'%1',TaxGroupCode)`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (TaxGroupCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797833` — `TaxDetail.SETFILTER("Tax Group Code",'%1|%2','',TaxGroupCode);`
+  - Evidence: `AllObjects.txt:169` — `TaxDetail.SETFILTER("Tax Group Code",'%1|%2','',TaxGroupCode);`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (Date = 0D) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797835` — `TaxDetail.SETFILTER("Effective Date",'<=%1',WORKDATE)`
+  - Evidence: `AllObjects.txt:171` — `TaxDetail.SETFILTER("Effective Date",'<=%1',WORKDATE)`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN → IF (Date = 0D) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797837` — `TaxDetail.SETFILTER("Effective Date",'<=%1',Date);`
+  - Evidence: `AllObjects.txt:173` — `TaxDetail.SETFILTER("Effective Date",'<=%1',Date);`
 - **record_filter** — IF (TaxAreaLine.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797838` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Sales Tax");`
+  - Evidence: `AllObjects.txt:174` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Sales Tax");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797930` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Excise Tax");`
+  - Evidence: `AllObjects.txt:266` — `TaxDetail.SETRANGE("Tax Type",TaxDetail."Tax Type"::"Excise Tax");`
 - **error** — IF (TaxOnTaxCalculated AND CalculationOrderViolation) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2797950-2797953` — `ERROR(
+  - Evidence: `AllObjects.txt:286-289` — `ERROR(
             Text000,
             TaxAreaLine.FIELDCAPTION("Calculation Order"),TaxArea.TABLECAPTION,TaxAreaLine."Tax Area",
             TaxDetail.FIELDCAPTION("Calculate Tax on Tax"),CalculationOrderViolation);`
@@ -672,14 +672,14 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819397-2819398` — `WITH PurchHeader DO BEGIN
+  - Evidence: `AllObjects.txt:998-999` — `WITH PurchHeader DO BEGIN
         TempPrepmtInvLineBuf.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819399` — `TempPrepmtInvLineBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:1000` — `TempPrepmtInvLineBuf.DELETEALL;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819400` — `PurchSetup.GET;`
+  - Evidence: `AllObjects.txt:1001` — `PurchSetup.GET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819402` — `PurchLine.SETRANGE("System-Created Entry",FALSE);`
+  - Evidence: `AllObjects.txt:1003` — `PurchLine.SETRANGE("System-Created Entry",FALSE);`
 
 ---
 
@@ -702,14 +702,14 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819165` — `VATAmountLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:766` — `VATAmountLine.DELETEALL;`
 - **record_write** — IF (NewAmount <> 0) THEN → IF (NOT VATAmountLine.GET(
                    "Prepayment VAT Identifier",
                    "Prepmt. VAT Calc. Type","Prepayment Tax Group Code",
                    FALSE,NewAmount >= 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819192` — `VATAmountLine.INSERT;`
+  - Evidence: `AllObjects.txt:793` — `VATAmountLine.INSERT;`
 - **record_write** — IF (NewAmount <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819200` — `VATAmountLine.MODIFY;`
+  - Evidence: `AllObjects.txt:801` — `VATAmountLine.MODIFY;`
 
 ---
 
@@ -725,11 +725,11 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819513` — `Currency.TESTFIELD("Invoice Rounding Precision");`
+  - Evidence: `AllObjects.txt:1114` — `Currency.TESTFIELD("Invoice Rounding Precision");`
 - **exit** — IF (InvoiceRoundingAmount = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819524` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:1125` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819545` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:1146` — `EXIT(TRUE);`
 
 ---
 
@@ -762,7 +762,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (PrepmtAmt <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819065-2819070` — `VATAmountLine.GET(
+  - Evidence: `AllObjects.txt:666-671` — `VATAmountLine.GET(
                 "Prepayment VAT Identifier",
                 "Prepmt. VAT Calc. Type",
                 "Prepayment Tax Group Code",
@@ -774,9 +774,9 @@
                      "Prepayment Tax Group Code",
                      FALSE,
                      PrepmtAmt >= 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819081` — `TempVATAmountLineRemainder.INSERT;`
+  - Evidence: `AllObjects.txt:682` — `TempVATAmountLineRemainder.INSERT;`
 - **record_write** — IF (PrepmtAmt <> 0) THEN → IF (VATAmountLine.Modified) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2819148` — `TempVATAmountLineRemainder.MODIFY;`
+  - Evidence: `AllObjects.txt:749` — `TempVATAmountLineRemainder.MODIFY;`
 
 ---
 
@@ -802,44 +802,44 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779273` — `EXIT;`
+  - Evidence: `AllObjects.txt:5257` — `EXIT;`
 - **record_lookup** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR
                  ("Gen. Prod. Posting Group" <> GenPostingSetup."Gen. Prod. Posting Group")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779322` — `GenPostingSetup.GET("Gen. Bus. Posting Group","Gen. Prod. Posting Group");`
+  - Evidence: `AllObjects.txt:5306` — `GenPostingSetup.GET("Gen. Bus. Posting Group","Gen. Prod. Posting Group");`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR
                  ("Gen. Prod. Posting Group" <> GenPostingSetup."Gen. Prod. Posting Group")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779323` — `GenPostingSetup.TESTFIELD("Purch. Prepayments Account");`
+  - Evidence: `AllObjects.txt:5307` — `GenPostingSetup.TESTFIELD("Purch. Prepayments Account");`
 - **record_lookup** — IF ("Prepmt Amt to Deduct" <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779325` — `GLAcc.GET(GenPostingSetup."Purch. Prepayments Account");`
+  - Evidence: `AllObjects.txt:5309` — `GLAcc.GET(GenPostingSetup."Purch. Prepayments Account");`
 - **record_filter** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (PurchHeader."Compress Prepayment") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779328` — `TempPrepmtPurchLine.SETRANGE("No.",GLAcc."No.");`
+  - Evidence: `AllObjects.txt:5312` — `TempPrepmtPurchLine.SETRANGE("No.",GLAcc."No.");`
 - **record_filter** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (PurchHeader."Compress Prepayment") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779329` — `TempPrepmtPurchLine.SETRANGE("Job No.","Job No.");`
+  - Evidence: `AllObjects.txt:5313` — `TempPrepmtPurchLine.SETRANGE("Job No.","Job No.");`
 - **record_filter** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (PurchHeader."Compress Prepayment") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779330` — `TempPrepmtPurchLine.SETRANGE("Dimension Set ID","Dimension Set ID");`
+  - Evidence: `AllObjects.txt:5314` — `TempPrepmtPurchLine.SETRANGE("Dimension Set ID","Dimension Set ID");`
 - **record_lookup** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (PurchHeader."Compress Prepayment") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779331` — `TempLineFound := TempPrepmtPurchLine.FINDFIRST;`
+  - Evidence: `AllObjects.txt:5315` — `TempLineFound := TempPrepmtPurchLine.FINDFIRST;`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779338-2779339` — `TempPrepmtPurchLine.VALIDATE(
+  - Evidence: `AllObjects.txt:5322-5323` — `TempPrepmtPurchLine.VALIDATE(
                   "Direct Unit Cost",TempPrepmtPurchLine."Direct Unit Cost" + "Prepmt Amt to Deduct");`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779340` — `TempPrepmtPurchLine.VALIDATE("VAT Difference",VATDifference - "Prepmt VAT Diff. to Deduct");`
+  - Evidence: `AllObjects.txt:5324` — `TempPrepmtPurchLine.VALIDATE("VAT Difference",VATDifference - "Prepmt VAT Diff. to Deduct");`
 - **record_write** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779344` — `TempPrepmtPurchLine.MODIFY;`
+  - Evidence: `AllObjects.txt:5328` — `TempPrepmtPurchLine.MODIFY;`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) ELSE → IF (CompleteFunctionality) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779352` — `TempPrepmtPurchLine.VALIDATE(Type,TempPrepmtPurchLine.Type::"G/L Account")`
+  - Evidence: `AllObjects.txt:5336` — `TempPrepmtPurchLine.VALIDATE(Type,TempPrepmtPurchLine.Type::"G/L Account")`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779355` — `TempPrepmtPurchLine.VALIDATE("No.",GenPostingSetup."Purch. Prepayments Account");`
+  - Evidence: `AllObjects.txt:5339` — `TempPrepmtPurchLine.VALIDATE("No.",GenPostingSetup."Purch. Prepayments Account");`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779356` — `TempPrepmtPurchLine.VALIDATE(Quantity,-1);`
+  - Evidence: `AllObjects.txt:5340` — `TempPrepmtPurchLine.VALIDATE(Quantity,-1);`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779360` — `TempPrepmtPurchLine.VALIDATE("Direct Unit Cost","Prepmt Amt to Deduct");`
+  - Evidence: `AllObjects.txt:5344` — `TempPrepmtPurchLine.VALIDATE("Direct Unit Cost","Prepmt Amt to Deduct");`
 - **record_validation** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779361` — `TempPrepmtPurchLine.VALIDATE("VAT Difference",-"Prepmt VAT Diff. to Deduct");`
+  - Evidence: `AllObjects.txt:5345` — `TempPrepmtPurchLine.VALIDATE("VAT Difference",-"Prepmt VAT Diff. to Deduct");`
 - **record_write** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779373` — `TempPrepmtPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:5357` — `TempPrepmtPurchLine.INSERT;`
 - **record_write** — IF ("Prepmt Amt to Deduct" <> 0) THEN → IF (TempLineFound) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779386` — `TempPrepmtPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:5370` — `TempPrepmtPurchLine.INSERT;`
 
 ---
 
@@ -861,9 +861,9 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779710` — `MergedPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:5694` — `MergedPurchLine.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2779719` — `MergedPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:5703` — `MergedPurchLine.INSERT;`
 
 ---
 
@@ -887,15 +887,15 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2777819` — `TempVATAmountLineRemainder.DELETEALL;`
+  - Evidence: `AllObjects.txt:3803` — `TempVATAmountLineRemainder.DELETEALL;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2777823` — `PurchSetup.GET;`
+  - Evidence: `AllObjects.txt:3807` — `PurchSetup.GET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2777825` — `OldPurchLine.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:3809` — `OldPurchLine.SETRANGE("Document Type","Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2777826` — `OldPurchLine.SETRANGE("Document No.","No.");`
+  - Evidence: `AllObjects.txt:3810` — `OldPurchLine.SETRANGE("Document No.","No.");`
 - **record_write** — IF (InsertPurchLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2777859` — `NewPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:3843` — `NewPurchLine.INSERT;`
 
 ---
 
@@ -933,9 +933,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (ABS(QtyHandled) < ABS(QtyToHandle)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27792` — `EXIT(QtyHandled);`
+  - Evidence: `AllObjects.txt:4433` — `EXIT(QtyHandled);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27794` — `EXIT(QtyToHandle);`
+  - Evidence: `AllObjects.txt:4435` — `EXIT(QtyToHandle);`
 
 ---
 
@@ -951,9 +951,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF ("Line Discount %" = 100) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27884` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:4525` — `EXIT(0);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:27889` — `EXIT(LineAmount - LineDiscAmount);`
+  - Evidence: `AllObjects.txt:4530` — `EXIT(LineAmount - LineDiscAmount);`
 
 ---
 
@@ -976,9 +976,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (PurchSetup."Invoice Rounding") THEN → IF (Vendor.GET(PurchHeader."Pay-to Vendor No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:28138` — `VendorPostingGroup.GET(Vendor."Vendor Posting Group");`
+  - Evidence: `AllObjects.txt:4779` — `VendorPostingGroup.GET(Vendor."Vendor Posting Group");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:28140` — `EXIT(VendorPostingGroup."Invoice Rounding Account");`
+  - Evidence: `AllObjects.txt:4781` — `EXIT(VendorPostingGroup."Invoice Rounding Account");`
 
 ---
 
@@ -1023,33 +1023,33 @@
 **Source-level effects by branch**
 
 - **error** — IF (ABS("Quantity Invoiced") > ABS(("Qty. Assigned" + "Qty. to Assign"))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26899` — `ERROR(Text032,FIELDCAPTION("Quantity Invoiced"),FIELDCAPTION("Qty. Assigned"),FIELDCAPTION("Qty. to Assign"));`
+  - Evidence: `AllObjects.txt:3540` — `ERROR(Text032,FIELDCAPTION("Quantity Invoiced"),FIELDCAPTION("Qty. Assigned"),FIELDCAPTION("Qty. to Assign"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26901` — `ItemChargeAssgntPurch.RESET;`
+  - Evidence: `AllObjects.txt:3542` — `ItemChargeAssgntPurch.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26902` — `ItemChargeAssgntPurch.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:3543` — `ItemChargeAssgntPurch.SETRANGE("Document Type","Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26903` — `ItemChargeAssgntPurch.SETRANGE("Document No.","Document No.");`
+  - Evidence: `AllObjects.txt:3544` — `ItemChargeAssgntPurch.SETRANGE("Document No.","Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26904` — `ItemChargeAssgntPurch.SETRANGE("Document Line No.","Line No.");`
+  - Evidence: `AllObjects.txt:3545` — `ItemChargeAssgntPurch.SETRANGE("Document Line No.","Line No.");`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26905` — `ItemChargeAssgntPurch.CALCSUMS("Qty. to Assign");`
+  - Evidence: `AllObjects.txt:3546` — `ItemChargeAssgntPurch.CALCSUMS("Qty. to Assign");`
 - **record_filter** — IF ((CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26908` — `ItemChargeAssgntPurch.SETFILTER("Qty. Assigned",'<>0');`
+  - Evidence: `AllObjects.txt:3549` — `ItemChargeAssgntPurch.SETFILTER("Qty. Assigned",'<>0');`
 - **error** — IF ((CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")) THEN → IF (ItemChargeAssgntPurch.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26910-26911` — `ERROR(Text022,
+  - Evidence: `AllObjects.txt:3551-3552` — `ERROR(Text022,
             FIELDCAPTION("Unit Cost"));`
 - **record_filter** — IF ((CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26912` — `ItemChargeAssgntPurch.SETRANGE("Qty. Assigned");`
+  - Evidence: `AllObjects.txt:3553` — `ItemChargeAssgntPurch.SETRANGE("Qty. Assigned");`
 - **record_filter** — IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26916` — `ItemChargeAssgntPurch.SETFILTER("Qty. Assigned",'<>0');`
+  - Evidence: `AllObjects.txt:3557` — `ItemChargeAssgntPurch.SETFILTER("Qty. Assigned",'<>0');`
 - **error** — IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) THEN → IF (ItemChargeAssgntPurch.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26918-26919` — `ERROR(Text022,
+  - Evidence: `AllObjects.txt:3559-3560` — `ERROR(Text022,
             FIELDCAPTION(Quantity));`
 - **record_filter** — IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26920` — `ItemChargeAssgntPurch.SETRANGE("Qty. Assigned");`
+  - Evidence: `AllObjects.txt:3561` — `ItemChargeAssgntPurch.SETRANGE("Qty. Assigned");`
 - **record_write** — IF (ItemChargeAssgntPurch.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26945` — `ItemChargeAssgntPurch.MODIFY;`
+  - Evidence: `AllObjects.txt:3586` — `ItemChargeAssgntPurch.MODIFY;`
 
 ---
 
@@ -1065,11 +1065,11 @@
 **Source-level effects by branch**
 
 - **record_validation** — IF (PurchHeader."Currency Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26350` — `PurchHeader.TESTFIELD("Currency Factor");`
+  - Evidence: `AllObjects.txt:2991` — `PurchHeader.TESTFIELD("Currency Factor");`
 - **record_validation** — IF (PurchHeader."Currency Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26370` — `Currency.TESTFIELD("Unit-Amount Rounding Precision");`
+  - Evidence: `AllObjects.txt:3011` — `Currency.TESTFIELD("Unit-Amount Rounding Precision");`
 - **record_validation** — IF (JobTaskIsSet AND NOT UpdateFromVAT AND NOT "Prepayment Line") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:26377` — `JobJnlLine.VALIDATE("Unit Cost (LCY)","Unit Cost (LCY)");`
+  - Evidence: `AllObjects.txt:3018` — `JobJnlLine.VALIDATE("Unit Cost (LCY)","Unit Cost (LCY)");`
 
 ---
 
@@ -1085,15 +1085,15 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Type = Type::" ") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:28091` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:4732` — `EXIT(TRUE);`
 - **exit** — IF (Quantity = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:28093` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:4734` — `EXIT(TRUE);`
 - **exit** — IF ("Direct Unit Cost" = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:28095` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:4736` — `EXIT(TRUE);`
 - **exit** — IF (QtyType = QtyType::Invoicing) THEN → IF ("Qty. to Invoice" = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:28098` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:4739` — `EXIT(TRUE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:28099` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:4740` — `EXIT(FALSE);`
 
 ---
 
@@ -1126,7 +1126,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:386` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:324` — `GLSetup.GET;`
 
 ---
 
@@ -1142,11 +1142,11 @@
 **Source-level effects by branch**
 
 - **exit** — CASE ("VAT Rounding Type") = "VAT Rounding Type"::Nearest (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:415` — `EXIT('=');`
+  - Evidence: `AllObjects.txt:353` — `EXIT('=');`
 - **exit** — CASE ("VAT Rounding Type") = "VAT Rounding Type"::Up (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:417` — `EXIT('>');`
+  - Evidence: `AllObjects.txt:355` — `EXIT('>');`
 - **exit** — CASE ("VAT Rounding Type") = "VAT Rounding Type"::Down (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:419` — `EXIT('<');`
+  - Evidence: `AllObjects.txt:357` — `EXIT('<');`
 
 ---
 
@@ -1155,7 +1155,7 @@
 ### Page 403.CheckAllowInvDisc
 
 IF condition: NOT AllowInvDisc
-- Source: AllObjects.txt:3124791
+- Source: AllObjects.txt:754
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AllowInvDisc
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1163,7 +1163,7 @@ IF condition: NOT AllowInvDisc
 ### Page 403.GetCaptionClass
 
 IF condition: "Prices Including VAT" XOR ReverseCaption
-- Source: AllObjects.txt:3124761
+- Source: AllObjects.txt:724
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1173,12 +1173,12 @@ IF condition: "Prices Including VAT" XOR ReverseCaption
 ### Page 403.GetVATSpecification
 
 CASE condition: QtyType
-- Source: AllObjects.txt:3124614
+- Source: AllObjects.txt:577
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempVATAmountLine1.GetAnyLineModified
-- Source: AllObjects.txt:3124618
+- Source: AllObjects.txt:581
 - Table field references:
   - TempVATAmountLine1.GetAnyLineModified: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1187,7 +1187,7 @@ IF condition: TempVATAmountLine1.GetAnyLineModified
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempVATAmountLine2.GetAnyLineModified
-- Source: AllObjects.txt:3124624
+- Source: AllObjects.txt:587
 - Table field references:
   - TempVATAmountLine2.GetAnyLineModified: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1198,7 +1198,7 @@ IF condition: TempVATAmountLine2.GetAnyLineModified
 ### Page 403.Pct
 
 IF condition: Denominator = 0
-- Source: AllObjects.txt:3124799
+- Source: AllObjects.txt:762
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Denominator
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1206,7 +1206,7 @@ IF condition: Denominator = 0
 ### Page 403.RefreshOnAfterGetRecord
 
 IF condition: PrevNo = "No."
-- Source: AllObjects.txt:3124512
+- Source: AllObjects.txt:475
 - Table field references:
   - Rec -> Table 38 (Purchase Header).No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1214,12 +1214,12 @@ IF condition: PrevNo = "No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: i
-- Source: AllObjects.txt:3124529
+- Source: AllObjects.txt:492
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prices Including VAT"
-- Source: AllObjects.txt:3124541
+- Source: AllObjects.txt:504
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1230,7 +1230,7 @@ IF condition: "Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prices Including VAT"
-- Source: AllObjects.txt:3124559
+- Source: AllObjects.txt:522
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1241,7 +1241,7 @@ IF condition: "Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Vend.GET("Pay-to Vendor No.")
-- Source: AllObjects.txt:3124565
+- Source: AllObjects.txt:528
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Pay-to Vendor No. [Field 4, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1254,14 +1254,14 @@ IF condition: Vend.GET("Pay-to Vendor No.")
 ### Page 403.UpdateHeaderInfo
 
 IF condition: "Prices Including VAT"
-- Source: AllObjects.txt:3124588
+- Source: AllObjects.txt:551
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prices Including VAT"
-- Source: AllObjects.txt:3124596
+- Source: AllObjects.txt:559
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1270,7 +1270,7 @@ IF condition: "Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Currency Code" <> ''
-- Source: AllObjects.txt:3124600
+- Source: AllObjects.txt:563
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1281,7 +1281,7 @@ IF condition: "Currency Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Posting Date" = 0D
-- Source: AllObjects.txt:3124601
+- Source: AllObjects.txt:564
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Posting Date [Field 20, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1294,13 +1294,13 @@ IF condition: "Posting Date" = 0D
 ### Page 403.UpdateInvDiscAmount
 
 IF condition: NOT (ModifiedIndexNo IN [1,2])
-- Source: AllObjects.txt:3124656
+- Source: AllObjects.txt:619
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ModifiedIndexNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InvoicedLineExists
-- Source: AllObjects.txt:3124659
+- Source: AllObjects.txt:622
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT (ModifiedIndexNo IN [1,2])) = True
     - Unresolved incoming values: InvoicedLineExists
@@ -1309,7 +1309,7 @@ IF condition: InvoicedLineExists
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CONFIRM(UpdateInvDiscountQst,FALSE)
-- Source: AllObjects.txt:3124660
+- Source: AllObjects.txt:623
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT (ModifiedIndexNo IN [1,2])) = True -> IF (InvoicedLineExists) = True
     - Unresolved incoming values: UpdateInvDiscountQst
@@ -1318,7 +1318,7 @@ IF condition: NOT CONFIRM(UpdateInvDiscountQst,FALSE)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifiedIndexNo = 1
-- Source: AllObjects.txt:3124663
+- Source: AllObjects.txt:626
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT (ModifiedIndexNo IN [1,2])) = True -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True
     - Unresolved incoming values: ModifiedIndexNo
@@ -1330,19 +1330,19 @@ IF condition: ModifiedIndexNo = 1
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InvDiscBaseAmount = 0
-- Source: AllObjects.txt:3124668
+- Source: AllObjects.txt:631
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT (ModifiedIndexNo IN [1,2])) = True -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True
-    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124664)
+    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 627)
   - Incoming path 2: IF (NOT (ModifiedIndexNo IN [1,2])) = False -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True
-    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124664)
+    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 627)
   - Incoming path 3: IF (NOT (ModifiedIndexNo IN [1,2])) = True -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = False -> IF (ModifiedIndexNo = 1) = True
-    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124664)
+    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 627)
   - 9 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1
-- Source: AllObjects.txt:3124671
+- Source: AllObjects.txt:634
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT (ModifiedIndexNo IN [1,2])) = True -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True
     - Unresolved incoming values: TotalPurchLine, ModifiedIndexNo, InvDiscBaseAmount
@@ -1354,40 +1354,40 @@ IF condition: TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBa
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ModifiedIndexNo = 2) AND PartialInvoicing
-- Source: AllObjects.txt:3124681
+- Source: AllObjects.txt:644
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT (ModifiedIndexNo IN [1,2])) = True -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) = True
-    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 3124677)
+    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 640)
       - Upstream TotalPurchLine has no tracked assignment on this path
     - Unresolved incoming values: ModifiedIndexNo
   - Incoming path 2: IF (NOT (ModifiedIndexNo IN [1,2])) = False -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) = True
-    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 3124677)
+    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 640)
       - Upstream TotalPurchLine has no tracked assignment on this path
     - Unresolved incoming values: ModifiedIndexNo
   - Incoming path 3: IF (NOT (ModifiedIndexNo IN [1,2])) = True -> IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = False -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) = True
-    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 3124677)
+    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 640)
       - Upstream TotalPurchLine has no tracked assignment on this path
     - Unresolved incoming values: ModifiedIndexNo
   - 45 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT PartialInvoicing
-- Source: AllObjects.txt:3124686
+- Source: AllObjects.txt:649
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) = True -> IF ((ModifiedIndexNo = 2) AND PartialInvoicing) = True
-    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 3124677)
+    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 640)
       - Upstream TotalPurchLine has no tracked assignment on this path
   - Incoming path 2: IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) = True -> IF ((ModifiedIndexNo = 2) AND PartialInvoicing) = True
-    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 3124677)
+    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 640)
       - Upstream TotalPurchLine has no tracked assignment on this path
   - Incoming path 3: IF (InvoicedLineExists) = True -> IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = False -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) = True -> IF ((ModifiedIndexNo = 2) AND PartialInvoicing) = True
-    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 3124677)
+    - PartialInvoicing := (TotalPurchLine[1]."Line Amount" <> TotalPurchLine[2]."Line Amount") (source line 640)
       - Upstream TotalPurchLine has no tracked assignment on this path
   - 93 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifiedIndexNo = 1
-- Source: AllObjects.txt:3124687
+- Source: AllObjects.txt:650
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT CONFIRM(UpdateInvDiscountQst,FALSE)) = True -> IF (ModifiedIndexNo = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> IF (TotalPurchLine[ModifiedIndexNo]."Inv. Discount Amount" / InvDiscBaseAmount > 1) = True -> IF ((ModifiedIndexNo = 2) AND PartialInvoicing) = True -> IF (NOT PartialInvoicing) = True
     - Unresolved incoming values: ModifiedIndexNo
@@ -1399,7 +1399,7 @@ IF condition: ModifiedIndexNo = 1
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (i = 2) AND PartialInvoicing
-- Source: AllObjects.txt:3124702
+- Source: AllObjects.txt:665
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: i, PartialInvoicing
@@ -1411,7 +1411,7 @@ IF condition: (i = 2) AND PartialInvoicing
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IndexNo[i] = 1
-- Source: AllObjects.txt:3124703
+- Source: AllObjects.txt:666
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF ((i = 2) AND PartialInvoicing) = True
     - Unresolved incoming values: IndexNo, i
@@ -1423,31 +1423,31 @@ IF condition: IndexNo[i] = 1
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InvDiscBaseAmount = 0
-- Source: AllObjects.txt:3124705
+- Source: AllObjects.txt:668
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF ((i = 2) AND PartialInvoicing) = True -> IF (IndexNo[i] = 1) = True
-    - InvDiscBaseAmount := TempVATAmountLine2.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124704)
+    - InvDiscBaseAmount := TempVATAmountLine2.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 667)
   - Incoming path 2: CASE  -> CASE  -> IF ((i = 2) AND PartialInvoicing) = True -> IF (IndexNo[i] = 1) = True
-    - InvDiscBaseAmount := TempVATAmountLine2.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124704)
+    - InvDiscBaseAmount := TempVATAmountLine2.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 667)
   - Incoming path 3: CASE  -> CASE  -> IF ((i = 2) AND PartialInvoicing) = True -> IF (IndexNo[i] = 1) = True
-    - InvDiscBaseAmount := TempVATAmountLine2.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124704)
+    - InvDiscBaseAmount := TempVATAmountLine2.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 667)
   - 93 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InvDiscBaseAmount = 0
-- Source: AllObjects.txt:3124714
+- Source: AllObjects.txt:677
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF ((i = 2) AND PartialInvoicing) = True -> IF (IndexNo[i] = 1) = False
-    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124713)
+    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 676)
   - Incoming path 2: CASE  -> CASE  -> IF ((i = 2) AND PartialInvoicing) = True -> IF (IndexNo[i] = 1) = False
-    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124713)
+    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 676)
   - Incoming path 3: CASE  -> CASE  -> IF ((i = 2) AND PartialInvoicing) = True -> IF (IndexNo[i] = 1) = False
-    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 3124713)
+    - InvDiscBaseAmount := TempVATAmountLine1.GetTotalInvDiscBaseAmount(FALSE,"Currency Code") (source line 676)
   - 93 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ModifiedIndexNo = 1
-- Source: AllObjects.txt:3124727
+- Source: AllObjects.txt:690
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((i = 2) AND PartialInvoicing) = True -> IF (IndexNo[i] = 1) = True -> IF (InvDiscBaseAmount = 0) = True -> CASE  -> CASE  -> CASE 
     - Unresolved incoming values: ModifiedIndexNo
@@ -1461,7 +1461,7 @@ IF condition: ModifiedIndexNo = 1
 ### Page 403.UpdatePrepmtAmount
 
 IF condition: "Prices Including VAT"
-- Source: AllObjects.txt:3124751
+- Source: AllObjects.txt:714
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1470,7 +1470,7 @@ IF condition: "Prices Including VAT"
 ### Page 403.UpdateTotalAmount
 
 IF condition: "Prices Including VAT"
-- Source: AllObjects.txt:3124637
+- Source: AllObjects.txt:600
 - Table field references:
   - Rec -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1479,7 +1479,7 @@ IF condition: "Prices Including VAT"
 ### Page 403.UpdateVATOnPurchLines
 
 IF condition: TempVATAmountLine1.GetAnyLineModified
-- Source: AllObjects.txt:3124772
+- Source: AllObjects.txt:735
 - Table field references:
   - TempVATAmountLine1.GetAnyLineModified: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1487,7 +1487,7 @@ IF condition: TempVATAmountLine1.GetAnyLineModified
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempVATAmountLine2.GetAnyLineModified
-- Source: AllObjects.txt:3124774
+- Source: AllObjects.txt:737
 - Table field references:
   - TempVATAmountLine2.GetAnyLineModified: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1500,12 +1500,12 @@ IF condition: TempVATAmountLine2.GetAnyLineModified
 ### Codeunit 444.GetPurchLines
 
 IF condition: FromPurchLine.FIND('-')
-- Source: AllObjects.txt:2819355
+- Source: AllObjects.txt:956
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchSetup."Invoice Rounding"
-- Source: AllObjects.txt:2819362
+- Source: AllObjects.txt:963
 - Table field references:
   - PurchSetup -> Table 312 (Purchases & Payables Setup).Invoice Rounding [Field 7, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1514,16 +1514,16 @@ IF condition: PurchSetup."Invoice Rounding"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InitInvoiceRoundingLine(PurchHeader,TotalAmt,InvRoundingPurchLine)
-- Source: AllObjects.txt:2819368
+- Source: AllObjects.txt:969
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromPurchLine.FIND('-')) = True -> IF (PurchSetup."Invoice Rounding") = True
-    - TotalAmt := ToPurchLine."Prepmt. Amt. Incl. VAT" (source line 2819366)
+    - TotalAmt := ToPurchLine."Prepmt. Amt. Incl. VAT" (source line 967)
       - Upstream ToPurchLine."Prepmt. Amt. Incl. VAT" has no tracked assignment on this path
     - Unresolved incoming values: PurchHeader, InvRoundingPurchLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DocumentType <> DocumentType::"Credit Memo"
-- Source: AllObjects.txt:2819374
+- Source: AllObjects.txt:975
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromPurchLine.FIND('-')) = True -> IF (PurchSetup."Invoice Rounding") = True -> IF (InitInvoiceRoundingLine(PurchHeader,TotalAmt,InvRoundingPurchLine)) = True
     - Unresolved incoming values: DocumentType
@@ -1534,12 +1534,12 @@ IF condition: DocumentType <> DocumentType::"Credit Memo"
 ### Codeunit 444.SumPrepmt
 
 IF condition: PrepmtInvBuf.FIND('-')
-- Source: AllObjects.txt:2819329
+- Source: AllObjects.txt:930
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PrepmtInvBuf."VAT %" <> PrevVATPct
-- Source: AllObjects.txt:2819333
+- Source: AllObjects.txt:934
 - Table field references:
   - PrepmtInvBuf -> Table 461 (Prepayment Inv. Line Buffer).VAT % [Field 16, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1548,12 +1548,12 @@ IF condition: PrepmtInvBuf."VAT %" <> PrevVATPct
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DifVATPct OR (PrepmtInvBuf."VAT %" = 0)
-- Source: AllObjects.txt:2819339
+- Source: AllObjects.txt:940
 - Table field references:
   - PrepmtInvBuf -> Table 461 (Prepayment Inv. Line Buffer).VAT % [Field 16, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PrepmtInvBuf.FIND('-')) = True -> IF (PrepmtInvBuf."VAT %" <> PrevVATPct) = True
-    - DifVATPct := TRUE (source line 2819334)
+    - DifVATPct := TRUE (source line 935)
     - Unresolved incoming values: PrepmtInvBuf."VAT %"
   - Incoming path 2: IF (PrepmtInvBuf.FIND('-')) = True -> IF (PrepmtInvBuf."VAT %" <> PrevVATPct) = False
     - Unresolved incoming values: DifVATPct, PrepmtInvBuf."VAT %"
@@ -1564,12 +1564,12 @@ IF condition: DifVATPct OR (PrepmtInvBuf."VAT %" = 0)
 ### Codeunit 444.UpdatePrepmtAmountOnPurchLines
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2819751
+- Source: AllObjects.txt:1352
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TotalLineAmount = 0
-- Source: AllObjects.txt:2819759
+- Source: AllObjects.txt:1360
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True
     - Unresolved incoming values: TotalLineAmount
@@ -1578,7 +1578,7 @@ IF condition: TotalLineAmount = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (NewTotalPrepmtAmount IN [TotalPrepmtAmtInv ..TotalLineAmount])
-- Source: AllObjects.txt:2819761
+- Source: AllObjects.txt:1362
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (TotalLineAmount = 0) = True
     - Unresolved incoming values: NewTotalPrepmtAmount, TotalPrepmtAmtInv
@@ -1590,7 +1590,7 @@ IF condition: NOT (NewTotalPrepmtAmount IN [TotalPrepmtAmtInv ..TotalLineAmount]
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2819763
+- Source: AllObjects.txt:1364
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (TotalLineAmount = 0) = True -> IF (NOT (NewTotalPrepmtAmount IN [TotalPrepmtAmtInv ..TotalLineAmount])) = True
   - Incoming path 2: IF (FIND('-')) = False -> IF (TotalLineAmount = 0) = True -> IF (NOT (NewTotalPrepmtAmount IN [TotalPrepmtAmtInv ..TotalLineAmount])) = True
@@ -1601,7 +1601,7 @@ IF condition: FIND('-')
 ### Codeunit 90.GetPurchLines
 
 IF condition: QtyType = QtyType::Invoicing
-- Source: AllObjects.txt:2777780
+- Source: AllObjects.txt:3764
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: QtyType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1609,7 +1609,7 @@ IF condition: QtyType = QtyType::Invoicing
 ### Codeunit 90.SumPurchLinesTemp
 
 IF condition: TotalPurchLine."VAT %" = 0
-- Source: AllObjects.txt:2777805
+- Source: AllObjects.txt:3789
 - Table field references:
   - TotalPurchLine -> Table 39 (Purchase Line).VAT % [Field 25, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1619,36 +1619,36 @@ IF condition: TotalPurchLine."VAT %" = 0
 ### Page 9401.GetTempVATAmountLine
 
 IF condition: TempVATAmountLine.FIND('-')
-- Source: AllObjects.txt:3417261
+- Source: AllObjects.txt:181
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 9401.InitGlobals
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:3417278
+- Source: AllObjects.txt:198
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - CurrencyCode := NewCurrencyCode (source line 3417270)
+    - CurrencyCode := NewCurrencyCode (source line 190)
       - Upstream NewCurrencyCode has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 9401.SetTempVATAmountLine
 
 IF condition: NewVATAmountLine.FIND('-')
-- Source: AllObjects.txt:3417251
+- Source: AllObjects.txt:171
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.ExchangeAmtFCYToLCY
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:69829
+- Source: AllObjects.txt:183
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69832
+- Source: AllObjects.txt:186
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
     - Unresolved incoming values: UseAdjmtAmounts
@@ -1657,7 +1657,7 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Relational Currency Code" = ''
-- Source: AllObjects.txt:69841
+- Source: AllObjects.txt:195
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True
@@ -1666,7 +1666,7 @@ IF condition: "Relational Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
-- Source: AllObjects.txt:69842
+- Source: AllObjects.txt:196
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = True
@@ -1675,7 +1675,7 @@ IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69852
+- Source: AllObjects.txt:206
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = False
     - Unresolved incoming values: UseAdjmtAmounts
@@ -1687,19 +1687,19 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FixExchangeRateAmt
-- Source: AllObjects.txt:69861
+- Source: AllObjects.txt:215
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Fix Exchange Rate Amount"
-- Source: AllObjects.txt:69871
+- Source: AllObjects.txt:225
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 39.CalcVATAmountLines
 
 IF condition: PurchHeader."Currency Code" = ''
-- Source: AllObjects.txt:27272
+- Source: AllObjects.txt:3913
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1707,7 +1707,7 @@ IF condition: PurchHeader."Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FINDSET
-- Source: AllObjects.txt:27282
+- Source: AllObjects.txt:3923
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = True
     - Unresolved incoming values: FINDSET
@@ -1716,7 +1716,7 @@ IF condition: FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calculation Type"::"Sales Tax"]
-- Source: AllObjects.txt:27287
+- Source: AllObjects.txt:3928
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True
   - Incoming path 2: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = True
@@ -1725,7 +1725,7 @@ IF condition: "VAT Calculation Type" IN                  ["VAT Calculation Type"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code","Use Tax","Line Amount" >= 0)
-- Source: AllObjects.txt:27291
+- Source: AllObjects.txt:3932
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True
   - Incoming path 2: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True
@@ -1734,42 +1734,42 @@ IF condition: NOT VATAmountLine.GET(                    "VAT Identifier","VAT Ca
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: QtyType
-- Source: AllObjects.txt:27304
+- Source: AllObjects.txt:3945
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Allow Invoice Disc."
-- Source: AllObjects.txt:27309
+- Source: AllObjects.txt:3950
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::General)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prepayment Line"
-- Source: AllObjects.txt:27315
+- Source: AllObjects.txt:3956
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = True
   - Incoming path 2: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::General) -> IF ("Allow Invoice Disc.") = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: TRUE
-- Source: AllObjects.txt:27321
+- Source: AllObjects.txt:3962
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Receipt No." = ''
-- Source: AllObjects.txt:27324
+- Source: AllObjects.txt:3965
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                …
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Return Shipment No." = ''
-- Source: AllObjects.txt:27334
+- Source: AllObjects.txt:3975
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) AND …
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Allow Invoice Disc."
-- Source: AllObjects.txt:27350
+- Source: AllObjects.txt:3991
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Receipt No." = '') = True
   - Incoming path 2: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Receipt No." = '') = False
@@ -1778,7 +1778,7 @@ IF condition: "Allow Invoice Disc."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Invoice Discount Calculation" <> PurchHeader."Invoice Discount Calculation"::Amount
-- Source: AllObjects.txt:27353
+- Source: AllObjects.txt:3994
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Invoice Discount Calculation [Field 121, Option]
 - Option member: Invoice Discount Calculation::Amount - unverified; allowed values: None, %, Amoun
@@ -1793,7 +1793,7 @@ IF condition: PurchHeader."Invoice Discount Calculation" <> PurchHeader."Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prepayment Line"
-- Source: AllObjects.txt:27361
+- Source: AllObjects.txt:4002
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Receipt No." = '') = True -> IF ("Allow Invoice Disc.") = True -> IF (PurchHeader."Invoice Discount Calculation" <> PurchHeader."Invoice Discount Calculation"::Amount) = True
   - Incoming path 2: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Invoicing) -> CASE TRUE IN (("Document Type" IN ["Document Type"::Order,"Document Type"::Invoice]) AND                … -> IF ("Receipt No." = '') = False -> IF ("Allow Invoice Disc.") = True -> IF (PurchHeader."Invoice Discount Calculation" <> PurchHeader."Invoice Discount Calculation"::Amount) = True
@@ -1802,20 +1802,20 @@ IF condition: "Prepayment Line"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit Memo"]
-- Source: AllObjects.txt:27367
+- Source: AllObjects.txt:4008
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Allow Invoice Disc."
-- Source: AllObjects.txt:27378
+- Source: AllObjects.txt:4019
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = True
   - Incoming path 2: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prepayment Line"
-- Source: AllObjects.txt:27385
+- Source: AllObjects.txt:4026
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = True -> IF ("Allow Invoice Disc.") = True
   - Incoming path 2: IF (FINDSET) = False -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType IN (QtyType::Shipping) -> IF ("Document Type" IN                        ["Document Type"::"Return Order","Document Type"::"Credit…) = False -> IF ("Allow Invoice Disc.") = True
@@ -1824,7 +1824,7 @@ IF condition: "Prepayment Line"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Prices Including VAT"
-- Source: AllObjects.txt:27404
+- Source: AllObjects.txt:4045
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1838,63 +1838,63 @@ IF condition: PurchHeader."Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "VAT Calculation Type"
-- Source: AllObjects.txt:27405
+- Source: AllObjects.txt:4046
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Positive
-- Source: AllObjects.txt:27421
+- Source: AllObjects.txt:4062
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
     - Unresolved incoming values: Positive
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Use Tax"
-- Source: AllObjects.txt:27442
+- Source: AllObjects.txt:4083
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Base" = 0
-- Source: AllObjects.txt:27452
+- Source: AllObjects.txt:4093
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax") -> IF ("Use Tax") = True
   - Incoming path 2: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax") -> IF ("Use Tax") = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "VAT Calculation Type"
-- Source: AllObjects.txt:27459
+- Source: AllObjects.txt:4100
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Positive
-- Source: AllObjects.txt:27471
+- Source: AllObjects.txt:4112
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
     - Unresolved incoming values: Positive
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT "Includes Prepayment"
-- Source: AllObjects.txt:27474
+- Source: AllObjects.txt:4115
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T… -> IF (Positive) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Use Tax"
-- Source: AllObjects.txt:27492
+- Source: AllObjects.txt:4133
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = False -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Base" = 0
-- Source: AllObjects.txt:27499
+- Source: AllObjects.txt:4140
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax") -> IF ("Use Tax") = True
   - Incoming path 2: IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = False -> CASE QtyType unmatched -> CASE  -> IF (PurchHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax") -> IF ("Use Tax") = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RoundingLineInserted
-- Source: AllObjects.txt:27510
+- Source: AllObjects.txt:4151
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE 
     - Unresolved incoming values: RoundingLineInserted
@@ -1906,25 +1906,25 @@ IF condition: RoundingLineInserted
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RoundingLineInserted AND (TotalVATAmount <> 0)
-- Source: AllObjects.txt:27516
+- Source: AllObjects.txt:4157
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE 
-    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 27511)
-      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 27511
+    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 4152)
+      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 4152
     - Unresolved incoming values: RoundingLineInserted
   - Incoming path 2: CASE 
-    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 27511)
-      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 27511
+    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 4152)
+      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 4152
     - Unresolved incoming values: RoundingLineInserted
   - Incoming path 3: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF ("VAT Calculation Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calcu…) = True -> IF (NOT VATAmountLine.GET(                    "VAT Identifier","VAT Calculation Type","Tax Group Code",…) = True -> CASE 
-    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 27511)
-      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 27511
+    - TotalVATAmount := TotalVATAmount - "VAT Amount" (source line 4152)
+      - Depends on TotalVATAmount assigned TotalVATAmount - "VAT Amount" at line 4152
     - Unresolved incoming values: RoundingLineInserted
   - 119 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATAmountLine.GET(PurchLine."VAT Identifier",PurchLine."VAT Calculation Type",              PurchLine."Tax Group Code",PurchLine."Use Tax",PurchLine."Line Amount" >= 0)
-- Source: AllObjects.txt:27517
+- Source: AllObjects.txt:4158
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).VAT Identifier [Field 106, Code10]
   - PurchLine -> Table 39 (Purchase Line).VAT Calculation Type [Field 77, Option]
@@ -1944,13 +1944,13 @@ IF condition: VATAmountLine.GET(PurchLine."VAT Identifier",PurchLine."VAT Calcul
 ### Table 39.UpdateVATOnLines
 
 IF condition: QtyType = QtyType::Shipping
-- Source: AllObjects.txt:27119
+- Source: AllObjects.txt:3760
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: QtyType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Currency Code" = ''
-- Source: AllObjects.txt:27121
+- Source: AllObjects.txt:3762
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1961,7 +1961,7 @@ IF condition: PurchHeader."Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FINDSET
-- Source: AllObjects.txt:27132
+- Source: AllObjects.txt:3773
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (PurchHeader."Currency Code" = '') = True
     - Unresolved incoming values: FINDSET
@@ -1973,7 +1973,7 @@ IF condition: FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATAmountLine.Modified
-- Source: AllObjects.txt:27136
+- Source: AllObjects.txt:3777
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).Modified [Field 12, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1987,7 +1987,7 @@ IF condition: VATAmountLine.Modified
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","Tax Group Code","Use Tax","Line Amount" >= 0)
-- Source: AllObjects.txt:27137
+- Source: AllObjects.txt:3778
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True
   - Incoming path 2: IF (QtyType = QtyType::Shipping) = False -> IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True
@@ -1996,7 +1996,7 @@ IF condition: NOT TempVATAmountLineRemainder.GET(                      "VAT Iden
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyType = QtyType::General
-- Source: AllObjects.txt:27145
+- Source: AllObjects.txt:3786
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True
     - Unresolved incoming values: QtyType
@@ -2008,7 +2008,7 @@ IF condition: QtyType = QtyType::General
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Allow Invoice Disc."
-- Source: AllObjects.txt:27151
+- Source: AllObjects.txt:3792
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyType = QtyType::Shipping) = True -> IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True
   - Incoming path 2: IF (QtyType = QtyType::Shipping) = False -> IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True
@@ -2017,24 +2017,24 @@ IF condition: "Allow Invoice Disc."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)
-- Source: AllObjects.txt:27152
+- Source: AllObjects.txt:3793
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).Inv. Disc. Base Amount [Field 7, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True
-    - LineAmountToInvoice := "Line Amount" (source line 27146)
+    - LineAmountToInvoice := "Line Amount" (source line 3787)
     - Unresolved incoming values: VATAmountLine."Inv. Disc. Base Amount"
   - Incoming path 2: IF (PurchHeader."Currency Code" = '') = True -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True
-    - LineAmountToInvoice := "Line Amount" (source line 27146)
+    - LineAmountToInvoice := "Line Amount" (source line 3787)
     - Unresolved incoming values: VATAmountLine."Inv. Disc. Base Amount"
   - Incoming path 3: IF (PurchHeader."Currency Code" = '') = False -> IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True
-    - LineAmountToInvoice := "Line Amount" (source line 27146)
+    - LineAmountToInvoice := "Line Amount" (source line 3787)
     - Unresolved incoming values: VATAmountLine."Inv. Disc. Base Amount"
   - 29 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyType = QtyType::General
-- Source: AllObjects.txt:27155
+- Source: AllObjects.txt:3796
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = False
     - Unresolved incoming values: QtyType
@@ -2046,7 +2046,7 @@ IF condition: QtyType = QtyType::General
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyType = QtyType::General
-- Source: AllObjects.txt:27171
+- Source: AllObjects.txt:3812
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FINDSET) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "VAT Identifier","VAT Calculation Type","T…) = True -> IF (QtyType = QtyType::General) = True -> IF ("Allow Invoice Disc.") = True -> IF ((VATAmountLine."Inv. Disc. Base Amount" = 0) OR (LineAmountToInvoice = 0)) = True
     - Unresolved incoming values: QtyType
@@ -2058,7 +2058,7 @@ IF condition: QtyType = QtyType::General
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyType = QtyType::General
-- Source: AllObjects.txt:27178
+- Source: AllObjects.txt:3819
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: QtyType
@@ -2070,7 +2070,7 @@ IF condition: QtyType = QtyType::General
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Prices Including VAT"
-- Source: AllObjects.txt:27179
+- Source: AllObjects.txt:3820
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2084,7 +2084,7 @@ IF condition: PurchHeader."Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                        ("Line Amount" = 0)
-- Source: AllObjects.txt:27180
+- Source: AllObjects.txt:3821
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).Line Amount [Field 6, Decimal]
   - VATAmountLine -> Table 290 (VAT Amount Line).Invoice Discount Amount [Field 8, Decimal]
@@ -2099,7 +2099,7 @@ IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Full VAT"
-- Source: AllObjects.txt:27205
+- Source: AllObjects.txt:3846
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = True -> IF (PurchHeader."Prices Including VAT") = False
   - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = True -> IF (PurchHeader."Prices Including VAT") = False
@@ -2108,7 +2108,7 @@ IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Full VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATAmountLine."VAT Base" = 0
-- Source: AllObjects.txt:27215
+- Source: AllObjects.txt:3856
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).VAT Base [Field 2, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2122,7 +2122,7 @@ IF condition: VATAmountLine."VAT Base" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0
-- Source: AllObjects.txt:27225
+- Source: AllObjects.txt:3866
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).Line Amount [Field 6, Decimal]
   - VATAmountLine -> Table 290 (VAT Amount Line).Invoice Discount Amount [Field 8, Decimal]
@@ -2137,19 +2137,19 @@ IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LineAmountToInvoice = 0
-- Source: AllObjects.txt:27232
+- Source: AllObjects.txt:3873
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True -> CASE 
-    - LineAmountToInvoice := "Line Amount" (source line 27146)
+    - LineAmountToInvoice := "Line Amount" (source line 3787)
   - Incoming path 2: CASE  -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True -> CASE 
-    - LineAmountToInvoice := "Line Amount" (source line 27146)
+    - LineAmountToInvoice := "Line Amount" (source line 3787)
   - Incoming path 3: CASE  -> IF (QtyType = QtyType::General) = False -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = True -> CASE 
-    - LineAmountToInvoice := "Line Amount" (source line 27146)
+    - LineAmountToInvoice := "Line Amount" (source line 3787)
   - 125 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyType = QtyType::General
-- Source: AllObjects.txt:27238
+- Source: AllObjects.txt:3879
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyType = QtyType::General) = True -> IF (PurchHeader."Prices Including VAT") = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE 
     - Unresolved incoming values: QtyType
@@ -2161,7 +2161,7 @@ IF condition: QtyType = QtyType::General
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ((Type = Type::"Charge (Item)") AND ("Quantity Invoiced" <> "Qty. Assigned"))
-- Source: AllObjects.txt:27244
+- Source: AllObjects.txt:3885
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount" = 0) OR                     …) = True -> CASE  -> CASE  -> CASE  -> IF (QtyType = QtyType::General) = True -> CASE 
     - Unresolved incoming values: Type
@@ -2173,7 +2173,7 @@ IF condition: NOT ((Type = Type::"Charge (Item)") AND ("Quantity Invoiced" <> "Q
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Type = Type::"Charge (Item)"
-- Source: AllObjects.txt:27248
+- Source: AllObjects.txt:3889
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE  -> IF (QtyType = QtyType::General) = True -> CASE  -> IF (NOT ((Type = Type::"Charge (Item)") AND ("Quantity Invoiced" <> "Qty. Assigned"))) = True -> CASE 
     - Unresolved incoming values: Type
@@ -2187,13 +2187,13 @@ IF condition: Type = Type::"Charge (Item)"
 ### Codeunit 398.CalculateTax
 
 IF condition: NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity = 0))
-- Source: AllObjects.txt:2797707
+- Source: AllObjects.txt:43
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TaxLiable, TaxAreaCode, TaxGroupCode, Amount, Quantity
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ExchangeRate = 0
-- Source: AllObjects.txt:2797712
+- Source: AllObjects.txt:48
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True
     - Unresolved incoming values: ExchangeRate
@@ -2202,7 +2202,7 @@ IF condition: ExchangeRate = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxAreaLine.FIND('+')
-- Source: AllObjects.txt:2797721
+- Source: AllObjects.txt:57
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True
   - Incoming path 2: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = False -> IF (ExchangeRate = 0) = True
@@ -2211,7 +2211,7 @@ IF condition: TaxAreaLine.FIND('+')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxGroupCode = ''
-- Source: AllObjects.txt:2797732
+- Source: AllObjects.txt:68
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True
     - Unresolved incoming values: TaxGroupCode
@@ -2223,7 +2223,7 @@ IF condition: TaxGroupCode = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:2797736
+- Source: AllObjects.txt:72
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True
     - Unresolved incoming values: Date
@@ -2235,7 +2235,7 @@ IF condition: Date = 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail.FINDLAST
-- Source: AllObjects.txt:2797741
+- Source: AllObjects.txt:77
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True
     - Unresolved incoming values: TaxDetail.FINDLAST
@@ -2247,7 +2247,7 @@ IF condition: TaxDetail.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail."Calculate Tax on Tax"
-- Source: AllObjects.txt:2797743
+- Source: AllObjects.txt:79
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Calculate Tax on Tax [Field 8, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2261,30 +2261,30 @@ IF condition: TaxDetail."Calculate Tax on Tax"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ABS(TaxBaseAmount) <= TaxDetail."Maximum Amount/Qty.") OR                (TaxDetail."Maximum Amount/Qty." = 0)
-- Source: AllObjects.txt:2797747
+- Source: AllObjects.txt:83
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Maximum Amount/Qty. [Field 4, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True -> IF (TaxDetail.FINDLAST) = True -> IF (TaxDetail."Calculate Tax on Tax") = True
-    - TaxBaseAmount := Amount + TaxAmount (source line 2797744)
-      - Depends on Amount assigned Amount / ExchangeFactor at line 2797717
-      - Depends on TaxAmount assigned 0 at line 2797705
+    - TaxBaseAmount := Amount + TaxAmount (source line 80)
+      - Depends on Amount assigned Amount / ExchangeFactor at line 53
+      - Depends on TaxAmount assigned 0 at line 41
     - Unresolved incoming values: TaxDetail."Maximum Amount/Qty."
   - Incoming path 2: IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True -> IF (TaxDetail.FINDLAST) = True -> IF (TaxDetail."Calculate Tax on Tax") = True
-    - TaxBaseAmount := Amount + TaxAmount (source line 2797744)
-      - Depends on Amount assigned Amount / ExchangeFactor at line 2797717
-      - Depends on TaxAmount assigned 0 at line 2797705
+    - TaxBaseAmount := Amount + TaxAmount (source line 80)
+      - Depends on Amount assigned Amount / ExchangeFactor at line 53
+      - Depends on TaxAmount assigned 0 at line 41
     - Unresolved incoming values: TaxDetail."Maximum Amount/Qty."
   - Incoming path 3: IF (ExchangeRate = 0) = False -> IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True -> IF (TaxDetail.FINDLAST) = True -> IF (TaxDetail."Calculate Tax on Tax") = True
-    - TaxBaseAmount := Amount + TaxAmount (source line 2797744)
-      - Depends on Amount assigned Amount / ExchangeFactor at line 2797717
-      - Depends on TaxAmount assigned 0 at line 2797705
+    - TaxBaseAmount := Amount + TaxAmount (source line 80)
+      - Depends on Amount assigned Amount / ExchangeFactor at line 53
+      - Depends on TaxAmount assigned 0 at line 41
     - Unresolved incoming values: TaxDetail."Maximum Amount/Qty."
   - 29 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail.FINDLAST
-- Source: AllObjects.txt:2797759
+- Source: AllObjects.txt:95
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True -> IF (TaxDetail.FINDLAST) = True -> IF (TaxDetail."Calculate Tax on Tax") = True -> IF ((ABS(TaxBaseAmount) <= TaxDetail."Maximum Amount/Qty.") OR                (TaxDetail."Maximum Amoun…) = True
     - Unresolved incoming values: TaxDetail.FINDLAST
@@ -2296,7 +2296,7 @@ IF condition: TaxDetail.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ABS(Quantity) <= TaxDetail."Maximum Amount/Qty.") OR                (TaxDetail."Maximum Amount/Qty." = 0)
-- Source: AllObjects.txt:2797760
+- Source: AllObjects.txt:96
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Maximum Amount/Qty. [Field 4, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2310,7 +2310,7 @@ IF condition: (ABS(Quantity) <= TaxDetail."Maximum Amount/Qty.") OR             
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxOnTaxCalculated AND CalculationOrderViolation
-- Source: AllObjects.txt:2797774
+- Source: AllObjects.txt:110
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: TaxOnTaxCalculated, CalculationOrderViolation
@@ -2324,15 +2324,15 @@ IF condition: TaxOnTaxCalculated AND CalculationOrderViolation
 ### Codeunit 398.ReverseCalculateTax
 
 IF condition: NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity = 0))
-- Source: AllObjects.txt:2797801
+- Source: AllObjects.txt:137
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - Amount := TotalAmount (source line 2797799)
+    - Amount := TotalAmount (source line 135)
       - Upstream TotalAmount has no tracked assignment on this path
     - Unresolved incoming values: TaxLiable, TaxAreaCode, TaxGroupCode, Quantity
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ExchangeRate = 0
-- Source: AllObjects.txt:2797806
+- Source: AllObjects.txt:142
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True
     - Unresolved incoming values: ExchangeRate
@@ -2341,7 +2341,7 @@ IF condition: ExchangeRate = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxAreaLine.FIND('+')
-- Source: AllObjects.txt:2797819
+- Source: AllObjects.txt:155
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True
   - Incoming path 2: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = False -> IF (ExchangeRate = 0) = True
@@ -2350,7 +2350,7 @@ IF condition: TaxAreaLine.FIND('+')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxGroupCode = ''
-- Source: AllObjects.txt:2797830
+- Source: AllObjects.txt:166
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True
     - Unresolved incoming values: TaxGroupCode
@@ -2362,7 +2362,7 @@ IF condition: TaxGroupCode = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:2797834
+- Source: AllObjects.txt:170
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True
     - Unresolved incoming values: Date
@@ -2374,7 +2374,7 @@ IF condition: Date = 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail.FINDLAST
-- Source: AllObjects.txt:2797839
+- Source: AllObjects.txt:175
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT TaxLiable OR (TaxAreaCode = '') OR (TaxGroupCode = '') OR          ((Amount = 0) AND (Quantity …) = True -> IF (ExchangeRate = 0) = True -> IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True
     - Unresolved incoming values: TaxDetail.FINDLAST
@@ -2386,7 +2386,7 @@ IF condition: TaxDetail.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail."Maximum Amount/Qty." = 0
-- Source: AllObjects.txt:2797844
+- Source: AllObjects.txt:180
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Maximum Amount/Qty. [Field 4, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2400,7 +2400,7 @@ IF condition: TaxDetail."Maximum Amount/Qty." = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail."Calculate Tax on Tax"
-- Source: AllObjects.txt:2797852
+- Source: AllObjects.txt:188
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Calculate Tax on Tax [Field 8, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2414,7 +2414,7 @@ IF condition: TaxDetail."Calculate Tax on Tax"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ABS(TaxDetail."Maximum Amount/Qty.") < MaxTaxAmount
-- Source: AllObjects.txt:2797860
+- Source: AllObjects.txt:196
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Maximum Amount/Qty. [Field 4, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2428,19 +2428,19 @@ IF condition: ABS(TaxDetail."Maximum Amount/Qty.") < MaxTaxAmount
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Found
-- Source: AllObjects.txt:2797869
+- Source: AllObjects.txt:205
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True -> IF (TaxDetail.FINDLAST) = False -> IF (TaxDetail."Calculate Tax on Tax") = True -> IF (ABS(TaxDetail."Maximum Amount/Qty.") < MaxTaxAmount) = True
-    - Found := TRUE (source line 2797865)
+    - Found := TRUE (source line 201)
   - Incoming path 2: IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True -> IF (TaxDetail.FINDLAST) = False -> IF (TaxDetail."Calculate Tax on Tax") = True -> IF (ABS(TaxDetail."Maximum Amount/Qty.") < MaxTaxAmount) = True
-    - Found := TRUE (source line 2797865)
+    - Found := TRUE (source line 201)
   - Incoming path 3: IF (TaxAreaLine.FIND('+')) = True -> IF (TaxGroupCode = '') = True -> IF (Date = 0D) = True -> IF (TaxDetail.FINDLAST) = False -> IF (TaxDetail."Calculate Tax on Tax") = True -> IF (ABS(TaxDetail."Maximum Amount/Qty.") < MaxTaxAmount) = True
-    - Found := TRUE (source line 2797865)
+    - Found := TRUE (source line 201)
   - 45 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail."Calculate Tax on Tax"
-- Source: AllObjects.txt:2797916
+- Source: AllObjects.txt:252
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Calculate Tax on Tax [Field 8, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2454,7 +2454,7 @@ IF condition: TaxDetail."Calculate Tax on Tax"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxDetail.FINDLAST
-- Source: AllObjects.txt:2797931
+- Source: AllObjects.txt:267
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (TaxDetail."Calculate Tax on Tax") = True -> CASE 
     - Unresolved incoming values: TaxDetail.FINDLAST
@@ -2466,7 +2466,7 @@ IF condition: TaxDetail.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ABS(Quantity) <= TaxDetail."Maximum Amount/Qty.") OR                (TaxDetail."Maximum Amount/Qty." = 0)
-- Source: AllObjects.txt:2797932
+- Source: AllObjects.txt:268
 - Table field references:
   - TaxDetail -> Table 322 (Tax Detail).Maximum Amount/Qty. [Field 4, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2480,7 +2480,7 @@ IF condition: (ABS(Quantity) <= TaxDetail."Maximum Amount/Qty.") OR             
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TaxOnTaxCalculated AND CalculationOrderViolation
-- Source: AllObjects.txt:2797949
+- Source: AllObjects.txt:285
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TaxDetail."Calculate Tax on Tax") = True -> CASE  -> IF (TaxDetail.FINDLAST) = True -> IF ((ABS(Quantity) <= TaxDetail."Maximum Amount/Qty.") OR                (TaxDetail."Maximum Amount/Qty…) = True -> CASE  -> CASE 
     - Unresolved incoming values: TaxOnTaxCalculated, CalculationOrderViolation
@@ -2492,7 +2492,7 @@ IF condition: TaxOnTaxCalculated AND CalculationOrderViolation
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ABS(TotalAmount) < MaxTaxAmount
-- Source: AllObjects.txt:2797960
+- Source: AllObjects.txt:296
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TaxDetail.FINDLAST) = True -> IF ((ABS(Quantity) <= TaxDetail."Maximum Amount/Qty.") OR                (TaxDetail."Maximum Amount/Qty…) = True -> CASE  -> CASE  -> IF (TaxOnTaxCalculated AND CalculationOrderViolation) = True -> CASE 
     - Unresolved incoming values: TotalAmount, MaxTaxAmount
@@ -2504,7 +2504,7 @@ IF condition: ABS(TotalAmount) < MaxTaxAmount
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TotalAmount = 0
-- Source: AllObjects.txt:2797961
+- Source: AllObjects.txt:297
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ABS(Quantity) <= TaxDetail."Maximum Amount/Qty.") OR                (TaxDetail."Maximum Amount/Qty…) = True -> CASE  -> CASE  -> IF (TaxOnTaxCalculated AND CalculationOrderViolation) = True -> CASE  -> IF (ABS(TotalAmount) < MaxTaxAmount) = True
     - Unresolved incoming values: TotalAmount
@@ -2516,19 +2516,19 @@ IF condition: TotalAmount = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Found
-- Source: AllObjects.txt:2797973
+- Source: AllObjects.txt:309
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TaxOnTaxCalculated AND CalculationOrderViolation) = True -> CASE  -> IF (ABS(TotalAmount) < MaxTaxAmount) = True -> IF (TotalAmount = 0) = True -> CASE  -> CASE 
-    - Found := TRUE (source line 2797968)
+    - Found := TRUE (source line 304)
   - Incoming path 2: CASE  -> CASE 
-    - Found := TRUE (source line 2797968)
+    - Found := TRUE (source line 304)
   - Incoming path 3: CASE  -> CASE 
-    - Found := TRUE (source line 2797968)
+    - Found := TRUE (source line 304)
   - 63 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TotalAmount = 0
-- Source: AllObjects.txt:2797974
+- Source: AllObjects.txt:310
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (ABS(TotalAmount) < MaxTaxAmount) = True -> IF (TotalAmount = 0) = True -> CASE  -> CASE  -> IF (NOT Found) = True
     - Unresolved incoming values: TotalAmount
@@ -2542,7 +2542,7 @@ IF condition: TotalAmount = 0
 ### Codeunit 444.ApplyFilter
 
 IF condition: DocumentType IN [DocumentType::Invoice,DocumentType::Statistic]
-- Source: AllObjects.txt:2819584
+- Source: AllObjects.txt:1185
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DocumentType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2550,12 +2550,12 @@ IF condition: DocumentType IN [DocumentType::Invoice,DocumentType::Statistic]
 ### Codeunit 444.BuildInvLineBuffer
 
 IF condition: PurchLine.FIND('-')
-- Source: AllObjects.txt:2819403
+- Source: AllObjects.txt:1004
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: UpdateLines
-- Source: AllObjects.txt:2819407
+- Source: AllObjects.txt:1008
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchLine.FIND('-')) = True
     - Unresolved incoming values: UpdateLines
@@ -2564,7 +2564,7 @@ IF condition: UpdateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchSetup."Invoice Rounding"
-- Source: AllObjects.txt:2819410
+- Source: AllObjects.txt:1011
 - Table field references:
   - PurchSetup -> Table 312 (Purchases & Payables Setup).Invoice Rounding [Field 7, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2578,7 +2578,7 @@ IF condition: PurchSetup."Invoice Rounding"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchSetup."Invoice Rounding"
-- Source: AllObjects.txt:2819415
+- Source: AllObjects.txt:1016
 - Table field references:
   - PurchSetup -> Table 312 (Purchases & Payables Setup).Invoice Rounding [Field 7, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2592,7 +2592,7 @@ IF condition: PurchSetup."Invoice Rounding"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InsertInvoiceRounding(                PurchHeader,PrepmtInvBuf2,TotalPrepmtInvLineBuffer,PurchLine."Line No.")
-- Source: AllObjects.txt:2819416
+- Source: AllObjects.txt:1017
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).Line No. [Field 4, Integer]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2608,12 +2608,12 @@ IF condition: InsertInvoiceRounding(                PurchHeader,PrepmtInvBuf2,To
 ### Codeunit 444.CalcVATAmountLines
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2819169
+- Source: AllObjects.txt:770
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NewAmount <> 0
-- Source: AllObjects.txt:2819172
+- Source: AllObjects.txt:773
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True
     - Unresolved incoming values: NewAmount
@@ -2622,7 +2622,7 @@ IF condition: NewAmount <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DocumentType = DocumentType::Invoice
-- Source: AllObjects.txt:2819173
+- Source: AllObjects.txt:774
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (NewAmount <> 0) = True
     - Unresolved incoming values: DocumentType
@@ -2631,7 +2631,7 @@ IF condition: DocumentType = DocumentType::Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prepmt. VAT Calc. Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Calculation Type"::"Sales Tax"]
-- Source: AllObjects.txt:2819175
+- Source: AllObjects.txt:776
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (NewAmount <> 0) = True -> IF (DocumentType = DocumentType::Invoice) = True
   - Incoming path 2: IF (FIND('-')) = False -> IF (NewAmount <> 0) = True -> IF (DocumentType = DocumentType::Invoice) = True
@@ -2640,19 +2640,19 @@ IF condition: "Prepmt. VAT Calc. Type" IN                  ["VAT Calculation Typ
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT VATAmountLine.GET(                    "Prepayment VAT Identifier",                    "Prepmt. VAT Calc. Type","Prepayment Tax Group Code",                    FALSE,NewAmount >= 0)
-- Source: AllObjects.txt:2819179
+- Source: AllObjects.txt:780
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (NewAmount <> 0) = True -> IF (DocumentType = DocumentType::Invoice) = True -> IF ("Prepmt. VAT Calc. Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Cal…) = True
-    - NewAmount := "Prepmt. Line Amount" (source line 2819174)
+    - NewAmount := "Prepmt. Line Amount" (source line 775)
   - Incoming path 2: IF (FIND('-')) = False -> IF (NewAmount <> 0) = True -> IF (DocumentType = DocumentType::Invoice) = True -> IF ("Prepmt. VAT Calc. Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Cal…) = True
-    - NewAmount := "Prepmt. Line Amount" (source line 2819174)
+    - NewAmount := "Prepmt. Line Amount" (source line 775)
   - Incoming path 3: IF (FIND('-')) = True -> IF (NewAmount <> 0) = True -> IF (DocumentType = DocumentType::Invoice) = False -> IF ("Prepmt. VAT Calc. Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Cal…) = True
     - Unresolved incoming values: NewAmount
   - 5 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DocumentType = DocumentType::Invoice
-- Source: AllObjects.txt:2819196
+- Source: AllObjects.txt:797
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (NewAmount <> 0) = True -> IF (DocumentType = DocumentType::Invoice) = True -> IF ("Prepmt. VAT Calc. Type" IN                  ["VAT Calculation Type"::"Reverse Charge VAT","VAT Cal…) = True -> IF (NOT VATAmountLine.GET(                    "Prepayment VAT Identifier",                    "Prepmt. …) = True
     - Unresolved incoming values: DocumentType
@@ -2664,7 +2664,7 @@ IF condition: DocumentType = DocumentType::Invoice
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Prices Including VAT"
-- Source: AllObjects.txt:2819214
+- Source: AllObjects.txt:815
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2678,37 +2678,37 @@ IF condition: PurchHeader."Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "VAT Calculation Type"
-- Source: AllObjects.txt:2819215
+- Source: AllObjects.txt:816
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Positive
-- Source: AllObjects.txt:2819231
+- Source: AllObjects.txt:832
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = False -> IF (NewAmount <> 0) = False -> IF (PurchHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
     - Unresolved incoming values: Positive
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Base" = 0
-- Source: AllObjects.txt:2819259
+- Source: AllObjects.txt:860
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = False -> IF (NewAmount <> 0) = False -> IF (PurchHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "VAT Calculation Type"
-- Source: AllObjects.txt:2819266
+- Source: AllObjects.txt:867
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Positive
-- Source: AllObjects.txt:2819278
+- Source: AllObjects.txt:879
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = False -> IF (NewAmount <> 0) = False -> IF (PurchHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Normal VAT",                 "VAT Calculation T…
     - Unresolved incoming values: Positive
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Base" = 0
-- Source: AllObjects.txt:2819302
+- Source: AllObjects.txt:903
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = False -> IF (NewAmount <> 0) = False -> IF (PurchHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2716,15 +2716,15 @@ IF condition: "VAT Base" = 0
 ### Codeunit 444.InitInvoiceRoundingLine
 
 IF condition: InvoiceRoundingAmount = 0
-- Source: AllObjects.txt:2819523
+- Source: AllObjects.txt:1124
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - InvoiceRoundingAmount := -ROUND(           TotalAmount -           ROUND(             TotalAmount,             Currency."Invoice Rounding Precision",             Currency.InvoiceRoundingDirection),           Currency."Amount Rounding Precision") (source line 2819514)
+    - InvoiceRoundingAmount := -ROUND(           TotalAmount -           ROUND(             TotalAmount,             Currency."Invoice Rounding Precision",             Currency.InvoiceRoundingDirection),           Currency."Amount Rounding Precision") (source line 1115)
       - Upstream TotalAmount has no tracked assignment on this path
       - Upstream Currency."Invoice Rounding Precision" has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Prices Including VAT"
-- Source: AllObjects.txt:2819533
+- Source: AllObjects.txt:1134
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2737,7 +2737,7 @@ IF condition: PurchHeader."Prices Including VAT"
 ### Codeunit 444.RoundAmounts
 
 IF condition: PurchHeader."Currency Code" <> ''
-- Source: AllObjects.txt:2818850
+- Source: AllObjects.txt:451
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2745,14 +2745,14 @@ IF condition: PurchHeader."Currency Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VAT
-- Source: AllObjects.txt:2818856
+- Source: AllObjects.txt:457
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (PurchHeader."Currency Code" <> '') = True
     - Unresolved incoming values: VAT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PrepmtInvLineBuf."VAT Base Amount" <> 0
-- Source: AllObjects.txt:2818861
+- Source: AllObjects.txt:462
 - Table field references:
   - PrepmtInvLineBuf -> Table 461 (Prepayment Inv. Line Buffer).VAT Base Amount [Field 11, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2765,12 +2765,12 @@ IF condition: PrepmtInvLineBuf."VAT Base Amount" <> 0
 ### Codeunit 444.UpdateVATOnLines
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2819061
+- Source: AllObjects.txt:662
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PrepmtAmt <> 0
-- Source: AllObjects.txt:2819064
+- Source: AllObjects.txt:665
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True
     - Unresolved incoming values: PrepmtAmt
@@ -2779,7 +2779,7 @@ IF condition: PrepmtAmt <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATAmountLine.Modified
-- Source: AllObjects.txt:2819071
+- Source: AllObjects.txt:672
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).Modified [Field 12, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2790,7 +2790,7 @@ IF condition: VATAmountLine.Modified
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT TempVATAmountLineRemainder.GET(                      "Prepayment VAT Identifier",                      "Prepmt. VAT Calc. Type",                      "Prepayment Tax Group Code",                      FALSE,                      PrepmtA…
-- Source: AllObjects.txt:2819072
+- Source: AllObjects.txt:673
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (PrepmtAmt <> 0) = True -> IF (VATAmountLine.Modified) = True
     - Unresolved incoming values: PrepmtAmt
@@ -2799,7 +2799,7 @@ IF condition: NOT TempVATAmountLineRemainder.GET(                      "Prepayme
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Prices Including VAT"
-- Source: AllObjects.txt:2819084
+- Source: AllObjects.txt:685
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2813,7 +2813,7 @@ IF condition: PurchHeader."Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PrepmtAmt = 0
-- Source: AllObjects.txt:2819085
+- Source: AllObjects.txt:686
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (PrepmtAmt <> 0) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "Prepayment VAT Identifier",              …) = True -> IF (PurchHeader."Prices Including VAT") = True
     - Unresolved incoming values: PrepmtAmt
@@ -2825,7 +2825,7 @@ IF condition: PrepmtAmt = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Full VAT"
-- Source: AllObjects.txt:2819104
+- Source: AllObjects.txt:705
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True -> IF (PrepmtAmt <> 0) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "Prepayment VAT Identifier",              …) = True -> IF (PurchHeader."Prices Including VAT") = False
   - Incoming path 2: IF (FIND('-')) = False -> IF (PrepmtAmt <> 0) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "Prepayment VAT Identifier",              …) = True -> IF (PurchHeader."Prices Including VAT") = False
@@ -2834,7 +2834,7 @@ IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Full VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VATAmountLine."VAT Base" = 0
-- Source: AllObjects.txt:2819114
+- Source: AllObjects.txt:715
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).VAT Base [Field 2, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2848,7 +2848,7 @@ IF condition: VATAmountLine."VAT Base" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0
-- Source: AllObjects.txt:2819129
+- Source: AllObjects.txt:730
 - Table field references:
   - VATAmountLine -> Table 290 (VAT Amount Line).Line Amount [Field 6, Decimal]
   - VATAmountLine -> Table 290 (VAT Amount Line).Invoice Discount Amount [Field 8, Decimal]
@@ -2863,7 +2863,7 @@ IF condition: (VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PrepmtAmtToInvTotal = 0
-- Source: AllObjects.txt:2819132
+- Source: AllObjects.txt:733
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PrepmtAmt <> 0) = True -> IF (VATAmountLine.Modified) = True -> IF (NOT TempVATAmountLineRemainder.GET(                      "Prepayment VAT Identifier",              …) = True -> IF (PurchHeader."Prices Including VAT") = True -> IF (PrepmtAmt = 0) = True -> IF ((VATAmountLine."Line Amount" - VATAmountLine."Invoice Discount Amount") = 0) = False
     - Unresolved incoming values: PrepmtAmtToInvTotal
@@ -2877,19 +2877,19 @@ IF condition: PrepmtAmtToInvTotal = 0
 ### Codeunit 90.CreatePrepmtLines
 
 IF condition: NOT FIND('+')
-- Source: AllObjects.txt:2779272
+- Source: AllObjects.txt:5256
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2779277
+- Source: AllObjects.txt:5261
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FIND('+')) = True
   - Incoming path 2: IF (NOT FIND('+')) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prepayment %" <> 100
-- Source: AllObjects.txt:2779286
+- Source: AllObjects.txt:5270
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FIND('+')) = True -> IF (FIND('-')) = True
   - Incoming path 2: IF (NOT FIND('+')) = False -> IF (FIND('-')) = True
@@ -2898,12 +2898,12 @@ IF condition: "Prepayment %" <> 100
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: TRUE
-- Source: AllObjects.txt:2779287
+- Source: AllObjects.txt:5271
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT PrePmtTestRun
-- Source: AllObjects.txt:2779312
+- Source: AllObjects.txt:5296
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FIND('+')) = True -> IF (FIND('-')) = True -> IF ("Prepayment %" <> 100) = True -> CASE TRUE IN (("Prepmt Amt to Deduct" <> 0) AND                     (ROUND(Fraction * "Line Amount",Curr…
     - Unresolved incoming values: PrePmtTestRun
@@ -2915,7 +2915,7 @@ IF condition: NOT PrePmtTestRun
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prepmt Amt to Deduct" <> 0
-- Source: AllObjects.txt:2779318
+- Source: AllObjects.txt:5302
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FIND('+')) = True -> IF (FIND('-')) = True -> IF ("Prepayment %" <> 100) = True -> CASE TRUE IN (("Prepmt Amt to Deduct" <> 0) AND                     (ROUND(Fraction * "Line Amount",Curr… -> IF (NOT PrePmtTestRun) = True
   - Incoming path 2: IF (NOT FIND('+')) = True -> IF (FIND('-')) = True -> IF ("Prepayment %" <> 100) = True -> CASE TRUE IN (("Prepmt. Amt. Inv." <> 0) AND                     (ROUND((1 - Fraction) * "Line Amount",C… -> IF (NOT PrePmtTestRun) = True
@@ -2924,7 +2924,7 @@ IF condition: "Prepmt Amt to Deduct" <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR                  ("Gen. Prod. Posting Group" <> GenPostingSetup."Gen. Prod. Posting Group")
-- Source: AllObjects.txt:2779319
+- Source: AllObjects.txt:5303
 - Table field references:
   - GenPostingSetup -> Table 252 (General Posting Setup).Gen. Bus. Posting Group [Field 1, Code10]
   - GenPostingSetup -> Table 252 (General Posting Setup).Gen. Prod. Posting Group [Field 2, Code10]
@@ -2939,7 +2939,7 @@ IF condition: ("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting G
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Compress Prepayment"
-- Source: AllObjects.txt:2779327
+- Source: AllObjects.txt:5311
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Compress Prepayment [Field 136, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2953,22 +2953,22 @@ IF condition: PurchHeader."Compress Prepayment"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempLineFound
-- Source: AllObjects.txt:2779333
+- Source: AllObjects.txt:5317
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Prepayment %" <> 100) = True -> CASE TRUE IN (("Prepmt Amt to Deduct" <> 0) AND                     (ROUND(Fraction * "Line Amount",Curr… -> IF (NOT PrePmtTestRun) = True -> IF ("Prepmt Amt to Deduct" <> 0) = True -> IF (("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR                  ("Gen.…) = True -> IF (PurchHeader."Compress Prepayment") = True
-    - TempLineFound := TempPrepmtPurchLine.FINDFIRST (source line 2779331)
+    - TempLineFound := TempPrepmtPurchLine.FINDFIRST (source line 5315)
       - Upstream TempPrepmtPurchLine.FINDFIRST has no tracked assignment on this path
   - Incoming path 2: IF ("Prepayment %" <> 100) = True -> CASE TRUE IN (("Prepmt. Amt. Inv." <> 0) AND                     (ROUND((1 - Fraction) * "Line Amount",C… -> IF (NOT PrePmtTestRun) = True -> IF ("Prepmt Amt to Deduct" <> 0) = True -> IF (("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR                  ("Gen.…) = True -> IF (PurchHeader."Compress Prepayment") = True
-    - TempLineFound := TempPrepmtPurchLine.FINDFIRST (source line 2779331)
+    - TempLineFound := TempPrepmtPurchLine.FINDFIRST (source line 5315)
       - Upstream TempPrepmtPurchLine.FINDFIRST has no tracked assignment on this path
   - Incoming path 3: IF ("Prepayment %" <> 100) = True -> CASE TRUE unmatched -> IF (NOT PrePmtTestRun) = True -> IF ("Prepmt Amt to Deduct" <> 0) = True -> IF (("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR                  ("Gen.…) = True -> IF (PurchHeader."Compress Prepayment") = True
-    - TempLineFound := TempPrepmtPurchLine.FINDFIRST (source line 2779331)
+    - TempLineFound := TempPrepmtPurchLine.FINDFIRST (source line 5315)
       - Upstream TempPrepmtPurchLine.FINDFIRST has no tracked assignment on this path
   - 125 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Prepayment %" < TempPrepmtPurchLine."Prepayment %"
-- Source: AllObjects.txt:2779342
+- Source: AllObjects.txt:5326
 - Table field references:
   - TempPrepmtPurchLine -> Table 39 (Purchase Line).Prepayment % [Field 109, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2982,7 +2982,7 @@ IF condition: "Prepayment %" < TempPrepmtPurchLine."Prepayment %"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CompleteFunctionality
-- Source: AllObjects.txt:2779351
+- Source: AllObjects.txt:5335
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (("Prepmt Amt to Deduct" <> 0) AND                     (ROUND(Fraction * "Line Amount",Curr… -> IF (NOT PrePmtTestRun) = True -> IF ("Prepmt Amt to Deduct" <> 0) = True -> IF (("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR                  ("Gen.…) = True -> IF (PurchHeader."Compress Prepayment") = True -> IF (TempLineFound) = False
     - Unresolved incoming values: CompleteFunctionality
@@ -2994,7 +2994,7 @@ IF condition: CompleteFunctionality
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempExtTextLine.FIND('-')
-- Source: AllObjects.txt:2779378
+- Source: AllObjects.txt:5362
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FIND('+')) = True -> IF (FIND('-')) = True -> IF ("Prepayment %" <> 100) = True -> CASE 
   - Incoming path 2: CASE 
@@ -3005,12 +3005,12 @@ IF condition: TempExtTextLine.FIND('-')
 ### Codeunit 90.MergePurchLines
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2779707
+- Source: AllObjects.txt:5691
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2779716
+- Source: AllObjects.txt:5700
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True
   - Incoming path 2: IF (FIND('-')) = False
@@ -3019,24 +3019,24 @@ IF condition: FIND('-')
 ### Codeunit 90.SumPurchLines2
 
 IF condition: OldPurchLine.FINDSET
-- Source: AllObjects.txt:2777828
+- Source: AllObjects.txt:3812
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: OldPurchLine.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: QtyType
-- Source: AllObjects.txt:2777832
+- Source: AllObjects.txt:3816
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]
-- Source: AllObjects.txt:2777839
+- Source: AllObjects.txt:3823
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (OldPurchLine.FINDSET) = False -> CASE QtyType IN (QtyType::Shipping)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchLineQty <> 0
-- Source: AllObjects.txt:2777847
+- Source: AllObjects.txt:3831
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (OldPurchLine.FINDSET) = True -> CASE QtyType IN (QtyType::General)
     - Unresolved incoming values: PurchLineQty
@@ -3048,7 +3048,7 @@ IF condition: PurchLineQty <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (PurchLine.Amount <> 0) AND NOT RoundingLineInserted
-- Source: AllObjects.txt:2777848
+- Source: AllObjects.txt:3832
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).Amount [Field 29, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3062,7 +3062,7 @@ IF condition: (PurchLine.Amount <> 0) AND NOT RoundingLineInserted
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TotalPurchLine.Amount = 0
-- Source: AllObjects.txt:2777849
+- Source: AllObjects.txt:3833
 - Table field references:
   - TotalPurchLine -> Table 39 (Purchase Line).Amount [Field 29, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3076,7 +3076,7 @@ IF condition: TotalPurchLine.Amount = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TotalPurchLine."VAT %" <> PurchLine."VAT %"
-- Source: AllObjects.txt:2777852
+- Source: AllObjects.txt:3836
 - Table field references:
   - TotalPurchLine.VAT % VAT %: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3090,7 +3090,7 @@ IF condition: TotalPurchLine."VAT %" <> PurchLine."VAT %"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InsertPurchLine
-- Source: AllObjects.txt:2777857
+- Source: AllObjects.txt:3841
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (OldPurchLine.FINDSET) = True -> CASE QtyType IN (QtyType::General) -> IF (PurchLineQty <> 0) = True -> IF ((PurchLine.Amount <> 0) AND NOT RoundingLineInserted) = True -> IF (TotalPurchLine.Amount = 0) = True
     - Unresolved incoming values: InsertPurchLine
@@ -3102,7 +3102,7 @@ IF condition: InsertPurchLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RoundingLineInserted
-- Source: AllObjects.txt:2777861
+- Source: AllObjects.txt:3845
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (OldPurchLine.FINDSET) = True -> CASE QtyType IN (QtyType::General) -> IF (PurchLineQty <> 0) = True -> IF ((PurchLine.Amount <> 0) AND NOT RoundingLineInserted) = True -> IF (TotalPurchLine.Amount = 0) = True -> IF (InsertPurchLine) = True
     - Unresolved incoming values: RoundingLineInserted
@@ -3114,20 +3114,20 @@ IF condition: RoundingLineInserted
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LastLineRetrieved AND PurchSetup."Invoice Rounding"
-- Source: AllObjects.txt:2777866
+- Source: AllObjects.txt:3850
 - Table field references:
   - PurchSetup -> Table 312 (Purchases & Payables Setup).Invoice Rounding [Field 7, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE QtyType IN (QtyType::General) -> IF (PurchLineQty <> 0) = True -> IF ((PurchLine.Amount <> 0) AND NOT RoundingLineInserted) = True -> IF (TotalPurchLine.Amount = 0) = True -> IF (InsertPurchLine) = True -> IF (RoundingLineInserted) = False
-    - LastLineRetrieved := OldPurchLine.NEXT = 0 (source line 2777865)
+    - LastLineRetrieved := OldPurchLine.NEXT = 0 (source line 3849)
       - Upstream OldPurchLine.NEXT has no tracked assignment on this path
     - Unresolved incoming values: PurchSetup."Invoice Rounding"
   - Incoming path 2: CASE QtyType IN (QtyType::Invoicing) -> IF (PurchLineQty <> 0) = True -> IF ((PurchLine.Amount <> 0) AND NOT RoundingLineInserted) = True -> IF (TotalPurchLine.Amount = 0) = True -> IF (InsertPurchLine) = True -> IF (RoundingLineInserted) = False
-    - LastLineRetrieved := OldPurchLine.NEXT = 0 (source line 2777865)
+    - LastLineRetrieved := OldPurchLine.NEXT = 0 (source line 3849)
       - Upstream OldPurchLine.NEXT has no tracked assignment on this path
     - Unresolved incoming values: PurchSetup."Invoice Rounding"
   - Incoming path 3: IF ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) = True -> IF (PurchLineQty <> 0) = True -> IF ((PurchLine.Amount <> 0) AND NOT RoundingLineInserted) = True -> IF (TotalPurchLine.Amount = 0) = True -> IF (InsertPurchLine) = True -> IF (RoundingLineInserted) = False
-    - LastLineRetrieved := OldPurchLine.NEXT = 0 (source line 2777865)
+    - LastLineRetrieved := OldPurchLine.NEXT = 0 (source line 3849)
       - Upstream OldPurchLine.NEXT has no tracked assignment on this path
     - Unresolved incoming values: PurchSetup."Invoice Rounding"
   - 97 additional incoming paths omitted.
@@ -3136,13 +3136,13 @@ IF condition: LastLineRetrieved AND PurchSetup."Invoice Rounding"
 ### Table 330.FindCurrency
 
 IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
-- Source: AllObjects.txt:69969
+- Source: AllObjects.txt:323
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:69972
+- Source: AllObjects.txt:326
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
     - Unresolved incoming values: Date
@@ -3151,13 +3151,13 @@ IF condition: Date = 0D
 ### Table 39.CalcInvDiscToInvoice
 
 IF condition: Quantity = 0
-- Source: AllObjects.txt:26227
+- Source: AllObjects.txt:2868
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Quantity
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldInvDiscAmtToInv <> "Inv. Disc. Amount to Invoice"
-- Source: AllObjects.txt:26236
+- Source: AllObjects.txt:2877
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Quantity = 0) = True
     - Unresolved incoming values: OldInvDiscAmtToInv
@@ -3168,7 +3168,7 @@ IF condition: OldInvDiscAmtToInv <> "Inv. Disc. Amount to Invoice"
 ### Table 39.GetAbsMin
 
 IF condition: ABS(QtyHandled) < ABS(QtyToHandle)
-- Source: AllObjects.txt:27791
+- Source: AllObjects.txt:4432
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: QtyHandled, QtyToHandle
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3176,14 +3176,14 @@ IF condition: ABS(QtyHandled) < ABS(QtyToHandle)
 ### Table 39.GetLineAmountToHandle
 
 IF condition: "Line Discount %" = 100
-- Source: AllObjects.txt:27883
+- Source: AllObjects.txt:4524
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 39.GetVPGInvRoundAcc
 
 IF condition: PurchSetup."Invoice Rounding"
-- Source: AllObjects.txt:28136
+- Source: AllObjects.txt:4777
 - Table field references:
   - PurchSetup -> Table 312 (Purchases & Payables Setup).Invoice Rounding [Field 7, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3191,7 +3191,7 @@ IF condition: PurchSetup."Invoice Rounding"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Vendor.GET(PurchHeader."Pay-to Vendor No.")
-- Source: AllObjects.txt:28137
+- Source: AllObjects.txt:4778
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Pay-to Vendor No. [Field 4, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3202,19 +3202,19 @@ IF condition: Vendor.GET(PurchHeader."Pay-to Vendor No.")
 ### Table 39.InitOutstanding
 
 IF condition: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]
-- Source: AllObjects.txt:26086
+- Source: AllObjects.txt:2727
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 39.UpdateItemChargeAssgnt
 
 IF condition: ABS("Quantity Invoiced") > ABS(("Qty. Assigned" + "Qty. to Assign"))
-- Source: AllObjects.txt:26898
+- Source: AllObjects.txt:3539
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")
-- Source: AllObjects.txt:26907
+- Source: AllObjects.txt:3548
 - Table field references:
   - xRec.Unit Cost: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3225,7 +3225,7 @@ IF condition: (CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemChargeAssgntPurch.FINDFIRST
-- Source: AllObjects.txt:26909
+- Source: AllObjects.txt:3550
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ABS("Quantity Invoiced") > ABS(("Qty. Assigned" + "Qty. to Assign"))) = True -> IF ((CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")) = True
     - Unresolved incoming values: ItemChargeAssgntPurch.FINDFIRST
@@ -3234,7 +3234,7 @@ IF condition: ItemChargeAssgntPurch.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)
-- Source: AllObjects.txt:26915
+- Source: AllObjects.txt:3556
 - Table field references:
   - xRec.Quantity: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3248,7 +3248,7 @@ IF condition: (CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemChargeAssgntPurch.FINDFIRST
-- Source: AllObjects.txt:26917
+- Source: AllObjects.txt:3558
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ABS("Quantity Invoiced") > ABS(("Qty. Assigned" + "Qty. to Assign"))) = True -> IF ((CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) = True
     - Unresolved incoming values: ItemChargeAssgntPurch.FINDFIRST
@@ -3260,7 +3260,7 @@ IF condition: ItemChargeAssgntPurch.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemChargeAssgntPurch.FINDSET
-- Source: AllObjects.txt:26923
+- Source: AllObjects.txt:3564
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ABS("Quantity Invoiced") > ABS(("Qty. Assigned" + "Qty. to Assign"))) = True -> IF ((CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True
     - Unresolved incoming values: ItemChargeAssgntPurch.FINDSET
@@ -3272,7 +3272,7 @@ IF condition: ItemChargeAssgntPurch.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Prices Including VAT"
-- Source: AllObjects.txt:26928
+- Source: AllObjects.txt:3569
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3286,7 +3286,7 @@ IF condition: PurchHeader."Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Quantity <> 0
-- Source: AllObjects.txt:26930
+- Source: AllObjects.txt:3571
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrFieldNo <> 0) AND ("Unit Cost" <> xRec."Unit Cost")) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF (ItemChargeAssgntPurch.FINDSET) = True -> IF (PurchHeader."Prices Including VAT") = True
     - Unresolved incoming values: Quantity
@@ -3298,25 +3298,25 @@ IF condition: Quantity <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemChargeAssgntPurch."Unit Cost" <> ROUND(                  ("Line Amount" - "Inv. Discount Amount") / Quantity / ShareOfVAT,                  Currency."Unit-Amount Rounding Precision")
-- Source: AllObjects.txt:26931
+- Source: AllObjects.txt:3572
 - Table field references:
   - ItemChargeAssgntPurch -> Table 5805 (Item Charge Assignment (Purch)).Unit Cost [Field 10, Decimal]
   - Currency -> Table 4 (Currency).Unit-Amount Rounding Precision [Field 14, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF (ItemChargeAssgntPurch.FINDSET) = True -> IF (PurchHeader."Prices Including VAT") = True -> IF (Quantity <> 0) = True
-    - ShareOfVAT := 1 + "VAT %" / 100 (source line 26929)
+    - ShareOfVAT := 1 + "VAT %" / 100 (source line 3570)
     - Unresolved incoming values: ItemChargeAssgntPurch."Unit Cost", Quantity, Currency."Unit-Amount Rounding Precision"
   - Incoming path 2: IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF (ItemChargeAssgntPurch.FINDSET) = True -> IF (PurchHeader."Prices Including VAT") = True -> IF (Quantity <> 0) = True
-    - ShareOfVAT := 1 + "VAT %" / 100 (source line 26929)
+    - ShareOfVAT := 1 + "VAT %" / 100 (source line 3570)
     - Unresolved incoming values: ItemChargeAssgntPurch."Unit Cost", Quantity, Currency."Unit-Amount Rounding Precision"
   - Incoming path 3: IF (ItemChargeAssgntPurch.FINDFIRST) = False -> IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF (ItemChargeAssgntPurch.FINDSET) = True -> IF (PurchHeader."Prices Including VAT") = True -> IF (Quantity <> 0) = True
-    - ShareOfVAT := 1 + "VAT %" / 100 (source line 26929)
+    - ShareOfVAT := 1 + "VAT %" / 100 (source line 3570)
     - Unresolved incoming values: ItemChargeAssgntPurch."Unit Cost", Quantity, Currency."Unit-Amount Rounding Precision"
   - 33 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TotalQtyToAssign > 0
-- Source: AllObjects.txt:26938
+- Source: AllObjects.txt:3579
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrFieldNo <> 0) AND (Quantity <> xRec.Quantity)) = True -> IF (ItemChargeAssgntPurch.FINDFIRST) = True -> IF (ItemChargeAssgntPurch.FINDSET) = True -> IF (PurchHeader."Prices Including VAT") = True -> IF (Quantity <> 0) = True -> IF (ItemChargeAssgntPurch."Unit Cost" <> ROUND(                  ("Line Amount" - "Inv. Discount Amount…) = True
     - Unresolved incoming values: TotalQtyToAssign
@@ -3330,20 +3330,20 @@ IF condition: TotalQtyToAssign > 0
 ### Table 39.UpdateUnitCost
 
 IF condition: Quantity = 0
-- Source: AllObjects.txt:26330
+- Source: AllObjects.txt:2971
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Quantity
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Full VAT"
-- Source: AllObjects.txt:26337
+- Source: AllObjects.txt:2978
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Quantity = 0) = True
   - Incoming path 2: IF (Quantity = 0) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Prices Including VAT"
-- Source: AllObjects.txt:26340
+- Source: AllObjects.txt:2981
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Prices Including VAT [Field 35, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3354,7 +3354,7 @@ IF condition: PurchHeader."Prices Including VAT"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Currency Code" <> ''
-- Source: AllObjects.txt:26349
+- Source: AllObjects.txt:2990
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3368,7 +3368,7 @@ IF condition: PurchHeader."Currency Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type = Type::Item) AND ("Prod. Order No." = '')
-- Source: AllObjects.txt:26358
+- Source: AllObjects.txt:2999
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Quantity = 0) = True -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = True -> IF (PurchHeader."Currency Code" <> '') = True
     - Unresolved incoming values: Type
@@ -3380,7 +3380,7 @@ IF condition: (Type = Type::Item) AND ("Prod. Order No." = '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Costing Method" = Item."Costing Method"::Standard
-- Source: AllObjects.txt:26360
+- Source: AllObjects.txt:3001
 - Table field references:
   - Item -> Table 27 (Item).Costing Method [Field 21, Option]
 - Option member: Costing Method::Standard - resolved; allowed values: FIFO, LIFO, Specific, Average, Standard
@@ -3395,7 +3395,7 @@ IF condition: Item."Costing Method" = Item."Costing Method"::Standard
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetSKU
-- Source: AllObjects.txt:26361
+- Source: AllObjects.txt:3002
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Quantity = 0) = True -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = True -> IF (PurchHeader."Currency Code" <> '') = True -> IF ((Type = Type::Item) AND ("Prod. Order No." = '')) = True -> IF (Item."Costing Method" = Item."Costing Method"::Standard) = True
     - Unresolved incoming values: GetSKU
@@ -3407,7 +3407,7 @@ IF condition: GetSKU
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Currency Code" <> ''
-- Source: AllObjects.txt:26369
+- Source: AllObjects.txt:3010
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3421,7 +3421,7 @@ IF condition: PurchHeader."Currency Code" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: JobTaskIsSet AND NOT UpdateFromVAT AND NOT "Prepayment Line"
-- Source: AllObjects.txt:26375
+- Source: AllObjects.txt:3016
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("VAT Calculation Type" = "VAT Calculation Type"::"Full VAT") = True -> IF (PurchHeader."Currency Code" <> '') = True -> IF ((Type = Type::Item) AND ("Prod. Order No." = '')) = True -> IF (Item."Costing Method" = Item."Costing Method"::Standard) = True -> IF (GetSKU) = True -> IF (PurchHeader."Currency Code" <> '') = True
     - Unresolved incoming values: JobTaskIsSet, UpdateFromVAT
@@ -3435,13 +3435,13 @@ IF condition: JobTaskIsSet AND NOT UpdateFromVAT AND NOT "Prepayment Line"
 ### Table 39.ZeroAmountLine
 
 IF condition: Type = Type::" "
-- Source: AllObjects.txt:28090
+- Source: AllObjects.txt:4731
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Quantity = 0
-- Source: AllObjects.txt:28092
+- Source: AllObjects.txt:4733
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Type = Type::" ") = True
     - Unresolved incoming values: Quantity
@@ -3450,7 +3450,7 @@ IF condition: Quantity = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Direct Unit Cost" = 0
-- Source: AllObjects.txt:28094
+- Source: AllObjects.txt:4735
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Type = Type::" ") = True -> IF (Quantity = 0) = True
   - Incoming path 2: IF (Type = Type::" ") = False -> IF (Quantity = 0) = True
@@ -3459,7 +3459,7 @@ IF condition: "Direct Unit Cost" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyType = QtyType::Invoicing
-- Source: AllObjects.txt:28096
+- Source: AllObjects.txt:4737
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Type = Type::" ") = True -> IF (Quantity = 0) = True -> IF ("Direct Unit Cost" = 0) = True
     - Unresolved incoming values: QtyType
@@ -3471,7 +3471,7 @@ IF condition: QtyType = QtyType::Invoicing
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Qty. to Invoice" = 0
-- Source: AllObjects.txt:28097
+- Source: AllObjects.txt:4738
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Type = Type::" ") = True -> IF (Quantity = 0) = True -> IF ("Direct Unit Cost" = 0) = True -> IF (QtyType = QtyType::Invoicing) = True
   - Incoming path 2: IF (Type = Type::" ") = False -> IF (Quantity = 0) = True -> IF ("Direct Unit Cost" = 0) = True -> IF (QtyType = QtyType::Invoicing) = True
@@ -3482,7 +3482,7 @@ IF condition: "Qty. to Invoice" = 0
 ### Table 4.Initialize
 
 IF condition: CurrencyCode <> ''
-- Source: AllObjects.txt:471
+- Source: AllObjects.txt:409
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -3490,7 +3490,7 @@ IF condition: CurrencyCode <> ''
 ### Table 4.InitRoundingPrecision
 
 IF condition: GLSetup."Amount Rounding Precision" <> 0
-- Source: AllObjects.txt:387
+- Source: AllObjects.txt:325
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Amount Rounding Precision [Field 73, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -3498,7 +3498,7 @@ IF condition: GLSetup."Amount Rounding Precision" <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLSetup."Unit-Amount Rounding Precision" <> 0
-- Source: AllObjects.txt:391
+- Source: AllObjects.txt:329
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Unit-Amount Rounding Precision [Field 74, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -3511,7 +3511,7 @@ IF condition: GLSetup."Unit-Amount Rounding Precision" <> 0
 ### Table 4.VATRoundingDirection
 
 CASE condition: "VAT Rounding Type"
-- Source: AllObjects.txt:413
+- Source: AllObjects.txt:351
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

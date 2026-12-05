@@ -42,9 +42,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (OrderQty <= 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865679` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:130` — `EXIT(0);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865695` — `EXIT(DeltaQty);`
+  - Evidence: `AllObjects.txt:146` — `EXIT(DeltaQty);`
 
 ---
 
@@ -60,7 +60,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865612-2865626` — `EXIT(
+  - Evidence: `AllObjects.txt:63-77` — `EXIT(
           Inventory +
           "Qty. on Purch. Order" -
           "Qty. on Sales Order" -
@@ -90,7 +90,7 @@
 **Source-level effects by branch**
 
 - **record_validation** — CASE (Item."Reordering Policy") = Item."Reordering Policy"::"Fixed Reorder Qty." (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865712` — `Item.TESTFIELD("Reorder Quantity");`
+  - Evidence: `AllObjects.txt:163` — `Item.TESTFIELD("Reorder Quantity");`
 
 ---
 
@@ -106,7 +106,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865578` — `EXIT(CalcAvailableQty(Item,FALSE,0D) - ExtraNetNeed);`
+  - Evidence: `AllObjects.txt:29` — `EXIT(CalcAvailableQty(Item,FALSE,0D) - ExtraNetNeed);`
 
 ---
 
@@ -122,7 +122,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Item."Reordering Policy" = Item."Reordering Policy"::" ") ELSE → IF (ReorderQty <= 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865664` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:115` — `EXIT(0);`
 
 ---
 
@@ -144,36 +144,36 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865729` — `Item.SETFILTER("Location Filter",LocationFilter);`
+  - Evidence: `AllObjects.txt:180` — `Item.SETFILTER("Location Filter",LocationFilter);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865730` — `Item.SETRANGE("Owner Filter",OwnerFilter);`
+  - Evidence: `AllObjects.txt:181` — `Item.SETRANGE("Owner Filter",OwnerFilter);`
 - **record_calculation** — IF (Item."Include Inventory") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865733` — `Item.CALCFIELDS(Inventory);`
+  - Evidence: `AllObjects.txt:184` — `Item.CALCFIELDS(Inventory);`
 - **record_filter** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865737` — `Item.SETRANGE("Date Filter",0D,PlannedOrderReceiptDate);`
+  - Evidence: `AllObjects.txt:188` — `Item.SETRANGE("Date Filter",0D,PlannedOrderReceiptDate);`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865739-2865744` — `Item.CALCFIELDS(
+  - Evidence: `AllObjects.txt:190-195` — `Item.CALCFIELDS(
           "Qty. on Sales Order",
           "Qty. on Assembly Order",
           "Scheduled Need (Qty.)",
           "Trans. Ord. Shipment (Qty.)",
           "Qty. on Service Order");`
 - **record_filter** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865756` — `Item.SETRANGE("Date Filter",0D,NewItem.GETRANGEMAX("Date Filter"));`
+  - Evidence: `AllObjects.txt:207` — `Item.SETRANGE("Date Filter",0D,NewItem.GETRANGEMAX("Date Filter"));`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865757` — `Item.CALCFIELDS("Qty. on Purch. Order");`
+  - Evidence: `AllObjects.txt:208` — `Item.CALCFIELDS("Qty. on Purch. Order");`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865758` — `Item.CALCFIELDS( "Scheduled Receipt (Qty.)");`
+  - Evidence: `AllObjects.txt:209` — `Item.CALCFIELDS( "Scheduled Receipt (Qty.)");`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865759` — `Item.CALCFIELDS( "Qty. in Transit");`
+  - Evidence: `AllObjects.txt:210` — `Item.CALCFIELDS( "Qty. in Transit");`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865760` — `Item.CALCFIELDS( "Trans. Ord. Receipt (Qty.)");`
+  - Evidence: `AllObjects.txt:211` — `Item.CALCFIELDS( "Trans. Ord. Receipt (Qty.)");`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865761` — `Item.CALCFIELDS("Qty P2B Line (Item Journal)");`
+  - Evidence: `AllObjects.txt:212` — `Item.CALCFIELDS("Qty P2B Line (Item Journal)");`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865762` — `Item.CALCFIELDS("Qty P2B Line (Other)");`
+  - Evidence: `AllObjects.txt:213` — `Item.CALCFIELDS("Qty P2B Line (Other)");`
 - **record_calculation** — IF (CalcAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865765-2865772` — `Item.CALCFIELDS(
+  - Evidence: `AllObjects.txt:216-223` — `Item.CALCFIELDS(
           "Qty. on Purch. Order",
           "Scheduled Receipt (Qty.)",
           "Qty. in Transit",
@@ -182,9 +182,9 @@
           ,"Qty P2B Line (Other)"
           );`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865785` — `Item.SETRANGE("Date Filter",0D,NewItem.GETRANGEMAX("Date Filter"));`
+  - Evidence: `AllObjects.txt:236` — `Item.SETRANGE("Date Filter",0D,NewItem.GETRANGEMAX("Date Filter"));`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865787-2865796` — `Item.CALCFIELDS(
+  - Evidence: `AllObjects.txt:238-247` — `Item.CALCFIELDS(
         "Qty. on Purch. Order",
         "Qty. on Sales Order",
         "Qty. on Assembly Order",
@@ -195,7 +195,7 @@
         "Trans. Ord. Shipment (Qty.)",
         "Qty. on Service Order");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865798-2865810` — `EXIT(
+  - Evidence: `AllObjects.txt:249-261` — `EXIT(
         Item."Qty. On Ownshp. Ledg. Entry" +
         //Item.Inventory +
         Item."Qty. on Purch. Order" -
@@ -216,13 +216,13 @@
 ### Codeunit 5400.AdjustReorderQty
 
 IF condition: OrderQty <= 0
-- Source: AllObjects.txt:2865678
+- Source: AllObjects.txt:129
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: OrderQty
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Item."Maximum Order Quantity" < OrderQty) AND          (Item."Maximum Order Quantity" <> 0)
-- Source: AllObjects.txt:2865681
+- Source: AllObjects.txt:132
 - Table field references:
   - Item -> Table 27 (Item).Maximum Order Quantity [Field 5412, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -233,28 +233,28 @@ IF condition: (Item."Maximum Order Quantity" < OrderQty) AND          (Item."Max
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Minimum Order Quantity" > (OrderQty + DeltaQty)
-- Source: AllObjects.txt:2865688
+- Source: AllObjects.txt:139
 - Table field references:
   - Item -> Table 27 (Item).Minimum Order Quantity [Field 5411, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (OrderQty <= 0) = True -> IF ((Item."Maximum Order Quantity" < OrderQty) AND          (Item."Maximum Order Quantity" <> 0)) = True
-    - DeltaQty := Item."Maximum Order Quantity" - OrderQty (source line 2865685)
+    - DeltaQty := Item."Maximum Order Quantity" - OrderQty (source line 136)
       - Upstream Item."Maximum Order Quantity" has no tracked assignment on this path
       - Upstream OrderQty has no tracked assignment on this path
     - Unresolved incoming values: Item."Minimum Order Quantity", OrderQty
   - Incoming path 2: IF (OrderQty <= 0) = False -> IF ((Item."Maximum Order Quantity" < OrderQty) AND          (Item."Maximum Order Quantity" <> 0)) = True
-    - DeltaQty := Item."Maximum Order Quantity" - OrderQty (source line 2865685)
+    - DeltaQty := Item."Maximum Order Quantity" - OrderQty (source line 136)
       - Upstream Item."Maximum Order Quantity" has no tracked assignment on this path
       - Upstream OrderQty has no tracked assignment on this path
     - Unresolved incoming values: Item."Minimum Order Quantity", OrderQty
   - Incoming path 3: IF (OrderQty <= 0) = True -> IF ((Item."Maximum Order Quantity" < OrderQty) AND          (Item."Maximum Order Quantity" <> 0)) = False
-    - DeltaQty := 0 (source line 2865687)
+    - DeltaQty := 0 (source line 138)
     - Unresolved incoming values: Item."Minimum Order Quantity", OrderQty
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Order Multiple" <> 0
-- Source: AllObjects.txt:2865691
+- Source: AllObjects.txt:142
 - Table field references:
   - Item -> Table 27 (Item).Order Multiple [Field 5414, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -270,12 +270,12 @@ IF condition: Item."Order Multiple" <> 0
 ### Codeunit 5400.CalcAvailableQty
 
 IF condition: GETFILTER("Location Filter") <> ''
-- Source: AllObjects.txt:2865598
+- Source: AllObjects.txt:49
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAvailable
-- Source: AllObjects.txt:2865601
+- Source: AllObjects.txt:52
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GETFILTER("Location Filter") <> '') = True
     - Unresolved incoming values: CalcAvailable
@@ -286,14 +286,14 @@ IF condition: CalcAvailable
 ### Codeunit 5400.CalcReorderQty
 
 CASE condition: Item."Reordering Policy"
-- Source: AllObjects.txt:2865702
+- Source: AllObjects.txt:153
 - Table field references:
   - Item -> Table 27 (Item).Reordering Policy [Field 5440, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Maximum Inventory" < Item."Reorder Point"
-- Source: AllObjects.txt:2865705
+- Source: AllObjects.txt:156
 - Table field references:
   - Item -> Table 27 (Item).Maximum Inventory [Field 35, Decimal]
   - Item -> Table 27 (Item).Reorder Point [Field 34, Decimal]
@@ -305,7 +305,7 @@ IF condition: Item."Maximum Inventory" < Item."Reorder Point"
 ### Codeunit 5400.ExpectedQtyOnHand
 
 IF condition: CalcAvailable
-- Source: AllObjects.txt:2865575
+- Source: AllObjects.txt:26
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CalcAvailable
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -313,7 +313,7 @@ IF condition: CalcAvailable
 ### Codeunit 5400.GetItemReorderQty
 
 IF condition: Item."Reordering Policy" = Item."Reordering Policy"::" "
-- Source: AllObjects.txt:2865632
+- Source: AllObjects.txt:83
 - Table field references:
   - Item -> Table 27 (Item).Reordering Policy [Field 5440, Option]
 - Option member: Reordering Policy:: - unverified; allowed values: [, Fixed Reorder Qty., Maximum Qty., Order, Lot-for-Lot]
@@ -322,7 +322,7 @@ IF condition: Item."Reordering Policy" = Item."Reordering Policy"::" "
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Maximum Inventory" <= 0
-- Source: AllObjects.txt:2865633
+- Source: AllObjects.txt:84
 - Table field references:
   - Item -> Table 27 (Item).Maximum Inventory [Field 35, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -331,14 +331,14 @@ IF condition: Item."Maximum Inventory" <= 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyAvailable > 0
-- Source: AllObjects.txt:2865634
+- Source: AllObjects.txt:85
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Item."Reordering Policy" = Item."Reordering Policy"::" ") = True -> IF (Item."Maximum Inventory" <= 0) = True
     - Unresolved incoming values: QtyAvailable
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Reorder Quantity" > 0
-- Source: AllObjects.txt:2865636
+- Source: AllObjects.txt:87
 - Table field references:
   - Item -> Table 27 (Item).Reorder Quantity [Field 36, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -349,7 +349,7 @@ IF condition: Item."Reorder Quantity" > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Item."Reorder Point" > Item."Maximum Inventory") OR              ((QtyAvailable + Item."Reorder Quantity") > Item."Maximum Inventory")
-- Source: AllObjects.txt:2865644
+- Source: AllObjects.txt:95
 - Table field references:
   - Item -> Table 27 (Item).Reorder Point [Field 34, Decimal]
   - Item -> Table 27 (Item).Maximum Inventory [Field 35, Decimal]
@@ -360,7 +360,7 @@ IF condition: (Item."Reorder Point" > Item."Maximum Inventory") OR              
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Reorder Quantity" > 0
-- Source: AllObjects.txt:2865649
+- Source: AllObjects.txt:100
 - Table field references:
   - Item -> Table 27 (Item).Reorder Quantity [Field 36, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -369,7 +369,7 @@ IF condition: Item."Reorder Quantity" > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."Reorder Point" > Item."Safety Stock Quantity"
-- Source: AllObjects.txt:2865656
+- Source: AllObjects.txt:107
 - Table field references:
   - Item -> Table 27 (Item).Reorder Point [Field 34, Decimal]
   - Item -> Table 27 (Item).Safety Stock Quantity [Field 5413, Decimal]
@@ -379,32 +379,32 @@ IF condition: Item."Reorder Point" > Item."Safety Stock Quantity"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyAvailable > 0
-- Source: AllObjects.txt:2865657
+- Source: AllObjects.txt:108
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Item."Reordering Policy" = Item."Reordering Policy"::" ") = False -> IF (Item."Reorder Point" > Item."Safety Stock Quantity") = True
     - Unresolved incoming values: QtyAvailable
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ReorderQty <= 0
-- Source: AllObjects.txt:2865663
+- Source: AllObjects.txt:114
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Item."Reordering Policy" = Item."Reordering Policy"::" ") = False -> IF (Item."Reorder Point" > Item."Safety Stock Quantity") = True -> IF (QtyAvailable > 0) = True
-    - ReorderQty := Item."Reorder Point" - QtyAvailable (source line 2865659)
+    - ReorderQty := Item."Reorder Point" - QtyAvailable (source line 110)
       - Upstream Item."Reorder Point" has no tracked assignment on this path
-      - Depends on QtyAvailable assigned 0 at line 2865658
+      - Depends on QtyAvailable assigned 0 at line 109
   - Incoming path 2: IF (Item."Reordering Policy" = Item."Reordering Policy"::" ") = False -> IF (Item."Reorder Point" > Item."Safety Stock Quantity") = True -> IF (QtyAvailable > 0) = False
-    - ReorderQty := Item."Reorder Point" - QtyAvailable (source line 2865659)
+    - ReorderQty := Item."Reorder Point" - QtyAvailable (source line 110)
       - Upstream Item."Reorder Point" has no tracked assignment on this path
       - Upstream QtyAvailable has no tracked assignment on this path
   - Incoming path 3: IF (Item."Reordering Policy" = Item."Reordering Policy"::" ") = False -> IF (Item."Reorder Point" > Item."Safety Stock Quantity") = False
-    - ReorderQty := -QtyAvailable (source line 2865661)
+    - ReorderQty := -QtyAvailable (source line 112)
       - Upstream QtyAvailable has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 5400.NewExpectedQtyOnHand
 
 IF condition: Item."Include Inventory"
-- Source: AllObjects.txt:2865732
+- Source: AllObjects.txt:183
 - Table field references:
   - Item -> Table 27 (Item).Include Inventory [Field 5441, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -412,7 +412,7 @@ IF condition: Item."Include Inventory"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CalcAvailable
-- Source: AllObjects.txt:2865735
+- Source: AllObjects.txt:186
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Item."Include Inventory") = True
     - Unresolved incoming values: CalcAvailable

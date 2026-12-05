@@ -46,9 +46,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (UseExchRate OR NOT FAUsed) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143754` — `EXIT(CurrencyFactor);`
+  - Evidence: `AllObjects.txt:202` — `EXIT(CurrencyFactor);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143756` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:204` — `EXIT(0);`
 
 ---
 
@@ -92,13 +92,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:44385` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Invoice");`
+  - Evidence: `AllObjects.txt:332` — `ReportSelection.SETRANGE(Usage,ReportSelection.Usage::"P.Invoice");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:44386` — `ReportSelection.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:333` — `ReportSelection.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:44387` — `ReportSelection.FIND('-');`
+  - Evidence: `AllObjects.txt:334` — `ReportSelection.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:44388-44389` — `REPEAT
+  - Evidence: `AllObjects.txt:335-336` — `REPEAT
           REPORT.RUNMODAL(ReportSelection."Report ID",ShowRequestForm,FALSE,PurchInvHeader);`
 
 ---
@@ -108,7 +108,7 @@
 ### Page 511.GetParameter
 
 IF condition: UseExchRate OR NOT FAUsed
-- Source: AllObjects.txt:3143753
+- Source: AllObjects.txt:201
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UseExchRate, FAUsed
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -116,13 +116,13 @@ IF condition: UseExchRate OR NOT FAUsed
 ### Page 659.Setfilters
 
 IF condition: TableId <> 0
-- Source: AllObjects.txt:3161290
+- Source: AllObjects.txt:109
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TableId
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DocumentNo <> ''
-- Source: AllObjects.txt:3161293
+- Source: AllObjects.txt:112
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (TableId <> 0) = True
     - Unresolved incoming values: DocumentNo

@@ -55,37 +55,37 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808675` — `Customer.SETCURRENTKEY("No.");`
+  - Evidence: `AllObjects.txt:1034` — `Customer.SETCURRENTKEY("No.");`
 - **record_filter** — IF (Customer.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808679-2808681` — `REPEAT
+  - Evidence: `AllObjects.txt:1038-1040` — `REPEAT
           IF NOT Customer."Block Payment Tolerance" THEN BEGIN
             CustLedgEntry.SETCURRENTKEY("Customer No.",Open);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808682` — `CustLedgEntry.SETRANGE("Customer No.",Customer."No.");`
+  - Evidence: `AllObjects.txt:1041` — `CustLedgEntry.SETRANGE("Customer No.",Customer."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808683` — `CustLedgEntry.SETRANGE(Open,TRUE);`
+  - Evidence: `AllObjects.txt:1042` — `CustLedgEntry.SETRANGE(Open,TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808684-2808686` — `CustLedgEntry.SETFILTER("Document Type",'%1|%2',
+  - Evidence: `AllObjects.txt:1043-1045` — `CustLedgEntry.SETFILTER("Document Type",'%1|%2',
               CustLedgEntry."Document Type"::Invoice,
               CustLedgEntry."Document Type"::"Credit Memo");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808699` — `CustLedgEntry.MODIFY;`
+  - Evidence: `AllObjects.txt:1058` — `CustLedgEntry.MODIFY;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808704` — `Vendor.SETCURRENTKEY("No.");`
+  - Evidence: `AllObjects.txt:1063` — `Vendor.SETCURRENTKEY("No.");`
 - **record_filter** — IF (Vendor.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808708-2808710` — `REPEAT
+  - Evidence: `AllObjects.txt:1067-1069` — `REPEAT
           IF NOT Vendor."Block Payment Tolerance" THEN BEGIN
             VendLedgEntry.SETCURRENTKEY("Vendor No.",Open);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808711` — `VendLedgEntry.SETRANGE("Vendor No.",Vendor."No.");`
+  - Evidence: `AllObjects.txt:1070` — `VendLedgEntry.SETRANGE("Vendor No.",Vendor."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808712` — `VendLedgEntry.SETRANGE(Open,TRUE);`
+  - Evidence: `AllObjects.txt:1071` — `VendLedgEntry.SETRANGE(Open,TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808713-2808715` — `VendLedgEntry.SETFILTER("Document Type",'%1|%2',
+  - Evidence: `AllObjects.txt:1072-1074` — `VendLedgEntry.SETFILTER("Document Type",'%1|%2',
               VendLedgEntry."Document Type"::Invoice,
               VendLedgEntry."Document Type"::"Credit Memo");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2808730` — `VendLedgEntry.MODIFY;`
+  - Evidence: `AllObjects.txt:1089` — `VendLedgEntry.MODIFY;`
 
 ---
 
@@ -101,7 +101,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:356254` — `EXIT;`
+  - Evidence: `AllObjects.txt:354` — `EXIT;`
 
 ---
 
@@ -124,9 +124,9 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (Currency.Code <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:356262` — `Currency.GET(Currency.Code);`
+  - Evidence: `AllObjects.txt:362` — `Currency.GET(Currency.Code);`
 - **record_lookup** — IF (Currency.Code <> '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:356268` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:368` — `GLSetup.GET;`
 
 ---
 
@@ -135,19 +135,19 @@
 ### Codeunit 426.CalcGracePeriodCVLedgEntry
 
 IF condition: Customer.FIND('-')
-- Source: AllObjects.txt:2808678
+- Source: AllObjects.txt:1037
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustLedgEntry.FIND('-')
-- Source: AllObjects.txt:2808688
+- Source: AllObjects.txt:1047
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Customer.FIND('-')) = True
   - Incoming path 2: IF (Customer.FIND('-')) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Vendor.FIND('-')
-- Source: AllObjects.txt:2808707
+- Source: AllObjects.txt:1066
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Customer.FIND('-')) = True -> IF (CustLedgEntry.FIND('-')) = True
   - Incoming path 2: IF (Customer.FIND('-')) = False -> IF (CustLedgEntry.FIND('-')) = True
@@ -156,7 +156,7 @@ IF condition: Vendor.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VendLedgEntry.FIND('-')
-- Source: AllObjects.txt:2808717
+- Source: AllObjects.txt:1076
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Customer.FIND('-')) = True -> IF (CustLedgEntry.FIND('-')) = True -> IF (Vendor.FIND('-')) = True
   - Incoming path 2: IF (Customer.FIND('-')) = False -> IF (CustLedgEntry.FIND('-')) = True -> IF (Vendor.FIND('-')) = True
@@ -167,7 +167,7 @@ IF condition: VendLedgEntry.FIND('-')
 ### Report 34.PageSetCurrency
 
 IF condition: Currency.Code <> ''
-- Source: AllObjects.txt:356261
+- Source: AllObjects.txt:361
 - Table field references:
   - Currency -> Table 4 (Currency).Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated

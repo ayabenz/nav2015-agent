@@ -59,28 +59,28 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764532-2764533` — `WITH PurchLine DO BEGIN
+  - Evidence: `AllObjects.txt:73-74` — `WITH PurchLine DO BEGIN
         ToPurchLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764534` — `ToPurchLine.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:75` — `ToPurchLine.SETRANGE("Document Type","Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764535` — `ToPurchLine.SETRANGE("Document No.","Document No.");`
+  - Evidence: `AllObjects.txt:76` — `ToPurchLine.SETRANGE("Document No.","Document No.");`
 - **error** — IF (ToPurchLine.FIND('>')) THEN → IF (LineSpacing = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764540` — `ERROR(Text003);`
+  - Evidence: `AllObjects.txt:81` — `ERROR(Text003);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764544` — `FromBOMComp.FIND('-');`
+  - Evidence: `AllObjects.txt:85` — `FromBOMComp.FIND('-');`
 - **record_lookup** — CASE (FromBOMComp.Type) = FromBOMComp.Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764555` — `Item.GET(FromBOMComp."No.");`
+  - Evidence: `AllObjects.txt:96` — `Item.GET(FromBOMComp."No.");`
 - **record_validation** — CASE (FromBOMComp.Type) = FromBOMComp.Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764557` — `ToPurchLine.VALIDATE("No.",FromBOMComp."No.");`
+  - Evidence: `AllObjects.txt:98` — `ToPurchLine.VALIDATE("No.",FromBOMComp."No.");`
 - **record_validation** — CASE (FromBOMComp.Type) = FromBOMComp.Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764558` — `ToPurchLine.VALIDATE("Variant Code",FromBOMComp."Variant Code");`
+  - Evidence: `AllObjects.txt:99` — `ToPurchLine.VALIDATE("Variant Code",FromBOMComp."Variant Code");`
 - **record_validation** — CASE (FromBOMComp.Type) = FromBOMComp.Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764559` — `ToPurchLine.VALIDATE("Unit of Measure Code",FromBOMComp."Unit of Measure Code");`
+  - Evidence: `AllObjects.txt:100` — `ToPurchLine.VALIDATE("Unit of Measure Code",FromBOMComp."Unit of Measure Code");`
 - **record_validation** — CASE (FromBOMComp.Type) = FromBOMComp.Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764561` — `ToPurchLine.VALIDATE(Owner, Owner);`
+  - Evidence: `AllObjects.txt:102` — `ToPurchLine.VALIDATE(Owner, Owner);`
 - **record_validation** — CASE (FromBOMComp.Type) = FromBOMComp.Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764562-2764568` — `ToPurchLine.VALIDATE(
+  - Evidence: `AllObjects.txt:103-109` — `ToPurchLine.VALIDATE(
                   Quantity,
                   ROUND(
                     "Quantity (Base)" * FromBOMComp."Quantity per" *
@@ -89,15 +89,15 @@
                     0.00001));`
 - **record_validation** — IF ((FromBOMComp.Type <> FromBOMComp.Type::" ") AND
              (PurchHeader."Expected Receipt Date" <> "Expected Receipt Date")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764577` — `ToPurchLine.VALIDATE("Expected Receipt Date","Expected Receipt Date");`
+  - Evidence: `AllObjects.txt:118` — `ToPurchLine.VALIDATE("Expected Receipt Date","Expected Receipt Date");`
 - **message** — IF (ToPurchLine.Type = ToPurchLine.Type::"3") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764585-2764587` — `MESSAGE(
+  - Evidence: `AllObjects.txt:126-128` — `MESSAGE(
               Text004,
               FromBOMComp."No.")`
 - **record_write** — IF (ToPurchLine.Type = ToPurchLine.Type::"3") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764589` — `ToPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:130` — `ToPurchLine.INSERT;`
 - **record_write** — IF (Selection = 1) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2764595` — `ToPurchLine.MODIFY;`
+  - Evidence: `AllObjects.txt:136` — `ToPurchLine.MODIFY;`
 
 ---
 
@@ -120,21 +120,21 @@
 **Source-level effects by branch**
 
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794933` — `COMMIT;`
+  - Evidence: `AllObjects.txt:340` — `COMMIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794934` — `ToPurchLine.RESET;`
+  - Evidence: `AllObjects.txt:341` — `ToPurchLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794935` — `ToPurchLine.SETRANGE("Document Type",PurchLine."Document Type");`
+  - Evidence: `AllObjects.txt:342` — `ToPurchLine.SETRANGE("Document Type",PurchLine."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794936` — `ToPurchLine.SETRANGE("Document No.",PurchLine."Document No.");`
+  - Evidence: `AllObjects.txt:343` — `ToPurchLine.SETRANGE("Document No.",PurchLine."Document No.");`
 - **error** — IF (ToPurchLine.FIND('>')) THEN → IF (LineSpacing = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794943` — `ERROR(Text000);`
+  - Evidence: `AllObjects.txt:350` — `ERROR(Text000);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794949` — `TmpExtTextLine.RESET;`
+  - Evidence: `AllObjects.txt:356` — `TmpExtTextLine.RESET;`
 - **record_write** — IF (TmpExtTextLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794959` — `ToPurchLine.INSERT;`
+  - Evidence: `AllObjects.txt:366` — `ToPurchLine.INSERT;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794963` — `TmpExtTextLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:370` — `TmpExtTextLine.DELETEALL;`
 
 ---
 
@@ -159,27 +159,27 @@
 **Source-level effects by branch**
 
 - **record_validation** — IF (AutoText) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794768` — `PurchLine.TESTFIELD("Document No.");`
+  - Evidence: `AllObjects.txt:175` — `PurchLine.TESTFIELD("Document No.");`
 - **record_lookup** — IF (AutoText) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794769` — `PurchHeader.GET(PurchLine."Document Type",PurchLine."Document No.");`
+  - Evidence: `AllObjects.txt:176` — `PurchHeader.GET(PurchLine."Document Type",PurchLine."Document No.");`
 - **record_filter** — IF (AutoText) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794770` — `ExtTextHeader.SETRANGE("Table Name",PurchLine.Type);`
+  - Evidence: `AllObjects.txt:177` — `ExtTextHeader.SETRANGE("Table Name",PurchLine.Type);`
 - **record_filter** — IF (AutoText) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794771` — `ExtTextHeader.SETRANGE("No.",PurchLine."No.");`
+  - Evidence: `AllObjects.txt:178` — `ExtTextHeader.SETRANGE("No.",PurchLine."No.");`
 - **record_filter** — IF (AutoText) THEN → CASE (PurchLine."Document Type") = PurchLine."Document Type"::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794774` — `ExtTextHeader.SETRANGE("Purchase Quote",TRUE);`
+  - Evidence: `AllObjects.txt:181` — `ExtTextHeader.SETRANGE("Purchase Quote",TRUE);`
 - **record_filter** — IF (AutoText) THEN → CASE (PurchLine."Document Type") = PurchLine."Document Type"::"Blanket Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794776` — `ExtTextHeader.SETRANGE("Purchase Blanket Order",TRUE);`
+  - Evidence: `AllObjects.txt:183` — `ExtTextHeader.SETRANGE("Purchase Blanket Order",TRUE);`
 - **record_filter** — IF (AutoText) THEN → CASE (PurchLine."Document Type") = PurchLine."Document Type"::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794778` — `ExtTextHeader.SETRANGE("Purchase Order",TRUE);`
+  - Evidence: `AllObjects.txt:185` — `ExtTextHeader.SETRANGE("Purchase Order",TRUE);`
 - **record_filter** — IF (AutoText) THEN → CASE (PurchLine."Document Type") = PurchLine."Document Type"::Invoice (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794780` — `ExtTextHeader.SETRANGE("Purchase Invoice",TRUE);`
+  - Evidence: `AllObjects.txt:187` — `ExtTextHeader.SETRANGE("Purchase Invoice",TRUE);`
 - **record_filter** — IF (AutoText) THEN → CASE (PurchLine."Document Type") = PurchLine."Document Type"::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794782` — `ExtTextHeader.SETRANGE("Purchase Return Order",TRUE);`
+  - Evidence: `AllObjects.txt:189` — `ExtTextHeader.SETRANGE("Purchase Return Order",TRUE);`
 - **record_filter** — IF (AutoText) THEN → CASE (PurchLine."Document Type") = PurchLine."Document Type"::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794784` — `ExtTextHeader.SETRANGE("Purchase Credit Memo",TRUE);`
+  - Evidence: `AllObjects.txt:191` — `ExtTextHeader.SETRANGE("Purchase Credit Memo",TRUE);`
 - **exit** — IF (AutoText) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2794786` — `EXIT(ReadLines(ExtTextHeader,PurchHeader."Document Date",PurchHeader."Language Code"));`
+  - Evidence: `AllObjects.txt:193` — `EXIT(ReadLines(ExtTextHeader,PurchHeader."Document Date",PurchHeader."Language Code"));`
 
 ---
 
@@ -201,16 +201,16 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865845` — `Item.TESTFIELD("No.");`
+  - Evidence: `AllObjects.txt:24` — `Item.TESTFIELD("No.");`
 - **exit** — IF (UnitOfMeasureCode IN [Item."Base Unit of Measure",'']) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865847` — `EXIT(1);`
+  - Evidence: `AllObjects.txt:26` — `EXIT(1);`
 - **record_lookup** — IF ((Item."No." <> ItemUnitOfMeasure."Item No.") OR
          (UnitOfMeasureCode <> ItemUnitOfMeasure.Code)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865851` — `ItemUnitOfMeasure.GET(Item."No.",UnitOfMeasureCode);`
+  - Evidence: `AllObjects.txt:30` — `ItemUnitOfMeasure.GET(Item."No.",UnitOfMeasureCode);`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865852` — `ItemUnitOfMeasure.TESTFIELD("Qty. per Unit of Measure");`
+  - Evidence: `AllObjects.txt:31` — `ItemUnitOfMeasure.TESTFIELD("Qty. per Unit of Measure");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2865853` — `EXIT(ItemUnitOfMeasure."Qty. per Unit of Measure");`
+  - Evidence: `AllObjects.txt:32` — `EXIT(ItemUnitOfMeasure."Qty. per Unit of Measure");`
 
 ---
 
@@ -233,16 +233,16 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795016` — `PurchLine2.SETRANGE("Document Type",PurchLine."Document Type");`
+  - Evidence: `AllObjects.txt:423` — `PurchLine2.SETRANGE("Document Type",PurchLine."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795017` — `PurchLine2.SETRANGE("Document No.",PurchLine."Document No.");`
+  - Evidence: `AllObjects.txt:424` — `PurchLine2.SETRANGE("Document No.",PurchLine."Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795018` — `PurchLine2.SETRANGE("Attached to Line No.",PurchLine."Line No.");`
+  - Evidence: `AllObjects.txt:425` — `PurchLine2.SETRANGE("Attached to Line No.",PurchLine."Line No.");`
 - **record_write** — IF (PurchLine2.FIND('>')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795021-2795022` — `REPEAT
+  - Evidence: `AllObjects.txt:428-429` — `REPEAT
           PurchLine2.DELETE(TRUE);`
 - **exit** — IF (PurchLine2.FIND('>')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795024` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:431` — `EXIT(TRUE);`
 
 ---
 
@@ -265,38 +265,38 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795037-2795038` — `ExtTextHeader.SETCURRENTKEY(
+  - Evidence: `AllObjects.txt:444-445` — `ExtTextHeader.SETCURRENTKEY(
         "Table Name","No.","Language Code","All Language Codes","Starting Date","Ending Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795039` — `ExtTextHeader.SETRANGE("Starting Date",0D,DocDate);`
+  - Evidence: `AllObjects.txt:446` — `ExtTextHeader.SETRANGE("Starting Date",0D,DocDate);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795040` — `ExtTextHeader.SETFILTER("Ending Date",'%1..|%2',DocDate,0D);`
+  - Evidence: `AllObjects.txt:447` — `ExtTextHeader.SETFILTER("Ending Date",'%1..|%2',DocDate,0D);`
 - **record_filter** — IF (LanguageCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795042` — `ExtTextHeader.SETRANGE("Language Code",'');`
+  - Evidence: `AllObjects.txt:449` — `ExtTextHeader.SETRANGE("Language Code",'');`
 - **exit** — IF (LanguageCode = '') THEN → IF (NOT ExtTextHeader.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795044` — `EXIT;`
+  - Evidence: `AllObjects.txt:451` — `EXIT;`
 - **record_filter** — IF (LanguageCode = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795046` — `ExtTextHeader.SETRANGE("Language Code",LanguageCode);`
+  - Evidence: `AllObjects.txt:453` — `ExtTextHeader.SETRANGE("Language Code",LanguageCode);`
 - **record_filter** — IF (LanguageCode = '') ELSE → IF (NOT ExtTextHeader.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795048` — `ExtTextHeader.SETRANGE("All Language Codes",TRUE);`
+  - Evidence: `AllObjects.txt:455` — `ExtTextHeader.SETRANGE("All Language Codes",TRUE);`
 - **record_filter** — IF (LanguageCode = '') ELSE → IF (NOT ExtTextHeader.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795049` — `ExtTextHeader.SETRANGE("Language Code",'');`
+  - Evidence: `AllObjects.txt:456` — `ExtTextHeader.SETRANGE("Language Code",'');`
 - **exit** — IF (LanguageCode = '') ELSE → IF (NOT ExtTextHeader.FIND('+')) THEN → IF (NOT ExtTextHeader.FIND('+')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795051` — `EXIT;`
+  - Evidence: `AllObjects.txt:458` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795055` — `ExtTextLine.SETRANGE("Table Name",ExtTextHeader."Table Name");`
+  - Evidence: `AllObjects.txt:462` — `ExtTextLine.SETRANGE("Table Name",ExtTextHeader."Table Name");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795056` — `ExtTextLine.SETRANGE("No.",ExtTextHeader."No.");`
+  - Evidence: `AllObjects.txt:463` — `ExtTextLine.SETRANGE("No.",ExtTextHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795057` — `ExtTextLine.SETRANGE("Language Code",ExtTextHeader."Language Code");`
+  - Evidence: `AllObjects.txt:464` — `ExtTextLine.SETRANGE("Language Code",ExtTextHeader."Language Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795058` — `ExtTextLine.SETRANGE("Text No.",ExtTextHeader."Text No.");`
+  - Evidence: `AllObjects.txt:465` — `ExtTextLine.SETRANGE("Text No.",ExtTextHeader."Text No.");`
 - **record_write** — IF (ExtTextLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795060` — `TmpExtTextLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:467` — `TmpExtTextLine.DELETEALL;`
 - **record_write** — IF (ExtTextLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795063` — `TmpExtTextLine.INSERT;`
+  - Evidence: `AllObjects.txt:470` — `TmpExtTextLine.INSERT;`
 - **exit** — IF (ExtTextLine.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795065` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:472` — `EXIT(TRUE);`
 
 ---
 
@@ -305,28 +305,28 @@
 ### Codeunit 73.ExplodeBOMCompLines
 
 IF condition: ToPurchLine.FIND('>')
-- Source: AllObjects.txt:2764537
+- Source: AllObjects.txt:78
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LineSpacing = 0
-- Source: AllObjects.txt:2764539
+- Source: AllObjects.txt:80
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ToPurchLine.FIND('>')) = True
-    - LineSpacing := (ToPurchLine."Line No." - "Line No.") DIV (1 + NoOfBOMComp) (source line 2764538)
+    - LineSpacing := (ToPurchLine."Line No." - "Line No.") DIV (1 + NoOfBOMComp) (source line 79)
       - Upstream ToPurchLine."Line No." has no tracked assignment on this path
       - Upstream NoOfBOMComp has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FromBOMComp.Type
-- Source: AllObjects.txt:2764550
+- Source: AllObjects.txt:91
 - Table field references:
   - FromBOMComp -> Table 90 (BOM Component).Type [Field 3, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (FromBOMComp.Type <> FromBOMComp.Type::" ") AND              (PurchHeader."Expected Receipt Date" <> "Expected Receipt Date")
-- Source: AllObjects.txt:2764574
+- Source: AllObjects.txt:115
 - Table field references:
   - FromBOMComp -> Table 90 (BOM Component).Type [Field 3, Option]
   - PurchHeader -> Table 38 (Purchase Header).Expected Receipt Date [Field 21, Date]
@@ -342,7 +342,7 @@ IF condition: (FromBOMComp.Type <> FromBOMComp.Type::" ") AND              (Purc
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Language Code" = ''
-- Source: AllObjects.txt:2764579
+- Source: AllObjects.txt:120
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Language Code [Field 41, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -356,7 +356,7 @@ IF condition: PurchHeader."Language Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ItemTranslation.GET(FromBOMComp."No.",FromBOMComp."Variant Code",PurchHeader."Language Code")
-- Source: AllObjects.txt:2764582
+- Source: AllObjects.txt:123
 - Table field references:
   - FromBOMComp -> Table 90 (BOM Component).No. [Field 4, Code20]
   - FromBOMComp -> Table 90 (BOM Component).Variant Code [Field 5402, Code10]
@@ -372,7 +372,7 @@ IF condition: NOT ItemTranslation.GET(FromBOMComp."No.",FromBOMComp."Variant Cod
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToPurchLine.Type = ToPurchLine.Type::"3"
-- Source: AllObjects.txt:2764584
+- Source: AllObjects.txt:125
 - Table field references:
   - ToPurchLine -> Table 39 (Purchase Line).Type [Field 5, Option]
 - Option member: Type::3 - unverified; allowed values: [, G/L Account, Item, , Fixed Asset, Charge (Item)]
@@ -387,7 +387,7 @@ IF condition: ToPurchLine.Type = ToPurchLine.Type::"3"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Selection = 1
-- Source: AllObjects.txt:2764591
+- Source: AllObjects.txt:132
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ToPurchLine.FIND('>')) = True -> IF (LineSpacing = 0) = True -> CASE 
     - Unresolved incoming values: Selection
@@ -399,7 +399,7 @@ IF condition: Selection = 1
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PreviousPurchLine."Document No." <> ''
-- Source: AllObjects.txt:2764598
+- Source: AllObjects.txt:139
 - Table field references:
   - PreviousPurchLine -> Table 39 (Purchase Line).Document No. [Field 3, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -413,7 +413,7 @@ IF condition: PreviousPurchLine."Document No." <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TransferExtendedText.PurchCheckIfAnyExtText(PreviousPurchLine,FALSE)
-- Source: AllObjects.txt:2764599
+- Source: AllObjects.txt:140
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ToPurchLine.FIND('>')) = True -> IF (LineSpacing = 0) = True -> CASE  -> IF (Selection = 1) = True -> CASE  -> IF (PreviousPurchLine."Document No." <> '') = True
     - Unresolved incoming values: PreviousPurchLine
@@ -425,7 +425,7 @@ IF condition: TransferExtendedText.PurchCheckIfAnyExtText(PreviousPurchLine,FALS
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)
-- Source: AllObjects.txt:2764605
+- Source: AllObjects.txt:146
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: ToPurchLine
@@ -439,21 +439,21 @@ IF condition: TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)
 ### Codeunit 378.InsertPurchExtText
 
 IF condition: ToPurchLine.FIND('>')
-- Source: AllObjects.txt:2794938
+- Source: AllObjects.txt:345
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LineSpacing = 0
-- Source: AllObjects.txt:2794942
+- Source: AllObjects.txt:349
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (ToPurchLine.FIND('>')) = True
-    - LineSpacing := (ToPurchLine."Line No." - PurchLine."Line No.") DIV           (1 + TmpExtTextLine.COUNT) (source line 2794939)
+    - LineSpacing := (ToPurchLine."Line No." - PurchLine."Line No.") DIV           (1 + TmpExtTextLine.COUNT) (source line 346)
       - Upstream ToPurchLine."Line No." has no tracked assignment on this path
       - Upstream PurchLine."Line No." has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TmpExtTextLine.FIND('-')
-- Source: AllObjects.txt:2794950
+- Source: AllObjects.txt:357
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ToPurchLine.FIND('>')) = True -> IF (LineSpacing = 0) = True
   - Incoming path 2: IF (ToPurchLine.FIND('>')) = True -> IF (LineSpacing = 0) = False
@@ -463,7 +463,7 @@ IF condition: TmpExtTextLine.FIND('-')
 ### Codeunit 378.PurchCheckIfAnyExtText
 
 IF condition: PurchLine."Line No." <> 0
-- Source: AllObjects.txt:2794744
+- Source: AllObjects.txt:151
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).Line No. [Field 4, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -471,7 +471,7 @@ IF condition: PurchLine."Line No." <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Unconditionally
-- Source: AllObjects.txt:2794749
+- Source: AllObjects.txt:156
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchLine."Line No." <> 0) = True
     - Unresolved incoming values: Unconditionally
@@ -480,14 +480,14 @@ IF condition: Unconditionally
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: PurchLine.Type
-- Source: AllObjects.txt:2794752
+- Source: AllObjects.txt:159
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).Type [Field 5, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLAcc.GET(PurchLine."No.")
-- Source: AllObjects.txt:2794757
+- Source: AllObjects.txt:164
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).No. [Field 6, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -496,7 +496,7 @@ IF condition: GLAcc.GET(PurchLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GET(PurchLine."No.")
-- Source: AllObjects.txt:2794762
+- Source: AllObjects.txt:169
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).No. [Field 6, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -505,19 +505,19 @@ IF condition: Item.GET(PurchLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AutoText
-- Source: AllObjects.txt:2794767
+- Source: AllObjects.txt:174
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PurchLine."Line No." <> 0) = True -> IF (Unconditionally) = True
-    - AutoText := TRUE (source line 2794750)
+    - AutoText := TRUE (source line 157)
   - Incoming path 2: IF (PurchLine."Line No." <> 0) = False -> IF (Unconditionally) = True
-    - AutoText := TRUE (source line 2794750)
+    - AutoText := TRUE (source line 157)
   - Incoming path 3: IF (PurchLine."Line No." <> 0) = True -> IF (Unconditionally) = False -> CASE PurchLine.Type IN (PurchLine.Type::" ")
-    - AutoText := TRUE (source line 2794754)
+    - AutoText := TRUE (source line 161)
   - 11 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: PurchLine."Document Type"
-- Source: AllObjects.txt:2794772
+- Source: AllObjects.txt:179
 - Table field references:
   - PurchLine -> Table 39 (Purchase Line).Document Type [Field 1, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -526,7 +526,7 @@ CASE condition: PurchLine."Document Type"
 ### Codeunit 5402.GetQtyPerUnitOfMeasure
 
 IF condition: UnitOfMeasureCode IN [Item."Base Unit of Measure",'']
-- Source: AllObjects.txt:2865846
+- Source: AllObjects.txt:25
 - Table field references:
   - Item -> Table 27 (Item).Base Unit of Measure [Field 8, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -534,7 +534,7 @@ IF condition: UnitOfMeasureCode IN [Item."Base Unit of Measure",'']
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Item."No." <> ItemUnitOfMeasure."Item No.") OR          (UnitOfMeasureCode <> ItemUnitOfMeasure.Code)
-- Source: AllObjects.txt:2865848
+- Source: AllObjects.txt:27
 - Table field references:
   - Item -> Table 27 (Item).No. [Field 1, Code20]
   - ItemUnitOfMeasure -> Table 5404 (Item Unit of Measure).Item No. [Field 1, Code20]
@@ -549,38 +549,38 @@ IF condition: (Item."No." <> ItemUnitOfMeasure."Item No.") OR          (UnitOfMe
 ### Codeunit 378.DeletePurchLines
 
 IF condition: PurchLine2.FIND('>')
-- Source: AllObjects.txt:2795020
+- Source: AllObjects.txt:427
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 378.ReadLines
 
 IF condition: LanguageCode = ''
-- Source: AllObjects.txt:2795041
+- Source: AllObjects.txt:448
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LanguageCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ExtTextHeader.FIND('+')
-- Source: AllObjects.txt:2795043
+- Source: AllObjects.txt:450
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LanguageCode = '') = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ExtTextHeader.FIND('+')
-- Source: AllObjects.txt:2795047
+- Source: AllObjects.txt:454
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LanguageCode = '') = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ExtTextHeader.FIND('+')
-- Source: AllObjects.txt:2795050
+- Source: AllObjects.txt:457
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (LanguageCode = '') = False -> IF (NOT ExtTextHeader.FIND('+')) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ExtTextLine.FIND('-')
-- Source: AllObjects.txt:2795059
+- Source: AllObjects.txt:466
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (LanguageCode = '') = True -> IF (NOT ExtTextHeader.FIND('+')) = True
   - Incoming path 2: IF (LanguageCode = '') = True -> IF (NOT ExtTextHeader.FIND('+')) = False

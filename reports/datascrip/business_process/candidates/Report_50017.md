@@ -43,9 +43,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF ((ItemCategoryAll) AND (ProductGroupAll)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862653` — `EXIT(Result)`
+  - Evidence: `AllObjects.txt:1167` — `EXIT(Result)`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862661` — `EXIT(Result);`
+  - Evidence: `AllObjects.txt:1175` — `EXIT(Result);`
 
 ---
 
@@ -67,9 +67,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862666` — `GLAccountGlobal.SETRANGE("No.",ItemNo);`
+  - Evidence: `AllObjects.txt:1180` — `GLAccountGlobal.SETRANGE("No.",ItemNo);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862667` — `EXIT(NOT GLAccountGlobal.ISEMPTY);`
+  - Evidence: `AllObjects.txt:1181` — `EXIT(NOT GLAccountGlobal.ISEMPTY);`
 
 ---
 
@@ -91,9 +91,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862525` — `gItem.SETRANGE("No.",ItemNo);`
+  - Evidence: `AllObjects.txt:1039` — `gItem.SETRANGE("No.",ItemNo);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862526` — `EXIT(NOT gItem.ISEMPTY);`
+  - Evidence: `AllObjects.txt:1040` — `EXIT(NOT gItem.ISEMPTY);`
 
 ---
 
@@ -115,9 +115,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862642` — `gResource.SETRANGE("No.", ResourceNo);`
+  - Evidence: `AllObjects.txt:1156` — `gResource.SETRANGE("No.", ResourceNo);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862643` — `EXIT(NOT gResource.ISEMPTY);`
+  - Evidence: `AllObjects.txt:1157` — `EXIT(NOT gResource.ISEMPTY);`
 
 ---
 
@@ -139,9 +139,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862618` — `Area.SETRANGE(Code,PCode);`
+  - Evidence: `AllObjects.txt:1132` — `Area.SETRANGE(Code,PCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862619` — `EXIT(NOT Area.ISEMPTY);`
+  - Evidence: `AllObjects.txt:1133` — `EXIT(NOT Area.ISEMPTY);`
 
 ---
 
@@ -163,9 +163,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862624` — `ItemCategory.SETRANGE(Code,PCode);`
+  - Evidence: `AllObjects.txt:1138` — `ItemCategory.SETRANGE(Code,PCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862625` — `EXIT(NOT ItemCategory.ISEMPTY);`
+  - Evidence: `AllObjects.txt:1139` — `EXIT(NOT ItemCategory.ISEMPTY);`
 
 ---
 
@@ -188,13 +188,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862631` — `ItemCategory.SETRANGE(Code,PItemCategoryCode);`
+  - Evidence: `AllObjects.txt:1145` — `ItemCategory.SETRANGE(Code,PItemCategoryCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862634` — `ProductGroup.SETRANGE("Item Category Code",PItemCategoryCode);`
+  - Evidence: `AllObjects.txt:1148` — `ProductGroup.SETRANGE("Item Category Code",PItemCategoryCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862635` — `ProductGroup.SETRANGE(Code,PProductGroupCode);`
+  - Evidence: `AllObjects.txt:1149` — `ProductGroup.SETRANGE(Code,PProductGroupCode);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862637` — `EXIT((NOT ProductGroup.ISEMPTY) AND (NOT ItemCategory.ISEMPTY));`
+  - Evidence: `AllObjects.txt:1151` — `EXIT((NOT ProductGroup.ISEMPTY) AND (NOT ItemCategory.ISEMPTY));`
 
 ---
 
@@ -220,35 +220,35 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862534` — `Area.SETRANGE("Dimension Code", 'AREA');`
+  - Evidence: `AllObjects.txt:1048` — `Area.SETRANGE("Dimension Code", 'AREA');`
 - **record_filter** — IF (AreaFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862537` — `Area.SETFILTER(Code,AreaFilter);`
+  - Evidence: `AllObjects.txt:1051` — `Area.SETFILTER(Code,AreaFilter);`
 - **error** — IF (Area.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862540` — `ERROR('Area Filter not valid !')`
+  - Evidence: `AllObjects.txt:1054` — `ERROR('Area Filter not valid !')`
 - **record_filter** — IF (ItemCategoryFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862554` — `ItemCategory.SETFILTER(Code,ItemCategoryFilter);`
+  - Evidence: `AllObjects.txt:1068` — `ItemCategory.SETFILTER(Code,ItemCategoryFilter);`
 - **error** — IF (ItemCategory.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862558` — `ERROR('Item Category Filter not valid !')`
+  - Evidence: `AllObjects.txt:1072` — `ERROR('Item Category Filter not valid !')`
 - **record_filter** — IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) THEN → IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862573` — `ProductGroup.SETFILTER("Item Category Code",ItemCategoryFilter);`
+  - Evidence: `AllObjects.txt:1087` — `ProductGroup.SETFILTER("Item Category Code",ItemCategoryFilter);`
 - **record_filter** — IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) THEN → IF ((ProductGroupFilter <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862575` — `ProductGroup.SETFILTER(Code,ProductGroupFilter);`
+  - Evidence: `AllObjects.txt:1089` — `ProductGroup.SETFILTER(Code,ProductGroupFilter);`
 - **error** — IF (ProductGroup.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862579` — `ERROR('Product Group Filter not valid !')`
+  - Evidence: `AllObjects.txt:1093` — `ERROR('Product Group Filter not valid !')`
 - **record_filter** — IF (Item.GETFILTERS <> '') THEN → IF (Item.GETFILTER("No.") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862593` — `gItem.SETFILTER("No.", Item.GETFILTER("No."));`
+  - Evidence: `AllObjects.txt:1107` — `gItem.SETFILTER("No.", Item.GETFILTER("No."));`
 - **record_filter** — IF (Item.GETFILTERS <> '') THEN → IF (Item.GETFILTER("Global Dimension 1 Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862595` — `gItem.SETFILTER("Global Dimension 1 Code", Item.GETFILTER("Global Dimension 1 Code"));`
+  - Evidence: `AllObjects.txt:1109` — `gItem.SETFILTER("Global Dimension 1 Code", Item.GETFILTER("Global Dimension 1 Code"));`
 - **record_filter** — IF (Item.GETFILTERS <> '') THEN → IF (Item.GETFILTER("Item Category Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862597` — `gItem.SETFILTER("Item Category Code", Item.GETFILTER("Item Category Code"));`
+  - Evidence: `AllObjects.txt:1111` — `gItem.SETFILTER("Item Category Code", Item.GETFILTER("Item Category Code"));`
 - **record_filter** — IF (Item.GETFILTERS <> '') THEN → IF (Item.GETFILTER("Product Group Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862599` — `gItem.SETFILTER("Product Group Code", Item.GETFILTER("Product Group Code"));`
+  - Evidence: `AllObjects.txt:1113` — `gItem.SETFILTER("Product Group Code", Item.GETFILTER("Product Group Code"));`
 - **record_filter** — IF (Item.GETFILTER("Global Dimension 1 Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862607` — `gResource.SETFILTER("Global Dimension 1 Code", Item.GETFILTER("Global Dimension 1 Code"));`
+  - Evidence: `AllObjects.txt:1121` — `gResource.SETFILTER("Global Dimension 1 Code", Item.GETFILTER("Global Dimension 1 Code"));`
 - **record_filter** — IF (Item.GETFILTER("Item Category Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862610` — `gResource.SETFILTER("Item Category Code", Item.GETFILTER("Item Category Code"));`
+  - Evidence: `AllObjects.txt:1124` — `gResource.SETFILTER("Item Category Code", Item.GETFILTER("Item Category Code"));`
 - **record_filter** — IF (Item.GETFILTER("Product Group Code") <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1862612` — `gResource.SETFILTER("Product Group Code", Item.GETFILTER("Product Group Code"));`
+  - Evidence: `AllObjects.txt:1126` — `gResource.SETFILTER("Product Group Code", Item.GETFILTER("Product Group Code"));`
 
 ---
 
@@ -264,7 +264,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2743879` — `EXIT(TextManagement.MakeDateFilter(DateFilterText));`
+  - Evidence: `AllObjects.txt:113` — `EXIT(TextManagement.MakeDateFilter(DateFilterText));`
 
 ---
 
@@ -280,17 +280,17 @@
 **Source-level effects by branch**
 
 - **exit** — IF (DateFilterText = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761351` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:300` — `EXIT(0);`
 - **exit** — IF (StringPosition = 0) THEN → IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761356` — `EXIT(i);`
+  - Evidence: `AllObjects.txt:305` — `EXIT(i);`
 - **exit** — IF (StringPosition = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761362` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:311` — `EXIT(0);`
 - **exit** — IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761368` — `EXIT(i);`
+  - Evidence: `AllObjects.txt:317` — `EXIT(i);`
 - **exit** — IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761377` — `EXIT(StringPosition + i - 1);`
+  - Evidence: `AllObjects.txt:326` — `EXIT(StringPosition + i - 1);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761382` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:331` — `EXIT(0);`
 
 ---
 
@@ -299,27 +299,27 @@
 ### Report 50017.ExistChargeItem
 
 IF condition: (ItemCategoryAll) AND (ProductGroupAll)
-- Source: AllObjects.txt:1862652
+- Source: AllObjects.txt:1166
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ItemCategoryAll) AND (NOT ProductGroupAll)
-- Source: AllObjects.txt:1862654
+- Source: AllObjects.txt:1168
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryAll) AND (ProductGroupAll)) = False
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NOT ItemCategoryAll) AND (ProductGroupAll)
-- Source: AllObjects.txt:1862656
+- Source: AllObjects.txt:1170
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryAll) AND (ProductGroupAll)) = False -> IF ((ItemCategoryAll) AND (NOT ProductGroupAll)) = False
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (NOT ItemCategoryAll) AND (NOT ProductGroupAll)
-- Source: AllObjects.txt:1862658
+- Source: AllObjects.txt:1172
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryAll) AND (ProductGroupAll)) = False -> IF ((ItemCategoryAll) AND (NOT ProductGroupAll)) = False -> IF ((NOT ItemCategoryAll) AND (ProductGroupAll)) = False
     - Unresolved incoming values: ItemCategoryAll, ProductGroupAll
@@ -328,13 +328,13 @@ IF condition: (NOT ItemCategoryAll) AND (NOT ProductGroupAll)
 ### Report 50017.ValidateReport
 
 IF condition: AreaFilter <> ''
-- Source: AllObjects.txt:1862536
+- Source: AllObjects.txt:1050
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - AreaFilter := Item.GETFILTER("Global Dimension 2 Code") (source line 1862535)
+    - AreaFilter := Item.GETFILTER("Global Dimension 2 Code") (source line 1049)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Area.ISEMPTY
-- Source: AllObjects.txt:1862539
+- Source: AllObjects.txt:1053
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True
     - Unresolved incoming values: Area.ISEMPTY
@@ -343,28 +343,28 @@ IF condition: Area.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AreaFilter = ''
-- Source: AllObjects.txt:1862542
+- Source: AllObjects.txt:1056
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = False
-    - AreaFilter := Item.GETFILTER("Global Dimension 2 Code") (source line 1862535)
+    - AreaFilter := Item.GETFILTER("Global Dimension 2 Code") (source line 1049)
   - Incoming path 2: IF (AreaFilter <> '') = False -> IF (Area.ISEMPTY) = False
-    - AreaFilter := Item.GETFILTER("Global Dimension 2 Code") (source line 1862535)
+    - AreaFilter := Item.GETFILTER("Global Dimension 2 Code") (source line 1049)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemCategoryFilter <> ''
-- Source: AllObjects.txt:1862552
+- Source: AllObjects.txt:1066
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = True
-    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1862551)
+    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1065)
   - Incoming path 2: IF (AreaFilter <> '') = False -> IF (Area.ISEMPTY) = True
-    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1862551)
+    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1065)
   - Incoming path 3: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = False -> IF (AreaFilter = '') = True
-    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1862551)
+    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1065)
   - 3 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemCategory.ISEMPTY
-- Source: AllObjects.txt:1862557
+- Source: AllObjects.txt:1071
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True
     - Unresolved incoming values: ItemCategory.ISEMPTY
@@ -376,34 +376,34 @@ IF condition: ItemCategory.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemCategoryFilter = ''
-- Source: AllObjects.txt:1862560
+- Source: AllObjects.txt:1074
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = False
-    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1862551)
+    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1065)
   - Incoming path 2: IF (AreaFilter <> '') = False -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = False
-    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1862551)
+    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1065)
   - Incoming path 3: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = False -> IF (AreaFilter = '') = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = False
-    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1862551)
+    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 1065)
   - 9 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')
-- Source: AllObjects.txt:1862570
+- Source: AllObjects.txt:1084
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
     - Unresolved incoming values: ItemCategoryFilter
   - Incoming path 2: IF (AreaFilter <> '') = False -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
     - Unresolved incoming values: ItemCategoryFilter
   - Incoming path 3: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = False -> IF (AreaFilter = '') = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
     - Unresolved incoming values: ItemCategoryFilter
   - 33 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ItemCategoryFilter <> 'ALL PRODUCT GROUP')
-- Source: AllObjects.txt:1862572
+- Source: AllObjects.txt:1086
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True
     - Unresolved incoming values: ItemCategoryFilter
@@ -415,19 +415,19 @@ IF condition: (ItemCategoryFilter <> 'ALL PRODUCT GROUP')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ProductGroupFilter <> '')
-- Source: AllObjects.txt:1862574
+- Source: AllObjects.txt:1088
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AreaFilter <> '') = True -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
   - Incoming path 2: IF (AreaFilter <> '') = False -> IF (Area.ISEMPTY) = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
   - Incoming path 3: IF (Area.ISEMPTY) = False -> IF (AreaFilter = '') = True -> IF (ItemCategoryFilter <> '') = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter<>'') OR (ItemCategoryFilter<>'')) = True -> IF ((ItemCategoryFilter <> 'ALL PRODUCT GROUP')) = True
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
   - 69 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProductGroup.ISEMPTY
-- Source: AllObjects.txt:1862578
+- Source: AllObjects.txt:1092
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: ProductGroup.ISEMPTY
@@ -439,19 +439,19 @@ IF condition: ProductGroup.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProductGroupFilter = ''
-- Source: AllObjects.txt:1862581
+- Source: AllObjects.txt:1095
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (ProductGroup.ISEMPTY) = False
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
   - Incoming path 2: CASE  -> IF (ProductGroup.ISEMPTY) = False
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
   - Incoming path 3: CASE  -> IF (ProductGroup.ISEMPTY) = False
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1862569)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 1083)
   - 105 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTERS <> ''
-- Source: AllObjects.txt:1862590
+- Source: AllObjects.txt:1104
 - Table field references:
   - Item.GETFILTERS: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -465,7 +465,7 @@ IF condition: Item.GETFILTERS <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("No.") <> ''
-- Source: AllObjects.txt:1862592
+- Source: AllObjects.txt:1106
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True
   - Incoming path 2: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True
@@ -474,7 +474,7 @@ IF condition: Item.GETFILTER("No.") <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
-- Source: AllObjects.txt:1862594
+- Source: AllObjects.txt:1108
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE 
   - Incoming path 2: CASE  -> IF (ProductGroup.ISEMPTY) = True -> CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE 
@@ -483,7 +483,7 @@ IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Item Category Code") <> ''
-- Source: AllObjects.txt:1862596
+- Source: AllObjects.txt:1110
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE 
   - Incoming path 2: CASE  -> IF (Item.GETFILTERS <> '') = True -> IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE 
@@ -492,7 +492,7 @@ IF condition: Item.GETFILTER("Item Category Code") <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Product Group Code") <> ''
-- Source: AllObjects.txt:1862598
+- Source: AllObjects.txt:1112
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE  -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> CASE 
   - Incoming path 2: IF (Item.GETFILTER("No.") <> '') = True -> CASE  -> IF (Item.GETFILTER("Global Dimension 1 Code") <> '') = True -> CASE  -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> CASE 
@@ -501,7 +501,7 @@ IF condition: Item.GETFILTER("Product Group Code") <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
-- Source: AllObjects.txt:1862606
+- Source: AllObjects.txt:1120
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (Item.GETFILTER("Item Category Code") <> '') = True -> CASE  -> IF (Item.GETFILTER("Product Group Code") <> '') = True -> CASE  -> CASE 
   - Incoming path 2: CASE  -> CASE 
@@ -510,7 +510,7 @@ IF condition: Item.GETFILTER("Global Dimension 1 Code") <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Item Category Code") <> ''
-- Source: AllObjects.txt:1862609
+- Source: AllObjects.txt:1123
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
   - Incoming path 2: CASE  -> CASE 
@@ -519,7 +519,7 @@ IF condition: Item.GETFILTER("Item Category Code") <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GETFILTER("Product Group Code") <> ''
-- Source: AllObjects.txt:1862611
+- Source: AllObjects.txt:1125
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
   - Incoming path 2: CASE  -> CASE 
@@ -530,38 +530,38 @@ IF condition: Item.GETFILTER("Product Group Code") <> ''
 ### Codeunit 41.MakeDateFilter
 
 IF condition: DateFilterText = ''
-- Source: AllObjects.txt:2761350
+- Source: AllObjects.txt:299
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - DateFilterText := DELCHR(DateFilterText,'<>') (source line 2761349)
-      - Depends on DateFilterText assigned DELCHR(DateFilterText,'<>') at line 2761349
+    - DateFilterText := DELCHR(DateFilterText,'<>') (source line 298)
+      - Depends on DateFilterText assigned DELCHR(DateFilterText,'<>') at line 298
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: StringPosition = 0
-- Source: AllObjects.txt:2761353
+- Source: AllObjects.txt:302
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True
-    - StringPosition := STRPOS(DateFilterText,'..') (source line 2761352)
+    - StringPosition := STRPOS(DateFilterText,'..') (source line 301)
       - Upstream DateFilterText has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False
-    - StringPosition := STRPOS(DateFilterText,'..') (source line 2761352)
+    - StringPosition := STRPOS(DateFilterText,'..') (source line 301)
       - Upstream DateFilterText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761355
+- Source: AllObjects.txt:304
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 2761354)
+    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 303)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False -> IF (StringPosition = 0) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 2761354)
+    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 303)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761357
+- Source: AllObjects.txt:306
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -573,7 +573,7 @@ IF condition: OK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date1 = Date2
-- Source: AllObjects.txt:2761358
+- Source: AllObjects.txt:307
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True
     - Unresolved incoming values: Date1, Date2
@@ -585,25 +585,25 @@ IF condition: Date1 = Date2
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761367
+- Source: AllObjects.txt:316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 3: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = False -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - 11 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761369
+- Source: AllObjects.txt:318
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -615,25 +615,25 @@ IF condition: OK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761376
+- Source: AllObjects.txt:325
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 3: IF (StringPosition = 0) = True -> IF (i <> 0) = False -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - 53 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761378
+- Source: AllObjects.txt:327
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK

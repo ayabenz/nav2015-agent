@@ -51,18 +51,18 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2772840` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:36` — `SalesSetup.GET;`
 - **exit** — IF (Selection = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2772847` — `EXIT;`
+  - Evidence: `AllObjects.txt:43` — `EXIT;`
 - **exit** — IF (Selection = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2772858` — `EXIT;`
+  - Evidence: `AllObjects.txt:54` — `EXIT;`
 - **exit** — IF (NOT
                CONFIRM(
                  Text001,FALSE,
                  "Document Type")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2772868` — `EXIT;`
+  - Evidence: `AllObjects.txt:64` — `EXIT;`
 - **object_run** — IF (SalesSetup."Post with Job Queue") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2772875` — `CODEUNIT.RUN(CODEUNIT::"Sales-Post",SalesHeader);`
+  - Evidence: `AllObjects.txt:71` — `CODEUNIT.RUN(CODEUNIT::"Sales-Post",SalesHeader);`
 
 ---
 
@@ -84,17 +84,17 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2773839` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:61` — `SalesSetup.GET;`
 - **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2773840-2773842` — `WITH SalesHeader DO BEGIN
+  - Evidence: `AllObjects.txt:62-64` — `WITH SalesHeader DO BEGIN
         IF NOT ("Job Queue Status" IN ["Job Queue Status"::" ","Job Queue Status"::Error]) THEN
           ERROR(WrongJobQueueStatus,"Document Type","No.");`
 - **object_run** — IF (Status = Status::Open) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2773847` — `CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesHeader);`
+  - Evidence: `AllObjects.txt:69` — `CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesHeader);`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2773873` — `CODEUNIT.RUN(CODEUNIT::"Job Queue - Enqueue",JobQueueEntry);`
+  - Evidence: `AllObjects.txt:95` — `CODEUNIT.RUN(CODEUNIT::"Job Queue - Enqueue",JobQueueEntry);`
 - **message** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2773874` — `MESSAGE(Confirmation,"Document Type","No.");`
+  - Evidence: `AllObjects.txt:96` — `MESSAGE(Confirmation,"Document Type","No.");`
 
 ---
 
@@ -103,13 +103,13 @@
 ### Codeunit 81.Code
 
 IF condition: Selection = 0
-- Source: AllObjects.txt:2772846
+- Source: AllObjects.txt:42
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Selection
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Selection = 0
-- Source: AllObjects.txt:2772857
+- Source: AllObjects.txt:53
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Selection = 0) = True
     - Unresolved incoming values: Selection
@@ -118,7 +118,7 @@ IF condition: Selection = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT                CONFIRM(                  Text001,FALSE,                  "Document Type")
-- Source: AllObjects.txt:2772863
+- Source: AllObjects.txt:59
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Selection = 0) = True -> IF (Selection = 0) = True
     - Unresolved incoming values: Text001
@@ -130,7 +130,7 @@ IF condition: NOT                CONFIRM(                  Text001,FALSE,       
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesSetup."Post with Job Queue"
-- Source: AllObjects.txt:2772872
+- Source: AllObjects.txt:68
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Post with Job Queue [Field 38, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -146,13 +146,13 @@ IF condition: SalesSetup."Post with Job Queue"
 ### Codeunit 88.EnqueueSalesDoc
 
 IF condition: Status = Status::Open
-- Source: AllObjects.txt:2773846
+- Source: AllObjects.txt:68
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Status
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Print Posted Documents"
-- Source: AllObjects.txt:2773863
+- Source: AllObjects.txt:85
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Status = Status::Open) = True
   - Incoming path 2: IF (Status = Status::Open) = False

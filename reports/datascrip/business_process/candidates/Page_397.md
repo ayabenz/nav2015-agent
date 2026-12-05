@@ -44,7 +44,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2901987-2901989` — `WITH SalesInvLine DO BEGIN
+  - Evidence: `AllObjects.txt:816-818` — `WITH SalesInvLine DO BEGIN
         IF Quantity = 0 THEN
           EXIT(0);`
 
@@ -68,7 +68,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41948` — `VATAmountLine.DELETEALL;`
+  - Evidence: `AllObjects.txt:313` — `VATAmountLine.DELETEALL;`
 
 ---
 
@@ -84,11 +84,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69830` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:184` — `EXIT(Amount);`
 - **exit** — IF ("Relational Currency Code" = '') ELSE → CASE (FixExchangeRateAmt) = "Fix Exchange Rate Amount"::Both → CASE ("Fix Exchange Rate Amount") = "Fix Exchange Rate Amount"::Both (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69884` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:238` — `EXIT(Amount);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69891` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:245` — `EXIT(Amount);`
 
 ---
 
@@ -110,7 +110,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:386` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:324` — `GLSetup.GET;`
 
 ---
 
@@ -126,7 +126,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902137` — `EXIT(CostAmt);`
+  - Evidence: `AllObjects.txt:966` — `EXIT(CostAmt);`
 
 ---
 
@@ -157,7 +157,7 @@
 ### Codeunit 5836.CalcSalesInvLineCostLCY
 
 IF condition: Type IN [Type::Item,Type::"Charge (Item)"]
-- Source: AllObjects.txt:2901991
+- Source: AllObjects.txt:820
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -165,12 +165,12 @@ IF condition: Type IN [Type::Item,Type::"Charge (Item)"]
 ### Table 113.CalcVATAmountLines
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:41950
+- Source: AllObjects.txt:315
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Allow Invoice Disc."
-- Source: AllObjects.txt:41961
+- Source: AllObjects.txt:326
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FIND('-')) = True
   - Incoming path 2: IF (FIND('-')) = False
@@ -179,13 +179,13 @@ IF condition: "Allow Invoice Disc."
 ### Table 330.ExchangeAmtFCYToLCY
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:69829
+- Source: AllObjects.txt:183
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69832
+- Source: AllObjects.txt:186
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
     - Unresolved incoming values: UseAdjmtAmounts
@@ -194,7 +194,7 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Relational Currency Code" = ''
-- Source: AllObjects.txt:69841
+- Source: AllObjects.txt:195
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True
@@ -203,7 +203,7 @@ IF condition: "Relational Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
-- Source: AllObjects.txt:69842
+- Source: AllObjects.txt:196
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = True
@@ -212,7 +212,7 @@ IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69852
+- Source: AllObjects.txt:206
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = False
     - Unresolved incoming values: UseAdjmtAmounts
@@ -224,19 +224,19 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FixExchangeRateAmt
-- Source: AllObjects.txt:69861
+- Source: AllObjects.txt:215
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Fix Exchange Rate Amount"
-- Source: AllObjects.txt:69871
+- Source: AllObjects.txt:225
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 4.InitRoundingPrecision
 
 IF condition: GLSetup."Amount Rounding Precision" <> 0
-- Source: AllObjects.txt:387
+- Source: AllObjects.txt:325
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Amount Rounding Precision [Field 73, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -244,7 +244,7 @@ IF condition: GLSetup."Amount Rounding Precision" <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLSetup."Unit-Amount Rounding Precision" <> 0
-- Source: AllObjects.txt:391
+- Source: AllObjects.txt:329
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Unit-Amount Rounding Precision [Field 74, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -257,12 +257,12 @@ IF condition: GLSetup."Unit-Amount Rounding Precision" <> 0
 ### Table 290.InsertLine
 
 IF condition: ("VAT Base" <> 0) OR ("Amount Including VAT" <> 0)
-- Source: AllObjects.txt:63527
+- Source: AllObjects.txt:139
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND
-- Source: AllObjects.txt:63530
+- Source: AllObjects.txt:142
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (("VAT Base" <> 0) OR ("Amount Including VAT" <> 0)) = True
     - Unresolved incoming values: FIND
@@ -271,13 +271,13 @@ IF condition: FIND
 ### Table 330.FindCurrency
 
 IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
-- Source: AllObjects.txt:69969
+- Source: AllObjects.txt:323
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:69972
+- Source: AllObjects.txt:326
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
     - Unresolved incoming values: Date

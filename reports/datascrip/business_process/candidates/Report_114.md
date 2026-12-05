@@ -47,23 +47,23 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902082` — `ValueEntry.SETCURRENTKEY("Document No.");`
+  - Evidence: `AllObjects.txt:911` — `ValueEntry.SETCURRENTKEY("Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902083` — `ValueEntry.SETRANGE("Document No.","Document No.");`
+  - Evidence: `AllObjects.txt:912` — `ValueEntry.SETRANGE("Document No.","Document No.");`
 - **record_filter** — IF ("Document Type" = "Document Type"::Invoice) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902085-2902088` — `ValueEntry.SETFILTER(
+  - Evidence: `AllObjects.txt:914-917` — `ValueEntry.SETFILTER(
             "Document Type",
             '%1|%2',
             ValueEntry."Document Type"::"Sales Invoice",ValueEntry."Document Type"::"Service Invoice")`
 - **record_filter** — IF ("Document Type" = "Document Type"::Invoice) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902090-2902093` — `ValueEntry.SETFILTER(
+  - Evidence: `AllObjects.txt:919-922` — `ValueEntry.SETFILTER(
             "Document Type",
             '%1|%2',
             ValueEntry."Document Type"::"Sales Credit Memo",ValueEntry."Document Type"::"Service Credit Memo");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902094` — `ValueEntry.SETFILTER("Entry Type",'<> %1',ValueEntry."Entry Type"::Revaluation);`
+  - Evidence: `AllObjects.txt:923` — `ValueEntry.SETFILTER("Entry Type",'<> %1',ValueEntry."Entry Type"::Revaluation);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902095` — `EXIT(SumValueEntriesCostAmt(ValueEntry));`
+  - Evidence: `AllObjects.txt:924` — `EXIT(SumValueEntriesCostAmt(ValueEntry));`
 
 ---
 
@@ -79,7 +79,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2902137` — `EXIT(CostAmt);`
+  - Evidence: `AllObjects.txt:966` — `EXIT(CostAmt);`
 
 ---
 
@@ -88,7 +88,7 @@
 ### Codeunit 5836.CalcCustLedgActualCostLCY
 
 IF condition: "Document Type" = "Document Type"::Invoice
-- Source: AllObjects.txt:2902084
+- Source: AllObjects.txt:913
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

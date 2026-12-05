@@ -46,7 +46,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT (CustNo = '')) THEN → IF (CustNo <> Cust."No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2445556` — `Cust.GET(CustNo);`
+  - Evidence: `AllObjects.txt:262` — `Cust.GET(CustNo);`
 
 ---
 
@@ -55,13 +55,13 @@
 ### Report 50350.GetCust
 
 IF condition: NOT (CustNo = '')
-- Source: AllObjects.txt:2445554
+- Source: AllObjects.txt:260
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CustNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustNo <> Cust."No."
-- Source: AllObjects.txt:2445555
+- Source: AllObjects.txt:261
 - Table field references:
   - Cust -> Table 18 (Customer).No. [Field 1, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated

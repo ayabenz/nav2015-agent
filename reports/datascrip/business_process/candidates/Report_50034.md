@@ -40,9 +40,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (UseAmtsInAddCurr) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1924765` — `EXIT(GLSetup."Additional Reporting Currency")`
+  - Evidence: `AllObjects.txt:434` — `EXIT(GLSetup."Additional Reporting Currency")`
 - **exit** — IF (UseAmtsInAddCurr) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1924767` — `EXIT('');`
+  - Evidence: `AllObjects.txt:436` — `EXIT('');`
 
 ---
 
@@ -62,7 +62,7 @@
 ### Report 50034.GetCurrency
 
 IF condition: UseAmtsInAddCurr
-- Source: AllObjects.txt:1924764
+- Source: AllObjects.txt:433
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UseAmtsInAddCurr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

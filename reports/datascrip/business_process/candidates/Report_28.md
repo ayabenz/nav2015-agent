@@ -54,9 +54,9 @@
 
 - **record_lookup** — IF (Iteration(
            FindFirstDim[Level],DimCode[Level],DimValCode[Level],DimValName[Level],LevelFilter[Level])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332639` — `HasEntries := AnalysisViewEntry.FIND('-');`
+  - Evidence: `AllObjects.txt:655` — `HasEntries := AnalysisViewEntry.FIND('-');`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332642` — `EXIT(HasEntries);`
+  - Evidence: `AllObjects.txt:658` — `EXIT(HasEntries);`
 
 ---
 
@@ -83,27 +83,27 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE (IterationDimCode) = TempGLAcc.TABLECAPTION (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332717` — `TempGLAcc.RESET;`
+  - Evidence: `AllObjects.txt:733` — `TempGLAcc.RESET;`
 - **record_filter** — CASE (IterationDimCode) = TempGLAcc.TABLECAPTION (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332718` — `TempGLAcc.SETFILTER("No.",IterationFilter);`
+  - Evidence: `AllObjects.txt:734` — `TempGLAcc.SETFILTER("No.",IterationFilter);`
 - **record_lookup** — CASE (IterationDimCode) = TempGLAcc.TABLECAPTION → IF (FindFirst) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332720` — `SearchResult := TempGLAcc.FIND('-')`
+  - Evidence: `AllObjects.txt:736` — `SearchResult := TempGLAcc.FIND('-')`
 - **record_filter** — CASE (IterationDimCode) = TempBusUnit.TABLECAPTION (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332731` — `TempBusUnit.RESET;`
+  - Evidence: `AllObjects.txt:747` — `TempBusUnit.RESET;`
 - **record_filter** — CASE (IterationDimCode) = TempBusUnit.TABLECAPTION (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332732` — `TempBusUnit.SETFILTER(Code,IterationFilter);`
+  - Evidence: `AllObjects.txt:748` — `TempBusUnit.SETFILTER(Code,IterationFilter);`
 - **record_lookup** — CASE (IterationDimCode) = TempBusUnit.TABLECAPTION → IF (FindFirst) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332734` — `SearchResult := TempBusUnit.FIND('-')`
+  - Evidence: `AllObjects.txt:750` — `SearchResult := TempBusUnit.FIND('-')`
 - **record_filter** — CASE (IterationDimCode) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332747` — `TempDimVal.RESET;`
+  - Evidence: `AllObjects.txt:763` — `TempDimVal.RESET;`
 - **record_filter** — CASE (IterationDimCode) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332748` — `TempDimVal.SETRANGE("Dimension Code",IterationDimCode);`
+  - Evidence: `AllObjects.txt:764` — `TempDimVal.SETRANGE("Dimension Code",IterationDimCode);`
 - **record_filter** — CASE (IterationDimCode) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332749` — `TempDimVal.SETFILTER(Code,IterationFilter);`
+  - Evidence: `AllObjects.txt:765` — `TempDimVal.SETFILTER(Code,IterationFilter);`
 - **record_lookup** — CASE (IterationDimCode) ELSE → IF (FindFirst) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332751` — `SearchResult := TempDimVal.FIND('-')`
+  - Evidence: `AllObjects.txt:767` — `SearchResult := TempDimVal.FIND('-')`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332766` — `EXIT(SearchResult);`
+  - Evidence: `AllObjects.txt:782` — `EXIT(SearchResult);`
 
 ---
 
@@ -125,19 +125,19 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (FindFirstGLEntry[Level]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332651` — `TempGLEntry.RESET;`
+  - Evidence: `AllObjects.txt:667` — `TempGLEntry.RESET;`
 - **record_write** — IF (FindFirstGLEntry[Level]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332652` — `TempGLEntry.DELETEALL;`
+  - Evidence: `AllObjects.txt:668` — `TempGLEntry.DELETEALL;`
 - **record_filter** — IF (FindFirstGLEntry[Level]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332658` — `TempGLEntry.SETCURRENTKEY("G/L Account No.","Posting Date");`
+  - Evidence: `AllObjects.txt:674` — `TempGLEntry.SETCURRENTKEY("G/L Account No.","Posting Date");`
 - **record_filter** — IF (FindFirstGLEntry[Level]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332659` — `TempGLEntry.SETFILTER("Posting Date",DateFilter);`
+  - Evidence: `AllObjects.txt:675` — `TempGLEntry.SETFILTER("Posting Date",DateFilter);`
 - **exit** — IF (FindFirstGLEntry[Level]) THEN → IF (NOT TempGLEntry.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332661` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:677` — `EXIT(FALSE);`
 - **exit** — IF (FindFirstGLEntry[Level]) ELSE → IF (TempGLEntry.NEXT = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332664` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:680` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332667` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:683` — `EXIT(TRUE);`
 
 ---
 
@@ -159,29 +159,29 @@
 **Source-level effects by branch**
 
 - **record_filter** — CASE (AnalysisViewDimCode) = TempGLAcc.TABLECAPTION → IF (AnalysisViewFilter = '*') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332776` — `AnalysisViewEntry.SETRANGE("Account No.")`
+  - Evidence: `AllObjects.txt:792` — `AnalysisViewEntry.SETRANGE("Account No.")`
 - **record_filter** — CASE (AnalysisViewDimCode) = TempGLAcc.TABLECAPTION → IF (AnalysisViewFilter = '*') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332778` — `AnalysisViewEntry.SETFILTER("Account No.",AnalysisViewFilter);`
+  - Evidence: `AllObjects.txt:794` — `AnalysisViewEntry.SETFILTER("Account No.",AnalysisViewFilter);`
 - **record_filter** — CASE (AnalysisViewDimCode) = TempBusUnit.TABLECAPTION → IF (AnalysisViewFilter = '*') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332781` — `AnalysisViewEntry.SETRANGE("Business Unit Code")`
+  - Evidence: `AllObjects.txt:797` — `AnalysisViewEntry.SETRANGE("Business Unit Code")`
 - **record_filter** — CASE (AnalysisViewDimCode) = TempBusUnit.TABLECAPTION → IF (AnalysisViewFilter = '*') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332783` — `AnalysisViewEntry.SETFILTER("Business Unit Code",AnalysisViewFilter);`
+  - Evidence: `AllObjects.txt:799` — `AnalysisViewEntry.SETFILTER("Business Unit Code",AnalysisViewFilter);`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 1 Code" → IF (AnalysisViewFilter = '*') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332786` — `AnalysisViewEntry.SETRANGE("Dimension 1 Value Code")`
+  - Evidence: `AllObjects.txt:802` — `AnalysisViewEntry.SETRANGE("Dimension 1 Value Code")`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 1 Code" → IF (AnalysisViewFilter = '*') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332788` — `AnalysisViewEntry.SETFILTER("Dimension 1 Value Code",AnalysisViewFilter);`
+  - Evidence: `AllObjects.txt:804` — `AnalysisViewEntry.SETFILTER("Dimension 1 Value Code",AnalysisViewFilter);`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 2 Code" → IF (AnalysisViewFilter = '*') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332791` — `AnalysisViewEntry.SETRANGE("Dimension 2 Value Code")`
+  - Evidence: `AllObjects.txt:807` — `AnalysisViewEntry.SETRANGE("Dimension 2 Value Code")`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 2 Code" → IF (AnalysisViewFilter = '*') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332793` — `AnalysisViewEntry.SETFILTER("Dimension 2 Value Code",AnalysisViewFilter);`
+  - Evidence: `AllObjects.txt:809` — `AnalysisViewEntry.SETFILTER("Dimension 2 Value Code",AnalysisViewFilter);`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 3 Code" → IF (AnalysisViewFilter = '*') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332796` — `AnalysisViewEntry.SETRANGE("Dimension 3 Value Code")`
+  - Evidence: `AllObjects.txt:812` — `AnalysisViewEntry.SETRANGE("Dimension 3 Value Code")`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 3 Code" → IF (AnalysisViewFilter = '*') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332798` — `AnalysisViewEntry.SETFILTER("Dimension 3 Value Code",AnalysisViewFilter);`
+  - Evidence: `AllObjects.txt:814` — `AnalysisViewEntry.SETFILTER("Dimension 3 Value Code",AnalysisViewFilter);`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 4 Code" → IF (AnalysisViewFilter = '*') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332801` — `AnalysisViewEntry.SETRANGE("Dimension 4 Value Code")`
+  - Evidence: `AllObjects.txt:817` — `AnalysisViewEntry.SETRANGE("Dimension 4 Value Code")`
 - **record_filter** — CASE (AnalysisViewDimCode) = "Analysis View"."Dimension 4 Code" → IF (AnalysisViewFilter = '*') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332803` — `AnalysisViewEntry.SETFILTER("Dimension 4 Value Code",AnalysisViewFilter);`
+  - Evidence: `AllObjects.txt:819` — `AnalysisViewEntry.SETFILTER("Dimension 4 Value Code",AnalysisViewFilter);`
 
 ---
 
@@ -203,15 +203,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332692` — `SelectedDim.SETRANGE("User ID",USERID);`
+  - Evidence: `AllObjects.txt:708` — `SelectedDim.SETRANGE("User ID",USERID);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332693` — `SelectedDim.SETRANGE("Object Type",3);`
+  - Evidence: `AllObjects.txt:709` — `SelectedDim.SETRANGE("Object Type",3);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332694` — `SelectedDim.SETRANGE("Object ID",REPORT::"Dimensions - Detail");`
+  - Evidence: `AllObjects.txt:710` — `SelectedDim.SETRANGE("Object ID",REPORT::"Dimensions - Detail");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332695` — `SelectedDim.SETRANGE("Analysis View Code",AnalysisViewCode);`
+  - Evidence: `AllObjects.txt:711` — `SelectedDim.SETRANGE("Analysis View Code",AnalysisViewCode);`
 - **record_write** — IF (SelectedDim.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:332703` — `TempDimSelectionBuf.INSERT;`
+  - Evidence: `AllObjects.txt:719` — `TempDimSelectionBuf.INSERT;`
 
 ---
 
@@ -227,7 +227,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2743879` — `EXIT(TextManagement.MakeDateFilter(DateFilterText));`
+  - Evidence: `AllObjects.txt:113` — `EXIT(TextManagement.MakeDateFilter(DateFilterText));`
 
 ---
 
@@ -253,13 +253,13 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801956` — `AnalysisView.GET(AnalysisViewEntry."Analysis View Code");`
+  - Evidence: `AllObjects.txt:31` — `AnalysisView.GET(AnalysisViewEntry."Analysis View Code");`
 - **record_write** — IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) THEN → IF (GLEntry.GET(AnalysisViewEntry."Entry No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801961` — `TempGLEntry.INSERT;`
+  - Evidence: `AllObjects.txt:36` — `TempGLEntry.INSERT;`
 - **exit** — IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801963` — `EXIT;`
+  - Evidence: `AllObjects.txt:38` — `EXIT;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801966` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:41` — `GLSetup.GET;`
 
 ---
 
@@ -283,16 +283,16 @@
 
 - **record_write** — IF (GET(AnalysisViewCode)) THEN → IF ("Account Filter" <> '') THEN → IF (SelectedDim.GET(
                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)) THEN → IF (SelectedDim."Dimension Value Filter" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75007` — `SelectedDim.MODIFY;`
+  - Evidence: `AllObjects.txt:535` — `SelectedDim.MODIFY;`
 - **record_write** — IF (GET(AnalysisViewCode)) THEN → IF ("Account Filter" <> '') THEN → IF (SelectedDim.GET(
                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75017` — `SelectedDim.INSERT;`
+  - Evidence: `AllObjects.txt:545` — `SelectedDim.INSERT;`
 - **record_write** — IF (GET(AnalysisViewCode)) THEN → IF ("Business Unit Filter" <> '') THEN → IF (SelectedDim.GET(
                USERID,ObjectType,ObjectID,AnalysisViewCode,BusUnit.TABLECAPTION)) THEN → IF (SelectedDim."Dimension Value Filter" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75026` — `SelectedDim.MODIFY;`
+  - Evidence: `AllObjects.txt:554` — `SelectedDim.MODIFY;`
 - **record_write** — IF (GET(AnalysisViewCode)) THEN → IF ("Business Unit Filter" <> '') THEN → IF (SelectedDim.GET(
                USERID,ObjectType,ObjectID,AnalysisViewCode,BusUnit.TABLECAPTION)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75036` — `SelectedDim.INSERT;`
+  - Evidence: `AllObjects.txt:564` — `SelectedDim.INSERT;`
 
 ---
 
@@ -314,10 +314,10 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75586-75587` — `SelectedDim.SETCURRENTKEY(
+  - Evidence: `AllObjects.txt:124-125` — `SelectedDim.SETCURRENTKEY(
         "User ID","Object Type","Object ID","Analysis View Code",Level,"Dimension Code");`
 - **error** — IF (SelectedDimTextFromDb <> SelectedDimText) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75594-75597` — `ERROR(
+  - Evidence: `AllObjects.txt:132-135` — `ERROR(
           Text000 +
           Text002,
           DimTextFieldName);`
@@ -353,7 +353,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75781` — `TempSelectedDim.INSERT;`
+  - Evidence: `AllObjects.txt:56` — `TempSelectedDim.INSERT;`
 
 ---
 
@@ -369,17 +369,17 @@
 **Source-level effects by branch**
 
 - **exit** — IF (DateFilterText = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761351` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:300` — `EXIT(0);`
 - **exit** — IF (StringPosition = 0) THEN → IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761356` — `EXIT(i);`
+  - Evidence: `AllObjects.txt:305` — `EXIT(i);`
 - **exit** — IF (StringPosition = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761362` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:311` — `EXIT(0);`
 - **exit** — IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761368` — `EXIT(i);`
+  - Evidence: `AllObjects.txt:317` — `EXIT(i);`
 - **exit** — IF (i <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761377` — `EXIT(StringPosition + i - 1);`
+  - Evidence: `AllObjects.txt:326` — `EXIT(StringPosition + i - 1);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2761382` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:331` — `EXIT(0);`
 
 ---
 
@@ -402,24 +402,24 @@
 **Source-level effects by branch**
 
 - **record_write** — IF (NOT FilterIsInitialized) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801441` — `TempDimEntryBuffer.DELETEALL;`
+  - Evidence: `AllObjects.txt:628` — `TempDimEntryBuffer.DELETEALL;`
 - **record_filter** — IF (NOT FilterIsInitialized) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801443` — `AnalysisViewFilter.SETRANGE("Analysis View Code",AnalysisView.Code);`
+  - Evidence: `AllObjects.txt:630` — `AnalysisViewFilter.SETRANGE("Analysis View Code",AnalysisView.Code);`
 - **record_lookup** — IF (NOT FilterIsInitialized) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801444` — `FiltersExist := NOT AnalysisViewFilter.ISEMPTY;`
+  - Evidence: `AllObjects.txt:631` — `FiltersExist := NOT AnalysisViewFilter.ISEMPTY;`
 - **exit** — IF (NOT FiltersExist) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801447` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:634` — `EXIT(TRUE);`
 - **exit** — IF (TempDimEntryBuffer.GET(DimSetID)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801450` — `EXIT(TempDimEntryBuffer."Dimension Entry No." <> 0);`
+  - Evidence: `AllObjects.txt:637` — `EXIT(TempDimEntryBuffer."Dimension Entry No." <> 0);`
 - **record_lookup** — IF (AnalysisViewFilter.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801454-2801457` — `REPEAT
+  - Evidence: `AllObjects.txt:641-644` — `REPEAT
           IF DimSetEntry.GET(DimSetID,AnalysisViewFilter."Dimension Code") THEN
             InFilters :=
               InFilters AND IsValueIncludedInFilter(DimSetEntry."Dimension Value Code",AnalysisViewFilter."Dimension Value Filter")`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801467` — `TempDimEntryBuffer.INSERT;`
+  - Evidence: `AllObjects.txt:654` — `TempDimEntryBuffer.INSERT;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2801468` — `EXIT(InFilters);`
+  - Evidence: `AllObjects.txt:655` — `EXIT(InFilters);`
 
 ---
 
@@ -441,17 +441,17 @@
 **Source-level effects by branch**
 
 - **exit** — CASE (DateCompression) = AnalysisView2."Date Compression"::Week (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802101` — `EXIT(CALCDATE('<+6D>',AnalysisViewEntry."Posting Date"));`
+  - Evidence: `AllObjects.txt:176` — `EXIT(CALCDATE('<+6D>',AnalysisViewEntry."Posting Date"));`
 - **exit** — CASE (DateCompression) = AnalysisView2."Date Compression"::Month (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802103` — `EXIT(CALCDATE('<+1M-1D>',AnalysisViewEntry."Posting Date"));`
+  - Evidence: `AllObjects.txt:178` — `EXIT(CALCDATE('<+1M-1D>',AnalysisViewEntry."Posting Date"));`
 - **exit** — CASE (DateCompression) = AnalysisView2."Date Compression"::Quarter (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802105` — `EXIT(CALCDATE('<+3M-1D>',AnalysisViewEntry."Posting Date"));`
+  - Evidence: `AllObjects.txt:180` — `EXIT(CALCDATE('<+3M-1D>',AnalysisViewEntry."Posting Date"));`
 - **exit** — CASE (DateCompression) = AnalysisView2."Date Compression"::Year (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802107` — `EXIT(CALCDATE('<+1Y-1D>',AnalysisViewEntry."Posting Date"));`
+  - Evidence: `AllObjects.txt:182` — `EXIT(CALCDATE('<+1Y-1D>',AnalysisViewEntry."Posting Date"));`
 - **exit** — CASE (DateCompression) = AnalysisView2."Date Compression"::Period → IF (AccountingPeriod.NEXT <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802112` — `EXIT(CALCDATE('<-1D>',AccountingPeriod."Starting Date"));`
+  - Evidence: `AllObjects.txt:187` — `EXIT(CALCDATE('<-1D>',AccountingPeriod."Starting Date"));`
 - **exit** — CASE (DateCompression) = AnalysisView2."Date Compression"::Period (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802114` — `EXIT(12319999D);`
+  - Evidence: `AllObjects.txt:189` — `EXIT(12319999D);`
 
 ---
 
@@ -473,11 +473,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Dim = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802086` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:161` — `EXIT(TRUE);`
 - **exit** — IF (DimSetEntry.GET(DimSetID,Dim)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802089` — `EXIT(DimSetEntry."Dimension Value Code" = DimValue);`
+  - Evidence: `AllObjects.txt:164` — `EXIT(DimSetEntry."Dimension Value Code" = DimValue);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802091` — `EXIT(DimValue = '');`
+  - Evidence: `AllObjects.txt:166` — `EXIT(DimValue = '');`
 
 ---
 
@@ -493,7 +493,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802145` — `EXIT(IsGlobalDim);`
+  - Evidence: `AllObjects.txt:220` — `EXIT(IsGlobalDim);`
 
 ---
 
@@ -526,13 +526,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75715` — `SelectedDim.SETRANGE("User ID",USERID);`
+  - Evidence: `AllObjects.txt:253` — `SelectedDim.SETRANGE("User ID",USERID);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75716` — `SelectedDim.SETRANGE("Object Type",ObjectType);`
+  - Evidence: `AllObjects.txt:254` — `SelectedDim.SETRANGE("Object Type",ObjectType);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75717` — `SelectedDim.SETRANGE("Object ID",ObjectID);`
+  - Evidence: `AllObjects.txt:255` — `SelectedDim.SETRANGE("Object ID",ObjectID);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75718` — `SelectedDim.SETRANGE("Analysis View Code",AnalysisViewCode);`
+  - Evidence: `AllObjects.txt:256` — `SelectedDim.SETRANGE("Analysis View Code",AnalysisViewCode);`
 
 ---
 
@@ -556,27 +556,27 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (AnalysisView.GET(AnalysisViewCode)) THEN → IF (Dim.GET(AnalysisView."Dimension 1 Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75662-75665` — `DimSelectionLevel.InsertDimSelBuf(
+  - Evidence: `AllObjects.txt:200-203` — `DimSelectionLevel.InsertDimSelBuf(
             SelectedDim.GET(USERID,ObjectType,ObjectID,AnalysisViewCode,Dim.Code),
             Dim.Code,Dim.GetMLName(GLOBALLANGUAGE),
             SelectedDim."Dimension Value Filter",SelectedDim.Level);`
 - **record_lookup** — IF (AnalysisView.GET(AnalysisViewCode)) THEN → IF (Dim.GET(AnalysisView."Dimension 2 Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75668-75671` — `DimSelectionLevel.InsertDimSelBuf(
+  - Evidence: `AllObjects.txt:206-209` — `DimSelectionLevel.InsertDimSelBuf(
             SelectedDim.GET(USERID,ObjectType,ObjectID,AnalysisViewCode,Dim.Code),
             Dim.Code,Dim.GetMLName(GLOBALLANGUAGE),
             SelectedDim."Dimension Value Filter",SelectedDim.Level);`
 - **record_lookup** — IF (AnalysisView.GET(AnalysisViewCode)) THEN → IF (Dim.GET(AnalysisView."Dimension 3 Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75674-75677` — `DimSelectionLevel.InsertDimSelBuf(
+  - Evidence: `AllObjects.txt:212-215` — `DimSelectionLevel.InsertDimSelBuf(
             SelectedDim.GET(USERID,ObjectType,ObjectID,AnalysisViewCode,Dim.Code),
             Dim.Code,Dim.GetMLName(GLOBALLANGUAGE),
             SelectedDim."Dimension Value Filter",SelectedDim.Level);`
 - **record_lookup** — IF (AnalysisView.GET(AnalysisViewCode)) THEN → IF (Dim.GET(AnalysisView."Dimension 4 Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75680-75683` — `DimSelectionLevel.InsertDimSelBuf(
+  - Evidence: `AllObjects.txt:218-221` — `DimSelectionLevel.InsertDimSelBuf(
             SelectedDim.GET(USERID,ObjectType,ObjectID,AnalysisViewCode,Dim.Code),
             Dim.Code,Dim.GetMLName(GLOBALLANGUAGE),
             SelectedDim."Dimension Value Filter",SelectedDim.Level);`
 - **record_lookup** — IF (AnalysisView.GET(AnalysisViewCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:75685-75688` — `DimSelectionLevel.InsertDimSelBuf(
+  - Evidence: `AllObjects.txt:223-226` — `DimSelectionLevel.InsertDimSelBuf(
           SelectedDim.GET(USERID,ObjectType,ObjectID,AnalysisViewCode,AccTableCaption),
           AccTableCaption,AccTableCaption,
           SelectedDim."Dimension Value Filter",SelectedDim.Level);`
@@ -588,13 +588,13 @@
 ### Report 28.CalcLine
 
 IF condition: Level < 4
-- Source: AllObjects.txt:332632
+- Source: AllObjects.txt:648
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Level
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Iteration(            FindFirstDim[Level],DimCode[Level],DimValCode[Level],DimValName[Level],LevelFilter[Level])
-- Source: AllObjects.txt:332635
+- Source: AllObjects.txt:651
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Level < 4) = True
     - Unresolved incoming values: FindFirstDim, Level, DimCode, DimValCode, DimValName, LevelFilter
@@ -605,64 +605,64 @@ IF condition: Iteration(            FindFirstDim[Level],DimCode[Level],DimValCod
 ### Report 28.Iteration
 
 CASE condition: IterationDimCode
-- Source: AllObjects.txt:332714
+- Source: AllObjects.txt:730
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FindFirst
-- Source: AllObjects.txt:332719
+- Source: AllObjects.txt:735
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION)
     - Unresolved incoming values: FindFirst
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempGLAcc.GET(IterationDimValCode)
-- Source: AllObjects.txt:332722
+- Source: AllObjects.txt:738
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION) -> IF (FindFirst) = False
     - Unresolved incoming values: IterationDimValCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SearchResult
-- Source: AllObjects.txt:332724
+- Source: AllObjects.txt:740
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION) -> IF (FindFirst) = True
-    - SearchResult := TempGLAcc.FIND('-') (source line 332720)
+    - SearchResult := TempGLAcc.FIND('-') (source line 736)
   - Incoming path 2: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION) -> IF (FindFirst) = False -> IF (TempGLAcc.GET(IterationDimValCode)) = True
-    - SearchResult := (TempGLAcc.NEXT <> 0) (source line 332723)
+    - SearchResult := (TempGLAcc.NEXT <> 0) (source line 739)
       - Upstream TempGLAcc.NEXT has no tracked assignment on this path
   - Incoming path 3: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION) -> IF (FindFirst) = False -> IF (TempGLAcc.GET(IterationDimValCode)) = False
     - Unresolved incoming values: SearchResult
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FindFirst
-- Source: AllObjects.txt:332733
+- Source: AllObjects.txt:749
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode IN (TempBusUnit.TABLECAPTION)
     - Unresolved incoming values: FindFirst
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempBusUnit.GET(IterationDimValCode)
-- Source: AllObjects.txt:332736
+- Source: AllObjects.txt:752
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode IN (TempBusUnit.TABLECAPTION) -> IF (FindFirst) = False
     - Unresolved incoming values: IterationDimValCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SearchResult
-- Source: AllObjects.txt:332738
+- Source: AllObjects.txt:754
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode IN (TempBusUnit.TABLECAPTION) -> IF (FindFirst) = True
-    - SearchResult := TempBusUnit.FIND('-') (source line 332734)
+    - SearchResult := TempBusUnit.FIND('-') (source line 750)
   - Incoming path 2: CASE IterationDimCode IN (TempBusUnit.TABLECAPTION) -> IF (FindFirst) = False -> IF (TempBusUnit.GET(IterationDimValCode)) = True
-    - SearchResult := (TempBusUnit.NEXT <> 0) (source line 332737)
+    - SearchResult := (TempBusUnit.NEXT <> 0) (source line 753)
       - Upstream TempBusUnit.NEXT has no tracked assignment on this path
   - Incoming path 3: CASE IterationDimCode IN (TempBusUnit.TABLECAPTION) -> IF (FindFirst) = False -> IF (TempBusUnit.GET(IterationDimValCode)) = False
     - Unresolved incoming values: SearchResult
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempBusUnit.Code <> ''
-- Source: AllObjects.txt:332740
+- Source: AllObjects.txt:756
 - Table field references:
   - TempBusUnit -> Table 220 (Business Unit).Code [Field 1, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -675,38 +675,38 @@ IF condition: TempBusUnit.Code <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FindFirst
-- Source: AllObjects.txt:332750
+- Source: AllObjects.txt:766
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode unmatched
     - Unresolved incoming values: FindFirst
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempDimVal.GET(IterationDimCode,IterationDimValCode)
-- Source: AllObjects.txt:332753
+- Source: AllObjects.txt:769
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode unmatched -> IF (FindFirst) = False
     - Unresolved incoming values: IterationDimCode, IterationDimValCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SearchResult
-- Source: AllObjects.txt:332755
+- Source: AllObjects.txt:771
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode unmatched -> IF (FindFirst) = True
-    - SearchResult := TempDimVal.FIND('-') (source line 332751)
+    - SearchResult := TempDimVal.FIND('-') (source line 767)
   - Incoming path 2: CASE IterationDimCode unmatched -> IF (FindFirst) = False -> IF (TempDimVal.GET(IterationDimCode,IterationDimValCode)) = True
-    - SearchResult := (TempDimVal.NEXT <> 0) (source line 332754)
+    - SearchResult := (TempDimVal.NEXT <> 0) (source line 770)
       - Upstream TempDimVal.NEXT has no tracked assignment on this path
   - Incoming path 3: CASE IterationDimCode unmatched -> IF (FindFirst) = False -> IF (TempDimVal.GET(IterationDimCode,IterationDimValCode)) = False
     - Unresolved incoming values: SearchResult
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SearchResult
-- Source: AllObjects.txt:332761
+- Source: AllObjects.txt:777
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION) -> IF (FindFirst) = True -> IF (SearchResult) = True
-    - SearchResult := TempGLAcc.FIND('-') (source line 332720)
+    - SearchResult := TempGLAcc.FIND('-') (source line 736)
   - Incoming path 2: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION) -> IF (FindFirst) = False -> IF (TempGLAcc.GET(IterationDimValCode)) = True -> IF (SearchResult) = True
-    - SearchResult := (TempGLAcc.NEXT <> 0) (source line 332723)
+    - SearchResult := (TempGLAcc.NEXT <> 0) (source line 739)
       - Upstream TempGLAcc.NEXT has no tracked assignment on this path
   - Incoming path 3: CASE IterationDimCode IN (TempGLAcc.TABLECAPTION) -> IF (FindFirst) = False -> IF (TempGLAcc.GET(IterationDimValCode)) = False -> IF (SearchResult) = True
     - Unresolved incoming values: SearchResult
@@ -716,26 +716,26 @@ IF condition: NOT SearchResult
 ### Report 28.PrintDetail
 
 IF condition: FindFirstGLEntry[Level]
-- Source: AllObjects.txt:332649
+- Source: AllObjects.txt:665
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FindFirstGLEntry, Level
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewEntry.FIND('-')
-- Source: AllObjects.txt:332653
+- Source: AllObjects.txt:669
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FindFirstGLEntry[Level]) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT TempGLEntry.FIND('-')
-- Source: AllObjects.txt:332660
+- Source: AllObjects.txt:676
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FindFirstGLEntry[Level]) = True -> IF (AnalysisViewEntry.FIND('-')) = True
   - Incoming path 2: IF (FindFirstGLEntry[Level]) = True -> IF (AnalysisViewEntry.FIND('-')) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempGLEntry.NEXT = 0
-- Source: AllObjects.txt:332663
+- Source: AllObjects.txt:679
 - Table field references:
   - TempGLEntry.NEXT: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -744,7 +744,7 @@ IF condition: TempGLEntry.NEXT = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Level > 1
-- Source: AllObjects.txt:332665
+- Source: AllObjects.txt:681
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FindFirstGLEntry[Level]) = True -> IF (AnalysisViewEntry.FIND('-')) = True -> IF (NOT TempGLEntry.FIND('-')) = True
     - Unresolved incoming values: Level
@@ -758,53 +758,53 @@ IF condition: Level > 1
 ### Report 28.SetAnaViewEntryFilter
 
 IF condition: AnalysisViewFilter = ''
-- Source: AllObjects.txt:332771
+- Source: AllObjects.txt:787
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AnalysisViewFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: AnalysisViewDimCode
-- Source: AllObjects.txt:332773
+- Source: AllObjects.txt:789
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter = '*'
-- Source: AllObjects.txt:332775
+- Source: AllObjects.txt:791
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AnalysisViewFilter = '') = False -> CASE AnalysisViewDimCode IN (TempGLAcc.TABLECAPTION)
     - Unresolved incoming values: AnalysisViewFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter = '*'
-- Source: AllObjects.txt:332780
+- Source: AllObjects.txt:796
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AnalysisViewFilter = '') = False -> CASE AnalysisViewDimCode IN (TempBusUnit.TABLECAPTION)
     - Unresolved incoming values: AnalysisViewFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter = '*'
-- Source: AllObjects.txt:332785
+- Source: AllObjects.txt:801
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AnalysisViewFilter = '') = False -> CASE AnalysisViewDimCode IN ("Analysis View"."Dimension 1 Code")
     - Unresolved incoming values: AnalysisViewFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter = '*'
-- Source: AllObjects.txt:332790
+- Source: AllObjects.txt:806
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AnalysisViewFilter = '') = False -> CASE AnalysisViewDimCode IN ("Analysis View"."Dimension 2 Code")
     - Unresolved incoming values: AnalysisViewFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter = '*'
-- Source: AllObjects.txt:332795
+- Source: AllObjects.txt:811
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AnalysisViewFilter = '') = False -> CASE AnalysisViewDimCode IN ("Analysis View"."Dimension 3 Code")
     - Unresolved incoming values: AnalysisViewFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter = '*'
-- Source: AllObjects.txt:332800
+- Source: AllObjects.txt:816
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (AnalysisViewFilter = '') = False -> CASE AnalysisViewDimCode IN ("Analysis View"."Dimension 4 Code")
     - Unresolved incoming values: AnalysisViewFilter
@@ -813,14 +813,14 @@ IF condition: AnalysisViewFilter = '*'
 ### Report 28.UpdateColumnDim
 
 IF condition: SelectedDim.FIND('-')
-- Source: AllObjects.txt:332696
+- Source: AllObjects.txt:712
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 413.GetGLEntries
 
 IF condition: AnalysisView."Date Compression" = AnalysisView."Date Compression"::None
-- Source: AllObjects.txt:2801958
+- Source: AllObjects.txt:33
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Date Compression [Field 12, Option]
 - Option member: Date Compression::None - resolved; allowed values: None, Day, Week, Month, Quarter, Year, Period
@@ -829,7 +829,7 @@ IF condition: AnalysisView."Date Compression" = AnalysisView."Date Compression":
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GLEntry.GET(AnalysisViewEntry."Entry No.")
-- Source: AllObjects.txt:2801959
+- Source: AllObjects.txt:34
 - Table field references:
   - AnalysisViewEntry -> Table 365 (Analysis View Entry).Entry No. [Field 9, Integer]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -838,7 +838,7 @@ IF condition: GLEntry.GET(AnalysisViewEntry."Entry No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (AnalysisViewEntry."Posting Date" = NORMALDATE(AnalysisViewEntry."Posting Date")) AND              NOT ("Date Compression" IN ["Date Compression"::None,"Date Compression"::Day])
-- Source: AllObjects.txt:2801975
+- Source: AllObjects.txt:50
 - Table field references:
   - AnalysisViewEntry -> Table 365 (Analysis View Entry).Posting Date [Field 8, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -851,7 +851,7 @@ IF condition: (AnalysisViewEntry."Posting Date" = NORMALDATE(AnalysisViewEntry."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetGlobalDimValue(GLSetup."Global Dimension 1 Code",AnalysisViewEntry,GlobalDimValue)
-- Source: AllObjects.txt:2801986
+- Source: AllObjects.txt:61
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 1 Code [Field 79, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -865,7 +865,7 @@ IF condition: GetGlobalDimValue(GLSetup."Global Dimension 1 Code",AnalysisViewEn
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter.GET(AnalysisViewEntry."Analysis View Code",GLSetup."Global Dimension 1 Code")
-- Source: AllObjects.txt:2801989
+- Source: AllObjects.txt:64
 - Table field references:
   - AnalysisViewEntry -> Table 365 (Analysis View Entry).Analysis View Code [Field 1, Code10]
   - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 1 Code [Field 79, Code20]
@@ -880,7 +880,7 @@ IF condition: AnalysisViewFilter.GET(AnalysisViewEntry."Analysis View Code",GLSe
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GetGlobalDimValue(GLSetup."Global Dimension 2 Code",AnalysisViewEntry,GlobalDimValue)
-- Source: AllObjects.txt:2801993
+- Source: AllObjects.txt:68
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 2 Code [Field 80, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -894,7 +894,7 @@ IF condition: GetGlobalDimValue(GLSetup."Global Dimension 2 Code",AnalysisViewEn
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter.GET(AnalysisViewEntry."Analysis View Code",GLSetup."Global Dimension 2 Code")
-- Source: AllObjects.txt:2801996
+- Source: AllObjects.txt:71
 - Table field references:
   - AnalysisViewEntry -> Table 365 (Analysis View Entry).Analysis View Code [Field 1, Code10]
   - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 2 Code [Field 80, Code20]
@@ -909,7 +909,7 @@ IF condition: AnalysisViewFilter.GET(AnalysisViewEntry."Analysis View Code",GLSe
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2802000
+- Source: AllObjects.txt:75
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = True -> IF (GLEntry.GET(AnalysisViewEntry."Entry No.")) = True -> IF ((AnalysisViewEntry."Posting Date" = NORMALDATE(AnalysisViewEntry."Posting Date")) AND              …) = True -> IF (GetGlobalDimValue(GLSetup."Global Dimension 1 Code",AnalysisViewEntry,GlobalDimValue)) = True -> IF (GetGlobalDimValue(GLSetup."Global Dimension 2 Code",AnalysisViewEntry,GlobalDimValue)) = True
   - Incoming path 2: IF (AnalysisView."Date Compression" = AnalysisView."Date Compression"::None) = True -> IF (GLEntry.GET(AnalysisViewEntry."Entry No.")) = False -> IF ((AnalysisViewEntry."Posting Date" = NORMALDATE(AnalysisViewEntry."Posting Date")) AND              …) = True -> IF (GetGlobalDimValue(GLSetup."Global Dimension 1 Code",AnalysisViewEntry,GlobalDimValue)) = True -> IF (GetGlobalDimValue(GLSetup."Global Dimension 2 Code",AnalysisViewEntry,GlobalDimValue)) = True
@@ -918,7 +918,7 @@ IF condition: FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempGLEntry.INSERT
-- Source: AllObjects.txt:2802009
+- Source: AllObjects.txt:84
 - Table field references:
   - TempGLEntry.INSERT: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -934,38 +934,38 @@ IF condition: TempGLEntry.INSERT
 ### Table 363.CopyAnalysisViewFilters
 
 IF condition: GET(AnalysisViewCode)
-- Source: AllObjects.txt:74995
+- Source: AllObjects.txt:523
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AnalysisViewCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Account Filter" <> ''
-- Source: AllObjects.txt:74996
+- Source: AllObjects.txt:524
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (GET(AnalysisViewCode)) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Account Source" = "Account Source"::"G/L Account"
-- Source: AllObjects.txt:74997
+- Source: AllObjects.txt:525
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (GET(AnalysisViewCode)) = True -> IF ("Account Filter" <> '') = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)
-- Source: AllObjects.txt:75002
+- Source: AllObjects.txt:530
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GET(AnalysisViewCode)) = True -> IF ("Account Filter" <> '') = True -> IF ("Account Source" = "Account Source"::"G/L Account") = True
-    - DimensionCode := GLAcc.TABLECAPTION (source line 74998)
+    - DimensionCode := GLAcc.TABLECAPTION (source line 526)
       - Upstream GLAcc.TABLECAPTION has no tracked assignment on this path
     - Unresolved incoming values: USERID, ObjectType, ObjectID, AnalysisViewCode
   - Incoming path 2: IF (GET(AnalysisViewCode)) = True -> IF ("Account Filter" <> '') = True -> IF ("Account Source" = "Account Source"::"G/L Account") = False
-    - DimensionCode := CFAcc.TABLECAPTION (source line 75000)
+    - DimensionCode := CFAcc.TABLECAPTION (source line 528)
       - Upstream CFAcc.TABLECAPTION has no tracked assignment on this path
     - Unresolved incoming values: USERID, ObjectType, ObjectID, AnalysisViewCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SelectedDim."Dimension Value Filter" = ''
-- Source: AllObjects.txt:75005
+- Source: AllObjects.txt:533
 - Table field references:
   - SelectedDim -> Table 369 (Selected Dimension).Dimension Value Filter [Field 6, Code250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -976,7 +976,7 @@ IF condition: SelectedDim."Dimension Value Filter" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Business Unit Filter" <> ''
-- Source: AllObjects.txt:75020
+- Source: AllObjects.txt:548
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (GET(AnalysisViewCode)) = True -> IF ("Account Filter" <> '') = True -> IF ("Account Source" = "Account Source"::"G/L Account") = True -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)) = True -> IF (SelectedDim."Dimension Value Filter" = '') = True
   - Incoming path 2: IF (GET(AnalysisViewCode)) = True -> IF ("Account Filter" <> '') = True -> IF ("Account Source" = "Account Source"::"G/L Account") = False -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)) = True -> IF (SelectedDim."Dimension Value Filter" = '') = True
@@ -985,7 +985,7 @@ IF condition: "Business Unit Filter" <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,BusUnit.TABLECAPTION)
-- Source: AllObjects.txt:75021
+- Source: AllObjects.txt:549
 - Table field references:
   - BusUnit.TABLECAPTION: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -999,14 +999,14 @@ IF condition: SelectedDim.GET(                USERID,ObjectType,ObjectID,Analysi
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SelectedDim."Dimension Value Filter" = ''
-- Source: AllObjects.txt:75024
+- Source: AllObjects.txt:552
 - Table field references:
   - SelectedDim -> Table 369 (Selected Dimension).Dimension Value Filter [Field 6, Code250]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Account Filter" <> '') = True -> IF ("Account Source" = "Account Source"::"G/L Account") = True -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)) = True -> IF (SelectedDim."Dimension Value Filter" = '') = True -> IF ("Business Unit Filter" <> '') = True -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,BusUnit.TABLECAPTION)) = True
-    - SelectedDim."Dimension Value Filter" := "Account Filter" (source line 75006)
+    - SelectedDim."Dimension Value Filter" := "Account Filter" (source line 534)
   - Incoming path 2: IF ("Account Filter" <> '') = True -> IF ("Account Source" = "Account Source"::"G/L Account") = False -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)) = True -> IF (SelectedDim."Dimension Value Filter" = '') = True -> IF ("Business Unit Filter" <> '') = True -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,BusUnit.TABLECAPTION)) = True
-    - SelectedDim."Dimension Value Filter" := "Account Filter" (source line 75006)
+    - SelectedDim."Dimension Value Filter" := "Account Filter" (source line 534)
   - Incoming path 3: IF ("Account Filter" <> '') = True -> IF ("Account Source" = "Account Source"::"G/L Account") = True -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,DimensionCode)) = True -> IF (SelectedDim."Dimension Value Filter" = '') = False -> IF ("Business Unit Filter" <> '') = True -> IF (SelectedDim.GET(                USERID,ObjectType,ObjectID,AnalysisViewCode,BusUnit.TABLECAPTION)) = True
     - Unresolved incoming values: SelectedDim."Dimension Value Filter"
   - 4 additional incoming paths omitted.
@@ -1015,12 +1015,12 @@ IF condition: SelectedDim."Dimension Value Filter" = ''
 ### Table 368.CompareDimText
 
 IF condition: SelectedDim.FIND('-')
-- Source: AllObjects.txt:75589
+- Source: AllObjects.txt:127
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SelectedDimTextFromDb <> SelectedDimText
-- Source: AllObjects.txt:75593
+- Source: AllObjects.txt:131
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SelectedDim.FIND('-')) = True
     - Unresolved incoming values: SelectedDimTextFromDb, SelectedDimText
@@ -1031,45 +1031,45 @@ IF condition: SelectedDimTextFromDb <> SelectedDimText
 ### Table 369.GetSelectedDim
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:75778
+- Source: AllObjects.txt:53
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 41.MakeDateFilter
 
 IF condition: DateFilterText = ''
-- Source: AllObjects.txt:2761350
+- Source: AllObjects.txt:299
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - DateFilterText := DELCHR(DateFilterText,'<>') (source line 2761349)
-      - Depends on DateFilterText assigned DELCHR(DateFilterText,'<>') at line 2761349
+    - DateFilterText := DELCHR(DateFilterText,'<>') (source line 298)
+      - Depends on DateFilterText assigned DELCHR(DateFilterText,'<>') at line 298
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: StringPosition = 0
-- Source: AllObjects.txt:2761353
+- Source: AllObjects.txt:302
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True
-    - StringPosition := STRPOS(DateFilterText,'..') (source line 2761352)
+    - StringPosition := STRPOS(DateFilterText,'..') (source line 301)
       - Upstream DateFilterText has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False
-    - StringPosition := STRPOS(DateFilterText,'..') (source line 2761352)
+    - StringPosition := STRPOS(DateFilterText,'..') (source line 301)
       - Upstream DateFilterText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761355
+- Source: AllObjects.txt:304
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 2761354)
+    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 303)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False -> IF (StringPosition = 0) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 2761354)
+    - i := MakeDateFilter2(OK,Date1,Date2,DateFilterText) (source line 303)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761357
+- Source: AllObjects.txt:306
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -1081,7 +1081,7 @@ IF condition: OK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date1 = Date2
-- Source: AllObjects.txt:2761358
+- Source: AllObjects.txt:307
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True
     - Unresolved incoming values: Date1, Date2
@@ -1093,25 +1093,25 @@ IF condition: Date1 = Date2
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761367
+- Source: AllObjects.txt:316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (DateFilterText = '') = False -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 3: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = False -> IF (OK) = True -> IF (Date1 = Date2) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 2761366)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text1) (source line 315)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - 11 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761369
+- Source: AllObjects.txt:318
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (DateFilterText = '') = True -> IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -1123,25 +1123,25 @@ IF condition: OK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: i <> 0
-- Source: AllObjects.txt:2761376
+- Source: AllObjects.txt:325
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 2: IF (StringPosition = 0) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - Incoming path 3: IF (StringPosition = 0) = True -> IF (i <> 0) = False -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True
-    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 2761375)
+    - i := MakeDateFilter2(OK,Date1,Date2,Text2) (source line 324)
       - Upstream OK has no tracked assignment on this path
       - Upstream Date1 has no tracked assignment on this path
   - 53 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OK
-- Source: AllObjects.txt:2761378
+- Source: AllObjects.txt:327
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (i <> 0) = True -> IF (OK) = True -> IF (Date1 = Date2) = True -> IF (i <> 0) = True -> IF (OK) = True -> IF (i <> 0) = True
     - Unresolved incoming values: OK
@@ -1155,23 +1155,23 @@ IF condition: OK
 ### Codeunit 410.DimSetIDInFilter
 
 IF condition: NOT FilterIsInitialized
-- Source: AllObjects.txt:2801440
+- Source: AllObjects.txt:627
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FilterIsInitialized
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FiltersExist
-- Source: AllObjects.txt:2801446
+- Source: AllObjects.txt:633
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FilterIsInitialized) = True
-    - FiltersExist := NOT AnalysisViewFilter.ISEMPTY (source line 2801444)
+    - FiltersExist := NOT AnalysisViewFilter.ISEMPTY (source line 631)
       - Upstream AnalysisViewFilter.ISEMPTY has no tracked assignment on this path
   - Incoming path 2: IF (NOT FilterIsInitialized) = False
     - Unresolved incoming values: FiltersExist
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TempDimEntryBuffer.GET(DimSetID)
-- Source: AllObjects.txt:2801449
+- Source: AllObjects.txt:636
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = True
     - Unresolved incoming values: DimSetID
@@ -1183,7 +1183,7 @@ IF condition: TempDimEntryBuffer.GET(DimSetID)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AnalysisViewFilter.FINDSET
-- Source: AllObjects.txt:2801453
+- Source: AllObjects.txt:640
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = True -> IF (TempDimEntryBuffer.GET(DimSetID)) = True
     - Unresolved incoming values: AnalysisViewFilter.FINDSET
@@ -1195,7 +1195,7 @@ IF condition: AnalysisViewFilter.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InFilters
-- Source: AllObjects.txt:2801463
+- Source: AllObjects.txt:650
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT FilterIsInitialized) = True -> IF (NOT FiltersExist) = True -> IF (TempDimEntryBuffer.GET(DimSetID)) = True -> IF (AnalysisViewFilter.FINDSET) = True
     - Unresolved incoming values: InFilters
@@ -1209,12 +1209,12 @@ IF condition: InFilters
 ### Codeunit 413.CalculateEndDate
 
 CASE condition: DateCompression
-- Source: AllObjects.txt:2802099
+- Source: AllObjects.txt:174
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccountingPeriod.NEXT <> 0
-- Source: AllObjects.txt:2802111
+- Source: AllObjects.txt:186
 - Table field references:
   - AccountingPeriod.NEXT: unresolved (field_not_found)
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1225,13 +1225,13 @@ IF condition: AccountingPeriod.NEXT <> 0
 ### Codeunit 413.DimEntryOK
 
 IF condition: Dim = ''
-- Source: AllObjects.txt:2802085
+- Source: AllObjects.txt:160
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Dim
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimSetEntry.GET(DimSetID,Dim)
-- Source: AllObjects.txt:2802088
+- Source: AllObjects.txt:163
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Dim = '') = True
     - Unresolved incoming values: DimSetID, Dim
@@ -1242,27 +1242,27 @@ IF condition: DimSetEntry.GET(DimSetID,Dim)
 ### Codeunit 413.GetGlobalDimValue
 
 CASE condition: GlobalDim
-- Source: AllObjects.txt:2802123
+- Source: AllObjects.txt:198
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 368.AddDimCodeToText
 
 IF condition: Text = ''
-- Source: AllObjects.txt:75602
+- Source: AllObjects.txt:140
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Text
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (STRLEN(Text) + STRLEN(DimCode)) <= (MAXSTRLEN(Text) - 4)
-- Source: AllObjects.txt:75605
+- Source: AllObjects.txt:143
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Text = '') = False
     - Unresolved incoming values: Text, DimCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: COPYSTR(Text,STRLEN(Text) - 2,3) <> '...'
-- Source: AllObjects.txt:75608
+- Source: AllObjects.txt:146
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Text = '') = False -> IF ((STRLEN(Text) + STRLEN(DimCode)) <= (MAXSTRLEN(Text) - 4)) = False
     - Unresolved incoming values: Text
@@ -1271,13 +1271,13 @@ IF condition: COPYSTR(Text,STRLEN(Text) - 2,3) <> '...'
 ### Table 368.SetDimSelectionLevel
 
 IF condition: AnalysisView.GET(AnalysisViewCode)
-- Source: AllObjects.txt:75660
+- Source: AllObjects.txt:198
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AnalysisViewCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim.GET(AnalysisView."Dimension 1 Code")
-- Source: AllObjects.txt:75661
+- Source: AllObjects.txt:199
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 1 Code [Field 13, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1286,7 +1286,7 @@ IF condition: Dim.GET(AnalysisView."Dimension 1 Code")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim.GET(AnalysisView."Dimension 2 Code")
-- Source: AllObjects.txt:75667
+- Source: AllObjects.txt:205
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 2 Code [Field 14, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1297,7 +1297,7 @@ IF condition: Dim.GET(AnalysisView."Dimension 2 Code")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim.GET(AnalysisView."Dimension 3 Code")
-- Source: AllObjects.txt:75673
+- Source: AllObjects.txt:211
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 3 Code [Field 15, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1311,7 +1311,7 @@ IF condition: Dim.GET(AnalysisView."Dimension 3 Code")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Dim.GET(AnalysisView."Dimension 4 Code")
-- Source: AllObjects.txt:75679
+- Source: AllObjects.txt:217
 - Table field references:
   - AnalysisView -> Table 363 (Analysis View).Dimension 4 Code [Field 16, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1325,7 +1325,7 @@ IF condition: Dim.GET(AnalysisView."Dimension 4 Code")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimSelectionLevel.RUNMODAL = ACTION::OK
-- Source: AllObjects.txt:75691
+- Source: AllObjects.txt:229
 - Table field references:
   - DimSelectionLevel.RUNMODAL: unresolved (record_variable_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated

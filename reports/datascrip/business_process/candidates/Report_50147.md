@@ -43,13 +43,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178845` — `ILETemp.SETFILTER("Salesperson Code", Sales);`
+  - Evidence: `AllObjects.txt:507` — `ILETemp.SETFILTER("Salesperson Code", Sales);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178846` — `ILETemp.SETFILTER("Document No.", DocNo);`
+  - Evidence: `AllObjects.txt:508` — `ILETemp.SETFILTER("Document No.", DocNo);`
 - **record_filter** — IF (ItemFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178848` — `ILETemp.SETFILTER("Item No.", ItemFilter);`
+  - Evidence: `AllObjects.txt:510` — `ILETemp.SETFILTER("Item No.", ItemFilter);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178850` — `EXIT(ILETemp.FINDFIRST);`
+  - Evidence: `AllObjects.txt:512` — `EXIT(ILETemp.FINDFIRST);`
 
 ---
 
@@ -65,15 +65,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178811` — `QryRekapGroup.SETFILTER(filter_trh_sales, Sales);`
+  - Evidence: `AllObjects.txt:473` — `QryRekapGroup.SETFILTER(filter_trh_sales, Sales);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178812` — `QryRekapGroup.SETFILTER(filter_trh_no, DocNo);`
+  - Evidence: `AllObjects.txt:474` — `QryRekapGroup.SETFILTER(filter_trh_no, DocNo);`
 - **record_filter** — IF (ItemFilter <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178814` — `QryRekapGroup.SETFILTER(filter_itemno, ItemFilter);`
+  - Evidence: `AllObjects.txt:476` — `QryRekapGroup.SETFILTER(filter_itemno, ItemFilter);`
 - **exit** — IF (IS_VALID AND (sisa <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178824` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:486` — `EXIT(TRUE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178830` — `EXIT(LResult);`
+  - Evidence: `AllObjects.txt:492` — `EXIT(LResult);`
 
 ---
 
@@ -96,25 +96,25 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178747` — `TransRecLine.RESET;`
+  - Evidence: `AllObjects.txt:409` — `TransRecLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178748` — `TransRecLine.SETCURRENTKEY("Document No.","Item No.");`
+  - Evidence: `AllObjects.txt:410` — `TransRecLine.SETCURRENTKEY("Document No.","Item No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178749` — `TransRecLine.SETFILTER("Document No.",DocNo);`
+  - Evidence: `AllObjects.txt:411` — `TransRecLine.SETFILTER("Document No.",DocNo);`
 - **record_filter** — IF ((ItemFilter <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178751` — `TransRecLine.SETFILTER("Item No.",ItemFilter);`
+  - Evidence: `AllObjects.txt:413` — `TransRecLine.SETFILTER("Item No.",ItemFilter);`
 - **record_filter** — IF (LResult AND (ShowAll = FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178765` — `ItemLedgEntry.SETRANGE("Document Type", ItemLedgEntry."Document Type"::"Transfer Receipt");`
+  - Evidence: `AllObjects.txt:427` — `ItemLedgEntry.SETRANGE("Document Type", ItemLedgEntry."Document Type"::"Transfer Receipt");`
 - **record_filter** — IF (LResult AND (ShowAll = FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178766` — `ItemLedgEntry.SETRANGE("Location Code", TransRecLine."In-Transit Code");`
+  - Evidence: `AllObjects.txt:428` — `ItemLedgEntry.SETRANGE("Location Code", TransRecLine."In-Transit Code");`
 - **record_filter** — IF (LResult AND (ShowAll = FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178767` — `ItemLedgEntry.SETRANGE("Document No.", TransRecLine."Document No.");`
+  - Evidence: `AllObjects.txt:429` — `ItemLedgEntry.SETRANGE("Document No.", TransRecLine."Document No.");`
 - **record_filter** — IF (LResult AND (ShowAll = FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178768` — `ItemLedgEntry.SETRANGE("Document Line No.", TransRecLine."Line No.");`
+  - Evidence: `AllObjects.txt:430` — `ItemLedgEntry.SETRANGE("Document Line No.", TransRecLine."Line No.");`
 - **record_filter** — IF (LResult AND (ShowAll = FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178773` — `ItemLedgEntry3.SETRANGE("Applies-to Entry",ItemLedgEntry."Entry No." + 1);`
+  - Evidence: `AllObjects.txt:435` — `ItemLedgEntry3.SETRANGE("Applies-to Entry",ItemLedgEntry."Entry No." + 1);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178787` — `EXIT(LResult);`
+  - Evidence: `AllObjects.txt:449` — `EXIT(LResult);`
 
 ---
 
@@ -138,21 +138,21 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF ((ItemCategoryFilter <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178708` — `ItemCategory.SETFILTER(Code,ItemCategoryFilter);`
+  - Evidence: `AllObjects.txt:370` — `ItemCategory.SETFILTER(Code,ItemCategoryFilter);`
 - **error** — IF ((ItemCategoryFilter <> '')) THEN → IF (ItemCategory.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178710` — `ERROR('Item Category Filter not valid !');`
+  - Evidence: `AllObjects.txt:372` — `ERROR('Item Category Filter not valid !');`
 - **record_filter** — IF ((ProductGroupFilter <> '')) THEN → IF ((ItemCategoryFilter <> 'ALL Product Group')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178719` — `ProductGroup.SETFILTER("Item Category Code", ItemCategoryFilter);`
+  - Evidence: `AllObjects.txt:381` — `ProductGroup.SETFILTER("Item Category Code", ItemCategoryFilter);`
 - **record_filter** — IF ((ProductGroupFilter <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178720` — `ProductGroup.SETFILTER(Code,ProductGroupFilter);`
+  - Evidence: `AllObjects.txt:382` — `ProductGroup.SETFILTER(Code,ProductGroupFilter);`
 - **error** — IF ((ProductGroupFilter <> '')) THEN → IF (ProductGroup.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178722` — `ERROR('Product Group Filter not valid !');`
+  - Evidence: `AllObjects.txt:384` — `ERROR('Product Group Filter not valid !');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178730` — `ItemGlobal.SETCURRENTKEY("Item Category Code","Product Group Code");`
+  - Evidence: `AllObjects.txt:392` — `ItemGlobal.SETCURRENTKEY("Item Category Code","Product Group Code");`
 - **record_filter** — IF (ItemCategoryAll = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178732` — `ItemGlobal.SETFILTER("Item Category Code",ItemCategoryFilter);`
+  - Evidence: `AllObjects.txt:394` — `ItemGlobal.SETFILTER("Item Category Code",ItemCategoryFilter);`
 - **record_filter** — IF (ProductGroupAll = FALSE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178734` — `ItemGlobal.SETFILTER("Product Group Code",ProductGroupFilter);`
+  - Evidence: `AllObjects.txt:396` — `ItemGlobal.SETFILTER("Product Group Code",ProductGroupFilter);`
 
 ---
 
@@ -174,9 +174,9 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178796` — `EXIT(ItemGlobal.GET(ItemNo));`
+  - Evidence: `AllObjects.txt:458` — `EXIT(ItemGlobal.GET(ItemNo));`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2178796` — `EXIT(ItemGlobal.GET(ItemNo));`
+  - Evidence: `AllObjects.txt:458` — `EXIT(ItemGlobal.GET(ItemNo));`
 
 ---
 
@@ -185,7 +185,7 @@
 ### Report 50147.ValidateGroup
 
 IF condition: ItemFilter <> ''
-- Source: AllObjects.txt:2178847
+- Source: AllObjects.txt:509
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -193,21 +193,21 @@ IF condition: ItemFilter <> ''
 ### Report 50147.ValidateGroupNew
 
 IF condition: ItemFilter <> ''
-- Source: AllObjects.txt:2178813
+- Source: AllObjects.txt:475
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IS_VALID AND (sisa <> 0)
-- Source: AllObjects.txt:2178822
+- Source: AllObjects.txt:484
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ItemFilter <> '') = True
-    - sisa := ABS(QryRekapGroup.itempinjam_qty) - ABS(QryRekapGroup.itemkembali_qty) (source line 2178821)
+    - sisa := ABS(QryRekapGroup.itempinjam_qty) - ABS(QryRekapGroup.itemkembali_qty) (source line 483)
       - Upstream QryRekapGroup.itempinjam_qty has no tracked assignment on this path
       - Upstream QryRekapGroup.itemkembali_qty has no tracked assignment on this path
     - Unresolved incoming values: IS_VALID
   - Incoming path 2: IF (ItemFilter <> '') = False
-    - sisa := ABS(QryRekapGroup.itempinjam_qty) - ABS(QryRekapGroup.itemkembali_qty) (source line 2178821)
+    - sisa := ABS(QryRekapGroup.itempinjam_qty) - ABS(QryRekapGroup.itemkembali_qty) (source line 483)
       - Upstream QryRekapGroup.itempinjam_qty has no tracked assignment on this path
       - Upstream QryRekapGroup.itemkembali_qty has no tracked assignment on this path
     - Unresolved incoming values: IS_VALID
@@ -216,13 +216,13 @@ IF condition: IS_VALID AND (sisa <> 0)
 ### Report 50147.ValidateGroupOld
 
 IF condition: (ItemFilter <> '')
-- Source: AllObjects.txt:2178750
+- Source: AllObjects.txt:412
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemFilter
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TransRecLine.FINDFIRST
-- Source: AllObjects.txt:2178753
+- Source: AllObjects.txt:415
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemFilter <> '')) = True
     - Unresolved incoming values: TransRecLine.FINDFIRST
@@ -231,20 +231,20 @@ IF condition: TransRecLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LResult AND (ShowAll = FALSE)
-- Source: AllObjects.txt:2178757
+- Source: AllObjects.txt:419
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemFilter <> '')) = True -> IF (TransRecLine.FINDFIRST) = True
     - Unresolved incoming values: LResult, ShowAll
   - Incoming path 2: IF ((ItemFilter <> '')) = False -> IF (TransRecLine.FINDFIRST) = True
     - Unresolved incoming values: LResult, ShowAll
   - Incoming path 3: IF ((ItemFilter <> '')) = True -> IF (TransRecLine.FINDFIRST) = False
-    - LResult := FALSE (source line 2178746)
+    - LResult := FALSE (source line 408)
     - Unresolved incoming values: ShowAll
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemLedgEntry.FINDFIRST
-- Source: AllObjects.txt:2178769
+- Source: AllObjects.txt:431
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemFilter <> '')) = True -> IF (TransRecLine.FINDFIRST) = True -> IF (LResult AND (ShowAll = FALSE)) = True
     - Unresolved incoming values: ItemLedgEntry.FINDFIRST
@@ -256,7 +256,7 @@ IF condition: ItemLedgEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemLedgEntry3.FINDFIRST
-- Source: AllObjects.txt:2178774
+- Source: AllObjects.txt:436
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemFilter <> '')) = True -> IF (TransRecLine.FINDFIRST) = True -> IF (LResult AND (ShowAll = FALSE)) = True -> IF (ItemLedgEntry.FINDFIRST) = True
     - Unresolved incoming values: ItemLedgEntry3.FINDFIRST
@@ -268,51 +268,51 @@ IF condition: ItemLedgEntry3.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (QuantityRet = 0)
-- Source: AllObjects.txt:2178781
+- Source: AllObjects.txt:443
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemFilter <> '')) = True -> IF (TransRecLine.FINDFIRST) = True -> IF (LResult AND (ShowAll = FALSE)) = True -> IF (ItemLedgEntry.FINDFIRST) = True -> IF (ItemLedgEntry3.FINDFIRST) = True
-    - QuantityRet := TrQty - InvQty (source line 2178779)
-      - Depends on TrQty assigned 0 at line 2178759
-      - Depends on InvQty assigned 0 at line 2178761
+    - QuantityRet := TrQty - InvQty (source line 441)
+      - Depends on TrQty assigned 0 at line 421
+      - Depends on InvQty assigned 0 at line 423
   - Incoming path 2: IF ((ItemFilter <> '')) = False -> IF (TransRecLine.FINDFIRST) = True -> IF (LResult AND (ShowAll = FALSE)) = True -> IF (ItemLedgEntry.FINDFIRST) = True -> IF (ItemLedgEntry3.FINDFIRST) = True
-    - QuantityRet := TrQty - InvQty (source line 2178779)
-      - Depends on TrQty assigned 0 at line 2178759
-      - Depends on InvQty assigned 0 at line 2178761
+    - QuantityRet := TrQty - InvQty (source line 441)
+      - Depends on TrQty assigned 0 at line 421
+      - Depends on InvQty assigned 0 at line 423
   - Incoming path 3: IF ((ItemFilter <> '')) = True -> IF (TransRecLine.FINDFIRST) = False -> IF (LResult AND (ShowAll = FALSE)) = True -> IF (ItemLedgEntry.FINDFIRST) = True -> IF (ItemLedgEntry3.FINDFIRST) = True
-    - QuantityRet := TrQty - InvQty (source line 2178779)
-      - Depends on TrQty assigned 0 at line 2178759
-      - Depends on InvQty assigned 0 at line 2178761
+    - QuantityRet := TrQty - InvQty (source line 441)
+      - Depends on TrQty assigned 0 at line 421
+      - Depends on InvQty assigned 0 at line 423
   - 13 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Report 50147.ValidateReport
 
 IF condition: (ItemCategoryFilter <> '')
-- Source: AllObjects.txt:2178707
+- Source: AllObjects.txt:369
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 2178706)
+    - ItemCategoryFilter := Item.GETFILTER("Item Category Code") (source line 368)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemCategory.ISEMPTY
-- Source: AllObjects.txt:2178709
+- Source: AllObjects.txt:371
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryFilter <> '')) = True
     - Unresolved incoming values: ItemCategory.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ProductGroupFilter <> '')
-- Source: AllObjects.txt:2178717
+- Source: AllObjects.txt:379
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryFilter <> '')) = True -> IF (ItemCategory.ISEMPTY) = True
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 2178716)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 378)
   - Incoming path 2: IF ((ItemCategoryFilter <> '')) = True -> IF (ItemCategory.ISEMPTY) = False
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 2178716)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 378)
   - Incoming path 3: IF ((ItemCategoryFilter <> '')) = False
-    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 2178716)
+    - ProductGroupFilter := Item.GETFILTER("Product Group Code") (source line 378)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ItemCategoryFilter <> 'ALL Product Group')
-- Source: AllObjects.txt:2178718
+- Source: AllObjects.txt:380
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryFilter <> '')) = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter <> '')) = True
     - Unresolved incoming values: ItemCategoryFilter
@@ -323,7 +323,7 @@ IF condition: (ItemCategoryFilter <> 'ALL Product Group')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProductGroup.ISEMPTY
-- Source: AllObjects.txt:2178721
+- Source: AllObjects.txt:383
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryFilter <> '')) = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter <> '')) = True -> IF ((ItemCategoryFilter <> 'ALL Product Group')) = True
     - Unresolved incoming values: ProductGroup.ISEMPTY
@@ -335,7 +335,7 @@ IF condition: ProductGroup.ISEMPTY
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ItemCategoryAll = FALSE
-- Source: AllObjects.txt:2178731
+- Source: AllObjects.txt:393
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryFilter <> '')) = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter <> '')) = True -> IF ((ItemCategoryFilter <> 'ALL Product Group')) = True -> IF (ProductGroup.ISEMPTY) = True
     - Unresolved incoming values: ItemCategoryAll
@@ -347,7 +347,7 @@ IF condition: ItemCategoryAll = FALSE
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProductGroupAll = FALSE
-- Source: AllObjects.txt:2178733
+- Source: AllObjects.txt:395
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ItemCategoryFilter <> '')) = True -> IF (ItemCategory.ISEMPTY) = True -> IF ((ProductGroupFilter <> '')) = True -> IF ((ItemCategoryFilter <> 'ALL Product Group')) = True -> IF (ProductGroup.ISEMPTY) = True -> IF (ItemCategoryAll = FALSE) = True
     - Unresolved incoming values: ProductGroupAll

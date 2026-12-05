@@ -55,11 +55,11 @@
 **Source-level effects by branch**
 
 - **record_lookup** — CASE (TRUE) = GETFILTER("Global Dimension 1 Code") <> '' (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3060311` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:372` — `GLSetup.GET;`
 - **record_lookup** — CASE (TRUE) = GETFILTER("Global Dimension 2 Code") <> '' (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3060321` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:382` — `GLSetup.GET;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3060336` — `EXIT(STRSUBSTNO('%1 %2 %3',SourceTableName,SourceFilter,Description));`
+  - Evidence: `AllObjects.txt:397` — `EXIT(STRSUBSTNO('%1 %2 %3',SourceTableName,SourceFilter,Description));`
 
 ---
 
@@ -108,7 +108,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:73094` — `EXIT(DimTrans.Name);`
+  - Evidence: `AllObjects.txt:397` — `EXIT(DimTrans.Name);`
 
 ---
 
@@ -124,7 +124,7 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Object.GET(ObjectType,ObjectID)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:77599` — `EXIT(Object."Object Caption");`
+  - Evidence: `AllObjects.txt:56` — `EXIT(Object."Object Caption");`
 
 ---
 
@@ -161,92 +161,92 @@
 ### Page 38.GetCaption
 
 CASE condition: TRUE
-- Source: AllObjects.txt:3060267
+- Source: AllObjects.txt:328
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MAXSTRLEN(Item."No.") >= STRLEN(SourceFilter)
-- Source: AllObjects.txt:3060272
+- Source: AllObjects.txt:333
 - Table field references:
   - Item -> Table 27 (Item).No. [Field 1, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (GETFILTER("Item No.") <> '')
-    - SourceFilter := GETFILTER("Item No.") (source line 3060271)
+    - SourceFilter := GETFILTER("Item No.") (source line 332)
     - Unresolved incoming values: Item."No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item.GET(SourceFilter)
-- Source: AllObjects.txt:3060273
+- Source: AllObjects.txt:334
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (GETFILTER("Item No.") <> '') -> IF (MAXSTRLEN(Item."No.") >= STRLEN(SourceFilter)) = True
-    - SourceFilter := GETFILTER("Item No.") (source line 3060271)
+    - SourceFilter := GETFILTER("Item No.") (source line 332)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MAXSTRLEN(ProdOrder."No.") >= STRLEN(SourceFilter)
-- Source: AllObjects.txt:3060280
+- Source: AllObjects.txt:341
 - Table field references:
   - ProdOrder -> Table 5405 (Production Order).No. [Field 2, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN ((GETFILTER("Order No.") <> '') AND ("Order Type" = "Order Type"::Production))
-    - SourceFilter := GETFILTER("Order No.") (source line 3060279)
+    - SourceFilter := GETFILTER("Order No.") (source line 340)
     - Unresolved incoming values: ProdOrder."No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ProdOrder.GET(ProdOrder.Status::Released,SourceFilter) OR                  ProdOrder.GET(ProdOrder.Status::Finished,SourceFilter)
-- Source: AllObjects.txt:3060281
+- Source: AllObjects.txt:342
 - Table field references:
   - ProdOrder -> Table 5405 (Production Order).Status [Field 1, Option]
 - Option member: Status::Released - resolved; allowed values: Simulated, Planned, Firm Planned, Released, Finished
 - Option member: Status::Finished - resolved; allowed values: Simulated, Planned, Firm Planned, Released, Finished
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN ((GETFILTER("Order No.") <> '') AND ("Order Type" = "Order Type"::Production)) -> IF (MAXSTRLEN(ProdOrder."No.") >= STRLEN(SourceFilter)) = True
-    - SourceFilter := GETFILTER("Order No.") (source line 3060279)
+    - SourceFilter := GETFILTER("Order No.") (source line 340)
     - Unresolved incoming values: ProdOrder.Status
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Source Type"
-- Source: AllObjects.txt:3060289
+- Source: AllObjects.txt:350
 - Table field references:
   - Rec -> Table 32 (Item Ledger Entry).Source Type [Field 41, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MAXSTRLEN(Cust."No.") >= STRLEN(SourceFilter)
-- Source: AllObjects.txt:3060295
+- Source: AllObjects.txt:356
 - Table field references:
   - Cust -> Table 18 (Customer).No. [Field 1, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (GETFILTER("Source No.") <> '') -> CASE "Source Type" IN ("Source Type"::Customer)
-    - SourceFilter := GETFILTER("Source No.") (source line 3060294)
+    - SourceFilter := GETFILTER("Source No.") (source line 355)
     - Unresolved incoming values: Cust."No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Cust.GET(SourceFilter)
-- Source: AllObjects.txt:3060296
+- Source: AllObjects.txt:357
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (GETFILTER("Source No.") <> '') -> CASE "Source Type" IN ("Source Type"::Customer) -> IF (MAXSTRLEN(Cust."No.") >= STRLEN(SourceFilter)) = True
-    - SourceFilter := GETFILTER("Source No.") (source line 3060294)
+    - SourceFilter := GETFILTER("Source No.") (source line 355)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MAXSTRLEN(Vend."No.") >= STRLEN(SourceFilter)
-- Source: AllObjects.txt:3060304
+- Source: AllObjects.txt:365
 - Table field references:
   - Vend -> Table 23 (Vendor).No. [Field 1, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (GETFILTER("Source No.") <> '') -> CASE "Source Type" IN ("Source Type"::Vendor)
-    - SourceFilter := GETFILTER("Source No.") (source line 3060303)
+    - SourceFilter := GETFILTER("Source No.") (source line 364)
     - Unresolved incoming values: Vend."No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Vend.GET(SourceFilter)
-- Source: AllObjects.txt:3060305
+- Source: AllObjects.txt:366
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE TRUE IN (GETFILTER("Source No.") <> '') -> CASE "Source Type" IN ("Source Type"::Vendor) -> IF (MAXSTRLEN(Vend."No.") >= STRLEN(SourceFilter)) = True
-    - SourceFilter := GETFILTER("Source No.") (source line 3060303)
+    - SourceFilter := GETFILTER("Source No.") (source line 364)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MAXSTRLEN(DimValue.Code) >= STRLEN(SourceFilter)
-- Source: AllObjects.txt:3060315
+- Source: AllObjects.txt:376
 - Table field references:
   - DimValue -> Table 349 (Dimension Value).Code [Field 2, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -255,7 +255,7 @@ IF condition: MAXSTRLEN(DimValue.Code) >= STRLEN(SourceFilter)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimValue.GET(GLSetup."Global Dimension 1 Code",SourceFilter)
-- Source: AllObjects.txt:3060316
+- Source: AllObjects.txt:377
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 1 Code [Field 79, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -264,7 +264,7 @@ IF condition: DimValue.GET(GLSetup."Global Dimension 1 Code",SourceFilter)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MAXSTRLEN(DimValue.Code) >= STRLEN(SourceFilter)
-- Source: AllObjects.txt:3060325
+- Source: AllObjects.txt:386
 - Table field references:
   - DimValue -> Table 349 (Dimension Value).Code [Field 2, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -273,7 +273,7 @@ IF condition: MAXSTRLEN(DimValue.Code) >= STRLEN(SourceFilter)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DimValue.GET(GLSetup."Global Dimension 2 Code",SourceFilter)
-- Source: AllObjects.txt:3060326
+- Source: AllObjects.txt:387
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Global Dimension 2 Code [Field 80, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -284,7 +284,7 @@ IF condition: DimValue.GET(GLSetup."Global Dimension 2 Code",SourceFilter)
 ### Table 377.TranslateObject
 
 IF condition: Object.GET(ObjectType,ObjectID)
-- Source: AllObjects.txt:77598
+- Source: AllObjects.txt:55
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ObjectType, ObjectID
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -292,7 +292,7 @@ IF condition: Object.GET(ObjectType,ObjectID)
 ### Table 348.GetDimTrans
 
 IF condition: (DimTrans.Code <> Code) OR (DimTrans."Language ID" <> LanguageID)
-- Source: AllObjects.txt:73177
+- Source: AllObjects.txt:480
 - Table field references:
   - DimTrans -> Table 388 (Dimension Translation).Code [Field 1, Code20]
   - DimTrans -> Table 388 (Dimension Translation).Language ID [Field 2, Integer]
@@ -301,7 +301,7 @@ IF condition: (DimTrans.Code <> Code) OR (DimTrans."Language ID" <> LanguageID)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT DimTrans.GET(Code,LanguageID)
-- Source: AllObjects.txt:73178
+- Source: AllObjects.txt:481
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((DimTrans.Code <> Code) OR (DimTrans."Language ID" <> LanguageID)) = True
     - Unresolved incoming values: Code, LanguageID

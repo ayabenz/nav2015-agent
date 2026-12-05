@@ -78,14 +78,14 @@
         DocType::Invoice,
         DocType::"Return Order",
         DocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890781` — `FromPurchHeader.SETRANGE("Document Type",CopyDocMgt.PurchHeaderDocType(DocType));`
+  - Evidence: `AllObjects.txt:237` — `FromPurchHeader.SETRANGE("Document Type",CopyDocMgt.PurchHeaderDocType(DocType));`
 - **record_filter** — CASE (DocType) = DocType::Quote,
         DocType::"Blanket Order",
         DocType::Order,
         DocType::Invoice,
         DocType::"Return Order",
         DocType::"Credit Memo" → IF (PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocType)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890783` — `FromPurchHeader.SETFILTER("No.",'<>%1',PurchHeader."No.");`
+  - Evidence: `AllObjects.txt:239` — `FromPurchHeader.SETFILTER("No.",'<>%1',PurchHeader."No.");`
 
 ---
 
@@ -101,7 +101,7 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890705` — `NewPurchHeader.TESTFIELD("No.");`
+  - Evidence: `AllObjects.txt:161` — `NewPurchHeader.TESTFIELD("No.");`
 
 ---
 
@@ -132,21 +132,21 @@
             DocType::Invoice,
             DocType::"Return Order",
             DocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890725` — `FromPurchHeader.GET(CopyDocMgt.PurchHeaderDocType(DocType),DocNo);`
+  - Evidence: `AllObjects.txt:181` — `FromPurchHeader.GET(CopyDocMgt.PurchHeaderDocType(DocType),DocNo);`
 - **record_lookup** — IF (DocNo = '') ELSE → IF (DocNo <> FromPurchHeader."No.") THEN → CASE (DocType) = DocType::"Posted Receipt" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890728` — `FromPurchRcptHeader.GET(DocNo);`
+  - Evidence: `AllObjects.txt:184` — `FromPurchRcptHeader.GET(DocNo);`
 - **message** — IF (DocNo = '') ELSE → IF (DocNo <> FromPurchHeader."No.") THEN → CASE (DocType) = DocType::"Posted Receipt" → IF (PurchHeader."Document Type" IN
                    [PurchHeader."Document Type"::"Return Order",PurchHeader."Document Type"::"Credit Memo"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890734` — `MESSAGE(Text000,SELECTSTR(1 + DocType,Text003),SELECTSTR(1 + DocType2,Text003),Text001);`
+  - Evidence: `AllObjects.txt:190` — `MESSAGE(Text000,SELECTSTR(1 + DocType,Text003),SELECTSTR(1 + DocType2,Text003),Text001);`
 - **record_lookup** — IF (DocNo = '') ELSE → IF (DocNo <> FromPurchHeader."No.") THEN → CASE (DocType) = DocType::"Posted Invoice" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890739` — `FromPurchInvHeader.GET(DocNo);`
+  - Evidence: `AllObjects.txt:195` — `FromPurchInvHeader.GET(DocNo);`
 - **record_lookup** — IF (DocNo = '') ELSE → IF (DocNo <> FromPurchHeader."No.") THEN → CASE (DocType) = DocType::"Posted Return Shipment" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890744` — `FromReturnShptHeader.GET(DocNo);`
+  - Evidence: `AllObjects.txt:200` — `FromReturnShptHeader.GET(DocNo);`
 - **message** — IF (DocNo = '') ELSE → IF (DocNo <> FromPurchHeader."No.") THEN → CASE (DocType) = DocType::"Posted Return Shipment" → IF (PurchHeader."Document Type" IN
                    [PurchHeader."Document Type"::Order,PurchHeader."Document Type"::Invoice]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890750` — `MESSAGE(Text000,SELECTSTR(1 + DocType,Text003),SELECTSTR(1 + DocType2,Text003),Text002);`
+  - Evidence: `AllObjects.txt:206` — `MESSAGE(Text000,SELECTSTR(1 + DocType,Text003),SELECTSTR(1 + DocType2,Text003),Text002);`
 - **record_lookup** — IF (DocNo = '') ELSE → IF (DocNo <> FromPurchHeader."No.") THEN → CASE (DocType) = DocType::"Posted Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:890755` — `FromPurchCrMemoHeader.GET(DocNo);`
+  - Evidence: `AllObjects.txt:211` — `FromPurchCrMemoHeader.GET(DocNo);`
 
 ---
 
@@ -197,14 +197,14 @@
 **Source-level effects by branch**
 
 - **error** — IF (FromDocNo = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931230` — `ERROR(Text000);`
+  - Evidence: `AllObjects.txt:583` — `ERROR(Text000);`
 - **record_lookup** — CASE (FromDocType) = PurchDocType::Quote,
           PurchDocType::"Blanket Order",
           PurchDocType::Order,
           PurchDocType::Invoice,
           PurchDocType::"Return Order",
           PurchDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931242` — `FromPurchHeader.GET(PurchHeaderDocType(FromDocType),FromDocNo);`
+  - Evidence: `AllObjects.txt:595` — `FromPurchHeader.GET(PurchHeaderDocType(FromDocType),FromDocNo);`
 - **error** — CASE (FromDocType) = PurchDocType::Quote,
           PurchDocType::"Blanket Order",
           PurchDocType::Order,
@@ -212,137 +212,137 @@
           PurchDocType::"Return Order",
           PurchDocType::"Credit Memo" → IF ((FromPurchHeader."Document Type" = "Document Type") AND
                  (FromPurchHeader."No." = "No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931248` — `ERROR(Text001,"Document Type","No.");`
+  - Evidence: `AllObjects.txt:601` — `ERROR(Text001,"Document Type","No.");`
 - **record_lookup** — CASE (FromDocType) = PurchDocType::"Posted Receipt" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931254` — `FromPurchRcptHeader.GET(FromDocNo);`
+  - Evidence: `AllObjects.txt:607` — `FromPurchRcptHeader.GET(FromDocNo);`
 - **record_lookup** — CASE (FromDocType) = PurchDocType::"Posted Invoice" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931260` — `FromPurchInvHeader.GET(FromDocNo);`
+  - Evidence: `AllObjects.txt:613` — `FromPurchInvHeader.GET(FromDocNo);`
 - **record_validation** — CASE (FromDocType) = PurchDocType::"Posted Invoice" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931261` — `FromPurchInvHeader.TESTFIELD("Prepayment Invoice",FALSE);`
+  - Evidence: `AllObjects.txt:614` — `FromPurchInvHeader.TESTFIELD("Prepayment Invoice",FALSE);`
 - **record_lookup** — CASE (FromDocType) = PurchDocType::"Posted Return Shipment" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931268` — `FromReturnShptHeader.GET(FromDocNo);`
+  - Evidence: `AllObjects.txt:621` — `FromReturnShptHeader.GET(FromDocNo);`
 - **record_lookup** — CASE (FromDocType) = PurchDocType::"Posted Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931274` — `FromPurchCrMemoHeader.GET(FromDocNo);`
+  - Evidence: `AllObjects.txt:627` — `FromPurchCrMemoHeader.GET(FromDocNo);`
 - **record_filter** — IF (CreateToHeader) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931285` — `ToPurchLine.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:638` — `ToPurchLine.SETRANGE("Document Type","Document Type");`
 - **record_filter** — IF (CreateToHeader) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931286` — `ToPurchLine.SETRANGE("Document No.","No.");`
+  - Evidence: `AllObjects.txt:639` — `ToPurchLine.SETRANGE("Document No.","No.");`
 - **record_filter** — IF (CreateToHeader) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931288` — `ToPurchLine.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:641` — `ToPurchLine.SETRANGE("Document Type","Document Type");`
 - **record_filter** — IF (CreateToHeader) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931289` — `ToPurchLine.SETRANGE("Document No.","No.");`
+  - Evidence: `AllObjects.txt:642` — `ToPurchLine.SETRANGE("Document No.","No.");`
 - **commit** — IF (CreateToHeader) ELSE → IF (IncludeHeader) THEN → IF (ToPurchLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931292` — `COMMIT;`
+  - Evidence: `AllObjects.txt:645` — `COMMIT;`
 - **exit** — IF (CreateToHeader) ELSE → IF (IncludeHeader) THEN → IF (ToPurchLine.FINDFIRST) THEN → IF (NOT
                  CONFIRM(
                    Text002 +
                    Text003,TRUE,
                    "Document Type","No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931299` — `EXIT;`
+  - Evidence: `AllObjects.txt:652` — `EXIT;`
 - **record_write** — IF (CreateToHeader) ELSE → IF (IncludeHeader) THEN → IF (ToPurchLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931300` — `ToPurchLine.DELETEALL(TRUE);`
+  - Evidence: `AllObjects.txt:653` — `ToPurchLine.DELETEALL(TRUE);`
 - **record_filter** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931383` — `VendLedgEntry.SETCURRENTKEY("Document No.");`
+  - Evidence: `AllObjects.txt:736` — `VendLedgEntry.SETCURRENTKEY("Document No.");`
 - **record_filter** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN → IF (FromDocType = PurchDocType::"Posted Invoice") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931385` — `VendLedgEntry.SETRANGE("Document Type",VendLedgEntry."Document Type"::Invoice)`
+  - Evidence: `AllObjects.txt:738` — `VendLedgEntry.SETRANGE("Document Type",VendLedgEntry."Document Type"::Invoice)`
 - **record_filter** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN → IF (FromDocType = PurchDocType::"Posted Invoice") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931387` — `VendLedgEntry.SETRANGE("Document Type",VendLedgEntry."Document Type"::"Credit Memo");`
+  - Evidence: `AllObjects.txt:740` — `VendLedgEntry.SETRANGE("Document Type",VendLedgEntry."Document Type"::"Credit Memo");`
 - **record_filter** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931388` — `VendLedgEntry.SETRANGE("Document No.",FromDocNo);`
+  - Evidence: `AllObjects.txt:741` — `VendLedgEntry.SETRANGE("Document No.",FromDocNo);`
 - **record_filter** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931389` — `VendLedgEntry.SETRANGE("Vendor No.","Pay-to Vendor No.");`
+  - Evidence: `AllObjects.txt:742` — `VendLedgEntry.SETRANGE("Vendor No.","Pay-to Vendor No.");`
 - **record_filter** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931390` — `VendLedgEntry.SETRANGE(Open,TRUE);`
+  - Evidence: `AllObjects.txt:743` — `VendLedgEntry.SETRANGE(Open,TRUE);`
 - **record_calculation** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN → IF (VendLedgEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931399` — `VendLedgEntry.CALCFIELDS("Remaining Amount");`
+  - Evidence: `AllObjects.txt:752` — `VendLedgEntry.CALCFIELDS("Remaining Amount");`
 - **object_run** — IF (IncludeHeader) THEN → IF (((FromDocType = PurchDocType::"Posted Invoice") AND
               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR
              ((FromDocType = PurchDocType::"Posted Credit Memo") AND
               NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]))) THEN → IF (VendLedgEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931403` — `CODEUNIT.RUN(CODEUNIT::"Vend. Entry-Edit",VendLedgEntry);`
+  - Evidence: `AllObjects.txt:756` — `CODEUNIT.RUN(CODEUNIT::"Vend. Entry-Edit",VendLedgEntry);`
 - **record_lookup** — IF (IncludeHeader) THEN → IF ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931413` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:766` — `GLSetup.GET;`
 - **record_lookup** — IF (IncludeHeader) THEN → IF ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) THEN → IF (("Payment Terms Code" <> '') AND ("Document Date" <> 0D)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931416` — `PaymentTerms.GET("Payment Terms Code")`
+  - Evidence: `AllObjects.txt:769` — `PaymentTerms.GET("Payment Terms Code")`
 - **record_filter** — CASE (FromDocType) = PurchDocType::Quote,
           PurchDocType::"Blanket Order",
           PurchDocType::Order,
           PurchDocType::Invoice,
           PurchDocType::"Return Order",
           PurchDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931443` — `FromPurchLine.RESET;`
+  - Evidence: `AllObjects.txt:796` — `FromPurchLine.RESET;`
 - **record_filter** — CASE (FromDocType) = PurchDocType::Quote,
           PurchDocType::"Blanket Order",
           PurchDocType::Order,
           PurchDocType::Invoice,
           PurchDocType::"Return Order",
           PurchDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931444` — `FromPurchLine.SETRANGE("Document Type",FromPurchHeader."Document Type");`
+  - Evidence: `AllObjects.txt:797` — `FromPurchLine.SETRANGE("Document Type",FromPurchHeader."Document Type");`
 - **record_filter** — CASE (FromDocType) = PurchDocType::Quote,
           PurchDocType::"Blanket Order",
           PurchDocType::Order,
           PurchDocType::Invoice,
           PurchDocType::"Return Order",
           PurchDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931445` — `FromPurchLine.SETRANGE("Document No.",FromPurchHeader."No.");`
+  - Evidence: `AllObjects.txt:798` — `FromPurchLine.SETRANGE("Document No.",FromPurchHeader."No.");`
 - **record_filter** — CASE (FromDocType) = PurchDocType::Quote,
           PurchDocType::"Blanket Order",
           PurchDocType::Order,
           PurchDocType::Invoice,
           PurchDocType::"Return Order",
           PurchDocType::"Credit Memo" → IF (MoveNegLines) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931447` — `FromPurchLine.SETFILTER(Quantity,'<=0');`
+  - Evidence: `AllObjects.txt:800` — `FromPurchLine.SETFILTER(Quantity,'<=0');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931462` — `FromPurchRcptLine.RESET;`
+  - Evidence: `AllObjects.txt:815` — `FromPurchRcptLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931463` — `FromPurchRcptLine.SETRANGE("Document No.",FromPurchRcptHeader."No.");`
+  - Evidence: `AllObjects.txt:816` — `FromPurchRcptLine.SETRANGE("Document No.",FromPurchRcptHeader."No.");`
 - **record_filter** — IF (MoveNegLines) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931465` — `FromPurchRcptLine.SETFILTER(Quantity,'<=0');`
+  - Evidence: `AllObjects.txt:818` — `FromPurchRcptLine.SETFILTER(Quantity,'<=0');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931471` — `FromPurchInvLine.RESET;`
+  - Evidence: `AllObjects.txt:824` — `FromPurchInvLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931472` — `FromPurchInvLine.SETRANGE("Document No.",FromPurchInvHeader."No.");`
+  - Evidence: `AllObjects.txt:825` — `FromPurchInvLine.SETRANGE("Document No.",FromPurchInvHeader."No.");`
 - **record_filter** — IF (MoveNegLines) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931474` — `FromPurchInvLine.SETFILTER(Quantity,'<=0');`
+  - Evidence: `AllObjects.txt:827` — `FromPurchInvLine.SETFILTER(Quantity,'<=0');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931480` — `FromReturnShptLine.RESET;`
+  - Evidence: `AllObjects.txt:833` — `FromReturnShptLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931481` — `FromReturnShptLine.SETRANGE("Document No.",FromReturnShptHeader."No.");`
+  - Evidence: `AllObjects.txt:834` — `FromReturnShptLine.SETRANGE("Document No.",FromReturnShptHeader."No.");`
 - **record_filter** — IF (MoveNegLines) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931483` — `FromReturnShptLine.SETFILTER(Quantity,'<=0');`
+  - Evidence: `AllObjects.txt:836` — `FromReturnShptLine.SETFILTER(Quantity,'<=0');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931489` — `FromPurchCrMemoLine.RESET;`
+  - Evidence: `AllObjects.txt:842` — `FromPurchCrMemoLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931490` — `FromPurchCrMemoLine.SETRANGE("Document No.",FromPurchCrMemoHeader."No.");`
+  - Evidence: `AllObjects.txt:843` — `FromPurchCrMemoLine.SETRANGE("Document No.",FromPurchCrMemoHeader."No.");`
 - **record_filter** — IF (MoveNegLines) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931492` — `FromPurchCrMemoLine.SETFILTER(Quantity,'<=0');`
+  - Evidence: `AllObjects.txt:845` — `FromPurchCrMemoLine.SETFILTER(Quantity,'<=0');`
 - **message** — CASE (TRUE) = MissingExCostRevLink AND (LinesNotCopied <> 0) (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931521` — `MESSAGE(Text019 + Text020 + Text004);`
+  - Evidence: `AllObjects.txt:874` — `MESSAGE(Text019 + Text020 + Text004);`
 - **message** — CASE (TRUE) = MissingExCostRevLink (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931523` — `MESSAGE(Text019);`
+  - Evidence: `AllObjects.txt:876` — `MESSAGE(Text019);`
 - **message** — CASE (TRUE) = LinesNotCopied <> 0 (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931525` — `MESSAGE(Text004);`
+  - Evidence: `AllObjects.txt:878` — `MESSAGE(Text004);`
 
 ---
 
@@ -358,17 +358,17 @@
 **Source-level effects by branch**
 
 - **exit** — CASE (DocType) = PurchDocType::Quote (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2930789` — `EXIT(FromPurchHeader."Document Type"::Quote);`
+  - Evidence: `AllObjects.txt:142` — `EXIT(FromPurchHeader."Document Type"::Quote);`
 - **exit** — CASE (DocType) = PurchDocType::"Blanket Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2930791` — `EXIT(FromPurchHeader."Document Type"::"Blanket Order");`
+  - Evidence: `AllObjects.txt:144` — `EXIT(FromPurchHeader."Document Type"::"Blanket Order");`
 - **exit** — CASE (DocType) = PurchDocType::Order (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2930793` — `EXIT(FromPurchHeader."Document Type"::Order);`
+  - Evidence: `AllObjects.txt:146` — `EXIT(FromPurchHeader."Document Type"::Order);`
 - **exit** — CASE (DocType) = PurchDocType::Invoice (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2930795` — `EXIT(FromPurchHeader."Document Type"::Invoice);`
+  - Evidence: `AllObjects.txt:148` — `EXIT(FromPurchHeader."Document Type"::Invoice);`
 - **exit** — CASE (DocType) = PurchDocType::"Return Order" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2930797` — `EXIT(FromPurchHeader."Document Type"::"Return Order");`
+  - Evidence: `AllObjects.txt:150` — `EXIT(FromPurchHeader."Document Type"::"Return Order");`
 - **exit** — CASE (DocType) = PurchDocType::"Credit Memo" (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2930799` — `EXIT(FromPurchHeader."Document Type"::"Credit Memo");`
+  - Evidence: `AllObjects.txt:152` — `EXIT(FromPurchHeader."Document Type"::"Credit Memo");`
 
 ---
 
@@ -395,7 +395,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2795249` — `LineNoBuffer.DELETEALL;`
+  - Evidence: `AllObjects.txt:37` — `LineNoBuffer.DELETEALL;`
 
 ---
 
@@ -411,11 +411,11 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802799-2802801` — `WITH PurchHeader DO BEGIN
+  - Evidence: `AllObjects.txt:198-200` — `WITH PurchHeader DO BEGIN
         IF Status = Status::Open THEN
           EXIT;`
 - **error** — IF ((PurchHeader."Approval Now" <> '') AND (PurchHeader."Approval Now" <> 'COMPLETED APPROVAL')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2802805` — `ERROR('Untuk reopen PO ini silakan terlebih dahulu minta reject kepada %1',PurchHeader."Approval Now" );`
+  - Evidence: `AllObjects.txt:204` — `ERROR('Untuk reopen PO ini silakan terlebih dahulu minta reject kepada %1',PurchHeader."Approval Now" );`
 
 ---
 
@@ -431,16 +431,16 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935630-2935631` — `WITH PurchaseHeaderTo DO BEGIN
+  - Evidence: `AllObjects.txt:4983-4984` — `WITH PurchaseHeaderTo DO BEGIN
         PurchCrMemoHdrFrom.TESTFIELD("Buy-from Vendor No.","Buy-from Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935632` — `PurchCrMemoHdrFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
+  - Evidence: `AllObjects.txt:4985` — `PurchCrMemoHdrFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935633` — `PurchCrMemoHdrFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
+  - Evidence: `AllObjects.txt:4986` — `PurchCrMemoHdrFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935634` — `PurchCrMemoHdrFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
+  - Evidence: `AllObjects.txt:4987` — `PurchCrMemoHdrFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935635` — `PurchCrMemoHdrFrom.TESTFIELD("Currency Code","Currency Code");`
+  - Evidence: `AllObjects.txt:4988` — `PurchCrMemoHdrFrom.TESTFIELD("Currency Code","Currency Code");`
 
 ---
 
@@ -456,16 +456,16 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935586-2935587` — `WITH PurchaseHeaderTo DO BEGIN
+  - Evidence: `AllObjects.txt:4939-4940` — `WITH PurchaseHeaderTo DO BEGIN
         PurchaseHeaderFrom.TESTFIELD("Buy-from Vendor No.","Buy-from Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935588` — `PurchaseHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
+  - Evidence: `AllObjects.txt:4941` — `PurchaseHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935589` — `PurchaseHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
+  - Evidence: `AllObjects.txt:4942` — `PurchaseHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935590` — `PurchaseHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
+  - Evidence: `AllObjects.txt:4943` — `PurchaseHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935591` — `PurchaseHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
+  - Evidence: `AllObjects.txt:4944` — `PurchaseHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
 
 ---
 
@@ -481,16 +481,16 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935608-2935609` — `WITH PurchaseHeaderTo DO BEGIN
+  - Evidence: `AllObjects.txt:4961-4962` — `WITH PurchaseHeaderTo DO BEGIN
         PurchInvHeaderFrom.TESTFIELD("Buy-from Vendor No.","Buy-from Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935610` — `PurchInvHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
+  - Evidence: `AllObjects.txt:4963` — `PurchInvHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935611` — `PurchInvHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
+  - Evidence: `AllObjects.txt:4964` — `PurchInvHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935612` — `PurchInvHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
+  - Evidence: `AllObjects.txt:4965` — `PurchInvHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935613` — `PurchInvHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
+  - Evidence: `AllObjects.txt:4966` — `PurchInvHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
 
 ---
 
@@ -506,16 +506,16 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935597-2935598` — `WITH PurchaseHeaderTo DO BEGIN
+  - Evidence: `AllObjects.txt:4950-4951` — `WITH PurchaseHeaderTo DO BEGIN
         PurchRcptHeaderFrom.TESTFIELD("Buy-from Vendor No.","Buy-from Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935599` — `PurchRcptHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
+  - Evidence: `AllObjects.txt:4952` — `PurchRcptHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935600` — `PurchRcptHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
+  - Evidence: `AllObjects.txt:4953` — `PurchRcptHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935601` — `PurchRcptHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
+  - Evidence: `AllObjects.txt:4954` — `PurchRcptHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935602` — `PurchRcptHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
+  - Evidence: `AllObjects.txt:4955` — `PurchRcptHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
 
 ---
 
@@ -531,16 +531,16 @@
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935619-2935620` — `WITH PurchaseHeaderTo DO BEGIN
+  - Evidence: `AllObjects.txt:4972-4973` — `WITH PurchaseHeaderTo DO BEGIN
         ReturnShipmentHeaderFrom.TESTFIELD("Buy-from Vendor No.","Buy-from Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935621` — `ReturnShipmentHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
+  - Evidence: `AllObjects.txt:4974` — `ReturnShipmentHeaderFrom.TESTFIELD("Pay-to Vendor No.","Pay-to Vendor No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935622` — `ReturnShipmentHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
+  - Evidence: `AllObjects.txt:4975` — `ReturnShipmentHeaderFrom.TESTFIELD("Vendor Posting Group","Vendor Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935623` — `ReturnShipmentHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
+  - Evidence: `AllObjects.txt:4976` — `ReturnShipmentHeaderFrom.TESTFIELD("Gen. Bus. Posting Group","Gen. Bus. Posting Group");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2935624` — `ReturnShipmentHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
+  - Evidence: `AllObjects.txt:4977` — `ReturnShipmentHeaderFrom.TESTFIELD("Currency Code","Currency Code");`
 
 ---
 
@@ -573,16 +573,16 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932091-2932092` — `WITH FromPurchLine DO BEGIN
+  - Evidence: `AllObjects.txt:1444-1445` — `WITH FromPurchLine DO BEGIN
         FromItemChargeAssgntPurch.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932093` — `FromItemChargeAssgntPurch.SETRANGE("Document Type","Document Type");`
+  - Evidence: `AllObjects.txt:1446` — `FromItemChargeAssgntPurch.SETRANGE("Document Type","Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932094` — `FromItemChargeAssgntPurch.SETRANGE("Document No.","Document No.");`
+  - Evidence: `AllObjects.txt:1447` — `FromItemChargeAssgntPurch.SETRANGE("Document No.","Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932095` — `FromItemChargeAssgntPurch.SETRANGE("Document Line No.","Line No.");`
+  - Evidence: `AllObjects.txt:1448` — `FromItemChargeAssgntPurch.SETRANGE("Document Line No.","Line No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932096-2932097` — `FromItemChargeAssgntPurch.SETFILTER(
+  - Evidence: `AllObjects.txt:1449-1450` — `FromItemChargeAssgntPurch.SETFILTER(
           "Applies-to Doc. Type",'<>%1',"Document Type");`
 
 ---
@@ -609,45 +609,45 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933744` — `FromPurchLineBuf.RESET;`
+  - Evidence: `AllObjects.txt:3097` — `FromPurchLineBuf.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933745` — `FromPurchLineBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:3098` — `FromPurchLineBuf.DELETEALL;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933746` — `TempItemTrkgEntry.RESET;`
+  - Evidence: `AllObjects.txt:3099` — `TempItemTrkgEntry.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933747` — `TempItemTrkgEntry.DELETEALL;`
+  - Evidence: `AllObjects.txt:3100` — `TempItemTrkgEntry.DELETEALL;`
 - **record_lookup** — IF (FromPurchCrMemoHeader."No." <> "Document No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933758` — `FromPurchCrMemoHeader.GET("Document No.");`
+  - Evidence: `AllObjects.txt:3111` — `FromPurchCrMemoHeader.GET("Document No.");`
 - **record_write** — IF (NOT SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933799` — `FromPurchLineBuf.INSERT;`
+  - Evidence: `AllObjects.txt:3152` — `FromPurchLineBuf.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933806-2933808` — `WITH FromPurchLineBuf DO BEGIN
+  - Evidence: `AllObjects.txt:3159-3161` — `WITH FromPurchLineBuf DO BEGIN
         // Sorting according to Purchase Line Document No.,Line No.
         SETCURRENTKEY("Document Type","Document No.","Line No.");`
 - **record_lookup** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933837` — `FromPurchCrMemoLine.GET("Receipt No.","Return Shipment Line No.");`
+  - Evidence: `AllObjects.txt:3190` — `FromPurchCrMemoLine.GET("Receipt No.","Return Shipment Line No.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF ("Job No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933846` — `ItemLedgEntryBuf.SETFILTER("Entry Type",'<> %1',ItemLedgEntryBuf."Entry Type"::"Negative Adjmt.");`
+  - Evidence: `AllObjects.txt:3199` — `ItemLedgEntryBuf.SETFILTER("Entry Type",'<> %1',ItemLedgEntryBuf."Entry Type"::"Negative Adjmt.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933850` — `TempItemTrkgEntry.RESET;`
+  - Evidence: `AllObjects.txt:3203` — `TempItemTrkgEntry.RESET;`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933851` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
+  - Evidence: `AllObjects.txt:3204` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933852` — `TempItemTrkgEntry.SETRANGE("Source ID","Document No.");`
+  - Evidence: `AllObjects.txt:3205` — `TempItemTrkgEntry.SETRANGE("Source ID","Document No.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933853` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.","Line No.");`
+  - Evidence: `AllObjects.txt:3206` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.","Line No.");`
 
 ---
 
@@ -673,47 +673,47 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933557` — `FromPurchLineBuf.RESET;`
+  - Evidence: `AllObjects.txt:2910` — `FromPurchLineBuf.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933558` — `FromPurchLineBuf.DELETEALL;`
+  - Evidence: `AllObjects.txt:2911` — `FromPurchLineBuf.DELETEALL;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933559` — `TempItemTrkgEntry.RESET;`
+  - Evidence: `AllObjects.txt:2912` — `TempItemTrkgEntry.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933560` — `TempItemTrkgEntry.DELETEALL;`
+  - Evidence: `AllObjects.txt:2913` — `TempItemTrkgEntry.DELETEALL;`
 - **record_lookup** — IF (FromPurchInvHeader."No." <> "Document No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933571` — `FromPurchInvHeader.GET("Document No.");`
+  - Evidence: `AllObjects.txt:2924` — `FromPurchInvHeader.GET("Document No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933574` — `FromPurchInvHeader.TESTFIELD("Prices Including VAT",ToPurchHeader."Prices Including VAT");`
+  - Evidence: `AllObjects.txt:2927` — `FromPurchInvHeader.TESTFIELD("Prices Including VAT",ToPurchHeader."Prices Including VAT");`
 - **record_write** — IF (NOT SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933613` — `FromPurchLineBuf.INSERT;`
+  - Evidence: `AllObjects.txt:2966` — `FromPurchLineBuf.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933619-2933621` — `WITH FromPurchLineBuf DO BEGIN
+  - Evidence: `AllObjects.txt:2972-2974` — `WITH FromPurchLineBuf DO BEGIN
         // Sorting according to Purchase Line Document No.,Line No.
         SETCURRENTKEY("Document Type","Document No.","Line No.");`
 - **record_lookup** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933650` — `FromPurchInvLine.GET("Receipt No.","Return Shipment Line No.");`
+  - Evidence: `AllObjects.txt:3003` — `FromPurchInvLine.GET("Receipt No.","Return Shipment Line No.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF ("Job No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933659` — `ItemLedgEntryBuf.SETFILTER("Entry Type",'<> %1',ItemLedgEntryBuf."Entry Type"::"Negative Adjmt.");`
+  - Evidence: `AllObjects.txt:3012` — `ItemLedgEntryBuf.SETFILTER("Entry Type",'<> %1',ItemLedgEntryBuf."Entry Type"::"Negative Adjmt.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933663` — `TempItemTrkgEntry.RESET;`
+  - Evidence: `AllObjects.txt:3016` — `TempItemTrkgEntry.RESET;`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933664` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
+  - Evidence: `AllObjects.txt:3017` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933665` — `TempItemTrkgEntry.SETRANGE("Source ID","Document No.");`
+  - Evidence: `AllObjects.txt:3018` — `TempItemTrkgEntry.SETRANGE("Source ID","Document No.");`
 - **record_filter** — IF (FINDSET) THEN → IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) THEN → IF (CopyPurchLine(
                    ToPurchHeader,ToPurchLine,FromPurchHeader,
                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')) THEN → IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) THEN → IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) THEN → IF (MoveNegLines OR NOT ExactCostRevMandatory) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933666` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.","Line No.");`
+  - Evidence: `AllObjects.txt:3019` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.","Line No.");`
 
 ---
 
@@ -738,62 +738,62 @@
 - **exit** — IF (((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) AND
          (FromPurchLine."Attached to Line No." <> 0) OR
          FromPurchLine."Prepayment Line" OR RoundingLineInserted) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931900` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:1253` — `EXIT(FALSE);`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931910` — `ToPurchLine.VALIDATE("Currency Code",FromPurchHeader."Currency Code");`
+  - Evidence: `AllObjects.txt:1263` — `ToPurchLine.VALIDATE("Currency Code",FromPurchHeader."Currency Code");`
 - **record_validation** — IF (ToPurchLine.Type = ToPurchLine.Type::Item) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931914` — `ToPurchLine.VALIDATE(Quantity);`
+  - Evidence: `AllObjects.txt:1267` — `ToPurchLine.VALIDATE(Quantity);`
 - **record_validation** — IF (ToPurchLine.Type <> ToPurchLine.Type::" ") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931919` — `ToPurchLine.VALIDATE("Line Discount %");`
+  - Evidence: `AllObjects.txt:1272` — `ToPurchLine.VALIDATE("Line Discount %");`
 - **record_validation** — IF (ToPurchLine.Type <> ToPurchLine.Type::" ") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931920` — `ToPurchLine.VALIDATE("Inv. Discount Amount",InvDiscountAmount);`
+  - Evidence: `AllObjects.txt:1273` — `ToPurchLine.VALIDATE("Inv. Discount Amount",InvDiscountAmount);`
 - **record_validation** — IF (ExactCostRevMandatory AND
          (FromPurchLine.Type = FromPurchLine.Type::Item) AND
          (FromPurchLine."Appl.-to Item Entry" <> 0) AND
          NOT MoveNegLines) THEN → IF (RecalculateAmount) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931932` — `ToPurchLine.VALIDATE("Direct Unit Cost",FromPurchLine."Direct Unit Cost");`
+  - Evidence: `AllObjects.txt:1285` — `ToPurchLine.VALIDATE("Direct Unit Cost",FromPurchLine."Direct Unit Cost");`
 - **record_validation** — IF (ExactCostRevMandatory AND
          (FromPurchLine.Type = FromPurchLine.Type::Item) AND
          (FromPurchLine."Appl.-to Item Entry" <> 0) AND
          NOT MoveNegLines) THEN → IF (RecalculateAmount) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931933` — `ToPurchLine.VALIDATE("Line Discount %",FromPurchLine."Line Discount %");`
+  - Evidence: `AllObjects.txt:1286` — `ToPurchLine.VALIDATE("Line Discount %",FromPurchLine."Line Discount %");`
 - **record_validation** — IF (ExactCostRevMandatory AND
          (FromPurchLine.Type = FromPurchLine.Type::Item) AND
          (FromPurchLine."Appl.-to Item Entry" <> 0) AND
          NOT MoveNegLines) THEN → IF (RecalculateAmount) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931934-2931936` — `ToPurchLine.VALIDATE(
+  - Evidence: `AllObjects.txt:1287-1289` — `ToPurchLine.VALIDATE(
             "Line Discount Amount",
             ROUND(FromPurchLine."Line Discount Amount",Currency."Amount Rounding Precision"));`
 - **record_validation** — IF (ExactCostRevMandatory AND
          (FromPurchLine.Type = FromPurchLine.Type::Item) AND
          (FromPurchLine."Appl.-to Item Entry" <> 0) AND
          NOT MoveNegLines) THEN → IF (RecalculateAmount) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931937-2931939` — `ToPurchLine.VALIDATE(
+  - Evidence: `AllObjects.txt:1290-1292` — `ToPurchLine.VALIDATE(
             "Inv. Discount Amount",
             ROUND(FromPurchLine."Inv. Discount Amount",Currency."Amount Rounding Precision"));`
 - **record_validation** — IF (ExactCostRevMandatory AND
          (FromPurchLine.Type = FromPurchLine.Type::Item) AND
          (FromPurchLine."Appl.-to Item Entry" <> 0) AND
          NOT MoveNegLines) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931941` — `ToPurchLine.VALIDATE("Appl.-to Item Entry",FromPurchLine."Appl.-to Item Entry");`
+  - Evidence: `AllObjects.txt:1294` — `ToPurchLine.VALIDATE("Appl.-to Item Entry",FromPurchLine."Appl.-to Item Entry");`
 - **record_validation** — IF (MoveNegLines AND (ToPurchLine.Type <> ToPurchLine.Type::" ")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931952` — `ToPurchLine.VALIDATE(Quantity,-FromPurchLine.Quantity);`
+  - Evidence: `AllObjects.txt:1305` — `ToPurchLine.VALIDATE(Quantity,-FromPurchLine.Quantity);`
 - **record_filter** — IF ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) THEN → IF (TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931959` — `ToPurchLine2.SETRANGE("Document Type",ToPurchLine."Document Type");`
+  - Evidence: `AllObjects.txt:1312` — `ToPurchLine2.SETRANGE("Document Type",ToPurchLine."Document Type");`
 - **record_filter** — IF ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) THEN → IF (TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931960` — `ToPurchLine2.SETRANGE("Document No.",ToPurchLine."Document No.");`
+  - Evidence: `AllObjects.txt:1313` — `ToPurchLine2.SETRANGE("Document No.",ToPurchLine."Document No.");`
 - **record_lookup** — IF ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) THEN → IF (TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931961` — `ToPurchLine2.FINDLAST;`
+  - Evidence: `AllObjects.txt:1314` — `ToPurchLine2.FINDLAST;`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931971` — `ToPurchLine.VALIDATE("Job No.",FromPurchLine."Job No.");`
+  - Evidence: `AllObjects.txt:1324` — `ToPurchLine.VALIDATE("Job No.",FromPurchLine."Job No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931972` — `ToPurchLine.VALIDATE("Job Task No.",FromPurchLine."Job Task No.");`
+  - Evidence: `AllObjects.txt:1325` — `ToPurchLine.VALIDATE("Job Task No.",FromPurchLine."Job Task No.");`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931973` — `ToPurchLine.VALIDATE("Job Line Type",FromPurchLine."Job Line Type");`
+  - Evidence: `AllObjects.txt:1326` — `ToPurchLine.VALIDATE("Job Line Type",FromPurchLine."Job Line Type");`
 - **record_write** — IF (CopyThisLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931982` — `ToPurchLine.INSERT`
+  - Evidence: `AllObjects.txt:1335` — `ToPurchLine.INSERT`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931985` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:1338` — `EXIT(TRUE);`
 
 ---
 
@@ -817,19 +817,19 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (FromPurchRcptHeader."No." <> "Document No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933423` — `FromPurchRcptHeader.GET("Document No.");`
+  - Evidence: `AllObjects.txt:2776` — `FromPurchRcptHeader.GET("Document No.");`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933478` — `TempItemTrkgEntry.RESET;`
+  - Evidence: `AllObjects.txt:2831` — `TempItemTrkgEntry.RESET;`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933479` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
+  - Evidence: `AllObjects.txt:2832` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933480` — `TempItemTrkgEntry.SETRANGE("Source ID",FromPurchLineBuf."Document No.");`
+  - Evidence: `AllObjects.txt:2833` — `TempItemTrkgEntry.SETRANGE("Source ID",FromPurchLineBuf."Document No.");`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933481` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.",FromPurchLineBuf."Line No.");`
+  - Evidence: `AllObjects.txt:2834` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.",FromPurchLineBuf."Line No.");`
 
 ---
 
@@ -853,19 +853,19 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (FromReturnShptHeader."No." <> "Document No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933909` — `FromReturnShptHeader.GET("Document No.");`
+  - Evidence: `AllObjects.txt:3262` — `FromReturnShptHeader.GET("Document No.");`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933962` — `TempItemTrkgEntry.RESET;`
+  - Evidence: `AllObjects.txt:3315` — `TempItemTrkgEntry.RESET;`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933963` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
+  - Evidence: `AllObjects.txt:3316` — `TempItemTrkgEntry.SETCURRENTKEY("Source ID","Source Ref. No.");`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933964` — `TempItemTrkgEntry.SETRANGE("Source ID",FromPurchLineBuf."Document No.");`
+  - Evidence: `AllObjects.txt:3317` — `TempItemTrkgEntry.SETRANGE("Source ID",FromPurchLineBuf."Document No.");`
 - **record_filter** — IF (CopyLine) THEN → IF (CopyPurchLine(
                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)) THEN → IF (CopyItemTrkg) THEN → IF (SplitLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2933965` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.",FromPurchLineBuf."Line No.");`
+  - Evidence: `AllObjects.txt:3318` — `TempItemTrkgEntry.SETRANGE("Source Ref. No.",FromPurchLineBuf."Line No.");`
 
 ---
 
@@ -881,7 +881,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (OnlyTest) THEN → IF (NOT FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2931655` — `ERROR(Text010);`
+  - Evidence: `AllObjects.txt:1008` — `ERROR(Text010);`
 
 ---
 
@@ -903,49 +903,49 @@
 **Source-level effects by branch**
 
 - **exit** — IF (HideDialog) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932157` — `EXIT;`
+  - Evidence: `AllObjects.txt:1510` — `EXIT;`
 - **record_filter** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::"Return Order",ToPurchHeader."Document Type"::"Credit Memo"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932163` — `VendLedgEntry.SETCURRENTKEY("Document No.");`
+  - Evidence: `AllObjects.txt:1516` — `VendLedgEntry.SETCURRENTKEY("Document No.");`
 - **record_filter** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::"Return Order",ToPurchHeader."Document Type"::"Credit Memo"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932164` — `VendLedgEntry.SETRANGE("Document Type",FromPurchHeader."Document Type"::Invoice);`
+  - Evidence: `AllObjects.txt:1517` — `VendLedgEntry.SETRANGE("Document Type",FromPurchHeader."Document Type"::Invoice);`
 - **record_filter** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::"Return Order",ToPurchHeader."Document Type"::"Credit Memo"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932165` — `VendLedgEntry.SETRANGE("Document No.",FromDocNo);`
+  - Evidence: `AllObjects.txt:1518` — `VendLedgEntry.SETRANGE("Document No.",FromDocNo);`
 - **message** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::"Return Order",ToPurchHeader."Document Type"::"Credit Memo"])) THEN → IF (VendLedgEntry.FINDFIRST) THEN → IF ((VendLedgEntry."Pmt. Disc. Rcd.(LCY)" <> 0) AND
              (VendLedgEntry."Journal Batch Name" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932170` — `MESSAGE(Text009,SELECTSTR(FromDocType,Text007),FromDocNo);`
+  - Evidence: `AllObjects.txt:1523` — `MESSAGE(Text009,SELECTSTR(FromDocType,Text007),FromDocNo);`
 - **record_filter** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::Invoice,ToPurchHeader."Document Type"::Order,
            ToPurchHeader."Document Type"::Quote,ToPurchHeader."Document Type"::"Blanket Order"]) AND
          (FromDocType = FromDocType::"9")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932180` — `VendLedgEntry.SETCURRENTKEY("Document No.");`
+  - Evidence: `AllObjects.txt:1533` — `VendLedgEntry.SETCURRENTKEY("Document No.");`
 - **record_filter** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::Invoice,ToPurchHeader."Document Type"::Order,
            ToPurchHeader."Document Type"::Quote,ToPurchHeader."Document Type"::"Blanket Order"]) AND
          (FromDocType = FromDocType::"9")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932181` — `VendLedgEntry.SETRANGE("Document Type",FromPurchHeader."Document Type"::"Credit Memo");`
+  - Evidence: `AllObjects.txt:1534` — `VendLedgEntry.SETRANGE("Document Type",FromPurchHeader."Document Type"::"Credit Memo");`
 - **record_filter** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::Invoice,ToPurchHeader."Document Type"::Order,
            ToPurchHeader."Document Type"::Quote,ToPurchHeader."Document Type"::"Blanket Order"]) AND
          (FromDocType = FromDocType::"9")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932182` — `VendLedgEntry.SETRANGE("Document No.",FromDocNo);`
+  - Evidence: `AllObjects.txt:1535` — `VendLedgEntry.SETRANGE("Document No.",FromDocNo);`
 - **message** — IF (IncludeHeader AND
          (ToPurchHeader."Document Type" IN
           [ToPurchHeader."Document Type"::Invoice,ToPurchHeader."Document Type"::Order,
            ToPurchHeader."Document Type"::Quote,ToPurchHeader."Document Type"::"Blanket Order"]) AND
          (FromDocType = FromDocType::"9")) THEN → IF (VendLedgEntry.FINDFIRST) THEN → IF ((VendLedgEntry."Pmt. Disc. Rcd.(LCY)" <> 0) AND
              (VendLedgEntry."Journal Batch Name" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2932187` — `MESSAGE(Text006,SELECTSTR(FromDocType - 1,Text007),FromDocNo);`
+  - Evidence: `AllObjects.txt:1540` — `MESSAGE(Text006,SELECTSTR(FromDocType - 1,Text007),FromDocNo);`
 
 ---
 
@@ -965,12 +965,12 @@
 ### Report 492.LookupDocNo
 
 CASE condition: DocType
-- Source: AllObjects.txt:890772
+- Source: AllObjects.txt:228
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocType)
-- Source: AllObjects.txt:890782
+- Source: AllObjects.txt:238
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Document Type [Field 1, Option]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -979,7 +979,7 @@ IF condition: PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocTyp
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
-- Source: AllObjects.txt:890787
+- Source: AllObjects.txt:243
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Buy-from Vendor No. [Field 2, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -990,21 +990,21 @@ IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchHeader.SETCURRENTKEY("Document Type","Buy-from Vendor No.")
-- Source: AllObjects.txt:890788
+- Source: AllObjects.txt:244
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::Quote,         DocType::"Blanket Order",         DocType::Order,         DocTy… -> IF (PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocType)) = True -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True
   - Incoming path 2: CASE DocType IN (DocType::Quote,         DocType::"Blanket Order",         DocType::Order,         DocTy… -> IF (PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocType)) = False -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchHeader.FIND('=><')
-- Source: AllObjects.txt:890790
+- Source: AllObjects.txt:246
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::Quote,         DocType::"Blanket Order",         DocType::Order,         DocTy… -> IF (PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocType)) = True -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchHeader.SETCURRENTKEY("Document Type","Buy-from Vendor No.")) = True
   - Incoming path 2: CASE DocType IN (DocType::Quote,         DocType::"Blanket Order",         DocType::Order,         DocTy… -> IF (PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocType)) = False -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchHeader.SETCURRENTKEY("Document Type","Buy-from Vendor No.")) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PAGE.RUNMODAL(0,FromPurchHeader) = ACTION::LookupOK
-- Source: AllObjects.txt:890792
+- Source: AllObjects.txt:248
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::Quote,         DocType::"Blanket Order",         DocType::Order,         DocTy… -> IF (PurchHeader."Document Type" = CopyDocMgt.PurchHeaderDocType(DocType)) = True -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchHeader.SETCURRENTKEY("Document Type","Buy-from Vendor No.")) = True -> IF (FromPurchHeader.FIND('=><')) = True
     - Unresolved incoming values: FromPurchHeader, ACTION
@@ -1016,7 +1016,7 @@ IF condition: PAGE.RUNMODAL(0,FromPurchHeader) = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
-- Source: AllObjects.txt:890798
+- Source: AllObjects.txt:254
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Buy-from Vendor No. [Field 2, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1025,19 +1025,19 @@ IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchRcptHeader.SETCURRENTKEY("Buy-from Vendor No.")
-- Source: AllObjects.txt:890799
+- Source: AllObjects.txt:255
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Receipt") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchRcptHeader.FIND('=><')
-- Source: AllObjects.txt:890801
+- Source: AllObjects.txt:257
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Receipt") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchRcptHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PAGE.RUNMODAL(0,FromPurchRcptHeader) = ACTION::LookupOK
-- Source: AllObjects.txt:890803
+- Source: AllObjects.txt:259
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Receipt") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchRcptHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True -> IF (FromPurchRcptHeader.FIND('=><')) = True
     - Unresolved incoming values: FromPurchRcptHeader, ACTION
@@ -1049,7 +1049,7 @@ IF condition: PAGE.RUNMODAL(0,FromPurchRcptHeader) = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
-- Source: AllObjects.txt:890809
+- Source: AllObjects.txt:265
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Buy-from Vendor No. [Field 2, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1058,19 +1058,19 @@ IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchInvHeader.SETCURRENTKEY("Buy-from Vendor No.")
-- Source: AllObjects.txt:890810
+- Source: AllObjects.txt:266
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Invoice") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchInvHeader.FIND('=><')
-- Source: AllObjects.txt:890812
+- Source: AllObjects.txt:268
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Invoice") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchInvHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PAGE.RUNMODAL(0,FromPurchInvHeader) = ACTION::LookupOK
-- Source: AllObjects.txt:890814
+- Source: AllObjects.txt:270
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Invoice") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchInvHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True -> IF (FromPurchInvHeader.FIND('=><')) = True
     - Unresolved incoming values: FromPurchInvHeader, ACTION
@@ -1082,7 +1082,7 @@ IF condition: PAGE.RUNMODAL(0,FromPurchInvHeader) = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
-- Source: AllObjects.txt:890820
+- Source: AllObjects.txt:276
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Buy-from Vendor No. [Field 2, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1091,19 +1091,19 @@ IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromReturnShptHeader.SETCURRENTKEY("Buy-from Vendor No.")
-- Source: AllObjects.txt:890821
+- Source: AllObjects.txt:277
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Return Shipment") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromReturnShptHeader.FIND('=><')
-- Source: AllObjects.txt:890823
+- Source: AllObjects.txt:279
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Return Shipment") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromReturnShptHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PAGE.RUNMODAL(0,FromReturnShptHeader) = ACTION::LookupOK
-- Source: AllObjects.txt:890825
+- Source: AllObjects.txt:281
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Return Shipment") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromReturnShptHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True -> IF (FromReturnShptHeader.FIND('=><')) = True
     - Unresolved incoming values: FromReturnShptHeader, ACTION
@@ -1115,7 +1115,7 @@ IF condition: PAGE.RUNMODAL(0,FromReturnShptHeader) = ACTION::LookupOK
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
-- Source: AllObjects.txt:890831
+- Source: AllObjects.txt:287
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Buy-from Vendor No. [Field 2, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1124,19 +1124,19 @@ IF condition: (DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchCrMemoHeader.SETCURRENTKEY("Buy-from Vendor No.")
-- Source: AllObjects.txt:890832
+- Source: AllObjects.txt:288
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Credit Memo") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchCrMemoHeader.FIND('=><')
-- Source: AllObjects.txt:890834
+- Source: AllObjects.txt:290
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Credit Memo") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchCrMemoHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PAGE.RUNMODAL(0,FromPurchCrMemoHeader) = ACTION::LookupOK
-- Source: AllObjects.txt:890836
+- Source: AllObjects.txt:292
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE DocType IN (DocType::"Posted Credit Memo") -> IF ((DocNo = '') AND (PurchHeader."Buy-from Vendor No." <> '')) = True -> IF (FromPurchCrMemoHeader.SETCURRENTKEY("Buy-from Vendor No.")) = True -> IF (FromPurchCrMemoHeader.FIND('=><')) = True
     - Unresolved incoming values: FromPurchCrMemoHeader, ACTION
@@ -1150,13 +1150,13 @@ IF condition: PAGE.RUNMODAL(0,FromPurchCrMemoHeader) = ACTION::LookupOK
 ### Report 492.ValidateDocNo
 
 IF condition: DocNo = ''
-- Source: AllObjects.txt:890713
+- Source: AllObjects.txt:169
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: DocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DocNo <> FromPurchHeader."No."
-- Source: AllObjects.txt:890716
+- Source: AllObjects.txt:172
 - Table field references:
   - FromPurchHeader -> Table 38 (Purchase Header).No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1165,12 +1165,12 @@ IF condition: DocNo <> FromPurchHeader."No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: DocType
-- Source: AllObjects.txt:890718
+- Source: AllObjects.txt:174
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Document Type" IN                    [PurchHeader."Document Type"::"Return Order",PurchHeader."Document Type"::"Credit Memo"]
-- Source: AllObjects.txt:890730
+- Source: AllObjects.txt:186
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Document Type [Field 1, Option]
 - Option member: Document Type::Return Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -1181,7 +1181,7 @@ IF condition: PurchHeader."Document Type" IN                    [PurchHeader."Do
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchHeader."Document Type" IN                    [PurchHeader."Document Type"::Order,PurchHeader."Document Type"::Invoice]
-- Source: AllObjects.txt:890746
+- Source: AllObjects.txt:202
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Document Type [Field 1, Option]
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -1194,25 +1194,25 @@ IF condition: PurchHeader."Document Type" IN                    [PurchHeader."Do
 ### Codeunit 6620.CopyPurchDoc
 
 IF condition: FromDocNo = ''
-- Source: AllObjects.txt:2931229
+- Source: AllObjects.txt:582
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FromDocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FromDocType
-- Source: AllObjects.txt:2931234
+- Source: AllObjects.txt:587
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines
-- Source: AllObjects.txt:2931243
+- Source: AllObjects.txt:596
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp…
     - Unresolved incoming values: MoveNegLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (FromPurchHeader."Document Type" = "Document Type") AND                  (FromPurchHeader."No." = "No.")
-- Source: AllObjects.txt:2931245
+- Source: AllObjects.txt:598
 - Table field references:
   - FromPurchHeader -> Table 38 (Purchase Header).Document Type [Field 1, Option]
   - FromPurchHeader -> Table 38 (Purchase Header).No. [Field 3, Code20]
@@ -1224,7 +1224,7 @@ IF condition: (FromPurchHeader."Document Type" = "Document Type") AND           
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IncludeHeader AND NOT RecalculateLines
-- Source: AllObjects.txt:2931249
+- Source: AllObjects.txt:602
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> IF (MoveNegLines) = True -> IF ((FromPurchHeader."Document Type" = "Document Type") AND                  (FromPurchHeader."No." = "…) = True
     - Unresolved incoming values: IncludeHeader, RecalculateLines
@@ -1236,35 +1236,35 @@ IF condition: NOT IncludeHeader AND NOT RecalculateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IncludeHeader AND NOT RecalculateLines
-- Source: AllObjects.txt:2931255
+- Source: AllObjects.txt:608
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE FromDocType IN (PurchDocType::"Posted Receipt")
     - Unresolved incoming values: IncludeHeader, RecalculateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IncludeHeader AND NOT RecalculateLines
-- Source: AllObjects.txt:2931263
+- Source: AllObjects.txt:616
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE FromDocType IN (PurchDocType::"Posted Invoice")
     - Unresolved incoming values: IncludeHeader, RecalculateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IncludeHeader AND NOT RecalculateLines
-- Source: AllObjects.txt:2931269
+- Source: AllObjects.txt:622
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE FromDocType IN (PurchDocType::"Posted Return Shipment")
     - Unresolved incoming values: IncludeHeader, RecalculateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IncludeHeader AND NOT RecalculateLines
-- Source: AllObjects.txt:2931276
+- Source: AllObjects.txt:629
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE FromDocType IN (PurchDocType::"Posted Credit Memo")
     - Unresolved incoming values: IncludeHeader, RecalculateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CreateToHeader
-- Source: AllObjects.txt:2931283
+- Source: AllObjects.txt:636
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = True -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> IF (MoveNegLines) = True -> IF ((FromPurchHeader."Document Type" = "Document Type") AND                  (FromPurchHeader."No." = "…) = True -> IF (NOT IncludeHeader AND NOT RecalculateLines) = True
     - Unresolved incoming values: CreateToHeader
@@ -1276,7 +1276,7 @@ IF condition: CreateToHeader
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IncludeHeader
-- Source: AllObjects.txt:2931290
+- Source: AllObjects.txt:643
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = True -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> IF (MoveNegLines) = True -> IF ((FromPurchHeader."Document Type" = "Document Type") AND                  (FromPurchHeader."No." = "…) = True -> IF (NOT IncludeHeader AND NOT RecalculateLines) = True -> IF (CreateToHeader) = False
     - Unresolved incoming values: IncludeHeader
@@ -1288,7 +1288,7 @@ IF condition: IncludeHeader
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToPurchLine.FINDFIRST
-- Source: AllObjects.txt:2931291
+- Source: AllObjects.txt:644
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> IF (MoveNegLines) = True -> IF ((FromPurchHeader."Document Type" = "Document Type") AND                  (FromPurchHeader."No." = "…) = True -> IF (NOT IncludeHeader AND NOT RecalculateLines) = True -> IF (CreateToHeader) = False -> IF (IncludeHeader) = True
     - Unresolved incoming values: ToPurchLine.FINDFIRST
@@ -1300,7 +1300,7 @@ IF condition: ToPurchLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT                  CONFIRM(                    Text002 +                    Text003,TRUE,                    "Document Type","No.")
-- Source: AllObjects.txt:2931293
+- Source: AllObjects.txt:646
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (MoveNegLines) = True -> IF ((FromPurchHeader."Document Type" = "Document Type") AND                  (FromPurchHeader."No." = "…) = True -> IF (NOT IncludeHeader AND NOT RecalculateLines) = True -> IF (CreateToHeader) = False -> IF (IncludeHeader) = True -> IF (ToPurchLine.FINDFIRST) = True
     - Unresolved incoming values: Text002, Text003
@@ -1312,7 +1312,7 @@ IF condition: NOT                  CONFIRM(                    Text002 +        
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToPurchLine.FINDLAST
-- Source: AllObjects.txt:2931304
+- Source: AllObjects.txt:657
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = True -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> IF (MoveNegLines) = True -> IF ((FromPurchHeader."Document Type" = "Document Type") AND                  (FromPurchHeader."No." = "…) = True -> IF (NOT IncludeHeader AND NOT RecalculateLines) = True -> IF (CreateToHeader) = True
     - Unresolved incoming values: ToPurchLine.FINDLAST
@@ -1324,7 +1324,7 @@ IF condition: ToPurchLine.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IncludeHeader
-- Source: AllObjects.txt:2931309
+- Source: AllObjects.txt:662
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = True -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> CASE 
     - Unresolved incoming values: IncludeHeader
@@ -1336,7 +1336,7 @@ IF condition: IncludeHeader
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Vend.GET(FromPurchHeader."Buy-from Vendor No.")
-- Source: AllObjects.txt:2931310
+- Source: AllObjects.txt:663
 - Table field references:
   - FromPurchHeader -> Table 38 (Purchase Header).Buy-from Vendor No. [Field 2, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1350,7 +1350,7 @@ IF condition: Vend.GET(FromPurchHeader."Buy-from Vendor No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Vend.GET(FromPurchHeader."Pay-to Vendor No.")
-- Source: AllObjects.txt:2931312
+- Source: AllObjects.txt:665
 - Table field references:
   - FromPurchHeader -> Table 38 (Purchase Header).Pay-to Vendor No. [Field 4, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1364,18 +1364,18 @@ IF condition: Vend.GET(FromPurchHeader."Pay-to Vendor No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FromDocType
-- Source: AllObjects.txt:2931315
+- Source: AllObjects.txt:668
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" <> "Document Type"::Order
-- Source: AllObjects.txt:2931326
+- Source: AllObjects.txt:679
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE  -> CASE FromDocType IN (PurchDocType::Quote,             PurchDocType::"Blanket Order",             PurchDo…
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromDocType IN [PurchDocType::Quote,PurchDocType::"Blanket Order"]
-- Source: AllObjects.txt:2931328
+- Source: AllObjects.txt:681
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = False -> CASE  -> CASE FromDocType IN (PurchDocType::Quote,             PurchDocType::"Blanket Order",             PurchDo… -> IF ("Document Type" <> "Document Type"::Order) = True
     - Unresolved incoming values: FromDocType, PurchDocType
@@ -1384,7 +1384,7 @@ IF condition: FromDocType IN [PurchDocType::Quote,PurchDocType::"Blanket Order"]
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldPurchHeader."Posting Date" = 0D
-- Source: AllObjects.txt:2931329
+- Source: AllObjects.txt:682
 - Table field references:
   - OldPurchHeader -> Table 38 (Purchase Header).Posting Date [Field 20, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1395,7 +1395,7 @@ IF condition: OldPurchHeader."Posting Date" = 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Status = Status::Released
-- Source: AllObjects.txt:2931357
+- Source: AllObjects.txt:710
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IncludeHeader) = True -> IF (Vend.GET(FromPurchHeader."Buy-from Vendor No.")) = True -> CASE  -> IF (Vend.GET(FromPurchHeader."Pay-to Vendor No.")) = True -> CASE  -> CASE 
     - Unresolved incoming values: Status
@@ -1407,7 +1407,7 @@ IF condition: Status = Status::Released
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines OR IncludeHeader
-- Source: AllObjects.txt:2931361
+- Source: AllObjects.txt:714
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromDocNo = '') = True -> CASE 
     - Unresolved incoming values: MoveNegLines, IncludeHeader
@@ -1419,7 +1419,7 @@ IF condition: MoveNegLines OR IncludeHeader
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines
-- Source: AllObjects.txt:2931363
+- Source: AllObjects.txt:716
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: MoveNegLines
@@ -1431,7 +1431,7 @@ IF condition: MoveNegLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RecalculateLines
-- Source: AllObjects.txt:2931367
+- Source: AllObjects.txt:720
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: RecalculateLines
@@ -1443,7 +1443,7 @@ IF condition: RecalculateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ((FromDocType = PurchDocType::"Posted Invoice") AND               ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"])) OR              ((FromDocType = PurchDocType::"Posted Credit Memo") AND               …
-- Source: AllObjects.txt:2931378
+- Source: AllObjects.txt:731
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: FromDocType, PurchDocType
@@ -1455,7 +1455,7 @@ IF condition: ((FromDocType = PurchDocType::"Posted Invoice") AND               
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromDocType = PurchDocType::"Posted Invoice"
-- Source: AllObjects.txt:2931384
+- Source: AllObjects.txt:737
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (((FromDocType = PurchDocType::"Posted Invoice") AND               ("Document Type" IN ["Document Ty…) = True
     - Unresolved incoming values: FromDocType, PurchDocType
@@ -1467,7 +1467,7 @@ IF condition: FromDocType = PurchDocType::"Posted Invoice"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VendLedgEntry.FINDFIRST
-- Source: AllObjects.txt:2931391
+- Source: AllObjects.txt:744
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (((FromDocType = PurchDocType::"Posted Invoice") AND               ("Document Type" IN ["Document Ty…) = True -> IF (FromDocType = PurchDocType::"Posted Invoice") = True -> CASE 
     - Unresolved incoming values: VendLedgEntry.FINDFIRST
@@ -1479,7 +1479,7 @@ IF condition: VendLedgEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromDocType = PurchDocType::"Posted Invoice"
-- Source: AllObjects.txt:2931392
+- Source: AllObjects.txt:745
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (((FromDocType = PurchDocType::"Posted Invoice") AND               ("Document Type" IN ["Document Ty…) = True -> IF (FromDocType = PurchDocType::"Posted Invoice") = True -> CASE  -> IF (VendLedgEntry.FINDFIRST) = True
     - Unresolved incoming values: FromDocType, PurchDocType
@@ -1491,7 +1491,7 @@ IF condition: FromDocType = PurchDocType::"Posted Invoice"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" IN ["Document Type"::"Blanket Order","Document Type"::Quote]
-- Source: AllObjects.txt:2931407
+- Source: AllObjects.txt:760
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
   - Incoming path 2: CASE 
@@ -1500,7 +1500,7 @@ IF condition: "Document Type" IN ["Document Type"::"Blanket Order","Document Typ
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]
-- Source: AllObjects.txt:2931411
+- Source: AllObjects.txt:764
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
   - Incoming path 2: CASE 
@@ -1509,7 +1509,7 @@ IF condition: "Document Type" IN ["Document Type"::"Return Order","Document Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ("Payment Terms Code" <> '') AND ("Document Date" <> 0D)
-- Source: AllObjects.txt:2931415
+- Source: AllObjects.txt:768
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) = True
   - Incoming path 2: CASE  -> IF ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) = True
@@ -1518,7 +1518,7 @@ IF condition: ("Payment Terms Code" <> '') AND ("Document Date" <> 0D)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT PaymentTerms."Calc. Pmt. Disc. on Cr. Memos"
-- Source: AllObjects.txt:2931419
+- Source: AllObjects.txt:772
 - Table field references:
   - PaymentTerms -> Table 3 (Payment Terms).Calc. Pmt. Disc. on Cr. Memos [Field 6, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1532,7 +1532,7 @@ IF condition: NOT PaymentTerms."Calc. Pmt. Disc. on Cr. Memos"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CreateToHeader
-- Source: AllObjects.txt:2931426
+- Source: AllObjects.txt:779
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: CreateToHeader
@@ -1544,26 +1544,26 @@ IF condition: CreateToHeader
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FromDocType
-- Source: AllObjects.txt:2931434
+- Source: AllObjects.txt:787
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines
-- Source: AllObjects.txt:2931446
+- Source: AllObjects.txt:799
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (ToPurchLine.FINDLAST) = False -> CASE  -> IF (IncludeHeader) = False -> CASE  -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp…
     - Unresolved incoming values: MoveNegLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchLine.FIND('-')
-- Source: AllObjects.txt:2931448
+- Source: AllObjects.txt:801
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (ToPurchLine.FINDLAST) = False -> CASE  -> IF (IncludeHeader) = False -> CASE  -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> IF (MoveNegLines) = True
   - Incoming path 2: IF (ToPurchLine.FINDLAST) = False -> CASE  -> IF (IncludeHeader) = False -> CASE  -> CASE FromDocType IN (PurchDocType::Quote,           PurchDocType::"Blanket Order",           PurchDocTyp… -> IF (MoveNegLines) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines
-- Source: AllObjects.txt:2931464
+- Source: AllObjects.txt:817
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> CASE 
     - Unresolved incoming values: MoveNegLines
@@ -1575,7 +1575,7 @@ IF condition: MoveNegLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines
-- Source: AllObjects.txt:2931473
+- Source: AllObjects.txt:826
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: MoveNegLines
@@ -1587,7 +1587,7 @@ IF condition: MoveNegLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines
-- Source: AllObjects.txt:2931482
+- Source: AllObjects.txt:835
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: MoveNegLines
@@ -1603,14 +1603,14 @@ IF condition: MoveNegLines
 ### Codeunit 6620.PurchHeaderDocType
 
 CASE condition: DocType
-- Source: AllObjects.txt:2930787
+- Source: AllObjects.txt:140
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 415.Reopen
 
 IF condition: (PurchHeader."Approval Now" <> '') AND (PurchHeader."Approval Now" <> 'COMPLETED APPROVAL')
-- Source: AllObjects.txt:2802804
+- Source: AllObjects.txt:203
 - Table field references:
   - PurchHeader -> Table 38 (Purchase Header).Approval Now [Field 50056, Code50]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1618,7 +1618,7 @@ IF condition: (PurchHeader."Approval Now" <> '') AND (PurchHeader."Approval Now"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document Type" IN ["Document Type"::Order,"Document Type"::"Return Order"]
-- Source: AllObjects.txt:2802808
+- Source: AllObjects.txt:207
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((PurchHeader."Approval Now" <> '') AND (PurchHeader."Approval Now" <> 'COMPLETED APPROVAL')) = True
   - Incoming path 2: IF ((PurchHeader."Approval Now" <> '') AND (PurchHeader."Approval Now" <> 'COMPLETED APPROVAL')) = False
@@ -1627,20 +1627,20 @@ IF condition: "Document Type" IN ["Document Type"::Order,"Document Type"::"Retur
 ### Codeunit 6620.CopyFromPurchDocAssgntToLine
 
 IF condition: FromItemChargeAssgntPurch.FIND('-')
-- Source: AllObjects.txt:2932098
+- Source: AllObjects.txt:1451
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Codeunit 6620.CopyPurchCrMemoLinesToDoc
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933755
+- Source: AllObjects.txt:3108
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchCrMemoHeader."No." <> "Document No."
-- Source: AllObjects.txt:2933757
+- Source: AllObjects.txt:3110
 - Table field references:
   - FromPurchCrMemoHeader -> Table 124 (Purch. Cr. Memo Hdr.).No. [Field 3, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1651,7 +1651,7 @@ IF condition: FromPurchCrMemoHeader."No." <> "Document No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,FromPurchLineBuf,                  FromPurchLine,NextLineNo,CopyItemTrkg,MissingExCostRevLink,FillExactCostRevLink,FALSE)
-- Source: AllObjects.txt:2933774
+- Source: AllObjects.txt:3127
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchCrMemoHeader."No." <> "Document No.") = True
     - Unresolved incoming values: ToPurchHeader, FromPurchHeader, ItemLedgEntryBuf, FromPurchLineBuf, FromPurchLine, NextLineNo, CopyItemTrkg, MissingExCostRevLink (+1 more)
@@ -1663,7 +1663,7 @@ IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,From
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyItemTrkg
-- Source: AllObjects.txt:2933778
+- Source: AllObjects.txt:3131
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchCrMemoHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True
     - Unresolved incoming values: CopyItemTrkg
@@ -1675,25 +1675,25 @@ IF condition: CopyItemTrkg
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitLine
-- Source: AllObjects.txt:2933786
+- Source: AllObjects.txt:3139
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchCrMemoHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2933779)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 3132)
       - Upstream ItemLedgEntryBuf has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 2: IF (IsTimeForUpdate) = False -> IF (FromPurchCrMemoHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2933779)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 3132)
       - Upstream ItemLedgEntryBuf has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 3: IF (IsTimeForUpdate) = True -> IF (FromPurchCrMemoHeader."No." <> "Document No.") = False -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2933779)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 3132)
       - Upstream ItemLedgEntryBuf has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - 9 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency Code",                    FromPurchHeader."Prices Including VAT",ToPurchHeader."Prices Including VAT")
-- Source: AllObjects.txt:2933793
+- Source: AllObjects.txt:3146
 - Table field references:
   - FromPurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
   - ToPurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
@@ -1710,7 +1710,7 @@ IF condition: NOT IsRecalculateAmount(                    FromPurchHeader."Curre
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FINDSET
-- Source: AllObjects.txt:2933809
+- Source: AllObjects.txt:3162
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchCrMemoHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency…) = True
     - Unresolved incoming values: FINDSET
@@ -1722,7 +1722,7 @@ IF condition: FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933813
+- Source: AllObjects.txt:3166
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromPurchCrMemoHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency…) = True -> IF (FINDSET) = True
     - Unresolved incoming values: IsTimeForUpdate
@@ -1734,7 +1734,7 @@ IF condition: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Receipt No." <> OldCrMemoDocNo
-- Source: AllObjects.txt:2933815
+- Source: AllObjects.txt:3168
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency…) = True -> IF (FINDSET) = True -> IF (IsTimeForUpdate) = True
     - Unresolved incoming values: OldCrMemoDocNo
@@ -1746,7 +1746,7 @@ IF condition: "Receipt No." <> OldCrMemoDocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document No." <> OldReturnShptDocNo
-- Source: AllObjects.txt:2933820
+- Source: AllObjects.txt:3173
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: OldReturnShptDocNo
@@ -1758,7 +1758,7 @@ IF condition: "Document No." <> OldReturnShptDocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type <> Type::" ") OR ("Attached to Line No." = 0)
-- Source: AllObjects.txt:2933825
+- Source: AllObjects.txt:3178
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldReturnShptDocNo) = True -> CASE 
     - Unresolved incoming values: Type
@@ -1770,25 +1770,25 @@ IF condition: (Type <> Type::" ") OR ("Attached to Line No." = 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')
-- Source: AllObjects.txt:2933833
+- Source: AllObjects.txt:3186
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldReturnShptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True
-    - FromPurchLine2 := FromPurchLineBuf (source line 2933827)
+    - FromPurchLine2 := FromPurchLineBuf (source line 3180)
       - Upstream FromPurchLineBuf has no tracked assignment on this path
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, NextLineNo, LinesNotCopied
   - Incoming path 2: CASE  -> IF ("Document No." <> OldReturnShptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True
-    - FromPurchLine2 := FromPurchLineBuf (source line 2933827)
+    - FromPurchLine2 := FromPurchLineBuf (source line 3180)
       - Upstream FromPurchLineBuf has no tracked assignment on this path
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, NextLineNo, LinesNotCopied
   - Incoming path 3: CASE  -> IF ("Document No." <> OldReturnShptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True
-    - FromPurchLine2 := FromPurchLineBuf (source line 2933827)
+    - FromPurchLine2 := FromPurchLineBuf (source line 3180)
       - Upstream FromPurchLineBuf has no tracked assignment on this path
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, NextLineNo, LinesNotCopied
   - 69 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')
-- Source: AllObjects.txt:2933840
+- Source: AllObjects.txt:3193
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldReturnShptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True
     - Unresolved incoming values: Type, Quantity
@@ -1800,7 +1800,7 @@ IF condition: (Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)
-- Source: AllObjects.txt:2933844
+- Source: AllObjects.txt:3197
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldReturnShptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True
     - Unresolved incoming values: ItemLedgEntryBuf, CopyItemTrkg, FillExactCostRevLink
@@ -1812,7 +1812,7 @@ IF condition: IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Job No." <> ''
-- Source: AllObjects.txt:2933845
+- Source: AllObjects.txt:3198
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Document No." <> OldReturnShptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True -> IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) = True
   - Incoming path 2: IF ("Document No." <> OldReturnShptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True -> IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) = True
@@ -1821,7 +1821,7 @@ IF condition: "Job No." <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines OR NOT ExactCostRevMandatory
-- Source: AllObjects.txt:2933847
+- Source: AllObjects.txt:3200
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True -> IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) = True -> IF ("Job No." <> '') = True -> CASE 
     - Unresolved incoming values: MoveNegLines, ExactCostRevMandatory
@@ -1835,13 +1835,13 @@ IF condition: MoveNegLines OR NOT ExactCostRevMandatory
 ### Codeunit 6620.CopyPurchInvLinesToDoc
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933568
+- Source: AllObjects.txt:2921
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchInvHeader."No." <> "Document No."
-- Source: AllObjects.txt:2933570
+- Source: AllObjects.txt:2923
 - Table field references:
   - FromPurchInvHeader -> Table 122 (Purch. Inv. Header).No. [Field 3, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1852,7 +1852,7 @@ IF condition: FromPurchInvHeader."No." <> "Document No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,FromPurchLineBuf,                  FromPurchLine,NextLineNo,CopyItemTrkg,MissingExCostRevLink,FillExactCostRevLink,FALSE)
-- Source: AllObjects.txt:2933588
+- Source: AllObjects.txt:2941
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchInvHeader."No." <> "Document No.") = True
     - Unresolved incoming values: ToPurchHeader, FromPurchHeader, ItemLedgEntryBuf, FromPurchLineBuf, FromPurchLine, NextLineNo, CopyItemTrkg, MissingExCostRevLink (+1 more)
@@ -1864,7 +1864,7 @@ IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,From
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyItemTrkg
-- Source: AllObjects.txt:2933592
+- Source: AllObjects.txt:2945
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchInvHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True
     - Unresolved incoming values: CopyItemTrkg
@@ -1876,25 +1876,25 @@ IF condition: CopyItemTrkg
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitLine
-- Source: AllObjects.txt:2933600
+- Source: AllObjects.txt:2953
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchInvHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2933593)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2946)
       - Upstream ItemLedgEntryBuf has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 2: IF (IsTimeForUpdate) = False -> IF (FromPurchInvHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2933593)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2946)
       - Upstream ItemLedgEntryBuf has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 3: IF (IsTimeForUpdate) = True -> IF (FromPurchInvHeader."No." <> "Document No.") = False -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2933593)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntryBuf,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,FALSE) (source line 2946)
       - Upstream ItemLedgEntryBuf has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - 9 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency Code",                    FromPurchHeader."Prices Including VAT",ToPurchHeader."Prices Including VAT")
-- Source: AllObjects.txt:2933607
+- Source: AllObjects.txt:2960
 - Table field references:
   - FromPurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
   - ToPurchHeader -> Table 38 (Purchase Header).Currency Code [Field 32, Code10]
@@ -1911,7 +1911,7 @@ IF condition: NOT IsRecalculateAmount(                    FromPurchHeader."Curre
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FINDSET
-- Source: AllObjects.txt:2933622
+- Source: AllObjects.txt:2975
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchInvHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency…) = True
     - Unresolved incoming values: FINDSET
@@ -1923,7 +1923,7 @@ IF condition: FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933626
+- Source: AllObjects.txt:2979
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromPurchInvHeader."No." <> "Document No.") = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency…) = True -> IF (FINDSET) = True
     - Unresolved incoming values: IsTimeForUpdate
@@ -1935,7 +1935,7 @@ IF condition: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Receipt No." <> OldInvDocNo
-- Source: AllObjects.txt:2933628
+- Source: AllObjects.txt:2981
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntryBuf,From…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (NOT IsRecalculateAmount(                    FromPurchHeader."Currency Code",ToPurchHeader."Currency…) = True -> IF (FINDSET) = True -> IF (IsTimeForUpdate) = True
     - Unresolved incoming values: OldInvDocNo
@@ -1947,7 +1947,7 @@ IF condition: "Receipt No." <> OldInvDocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document No." <> OldRcptDocNo
-- Source: AllObjects.txt:2933633
+- Source: AllObjects.txt:2986
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: OldRcptDocNo
@@ -1959,7 +1959,7 @@ IF condition: "Document No." <> OldRcptDocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type <> Type::" ") OR ("Attached to Line No." = 0)
-- Source: AllObjects.txt:2933638
+- Source: AllObjects.txt:2991
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldRcptDocNo) = True -> CASE 
     - Unresolved incoming values: Type
@@ -1971,25 +1971,25 @@ IF condition: (Type <> Type::" ") OR ("Attached to Line No." = 0)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    FromPurchLine2,NextLineNo,LinesNotCopied,"Return Shipment No." = '')
-- Source: AllObjects.txt:2933646
+- Source: AllObjects.txt:2999
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldRcptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True
-    - FromPurchLine2 := FromPurchLineBuf (source line 2933640)
+    - FromPurchLine2 := FromPurchLineBuf (source line 2993)
       - Upstream FromPurchLineBuf has no tracked assignment on this path
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, NextLineNo, LinesNotCopied
   - Incoming path 2: CASE  -> IF ("Document No." <> OldRcptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True
-    - FromPurchLine2 := FromPurchLineBuf (source line 2933640)
+    - FromPurchLine2 := FromPurchLineBuf (source line 2993)
       - Upstream FromPurchLineBuf has no tracked assignment on this path
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, NextLineNo, LinesNotCopied
   - Incoming path 3: CASE  -> IF ("Document No." <> OldRcptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True
-    - FromPurchLine2 := FromPurchLineBuf (source line 2933640)
+    - FromPurchLine2 := FromPurchLineBuf (source line 2993)
       - Upstream FromPurchLineBuf has no tracked assignment on this path
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, NextLineNo, LinesNotCopied
   - 69 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')
-- Source: AllObjects.txt:2933653
+- Source: AllObjects.txt:3006
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldRcptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True
     - Unresolved incoming values: Type, Quantity
@@ -2001,7 +2001,7 @@ IF condition: (Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)
-- Source: AllObjects.txt:2933657
+- Source: AllObjects.txt:3010
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF ("Document No." <> OldRcptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True
     - Unresolved incoming values: ItemLedgEntryBuf, CopyItemTrkg, FillExactCostRevLink
@@ -2013,7 +2013,7 @@ IF condition: IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Job No." <> ''
-- Source: AllObjects.txt:2933658
+- Source: AllObjects.txt:3011
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Document No." <> OldRcptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True -> IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) = True
   - Incoming path 2: IF ("Document No." <> OldRcptDocNo) = True -> CASE  -> IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True -> IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) = True
@@ -2022,7 +2022,7 @@ IF condition: "Job No." <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines OR NOT ExactCostRevMandatory
-- Source: AllObjects.txt:2933660
+- Source: AllObjects.txt:3013
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((Type <> Type::" ") OR ("Attached to Line No." = 0)) = True -> IF (CopyPurchLine(                    ToPurchHeader,ToPurchLine,FromPurchHeader,                    Fro…) = True -> IF ((Type = Type::Item) AND (Quantity <> 0) AND ("Prod. Order No." = '')) = True -> IF (IsCopyItemTrkg(ItemLedgEntryBuf,CopyItemTrkg,FillExactCostRevLink)) = True -> IF ("Job No." <> '') = True -> CASE 
     - Unresolved incoming values: MoveNegLines, ExactCostRevMandatory
@@ -2036,7 +2036,7 @@ IF condition: MoveNegLines OR NOT ExactCostRevMandatory
 ### Codeunit 6620.CopyPurchLine
 
 IF condition: ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) AND          (FromPurchLine."Attached to Line No." <> 0) OR          FromPurchLine."Prepayment Line" OR RoundingLineInserted
-- Source: AllObjects.txt:2931896
+- Source: AllObjects.txt:1249
 - Table field references:
   - ToPurchHeader -> Table 38 (Purchase Header).Language Code [Field 41, Code10]
   - FromPurchHeader -> Table 38 (Purchase Header).Language Code [Field 41, Code10]
@@ -2047,7 +2047,7 @@ IF condition: ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RecalculateLines AND NOT FromPurchLine."System-Created Entry"
-- Source: AllObjects.txt:2931902
+- Source: AllObjects.txt:1255
 - Table field references:
   - FromPurchLine -> Table 39 (Purchase Line).System-Created Entry [Field 101, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2058,7 +2058,7 @@ IF condition: RecalculateLines AND NOT FromPurchLine."System-Created Entry"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToPurchLine.Type = ToPurchLine.Type::Item
-- Source: AllObjects.txt:2931913
+- Source: AllObjects.txt:1266
 - Table field references:
   - ToPurchLine -> Table 39 (Purchase Line).Type [Field 5, Option]
 - Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, , Fixed Asset, Charge (Item)]
@@ -2073,7 +2073,7 @@ IF condition: ToPurchLine.Type = ToPurchLine.Type::Item
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToPurchLine.Type <> ToPurchLine.Type::" "
-- Source: AllObjects.txt:2931917
+- Source: AllObjects.txt:1270
 - Table field references:
   - ToPurchLine -> Table 39 (Purchase Line).Type [Field 5, Option]
 - Option member: Type:: - resolved; allowed values: [, G/L Account, Item, , Fixed Asset, Charge (Item)]
@@ -2088,7 +2088,7 @@ IF condition: ToPurchLine.Type <> ToPurchLine.Type::" "
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ExactCostRevMandatory AND          (FromPurchLine.Type = FromPurchLine.Type::Item) AND          (FromPurchLine."Appl.-to Item Entry" <> 0) AND          NOT MoveNegLines
-- Source: AllObjects.txt:2931926
+- Source: AllObjects.txt:1279
 - Table field references:
   - FromPurchLine -> Table 39 (Purchase Line).Type [Field 5, Option]
   - FromPurchLine -> Table 39 (Purchase Line).Appl.-to Item Entry [Field 38, Integer]
@@ -2104,7 +2104,7 @@ IF condition: ExactCostRevMandatory AND          (FromPurchLine.Type = FromPurch
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: RecalculateAmount
-- Source: AllObjects.txt:2931931
+- Source: AllObjects.txt:1284
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) AND       …) = True -> IF (RecalculateLines AND NOT FromPurchLine."System-Created Entry") = True -> IF (ToPurchLine.Type = ToPurchLine.Type::Item) = True -> IF (ToPurchLine.Type <> ToPurchLine.Type::" ") = True -> IF (ExactCostRevMandatory AND          (FromPurchLine.Type = FromPurchLine.Type::Item) AND          (Fr…) = True
     - Unresolved incoming values: RecalculateAmount
@@ -2116,7 +2116,7 @@ IF condition: RecalculateAmount
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT CreateToHeader
-- Source: AllObjects.txt:2931942
+- Source: AllObjects.txt:1295
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) AND       …) = True -> IF (RecalculateLines AND NOT FromPurchLine."System-Created Entry") = True -> IF (ToPurchLine.Type = ToPurchLine.Type::Item) = True -> IF (ToPurchLine.Type <> ToPurchLine.Type::" ") = True -> IF (ExactCostRevMandatory AND          (FromPurchLine.Type = FromPurchLine.Type::Item) AND          (Fr…) = True -> IF (RecalculateAmount) = True
     - Unresolved incoming values: CreateToHeader
@@ -2128,7 +2128,7 @@ IF condition: NOT CreateToHeader
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToPurchLine."Expected Receipt Date" = 0D
-- Source: AllObjects.txt:2931943
+- Source: AllObjects.txt:1296
 - Table field references:
   - ToPurchLine -> Table 39 (Purchase Line).Expected Receipt Date [Field 10, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2142,7 +2142,7 @@ IF condition: ToPurchLine."Expected Receipt Date" = 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToPurchHeader."Expected Receipt Date" <> 0D
-- Source: AllObjects.txt:2931944
+- Source: AllObjects.txt:1297
 - Table field references:
   - ToPurchHeader -> Table 38 (Purchase Header).Expected Receipt Date [Field 21, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2156,7 +2156,7 @@ IF condition: ToPurchHeader."Expected Receipt Date" <> 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: MoveNegLines AND (ToPurchLine.Type <> ToPurchLine.Type::" ")
-- Source: AllObjects.txt:2931951
+- Source: AllObjects.txt:1304
 - Table field references:
   - ToPurchLine -> Table 39 (Purchase Line).Type [Field 5, Option]
 - Option member: Type:: - resolved; allowed values: [, G/L Account, Item, , Fixed Asset, Charge (Item)]
@@ -2171,7 +2171,7 @@ IF condition: MoveNegLines AND (ToPurchLine.Type <> ToPurchLine.Type::" ")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines
-- Source: AllObjects.txt:2931956
+- Source: AllObjects.txt:1309
 - Table field references:
   - ToPurchHeader -> Table 38 (Purchase Header).Language Code [Field 41, Code10]
   - FromPurchHeader -> Table 38 (Purchase Header).Language Code [Field 41, Code10]
@@ -2186,7 +2186,7 @@ IF condition: (ToPurchHeader."Language Code" <> FromPurchHeader."Language Code")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)
-- Source: AllObjects.txt:2931957
+- Source: AllObjects.txt:1310
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (MoveNegLines AND (ToPurchLine.Type <> ToPurchLine.Type::" ")) = True -> CASE  -> IF ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) = True
     - Unresolved incoming values: ToPurchLine
@@ -2198,7 +2198,7 @@ IF condition: TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT RecalculateLines
-- Source: AllObjects.txt:2931975
+- Source: AllObjects.txt:1328
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (MoveNegLines AND (ToPurchLine.Type <> ToPurchLine.Type::" ")) = True -> CASE  -> IF ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) = True -> IF (TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)) = True -> CASE  -> CASE 
     - Unresolved incoming values: RecalculateLines
@@ -2210,7 +2210,7 @@ IF condition: NOT RecalculateLines
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyThisLine
-- Source: AllObjects.txt:2931981
+- Source: AllObjects.txt:1334
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((ToPurchHeader."Language Code" <> FromPurchHeader."Language Code") OR RecalculateLines) = True -> IF (TransferExtendedText.PurchCheckIfAnyExtText(ToPurchLine,FALSE)) = True -> CASE  -> CASE  -> IF (NOT RecalculateLines) = True -> CASE 
     - Unresolved incoming values: CopyThisLine
@@ -2224,13 +2224,13 @@ IF condition: CopyThisLine
 ### Codeunit 6620.CopyPurchRcptLinesToDoc
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933420
+- Source: AllObjects.txt:2773
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchRcptHeader."No." <> "Document No."
-- Source: AllObjects.txt:2933422
+- Source: AllObjects.txt:2775
 - Table field references:
   - FromPurchRcptHeader -> Table 120 (Purch. Rcpt. Header).No. [Field 3, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2241,7 +2241,7 @@ IF condition: FromPurchRcptHeader."No." <> "Document No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document No." <> OldDocNo
-- Source: AllObjects.txt:2933432
+- Source: AllObjects.txt:2785
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchRcptHeader."No." <> "Document No.") = True
     - Unresolved incoming values: OldDocNo
@@ -2253,7 +2253,7 @@ IF condition: "Document No." <> OldDocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPurchLineBuf,                  FromPurchLine,NextLineNo,CopyItemTrkg,MissingExCostRevLink,FillExactCostRevLink,TRUE)
-- Source: AllObjects.txt:2933439
+- Source: AllObjects.txt:2792
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchRcptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True
     - Unresolved incoming values: ToPurchHeader, FromPurchHeader, ItemLedgEntry, FromPurchLineBuf, FromPurchLine, NextLineNo, CopyItemTrkg, MissingExCostRevLink (+1 more)
@@ -2265,7 +2265,7 @@ IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,From
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyItemTrkg
-- Source: AllObjects.txt:2933443
+- Source: AllObjects.txt:2796
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchRcptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True
     - Unresolved incoming values: CopyItemTrkg
@@ -2277,25 +2277,25 @@ IF condition: CopyItemTrkg
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitLine
-- Source: AllObjects.txt:2933451
+- Source: AllObjects.txt:2804
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchRcptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2933444)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2797)
       - Upstream ItemLedgEntry has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 2: IF (IsTimeForUpdate) = False -> IF (FromPurchRcptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2933444)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2797)
       - Upstream ItemLedgEntry has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 3: IF (IsTimeForUpdate) = True -> IF (FromPurchRcptHeader."No." <> "Document No.") = False -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2933444)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2797)
       - Upstream ItemLedgEntry has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - 21 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyLine
-- Source: AllObjects.txt:2933458
+- Source: AllObjects.txt:2811
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromPurchRcptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True
     - Unresolved incoming values: CopyLine
@@ -2307,7 +2307,7 @@ IF condition: CopyLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InsertDocNoLine
-- Source: AllObjects.txt:2933460
+- Source: AllObjects.txt:2813
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromPurchRcptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (CopyLine) = True
     - Unresolved incoming values: InsertDocNoLine
@@ -2319,7 +2319,7 @@ IF condition: InsertDocNoLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (FromPurchLineBuf.Type <> FromPurchLineBuf.Type::" ") OR                  (FromPurchLineBuf."Attached to Line No." = 0)
-- Source: AllObjects.txt:2933464
+- Source: AllObjects.txt:2817
 - Table field references:
   - FromPurchLineBuf -> Table 39 (Purchase Line).Type [Field 5, Option]
   - FromPurchLineBuf -> Table 39 (Purchase Line).Attached to Line No. [Field 80, Integer]
@@ -2335,7 +2335,7 @@ IF condition: (FromPurchLineBuf.Type <> FromPurchLineBuf.Type::" ") OR          
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933469
+- Source: AllObjects.txt:2822
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: IsTimeForUpdate
@@ -2347,7 +2347,7 @@ IF condition: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromPurchLine."Prod. Order No." <> ''
-- Source: AllObjects.txt:2933471
+- Source: AllObjects.txt:2824
 - Table field references:
   - FromPurchLine -> Table 39 (Purchase Line).Prod. Order No. [Field 5401, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2361,7 +2361,7 @@ IF condition: FromPurchLine."Prod. Order No." <> ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyPurchLine(                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)
-- Source: AllObjects.txt:2933473
+- Source: AllObjects.txt:2826
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (IsTimeForUpdate) = True -> CASE  -> IF (FromPurchLine."Prod. Order No." <> '') = True -> CASE 
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, FromPurchLineBuf, NextLineNo, LinesNotCopied
@@ -2373,7 +2373,7 @@ IF condition: CopyPurchLine(                        ToPurchHeader,ToPurchLine,Fr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyItemTrkg
-- Source: AllObjects.txt:2933476
+- Source: AllObjects.txt:2829
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (IsTimeForUpdate) = True -> CASE  -> IF (FromPurchLine."Prod. Order No." <> '') = True -> CASE  -> IF (CopyPurchLine(                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,Ne…) = True
     - Unresolved incoming values: CopyItemTrkg
@@ -2385,7 +2385,7 @@ IF condition: CopyItemTrkg
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SplitLine
-- Source: AllObjects.txt:2933477
+- Source: AllObjects.txt:2830
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> CASE  -> IF (FromPurchLine."Prod. Order No." <> '') = True -> CASE  -> IF (CopyPurchLine(                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,Ne…) = True -> IF (CopyItemTrkg) = True
     - Unresolved incoming values: SplitLine
@@ -2399,13 +2399,13 @@ IF condition: SplitLine
 ### Codeunit 6620.CopyPurchReturnShptLinesToDoc
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933906
+- Source: AllObjects.txt:3259
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FromReturnShptHeader."No." <> "Document No."
-- Source: AllObjects.txt:2933908
+- Source: AllObjects.txt:3261
 - Table field references:
   - FromReturnShptHeader -> Table 6650 (Return Shipment Header).No. [Field 3, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2416,7 +2416,7 @@ IF condition: FromReturnShptHeader."No." <> "Document No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Document No." <> OldDocNo
-- Source: AllObjects.txt:2933918
+- Source: AllObjects.txt:3271
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromReturnShptHeader."No." <> "Document No.") = True
     - Unresolved incoming values: OldDocNo
@@ -2428,7 +2428,7 @@ IF condition: "Document No." <> OldDocNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPurchLineBuf,                  FromPurchLine,NextLineNo,CopyItemTrkg,MissingExCostRevLink,FillExactCostRevLink,TRUE)
-- Source: AllObjects.txt:2933925
+- Source: AllObjects.txt:3278
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromReturnShptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True
     - Unresolved incoming values: ToPurchHeader, FromPurchHeader, ItemLedgEntry, FromPurchLineBuf, FromPurchLine, NextLineNo, CopyItemTrkg, MissingExCostRevLink (+1 more)
@@ -2440,7 +2440,7 @@ IF condition: NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,From
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyItemTrkg
-- Source: AllObjects.txt:2933929
+- Source: AllObjects.txt:3282
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromReturnShptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True
     - Unresolved incoming values: CopyItemTrkg
@@ -2452,25 +2452,25 @@ IF condition: CopyItemTrkg
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SplitLine
-- Source: AllObjects.txt:2933937
+- Source: AllObjects.txt:3290
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromReturnShptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2933930)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 3283)
       - Upstream ItemLedgEntry has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 2: IF (IsTimeForUpdate) = False -> IF (FromReturnShptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2933930)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 3283)
       - Upstream ItemLedgEntry has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - Incoming path 3: IF (IsTimeForUpdate) = True -> IF (FromReturnShptHeader."No." <> "Document No.") = False -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True
-    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 2933930)
+    - SplitLine := SplitPurchDocLinesPerItemTrkg(                     ItemLedgEntry,TempItemTrkgEntry,FromPurchLineBuf,                     FromPurchLine,NextLineNo,NextItemTrkgEntryNo,MissingExCostRevLink,TRUE) (source line 3283)
       - Upstream ItemLedgEntry has no tracked assignment on this path
       - Upstream TempItemTrkgEntry has no tracked assignment on this path
   - 21 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyLine
-- Source: AllObjects.txt:2933944
+- Source: AllObjects.txt:3297
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (IsTimeForUpdate) = True -> IF (FromReturnShptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True
     - Unresolved incoming values: CopyLine
@@ -2482,7 +2482,7 @@ IF condition: CopyLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InsertDocNoLine
-- Source: AllObjects.txt:2933946
+- Source: AllObjects.txt:3299
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromReturnShptHeader."No." <> "Document No.") = True -> IF ("Document No." <> OldDocNo) = True -> IF (NOT SplitPstdPurchLinesPerILE(                  ToPurchHeader,FromPurchHeader,ItemLedgEntry,FromPur…) = True -> IF (CopyItemTrkg) = True -> IF (NOT SplitLine) = True -> IF (CopyLine) = True
     - Unresolved incoming values: InsertDocNoLine
@@ -2494,7 +2494,7 @@ IF condition: InsertDocNoLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (FromPurchLineBuf.Type <> FromPurchLineBuf.Type::" ") OR                  (FromPurchLineBuf."Attached to Line No." = 0)
-- Source: AllObjects.txt:2933950
+- Source: AllObjects.txt:3303
 - Table field references:
   - FromPurchLineBuf -> Table 39 (Purchase Line).Type [Field 5, Option]
   - FromPurchLineBuf -> Table 39 (Purchase Line).Attached to Line No. [Field 80, Integer]
@@ -2510,7 +2510,7 @@ IF condition: (FromPurchLineBuf.Type <> FromPurchLineBuf.Type::" ") OR          
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IsTimeForUpdate
-- Source: AllObjects.txt:2933955
+- Source: AllObjects.txt:3308
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
     - Unresolved incoming values: IsTimeForUpdate
@@ -2522,7 +2522,7 @@ IF condition: IsTimeForUpdate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyPurchLine(                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,NextLineNo,LinesNotCopied,FALSE)
-- Source: AllObjects.txt:2933957
+- Source: AllObjects.txt:3310
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (IsTimeForUpdate) = True -> CASE 
     - Unresolved incoming values: ToPurchHeader, ToPurchLine, FromPurchHeader, FromPurchLineBuf, NextLineNo, LinesNotCopied
@@ -2534,7 +2534,7 @@ IF condition: CopyPurchLine(                        ToPurchHeader,ToPurchLine,Fr
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CopyItemTrkg
-- Source: AllObjects.txt:2933960
+- Source: AllObjects.txt:3313
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (IsTimeForUpdate) = True -> CASE  -> IF (CopyPurchLine(                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,Ne…) = True
     - Unresolved incoming values: CopyItemTrkg
@@ -2546,7 +2546,7 @@ IF condition: CopyItemTrkg
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SplitLine
-- Source: AllObjects.txt:2933961
+- Source: AllObjects.txt:3314
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (IsTimeForUpdate) = True -> CASE  -> IF (CopyPurchLine(                        ToPurchHeader,ToPurchLine,FromPurchHeader,FromPurchLineBuf,Ne…) = True -> IF (CopyItemTrkg) = True
     - Unresolved incoming values: SplitLine
@@ -2560,13 +2560,13 @@ IF condition: SplitLine
 ### Codeunit 6620.DeletePurchLinesWithNegQty
 
 IF condition: OnlyTest
-- Source: AllObjects.txt:2931653
+- Source: AllObjects.txt:1006
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: OnlyTest
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT FIND('-')
-- Source: AllObjects.txt:2931654
+- Source: AllObjects.txt:1007
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (OnlyTest) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2574,13 +2574,13 @@ IF condition: NOT FIND('-')
 ### Codeunit 6620.WarnPurchInvoicePmtDisc
 
 IF condition: HideDialog
-- Source: AllObjects.txt:2932156
+- Source: AllObjects.txt:1509
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: HideDialog
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IncludeHeader AND          (ToPurchHeader."Document Type" IN           [ToPurchHeader."Document Type"::"Return Order",ToPurchHeader."Document Type"::"Credit Memo"])
-- Source: AllObjects.txt:2932159
+- Source: AllObjects.txt:1512
 - Table field references:
   - ToPurchHeader -> Table 38 (Purchase Header).Document Type [Field 1, Option]
 - Option member: Document Type::Return Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -2593,7 +2593,7 @@ IF condition: IncludeHeader AND          (ToPurchHeader."Document Type" IN      
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VendLedgEntry.FINDFIRST
-- Source: AllObjects.txt:2932166
+- Source: AllObjects.txt:1519
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (HideDialog) = True -> IF (IncludeHeader AND          (ToPurchHeader."Document Type" IN           [ToPurchHeader."Document Typ…) = True
     - Unresolved incoming values: VendLedgEntry.FINDFIRST
@@ -2602,7 +2602,7 @@ IF condition: VendLedgEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VendLedgEntry."Pmt. Disc. Rcd.(LCY)" <> 0) AND              (VendLedgEntry."Journal Batch Name" = '')
-- Source: AllObjects.txt:2932167
+- Source: AllObjects.txt:1520
 - Table field references:
   - VendLedgEntry.Pmt. Disc. Rcd.(LCY) Journal Batch Name: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2613,7 +2613,7 @@ IF condition: (VendLedgEntry."Pmt. Disc. Rcd.(LCY)" <> 0) AND              (Vend
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: IncludeHeader AND          (ToPurchHeader."Document Type" IN           [ToPurchHeader."Document Type"::Invoice,ToPurchHeader."Document Type"::Order,            ToPurchHeader."Document Type"::Quote,ToPurchHeader."Document Type"::"Blanket Or…
-- Source: AllObjects.txt:2932174
+- Source: AllObjects.txt:1527
 - Table field references:
   - ToPurchHeader -> Table 38 (Purchase Header).Document Type [Field 1, Option]
 - Option member: Document Type::Invoice - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -2631,7 +2631,7 @@ IF condition: IncludeHeader AND          (ToPurchHeader."Document Type" IN      
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VendLedgEntry.FINDFIRST
-- Source: AllObjects.txt:2932183
+- Source: AllObjects.txt:1536
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (HideDialog) = True -> IF (IncludeHeader AND          (ToPurchHeader."Document Type" IN           [ToPurchHeader."Document Typ…) = True -> IF (VendLedgEntry.FINDFIRST) = True -> IF ((VendLedgEntry."Pmt. Disc. Rcd.(LCY)" <> 0) AND              (VendLedgEntry."Journal Batch Name" = …) = True -> IF (IncludeHeader AND          (ToPurchHeader."Document Type" IN           [ToPurchHeader."Document Typ…) = True
     - Unresolved incoming values: VendLedgEntry.FINDFIRST
@@ -2643,7 +2643,7 @@ IF condition: VendLedgEntry.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (VendLedgEntry."Pmt. Disc. Rcd.(LCY)" <> 0) AND              (VendLedgEntry."Journal Batch Name" = '')
-- Source: AllObjects.txt:2932184
+- Source: AllObjects.txt:1537
 - Table field references:
   - VendLedgEntry.Pmt. Disc. Rcd.(LCY) Journal Batch Name: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2659,7 +2659,7 @@ IF condition: (VendLedgEntry."Pmt. Disc. Rcd.(LCY)" <> 0) AND              (Vend
 ### Table 23.CheckBlockedVendOnDocs
 
 IF condition: Vend2.Blocked = Vend2.Blocked::All
-- Source: AllObjects.txt:6286
+- Source: AllObjects.txt:1076
 - Table field references:
   - Vend2 -> Table 23 (Vendor).Blocked [Field 39, Option]
 - Option member: Blocked::All - unverified; allowed values: [, Payment, All]

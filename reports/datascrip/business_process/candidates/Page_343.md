@@ -64,9 +64,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113468` — `CustomerRec.SETFILTER(CustomerRec."Date Filter",'..%1',WORKDATE);`
+  - Evidence: `AllObjects.txt:515` — `CustomerRec.SETFILTER(CustomerRec."Date Filter",'..%1',WORKDATE);`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113469` — `CustomerRec.CALCFIELDS(CustomerRec."Balance (LCY)",CustomerRec."Shipped Not Invoiced (LCY)",CustomerRec."Serv Shipped Not Invoiced(LCY)");`
+  - Evidence: `AllObjects.txt:516` — `CustomerRec.CALCFIELDS(CustomerRec."Balance (LCY)",CustomerRec."Shipped Not Invoiced (LCY)",CustomerRec."Serv Shipped Not Invoiced(LCY)");`
 
 ---
 
@@ -99,9 +99,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113502` — `CustomerRec.SETFILTER(CustomerRec."Date Filter",'..%1',WORKDATE);`
+  - Evidence: `AllObjects.txt:549` — `CustomerRec.SETFILTER(CustomerRec."Date Filter",'..%1',WORKDATE);`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113503` — `CustomerRec.CALCFIELDS(CustomerRec."Balance Due (LCY)");`
+  - Evidence: `AllObjects.txt:550` — `CustomerRec.CALCFIELDS(CustomerRec."Balance Due (LCY)");`
 
 ---
 
@@ -123,15 +123,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113375` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:422` — `SalesLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113376` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
+  - Evidence: `AllObjects.txt:423` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113377` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
+  - Evidence: `AllObjects.txt:424` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113378` — `SalesLine.SETRANGE("Bill-to Customer No.","No.");`
+  - Evidence: `AllObjects.txt:425` — `SalesLine.SETRANGE("Bill-to Customer No.","No.");`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113379` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
+  - Evidence: `AllObjects.txt:426` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
 
 ---
 
@@ -153,15 +153,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113510` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:557` — `SalesLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113511` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
+  - Evidence: `AllObjects.txt:558` — `SalesLine.SETCURRENTKEY("Document Type","Bill-to Customer No.","Currency Code");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113512` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
+  - Evidence: `AllObjects.txt:559` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::"Return Order");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113513` — `SalesLine.SETRANGE("Bill-to Customer No.",CustomerRec."No.");`
+  - Evidence: `AllObjects.txt:560` — `SalesLine.SETRANGE("Bill-to Customer No.",CustomerRec."No.");`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113514` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
+  - Evidence: `AllObjects.txt:561` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Return Rcd. Not Invd. (LCY)");`
 
 ---
 
@@ -177,7 +177,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113395-3113397` — `EXIT(
+  - Evidence: `AllObjects.txt:442-444` — `EXIT(
         "Outstanding Orders (LCY)" + "Outstanding Invoices (LCY)" + "Outstanding Serv. Orders (LCY)" +
         "Outstanding Serv.Invoices(LCY)" - SalesOutstandingAmountFromShipment - ServOutstandingAmountFromShipment);`
 
@@ -201,10 +201,10 @@
 **Source-level effects by branch**
 
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113527-3113528` — `CustomerRec.CALCFIELDS(CustomerRec."Outstanding Invoices (LCY)",CustomerRec."Outstanding Orders (LCY)"
+  - Evidence: `AllObjects.txt:574-575` — `CustomerRec.CALCFIELDS(CustomerRec."Outstanding Invoices (LCY)",CustomerRec."Outstanding Orders (LCY)"
         ,CustomerRec."Outstanding Serv.Invoices(LCY)",CustomerRec."Outstanding Serv. Orders (LCY)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113532-3113533` — `EXIT(CustomerRec."Outstanding Orders (LCY)" + CustomerRec."Outstanding Invoices (LCY)" + CustomerRec."Outstanding Serv. Orders (LCY)" +
+  - Evidence: `AllObjects.txt:579-580` — `EXIT(CustomerRec."Outstanding Orders (LCY)" + CustomerRec."Outstanding Invoices (LCY)" + CustomerRec."Outstanding Serv. Orders (LCY)" +
         CustomerRec."Outstanding Serv.Invoices(LCY)" - SalesOutstandingAmountFromShipment - ServOutstandingAmountFromShipment);`
 
 ---
@@ -227,14 +227,14 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113143` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:190` — `SalesSetup.GET;`
 - **exit** — IF (SalesSetup."Credit Warnings" =
          SalesSetup."Credit Warnings"::"No Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113147` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:194` — `EXIT(FALSE);`
 - **exit** — IF (GenJnlLine."Account Type" = GenJnlLine."Account Type"::Customer) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113149` — `EXIT(ShowWarning(GenJnlLine."Account No.",GenJnlLine."Amount (LCY)",0,TRUE));`
+  - Evidence: `AllObjects.txt:196` — `EXIT(ShowWarning(GenJnlLine."Account No.",GenJnlLine."Amount (LCY)",0,TRUE));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113150` — `EXIT(ShowWarning(GenJnlLine."Bal. Account No.",-GenJnlLine.Amount,0,TRUE));`
+  - Evidence: `AllObjects.txt:197` — `EXIT(ShowWarning(GenJnlLine."Bal. Account No.",-GenJnlLine.Amount,0,TRUE));`
 
 ---
 
@@ -257,18 +257,18 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113158` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:205` — `SalesSetup.GET;`
 - **exit** — IF (SalesSetup."Credit Warnings" =
          SalesSetup."Credit Warnings"::"No Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113162` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:209` — `EXIT(FALSE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113182` — `CustRec.RESET;`
+  - Evidence: `AllObjects.txt:229` — `CustRec.RESET;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113183` — `CustRec.GET(SalesHeader."Bill-to Customer No.");`
+  - Evidence: `AllObjects.txt:230` — `CustRec.GET(SalesHeader."Bill-to Customer No.");`
 - **exit** — IF (CustRec."Cr. Limit Parent Customer No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113185` — `EXIT(ShowWarningCrLimitGroup(SalesHeader."Bill-to Customer No.",CustRec."Cr. Limit Parent Customer No.",NewOrderAmountLCY,0,TRUE))`
+  - Evidence: `AllObjects.txt:232` — `EXIT(ShowWarningCrLimitGroup(SalesHeader."Bill-to Customer No.",CustRec."Cr. Limit Parent Customer No.",NewOrderAmountLCY,0,TRUE))`
 - **exit** — IF (CustRec."Cr. Limit Parent Customer No." <> '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113187` — `EXIT(ShowWarning(SalesHeader."Bill-to Customer No.",NewOrderAmountLCY,0,TRUE));`
+  - Evidence: `AllObjects.txt:234` — `EXIT(ShowWarning(SalesHeader."Bill-to Customer No.",NewOrderAmountLCY,0,TRUE));`
 
 ---
 
@@ -290,15 +290,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113287` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:334` — `SalesLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113288` — `SalesLine.SETRANGE("Document Type",DocType);`
+  - Evidence: `AllObjects.txt:335` — `SalesLine.SETRANGE("Document Type",DocType);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113289` — `SalesLine.SETRANGE("Document No.",DocNo);`
+  - Evidence: `AllObjects.txt:336` — `SalesLine.SETRANGE("Document No.",DocNo);`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113290` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Shipped Not Invoiced (LCY)");`
+  - Evidence: `AllObjects.txt:337` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Shipped Not Invoiced (LCY)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113291` — `EXIT(SalesLine."Outstanding Amount (LCY)" + SalesLine."Shipped Not Invoiced (LCY)");`
+  - Evidence: `AllObjects.txt:338` — `EXIT(SalesLine."Outstanding Amount (LCY)" + SalesLine."Shipped Not Invoiced (LCY)");`
 
 ---
 
@@ -314,7 +314,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (SalesLineShowWarning(SalesLine)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113541-3113548` — `ERROR('COS Melebihi Kredit Limit...'
+  - Evidence: `AllObjects.txt:588-595` — `ERROR('COS Melebihi Kredit Limit...'
              + '\\Balance (LCY) : '+ FORMAT("Balance (LCY)")
              + '\Outstanding Amt. LCY : '+ FORMAT(OrderAmountTotalLCY)
              + '\Shipped/Ret.Rcd. Not : '+ FORMAT(ShippedRetRcdNotIndLCY)
@@ -346,21 +346,21 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113195` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:242` — `SalesSetup.GET;`
 - **exit** — IF (SalesSetup."Credit Warnings" =
          SalesSetup."Credit Warnings"::"No Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113199` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:246` — `EXIT(FALSE);`
 - **record_lookup** — IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR
          (SalesHeader."No." <> SalesLine."Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113203` — `SalesHeader.GET(SalesLine."Document Type",SalesLine."Document No.");`
+  - Evidence: `AllObjects.txt:250` — `SalesHeader.GET(SalesLine."Document Type",SalesLine."Document No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113218` — `CustRec.RESET;`
+  - Evidence: `AllObjects.txt:265` — `CustRec.RESET;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113219` — `CustRec.GET(SalesHeader."Bill-to Customer No.");`
+  - Evidence: `AllObjects.txt:266` — `CustRec.GET(SalesHeader."Bill-to Customer No.");`
 - **exit** — IF (CustRec."Cr. Limit Parent Customer No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113221` — `EXIT(ShowWarningCrLimitGroup(SalesHeader."Bill-to Customer No.",CustRec."Cr. Limit Parent Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE))`
+  - Evidence: `AllObjects.txt:268` — `EXIT(ShowWarningCrLimitGroup(SalesHeader."Bill-to Customer No.",CustRec."Cr. Limit Parent Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE))`
 - **exit** — IF (CustRec."Cr. Limit Parent Customer No." <> '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113223` — `EXIT(ShowWarning(SalesHeader."Bill-to Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE));`
+  - Evidence: `AllObjects.txt:270` — `EXIT(ShowWarning(SalesHeader."Bill-to Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE));`
 
 ---
 
@@ -384,20 +384,20 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113231` — `ServSetup.GET;`
+  - Evidence: `AllObjects.txt:278` — `ServSetup.GET;`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113232` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:279` — `SalesSetup.GET;`
 - **exit** — IF (SalesSetup."Credit Warnings" =
          SalesSetup."Credit Warnings"::"No Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113236` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:283` — `EXIT(FALSE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113239` — `ServLine.RESET;`
+  - Evidence: `AllObjects.txt:286` — `ServLine.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113240` — `ServLine.SETRANGE("Document Type",ServHeader."Document Type");`
+  - Evidence: `AllObjects.txt:287` — `ServLine.SETRANGE("Document Type",ServHeader."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113241` — `ServLine.SETRANGE("Document No.",ServHeader."No.");`
+  - Evidence: `AllObjects.txt:288` — `ServLine.SETRANGE("Document No.",ServHeader."No.");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113257` — `EXIT(ShowWarning(ServHeader."Bill-to Customer No.",NewOrderAmountLCY,0,TRUE));`
+  - Evidence: `AllObjects.txt:304` — `EXIT(ShowWarning(ServHeader."Bill-to Customer No.",NewOrderAmountLCY,0,TRUE));`
 
 ---
 
@@ -421,15 +421,15 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113262` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:309` — `SalesSetup.GET;`
 - **exit** — IF (SalesSetup."Credit Warnings" =
          SalesSetup."Credit Warnings"::"No Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113266` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:313` — `EXIT(FALSE);`
 - **record_lookup** — IF ((ServHeader."Document Type" <> ServLine."Document Type") OR
          (ServHeader."No." <> ServLine."Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113270` — `ServHeader.GET(ServLine."Document Type",ServLine."Document No.");`
+  - Evidence: `AllObjects.txt:317` — `ServHeader.GET(ServLine."Document Type",ServLine."Document No.");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113282` — `EXIT(ShowWarning(ServHeader."Bill-to Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE))`
+  - Evidence: `AllObjects.txt:329` — `EXIT(ShowWarning(ServHeader."Bill-to Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE))`
 
 ---
 
@@ -451,15 +451,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113296` — `ServLine2.RESET;`
+  - Evidence: `AllObjects.txt:343` — `ServLine2.RESET;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113297` — `ServLine2.SETRANGE("Document Type",DocType);`
+  - Evidence: `AllObjects.txt:344` — `ServLine2.SETRANGE("Document Type",DocType);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113298` — `ServLine2.SETRANGE("Document No.",DocNo);`
+  - Evidence: `AllObjects.txt:345` — `ServLine2.SETRANGE("Document No.",DocNo);`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113299` — `ServLine2.CALCSUMS("Outstanding Amount (LCY)","Shipped Not Invoiced (LCY)");`
+  - Evidence: `AllObjects.txt:346` — `ServLine2.CALCSUMS("Outstanding Amount (LCY)","Shipped Not Invoiced (LCY)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113300` — `EXIT(ServLine2."Outstanding Amount (LCY)" + ServLine2."Shipped Not Invoiced (LCY)");`
+  - Evidence: `AllObjects.txt:347` — `EXIT(ServLine2."Outstanding Amount (LCY)" + ServLine2."Shipped Not Invoiced (LCY)");`
 
 ---
 
@@ -475,18 +475,18 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NewCustNo = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113308` — `EXIT;`
+  - Evidence: `AllObjects.txt:355` — `EXIT;`
 - **exit** — IF (SalesSetup."Credit Warnings" IN
          [SalesSetup."Credit Warnings"::"Both Warnings",
           SalesSetup."Credit Warnings"::"Credit Limit"]) THEN → IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113322` — `ExitValue := 1;`
+  - Evidence: `AllObjects.txt:369` — `ExitValue := 1;`
 - **exit** — IF (CheckOverDueBalance AND
          (SalesSetup."Credit Warnings" IN
           [SalesSetup."Credit Warnings"::"Both Warnings",
            SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN → IF ("Balance Due (LCY)" > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113331` — `ExitValue := ExitValue + 2;`
+  - Evidence: `AllObjects.txt:378` — `ExitValue := ExitValue + 2;`
 - **exit** — IF (ExitValue > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113343` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:390` — `EXIT(TRUE);`
 
 ---
 
@@ -508,36 +508,36 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NewCustNo = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113407` — `EXIT;`
+  - Evidence: `AllObjects.txt:454` — `EXIT;`
 - **record_filter** — IF (SalesSetup."Credit Warnings" IN
          [SalesSetup."Credit Warnings"::"Both Warnings",
           SalesSetup."Credit Warnings"::"Credit Limit"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113420` — `CustRec.RESET;`
+  - Evidence: `AllObjects.txt:467` — `CustRec.RESET;`
 - **record_filter** — IF (SalesSetup."Credit Warnings" IN
          [SalesSetup."Credit Warnings"::"Both Warnings",
           SalesSetup."Credit Warnings"::"Credit Limit"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113421` — `CustRec.SETFILTER(CustRec."Cr. Limit Parent Customer No.", CustNo);`
+  - Evidence: `AllObjects.txt:468` — `CustRec.SETFILTER(CustRec."Cr. Limit Parent Customer No.", CustNo);`
 - **exit** — IF (SalesSetup."Credit Warnings" IN
          [SalesSetup."Credit Warnings"::"Both Warnings",
           SalesSetup."Credit Warnings"::"Credit Limit"]) THEN → IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113429` — `ExitValue := 1;`
+  - Evidence: `AllObjects.txt:476` — `ExitValue := 1;`
 - **record_filter** — IF (CheckOverDueBalance AND
          (SalesSetup."Credit Warnings" IN
           [SalesSetup."Credit Warnings"::"Both Warnings",
            SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113436` — `CustRec.RESET;`
+  - Evidence: `AllObjects.txt:483` — `CustRec.RESET;`
 - **record_filter** — IF (CheckOverDueBalance AND
          (SalesSetup."Credit Warnings" IN
           [SalesSetup."Credit Warnings"::"Both Warnings",
            SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113437` — `CustRec.SETFILTER(CustRec."Cr. Limit Parent Customer No.", CustNo);`
+  - Evidence: `AllObjects.txt:484` — `CustRec.SETFILTER(CustRec."Cr. Limit Parent Customer No.", CustNo);`
 - **exit** — IF (CheckOverDueBalance AND
          (SalesSetup."Credit Warnings" IN
           [SalesSetup."Credit Warnings"::"Both Warnings",
            SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN → IF (CustRec."Balance Due (LCY)" > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113443` — `ExitValue := ExitValue + 2;`
+  - Evidence: `AllObjects.txt:490` — `ExitValue := ExitValue + 2;`
 - **exit** — IF (ExitValue > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3113455` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:502` — `EXIT(TRUE);`
 
 ---
 
@@ -553,11 +553,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69830` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:184` — `EXIT(Amount);`
 - **exit** — IF ("Relational Currency Code" = '') ELSE → CASE (FixExchangeRateAmt) = "Fix Exchange Rate Amount"::Both → CASE ("Fix Exchange Rate Amount") = "Fix Exchange Rate Amount"::Both (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69884` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:238` — `EXIT(Amount);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:69891` — `EXIT(Amount);`
+  - Evidence: `AllObjects.txt:245` — `EXIT(Amount);`
 
 ---
 
@@ -579,17 +579,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19810` — `SalesLine.SETCURRENTKEY("Document Type","Sell-to Customer No.","Shipment No.");`
+  - Evidence: `AllObjects.txt:5101` — `SalesLine.SETCURRENTKEY("Document Type","Sell-to Customer No.","Shipment No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19811` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::Invoice);`
+  - Evidence: `AllObjects.txt:5102` — `SalesLine.SETRANGE("Document Type",SalesLine."Document Type"::Invoice);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19812` — `SalesLine.SETRANGE("Sell-to Customer No.",SellToCustomerNo);`
+  - Evidence: `AllObjects.txt:5103` — `SalesLine.SETRANGE("Sell-to Customer No.",SellToCustomerNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19813` — `SalesLine.SETFILTER("Shipment No.",'<>%1','');`
+  - Evidence: `AllObjects.txt:5104` — `SalesLine.SETFILTER("Shipment No.",'<>%1','');`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19814` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)");`
+  - Evidence: `AllObjects.txt:5105` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19815` — `EXIT(SalesLine."Outstanding Amount (LCY)");`
+  - Evidence: `AllObjects.txt:5106` — `EXIT(SalesLine."Outstanding Amount (LCY)");`
 
 ---
 
@@ -611,17 +611,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:170844` — `ServiceLine.SETCURRENTKEY("Document Type","Customer No.","Shipment No.");`
+  - Evidence: `AllObjects.txt:4182` — `ServiceLine.SETCURRENTKEY("Document Type","Customer No.","Shipment No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:170845` — `ServiceLine.SETRANGE("Document Type",ServiceLine."Document Type"::Invoice);`
+  - Evidence: `AllObjects.txt:4183` — `ServiceLine.SETRANGE("Document Type",ServiceLine."Document Type"::Invoice);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:170846` — `ServiceLine.SETRANGE("Customer No.",CustomerNo);`
+  - Evidence: `AllObjects.txt:4184` — `ServiceLine.SETRANGE("Customer No.",CustomerNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:170847` — `ServiceLine.SETFILTER("Shipment No.",'<>%1','');`
+  - Evidence: `AllObjects.txt:4185` — `ServiceLine.SETFILTER("Shipment No.",'<>%1','');`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:170848` — `ServiceLine.CALCSUMS("Outstanding Amount (LCY)");`
+  - Evidence: `AllObjects.txt:4186` — `ServiceLine.CALCSUMS("Outstanding Amount (LCY)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:170849` — `EXIT(ServiceLine."Outstanding Amount (LCY)");`
+  - Evidence: `AllObjects.txt:4187` — `EXIT(ServiceLine."Outstanding Amount (LCY)");`
 
 ---
 
@@ -641,14 +641,14 @@
 ### Page 343.CalcCreditLimitLCY
 
 IF condition: GETFILTER("Date Filter") = ''
-- Source: AllObjects.txt:3113349
+- Source: AllObjects.txt:396
 - Table field references:
   - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "No." = CustNo
-- Source: AllObjects.txt:3113356
+- Source: AllObjects.txt:403
 - Table field references:
   - Rec -> Table 18 (Customer).No. [Field 1, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -661,14 +661,14 @@ IF condition: "No." = CustNo
 ### Page 343.CalcCreditLimitLCYCrLimitGroup
 
 IF condition: GETFILTER("Date Filter") = ''
-- Source: AllObjects.txt:3113465
+- Source: AllObjects.txt:512
 - Table field references:
   - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustomerRec.GETFILTER(CustomerRec."Date Filter") = ''
-- Source: AllObjects.txt:3113467
+- Source: AllObjects.txt:514
 - Table field references:
   - CustomerRec -> Table 18 (Customer).Date Filter [Field 55, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -679,7 +679,7 @@ IF condition: CustomerRec.GETFILTER(CustomerRec."Date Filter") = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustomerRec."No." = "No."
-- Source: AllObjects.txt:3113473
+- Source: AllObjects.txt:520
 - Table field references:
   - CustomerRec -> Table 18 (Customer).No. [Field 1, Code20]
   - Rec -> Table 18 (Customer).No. [Field 1, Code20]
@@ -694,7 +694,7 @@ IF condition: CustomerRec."No." = "No."
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustomerRec."No." = CustNoCrLimitGroup
-- Source: AllObjects.txt:3113481
+- Source: AllObjects.txt:528
 - Table field references:
   - CustomerRec -> Table 18 (Customer).No. [Field 1, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -710,7 +710,7 @@ IF condition: CustomerRec."No." = CustNoCrLimitGroup
 ### Page 343.CalcOverdueBalanceLCY
 
 IF condition: GETFILTER("Date Filter") = ''
-- Source: AllObjects.txt:3113368
+- Source: AllObjects.txt:415
 - Table field references:
   - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -719,14 +719,14 @@ IF condition: GETFILTER("Date Filter") = ''
 ### Page 343.CalcOverdueBalanceLCYCrLimitGroup
 
 IF condition: GETFILTER("Date Filter") = ''
-- Source: AllObjects.txt:3113499
+- Source: AllObjects.txt:546
 - Table field references:
   - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustomerRec.GETFILTER(CustomerRec."Date Filter") = ''
-- Source: AllObjects.txt:3113501
+- Source: AllObjects.txt:548
 - Table field references:
   - CustomerRec -> Table 18 (Customer).Date Filter [Field 55, Date]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -739,7 +739,7 @@ IF condition: CustomerRec.GETFILTER(CustomerRec."Date Filter") = ''
 ### Page 343.GenJnlLineShowWarning
 
 IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning"
-- Source: AllObjects.txt:3113144
+- Source: AllObjects.txt:191
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::No Warning - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -748,7 +748,7 @@ IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warning
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: GenJnlLine."Account Type" = GenJnlLine."Account Type"::Customer
-- Source: AllObjects.txt:3113148
+- Source: AllObjects.txt:195
 - Table field references:
   - GenJnlLine -> Table 81 (Gen. Journal Line).Account Type [Field 3, Option]
 - Option member: Account Type::Customer - resolved; allowed values: G/L Account, Customer, Vendor, Bank Account, Fixed Asset, IC Partner
@@ -762,7 +762,7 @@ IF condition: GenJnlLine."Account Type" = GenJnlLine."Account Type"::Customer
 ### Page 343.SalesHeaderShowWarning
 
 IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning"
-- Source: AllObjects.txt:3113159
+- Source: AllObjects.txt:206
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::No Warning - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -771,7 +771,7 @@ IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warning
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesHeader."Currency Code" = ''
-- Source: AllObjects.txt:3113163
+- Source: AllObjects.txt:210
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Currency Code [Field 32, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -782,7 +782,7 @@ IF condition: SalesHeader."Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT (SalesHeader."Document Type" IN               [SalesHeader."Document Type"::Quote,                SalesHeader."Document Type"::Order,                SalesHeader."Document Type"::"Return Order"])
-- Source: AllObjects.txt:3113172
+- Source: AllObjects.txt:219
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
 - Option member: Document Type::Quote - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -799,7 +799,7 @@ IF condition: NOT (SalesHeader."Document Type" IN               [SalesHeader."Do
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustRec."Cr. Limit Parent Customer No." <> ''
-- Source: AllObjects.txt:3113184
+- Source: AllObjects.txt:231
 - Table field references:
   - CustRec -> Table 18 (Customer).Cr. Limit Parent Customer No. [Field 50022, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -815,7 +815,7 @@ IF condition: CustRec."Cr. Limit Parent Customer No." <> ''
 ### Page 343.SalesLineShowError
 
 IF condition: SalesLineShowWarning(SalesLine)
-- Source: AllObjects.txt:3113539
+- Source: AllObjects.txt:586
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -823,7 +823,7 @@ IF condition: SalesLineShowWarning(SalesLine)
 ### Page 343.SalesLineShowWarning
 
 IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning"
-- Source: AllObjects.txt:3113196
+- Source: AllObjects.txt:243
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::No Warning - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -832,7 +832,7 @@ IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warning
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesLine."Document No.")
-- Source: AllObjects.txt:3113200
+- Source: AllObjects.txt:247
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
   - SalesLine -> Table 37 (Sales Line).Document Type [Field 1, Option]
@@ -846,7 +846,7 @@ IF condition: (SalesHeader."Document Type" <> SalesLine."Document Type") OR     
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.FIND
-- Source: AllObjects.txt:3113206
+- Source: AllObjects.txt:253
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True -> IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesL…) = True
     - Unresolved incoming values: SalesLine.FIND
@@ -858,7 +858,7 @@ IF condition: SalesLine.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustRec."Cr. Limit Parent Customer No." <> ''
-- Source: AllObjects.txt:3113220
+- Source: AllObjects.txt:267
 - Table field references:
   - CustRec -> Table 18 (Customer).Cr. Limit Parent Customer No. [Field 50022, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -874,7 +874,7 @@ IF condition: CustRec."Cr. Limit Parent Customer No." <> ''
 ### Page 343.ServiceHeaderShowWarning
 
 IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning"
-- Source: AllObjects.txt:3113233
+- Source: AllObjects.txt:280
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::No Warning - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -883,7 +883,7 @@ IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warning
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServLine.FINDSET
-- Source: AllObjects.txt:3113242
+- Source: AllObjects.txt:289
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True
     - Unresolved incoming values: ServLine.FINDSET
@@ -892,7 +892,7 @@ IF condition: ServLine.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServHeader."Document Type" <> ServHeader."Document Type"::Order
-- Source: AllObjects.txt:3113254
+- Source: AllObjects.txt:301
 - Table field references:
   - ServHeader -> Table 5900 (Service Header).Document Type [Field 1, Option]
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo
@@ -909,7 +909,7 @@ IF condition: ServHeader."Document Type" <> ServHeader."Document Type"::Order
 ### Page 343.ServiceLineShowWarning
 
 IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning"
-- Source: AllObjects.txt:3113263
+- Source: AllObjects.txt:310
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::No Warning - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -918,7 +918,7 @@ IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warning
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ServHeader."Document Type" <> ServLine."Document Type") OR          (ServHeader."No." <> ServLine."Document No.")
-- Source: AllObjects.txt:3113267
+- Source: AllObjects.txt:314
 - Table field references:
   - ServHeader -> Table 5900 (Service Header).Document Type [Field 1, Option]
   - ServLine -> Table 5902 (Service Line).Document Type [Field 1, Option]
@@ -932,7 +932,7 @@ IF condition: (ServHeader."Document Type" <> ServLine."Document Type") OR       
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ServLine.FIND
-- Source: AllObjects.txt:3113273
+- Source: AllObjects.txt:320
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True -> IF ((ServHeader."Document Type" <> ServLine."Document Type") OR          (ServHeader."No." <> ServLine.…) = True
     - Unresolved incoming values: ServLine.FIND
@@ -946,13 +946,13 @@ IF condition: ServLine.FIND
 ### Page 343.ShowWarning
 
 IF condition: NewCustNo = ''
-- Source: AllObjects.txt:3113307
+- Source: AllObjects.txt:354
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewCustNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           SalesSetup."Credit Warnings"::"Credit Limit"]
-- Source: AllObjects.txt:3113316
+- Source: AllObjects.txt:363
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -965,7 +965,7 @@ IF condition: SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warni
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)
-- Source: AllObjects.txt:3113321
+- Source: AllObjects.txt:368
 - Table field references:
   - Rec -> Table 18 (Customer).Credit Limit (LCY) [Field 20, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -976,7 +976,7 @@ IF condition: (CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (L
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit Warnings"::"Both Warnings",            SalesSetup."Credit Warnings"::"Overdue Balance"])
-- Source: AllObjects.txt:3113324
+- Source: AllObjects.txt:371
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -992,7 +992,7 @@ IF condition: CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN 
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Balance Due (LCY)" > 0
-- Source: AllObjects.txt:3113330
+- Source: AllObjects.txt:377
 - Table field references:
   - Rec -> Table 18 (Customer).Balance Due (LCY) [Field 67, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1003,35 +1003,35 @@ IF condition: "Balance Due (LCY)" > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ExitValue > 0
-- Source: AllObjects.txt:3113334
+- Source: AllObjects.txt:381
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF ("Balance Due (LCY)" > 0) = True
-    - ExitValue := ExitValue + 2 (source line 3113331)
-      - Depends on ExitValue assigned ExitValue + 2 at line 3113331
+    - ExitValue := ExitValue + 2 (source line 378)
+      - Depends on ExitValue assigned ExitValue + 2 at line 378
   - Incoming path 2: IF (NewCustNo = '') = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF ("Balance Due (LCY)" > 0) = True
-    - ExitValue := ExitValue + 2 (source line 3113331)
-      - Depends on ExitValue assigned ExitValue + 2 at line 3113331
+    - ExitValue := ExitValue + 2 (source line 378)
+      - Depends on ExitValue assigned ExitValue + 2 at line 378
   - Incoming path 3: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = False -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF ("Balance Due (LCY)" > 0) = True
-    - ExitValue := ExitValue + 2 (source line 3113331)
-      - Depends on ExitValue assigned ExitValue + 2 at line 3113331
+    - ExitValue := ExitValue + 2 (source line 378)
+      - Depends on ExitValue assigned ExitValue + 2 at line 378
   - 15 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ExitValue
-- Source: AllObjects.txt:3113335
+- Source: AllObjects.txt:382
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Page 343.ShowWarningCrLimitGroup
 
 IF condition: NewCustNo = ''
-- Source: AllObjects.txt:3113406
+- Source: AllObjects.txt:453
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewCustNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FINDFIRST
-- Source: AllObjects.txt:3113413
+- Source: AllObjects.txt:460
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewCustNo = '') = True
     - Unresolved incoming values: FINDFIRST
@@ -1040,7 +1040,7 @@ IF condition: FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           SalesSetup."Credit Warnings"::"Credit Limit"]
-- Source: AllObjects.txt:3113416
+- Source: AllObjects.txt:463
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -1056,7 +1056,7 @@ IF condition: SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warni
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustRec.FIND('-')
-- Source: AllObjects.txt:3113422
+- Source: AllObjects.txt:469
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewCustNo = '') = True -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True
   - Incoming path 2: IF (NewCustNo = '') = False -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True
@@ -1065,7 +1065,7 @@ IF condition: CustRec.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> 0)
-- Source: AllObjects.txt:3113428
+- Source: AllObjects.txt:475
 - Table field references:
   - CustRec -> Table 18 (Customer).Credit Limit Group (LCY) [Field 50023, Decimal]
   - Rec -> Table 18 (Customer).Credit Limit Group (LCY) [Field 50023, Decimal]
@@ -1080,7 +1080,7 @@ IF condition: (CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustR
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit Warnings"::"Both Warnings",            SalesSetup."Credit Warnings"::"Overdue Balance"])
-- Source: AllObjects.txt:3113431
+- Source: AllObjects.txt:478
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
 - Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
@@ -1096,7 +1096,7 @@ IF condition: CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN 
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustRec.FIND('-')
-- Source: AllObjects.txt:3113438
+- Source: AllObjects.txt:485
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NewCustNo = '') = True -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
   - Incoming path 2: IF (NewCustNo = '') = False -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
@@ -1105,7 +1105,7 @@ IF condition: CustRec.FIND('-')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CustRec."Balance Due (LCY)" > 0
-- Source: AllObjects.txt:3113442
+- Source: AllObjects.txt:489
 - Table field references:
   - CustRec -> Table 18 (Customer).Balance Due (LCY) [Field 67, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1119,35 +1119,35 @@ IF condition: CustRec."Balance Due (LCY)" > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ExitValue > 0
-- Source: AllObjects.txt:3113446
+- Source: AllObjects.txt:493
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True -> IF (CustRec."Balance Due (LCY)" > 0) = True
-    - ExitValue := ExitValue + 2 (source line 3113443)
-      - Depends on ExitValue assigned ExitValue + 2 at line 3113443
+    - ExitValue := ExitValue + 2 (source line 490)
+      - Depends on ExitValue assigned ExitValue + 2 at line 490
   - Incoming path 2: IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True -> IF (CustRec."Balance Due (LCY)" > 0) = True
-    - ExitValue := ExitValue + 2 (source line 3113443)
-      - Depends on ExitValue assigned ExitValue + 2 at line 3113443
+    - ExitValue := ExitValue + 2 (source line 490)
+      - Depends on ExitValue assigned ExitValue + 2 at line 490
   - Incoming path 3: IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True -> IF (CustRec."Balance Due (LCY)" > 0) = True
-    - ExitValue := ExitValue + 2 (source line 3113443)
-      - Depends on ExitValue assigned ExitValue + 2 at line 3113443
+    - ExitValue := ExitValue + 2 (source line 490)
+      - Depends on ExitValue assigned ExitValue + 2 at line 490
   - 97 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ExitValue
-- Source: AllObjects.txt:3113447
+- Source: AllObjects.txt:494
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.ExchangeAmtFCYToLCY
 
 IF condition: CurrencyCode = ''
-- Source: AllObjects.txt:69829
+- Source: AllObjects.txt:183
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69832
+- Source: AllObjects.txt:186
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True
     - Unresolved incoming values: UseAdjmtAmounts
@@ -1156,7 +1156,7 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Relational Currency Code" = ''
-- Source: AllObjects.txt:69841
+- Source: AllObjects.txt:195
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True
@@ -1165,7 +1165,7 @@ IF condition: "Relational Currency Code" = ''
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
-- Source: AllObjects.txt:69842
+- Source: AllObjects.txt:196
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = True
   - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = True
@@ -1174,7 +1174,7 @@ IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT UseAdjmtAmounts
-- Source: AllObjects.txt:69852
+- Source: AllObjects.txt:206
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = False
     - Unresolved incoming values: UseAdjmtAmounts
@@ -1186,25 +1186,25 @@ IF condition: NOT UseAdjmtAmounts
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: FixExchangeRateAmt
-- Source: AllObjects.txt:69861
+- Source: AllObjects.txt:215
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: "Fix Exchange Rate Amount"
-- Source: AllObjects.txt:69871
+- Source: AllObjects.txt:225
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 330.FindCurrency
 
 IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
-- Source: AllObjects.txt:69969
+- Source: AllObjects.txt:323
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date = 0D
-- Source: AllObjects.txt:69972
+- Source: AllObjects.txt:326
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
     - Unresolved incoming values: Date

@@ -57,14 +57,14 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787981` — `CompanyInfo.GET;`
+  - Evidence: `AllObjects.txt:425` — `CompanyInfo.GET;`
 - **record_calculation** — IF (OldAssemblyHeader.FIND) THEN → IF ((OldAssemblyHeader."Document Type" = OldAssemblyHeader."Document Type"::Order) AND
              (OldAssemblyHeader."No." = "No.") AND
              (OldAssemblyHeader."Item No." = "Item No.") AND
              (OldAssemblyHeader."Variant Code" = "Variant Code") AND
              (OldAssemblyHeader."Location Code" = "Location Code") AND
              (OldAssemblyHeader."Bin Code" = "Bin Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787993` — `OldAssemblyHeader.CALCFIELDS("Reserved Qty. (Base)");`
+  - Evidence: `AllObjects.txt:437` — `OldAssemblyHeader.CALCFIELDS("Reserved Qty. (Base)");`
 
 ---
 
@@ -91,9 +91,9 @@
            (OldAssemblyLine."Variant Code" = AssemblyLine."Variant Code") AND
            (OldAssemblyLine."Location Code" = AssemblyLine."Location Code") AND
            (OldAssemblyLine."Bin Code" = AssemblyLine."Bin Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787951` — `OldAssemblyLine.CALCFIELDS("Reserved Qty. (Base)");`
+  - Evidence: `AllObjects.txt:395` — `OldAssemblyLine.CALCFIELDS("Reserved Qty. (Base)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787956-2787966` — `EXIT(
+  - Evidence: `AllObjects.txt:400-410` — `EXIT(
         ShowWarning(
           AssemblyLine."No.",
           AssemblyLine."Variant Code",
@@ -136,7 +136,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787761` — `CompanyInfo.GET;`
+  - Evidence: `AllObjects.txt:205` — `CompanyInfo.GET;`
 
 ---
 
@@ -152,7 +152,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787816` — `EXIT(ROUND(Qty / QtyPerUnitOfMeasure,0.00001));`
+  - Evidence: `AllObjects.txt:260` — `EXIT(ROUND(Qty / QtyPerUnitOfMeasure,0.00001));`
 
 ---
 
@@ -168,7 +168,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787823` — `EXIT(ROUND(Qty * QtyPerUnitOfMeasure,0.00001));`
+  - Evidence: `AllObjects.txt:267` — `EXIT(ROUND(Qty * QtyPerUnitOfMeasure,0.00001));`
 
 ---
 
@@ -184,7 +184,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787806-2787809` — `EXIT(
+  - Evidence: `AllObjects.txt:250-253` — `EXIT(
         AvailableToPromise.EarliestAvailabilityDate(
           Item,-NewItemNetChangeBase,Item.GETRANGEMAX("Date Filter"),-OldItemNetChangeBase,OldItemShipmentDate,AvailableQty,
           CompanyInfo."Check-Avail. Time Bucket",CompanyInfo."Check-Avail. Period Calc."));`
@@ -236,9 +236,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT ShowWarningForThisItem(ItemJnlLine."Item No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787649` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:93` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787656-2787667` — `EXIT(
+  - Evidence: `AllObjects.txt:100-111` — `EXIT(
         ShowWarning(
           ItemJnlLine."Item No.",
           ItemJnlLine."Variant Code",
@@ -282,15 +282,15 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT ShowWarningForThisItem(JobPlanningLine."No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787902` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:346` — `EXIT(FALSE);`
 - **record_calculation** — IF (OldJobPlanningLine.FIND) THEN → IF ((OldJobPlanningLine.Type = OldJobPlanningLine.Type::Item) AND
            (OldJobPlanningLine."No." = JobPlanningLine."No.") AND
            (OldJobPlanningLine."Variant Code" = JobPlanningLine."Variant Code") AND
            (OldJobPlanningLine."Location Code" = JobPlanningLine."Location Code") AND
            (OldJobPlanningLine."Bin Code" = JobPlanningLine."Bin Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787916` — `OldJobPlanningLine.CALCFIELDS("Reserved Qty. (Base)");`
+  - Evidence: `AllObjects.txt:360` — `OldJobPlanningLine.CALCFIELDS("Reserved Qty. (Base)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787921-2787931` — `EXIT(
+  - Evidence: `AllObjects.txt:365-375` — `EXIT(
         ShowWarning(
           JobPlanningLine."No.",
           JobPlanningLine."Variant Code",
@@ -327,7 +327,7 @@
 **Source-level effects by branch**
 
 - **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788023` — `ERROR(Text000);`
+  - Evidence: `AllObjects.txt:467` — `ERROR(Text000);`
 
 ---
 
@@ -361,15 +361,15 @@
 **Source-level effects by branch**
 
 - **exit** — IF (SalesLine."Drop Shipment") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787677` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:121` — `EXIT(FALSE);`
 - **exit** — IF (SalesLine.IsServiceItem) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787679` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:123` — `EXIT(FALSE);`
 - **exit** — IF (SalesLine.FullQtyIsForAsmToOrder) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787681` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:125` — `EXIT(FALSE);`
 - **exit** — IF (NOT ShowWarningForThisItem(SalesLine."No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787683` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:127` — `EXIT(FALSE);`
 - **record_lookup** — IF (OldSalesLine.FIND) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787688` — `CompanyInfo.GET;`
+  - Evidence: `AllObjects.txt:132` — `CompanyInfo.GET;`
 - **record_calculation** — IF (OldSalesLine.FIND) THEN → IF ((OldSalesLine."Document Type" = OldSalesLine."Document Type"::Order) AND
            (OldSalesLine."No." = SalesLine."No.") AND
            (OldSalesLine."Variant Code" = SalesLine."Variant Code") AND
@@ -377,9 +377,9 @@
            (OldSalesLine."Bin Code" = SalesLine."Bin Code") AND
            NOT OldSalesLine."Drop Shipment" AND
            (OldSalesLine."Shipment Date" <= LookAheadDate)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787702` — `OldSalesLine.CALCFIELDS("Reserved Qty. (Base)");`
+  - Evidence: `AllObjects.txt:146` — `OldSalesLine.CALCFIELDS("Reserved Qty. (Base)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787711-2787721` — `EXIT(
+  - Evidence: `AllObjects.txt:155-165` — `EXIT(
         ShowWarning(
           SalesLine."No.",
           SalesLine."Variant Code",
@@ -422,15 +422,15 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT ShowWarningForThisItem(ServLine."No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787865` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:309` — `EXIT(FALSE);`
 - **record_calculation** — IF (OldServLine.FIND) THEN → IF ((OldServLine."Document Type" = OldServLine."Document Type"::Order) AND
            (OldServLine."No." = ServLine."No.") AND
            (OldServLine."Variant Code" = ServLine."Variant Code") AND
            (OldServLine."Location Code" = ServLine."Location Code") AND
            (OldServLine."Bin Code" = ServLine."Bin Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787879` — `OldServLine.CALCFIELDS("Reserved Qty. (Base)");`
+  - Evidence: `AllObjects.txt:323` — `OldServLine.CALCFIELDS("Reserved Qty. (Base)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787884-2787894` — `EXIT(
+  - Evidence: `AllObjects.txt:328-338` — `EXIT(
         ShowWarning(
           ServLine."No.",
           ServLine."Variant Code",
@@ -462,19 +462,19 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787745` — `Item.GET(ItemNo);`
+  - Evidence: `AllObjects.txt:189` — `Item.GET(ItemNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787746` — `Item.SETRANGE("No.",ItemNo);`
+  - Evidence: `AllObjects.txt:190` — `Item.SETRANGE("No.",ItemNo);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787747` — `Item.SETRANGE("Variant Filter",ItemVariantCode);`
+  - Evidence: `AllObjects.txt:191` — `Item.SETRANGE("Variant Filter",ItemVariantCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787748` — `Item.SETRANGE("Location Filter",ItemLocationCode);`
+  - Evidence: `AllObjects.txt:192` — `Item.SETRANGE("Location Filter",ItemLocationCode);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787749` — `Item.SETRANGE("Drop Shipment Filter",FALSE);`
+  - Evidence: `AllObjects.txt:193` — `Item.SETRANGE("Drop Shipment Filter",FALSE);`
 - **record_filter** — IF (UseOrderPromise) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787752` — `Item.SETRANGE("Date Filter",0D,ShipmentDate)`
+  - Evidence: `AllObjects.txt:196` — `Item.SETRANGE("Date Filter",0D,ShipmentDate)`
 - **record_filter** — IF (UseOrderPromise) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787754` — `Item.SETRANGE("Date Filter",0D,WORKDATE);`
+  - Evidence: `AllObjects.txt:198` — `Item.SETRANGE("Date Filter",0D,WORKDATE);`
 
 ---
 
@@ -490,9 +490,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT GUIALLOWED) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788042` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:486` — `EXIT(FALSE);`
 - **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788051` — `COMMIT;`
+  - Evidence: `AllObjects.txt:495` — `COMMIT;`
 
 ---
 
@@ -519,9 +519,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NewItemNetChange >= 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787736` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:180` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787740` — `EXIT(InitialQtyAvailable + ItemNetChange - OldItemNetResChange < 0);`
+  - Evidence: `AllObjects.txt:184` — `EXIT(InitialQtyAvailable + ItemNetChange - OldItemNetResChange < 0);`
 
 ---
 
@@ -544,17 +544,17 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT Item.GET(ItemNo)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788062` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:506` — `EXIT(FALSE);`
 - **exit** — CASE (Item."Stockout Warning") = Item."Stockout Warning"::No (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788065` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:509` — `EXIT(FALSE);`
 - **exit** — CASE (Item."Stockout Warning") = Item."Stockout Warning"::Yes (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788067` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:511` — `EXIT(TRUE);`
 - **record_lookup** — CASE (Item."Stockout Warning") = Item."Stockout Warning"::Default (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788070` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:514` — `SalesSetup.GET;`
 - **exit** — CASE (Item."Stockout Warning") = Item."Stockout Warning"::Default → IF (SalesSetup."Stockout Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788072` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:516` — `EXIT(TRUE);`
 - **exit** — CASE (Item."Stockout Warning") = Item."Stockout Warning"::Default (certainty: `case_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2788073` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:517` — `EXIT(FALSE);`
 
 ---
 
@@ -587,13 +587,13 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT ShowWarningForThisItem(TransLine."Item No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787831` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:275` — `EXIT(FALSE);`
 - **record_calculation** — IF (OldTransLine.FIND) THEN → IF ((OldTransLine."Item No." = TransLine."Item No.") AND
            (OldTransLine."Variant Code" = TransLine."Variant Code") AND
            (OldTransLine."Transfer-from Code" = TransLine."Transfer-from Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787842` — `OldTransLine.CALCFIELDS("Reserved Qty. Outbnd. (Base)");`
+  - Evidence: `AllObjects.txt:286` — `OldTransLine.CALCFIELDS("Reserved Qty. Outbnd. (Base)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2787846-2787857` — `EXIT(
+  - Evidence: `AllObjects.txt:290-301` — `EXIT(
         ShowWarning(
           TransLine."Item No.",
           TransLine."Variant Code",
@@ -620,15 +620,15 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PeriodType = PeriodType::Day) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892627` — `EXIT(PeriodEnd);`
+  - Evidence: `AllObjects.txt:379` — `EXIT(PeriodEnd);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892629` — `Date.SETRANGE("Period Type",PeriodType);`
+  - Evidence: `AllObjects.txt:381` — `Date.SETRANGE("Period Type",PeriodType);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892630` — `Date.SETRANGE("Period Start",0D,PeriodEnd);`
+  - Evidence: `AllObjects.txt:382` — `Date.SETRANGE("Period Start",0D,PeriodEnd);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892631` — `Date.FINDLAST;`
+  - Evidence: `AllObjects.txt:383` — `Date.FINDLAST;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892632` — `EXIT(NORMALDATE(Date."Period End"));`
+  - Evidence: `AllObjects.txt:384` — `EXIT(NORMALDATE(Date."Period End"));`
 
 ---
 
@@ -650,9 +650,9 @@
 **Source-level effects by branch**
 
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892291` — `Item.CALCFIELDS(Inventory,"Reserved Qty. on Inventory");`
+  - Evidence: `AllObjects.txt:43` — `Item.CALCFIELDS(Inventory,"Reserved Qty. on Inventory");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892292` — `EXIT(Item.Inventory - Item."Reserved Qty. on Inventory");`
+  - Evidence: `AllObjects.txt:44` — `EXIT(Item.Inventory - Item."Reserved Qty. on Inventory");`
 
 ---
 
@@ -668,7 +668,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892382-2892387` — `EXIT("Reserved Qty. on Prod. Order" +
+  - Evidence: `AllObjects.txt:134-139` — `EXIT("Reserved Qty. on Prod. Order" +
           "Res. Qty. on Req. Line" +
           "Reserved Qty. on Purch. Orders" +
           "Res. Qty. on Inbound Transfer" +
@@ -689,7 +689,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892334-2892341` — `EXIT(
+  - Evidence: `AllObjects.txt:86-93` — `EXIT(
           "Res. Qty. on Prod. Order Comp." +
           "Reserved Qty. on Sales Orders" +
           "Res. Qty. on Service Orders" +
@@ -719,27 +719,27 @@
 **Source-level effects by branch**
 
 - **exit** — IF (FORMAT(LookaheadDateFormula) = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892407` — `EXIT;`
+  - Evidence: `AllObjects.txt:159` — `EXIT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892410` — `Item.SETRANGE("Date Filter",0D,AdjustedEndingDate(CALCDATE(LookaheadDateFormula,StartDate),PeriodType));`
+  - Evidence: `AllObjects.txt:162` — `Item.SETRANGE("Date Filter",0D,AdjustedEndingDate(CALCDATE(LookaheadDateFormula,StartDate),PeriodType));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892415` — `Date.SETRANGE("Period Type",PeriodType);`
+  - Evidence: `AllObjects.txt:167` — `Date.SETRANGE("Period Type",PeriodType);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892416` — `Date.SETRANGE("Period Start",0D,StartDate);`
+  - Evidence: `AllObjects.txt:168` — `Date.SETRANGE("Period Start",0D,StartDate);`
 - **record_filter** — IF (Date.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892418` — `AvailabilityAtDate.SETRANGE("Period Start",0D,Date."Period Start");`
+  - Evidence: `AllObjects.txt:170` — `AvailabilityAtDate.SETRANGE("Period Start",0D,Date."Period Start");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892435` — `AvailabilityAtDate.SETRANGE("Period Start",StartDate + 1,CALCDATE(LookaheadDateFormula,StartDate));`
+  - Evidence: `AllObjects.txt:187` — `AvailabilityAtDate.SETRANGE("Period Start",StartDate + 1,CALCDATE(LookaheadDateFormula,StartDate));`
 - **record_lookup** — IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") ELSE → IF (QtyIsAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892446` — `AvailabilityAtDate.FINDLAST`
+  - Evidence: `AllObjects.txt:198` — `AvailabilityAtDate.FINDLAST`
 - **record_lookup** — IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") ELSE → IF (QtyIsAvailable) ELSE → IF (AvailableQty >= NeededQty) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892454` — `AvailabilityAtDate.FINDLAST;`
+  - Evidence: `AllObjects.txt:206` — `AvailabilityAtDate.FINDLAST;`
 - **record_filter** — IF (QtyIsAvailable) THEN → IF (PeriodType <> PeriodType::Day) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892461` — `Item.SETRANGE("Date Filter",PeriodStart,PeriodEnd);`
+  - Evidence: `AllObjects.txt:213` — `Item.SETRANGE("Date Filter",PeriodStart,PeriodEnd);`
 - **record_filter** — IF (QtyIsAvailable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892466` — `AvailabilityAtDate.SETRANGE("Period Start",PeriodStart,PeriodEnd);`
+  - Evidence: `AllObjects.txt:218` — `AvailabilityAtDate.SETRANGE("Period Start",PeriodStart,PeriodEnd);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892484` — `EXIT(AvailableDate);`
+  - Evidence: `AllObjects.txt:236` — `EXIT(AvailableDate);`
 
 ---
 
@@ -755,7 +755,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892283-2892286` — `EXIT(
+  - Evidence: `AllObjects.txt:35-38` — `EXIT(
         CalcAvailableInventory(Item) +
         (ScheduledReceipt - CalcReservedReceipt(Item)) -
         (GrossRequirement - CalcReservedRequirement(Item)));`
@@ -792,16 +792,16 @@
 **Source-level effects by branch**
 
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2830615` — `AssemblySetup.GET;`
+  - Evidence: `AllObjects.txt:515` — `AssemblySetup.GET;`
 - **exit** — IF (NOT GUIALLOWED OR
          TempAssemblyLine.ISEMPTY OR
          (NOT AssemblySetup."Stockout Warning" AND NOT ShowPageEvenIfEnoughComponentsAvailable) OR
          NOT GetWarningMode) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2830621` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:521` — `EXIT(FALSE);`
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2830622` — `TmpAssemblyHeader.TESTFIELD("Item No.");`
+  - Evidence: `AllObjects.txt:522` — `TmpAssemblyHeader.TESTFIELD("Item No.");`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2830623` — `Item.GET(TmpAssemblyHeader."Item No.");`
+  - Evidence: `AllObjects.txt:523` — `Item.GET(TmpAssemblyHeader."Item No.");`
 
 ---
 
@@ -828,9 +828,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF ("Qty. to Asm. to Order (Base)" = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19618` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:4909` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19619` — `EXIT("Quantity (Base)" = "Qty. to Asm. to Order (Base)");`
+  - Evidence: `AllObjects.txt:4910` — `EXIT("Quantity (Base)" = "Qty. to Asm. to Order (Base)");`
 
 ---
 
@@ -846,11 +846,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Type <> Type::Item) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19894` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:5185` — `EXIT(FALSE);`
 - **exit** — IF ("No." = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19896` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:5187` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19898` — `EXIT(Item.Type = Item.Type::Service);`
+  - Evidence: `AllObjects.txt:5189` — `EXIT(Item.Type = Item.Type::Service);`
 
 ---
 
@@ -866,9 +866,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (AsmToOrderExists(AsmHeader)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19635` — `EXIT(AsmHeader."Quantity (Base)");`
+  - Evidence: `AllObjects.txt:4926` — `EXIT(AsmHeader."Quantity (Base)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19636` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:4927` — `EXIT(0);`
 
 ---
 
@@ -891,21 +891,21 @@
 **Source-level effects by branch**
 
 - **exit** — IF (SalesLine."Qty. to Assemble to Order" = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97801` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:766` — `EXIT(FALSE);`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97803` — `SalesSetup.GET;`
+  - Evidence: `AllObjects.txt:768` — `SalesSetup.GET;`
 - **exit** — IF (NOT SalesSetup."Stockout Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97805` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:770` — `EXIT(FALSE);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97812` — `TempAsmHeader.INSERT;`
+  - Evidence: `AllObjects.txt:777` — `TempAsmHeader.INSERT;`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97814` — `AsmLine.SETRANGE("Document Type",AsmHeader."Document Type");`
+  - Evidence: `AllObjects.txt:779` — `AsmLine.SETRANGE("Document Type",AsmHeader."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97815` — `AsmLine.SETRANGE("Document No.",AsmHeader."No.");`
+  - Evidence: `AllObjects.txt:780` — `AsmLine.SETRANGE("Document No.",AsmHeader."No.");`
 - **exit** — IF (SalesLine.AsmToOrderExists(AsmHeader) AND NOT AsmLine.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97817` — `EXIT(TransAvailAsmLinesToAsmLines(AsmHeader,TempAsmHeader,TempAsmLine,FALSE));`
+  - Evidence: `AllObjects.txt:782` — `EXIT(TransAvailAsmLinesToAsmLines(AsmHeader,TempAsmHeader,TempAsmLine,FALSE));`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97818` — `EXIT(TransAvailBOMCompToAsmLines(TempAsmHeader,TempAsmLine));`
+  - Evidence: `AllObjects.txt:783` — `EXIT(TransAvailBOMCompToAsmLines(TempAsmHeader,TempAsmLine));`
 
 ---
 
@@ -921,7 +921,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892309-2892318` — `EXIT(
+  - Evidence: `AllObjects.txt:61-70` — `EXIT(
           "Scheduled Need (Qty.)" +
           "Planning Issues (Qty.)" +
           "Planning Transfer Ship. (Qty)." +
@@ -946,7 +946,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892359-2892368` — `EXIT(
+  - Evidence: `AllObjects.txt:111-120` — `EXIT(
           "Scheduled Receipt (Qty.)" +
           "Planned Order Receipt (Qty.)" +
           "Purch. Req. Receipt (Qty.)" +
@@ -978,17 +978,17 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892526` — `Item.SETRANGE("Bin Filter");`
+  - Evidence: `AllObjects.txt:278` — `Item.SETRANGE("Bin Filter");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892527` — `Item.SETRANGE("Global Dimension 1 Filter");`
+  - Evidence: `AllObjects.txt:279` — `Item.SETRANGE("Global Dimension 1 Filter");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892528` — `Item.SETRANGE("Global Dimension 2 Filter");`
+  - Evidence: `AllObjects.txt:280` — `Item.SETRANGE("Global Dimension 2 Filter");`
 - **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892530` — `Item.CALCFIELDS(Inventory,"Reserved Qty. on Inventory");`
+  - Evidence: `AllObjects.txt:282` — `Item.CALCFIELDS(Inventory,"Reserved Qty. on Inventory");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892532` — `AvailabilityAtDate.RESET;`
+  - Evidence: `AllObjects.txt:284` — `AvailabilityAtDate.RESET;`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892533` — `AvailabilityAtDate.DELETEALL;`
+  - Evidence: `AllObjects.txt:285` — `AvailabilityAtDate.DELETEALL;`
 
 ---
 
@@ -1011,18 +1011,18 @@
 **Source-level effects by branch**
 
 - **exit** — IF (PeriodType = PeriodType::Day) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892598` — `EXIT;`
+  - Evidence: `AllObjects.txt:350` — `EXIT;`
 - **record_filter** — IF (AvailabilityAtDate.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892601-2892602` — `REPEAT
+  - Evidence: `AllObjects.txt:353-354` — `REPEAT
           Date.SETRANGE("Period Type",PeriodType);`
 - **record_filter** — IF (Date.FIND('=<')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892606` — `AvailabilityAtDate.SETRANGE("Period Start",Date."Period Start",Date."Period End");`
+  - Evidence: `AllObjects.txt:358` — `AvailabilityAtDate.SETRANGE("Period Start",Date."Period Start",Date."Period End");`
 - **record_write** — IF (Date.FIND('=<')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892613` — `AvailabilityAtDate.DELETE;`
+  - Evidence: `AllObjects.txt:365` — `AvailabilityAtDate.DELETE;`
 - **record_filter** — IF (Date.FIND('=<')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892615` — `AvailabilityAtDate.SETRANGE("Period Start");`
+  - Evidence: `AllObjects.txt:367` — `AvailabilityAtDate.SETRANGE("Period Start");`
 - **record_write** — IF (Date.FIND('=<')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892617` — `AvailabilityAtDate.INSERT;`
+  - Evidence: `AllObjects.txt:369` — `AvailabilityAtDate.INSERT;`
 
 ---
 
@@ -1045,13 +1045,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892495` — `Item.SETRANGE("Date Filter",StartDate,EndDate);`
+  - Evidence: `AllObjects.txt:247` — `Item.SETRANGE("Date Filter",StartDate,EndDate);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892498` — `AvailabilityAtDate.SETRANGE("Period Start",0D,StartDate - 1);`
+  - Evidence: `AllObjects.txt:250` — `AvailabilityAtDate.SETRANGE("Period Start",0D,StartDate - 1);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892504` — `AvailabilityAtDate.SETRANGE("Period Start",StartDate,EndDate);`
+  - Evidence: `AllObjects.txt:256` — `AvailabilityAtDate.SETRANGE("Period Start",StartDate,EndDate);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2892518` — `EXIT(LookaheadQty);`
+  - Evidence: `AllObjects.txt:270` — `EXIT(LookaheadQty);`
 
 ---
 
@@ -1084,9 +1084,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2830675` — `AssemblyLine.SETFILTER("No.",'<>%1','');`
+  - Evidence: `AllObjects.txt:575` — `AssemblyLine.SETFILTER("No.",'<>%1','');`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2830676` — `AssemblyLine.SETFILTER("Quantity per",'<>%1',0);`
+  - Evidence: `AllObjects.txt:576` — `AssemblyLine.SETFILTER("Quantity per",'<>%1',0);`
 
 ---
 
@@ -1102,7 +1102,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2830748` — `EXIT(NOT WarningModeOff);`
+  - Evidence: `AllObjects.txt:648` — `EXIT(NOT WarningModeOff);`
 
 ---
 
@@ -1146,11 +1146,11 @@
 **Source-level effects by branch**
 
 - **exit** — IF (NOT ATOLink.AsmExistsForSalesLine(Rec)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19611` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:4902` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19612` — `EXIT(AsmHeader.GET(ATOLink."Assembly Document Type",ATOLink."Assembly Document No."));`
+  - Evidence: `AllObjects.txt:4903` — `EXIT(AsmHeader.GET(ATOLink."Assembly Document Type",ATOLink."Assembly Document No."));`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:19612` — `EXIT(AsmHeader.GET(ATOLink."Assembly Document Type",ATOLink."Assembly Document No."));`
+  - Evidence: `AllObjects.txt:4903` — `EXIT(AsmHeader.GET(ATOLink."Assembly Document Type",ATOLink."Assembly Document No."));`
 
 ---
 
@@ -1172,7 +1172,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF ("No." <> Item."No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:17711` — `Item.GET("No.");`
+  - Evidence: `AllObjects.txt:3002` — `Item.GET("No.");`
 
 ---
 
@@ -1195,15 +1195,15 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97884` — `FromAsmLine.SETRANGE("Document Type",FromAsmHeader."Document Type");`
+  - Evidence: `AllObjects.txt:849` — `FromAsmLine.SETRANGE("Document Type",FromAsmHeader."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97885` — `FromAsmLine.SETRANGE("Document No.",FromAsmHeader."No.");`
+  - Evidence: `AllObjects.txt:850` — `FromAsmLine.SETRANGE("Document No.",FromAsmHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97886` — `FromAsmLine.SETRANGE(Type,FromAsmLine.Type::Item);`
+  - Evidence: `AllObjects.txt:851` — `FromAsmLine.SETRANGE(Type,FromAsmLine.Type::Item);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97899` — `ToAsmLine.INSERT;`
+  - Evidence: `AllObjects.txt:864` — `ToAsmLine.INSERT;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97902` — `EXIT(ShowAsmWarning);`
+  - Evidence: `AllObjects.txt:867` — `EXIT(ShowAsmWarning);`
 
 ---
 
@@ -1226,13 +1226,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97910` — `BOMComponent.SETRANGE("Parent Item No.",ToAsmHeader."Item No.");`
+  - Evidence: `AllObjects.txt:875` — `BOMComponent.SETRANGE("Parent Item No.",ToAsmHeader."Item No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97911` — `BOMComponent.SETRANGE(Type,BOMComponent.Type::Item);`
+  - Evidence: `AllObjects.txt:876` — `BOMComponent.SETRANGE(Type,BOMComponent.Type::Item);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97922` — `ToAsmLine.INSERT;`
+  - Evidence: `AllObjects.txt:887` — `ToAsmLine.INSERT;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:97925` — `EXIT(ShowAsmWarning);`
+  - Evidence: `AllObjects.txt:890` — `EXIT(ShowAsmWarning);`
 
 ---
 
@@ -1252,12 +1252,12 @@
 ### Codeunit 311.AsmOrderCalculate
 
 IF condition: "Due Date" = 0D
-- Source: AllObjects.txt:2787978
+- Source: AllObjects.txt:422
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldAssemblyHeader.FIND
-- Source: AllObjects.txt:2787985
+- Source: AllObjects.txt:429
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ("Due Date" = 0D) = True
     - Unresolved incoming values: OldAssemblyHeader.FIND
@@ -1266,7 +1266,7 @@ IF condition: OldAssemblyHeader.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OldAssemblyHeader."Document Type" = OldAssemblyHeader."Document Type"::Order) AND              (OldAssemblyHeader."No." = "No.") AND              (OldAssemblyHeader."Item No." = "Item No.") AND              (OldAssemblyHeader."Variant Cod…
-- Source: AllObjects.txt:2787986
+- Source: AllObjects.txt:430
 - Table field references:
   - OldAssemblyHeader -> Table 900 (Assembly Header).Document Type [Field 1, Option]
   - OldAssemblyHeader -> Table 900 (Assembly Header).No. [Field 2, Code20]
@@ -1285,13 +1285,13 @@ IF condition: (OldAssemblyHeader."Document Type" = OldAssemblyHeader."Document T
 ### Codeunit 311.AsmOrderLineShowWarning
 
 IF condition: OldAssemblyLine.FIND
-- Source: AllObjects.txt:2787942
+- Source: AllObjects.txt:386
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: OldAssemblyLine.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OldAssemblyLine."Document Type" = OldAssemblyLine."Document Type"::Order) AND            (OldAssemblyLine.Type = OldAssemblyLine.Type::Item) AND            (OldAssemblyLine."No." = AssemblyLine."No.") AND            (OldAssemblyLine."Vari…
-- Source: AllObjects.txt:2787943
+- Source: AllObjects.txt:387
 - Table field references:
   - OldAssemblyLine -> Table 901 (Assembly Line).Document Type [Field 1, Option]
   - OldAssemblyLine -> Table 901 (Assembly Line).Type [Field 10, Option]
@@ -1312,7 +1312,7 @@ IF condition: (OldAssemblyLine."Document Type" = OldAssemblyLine."Document Type"
 ### Codeunit 311.AssemblyLineCheck
 
 IF condition: AsmOrderLineShowWarning(AssemblyLine)
-- Source: AllObjects.txt:2787635
+- Source: AllObjects.txt:79
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AssemblyLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1320,13 +1320,13 @@ IF condition: AsmOrderLineShowWarning(AssemblyLine)
 ### Codeunit 311.Calculate
 
 IF condition: NOT UseOrderPromise
-- Source: AllObjects.txt:2787766
+- Source: AllObjects.txt:210
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UseOrderPromise
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Item."No." = ItemNo
-- Source: AllObjects.txt:2787773
+- Source: AllObjects.txt:217
 - Table field references:
   - Item -> Table 27 (Item).No. [Field 1, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1339,7 +1339,7 @@ IF condition: Item."No." = ItemNo
 ### Codeunit 311.ConvertQty
 
 IF condition: QtyPerUnitOfMeasure = 0
-- Source: AllObjects.txt:2787814
+- Source: AllObjects.txt:258
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: QtyPerUnitOfMeasure
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1347,7 +1347,7 @@ IF condition: QtyPerUnitOfMeasure = 0
 ### Codeunit 311.ConvertQtyToBaseQty
 
 IF condition: QtyPerUnitOfMeasure = 0
-- Source: AllObjects.txt:2787821
+- Source: AllObjects.txt:265
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: QtyPerUnitOfMeasure
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1355,7 +1355,7 @@ IF condition: QtyPerUnitOfMeasure = 0
 ### Codeunit 311.ItemJnlCheckLine
 
 IF condition: ItemJnlLineShowWarning(ItemJnlLine)
-- Source: AllObjects.txt:2787597
+- Source: AllObjects.txt:41
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemJnlLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1363,7 +1363,7 @@ IF condition: ItemJnlLineShowWarning(ItemJnlLine)
 ### Codeunit 311.ItemJnlLineShowWarning
 
 IF condition: NOT ShowWarningForThisItem(ItemJnlLine."Item No.")
-- Source: AllObjects.txt:2787648
+- Source: AllObjects.txt:92
 - Table field references:
   - ItemJnlLine -> Table 83 (Item Journal Line).Item No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1371,7 +1371,7 @@ IF condition: NOT ShowWarningForThisItem(ItemJnlLine."Item No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: ItemJnlLine."Entry Type"
-- Source: AllObjects.txt:2787650
+- Source: AllObjects.txt:94
 - Table field references:
   - ItemJnlLine -> Table 83 (Item Journal Line).Entry Type [Field 5, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
@@ -1380,7 +1380,7 @@ CASE condition: ItemJnlLine."Entry Type"
 ### Codeunit 311.JobPlanningLineCheck
 
 IF condition: JobPlanningLineShowWarning(JobPlanningLine)
-- Source: AllObjects.txt:2787629
+- Source: AllObjects.txt:73
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: JobPlanningLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1388,7 +1388,7 @@ IF condition: JobPlanningLineShowWarning(JobPlanningLine)
 ### Codeunit 311.JobPlanningLineShowWarning
 
 IF condition: NOT ShowWarningForThisItem(JobPlanningLine."No.")
-- Source: AllObjects.txt:2787901
+- Source: AllObjects.txt:345
 - Table field references:
   - JobPlanningLine -> Table 1003 (Job Planning Line).No. [Field 7, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1396,7 +1396,7 @@ IF condition: NOT ShowWarningForThisItem(JobPlanningLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldJobPlanningLine.FIND
-- Source: AllObjects.txt:2787908
+- Source: AllObjects.txt:352
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ShowWarningForThisItem(JobPlanningLine."No.")) = True
     - Unresolved incoming values: OldJobPlanningLine.FIND
@@ -1405,7 +1405,7 @@ IF condition: OldJobPlanningLine.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OldJobPlanningLine.Type = OldJobPlanningLine.Type::Item) AND            (OldJobPlanningLine."No." = JobPlanningLine."No.") AND            (OldJobPlanningLine."Variant Code" = JobPlanningLine."Variant Code") AND            (OldJobPlanningL…
-- Source: AllObjects.txt:2787909
+- Source: AllObjects.txt:353
 - Table field references:
   - OldJobPlanningLine -> Table 1003 (Job Planning Line).Type [Field 5, Option]
   - OldJobPlanningLine -> Table 1003 (Job Planning Line).No. [Field 7, Code20]
@@ -1427,23 +1427,23 @@ IF condition: (OldJobPlanningLine.Type = OldJobPlanningLine.Type::Item) AND     
 ### Codeunit 311.SalesLineCheck
 
 IF condition: SalesLineShowWarning(SalesLine,Recalculate)
-- Source: AllObjects.txt:2787607
+- Source: AllObjects.txt:51
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesLine, Recalculate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT Rollback
-- Source: AllObjects.txt:2787610
+- Source: AllObjects.txt:54
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLineShowWarning(SalesLine,Recalculate)) = True
-    - Rollback := ShowAndHandleAvailabilityPage (source line 2787608)
+    - Rollback := ShowAndHandleAvailabilityPage (source line 52)
       - Upstream ShowAndHandleAvailabilityPage has no tracked assignment on this path
   - Incoming path 2: IF (SalesLineShowWarning(SalesLine,Recalculate)) = False
     - Unresolved incoming values: Rollback
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ATOLink.SalesLineCheckAvailShowWarning(SalesLine,TempAsmHeader,TempAsmLine)
-- Source: AllObjects.txt:2787611
+- Source: AllObjects.txt:55
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLineShowWarning(SalesLine,Recalculate)) = True -> IF (NOT Rollback) = True
     - Unresolved incoming values: SalesLine, TempAsmHeader, TempAsmLine
@@ -1454,7 +1454,7 @@ IF condition: ATOLink.SalesLineCheckAvailShowWarning(SalesLine,TempAsmHeader,Tem
 ### Codeunit 311.SalesLineShowWarning
 
 IF condition: SalesLine."Drop Shipment"
-- Source: AllObjects.txt:2787676
+- Source: AllObjects.txt:120
 - Table field references:
   - SalesLine -> Table 37 (Sales Line).Drop Shipment [Field 73, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1462,7 +1462,7 @@ IF condition: SalesLine."Drop Shipment"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.IsServiceItem
-- Source: AllObjects.txt:2787678
+- Source: AllObjects.txt:122
 - Table field references:
   - SalesLine.IsServiceItem: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1473,7 +1473,7 @@ IF condition: SalesLine.IsServiceItem
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.FullQtyIsForAsmToOrder
-- Source: AllObjects.txt:2787680
+- Source: AllObjects.txt:124
 - Table field references:
   - SalesLine.FullQtyIsForAsmToOrder: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1487,7 +1487,7 @@ IF condition: SalesLine.FullQtyIsForAsmToOrder
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ShowWarningForThisItem(SalesLine."No.")
-- Source: AllObjects.txt:2787682
+- Source: AllObjects.txt:126
 - Table field references:
   - SalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1501,7 +1501,7 @@ IF condition: NOT ShowWarningForThisItem(SalesLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldSalesLine.FIND
-- Source: AllObjects.txt:2787687
+- Source: AllObjects.txt:131
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLine."Drop Shipment") = True -> IF (SalesLine.IsServiceItem) = True -> IF (SalesLine.FullQtyIsForAsmToOrder) = True -> IF (NOT ShowWarningForThisItem(SalesLine."No.")) = True
     - Unresolved incoming values: OldSalesLine.FIND
@@ -1513,7 +1513,7 @@ IF condition: OldSalesLine.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OldSalesLine."Document Type" = OldSalesLine."Document Type"::Order) AND            (OldSalesLine."No." = SalesLine."No.") AND            (OldSalesLine."Variant Code" = SalesLine."Variant Code") AND            (OldSalesLine."Location Code"…
-- Source: AllObjects.txt:2787693
+- Source: AllObjects.txt:137
 - Table field references:
   - OldSalesLine -> Table 37 (Sales Line).Document Type [Field 1, Option]
   - OldSalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
@@ -1527,17 +1527,17 @@ IF condition: (OldSalesLine."Document Type" = OldSalesLine."Document Type"::Orde
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLine."Drop Shipment") = True -> IF (SalesLine.IsServiceItem) = True -> IF (SalesLine.FullQtyIsForAsmToOrder) = True -> IF (NOT ShowWarningForThisItem(SalesLine."No.")) = True -> IF (OldSalesLine.FIND) = True
-    - LookAheadDate := AvailableToPromise.AdjustedEndingDate(             CALCDATE(CompanyInfo."Check-Avail. Period Calc.",SalesLine."Shipment Date"),             CompanyInfo."Check-Avail. Time Bucket") (source line 2787689)
+    - LookAheadDate := AvailableToPromise.AdjustedEndingDate(             CALCDATE(CompanyInfo."Check-Avail. Period Calc.",SalesLine."Shipment Date"),             CompanyInfo."Check-Avail. Time Bucket") (source line 133)
       - Upstream CompanyInfo."Check-Avail. Period Calc." has no tracked assignment on this path
       - Upstream SalesLine."Shipment Date" has no tracked assignment on this path
     - Unresolved incoming values: OldSalesLine."Document Type", OldSalesLine."No.", SalesLine."No.", OldSalesLine."Variant Code", SalesLine."Variant Code", OldSalesLine."Location Code", SalesLine."Location Code", OldSalesLine."Bin Code" (+3 more)
   - Incoming path 2: IF (SalesLine."Drop Shipment") = False -> IF (SalesLine.IsServiceItem) = True -> IF (SalesLine.FullQtyIsForAsmToOrder) = True -> IF (NOT ShowWarningForThisItem(SalesLine."No.")) = True -> IF (OldSalesLine.FIND) = True
-    - LookAheadDate := AvailableToPromise.AdjustedEndingDate(             CALCDATE(CompanyInfo."Check-Avail. Period Calc.",SalesLine."Shipment Date"),             CompanyInfo."Check-Avail. Time Bucket") (source line 2787689)
+    - LookAheadDate := AvailableToPromise.AdjustedEndingDate(             CALCDATE(CompanyInfo."Check-Avail. Period Calc.",SalesLine."Shipment Date"),             CompanyInfo."Check-Avail. Time Bucket") (source line 133)
       - Upstream CompanyInfo."Check-Avail. Period Calc." has no tracked assignment on this path
       - Upstream SalesLine."Shipment Date" has no tracked assignment on this path
     - Unresolved incoming values: OldSalesLine."Document Type", OldSalesLine."No.", SalesLine."No.", OldSalesLine."Variant Code", SalesLine."Variant Code", OldSalesLine."Location Code", SalesLine."Location Code", OldSalesLine."Bin Code" (+3 more)
   - Incoming path 3: IF (SalesLine."Drop Shipment") = True -> IF (SalesLine.IsServiceItem) = False -> IF (SalesLine.FullQtyIsForAsmToOrder) = True -> IF (NOT ShowWarningForThisItem(SalesLine."No.")) = True -> IF (OldSalesLine.FIND) = True
-    - LookAheadDate := AvailableToPromise.AdjustedEndingDate(             CALCDATE(CompanyInfo."Check-Avail. Period Calc.",SalesLine."Shipment Date"),             CompanyInfo."Check-Avail. Time Bucket") (source line 2787689)
+    - LookAheadDate := AvailableToPromise.AdjustedEndingDate(             CALCDATE(CompanyInfo."Check-Avail. Period Calc.",SalesLine."Shipment Date"),             CompanyInfo."Check-Avail. Time Bucket") (source line 133)
       - Upstream CompanyInfo."Check-Avail. Period Calc." has no tracked assignment on this path
       - Upstream SalesLine."Shipment Date" has no tracked assignment on this path
     - Unresolved incoming values: OldSalesLine."Document Type", OldSalesLine."No.", SalesLine."No.", OldSalesLine."Variant Code", SalesLine."Variant Code", OldSalesLine."Location Code", SalesLine."Location Code", OldSalesLine."Bin Code" (+3 more)
@@ -1545,7 +1545,7 @@ IF condition: (OldSalesLine."Document Type" = OldSalesLine."Document Type"::Orde
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine."Document Type" = SalesLine."Document Type"::Order
-- Source: AllObjects.txt:2787709
+- Source: AllObjects.txt:153
 - Table field references:
   - SalesLine -> Table 37 (Sales Line).Document Type [Field 1, Option]
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -1562,7 +1562,7 @@ IF condition: SalesLine."Document Type" = SalesLine."Document Type"::Order
 ### Codeunit 311.ServiceInvLineCheck
 
 IF condition: ServiceInvLineShowWarning(ServInvLine)
-- Source: AllObjects.txt:2787623
+- Source: AllObjects.txt:67
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ServInvLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1570,7 +1570,7 @@ IF condition: ServiceInvLineShowWarning(ServInvLine)
 ### Codeunit 311.ServiceInvLineShowWarning
 
 IF condition: NOT ShowWarningForThisItem(ServLine."No.")
-- Source: AllObjects.txt:2787864
+- Source: AllObjects.txt:308
 - Table field references:
   - ServLine -> Table 5902 (Service Line).No. [Field 6, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1578,7 +1578,7 @@ IF condition: NOT ShowWarningForThisItem(ServLine."No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldServLine.FIND
-- Source: AllObjects.txt:2787871
+- Source: AllObjects.txt:315
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ShowWarningForThisItem(ServLine."No.")) = True
     - Unresolved incoming values: OldServLine.FIND
@@ -1587,7 +1587,7 @@ IF condition: OldServLine.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OldServLine."Document Type" = OldServLine."Document Type"::Order) AND            (OldServLine."No." = ServLine."No.") AND            (OldServLine."Variant Code" = ServLine."Variant Code") AND            (OldServLine."Location Code" = Serv…
-- Source: AllObjects.txt:2787872
+- Source: AllObjects.txt:316
 - Table field references:
   - OldServLine -> Table 5902 (Service Line).Document Type [Field 1, Option]
   - OldServLine -> Table 5902 (Service Line).No. [Field 6, Code20]
@@ -1609,7 +1609,7 @@ IF condition: (OldServLine."Document Type" = OldServLine."Document Type"::Order)
 ### Codeunit 311.SetFilterOnItem
 
 IF condition: UseOrderPromise
-- Source: AllObjects.txt:2787751
+- Source: AllObjects.txt:195
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UseOrderPromise
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1617,7 +1617,7 @@ IF condition: UseOrderPromise
 ### Codeunit 311.ShowAndHandleAvailabilityPage
 
 IF condition: NOT GUIALLOWED
-- Source: AllObjects.txt:2788041
+- Source: AllObjects.txt:485
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: GUIALLOWED
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1625,7 +1625,7 @@ IF condition: NOT GUIALLOWED
 ### Codeunit 311.ShowWarning
 
 IF condition: NewItemNetChange >= 0
-- Source: AllObjects.txt:2787735
+- Source: AllObjects.txt:179
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: NewItemNetChange
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1633,20 +1633,20 @@ IF condition: NewItemNetChange >= 0
 ### Codeunit 311.ShowWarningForThisItem
 
 IF condition: NOT Item.GET(ItemNo)
-- Source: AllObjects.txt:2788061
+- Source: AllObjects.txt:505
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: ItemNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 CASE condition: Item."Stockout Warning"
-- Source: AllObjects.txt:2788063
+- Source: AllObjects.txt:507
 - Table field references:
   - Item -> Table 27 (Item).Stockout Warning [Field 120, Option]
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesSetup."Stockout Warning"
-- Source: AllObjects.txt:2788071
+- Source: AllObjects.txt:515
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Stockout Warning [Field 5, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1657,7 +1657,7 @@ IF condition: SalesSetup."Stockout Warning"
 ### Codeunit 311.TransferLineCheck
 
 IF condition: TransferLineShowWarning(TransLine)
-- Source: AllObjects.txt:2787617
+- Source: AllObjects.txt:61
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TransLine
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1665,7 +1665,7 @@ IF condition: TransferLineShowWarning(TransLine)
 ### Codeunit 311.TransferLineShowWarning
 
 IF condition: NOT ShowWarningForThisItem(TransLine."Item No.")
-- Source: AllObjects.txt:2787830
+- Source: AllObjects.txt:274
 - Table field references:
   - TransLine -> Table 5741 (Transfer Line).Item No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1673,7 +1673,7 @@ IF condition: NOT ShowWarningForThisItem(TransLine."Item No.")
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: OldTransLine.FIND
-- Source: AllObjects.txt:2787836
+- Source: AllObjects.txt:280
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT ShowWarningForThisItem(TransLine."Item No.")) = True
     - Unresolved incoming values: OldTransLine.FIND
@@ -1682,7 +1682,7 @@ IF condition: OldTransLine.FIND
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (OldTransLine."Item No." = TransLine."Item No.") AND            (OldTransLine."Variant Code" = TransLine."Variant Code") AND            (OldTransLine."Transfer-from Code" = TransLine."Transfer-from Code")
-- Source: AllObjects.txt:2787837
+- Source: AllObjects.txt:281
 - Table field references:
   - OldTransLine -> Table 5741 (Transfer Line).Item No. [Field 3, Code20]
   - TransLine -> Table 5741 (Transfer Line).Item No. [Field 3, Code20]
@@ -1700,7 +1700,7 @@ IF condition: (OldTransLine."Item No." = TransLine."Item No.") AND            (O
 ### Codeunit 5790.AdjustedEndingDate
 
 IF condition: PeriodType = PeriodType::Day
-- Source: AllObjects.txt:2892626
+- Source: AllObjects.txt:378
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PeriodType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1708,13 +1708,13 @@ IF condition: PeriodType = PeriodType::Day
 ### Codeunit 5790.EarliestAvailabilityDate
 
 IF condition: FORMAT(LookaheadDateFormula) = ''
-- Source: AllObjects.txt:2892406
+- Source: AllObjects.txt:158
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LookaheadDateFormula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date.FINDLAST
-- Source: AllObjects.txt:2892417
+- Source: AllObjects.txt:169
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FORMAT(LookaheadDateFormula) = '') = True
     - Unresolved incoming values: Date.FINDLAST
@@ -1723,7 +1723,7 @@ IF condition: Date.FINDLAST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailabilityAtDate.FINDSET
-- Source: AllObjects.txt:2892419
+- Source: AllObjects.txt:171
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True
     - Unresolved incoming values: AvailabilityAtDate.FINDSET
@@ -1732,20 +1732,20 @@ IF condition: AvailabilityAtDate.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailableQty >= NeededQty
-- Source: AllObjects.txt:2892427
+- Source: AllObjects.txt:179
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True
-    - AvailableQty := Item.Inventory - Item."Reserved Qty. on Inventory" + ScheduledReceipt - GrossRequirement (source line 2892426)
+    - AvailableQty := Item.Inventory - Item."Reserved Qty. on Inventory" + ScheduledReceipt - GrossRequirement (source line 178)
       - Upstream Item.Inventory has no tracked assignment on this path
       - Upstream Item."Reserved Qty. on Inventory" has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - Incoming path 2: IF (FORMAT(LookaheadDateFormula) = '') = False -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True
-    - AvailableQty := Item.Inventory - Item."Reserved Qty. on Inventory" + ScheduledReceipt - GrossRequirement (source line 2892426)
+    - AvailableQty := Item.Inventory - Item."Reserved Qty. on Inventory" + ScheduledReceipt - GrossRequirement (source line 178)
       - Upstream Item.Inventory has no tracked assignment on this path
       - Upstream Item."Reserved Qty. on Inventory" has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - Incoming path 3: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = False
-    - AvailableQty := Item.Inventory - Item."Reserved Qty. on Inventory" + ScheduledReceipt - GrossRequirement (source line 2892426)
+    - AvailableQty := Item.Inventory - Item."Reserved Qty. on Inventory" + ScheduledReceipt - GrossRequirement (source line 178)
       - Upstream Item.Inventory has no tracked assignment on this path
       - Upstream Item."Reserved Qty. on Inventory" has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
@@ -1753,7 +1753,7 @@ IF condition: AvailableQty >= NeededQty
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement"
-- Source: AllObjects.txt:2892439
+- Source: AllObjects.txt:191
 - Table field references:
   - AvailabilityAtDate -> Table 390 (Availability at Date).Scheduled Receipt [Field 2, Decimal]
   - AvailabilityAtDate -> Table 390 (Availability at Date).Gross Requirement [Field 3, Decimal]
@@ -1768,73 +1768,73 @@ IF condition: AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gros
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailableQty < NeededQty
-- Source: AllObjects.txt:2892442
+- Source: AllObjects.txt:194
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True
-    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 2892440)
-      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 2892440
+    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 192)
+      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 192
       - Upstream AvailableQtyPeriod has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - Incoming path 2: IF (FORMAT(LookaheadDateFormula) = '') = False -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True
-    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 2892440)
-      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 2892440
+    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 192)
+      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 192
       - Upstream AvailableQtyPeriod has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - Incoming path 3: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = False -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True
-    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 2892440)
-      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 2892440
+    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 192)
+      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 192
       - Upstream AvailableQtyPeriod has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - 7 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyIsAvailable
-- Source: AllObjects.txt:2892445
+- Source: AllObjects.txt:197
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = False
-    - QtyIsAvailable := TRUE (source line 2892428)
+    - QtyIsAvailable := TRUE (source line 180)
   - Incoming path 2: IF (FORMAT(LookaheadDateFormula) = '') = False -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = False
-    - QtyIsAvailable := TRUE (source line 2892428)
+    - QtyIsAvailable := TRUE (source line 180)
   - Incoming path 3: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = False -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = False
-    - QtyIsAvailable := TRUE (source line 2892428)
+    - QtyIsAvailable := TRUE (source line 180)
   - 7 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailableQty >= NeededQty
-- Source: AllObjects.txt:2892449
+- Source: AllObjects.txt:201
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = False -> IF (QtyIsAvailable) = False
-    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 2892448)
-      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 2892448
+    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 200)
+      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 200
       - Upstream AvailableQtyPeriod has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - Incoming path 2: IF (FORMAT(LookaheadDateFormula) = '') = False -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = False -> IF (QtyIsAvailable) = False
-    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 2892448)
-      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 2892448
+    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 200)
+      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 200
       - Upstream AvailableQtyPeriod has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - Incoming path 3: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = False -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = False -> IF (QtyIsAvailable) = False
-    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 2892448)
-      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 2892448
+    - AvailableQty := AvailableQty + AvailableQtyPeriod (source line 200)
+      - Depends on AvailableQty assigned AvailableQty + AvailableQtyPeriod at line 200
       - Upstream AvailableQtyPeriod has no tracked assignment on this path
     - Unresolved incoming values: NeededQty
   - 7 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyIsAvailable
-- Source: AllObjects.txt:2892459
+- Source: AllObjects.txt:211
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True -> IF (AvailableQty < NeededQty) = True
-    - QtyIsAvailable := FALSE (source line 2892443)
+    - QtyIsAvailable := FALSE (source line 195)
   - Incoming path 2: IF (FORMAT(LookaheadDateFormula) = '') = False -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True -> IF (AvailableQty < NeededQty) = True
-    - QtyIsAvailable := FALSE (source line 2892443)
+    - QtyIsAvailable := FALSE (source line 195)
   - Incoming path 3: IF (FORMAT(LookaheadDateFormula) = '') = True -> IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = False -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True -> IF (AvailableQty < NeededQty) = True
-    - QtyIsAvailable := FALSE (source line 2892443)
+    - QtyIsAvailable := FALSE (source line 195)
   - 47 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PeriodType <> PeriodType::Day
-- Source: AllObjects.txt:2892460
+- Source: AllObjects.txt:212
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Date.FINDLAST) = True -> IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True -> IF (AvailableQty < NeededQty) = True -> IF (QtyIsAvailable) = True
     - Unresolved incoming values: PeriodType
@@ -1846,7 +1846,7 @@ IF condition: PeriodType <> PeriodType::Day
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (ExcludeOnDate >= PeriodStart) AND (ExcludeOnDate <= PeriodEnd)
-- Source: AllObjects.txt:2892463
+- Source: AllObjects.txt:215
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailableQty >= NeededQty) = True -> IF (AvailabilityAtDate."Scheduled Receipt" <= AvailabilityAtDate."Gross Requirement") = True -> IF (AvailableQty < NeededQty) = True -> IF (QtyIsAvailable) = True -> IF (PeriodType <> PeriodType::Day) = True
     - Unresolved incoming values: ExcludeOnDate, PeriodStart, PeriodEnd
@@ -1858,7 +1858,7 @@ IF condition: (ExcludeOnDate >= PeriodStart) AND (ExcludeOnDate <= PeriodEnd)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailabilityAtDate.FIND('+')
-- Source: AllObjects.txt:2892467
+- Source: AllObjects.txt:219
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE 
   - Incoming path 2: CASE 
@@ -1867,7 +1867,7 @@ IF condition: AvailabilityAtDate.FIND('+')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT ExactDateFound
-- Source: AllObjects.txt:2892475
+- Source: AllObjects.txt:227
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (AvailabilityAtDate.FIND('+')) = True -> CASE 
     - Unresolved incoming values: ExactDateFound
@@ -1879,7 +1879,7 @@ IF condition: NOT ExactDateFound
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailabilityAtDate.FIND
-- Source: AllObjects.txt:2892477
+- Source: AllObjects.txt:229
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: CASE  -> IF (AvailabilityAtDate.FIND('+')) = True -> CASE  -> IF (NOT ExactDateFound) = True
     - Unresolved incoming values: AvailabilityAtDate.FIND
@@ -1893,7 +1893,7 @@ IF condition: AvailabilityAtDate.FIND
 ### Codeunit 5790.QtyAvailabletoPromise
 
 IF condition: FORMAT(LookaheadDateFormula) <> ''
-- Source: AllObjects.txt:2892275
+- Source: AllObjects.txt:27
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LookaheadDateFormula
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1901,7 +1901,7 @@ IF condition: FORMAT(LookaheadDateFormula) <> ''
 ### Codeunit 905.ShowAvailability
 
 IF condition: NOT GUIALLOWED OR          TempAssemblyLine.ISEMPTY OR          (NOT AssemblySetup."Stockout Warning" AND NOT ShowPageEvenIfEnoughComponentsAvailable) OR          NOT GetWarningMode
-- Source: AllObjects.txt:2830616
+- Source: AllObjects.txt:516
 - Table field references:
   - AssemblySetup -> Table 905 (Assembly Setup).Stockout Warning [Field 5, Boolean]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1909,16 +1909,16 @@ IF condition: NOT GUIALLOWED OR          TempAssemblyLine.ISEMPTY OR          (N
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ShowPageEvenIfEnoughComponentsAvailable OR QtyAvailTooLow
-- Source: AllObjects.txt:2830631
+- Source: AllObjects.txt:531
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (NOT GUIALLOWED OR          TempAssemblyLine.ISEMPTY OR          (NOT AssemblySetup."Stockout Warnin…) = True
-    - QtyAvailTooLow := QtyAvailToMake < TmpAssemblyHeader."Remaining Quantity" (source line 2830629)
-      - Depends on QtyAvailToMake assigned AsmHeader."Remaining Quantity" at line 2830628
+    - QtyAvailTooLow := QtyAvailToMake < TmpAssemblyHeader."Remaining Quantity" (source line 529)
+      - Depends on QtyAvailToMake assigned AsmHeader."Remaining Quantity" at line 528
       - Upstream TmpAssemblyHeader."Remaining Quantity" has no tracked assignment on this path
     - Unresolved incoming values: ShowPageEvenIfEnoughComponentsAvailable
   - Incoming path 2: IF (NOT GUIALLOWED OR          TempAssemblyLine.ISEMPTY OR          (NOT AssemblySetup."Stockout Warnin…) = False
-    - QtyAvailTooLow := QtyAvailToMake < TmpAssemblyHeader."Remaining Quantity" (source line 2830629)
-      - Depends on QtyAvailToMake assigned AsmHeader."Remaining Quantity" at line 2830628
+    - QtyAvailTooLow := QtyAvailToMake < TmpAssemblyHeader."Remaining Quantity" (source line 529)
+      - Depends on QtyAvailToMake assigned AsmHeader."Remaining Quantity" at line 528
       - Upstream TmpAssemblyHeader."Remaining Quantity" has no tracked assignment on this path
     - Unresolved incoming values: ShowPageEvenIfEnoughComponentsAvailable
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1926,20 +1926,20 @@ IF condition: ShowPageEvenIfEnoughComponentsAvailable OR QtyAvailTooLow
 ### Table 37.FullQtyIsForAsmToOrder
 
 IF condition: "Qty. to Asm. to Order (Base)" = 0
-- Source: AllObjects.txt:19617
+- Source: AllObjects.txt:4908
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 ### Table 37.IsServiceItem
 
 IF condition: Type <> Type::Item
-- Source: AllObjects.txt:19893
+- Source: AllObjects.txt:5184
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Type
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "No." = ''
-- Source: AllObjects.txt:19895
+- Source: AllObjects.txt:5186
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (Type <> Type::Item) = True
   - Incoming path 2: IF (Type <> Type::Item) = False
@@ -1948,7 +1948,7 @@ IF condition: "No." = ''
 ### Table 37.QtyBaseOnATO
 
 IF condition: AsmToOrderExists(AsmHeader)
-- Source: AllObjects.txt:19634
+- Source: AllObjects.txt:4925
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AsmHeader
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -1956,7 +1956,7 @@ IF condition: AsmToOrderExists(AsmHeader)
 ### Table 904.SalesLineCheckAvailShowWarning
 
 IF condition: SalesLine."Qty. to Assemble to Order" = 0
-- Source: AllObjects.txt:97800
+- Source: AllObjects.txt:765
 - Table field references:
   - SalesLine -> Table 37 (Sales Line).Qty. to Assemble to Order [Field 900, Decimal]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -1964,7 +1964,7 @@ IF condition: SalesLine."Qty. to Assemble to Order" = 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SalesSetup."Stockout Warning"
-- Source: AllObjects.txt:97804
+- Source: AllObjects.txt:769
 - Table field references:
   - SalesSetup -> Table 311 (Sales & Receivables Setup).Stockout Warning [Field 5, Boolean]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -1975,7 +1975,7 @@ IF condition: NOT SalesSetup."Stockout Warning"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.AsmToOrderExists(AsmHeader)
-- Source: AllObjects.txt:97809
+- Source: AllObjects.txt:774
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLine."Qty. to Assemble to Order" = 0) = True -> IF (NOT SalesSetup."Stockout Warning") = True
     - Unresolved incoming values: AsmHeader
@@ -1987,7 +1987,7 @@ IF condition: SalesLine.AsmToOrderExists(AsmHeader)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.AsmToOrderExists(AsmHeader) AND NOT AsmLine.ISEMPTY
-- Source: AllObjects.txt:97816
+- Source: AllObjects.txt:781
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (SalesLine."Qty. to Assemble to Order" = 0) = True -> IF (NOT SalesSetup."Stockout Warning") = True -> IF (SalesLine.AsmToOrderExists(AsmHeader)) = True
     - Unresolved incoming values: AsmHeader, AsmLine.ISEMPTY
@@ -2001,13 +2001,13 @@ IF condition: SalesLine.AsmToOrderExists(AsmHeader) AND NOT AsmLine.ISEMPTY
 ### Codeunit 5790.CalculateAvailabilityByPeriod
 
 IF condition: PeriodType = PeriodType::Day
-- Source: AllObjects.txt:2892597
+- Source: AllObjects.txt:349
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: PeriodType
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailabilityAtDate.FINDSET
-- Source: AllObjects.txt:2892600
+- Source: AllObjects.txt:352
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PeriodType = PeriodType::Day) = True
     - Unresolved incoming values: AvailabilityAtDate.FINDSET
@@ -2016,7 +2016,7 @@ IF condition: AvailabilityAtDate.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Date.FIND('=<')
-- Source: AllObjects.txt:2892605
+- Source: AllObjects.txt:357
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (PeriodType = PeriodType::Day) = True -> IF (AvailabilityAtDate.FINDSET) = True
   - Incoming path 2: IF (PeriodType = PeriodType::Day) = False -> IF (AvailabilityAtDate.FINDSET) = True
@@ -2027,13 +2027,13 @@ IF condition: Date.FIND('=<')
 ### Codeunit 5790.CalculateLookahead
 
 IF condition: AvailabilityAtDate.FINDSET
-- Source: AllObjects.txt:2892499
+- Source: AllObjects.txt:251
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AvailabilityAtDate.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailabilityAtDate.FINDSET
-- Source: AllObjects.txt:2892505
+- Source: AllObjects.txt:257
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AvailabilityAtDate.FINDSET) = True
     - Unresolved incoming values: AvailabilityAtDate.FINDSET
@@ -2042,7 +2042,7 @@ IF condition: AvailabilityAtDate.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AvailabilityAtDate."Gross Requirement" < AvailabilityAtDate."Scheduled Receipt"
-- Source: AllObjects.txt:2892510
+- Source: AllObjects.txt:262
 - Table field references:
   - AvailabilityAtDate -> Table 390 (Availability at Date).Gross Requirement [Field 3, Decimal]
   - AvailabilityAtDate -> Table 390 (Availability at Date).Scheduled Receipt [Field 2, Decimal]
@@ -2054,7 +2054,7 @@ IF condition: AvailabilityAtDate."Gross Requirement" < AvailabilityAtDate."Sched
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LookaheadQty < 0
-- Source: AllObjects.txt:2892514
+- Source: AllObjects.txt:266
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AvailabilityAtDate.FINDSET) = True -> IF (AvailabilityAtDate.FINDSET) = True
     - Unresolved incoming values: LookaheadQty
@@ -2068,24 +2068,24 @@ IF condition: LookaheadQty < 0
 ### Codeunit 905.AvailToPromise
 
 IF condition: AssemblyLine.FINDSET
-- Source: AllObjects.txt:2830678
+- Source: AllObjects.txt:578
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: AssemblyLine.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LineAbleToAssemble < OrderAbleToAssemble
-- Source: AllObjects.txt:2830682
+- Source: AllObjects.txt:582
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AssemblyLine.FINDSET) = True
     - Unresolved incoming values: LineAbleToAssemble, OrderAbleToAssemble
   - Incoming path 2: IF (AssemblyLine.FINDSET) = False
-    - OrderAbleToAssemble := AsmHeader."Remaining Quantity" (source line 2830677)
+    - OrderAbleToAssemble := AsmHeader."Remaining Quantity" (source line 577)
       - Upstream AsmHeader."Remaining Quantity" has no tracked assignment on this path
     - Unresolved incoming values: LineAbleToAssemble
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LineAvailabilityDate > 0D
-- Source: AllObjects.txt:2830685
+- Source: AllObjects.txt:585
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AssemblyLine.FINDSET) = True -> IF (LineAbleToAssemble < OrderAbleToAssemble) = True
     - Unresolved incoming values: LineAvailabilityDate
@@ -2097,20 +2097,20 @@ IF condition: LineAvailabilityDate > 0D
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: LineStartingDate > EarliestStartingDate
-- Source: AllObjects.txt:2830687
+- Source: AllObjects.txt:587
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (AssemblyLine.FINDSET) = True -> IF (LineAbleToAssemble < OrderAbleToAssemble) = True -> IF (LineAvailabilityDate > 0D) = True
-    - LineStartingDate := CALCDATE(AssemblyLine."Lead-Time Offset",LineAvailabilityDate) (source line 2830686)
+    - LineStartingDate := CALCDATE(AssemblyLine."Lead-Time Offset",LineAvailabilityDate) (source line 586)
       - Upstream AssemblyLine."Lead-Time Offset" has no tracked assignment on this path
       - Upstream LineAvailabilityDate has no tracked assignment on this path
     - Unresolved incoming values: EarliestStartingDate
   - Incoming path 2: IF (AssemblyLine.FINDSET) = False -> IF (LineAbleToAssemble < OrderAbleToAssemble) = True -> IF (LineAvailabilityDate > 0D) = True
-    - LineStartingDate := CALCDATE(AssemblyLine."Lead-Time Offset",LineAvailabilityDate) (source line 2830686)
+    - LineStartingDate := CALCDATE(AssemblyLine."Lead-Time Offset",LineAvailabilityDate) (source line 586)
       - Upstream AssemblyLine."Lead-Time Offset" has no tracked assignment on this path
       - Upstream LineAvailabilityDate has no tracked assignment on this path
     - Unresolved incoming values: EarliestStartingDate
   - Incoming path 3: IF (AssemblyLine.FINDSET) = True -> IF (LineAbleToAssemble < OrderAbleToAssemble) = False -> IF (LineAvailabilityDate > 0D) = True
-    - LineStartingDate := CALCDATE(AssemblyLine."Lead-Time Offset",LineAvailabilityDate) (source line 2830686)
+    - LineStartingDate := CALCDATE(AssemblyLine."Lead-Time Offset",LineAvailabilityDate) (source line 586)
       - Upstream AssemblyLine."Lead-Time Offset" has no tracked assignment on this path
       - Upstream LineAvailabilityDate has no tracked assignment on this path
     - Unresolved incoming values: EarliestStartingDate
@@ -2120,7 +2120,7 @@ IF condition: LineStartingDate > EarliestStartingDate
 ### Table 37.AsmToOrderExists
 
 IF condition: NOT ATOLink.AsmExistsForSalesLine(Rec)
-- Source: AllObjects.txt:19610
+- Source: AllObjects.txt:4901
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Rec
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -2128,7 +2128,7 @@ IF condition: NOT ATOLink.AsmExistsForSalesLine(Rec)
 ### Table 37.GetItem
 
 IF condition: "No." <> Item."No."
-- Source: AllObjects.txt:17710
+- Source: AllObjects.txt:3001
 - Table field references:
   - Item -> Table 27 (Item).No. [Field 1, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -2137,12 +2137,12 @@ IF condition: "No." <> Item."No."
 ### Table 904.TransAvailAsmLinesToAsmLines
 
 IF condition: FromAsmLine.FIND('-')
-- Source: AllObjects.txt:97887
+- Source: AllObjects.txt:852
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: InitQtyConsumed
-- Source: AllObjects.txt:97890
+- Source: AllObjects.txt:855
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FromAsmLine.FIND('-')) = True
     - Unresolved incoming values: InitQtyConsumed
@@ -2151,7 +2151,7 @@ IF condition: InitQtyConsumed
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToAsmLine.UpdateAvailWarning
-- Source: AllObjects.txt:97897
+- Source: AllObjects.txt:862
 - Table field references:
   - ToAsmLine.UpdateAvailWarning: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -2167,12 +2167,12 @@ IF condition: ToAsmLine.UpdateAvailWarning
 ### Table 904.TransAvailBOMCompToAsmLines
 
 IF condition: BOMComponent.FIND('-')
-- Source: AllObjects.txt:97912
+- Source: AllObjects.txt:877
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: ToAsmLine.UpdateAvailWarning
-- Source: AllObjects.txt:97920
+- Source: AllObjects.txt:885
 - Table field references:
   - ToAsmLine.UpdateAvailWarning: unresolved (field_not_found)
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated

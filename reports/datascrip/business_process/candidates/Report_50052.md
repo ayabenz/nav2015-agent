@@ -50,26 +50,26 @@
 
 - **record_filter** — IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) THEN → IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND
            (TempPostDatedCheck."Applies-to Doc. No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1978177` — `VendorLedgerEntry.RESET;`
+  - Evidence: `AllObjects.txt:153` — `VendorLedgerEntry.RESET;`
 - **record_filter** — IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) THEN → IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND
            (TempPostDatedCheck."Applies-to Doc. No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1978178` — `VendorLedgerEntry.SETRANGE(Open,TRUE);`
+  - Evidence: `AllObjects.txt:154` — `VendorLedgerEntry.SETRANGE(Open,TRUE);`
 - **record_filter** — IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) THEN → IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND
            (TempPostDatedCheck."Applies-to Doc. No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1978179` — `VendorLedgerEntry.SETRANGE("Document Type",TempPostDatedCheck."Applies-to Doc. Type");`
+  - Evidence: `AllObjects.txt:155` — `VendorLedgerEntry.SETRANGE("Document Type",TempPostDatedCheck."Applies-to Doc. Type");`
 - **record_filter** — IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) THEN → IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND
            (TempPostDatedCheck."Applies-to Doc. No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1978180` — `VendorLedgerEntry.SETRANGE("Document No.",TempPostDatedCheck."Applies-to Doc. No.");`
+  - Evidence: `AllObjects.txt:156` — `VendorLedgerEntry.SETRANGE("Document No.",TempPostDatedCheck."Applies-to Doc. No.");`
 - **record_calculation** — IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) THEN → IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND
            (TempPostDatedCheck."Applies-to Doc. No." <> '')) THEN → IF (VendorLedgerEntry.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1978182-1978183` — `REPEAT
+  - Evidence: `AllObjects.txt:158-159` — `REPEAT
               VendorLedgerEntry.CALCFIELDS(Amount);`
 - **record_filter** — IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) THEN → IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND
            (TempPostDatedCheck."Applies-to Doc. No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1978184` — `PurchInvLine.RESET;`
+  - Evidence: `AllObjects.txt:160` — `PurchInvLine.RESET;`
 - **record_filter** — IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) THEN → IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND
            (TempPostDatedCheck."Applies-to Doc. No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1978185` — `PurchInvLine.SETRANGE("Document No.",VendorLedgerEntry."Document No.");`
+  - Evidence: `AllObjects.txt:161` — `PurchInvLine.SETRANGE("Document No.",VendorLedgerEntry."Document No.");`
 
 ---
 
@@ -89,7 +89,7 @@
 ### Report 50052.CalAmtExcVAT
 
 IF condition: TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor
-- Source: AllObjects.txt:1978173
+- Source: AllObjects.txt:149
 - Table field references:
   - TempPostDatedCheck -> Table 50008 (Post Dated Check Line).Account Type [Field 9, Option]
 - Option member: Account Type::Vendor - resolved; allowed values: [, Customer, Vendor, G/L Account]
@@ -98,7 +98,7 @@ IF condition: TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Ty
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AND            (TempPostDatedCheck."Applies-to Doc. No." <> '')
-- Source: AllObjects.txt:1978174
+- Source: AllObjects.txt:150
 - Table field references:
   - TempPostDatedCheck -> Table 50008 (Post Dated Check Line).Applies-to Doc. Type [Field 42, Option]
   - TempPostDatedCheck -> Table 50008 (Post Dated Check Line).Applies-to Doc. No. [Field 43, Code20]
@@ -109,14 +109,14 @@ IF condition: (TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."A
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: VendorLedgerEntry.FINDSET
-- Source: AllObjects.txt:1978181
+- Source: AllObjects.txt:157
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) = True -> IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AN…) = True
     - Unresolved incoming values: VendorLedgerEntry.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PurchInvLine.FIND('-')
-- Source: AllObjects.txt:1978186
+- Source: AllObjects.txt:162
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) = True -> IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AN…) = True -> IF (VendorLedgerEntry.FINDSET) = True
   - Incoming path 2: IF (TempPostDatedCheck."Account Type" = TempPostDatedCheck."Account Type"::Vendor) = True -> IF ((TempPostDatedCheck."Applies-to Doc. Type" = TempPostDatedCheck."Applies-to Doc. Type"::Invoice) AN…) = True -> IF (VendorLedgerEntry.FINDSET) = False

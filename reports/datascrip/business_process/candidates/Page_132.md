@@ -49,7 +49,7 @@
 **Source-level effects by branch**
 
 - **error** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085717` — `ERROR('Document hanya bisa dicetak di Form Invoice Bayangan');`
+  - Evidence: `AllObjects.txt:850` — `ERROR('Document hanya bisa dicetak di Form Invoice Bayangan');`
 
 ---
 
@@ -76,25 +76,25 @@
 **Source-level effects by branch**
 
 - **error** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085596` — `ERROR('Invoice Bayangan can not create, because already exists')`
+  - Evidence: `AllObjects.txt:729` — `ERROR('Invoice Bayangan can not create, because already exists')`
 - **record_write** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085603` — `BayanganSalesInvHeader.INSERT;`
+  - Evidence: `AllObjects.txt:736` — `BayanganSalesInvHeader.INSERT;`
 - **record_filter** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085606` — `SalesInvLine.SETFILTER("Document No.",Rec."No.");`
+  - Evidence: `AllObjects.txt:739` — `SalesInvLine.SETFILTER("Document No.",Rec."No.");`
 - **record_write** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085614` — `BayanganSalesInvLine.INSERT;`
+  - Evidence: `AllObjects.txt:747` — `BayanganSalesInvLine.INSERT;`
 - **record_write** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE → IF ((BayanganSalesInvHeader2.GET("No."))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085623` — `BayanganSalesInvHeader2.MODIFY;`
+  - Evidence: `AllObjects.txt:756` — `BayanganSalesInvHeader2.MODIFY;`
 - **record_filter** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085627` — `SalesCommLine.SETRANGE("Document Type",SalesCommLine."Document Type"::"Posted Invoice");`
+  - Evidence: `AllObjects.txt:760` — `SalesCommLine.SETRANGE("Document Type",SalesCommLine."Document Type"::"Posted Invoice");`
 - **record_filter** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085628` — `SalesCommLine.SETRANGE("No.","No.");`
+  - Evidence: `AllObjects.txt:761` — `SalesCommLine.SETRANGE("No.","No.");`
 - **record_write** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085638` — `SalesCommLine2.INSERT;`
+  - Evidence: `AllObjects.txt:771` — `SalesCommLine2.INSERT;`
 - **message** — IF (FlagInvBayangan) THEN → IF (FlagExistInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085641` — `MESSAGE('Invoice Bayangan Created');`
+  - Evidence: `AllObjects.txt:774` — `MESSAGE('Invoice Bayangan Created');`
 - **error** — IF (FlagInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085645` — `ERROR('This Invoice can not create Invoice Bayangan');`
+  - Evidence: `AllObjects.txt:778` — `ERROR('This Invoice can not create Invoice Bayangan');`
 
 ---
 
@@ -121,21 +121,21 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085671` — `SalesInvLine.SETFILTER("Document No.",'PSINV/25-041608');`
+  - Evidence: `AllObjects.txt:804` — `SalesInvLine.SETFILTER("Document No.",'PSINV/25-041608');`
 - **record_write** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085679` — `BayanganSalesInvLine.INSERT;`
+  - Evidence: `AllObjects.txt:812` — `BayanganSalesInvLine.INSERT;`
 - **record_write** — IF (FlagInvBayangan) THEN → IF ((BayanganSalesInvHeader2.GET('PSINV/25-041608'))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085688` — `BayanganSalesInvHeader2.MODIFY;`
+  - Evidence: `AllObjects.txt:821` — `BayanganSalesInvHeader2.MODIFY;`
 - **record_filter** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085692` — `SalesCommLine.SETRANGE("Document Type",SalesCommLine."Document Type"::"Posted Invoice");`
+  - Evidence: `AllObjects.txt:825` — `SalesCommLine.SETRANGE("Document Type",SalesCommLine."Document Type"::"Posted Invoice");`
 - **record_filter** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085693` — `SalesCommLine.SETRANGE("No.","No.");`
+  - Evidence: `AllObjects.txt:826` — `SalesCommLine.SETRANGE("No.","No.");`
 - **record_write** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085703` — `SalesCommLine2.INSERT;`
+  - Evidence: `AllObjects.txt:836` — `SalesCommLine2.INSERT;`
 - **message** — IF (FlagInvBayangan) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085706` — `MESSAGE('Invoice Bayangan Created');`
+  - Evidence: `AllObjects.txt:839` — `MESSAGE('Invoice Bayangan Created');`
 - **error** — IF (FlagInvBayangan) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3085710` — `ERROR('This Invoice can not create Invoice Bayangan');`
+  - Evidence: `AllObjects.txt:843` — `ERROR('This Invoice can not create Invoice Bayangan');`
 
 ---
 
@@ -162,9 +162,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (UseExchRate OR NOT FAUsed) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143754` — `EXIT(CurrencyFactor);`
+  - Evidence: `AllObjects.txt:202` — `EXIT(CurrencyFactor);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:3143756` — `EXIT(0);`
+  - Evidence: `AllObjects.txt:204` — `EXIT(0);`
 
 ---
 
@@ -230,13 +230,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41457` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Invoice");`
+  - Evidence: `AllObjects.txt:556` — `ReportSelections.SETRANGE(Usage,ReportSelections.Usage::"S.Invoice");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41458` — `ReportSelections.SETFILTER("Report ID",'<>0');`
+  - Evidence: `AllObjects.txt:557` — `ReportSelections.SETFILTER("Report ID",'<>0');`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41459` — `ReportSelections.FIND('-');`
+  - Evidence: `AllObjects.txt:558` — `ReportSelections.FIND('-');`
 - **object_run** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:41460-41462` — `REPEAT
+  - Evidence: `AllObjects.txt:559-561` — `REPEAT
           IF NOT SendAsEmail THEN
             REPORT.RUNMODAL(ReportSelections."Report ID",ShowRequestForm,FALSE,SalesInvoiceHeader)`
 
@@ -247,7 +247,7 @@
 ### Page 132.CheckInvBayangan
 
 IF condition: FlagInvBayangan
-- Source: AllObjects.txt:3085716
+- Source: AllObjects.txt:849
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FlagInvBayangan
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -255,26 +255,26 @@ IF condition: FlagInvBayangan
 ### Page 132.CreateInvBayangan
 
 IF condition: FlagInvBayangan
-- Source: AllObjects.txt:3085594
+- Source: AllObjects.txt:727
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FlagInvBayangan
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FlagExistInvBayangan
-- Source: AllObjects.txt:3085595
+- Source: AllObjects.txt:728
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FlagInvBayangan) = True
     - Unresolved incoming values: FlagExistInvBayangan
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesInvLine.FINDSET(TRUE,TRUE)
-- Source: AllObjects.txt:3085607
+- Source: AllObjects.txt:740
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FlagInvBayangan) = True -> IF (FlagExistInvBayangan) = False
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesInvLine."VAT %" > 0
-- Source: AllObjects.txt:3085611
+- Source: AllObjects.txt:744
 - Table field references:
   - SalesInvLine -> Table 113 (Sales Invoice Line).VAT % [Field 25, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -285,7 +285,7 @@ IF condition: SalesInvLine."VAT %" > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (BayanganSalesInvHeader2.GET("No."))
-- Source: AllObjects.txt:3085618
+- Source: AllObjects.txt:751
 - Table field references:
   - Rec -> Table 112 (Sales Invoice Header).No. [Field 3, Code20]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -296,7 +296,7 @@ IF condition: (BayanganSalesInvHeader2.GET("No."))
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesCommLine.FINDSET(TRUE,TRUE)
-- Source: AllObjects.txt:3085629
+- Source: AllObjects.txt:762
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FlagInvBayangan) = True -> IF (FlagExistInvBayangan) = False -> IF (SalesInvLine.FINDSET(TRUE,TRUE)) = True -> IF (SalesInvLine."VAT %" > 0) = True -> IF ((BayanganSalesInvHeader2.GET("No."))) = True
   - Incoming path 2: IF (FlagInvBayangan) = True -> IF (FlagExistInvBayangan) = False -> IF (SalesInvLine.FINDSET(TRUE,TRUE)) = False -> IF (SalesInvLine."VAT %" > 0) = True -> IF ((BayanganSalesInvHeader2.GET("No."))) = True
@@ -307,19 +307,19 @@ IF condition: SalesCommLine.FINDSET(TRUE,TRUE)
 ### Page 132.CreateInvBayanganAGC
 
 IF condition: FlagInvBayangan
-- Source: AllObjects.txt:3085659
+- Source: AllObjects.txt:792
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: FlagInvBayangan
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesInvLine.FINDSET(TRUE,TRUE)
-- Source: AllObjects.txt:3085672
+- Source: AllObjects.txt:805
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (FlagInvBayangan) = True
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesInvLine."VAT %" > 0
-- Source: AllObjects.txt:3085676
+- Source: AllObjects.txt:809
 - Table field references:
   - SalesInvLine -> Table 113 (Sales Invoice Line).VAT % [Field 25, Decimal]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
@@ -330,7 +330,7 @@ IF condition: SalesInvLine."VAT %" > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (BayanganSalesInvHeader2.GET('PSINV/25-041608'))
-- Source: AllObjects.txt:3085683
+- Source: AllObjects.txt:816
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FlagInvBayangan) = True -> IF (SalesInvLine.FINDSET(TRUE,TRUE)) = True -> IF (SalesInvLine."VAT %" > 0) = True
   - Incoming path 2: IF (FlagInvBayangan) = True -> IF (SalesInvLine.FINDSET(TRUE,TRUE)) = False -> IF (SalesInvLine."VAT %" > 0) = True
@@ -339,7 +339,7 @@ IF condition: (BayanganSalesInvHeader2.GET('PSINV/25-041608'))
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesCommLine.FINDSET(TRUE,TRUE)
-- Source: AllObjects.txt:3085694
+- Source: AllObjects.txt:827
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (FlagInvBayangan) = True -> IF (SalesInvLine.FINDSET(TRUE,TRUE)) = True -> IF (SalesInvLine."VAT %" > 0) = True -> IF ((BayanganSalesInvHeader2.GET('PSINV/25-041608'))) = True
   - Incoming path 2: IF (FlagInvBayangan) = True -> IF (SalesInvLine.FINDSET(TRUE,TRUE)) = False -> IF (SalesInvLine."VAT %" > 0) = True -> IF ((BayanganSalesInvHeader2.GET('PSINV/25-041608'))) = True
@@ -350,7 +350,7 @@ IF condition: SalesCommLine.FINDSET(TRUE,TRUE)
 ### Page 132.UpdateTaxInvoiceNo
 
 IF condition: (COPYSTR("Tax Invoice No.",4,1) = '.')
-- Source: AllObjects.txt:3085724
+- Source: AllObjects.txt:857
 - Table field references:
   - Rec -> Table 112 (Sales Invoice Header).Tax Invoice No. [Field 50004, Code30]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -359,7 +359,7 @@ IF condition: (COPYSTR("Tax Invoice No.",4,1) = '.')
 ### Page 511.GetParameter
 
 IF condition: UseExchRate OR NOT FAUsed
-- Source: AllObjects.txt:3143753
+- Source: AllObjects.txt:201
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: UseExchRate, FAUsed
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -367,13 +367,13 @@ IF condition: UseExchRate OR NOT FAUsed
 ### Page 659.Setfilters
 
 IF condition: TableId <> 0
-- Source: AllObjects.txt:3161290
+- Source: AllObjects.txt:109
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: TableId
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: DocumentNo <> ''
-- Source: AllObjects.txt:3161293
+- Source: AllObjects.txt:112
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (TableId <> 0) = True
     - Unresolved incoming values: DocumentNo

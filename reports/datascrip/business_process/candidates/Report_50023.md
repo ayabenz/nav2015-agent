@@ -46,9 +46,9 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1903922` — `LItemLedgerEntry.SETCURRENTKEY("Document No.","Posting Date");`
+  - Evidence: `AllObjects.txt:315` — `LItemLedgerEntry.SETCURRENTKEY("Document No.","Posting Date");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1903924` — `LItemLedgerEntry.SETFILTER("Document No.","Purch. Rcpt. Header"."No.");`
+  - Evidence: `AllObjects.txt:317` — `LItemLedgerEntry.SETFILTER("Document No.","Purch. Rcpt. Header"."No.");`
 
 ---
 
@@ -57,7 +57,7 @@
 ### Report 50023.IncludeInBM
 
 IF condition: LItemLedgerEntry.FIND('-')
-- Source: AllObjects.txt:1903925
+- Source: AllObjects.txt:318
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 

@@ -38,7 +38,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (LocationCode = '') ELSE → IF (Location.Code <> LocationCode) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:1738363` — `Location.GET(LocationCode);`
+  - Evidence: `AllObjects.txt:446` — `Location.GET(LocationCode);`
 
 ---
 
@@ -69,13 +69,13 @@
 ### Report 7301.GetLocation
 
 IF condition: LocationCode = ''
-- Source: AllObjects.txt:1738359
+- Source: AllObjects.txt:442
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: LocationCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Location.Code <> LocationCode
-- Source: AllObjects.txt:1738362
+- Source: AllObjects.txt:445
 - Table field references:
   - Location -> Table 14 (Location).Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated

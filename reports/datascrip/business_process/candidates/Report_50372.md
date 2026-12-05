@@ -67,70 +67,70 @@
 ### Report 1401.CheckNoTextInd
 
 IF condition: xTerbilang = 'SE JUTA'
-- Source: AllObjects.txt:1195771
+- Source: AllObjects.txt:1456
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: xTerbilang = 'SE RIBU'
-- Source: AllObjects.txt:1195772
+- Source: AllObjects.txt:1457
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = False
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: xTerbilang = 'SE RATU'
-- Source: AllObjects.txt:1195773
+- Source: AllObjects.txt:1458
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = False
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: xTerbilang = 'SE MILI'
-- Source: AllObjects.txt:1195774
+- Source: AllObjects.txt:1459
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = False -> IF (xTerbilang = 'SE RATU') = False
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: xTerbilang = 'SE PULU'
-- Source: AllObjects.txt:1195775
+- Source: AllObjects.txt:1460
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = False -> IF (xTerbilang = 'SE RATU') = False -> IF (xTerbilang = 'SE MILI') = False
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: xTerbilang = 'SATU RA'
-- Source: AllObjects.txt:1195776
+- Source: AllObjects.txt:1461
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = False -> IF (xTerbilang = 'SE RATU') = False -> IF (xTerbilang = 'SE MILI') = False -> IF (xTerbilang = 'SE PULU') = False
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: xTerbilang = 'SATU RI'
-- Source: AllObjects.txt:1195777
+- Source: AllObjects.txt:1462
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = False -> IF (xTerbilang = 'SE RATU') = False -> IF (xTerbilang = 'SE MILI') = False -> IF (xTerbilang = 'SE PULU') = False -> IF (xTerbilang = 'SATU RA') = False
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: xTerbilang = 'SATU PU'
-- Source: AllObjects.txt:1195778
+- Source: AllObjects.txt:1463
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE RIBU') = False -> IF (xTerbilang = 'SE RATU') = False -> IF (xTerbilang = 'SE MILI') = False -> IF (xTerbilang = 'SE PULU') = False -> IF (xTerbilang = 'SATU RA') = False -> IF (xTerbilang = 'SATU RI') = False
-    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1195770)
+    - xTerbilang := COPYSTR(NoText[1],1,7) (source line 1455)
       - Upstream NoText has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Sen <> 0
-- Source: AllObjects.txt:1195782
+- Source: AllObjects.txt:1467
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = True
     - Unresolved incoming values: Sen
@@ -142,34 +142,34 @@ IF condition: Sen <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: STRLEN(y) >= 10
-- Source: AllObjects.txt:1195793
+- Source: AllObjects.txt:1478
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = True -> IF (Sen <> 0) = True
-    - y := y + z (source line 1195792)
-      - Depends on y assigned y + z at line 1195792
+    - y := y + z (source line 1477)
+      - Depends on y assigned y + z at line 1477
       - Upstream z has no tracked assignment on this path
   - Incoming path 2: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = True -> IF (Sen <> 0) = True
-    - y := y + z (source line 1195792)
-      - Depends on y assigned y + z at line 1195792
+    - y := y + z (source line 1477)
+      - Depends on y assigned y + z at line 1477
       - Upstream z has no tracked assignment on this path
   - Incoming path 3: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = False -> IF (xTerbilang = 'SE RATU') = True -> IF (Sen <> 0) = True
-    - y := y + z (source line 1195792)
-      - Depends on y assigned y + z at line 1195792
+    - y := y + z (source line 1477)
+      - Depends on y assigned y + z at line 1477
       - Upstream z has no tracked assignment on this path
   - 15 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: x = 'SATU RATUS'
-- Source: AllObjects.txt:1195795
+- Source: AllObjects.txt:1480
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (xTerbilang = 'SE JUTA') = True -> IF (Sen <> 0) = True -> IF (STRLEN(y) >= 10) = True
-    - x := COPYSTR(y, STRLEN(y) - 9, 10) (source line 1195794)
+    - x := COPYSTR(y, STRLEN(y) - 9, 10) (source line 1479)
       - Upstream y has no tracked assignment on this path
   - Incoming path 2: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = True -> IF (Sen <> 0) = True -> IF (STRLEN(y) >= 10) = True
-    - x := COPYSTR(y, STRLEN(y) - 9, 10) (source line 1195794)
+    - x := COPYSTR(y, STRLEN(y) - 9, 10) (source line 1479)
       - Upstream y has no tracked assignment on this path
   - Incoming path 3: IF (xTerbilang = 'SE JUTA') = False -> IF (xTerbilang = 'SE RIBU') = False -> IF (xTerbilang = 'SE RATU') = True -> IF (Sen <> 0) = True -> IF (STRLEN(y) >= 10) = True
-    - x := COPYSTR(y, STRLEN(y) - 9, 10) (source line 1195794)
+    - x := COPYSTR(y, STRLEN(y) - 9, 10) (source line 1479)
       - Upstream y has no tracked assignment on this path
   - 33 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -177,40 +177,40 @@ IF condition: x = 'SATU RATUS'
 ### Report 1401.FormatNoTextCent
 
 IF condition: No < 1
-- Source: AllObjects.txt:1195709
+- Source: AllObjects.txt:1394
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: No
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Hundreds > 0
-- Source: AllObjects.txt:1195718
+- Source: AllObjects.txt:1403
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False
-    - Hundreds := Ones DIV 100 (source line 1195715)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
+    - Hundreds := Ones DIV 100 (source line 1400)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CurrencyCode =''
-- Source: AllObjects.txt:1195720
+- Source: AllObjects.txt:1405
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True
     - Unresolved incoming values: CurrencyCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Tens >= 2
-- Source: AllObjects.txt:1195725
+- Source: AllObjects.txt:1410
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True
     - Unresolved incoming values: Tens
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False
     - Unresolved incoming values: Tens
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = False
-    - Tens := (Ones MOD 100) DIV 10 (source line 1195716)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
+    - Tens := (Ones MOD 100) DIV 10 (source line 1401)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: Ones > 0
-- Source: AllObjects.txt:1195727
+- Source: AllObjects.txt:1412
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = True
     - Unresolved incoming values: Ones
@@ -221,21 +221,21 @@ IF condition: Ones > 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (Tens * 10 + Ones) > 0
-- Source: AllObjects.txt:1195730
+- Source: AllObjects.txt:1415
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = False
     - Unresolved incoming values: Tens, Ones
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False -> IF (Tens >= 2) = False
     - Unresolved incoming values: Tens, Ones
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = False -> IF (Tens >= 2) = False
-    - Tens := (Ones MOD 100) DIV 10 (source line 1195716)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
-    - Ones := Ones MOD 10 (source line 1195717)
-      - Depends on Ones assigned Ones MOD 10 at line 1195717
+    - Tens := (Ones MOD 100) DIV 10 (source line 1401)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
+    - Ones := Ones MOD 10 (source line 1402)
+      - Depends on Ones assigned Ones MOD 10 at line 1402
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: PrintExponent AND (Exponent > 1)
-- Source: AllObjects.txt:1195732
+- Source: AllObjects.txt:1417
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = True -> IF (Ones > 0) = True
     - Unresolved incoming values: PrintExponent, Exponent
@@ -247,17 +247,17 @@ IF condition: PrintExponent AND (Exponent > 1)
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: No <> 0
-- Source: AllObjects.txt:1195738
+- Source: AllObjects.txt:1423
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = True
     - Unresolved incoming values: No
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = True -> IF (Ones > 0) = True -> IF (PrintExponent AND (Exponent > 1)) = True
-    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1195734)
-      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1195734
+    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1419)
+      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1419
       - Upstream Hundreds has no tracked assignment on this path
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False -> IF (Tens >= 2) = True -> IF (Ones > 0) = True -> IF (PrintExponent AND (Exponent > 1)) = True
-    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1195734)
-      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1195734
+    - No := No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) (source line 1419)
+      - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1419
       - Upstream Hundreds has no tracked assignment on this path
   - 22 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

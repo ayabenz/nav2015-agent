@@ -72,14 +72,14 @@
 ### Page 490.SetAccSchedName
 
 IF condition: AccSchedName.GET(NewCurrentSchedName)
-- Source: AllObjects.txt:3135700
+- Source: AllObjects.txt:675
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - NewCurrentSchedName := NewAccSchedName (source line 3135699)
+    - NewCurrentSchedName := NewAccSchedName (source line 674)
       - Upstream NewAccSchedName has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AccSchedName."Default Column Layout" <> ''
-- Source: AllObjects.txt:3135701
+- Source: AllObjects.txt:676
 - Table field references:
   - AccSchedName -> Table 84 (Acc. Schedule Name).Default Column Layout [Field 3, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated

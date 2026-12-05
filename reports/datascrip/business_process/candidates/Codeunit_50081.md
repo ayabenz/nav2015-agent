@@ -51,13 +51,13 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982671` — `SalesLine.SETRANGE(SalesLine."Document Type",SalesHeader."Document Type");`
+  - Evidence: `AllObjects.txt:113` — `SalesLine.SETRANGE(SalesLine."Document Type",SalesHeader."Document Type");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982672` — `SalesLine.SETRANGE(SalesLine."Document No.",SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:114` — `SalesLine.SETRANGE(SalesLine."Document No.",SalesHeader."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982673` — `SalesLine.SETRANGE(SalesLine.Type,SalesLine.Type::Item);`
+  - Evidence: `AllObjects.txt:115` — `SalesLine.SETRANGE(SalesLine.Type,SalesLine.Type::Item);`
 - **record_lookup** — IF (SalesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982675-2982679` — `REPEAT
+  - Evidence: `AllObjects.txt:117-121` — `REPEAT
          IF Location.GET(SalesLine."Location Code") AND (Location."Directed Put-away and Pick"=FALSE) AND
           (SalesLine."Qty. to Ship">0) THEN BEGIN
            IF item.GET(SalesLine."No.") AND (item."Item Tracking Code"<>'')THEN BEGIN
@@ -87,7 +87,7 @@
                  CONFIRM(
                    Text001,FALSE,
                    "Document Type")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2982622` — `EXIT;`
+  - Evidence: `AllObjects.txt:64` — `EXIT;`
 
 ---
 
@@ -110,48 +110,48 @@
 **Source-level effects by branch**
 
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989732` — `SalesLine.RESET;`
+  - Evidence: `AllObjects.txt:76` — `SalesLine.RESET;`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989733` — `SalesLine.SETRANGE("Document No.", SalesHeader."No.");`
+  - Evidence: `AllObjects.txt:77` — `SalesLine.SETRANGE("Document No.", SalesHeader."No.");`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989734` — `SalesLine.SETRANGE("Document Type", SalesHeader."Document Type");`
+  - Evidence: `AllObjects.txt:78` — `SalesLine.SETRANGE("Document Type", SalesHeader."Document Type");`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989735` — `SalesLine.SETRANGE(Type, SalesLine.Type::Item);`
+  - Evidence: `AllObjects.txt:79` — `SalesLine.SETRANGE(Type, SalesLine.Type::Item);`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (CreateWhseShipment) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989738` — `SalesLine.SETFILTER("Qty. To Whse. Shipment", '>%1', 0)`
+  - Evidence: `AllObjects.txt:82` — `SalesLine.SETFILTER("Qty. To Whse. Shipment", '>%1', 0)`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (CreateWhseShipment) ELSE → IF (SalesHeader."Document Type" = SalesHeader."Document Type"::Order) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989741` — `SalesLine.SETFILTER("Qty. to Ship", '<>%1', 0)`
+  - Evidence: `AllObjects.txt:85` — `SalesLine.SETFILTER("Qty. to Ship", '<>%1', 0)`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (CreateWhseShipment) ELSE → IF (SalesHeader."Document Type" = SalesHeader."Document Type"::Order) ELSE → IF (SalesHeader."Document Type" = SalesHeader."Document Type"::"Return Order") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989743` — `SalesLine.SETFILTER("Return Qty. to Receive", '<>%1', 0);`
+  - Evidence: `AllObjects.txt:87` — `SalesLine.SETFILTER("Return Qty. to Receive", '<>%1', 0);`
 - **exit** — IF ((SalesHeader."No." <> '')) THEN → IF (NOT SalesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989748` — `EXIT;`
+  - Evidence: `AllObjects.txt:92` — `EXIT;`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989750` — `tblStocktake.RESET;`
+  - Evidence: `AllObjects.txt:94` — `tblStocktake.RESET;`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989751` — `tblStocktake.SETFILTER("Start Date", '<=%1', CURRENTDATETIME);`
+  - Evidence: `AllObjects.txt:95` — `tblStocktake.SETFILTER("Start Date", '<=%1', CURRENTDATETIME);`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989752` — `tblStocktake.SETFILTER("End Date", '>=%1', CURRENTDATETIME);`
+  - Evidence: `AllObjects.txt:96` — `tblStocktake.SETFILTER("End Date", '>=%1', CURRENTDATETIME);`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order, SalesHeader."Document Type"::Invoice]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989754` — `tblStocktake.SETFILTER("Jenis Transaksi", 'OUT|ALL')`
+  - Evidence: `AllObjects.txt:98` — `tblStocktake.SETFILTER("Jenis Transaksi", 'OUT|ALL')`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order, SalesHeader."Document Type"::Invoice]) ELSE → IF (SalesHeader."Document Type" IN [SalesHeader."Document Type"::"Credit Memo", SalesHeader."Document Type"::"Return Order"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989756` — `tblStocktake.SETFILTER("Jenis Transaksi", 'IN|ALL');`
+  - Evidence: `AllObjects.txt:100` — `tblStocktake.SETFILTER("Jenis Transaksi", 'IN|ALL');`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (tblStocktake.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989759-2989760` — `REPEAT
+  - Evidence: `AllObjects.txt:103-104` — `REPEAT
             SalesLine.SETRANGE("Item Category Code");`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989761` — `SalesLine.SETRANGE("Product Group Code");`
+  - Evidence: `AllObjects.txt:105` — `SalesLine.SETRANGE("Product Group Code");`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989762` — `SalesLine.SETRANGE("No.");`
+  - Evidence: `AllObjects.txt:106` — `SalesLine.SETRANGE("No.");`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989764` — `SalesLine.SETFILTER("Location Code", tblStocktake."Location Code");`
+  - Evidence: `AllObjects.txt:108` — `SalesLine.SETFILTER("Location Code", tblStocktake."Location Code");`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (SalesLine.FINDFIRST AND ((tblStocktake."Item Category Code" <> '') OR (tblStocktake."Product Group Code" <> '') OR (tblStocktake."Item No." <> ''))) THEN → IF ((tblStocktake."Block Type" = tblStocktake."Block Type"::"Item Category") AND (tblStocktake."Item Category Code" <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989768` — `SalesLine.SETFILTER("Item Category Code", tblStocktake."Item Category Code")`
+  - Evidence: `AllObjects.txt:112` — `SalesLine.SETFILTER("Item Category Code", tblStocktake."Item Category Code")`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (SalesLine.FINDFIRST AND ((tblStocktake."Item Category Code" <> '') OR (tblStocktake."Product Group Code" <> '') OR (tblStocktake."Item No." <> ''))) THEN → IF ((tblStocktake."Block Type" = tblStocktake."Block Type"::"Item Category") AND (tblStocktake."Item Category Code" <> '')) ELSE → IF ((tblStocktake."Block Type" = tblStocktake."Block Type"::"Product Group") AND (tblStocktake."Product Group Code" <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989770` — `SalesLine.SETFILTER("Product Group Code", tblStocktake."Product Group Code")`
+  - Evidence: `AllObjects.txt:114` — `SalesLine.SETFILTER("Product Group Code", tblStocktake."Product Group Code")`
 - **record_filter** — IF ((SalesHeader."No." <> '')) THEN → IF (SalesLine.FINDFIRST AND ((tblStocktake."Item Category Code" <> '') OR (tblStocktake."Product Group Code" <> '') OR (tblStocktake."Item No." <> ''))) THEN → IF ((tblStocktake."Block Type" = tblStocktake."Block Type"::"Item Category") AND (tblStocktake."Item Category Code" <> '')) ELSE → IF ((tblStocktake."Block Type" = tblStocktake."Block Type"::"Product Group") AND (tblStocktake."Product Group Code" <> '')) ELSE → IF ((tblStocktake."Block Type" = tblStocktake."Block Type"::Item) AND (tblStocktake."Item No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989772` — `SalesLine.SETFILTER("No.", tblStocktake."Item No.");`
+  - Evidence: `AllObjects.txt:116` — `SalesLine.SETFILTER("No.", tblStocktake."Item No.");`
 - **error** — IF ((SalesHeader."No." <> '')) THEN → IF (SalesLine.FINDFIRST AND ((tblStocktake."Item Category Code" <> '') OR (tblStocktake."Product Group Code" <> '') OR (tblStocktake."Item No." <> ''))) THEN → IF (SalesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2989774` — `ERROR(Text001, FORMAT(SalesLine."No."));`
+  - Evidence: `AllObjects.txt:118` — `ERROR(Text001, FORMAT(SalesLine."No."));`
 
 ---
 
@@ -160,7 +160,7 @@
 ### Codeunit 50081.AddLotNo
 
 IF condition: SalesLine.FINDFIRST
-- Source: AllObjects.txt:2982674
+- Source: AllObjects.txt:116
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -168,12 +168,12 @@ IF condition: SalesLine.FINDFIRST
 ### Codeunit 50081.Code
 
 CASE condition: "Document Type"
-- Source: AllObjects.txt:2982604
+- Source: AllObjects.txt:46
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT                  CONFIRM(                    Text001,FALSE,                    "Document Type")
-- Source: AllObjects.txt:2982617
+- Source: AllObjects.txt:59
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: CASE "Document Type" unmatched
     - Unresolved incoming values: Text001
@@ -182,7 +182,7 @@ IF condition: NOT                  CONFIRM(                    Text001,FALSE,   
 ### Codeunit 50107.BlockStocktakeSalesHeader
 
 IF condition: (SalesHeader."No." <> '')
-- Source: AllObjects.txt:2989730
+- Source: AllObjects.txt:74
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).No. [Field 3, Code20]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -190,14 +190,14 @@ IF condition: (SalesHeader."No." <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: CreateWhseShipment
-- Source: AllObjects.txt:2989737
+- Source: AllObjects.txt:81
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF ((SalesHeader."No." <> '')) = True
     - Unresolved incoming values: CreateWhseShipment
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesHeader."Document Type" = SalesHeader."Document Type"::Order
-- Source: AllObjects.txt:2989740
+- Source: AllObjects.txt:84
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -207,7 +207,7 @@ IF condition: SalesHeader."Document Type" = SalesHeader."Document Type"::Order
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesHeader."Document Type" = SalesHeader."Document Type"::"Return Order"
-- Source: AllObjects.txt:2989742
+- Source: AllObjects.txt:86
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
 - Option member: Document Type::Return Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -217,7 +217,7 @@ IF condition: SalesHeader."Document Type" = SalesHeader."Document Type"::"Return
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: NOT SalesLine.FINDFIRST
-- Source: AllObjects.txt:2989748
+- Source: AllObjects.txt:92
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((SalesHeader."No." <> '')) = True -> IF (CreateWhseShipment) = True
     - Unresolved incoming values: SalesLine.FINDFIRST
@@ -229,7 +229,7 @@ IF condition: NOT SalesLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order, SalesHeader."Document Type"::Invoice]
-- Source: AllObjects.txt:2989753
+- Source: AllObjects.txt:97
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
 - Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -245,7 +245,7 @@ IF condition: SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesHeader."Document Type" IN [SalesHeader."Document Type"::"Credit Memo", SalesHeader."Document Type"::"Return Order"]
-- Source: AllObjects.txt:2989755
+- Source: AllObjects.txt:99
 - Table field references:
   - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
 - Option member: Document Type::Credit Memo - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
@@ -261,7 +261,7 @@ IF condition: SalesHeader."Document Type" IN [SalesHeader."Document Type"::"Cred
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: tblStocktake.FINDFIRST
-- Source: AllObjects.txt:2989758
+- Source: AllObjects.txt:102
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF ((SalesHeader."No." <> '')) = True -> IF (CreateWhseShipment) = True -> IF (NOT SalesLine.FINDFIRST) = True -> IF (SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order, SalesHeader."Document Type"::In…) = True
     - Unresolved incoming values: tblStocktake.FINDFIRST
@@ -273,7 +273,7 @@ IF condition: tblStocktake.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.FINDFIRST AND ((tblStocktake."Item Category Code" <> '') OR (tblStocktake."Product Group Code" <> '') OR (tblStocktake."Item No." <> ''))
-- Source: AllObjects.txt:2989765
+- Source: AllObjects.txt:109
 - Table field references:
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Item Category Code [Field 1, Text250]
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Product Group Code [Field 2, Text250]
@@ -289,7 +289,7 @@ IF condition: SalesLine.FINDFIRST AND ((tblStocktake."Item Category Code" <> '')
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (tblStocktake."Block Type" = tblStocktake."Block Type"::"Item Category") AND (tblStocktake."Item Category Code" <> '')
-- Source: AllObjects.txt:2989767
+- Source: AllObjects.txt:111
 - Table field references:
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Block Type [Field 11, Option]
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Item Category Code [Field 1, Text250]
@@ -305,7 +305,7 @@ IF condition: (tblStocktake."Block Type" = tblStocktake."Block Type"::"Item Cate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (tblStocktake."Block Type" = tblStocktake."Block Type"::"Product Group") AND (tblStocktake."Product Group Code" <> '')
-- Source: AllObjects.txt:2989769
+- Source: AllObjects.txt:113
 - Table field references:
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Block Type [Field 11, Option]
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Product Group Code [Field 2, Text250]
@@ -321,7 +321,7 @@ IF condition: (tblStocktake."Block Type" = tblStocktake."Block Type"::"Product G
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (tblStocktake."Block Type" = tblStocktake."Block Type"::Item) AND (tblStocktake."Item No." <> '')
-- Source: AllObjects.txt:2989771
+- Source: AllObjects.txt:115
 - Table field references:
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Block Type [Field 11, Option]
   - tblStocktake -> Table 50063 (Setting Blocked Stocktake).Item No. [Field 3, Text250]
@@ -337,7 +337,7 @@ IF condition: (tblStocktake."Block Type" = tblStocktake."Block Type"::Item) AND 
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: SalesLine.FINDFIRST
-- Source: AllObjects.txt:2989773
+- Source: AllObjects.txt:117
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CreateWhseShipment) = True -> IF (NOT SalesLine.FINDFIRST) = True -> IF (SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order, SalesHeader."Document Type"::In…) = True -> IF (tblStocktake.FINDFIRST) = True -> IF (SalesLine.FINDFIRST AND ((tblStocktake."Item Category Code" <> '') OR (tblStocktake."Product Group …) = True -> IF ((tblStocktake."Block Type" = tblStocktake."Block Type"::"Item Category") AND (tblStocktake."Item Ca…) = True
     - Unresolved incoming values: SalesLine.FINDFIRST

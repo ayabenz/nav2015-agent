@@ -43,7 +43,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2103742-2103745` — `WITH "Item Ledger Entry" DO
+  - Evidence: `AllObjects.txt:396-399` — `WITH "Item Ledger Entry" DO
         EXIT(
           (QtyOnHand + RcdIncreases - ShipDecreases) <>
           (InvoicedQty + InvIncreases - InvDecreases));`
@@ -62,9 +62,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (AverageQty <= 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894302` — `EXIT(FALSE);`
+  - Evidence: `AllObjects.txt:242` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894304` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:244` — `EXIT(TRUE);`
 
 ---
 
@@ -80,9 +80,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Actual) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894338` — `EXIT("Cost Amount (Actual)");`
+  - Evidence: `AllObjects.txt:278` — `EXIT("Cost Amount (Actual)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894341` — `EXIT("Cost Amount (Expected)");`
+  - Evidence: `AllObjects.txt:281` — `EXIT("Cost Amount (Expected)");`
 
 ---
 
@@ -98,9 +98,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Actual) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894353` — `EXIT("Cost Amount (Actual) (ACY)");`
+  - Evidence: `AllObjects.txt:293` — `EXIT("Cost Amount (Actual) (ACY)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894356` — `EXIT("Cost Amount (Expected) (ACY)");`
+  - Evidence: `AllObjects.txt:296` — `EXIT("Cost Amount (Expected) (ACY)");`
 
 ---
 
@@ -116,7 +116,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894326` — `EXIT("Item Ledger Entry Quantity");`
+  - Evidence: `AllObjects.txt:266` — `EXIT("Item Ledger Entry Quantity");`
 
 ---
 
@@ -138,18 +138,18 @@
 **Source-level effects by branch**
 
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894365-2894366` — `WITH OpenValueEntry DO BEGIN
+  - Evidence: `AllObjects.txt:305-306` — `WITH OpenValueEntry DO BEGIN
         OpenItemLedgEntry.SETCURRENTKEY("Item No.",Open,"Variant Code",Positive);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894367` — `OpenItemLedgEntry.SETRANGE("Item No.",Item."No.");`
+  - Evidence: `AllObjects.txt:307` — `OpenItemLedgEntry.SETRANGE("Item No.",Item."No.");`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894368` — `OpenItemLedgEntry.SETRANGE(Open,TRUE);`
+  - Evidence: `AllObjects.txt:308` — `OpenItemLedgEntry.SETRANGE(Open,TRUE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894369` — `OpenItemLedgEntry.SETRANGE(Positive,FALSE);`
+  - Evidence: `AllObjects.txt:309` — `OpenItemLedgEntry.SETRANGE(Positive,FALSE);`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894370` — `OpenItemLedgEntry.SETFILTER("Location Code",Item.GETFILTER("Location Filter"));`
+  - Evidence: `AllObjects.txt:310` — `OpenItemLedgEntry.SETFILTER("Location Code",Item.GETFILTER("Location Filter"));`
 - **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894371` — `OpenItemLedgEntry.SETFILTER("Variant Code",Item.GETFILTER("Variant Filter"));`
+  - Evidence: `AllObjects.txt:311` — `OpenItemLedgEntry.SETFILTER("Variant Code",Item.GETFILTER("Variant Filter"));`
 
 ---
 
@@ -171,7 +171,7 @@
 **Source-level effects by branch**
 
 - **record_lookup** — IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894417` — `GLSetup.GET;`
+  - Evidence: `AllObjects.txt:357` — `GLSetup.GET;`
 
 ---
 
@@ -180,62 +180,62 @@
 ### Codeunit 5804.CalculateAverageCost
 
 IF condition: CalledFromAdjustment
-- Source: AllObjects.txt:2894284
+- Source: AllObjects.txt:224
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: CalledFromAdjustment
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AverageQty <> 0
-- Source: AllObjects.txt:2894288
+- Source: AllObjects.txt:228
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CalledFromAdjustment) = True
-    - AverageQty := AverageQty + CalculateQuantity(Item) (source line 2894286)
-      - Depends on AverageQty assigned AverageQty + CalculateQuantity(Item) at line 2894286
+    - AverageQty := AverageQty + CalculateQuantity(Item) (source line 226)
+      - Depends on AverageQty assigned AverageQty + CalculateQuantity(Item) at line 226
       - Upstream Item has no tracked assignment on this path
   - Incoming path 2: IF (CalledFromAdjustment) = False
-    - AverageQty := AverageQty + CalculateQuantity(Item) (source line 2894286)
-      - Depends on AverageQty assigned AverageQty + CalculateQuantity(Item) at line 2894286
+    - AverageQty := AverageQty + CalculateQuantity(Item) (source line 226)
+      - Depends on AverageQty assigned AverageQty + CalculateQuantity(Item) at line 226
       - Upstream Item has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AverageCost < 0
-- Source: AllObjects.txt:2894290
+- Source: AllObjects.txt:230
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CalledFromAdjustment) = True -> IF (AverageQty <> 0) = True
-    - AverageCost := (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty (source line 2894289)
-      - Depends on AverageCost assigned (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty at line 2894289
+    - AverageCost := (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty (source line 229)
+      - Depends on AverageCost assigned (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty at line 229
       - Upstream Item has no tracked assignment on this path
   - Incoming path 2: IF (CalledFromAdjustment) = False -> IF (AverageQty <> 0) = True
-    - AverageCost := (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty (source line 2894289)
-      - Depends on AverageCost assigned (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty at line 2894289
+    - AverageCost := (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty (source line 229)
+      - Depends on AverageCost assigned (AverageCost + CalculateCostAmt(Item,TRUE) + CalculateCostAmt(Item,FALSE)) / AverageQty at line 229
       - Upstream Item has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: (GLSetup."Additional Reporting Currency" = '') OR (AverageCostACY < 0)
-- Source: AllObjects.txt:2894295
+- Source: AllObjects.txt:235
 - Table field references:
   - GLSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CalledFromAdjustment) = True -> IF (AverageQty <> 0) = True -> IF (AverageCost < 0) = True
-    - AverageCostACY := (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty (source line 2894293)
-      - Depends on AverageCostACY assigned (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty at line 2894293
+    - AverageCostACY := (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty (source line 233)
+      - Depends on AverageCostACY assigned (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty at line 233
       - Upstream Item has no tracked assignment on this path
     - Unresolved incoming values: GLSetup."Additional Reporting Currency"
   - Incoming path 2: IF (CalledFromAdjustment) = False -> IF (AverageQty <> 0) = True -> IF (AverageCost < 0) = True
-    - AverageCostACY := (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty (source line 2894293)
-      - Depends on AverageCostACY assigned (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty at line 2894293
+    - AverageCostACY := (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty (source line 233)
+      - Depends on AverageCostACY assigned (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty at line 233
       - Upstream Item has no tracked assignment on this path
     - Unresolved incoming values: GLSetup."Additional Reporting Currency"
   - Incoming path 3: IF (CalledFromAdjustment) = True -> IF (AverageQty <> 0) = True -> IF (AverageCost < 0) = False
-    - AverageCostACY := (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty (source line 2894293)
-      - Depends on AverageCostACY assigned (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty at line 2894293
+    - AverageCostACY := (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty (source line 233)
+      - Depends on AverageCostACY assigned (AverageCostACY + CalculateCostAmtACY(Item,TRUE) + CalculateCostAmtACY(Item,FALSE)) / AverageQty at line 233
       - Upstream Item has no tracked assignment on this path
     - Unresolved incoming values: GLSetup."Additional Reporting Currency"
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AverageQty <= 0
-- Source: AllObjects.txt:2894301
+- Source: AllObjects.txt:241
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (CalledFromAdjustment) = True -> IF (AverageQty <> 0) = True -> IF (AverageCost < 0) = True -> IF ((GLSetup."Additional Reporting Currency" = '') OR (AverageCostACY < 0)) = True
     - Unresolved incoming values: AverageQty
@@ -249,7 +249,7 @@ IF condition: AverageQty <= 0
 ### Codeunit 5804.CalculateCostAmt
 
 IF condition: Actual
-- Source: AllObjects.txt:2894336
+- Source: AllObjects.txt:276
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Actual
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -257,7 +257,7 @@ IF condition: Actual
 ### Codeunit 5804.CalculateCostAmtACY
 
 IF condition: Actual
-- Source: AllObjects.txt:2894351
+- Source: AllObjects.txt:291
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Actual
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -265,12 +265,12 @@ IF condition: Actual
 ### Codeunit 5804.ExcludeOpenOutbndCosts
 
 IF condition: OpenItemLedgEntry.FIND('-')
-- Source: AllObjects.txt:2894373
+- Source: AllObjects.txt:313
 - Assignment provenance: path_specific; symbolic only, not evaluated
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: FIND('-')
-- Source: AllObjects.txt:2894376
+- Source: AllObjects.txt:316
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (OpenItemLedgEntry.FIND('-')) = True
   - Incoming path 2: IF (OpenItemLedgEntry.FIND('-')) = False
@@ -279,7 +279,7 @@ IF condition: FIND('-')
 ### Codeunit 5804.GetGLSetup
 
 IF condition: NOT GLSetupRead
-- Source: AllObjects.txt:2894416
+- Source: AllObjects.txt:356
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: GLSetupRead
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

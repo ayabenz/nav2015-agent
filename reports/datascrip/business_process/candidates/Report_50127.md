@@ -41,7 +41,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2119190` — `EXIT(TRUE);`
+  - Evidence: `AllObjects.txt:368` — `EXIT(TRUE);`
 
 ---
 
@@ -57,9 +57,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Actual) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2119202` — `EXIT("Invoiced Quantity")`
+  - Evidence: `AllObjects.txt:380` — `EXIT("Invoiced Quantity")`
 - **exit** — IF (Actual) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2119203` — `EXIT("Item Ledger Entry Quantity");`
+  - Evidence: `AllObjects.txt:381` — `EXIT("Item Ledger Entry Quantity");`
 
 ---
 
@@ -75,7 +75,7 @@
 **Source-level effects by branch**
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2119157-2119160` — `WITH "Item Ledger Entry" DO
+  - Evidence: `AllObjects.txt:335-338` — `WITH "Item Ledger Entry" DO
         EXIT(
           (QtyOnHand + RcdIncreases - ShipDecreases) <>
           (InvoicedQty + InvIncreases - InvDecreases));`
@@ -105,9 +105,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Actual) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894338` — `EXIT("Cost Amount (Actual)");`
+  - Evidence: `AllObjects.txt:278` — `EXIT("Cost Amount (Actual)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894341` — `EXIT("Cost Amount (Expected)");`
+  - Evidence: `AllObjects.txt:281` — `EXIT("Cost Amount (Expected)");`
 
 ---
 
@@ -123,9 +123,9 @@
 **Source-level effects by branch**
 
 - **exit** — IF (Actual) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894353` — `EXIT("Cost Amount (Actual) (ACY)");`
+  - Evidence: `AllObjects.txt:293` — `EXIT("Cost Amount (Actual) (ACY)");`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2894356` — `EXIT("Cost Amount (Expected) (ACY)");`
+  - Evidence: `AllObjects.txt:296` — `EXIT("Cost Amount (Expected) (ACY)");`
 
 ---
 
@@ -145,56 +145,56 @@
 ### Report 50127.CalculateAverageCost
 
 IF condition: QtyItem = 0
-- Source: AllObjects.txt:2119173
+- Source: AllObjects.txt:351
 - Assignment provenance: path_specific; symbolic only, not evaluated
-    - QtyItem := CalculateQuantity(Item, FALSE) (source line 2119172)
+    - QtyItem := CalculateQuantity(Item, FALSE) (source line 350)
       - Upstream Item has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyItem <> 0
-- Source: AllObjects.txt:2119176
+- Source: AllObjects.txt:354
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyItem = 0) = True
-    - QtyItem := CalculateQuantity(Item, TRUE) (source line 2119174)
+    - QtyItem := CalculateQuantity(Item, TRUE) (source line 352)
       - Upstream Item has no tracked assignment on this path
   - Incoming path 2: IF (QtyItem = 0) = False
-    - QtyItem := CalculateQuantity(Item, FALSE) (source line 2119172)
+    - QtyItem := CalculateQuantity(Item, FALSE) (source line 350)
       - Upstream Item has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AverageCost = 0
-- Source: AllObjects.txt:2119179
+- Source: AllObjects.txt:357
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyItem = 0) = True -> IF (QtyItem <> 0) = True
-    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem (source line 2119178)
-      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem at line 2119178
+    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem (source line 356)
+      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem at line 356
       - Upstream Item has no tracked assignment on this path
   - Incoming path 2: IF (QtyItem = 0) = False -> IF (QtyItem <> 0) = True
-    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem (source line 2119178)
-      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem at line 2119178
+    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem (source line 356)
+      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem at line 356
       - Upstream Item has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AverageCost < 0
-- Source: AllObjects.txt:2119181
+- Source: AllObjects.txt:359
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyItem = 0) = True -> IF (QtyItem <> 0) = True -> IF (AverageCost = 0) = True
-    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem (source line 2119180)
-      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem at line 2119180
+    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem (source line 358)
+      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem at line 358
       - Upstream Item has no tracked assignment on this path
   - Incoming path 2: IF (QtyItem = 0) = False -> IF (QtyItem <> 0) = True -> IF (AverageCost = 0) = True
-    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem (source line 2119180)
-      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem at line 2119180
+    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem (source line 358)
+      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE)) / QtyItem at line 358
       - Upstream Item has no tracked assignment on this path
   - Incoming path 3: IF (QtyItem = 0) = True -> IF (QtyItem <> 0) = True -> IF (AverageCost = 0) = False
-    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem (source line 2119178)
-      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem at line 2119178
+    - AverageCost := (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem (source line 356)
+      - Depends on AverageCost assigned (AverageCost + ItemCostManagement.CalculateCostAmt(Item,TRUE) + ItemCostManagement.CalculateCostAmt(Item,FALSE)) / QtyItem at line 356
       - Upstream Item has no tracked assignment on this path
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: QtyItem <> 0
-- Source: AllObjects.txt:2119185
+- Source: AllObjects.txt:363
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyItem = 0) = True -> IF (QtyItem <> 0) = True -> IF (AverageCost = 0) = True -> IF (AverageCost < 0) = True
     - Unresolved incoming values: QtyItem
@@ -206,19 +206,19 @@ IF condition: QtyItem <> 0
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: AverageCostACY < 0
-- Source: AllObjects.txt:2119187
+- Source: AllObjects.txt:365
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (QtyItem = 0) = True -> IF (QtyItem <> 0) = True -> IF (AverageCost = 0) = True -> IF (AverageCost < 0) = True -> IF (QtyItem <> 0) = True
-    - AverageCostACY := (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem (source line 2119186)
-      - Depends on AverageCostACY assigned (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem at line 2119186
+    - AverageCostACY := (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem (source line 364)
+      - Depends on AverageCostACY assigned (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem at line 364
       - Upstream Item has no tracked assignment on this path
   - Incoming path 2: IF (QtyItem = 0) = False -> IF (QtyItem <> 0) = True -> IF (AverageCost = 0) = True -> IF (AverageCost < 0) = True -> IF (QtyItem <> 0) = True
-    - AverageCostACY := (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem (source line 2119186)
-      - Depends on AverageCostACY assigned (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem at line 2119186
+    - AverageCostACY := (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem (source line 364)
+      - Depends on AverageCostACY assigned (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem at line 364
       - Upstream Item has no tracked assignment on this path
   - Incoming path 3: IF (QtyItem = 0) = True -> IF (QtyItem <> 0) = True -> IF (AverageCost = 0) = False -> IF (AverageCost < 0) = True -> IF (QtyItem <> 0) = True
-    - AverageCostACY := (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem (source line 2119186)
-      - Depends on AverageCostACY assigned (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem at line 2119186
+    - AverageCostACY := (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem (source line 364)
+      - Depends on AverageCostACY assigned (AverageCostACY + ItemCostManagement.CalculateCostAmtACY(Item,TRUE) + ItemCostManagement.CalculateCostAmtACY(Item,FALSE)) / QtyItem at line 364
       - Upstream Item has no tracked assignment on this path
   - 17 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -226,7 +226,7 @@ IF condition: AverageCostACY < 0
 ### Report 50127.CalculateQuantity
 
 IF condition: Actual
-- Source: AllObjects.txt:2119201
+- Source: AllObjects.txt:379
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Actual
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -234,7 +234,7 @@ IF condition: Actual
 ### Report 50127.SetFilters
 
 IF condition: Actual
-- Source: AllObjects.txt:2119213
+- Source: AllObjects.txt:391
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Actual
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -242,7 +242,7 @@ IF condition: Actual
 ### Codeunit 5804.CalculateCostAmt
 
 IF condition: Actual
-- Source: AllObjects.txt:2894336
+- Source: AllObjects.txt:276
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Actual
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
@@ -250,7 +250,7 @@ IF condition: Actual
 ### Codeunit 5804.CalculateCostAmtACY
 
 IF condition: Actual
-- Source: AllObjects.txt:2894351
+- Source: AllObjects.txt:291
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Actual
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).

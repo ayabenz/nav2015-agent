@@ -50,7 +50,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2560044` — `GLE.INSERT;`
+  - Evidence: `AllObjects.txt:1257` — `GLE.INSERT;`
 
 ---
 
@@ -66,7 +66,7 @@
 **Source-level effects by branch**
 
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
-  - Evidence: `AllObjects.txt:2560057` — `GLE.INSERT;`
+  - Evidence: `AllObjects.txt:1270` — `GLE.INSERT;`
 
 ---
 
@@ -75,7 +75,7 @@
 ### Report 50384.AddFromBALE
 
 IF condition: BankAccountLedgerEntry."Posting Date" = EndDate
-- Source: AllObjects.txt:2560062
+- Source: AllObjects.txt:1275
 - Table field references:
   - BankAccountLedgerEntry -> Table 271 (Bank Account Ledger Entry).Posting Date [Field 4, Date]
 - Assignment provenance: path_specific; symbolic only, not evaluated
@@ -83,21 +83,21 @@ IF condition: BankAccountLedgerEntry."Posting Date" = EndDate
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: isPemasukan
-- Source: AllObjects.txt:2560064
+- Source: AllObjects.txt:1277
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (BankAccountLedgerEntry."Posting Date" = EndDate) = True
     - Unresolved incoming values: isPemasukan
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: isPemasukan
-- Source: AllObjects.txt:2560074
+- Source: AllObjects.txt:1287
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (BankAccountLedgerEntry."Posting Date" = EndDate) = False
     - Unresolved incoming values: isPemasukan
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 IF condition: "Show Detail Transaksi"
-- Source: AllObjects.txt:2560083
+- Source: AllObjects.txt:1296
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (BankAccountLedgerEntry."Posting Date" = EndDate) = True -> IF (isPemasukan) = True
   - Incoming path 2: IF (BankAccountLedgerEntry."Posting Date" = EndDate) = True -> IF (isPemasukan) = False

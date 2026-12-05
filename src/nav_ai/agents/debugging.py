@@ -48,7 +48,9 @@ class DebuggingAgent:
             context,
         )
         has_evidence = any(
-            envelope.get("status") != "error" and envelope.get("result")
+            envelope.get("status") != "error"
+            and isinstance(envelope.get("result"), dict)
+            and bool(envelope["result"].get("evidence"))
             for envelope in investigation.evidence
         )
         status = "investigated" if has_evidence else "inconclusive"

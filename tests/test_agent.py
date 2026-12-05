@@ -4,7 +4,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from nav_ai.agent import answer_question
+from nav_ai.agent import answer_question, main
 
 
 def _indexes(root):
@@ -109,3 +109,16 @@ def test_nav_agent_question_benchmark(tmp_path):
             assert expected in serialized, case["question"]
         else:
             assert result["evidence"] == [], case["question"]
+
+
+
+def test_agent_interactive_read_only_session(tmp_path, monkeypatch, capsys):
+    root = _indexes(tmp_path)
+    prompts = iter(["Cari PostItemJnlLine", "exit"])
+    monkeypatch.setattr("builtins.input", lambda _: next(prompts))
+    exit_code = main(["--company", "demo", "--data-dir", str(root), "--interactive", "--json"])
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert "NAV Agent ready for demo" in output
+    assert '"intent": "symbol_search"' in output
+    assert '"runtime_executed": false' in output

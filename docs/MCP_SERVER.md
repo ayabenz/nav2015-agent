@@ -5,7 +5,7 @@
 The MCP server exposes the versioned, provider-neutral NAV Agent tool contract through the Model Context Protocol. It is a thin local transport adapter and contains no analyzer logic or provider-specific orchestration.
 
 - Module: nav_ai.mcp_server
-- Executable: nav-ai-mcp
+- Launch command: python -m nav_ai.mcp_server
 - Server name: nav2015-agent
 - Transport: stdio
 - Tools: nine tools from Agent Tool Contract v1.0.0
@@ -13,16 +13,11 @@ The MCP server exposes the versioned, provider-neutral NAV Agent tool contract t
 
 ## Install and run
 
-Install the MCP extra:
+Install the core project and MCP SDK:
 
 ```bash
-python -m pip install -e ".[mcp]"
-nav-ai-mcp
-```
-
-Or run the module:
-
-```bash
+python -m pip install -e .
+python -m pip install -r requirements-mcp.txt
 python -m nav_ai.mcp_server
 ```
 

@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "Repository path to NAV TXT/ZIP source"
-        required: true
-        default: "data/input/datascrip/datascrip.zip"
+        description: "Source-object cache directory (normally supplied automatically)"
+        required: false
+        default: ".cache/nav-source-objects/objects"
         type: string
       output:
         description: "Repository directory for extracted objects"
@@ -47,10 +47,14 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Restore verified source-object cache
+        id: source_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+
       - name: Validate inputs
         id: inputs
         env:
-          SOURCE: ${{ inputs.source || 'data/input/datascrip/datascrip.zip' }}
+          SOURCE: ${{ inputs.source || format('{0}/objects', steps.source_cache.outputs.cache-dir) }}
           OUTPUT: ${{ inputs.output || 'reports/datascrip/item_journals' }}
           OBJECTS: ${{ inputs.objects || 'Page:40 Page:392 Page:393 Page:519 Page:1327 Page:201 Page:900 Page:5900 Page:5906 Page:5768 Page:5769 Page:5770 Page:99000831 Page:99000914 Page:7324 Page:7365 Page:7319 Page:50066 Page:50076 Page:50077 Codeunit:22 Codeunit:23 Codeunit:241 Codeunit:242 Codeunit:243 Codeunit:244 Codeunit:900 Codeunit:901 Codeunit:1001 Codeunit:1012 Codeunit:1013 Codeunit:1021 Codeunit:1022 Codeunit:1023 Codeunit:1024 Codeunit:5407 Codeunit:5814 Codeunit:5815 Codeunit:5816 Codeunit:5817 Codeunit:5818 Codeunit:5819 Codeunit:5895 Codeunit:5980 Codeunit:5981 Codeunit:5982 Codeunit:5987 Codeunit:7301 Codeunit:7302 Codeunit:7303 Codeunit:7304 Codeunit:7306 Codeunit:7307 Codeunit:7324 Report:722 Report:900 Report:6001 Report:6004 Report:6005 Report:7315 Report:8613 Table:83 Table:210 Table:900 Table:901 Table:7311' }}
         run: |
@@ -60,8 +64,8 @@ jobs:
           source = Path(os.environ["SOURCE"])
           output = Path(os.environ["OUTPUT"])
           objects = os.environ["OBJECTS"].split()
-          if not source.is_file() or source.suffix.lower() not in {".zip", ".txt"}:
-              raise SystemExit(f"Invalid source file: {source}")
+          if not source.is_dir() or not (source.parent / "manifest.json").is_file():
+              raise SystemExit(f"Invalid source-object cache directory: {source}")
           if output.is_absolute() or ".." in output.parts or not str(output).strip():
               raise SystemExit(f"Unsafe output directory: {output}")
           if not objects or any(not re.fullmatch(r"[A-Za-z]+:\d+", item) for item in objects):
@@ -82,7 +86,7 @@ jobs:
       - name: Discover and export all Codeunit 50107 callers
         run: |
           python scripts/export_nav_callers.py \
-            --input data/input/datascrip/datascrip.zip \
+            --input "${{ steps.source_cache.outputs.cache-dir }}/objects" \
             --output reports/datascrip/stocktake_entrypoints_callers
 
       - name: Discover and export all Codeunit 90 callers

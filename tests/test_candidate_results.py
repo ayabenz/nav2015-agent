@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import json
+
+from nav_ai.candidate_results import get_candidate_result, list_candidate_results
+from nav_ai.agent_contract import call_tool, list_tools
+
+
+def _candidate_store(tmp_path):
+    root = tmp_path / "business_process"
+    reports = root / "candidates"
+    reports.mkdir(parents=True)
+    (reports / "Codeunit_80.md").write_text("# Candidate: Codeunit 80\n\nEvidence.", encoding="utf-8")
+    manifest = {
+        "schema_version": 1,
+        "global_analysis_fingerprint": "global-abc",
+        "analysis_fingerprint": "analysis-def",
+        "source_sha": "source-123",
+        "total_candidate_count": 2,
+        "completed_candidate_count": 1,
+        "remaining_candidate_count": 1,
+        "last_updated_run_id": "run-42",
+        "candidates": {
+            "Codeunit 80": {
+                "candidate_id": "Codeunit 80",
+                "candidate_index": 4,
+                "status": "completed",
+                "trace_status": "generated",
+                "procedure_count": 12,
+                "truncated": False,
+                "global_analysis_fingerprint": "global-abc",
+                "analysis_fingerprint": "analysis-def",
+                "completed_run_id": "run-42",
+                "source_sha": "source-123",
+                "report": "candidates/Codeunit_80.md",
+            }
+        },
+    }
+    (root / "candidate_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return root
+
+
+def test_list_candidate_results_reads_manifest_without_reanalysis(tmp_path):
+    root = _candidate_store(tmp_path)
+    result = list_candidate_results(root)
+    assert result["candidate_count_in_manifest"] == 1
+    assert result["completed_candidate_count"] == 1
+    assert result["remaining_candidate_count"] == 1
+    assert result["global_analysis_fingerprint"] == "global-abc"
+    assert result["candidates"][0]["report_available"] is True
+    assert result["read_only"] is True
+
+
+def test_get_candidate_result_returns_persisted_report_and_provenance(tmp_path):
+    root = _candidate_store(tmp_path)
+    result = get_candidate_result("codeunit 80", root)
+    assert result["candidate_id"] == "Codeunit 80"
+    assert result["report_status"] == "available"
+    assert "# Candidate: Codeunit 80" in result["report_markdown"]
+    assert result["global_analysis_fingerprint"] == "global-abc"
+    assert result["source_sha"] == "source-123"
+    assert result["read_only"] is True
+
+
+def test_candidate_result_contract_exposes_two_additive_tools(tmp_path):
+    root = _candidate_store(tmp_path)
+    tools = {item["name"] for item in list_tools()}
+    assert {"list_candidate_results", "get_candidate_result"} <= tools
+
+    listed = call_tool("list_candidate_results", {"results_dir": str(root)})
+    assert listed["status"] == "success"
+    assert listed["contract_version"] == "1.1.0"
+    assert listed["result"]["candidate_count_in_manifest"] == 1
+
+    detail = call_tool("get_candidate_result", {
+        "candidate_id": "Codeunit 80", "results_dir": str(root)
+    })
+    assert detail["status"] == "success"
+    assert detail["result"]["report_status"] == "available"
+
+
+def test_candidate_result_missing_manifest_has_stable_error(tmp_path):
+    result = call_tool("list_candidate_results", {"results_dir": str(tmp_path / "missing")})
+    assert result["status"] == "error"
+    assert result["result"] is None
+    assert result["error"]["code"] == "CANDIDATE_RESULT_UNAVAILABLE"
+
+
+def test_candidate_report_path_traversal_is_not_read(tmp_path):
+    root = _candidate_store(tmp_path)
+    manifest_path = root / "candidate_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["candidates"]["Codeunit 80"]["report"] = "../outside.md"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    result = get_candidate_result("Codeunit 80", root)
+    assert result["report_status"] == "missing"
+    assert result["report_markdown"] is None

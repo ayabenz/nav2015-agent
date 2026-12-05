@@ -59,7 +59,7 @@ This is the only section that determines the order of product development. Work 
 - [x] Symbol search, object/procedure details, callers/callees, impact, and table-usage intents.
 - [x] Condition explanation and bounded process tracing routes.
 - [x] Source snippet retrieval with file/line evidence.
-- [ ] Consolidate analyzer invocation behind a stable agent-facing tool contract.
+- [x] Add a provider-neutral stable agent-facing tool contract in `src/nav_ai/agent_contract.py`.
 - [ ] Validate graceful handling of unsupported, ambiguous, and evidence-insufficient requests.
 
 **Exit criteria:** one agent entry point can reliably invoke the relevant deterministic capability and return structured evidence.
@@ -75,7 +75,7 @@ Implementation order:
 5. Produce evidence-grounded answers with source object, procedure, file, and line/range references; distinguish static findings, supplied snapshots, configuration data, and runtime evidence.
 6. Add AI/tool evaluation and conversation regression tests.
 
-- [ ] Consolidate analyzer invocation behind a versioned, stable tool contract with typed inputs/outputs, validation, error semantics, and bounded result sizes.
+- [x] Implement initial versioned tool contract (`nav_ai.agent_contract`, v1.0.0) with JSON Schema inputs, argument validation, normalized execution errors, and expected-intent checks. Bounded output-size policy remains open.
 - [ ] Implement MCP Server tools for symbol search, object/procedure details, callers/callees, impact, table usage, condition explanation, process tracing, and source snippets.
 - [ ] Validate MCP discovery, tool invocation, schema compatibility, errors, cancellation/timeouts, and transport behavior with MCP clients.
 - [ ] Add provider-neutral orchestration and configuration; provider credentials must remain outside the NAV Agent core.

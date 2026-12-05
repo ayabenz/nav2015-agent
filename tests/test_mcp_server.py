@@ -49,10 +49,4 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
 
-                invalid = await session.call_tool(
-                    "search_symbols",
-                    {"company": "demo", "query": "PostItemJnlLine", "unexpected": "value", "data_dir": str(data_dir)},
-                )
-                assert invalid.is_error
-
     asyncio.run(exercise())

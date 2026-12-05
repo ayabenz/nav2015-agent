@@ -13,6 +13,7 @@ def test_global_fingerprint_uses_stable_compatibility_anchors():
     non_analyzer = verifier.split("NON_ANALYZER_MODULES = ")[1].split("\n")[0]
     assert "src/nav_ai/agent.py" in non_analyzer
     assert "src/nav_ai/agent_contract.py" in non_analyzer
+    assert "src/nav_ai/mcp_server.py" in non_analyzer
     global_calculator = verifier.split("def calculate_fingerprint")[1].split("def main")[0]
     assert "NON_ANALYZER_MODULES" in global_calculator
 

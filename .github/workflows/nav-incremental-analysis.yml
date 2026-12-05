@@ -141,7 +141,7 @@ jobs:
                   reason = f"validation error: {exc}"
           print(f"Downstream index reuse: {valid} ({reason})")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"reuse={'true' if valid else 'false'}\\n")
+              output.write(f"reuse={'true' if valid else 'false'}\n")
           PY
 
       - name: Restore verified source-object cache

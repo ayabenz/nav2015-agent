@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from nav_ai.agents import AgentContext, AgentTask, CodeIntelligenceAgent, DebuggingAgent
+from nav_ai.agents.base import AgentResult
 from nav_ai.core.multi_agent import MultiAgentOrchestrator, build_default_orchestrator
 from nav_ai.core.registry import AgentRegistry
 
@@ -64,3 +65,72 @@ def test_unknown_task_returns_unsupported_without_running_agents():
     )
     assert result.status == "unsupported"
     assert result.agent_results == []
+
+
+
+def test_orchestrator_passes_prior_agent_results_for_deterministic_handoff():
+    class FirstAgent:
+        agent_id = "first"
+        capabilities = ("shared_analysis",)
+
+        def can_handle(self, task):
+            return task.task_type == "shared_analysis"
+
+        def execute(self, task, context):
+            return AgentResult("first", task.task_type, "completed", "first evidence")
+
+    class SecondAgent:
+        agent_id = "second"
+        capabilities = ("shared_analysis",)
+
+        def can_handle(self, task):
+            return task.task_type == "shared_analysis"
+
+        def execute(self, task, context):
+            assert len(context.prior_results) == 1
+            assert context.prior_results[0].summary == "first evidence"
+            return AgentResult("second", task.task_type, "completed", "handoff consumed")
+
+    registry = AgentRegistry()
+    registry.register(FirstAgent())
+    registry.register(SecondAgent())
+    result = MultiAgentOrchestrator(registry).run(
+        AgentTask("shared_analysis", "coordinate"), AgentContext("Datascrip")
+    )
+
+    assert result.status == "completed"
+    assert [item.agent_id for item in result.agent_results] == ["first", "second"]
+    assert result.agent_results[1].summary == "handoff consumed"
+
+
+def test_orchestrator_isolates_agent_failure_and_keeps_other_results():
+    class FailingAgent:
+        agent_id = "failing"
+        capabilities = ("shared_analysis",)
+
+        def can_handle(self, task):
+            return task.task_type == "shared_analysis"
+
+        def execute(self, task, context):
+            raise RuntimeError("simulated specialist failure")
+
+    class HealthyAgent:
+        agent_id = "healthy"
+        capabilities = ("shared_analysis",)
+
+        def can_handle(self, task):
+            return task.task_type == "shared_analysis"
+
+        def execute(self, task, context):
+            return AgentResult("healthy", task.task_type, "completed", "valid evidence")
+
+    registry = AgentRegistry()
+    registry.register(FailingAgent())
+    registry.register(HealthyAgent())
+    result = MultiAgentOrchestrator(registry).run(
+        AgentTask("shared_analysis", "continue after failure"), AgentContext("Datascrip")
+    )
+
+    assert result.status == "partial"
+    assert [item.status for item in result.agent_results] == ["failed", "completed"]
+    assert result.execution_trace[-1]["status"] == "completed"

@@ -120,7 +120,7 @@ def _attach_source_snippet(evidence: dict[str, Any], base: Path, company: str,
     evidence["source_snippet"] = "\n".join(
         str(number) + ": " + lines[number - 1] for number in range(lo, hi + 1)
     )
-    evidence["source_citation"] = resolved_name + ":" + str(line_start) + "-" + str(min(end, len(lines)))
+    evidence["source_citation"] = resolved_name + ":" + str(line_start) + "-" + str(int(line_end or line_start))
     evidence["source_resolution"] = "resolved"
     return evidence
 

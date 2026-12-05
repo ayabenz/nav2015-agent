@@ -273,3 +273,133 @@ def test_build_inventory_summary_reuses_verified_summary_when_candidate_zips_are
     assert summary["conditional_logic"]["if_node_count"] == 12
     assert summary["conditional_logic"]["runtime_evaluated"] is False
     assert json.loads(summary_path.read_text())["source_sha"] == "current-source-sha"
+
+
+def test_build_inventory_summary_reuses_verified_summary_with_mixed_zip_and_registry_results(tmp_path: Path):
+    global_dir = tmp_path / "global-analysis"
+    output_dir = tmp_path / "reports/datascrip/business_process"
+    results_dir = tmp_path / "candidate-results"
+    global_dir.mkdir(parents=True)
+    output_dir.mkdir(parents=True)
+    (output_dir / "candidates").mkdir()
+    (output_dir / "candidates/Page_1.md").write_text("Page report\\n", encoding="utf-8")
+    (output_dir / "candidates/Codeunit_2.md").write_text("Codeunit report\\n", encoding="utf-8")
+
+    catalog = {"candidates": [
+        {"object": "Page 1"},
+        {"object": "Codeunit 2"},
+    ]}
+    catalog_bytes = json.dumps(catalog).encode()
+    (global_dir / "candidate_catalog.json").write_bytes(catalog_bytes)
+    fingerprint = "mixed-zip-registry-fingerprint"
+    analysis_fingerprint = "mixed-analysis-fingerprint"
+    (global_dir / "manifest.json").write_text(json.dumps({
+        "complete": True,
+        "global_analysis_fingerprint": fingerprint,
+        "files": {"candidate_catalog.json": hashlib.sha256(catalog_bytes).hexdigest()},
+    }), encoding="utf-8")
+
+    records = {
+        "Page 1": {
+            "status": "completed", "trace_status": "generated",
+            "report": "candidates/Page_1.md",
+        },
+        "Codeunit 2": {
+            "status": "completed", "trace_status": "generated",
+            "report": "candidates/Codeunit_2.md",
+        },
+    }
+    manifest_path = output_dir / "candidate_manifest.json"
+    manifest_path.write_text(json.dumps({
+        "global_analysis_fingerprint": fingerprint,
+        "analysis_fingerprint": analysis_fingerprint,
+        "source_sha": "current-source",
+        "total_candidate_count": 2,
+        "completed_candidate_count": 2,
+        "remaining_candidate_count": 0,
+        "candidates": records,
+    }), encoding="utf-8")
+
+    previous = {
+        "schema_version": 2,
+        "global_analysis_fingerprint": fingerprint,
+        "analysis_fingerprint": analysis_fingerprint,
+        "source_sha": "previous-source",
+        "total_candidate_count": 2,
+        "completed_candidate_count": 2,
+        "remaining_candidate_count": 0,
+        "candidates": [
+            {"object": "Page 1", "trace_status": "generated", "report": "candidates/Page_1.md"},
+            {"object": "Codeunit 2", "trace_status": "generated", "report": "candidates/Codeunit_2.md"},
+        ],
+        "analysis_kind_counts": {"call_graph": 1, "object_structure": 1},
+        "conditional_logic": {"if_node_count": 7, "runtime_evaluated": False},
+    }
+    summary_path = output_dir / "candidate_inventory_summary.json"
+    summary_path.write_text(json.dumps(previous), encoding="utf-8")
+    (output_dir / "candidate_inventory_summary.md").write_text(
+        "# Verified prior summary\\n", encoding="utf-8"
+    )
+
+    _write_candidate_zip(results_dir / "Page_1" / "Page_1.zip", "Page 1", {
+        "status": "generated", "analysis_kind": "object_structure",
+        "evidence_class": "metadata_only", "procedure_count": 0,
+    })
+
+    summary = build_inventory_summary(
+        global_dir, manifest_path, results_dir, output_dir
+    )
+
+    assert summary["source_sha"] == "current-source"
+    assert summary["total_candidate_count"] == 2
+    assert summary["completed_candidate_count"] == 2
+    assert summary["analysis_kind_counts"] == {"call_graph": 1, "object_structure": 1}
+    assert summary["conditional_logic"]["if_node_count"] == 7
+    assert "Page 1" in {row["object"] for row in summary["candidates"]}
+    assert "Codeunit 2" in {row["object"] for row in summary["candidates"]}
+    assert json.loads(summary_path.read_text(encoding="utf-8"))["source_sha"] == "current-source"
+
+
+def test_build_inventory_summary_rejects_present_zip_that_disagrees_with_registry(tmp_path: Path):
+    global_dir = tmp_path / "global-analysis"
+    output_dir = tmp_path / "reports"
+    results_dir = tmp_path / "candidate-results"
+    global_dir.mkdir(parents=True)
+    output_dir.mkdir(parents=True)
+    (output_dir / "candidates").mkdir()
+    (output_dir / "candidates/Page_1.md").write_text("Page report\\n", encoding="utf-8")
+    catalog = {"candidates": [{"object": "Page 1"}, {"object": "Codeunit 2"}]}
+    catalog_bytes = json.dumps(catalog).encode()
+    (global_dir / "candidate_catalog.json").write_bytes(catalog_bytes)
+    fingerprint = "mixed-mismatch-fingerprint"
+    (global_dir / "manifest.json").write_text(json.dumps({
+        "complete": True, "global_analysis_fingerprint": fingerprint,
+        "files": {"candidate_catalog.json": hashlib.sha256(catalog_bytes).hexdigest()},
+    }), encoding="utf-8")
+    manifest_path = output_dir / "candidate_manifest.json"
+    manifest_path.write_text(json.dumps({
+        "global_analysis_fingerprint": fingerprint, "analysis_fingerprint": "analysis",
+        "total_candidate_count": 2, "completed_candidate_count": 2, "remaining_candidate_count": 0,
+        "candidates": {
+            "Page 1": {"status": "completed", "trace_status": "generated", "report": "candidates/Page_1.md"},
+            "Codeunit 2": {"status": "completed", "trace_status": "generated", "report": "candidates/Codeunit_2.md"},
+        },
+    }), encoding="utf-8")
+    previous = {
+        "schema_version": 2, "global_analysis_fingerprint": fingerprint,
+        "analysis_fingerprint": "analysis", "total_candidate_count": 2,
+        "completed_candidate_count": 2, "remaining_candidate_count": 0,
+        "candidates": [
+            {"object": "Page 1", "trace_status": "generated", "report": "candidates/Page_1.md"},
+            {"object": "Codeunit 2", "trace_status": "generated", "report": "candidates/Codeunit_2.md"},
+        ],
+    }
+    (output_dir / "candidate_inventory_summary.json").write_text(json.dumps(previous), encoding="utf-8")
+    (output_dir / "candidate_inventory_summary.md").write_text("# Prior summary\\n", encoding="utf-8")
+    _write_candidate_zip(results_dir / "Page_1" / "Page_1.zip", "Page 1", {
+        "status": "failed", "analysis_kind": "object_structure",
+    })
+
+    import pytest
+    with pytest.raises(ValueError, match="does not match candidate registry status"):
+        build_inventory_summary(global_dir, manifest_path, results_dir, output_dir)

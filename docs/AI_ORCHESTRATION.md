@@ -71,9 +71,35 @@ else:
     print(result.stop_reason, result.answer)
 ```
 
-The caller owns conversation persistence and supplies relevant history on
-subsequent turns. Session IDs, storage, context compaction, and session
-isolation are intentionally outside this implementation slice.
+The `ConversationManager` adds explicit session lifecycle and context
+isolation on top of the same orchestrator:
+
+```python
+from nav_ai.conversation import ConversationManager
+
+conversations = ConversationManager()  # process-local in-memory store
+session_id = conversations.create_session(system_prompt="Answer from NAV evidence.")
+result = conversations.send_message(
+    provider_adapter,
+    session_id,
+    "Who calls Codeunit 80?",
+)
+# Follow-up in this session retains its prior transcript.
+follow_up = conversations.send_message(
+    provider_adapter,
+    session_id,
+    "Which of those callers write to Table 36?",
+)
+conversations.reset_session(session_id)  # clears turns, preserves system prompt
+conversations.close_session(session_id)
+```
+
+Each session has a separate transcript. Session operations are serialized per
+session, returned messages are defensive copies, and reset clears prior turns.
+The default store is process-local and non-durable; deployments requiring
+cross-process persistence must supply an implementation of
+`ConversationStore`. Context compaction and token-budget management remain
+separate follow-up work.
 
 ## Safety and limits
 

@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+import sqlite3
+
+from nav_ai.agent import answer_question
+
+
+def _indexes(root):
+    graph = root / "depgraph" / "demo" / "depgraph.db"
+    symbols = root / "search" / "demo" / "search.db"
+    graph.parent.mkdir(parents=True)
+    symbols.parent.mkdir(parents=True)
+    with sqlite3.connect(graph) as db:
+        db.executescript("""
+            CREATE TABLE objects(node TEXT PRIMARY KEY,type TEXT,id INT,name TEXT,origin TEXT,
+                in_original INT,semantic_change INT,procedures INT,out_edges INT,in_edges INT);
+            CREATE TABLE procedures(node TEXT PRIMARY KEY,object_node TEXT,name TEXT,line INT,is_local INT,origin TEXT);
+            CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT,new_vs_original INT,src_object TEXT,dst_object TEXT);
+            CREATE TABLE table_usage(src TEXT,src_origin TEXT,table_node TEXT,table_name TEXT,usage TEXT,
+                count INT,new_vs_original INT,src_object TEXT);
+            INSERT INTO objects VALUES
+                ('Codeunit 80','Codeunit',80,'Sales-Post','MODIFIED_STANDARD',1,1,1,0,1);
+            INSERT INTO procedures VALUES
+                ('Codeunit 80.PostItemJnlLine','Codeunit 80','PostItemJnlLine',100,0,'CHANGED'),
+                ('Codeunit 50081.Receive','Codeunit 50081','Receive',20,0,'CUSTOM');
+            INSERT INTO edges VALUES
+                ('Codeunit 50081.Receive','Codeunit 80.PostItemJnlLine','CALL',1,1,'Codeunit 50081','Codeunit 80');
+            INSERT INTO table_usage VALUES
+                ('Codeunit 80.PostItemJnlLine','CHANGED','Table 36','Sales Header','READ',2,1,'Codeunit 80');
+        """)
+    with sqlite3.connect(symbols) as db:
+        db.execute("""CREATE TABLE symbols(kind TEXT,name TEXT,num INT,object_type TEXT,object_id INT,
+                      object_name TEXT,detail TEXT,source_file TEXT,line INT,line_end INT)""")
+        db.execute("INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   ("procedure", "PostItemJnlLine", None, "Codeunit", 80, "Sales-Post",
+                    "PostItemJnlLine()", "Codeunit_80.txt", 100, 180))
+    return root
+
+
+def test_agent_routes_direct_caller_question(tmp_path):
+    root = _indexes(tmp_path)
+    result = answer_question("demo", "Siapa memanggil Codeunit 80.PostItemJnlLine?", root)
+    assert result["intent"] == "direct_callers"
+    assert result["evidence"][0]["src"] == "Codeunit 50081.Receive"
+    assert result["runtime_executed"] is False
+
+
+def test_agent_routes_procedure_detail(tmp_path):
+    root = _indexes(tmp_path)
+    result = answer_question("demo", "Jelaskan Codeunit 80.PostItemJnlLine", root)
+    assert result["intent"] == "procedure_detail"
+    assert result["evidence"]["line"] == 100
+
+
+def test_agent_routes_object_detail(tmp_path):
+    root = _indexes(tmp_path)
+    result = answer_question("demo", "Tampilkan Codeunit 80", root)
+    assert result["intent"] == "object_detail"
+    assert result["evidence"]["name"] == "Sales-Post"
+
+
+def test_agent_routes_symbol_search_without_canonical_node(tmp_path):
+    root = _indexes(tmp_path)
+    result = answer_question("demo", "Cari PostItemJnlLine", root)
+    assert result["intent"] == "symbol_search"
+    assert result["evidence"][0]["source_file"] == "Codeunit_80.txt"

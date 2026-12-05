@@ -26,7 +26,7 @@ from .intelligence import (
 
 _NODE = re.compile(
     r"\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s+"
-    r"(\d+)(?:\.([A-Za-z_][A-Za-z0-9_ ]*))?",
+    r"(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?",
     re.IGNORECASE,
 )
 

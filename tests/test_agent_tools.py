@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from nav_ai.agent_tools import execute_agent_tool, list_agent_tools
+from nav_ai.agent_tools import execute_agent_tool, list_agent_tools, list_specialized_agents
 from nav_ai.grounded_response import build_grounded_response
 from .test_agent import _indexes
 
@@ -69,3 +69,11 @@ def test_specialist_catalog_is_defensively_copied():
     tools = list_agent_tools()
     tools[0]["name"] = "run_shell"
     assert list_agent_tools()[0]["name"] == "run_code_intelligence"
+
+
+
+def test_registry_discovery_returns_exactly_the_two_enabled_specialists():
+    agents = list_specialized_agents()["agents"]
+    assert [item["agent_id"] for item in agents] == ["code_intelligence", "debugging"]
+    assert "symbol_search" in agents[0]["capabilities"]
+    assert "root_cause_investigation" in agents[1]["capabilities"]

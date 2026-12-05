@@ -41,7 +41,7 @@ def test_agent_routes_direct_caller_question(tmp_path):
     root = _indexes(tmp_path)
     result = answer_question("demo", "Siapa memanggil Codeunit 80.PostItemJnlLine?", root)
     assert result["intent"] == "direct_callers"
-    assert result["evidence"][0]["src"] == "Codeunit 50081.Receive"
+    assert result["evidence"][0]["node"] == "Codeunit 50081.Receive"
     assert result["runtime_executed"] is False
 
 

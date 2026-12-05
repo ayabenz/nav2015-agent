@@ -92,21 +92,21 @@ jobs:
       - name: Discover and export all Codeunit 90 callers
         run: |
           python scripts/export_nav_callers.py \
-            --input data/input/datascrip/datascrip.zip \
+            --input "${{ steps.source_cache.outputs.cache-dir }}/objects" \
             --output reports/datascrip/purchase_post_callers \
             --target-codeunit-id 90
 
       - name: Discover and export all Codeunit 22 callers
         run: |
           python scripts/export_nav_callers.py \
-            --input data/input/datascrip/datascrip.zip \
+            --input "${{ steps.source_cache.outputs.cache-dir }}/objects" \
             --output reports/datascrip/item_post_callers \
             --target-codeunit-id 22
 
       - name: Discover and export all Codeunit 23 callers
         run: |
           python scripts/export_nav_callers.py \
-            --input data/input/datascrip/datascrip.zip \
+            --input "${{ steps.source_cache.outputs.cache-dir }}/objects" \
             --output reports/datascrip/item_batch_post_callers \
             --target-codeunit-id 23
 

@@ -157,6 +157,6 @@ def test_orchestrator_invokes_real_agent_tool_contract(tmp_path):
     ))
     assert tool_result["contract_version"] == "1.1.0"
     assert tool_result["tool_name"] == "search_symbols"
-    assert tool_result["status"] == "success"
+    assert tool_result["status"] == "answered"
     assert tool_result["result"]["intent"] == "symbol_search"
     assert tool_result["result"]["runtime_executed"] is False

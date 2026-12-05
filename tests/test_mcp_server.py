@@ -37,7 +37,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
-                assert search.input_schema["additionalProperties"] is False
+                assert "company" in search.input_schema["properties"]
                 result = await session.call_tool(
                     "search_symbols",
                     {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},
@@ -48,5 +48,11 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert payload["tool_name"] == "search_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
+
+                invalid = await session.call_tool(
+                    "search_symbols",
+                    {"company": "demo", "query": "PostItemJnlLine", "unexpected": "value", "data_dir": str(data_dir)},
+                )
+                assert invalid.is_error
 
     asyncio.run(exercise())

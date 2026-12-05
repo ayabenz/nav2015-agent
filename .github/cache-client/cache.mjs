@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { restoreCache, saveCache } from "@actions/cache";
@@ -46,16 +46,25 @@ if (operation === "restore") {
     throw error;
   }
 
-  // Verify the committed entry independently of the source directory.
+  // Cache version includes the exact path list. Restore with the same path
+  // used by saveCache; a different temporary path produces a different version
+  // and the cache service rejects the request with HTTP 400.
   const verificationRoot = await mkdtemp(join(tmpdir(), "nav-cache-verify-"));
-  const restoredPath = join(verificationRoot, "restored");
+  const originalPath = join(verificationRoot, "original");
+  const absoluteCachePath = resolve(cachePath);
+  let originalMoved = false;
   try {
     const expected = await fileManifest(cachePath);
-    const matchedKey = await restoreCache([restoredPath], key);
+    await rename(absoluteCachePath, originalPath);
+    originalMoved = true;
+
+    // Keep the identical relative path argument so @actions/cache computes
+    // the same cache version. The original data is safely staged outside it.
+    const matchedKey = await restoreCache([cachePath], key);
     if (!matchedKey) {
       throw new Error("IMMEDIATE_RESTORE_MISS: saveCache completed but the same key could not be restored");
     }
-    const actual = await fileManifest(restoredPath);
+    const actual = await fileManifest(cachePath);
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
       throw new Error(
         `IMMEDIATE_RESTORE_MISMATCH: expected_files=${expected.length} restored_files=${actual.length}`
@@ -65,6 +74,11 @@ if (operation === "restore") {
       `SAVED_VERIFIED\nVERIFY key=${matchedKey} files=${actual.length} bytes=${actual.reduce((sum, item) => sum + item.size, 0)}\n`
     );
   } finally {
+    // Restore the caller's original candidate output even when verification fails.
+    await rm(absoluteCachePath, { recursive: true, force: true });
+    if (originalMoved) {
+      await rename(originalPath, absoluteCachePath);
+    }
     await rm(verificationRoot, { recursive: true, force: true });
   }
 }

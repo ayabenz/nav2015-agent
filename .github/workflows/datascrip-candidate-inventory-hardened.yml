@@ -1,6 +1,10 @@
 name: NAV Datascrip Candidate-Level Business Process Inventory - Hardened
 
 on:
+  push:
+    branches: [datascrip]
+    paths:
+      - .github/workflows/datascrip-candidate-inventory-trigger.txt
   workflow_dispatch:
     inputs:
       candidate_ids:

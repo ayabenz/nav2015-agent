@@ -21,6 +21,27 @@ def _object_from_archive(
     archive_path: str | Path, object_type: str, object_id: int
 ) -> dict[str, Any]:
     archive_path = Path(archive_path)
+    if archive_path.is_dir():
+        manifest = json.loads((archive_path / "manifest.json").read_text(encoding="utf-8"))
+        for record in manifest.get("objects", []):
+            if str(record.get("type", "")).casefold() != object_type.casefold() or int(record.get("id", -1)) != object_id:
+                continue
+            member = str(record["source_member"])
+            block = (archive_path / record["path"]).read_text(encoding="utf-8")
+            header_match = OBJECT_HEADER_RE.search(block)
+            code_match = re.search(r"(?im)^\\s*CODE\\s*$", block)
+            code = block[code_match.end():] if code_match else block
+            procedures = list(dict.fromkeys(PROCEDURE_RE.findall(code)))
+            return {
+                "found": True, "archive": str(archive_path), "archive_member": member,
+                "header": header_match.group(0).strip() if header_match else None,
+                "sha256": hashlib.sha256(block.encode("utf-8")).hexdigest(),
+                "procedure_count": len(procedures), "procedures": procedures,
+            }
+        return {
+            "found": False, "archive": str(archive_path), "archive_member": None,
+            "header": None, "sha256": None, "procedure_count": 0, "procedures": [],
+        }
     with zipfile.ZipFile(archive_path) as archive:
         members = [
             name for name in archive.namelist()
@@ -175,7 +196,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Compare NAV Codeunit 9180 procedure declarations with original source and depgraph."
     )
-    parser.add_argument("--datascrip-archive", required=True)
+    parser.add_argument("--datascrip-archive", required=True, help="Verified source-object cache directory (or legacy ZIP)")
     parser.add_argument("--original-archive", required=True)
     parser.add_argument("--graph-db", required=True)
     parser.add_argument("--output-dir", required=True)

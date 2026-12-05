@@ -1,3 +1,17 @@
+## 2026-12-05 — Incremental Analysis Engine implementation checkpoint
+
+- Branch: `datascrip`; current HEAD at checkpoint: `03256869d7860c610b72b61336223163427e0fdf`.
+- Added `src/nav_ai/incremental.py`: conservative object-level invalidation planner. It normalizes manifest identities (for example `Codeunit:10` → `Codeunit 10`), computes reverse dependency closure over both old and new graphs, retains removed nodes in the audit plan, and records dependency distance.
+- Full invalidation is required when prior manifest/graph state is missing, manifest schema changes, parser version changes, or the previous dependency graph schema is incompatible.
+- Added `tests/test_incremental_impact_plan.py` covering old/new graph closure, deleted dependents, cold start, parser-version invalidation, manifest-schema invalidation and incompatible prior graph schema.
+- Updated `.github/workflows/nav-incremental-analysis.yml` to snapshot the previous manifest and dependency DB before ingestion/rebuild, run the planner after the current dependency graph is built, and upload `INCREMENTAL_IMPACT_PLAN.json` with the evidence artifact.
+- Updated `docs/INCREMENTAL_ANALYSIS.md` and `MASTER_PLAN.md` with the current capability boundary. Downstream indexes and candidate traces are still full rebuilds; selective candidate execution is not yet enabled.
+- NAV Agent Tests run [47490824207](https://github.com/ayabenz/nav2015-agent/actions/runs/47490824207) on commit `03256869`: **299 passed, 1 skipped**.
+- An earlier test run [47490540755](https://github.com/ayabenz/nav2015-agent/actions/runs/47490540755) failed on an outdated assertion in the newly added test; the assertion and fixture were corrected, and the later 299/1 run passes.
+- Incremental Source Analysis run [47490511520](https://github.com/ayabenz/nav2015-agent/actions/runs/47490511520) is still running on older commit `7710ae87` and is at dependency-graph generation. It does not include the final planner integration and is not authoritative for this implementation.
+- Current planner-enabled Incremental Source Analysis run [47490774329](https://github.com/ayabenz/nav2015-agent/actions/runs/47490774329) is queued behind that older run. It is pinned to `93c27a74`, which includes the planner and workflow integration. Verify its impact-plan artifact and fingerprint before treating this milestone as validated.
+- Next engineering step after planner validation: map impacted object IDs to the candidate catalog, then design candidate-specific input fingerprints and selective candidate reruns. Do not bypass existing global-fingerprint checks until candidate equivalence tests prove unaffected traces are safe to reuse.
+
 # Execution Status
 
 **Repository:** ayabenz/nav2015-agent  

@@ -1,0 +1,98 @@
+# Provider-neutral AI orchestration
+
+## Purpose
+
+`nav_ai.orchestration` connects a conversational model adapter to the existing
+NAV Agent Tool Contract. It has no OpenAI, Anthropic, or other provider SDK
+dependency and does not read provider credentials.
+
+```text
+Chat client / application
+        |
+Provider adapter (provider API and credentials)
+        |
+        | normalized AssistantTurn
+        v
+nav_ai.orchestration
+        |
+        | allowlisted calls only
+        v
+nav_ai.agent_contract v1.1.0
+        |
+        v
+Deterministic NAV Agent Core / persisted Candidate Results
+```
+
+The orchestration layer sequences tool calls requested by the model. Every
+execution passes through `agent_contract.call_tool`; arbitrary Python
+functions, shell commands, and write operations are not exposed.
+
+## Provider adapter contract
+
+Implement `ChatProvider.complete(messages, tools) -> AssistantTurn`.
+
+- `messages` is a sequence of provider-neutral dictionaries containing
+  `system`, `user`, `assistant`, and `tool` messages.
+- `tools` is the versioned catalog returned by
+  `agent_contract.list_tools()`, including JSON input schemas.
+- Return `AssistantTurn(content=...)` for a user-facing answer.
+- Return `AssistantTurn(tool_calls=(ToolCall(...), ...))` for tool requests.
+- Translate provider-native messages and tool calls to/from this neutral
+  representation inside the adapter. Provider-specific IDs and payloads stay
+  inside the adapter.
+
+Example adapter skeleton:
+
+```python
+from nav_ai.orchestration import AssistantTurn, ToolCall
+
+class MyProviderAdapter:
+    def complete(self, messages, tools) -> AssistantTurn:
+        # Convert neutral messages and JSON schemas to the provider API.
+        # Make the authenticated provider request.
+        # Convert the response to AssistantTurn / ToolCall.
+        ...
+```
+
+## Running a turn
+
+```python
+from nav_ai.orchestration import run_turn
+
+result = run_turn(
+    provider_adapter,
+    [{"role": "user", "content": "Who calls Codeunit 80?"}],
+    max_tool_rounds=4,
+    max_tool_calls=12,
+)
+if result.status == "success":
+    print(result.answer)
+else:
+    print(result.stop_reason, result.answer)
+```
+
+The caller owns conversation persistence and supplies relevant history on
+subsequent turns. Session IDs, storage, context compaction, and session
+isolation are intentionally outside this implementation slice.
+
+## Safety and limits
+
+- Only tools declared by the stable Agent Tool Contract can execute.
+- Contract validation and normalized execution-error envelopes are retained.
+- Tool execution inherits the contract's current read-only behavior.
+- Defaults: four tool-call rounds and twelve tool calls per user turn.
+- Reaching a limit returns an explicit `incomplete` result, not a completed
+  answer.
+- The input transcript is copied and not mutated.
+- The provider adapter owns authentication, API retries, provider-specific
+  schema conversion, timeout policy, and secure credential handling.
+- Model output is untrusted; tool names and arguments are validated at the
+  Agent Tool Contract boundary before dispatch.
+
+## Current scope and next work
+
+This is the provider integration seam and bounded tool-loop engine, not a
+ready-made connection to a hosted model. Next Stage 4 work is to implement and
+validate at least one concrete provider adapter, then add multi-turn session
+management and grounded response/evaluation coverage. Provider SDKs must stay
+optional and must not become dependencies of the deterministic core.

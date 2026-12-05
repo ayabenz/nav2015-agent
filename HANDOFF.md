@@ -1,5 +1,18 @@
 ## 2026-12-05 — Incremental Analysis Engine checkpoint
 
+- Current branch HEAD at checkpoint: `a0b630ab9225a9bc7fd386c5148f44d8e5a4dd6a`.
+- Regression suite: [47492417965](https://github.com/ayabenz/nav2015-agent/actions/runs/47492417965), **307 passed, 1 skipped**.
+- Planner-enabled Incremental Source Analysis: [47491040492](https://github.com/ayabenz/nav2015-agent/actions/runs/47491040492), success. Full graph: 4,696 objects / 20,293 procedures / 77,482 edges. Warm run reused 4,696 objects, reparsed zero, and produced a zero-impact no-change plan.
+- The evidence artifact includes `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json`; the index artifact manifest and both SQLite SHA-256 values passed validation. Fingerprint of that run: `db19dd5e3f3ebe9010cee974a81b37ea1e50c3f882a38712b448bcf1c8b5a942`.
+- Candidate-aware mapper `map_affected_candidates` is implemented and tested. It uses current and previous candidate catalogs, reachable procedures, table IDs, unresolved call targets, and a conservative truncated-catalog fallback. It is not yet connected to Hardened's reuse gate.
+- Candidate diagnostic counts from the current catalog: Codeunit 80 → 25/785; Codeunit 50082 → 1/785; Table 18 → 179/785. Generic all-edge closure is too broad (763/785 for Codeunit 80) and must not be used to select reruns.
+- Fingerprint scope now excludes `src/nav_ai/incremental.py` from Global Analysis, Extended Validation and candidate analyzer identities. The published global fingerprint is preserved at `421507523ab52f5f505cfcc5108c89b544f29b5f2b8de96d9562342e7004d255`; candidate analysis fingerprint returns to `182f72dcdcb6ac1d72bb4cf5153a5a0cd27689636595751142c7dae7d90af775`.
+- Candidate workflow now selects only an exact fingerprint-matched Global Analysis artifact. The runner also detects stale active candidate runs and dispatches a replacement; candidate workflow concurrency cancels the stale run.
+- Immediate verification required: old candidate run [47492057564](https://github.com/ayabenz/nav2015-agent/actions/runs/47492057564) incorrectly selected stale fingerprint `db19dd5e...`, rejected 785 manifests and started 32 shards. Confirm a replacement run uses `421507523a...`, reuses existing candidate results, and cancels the stale run.
+- Next engineering milestone after stale-run recovery: wire candidate impact mapping into artifact validation and the candidate matrix, then prove per-candidate incremental output equivalent to full analysis for controlled source changes. Do not enable selective reuse until this proof passes.
+
+## 2026-12-05 — Incremental Analysis Engine checkpoint
+
 - Current branch HEAD at checkpoint: `5239cc64c3473682a4fc5d5c421f342c98a63649` (checkpoint-only commit after implementation/test commit `03256869`).
 - Implemented object-level impact planning in `src/nav_ai/incremental.py`. The planner unions reverse dependency closures from the previous and current dependency DBs, reports old-only/deleted dependents, and safely requests full invalidation when prior state or compatible schemas are unavailable.
 - The incremental workflow preserves the previous manifest and graph before rebuild, runs the planner after rebuilding the current graph, and uploads `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json`.

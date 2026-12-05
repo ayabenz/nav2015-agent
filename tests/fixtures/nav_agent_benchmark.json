@@ -1,0 +1,37 @@
+[
+  {
+    "question": "Siapa yang memanggil Codeunit 80.PostItemJnlLine?",
+    "intent": "direct_callers",
+    "expected_evidence": "Codeunit 50081.Receive"
+  },
+  {
+    "question": "Apa yang dipanggil Codeunit 80.PostItemJnlLine?",
+    "intent": "direct_callees",
+    "expected_evidence": ""
+  },
+  {
+    "question": "Apa dampak Codeunit 80?",
+    "intent": "transitive_impact",
+    "expected_evidence": ""
+  },
+  {
+    "question": "Di mana Table 36 digunakan?",
+    "intent": "table_usage",
+    "expected_evidence": "Codeunit 80.PostItemJnlLine"
+  },
+  {
+    "question": "Jelaskan Codeunit 80.PostItemJnlLine",
+    "intent": "procedure_detail",
+    "expected_evidence": "Codeunit_80.txt:100-180"
+  },
+  {
+    "question": "Tampilkan Codeunit 80",
+    "intent": "object_detail",
+    "expected_evidence": "Sales-Post"
+  },
+  {
+    "question": "Cari PostItemJnlLine",
+    "intent": "symbol_search",
+    "expected_evidence": "Codeunit_80.txt:100-180"
+  }
+]

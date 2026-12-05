@@ -44,7 +44,7 @@ jobs:
               globalAnalysis: "datascrip-global-analysis.yml"
             };
             const analysisRelevantPaths = [
-              /^src\/nav_ai\/(?!(?:incremental|agent|agent_contract|mcp_server)\.py$).*\.py$/,
+              /^src\/nav_ai\/(?!(?:incremental|agent|agent_contract|mcp_server|candidate_results)\.py$).*\.py$/,
               /^data\/input\/datascrip\/datascrip\.zip$/,
               /^data\/input\/original\/original\.zip$/,
               /^pyproject\.toml$/,

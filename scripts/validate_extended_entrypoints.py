@@ -32,7 +32,11 @@ from nav_ai.parser import OBJECT_RE, parse_nav_text, split_objects
 # Importing this reader is the one and only read of the Datascrip ZIP.
 from nav_ai.entrypoint_intelligence import _source_files
 
-from scripts.extended_entrypoint_validation_report import build_validation_summary, write_report
+from scripts.extended_entrypoint_validation_report import (
+    build_validation_summary,
+    decide_inventory_dispatch,
+    write_report,
+)
 
 
 RUN_STARTED = time.perf_counter()

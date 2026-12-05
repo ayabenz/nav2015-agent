@@ -127,7 +127,10 @@ def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tupl
     for display, _label, text in items:
         markers["event_subscriber_attributes"] += len(re.findall(r"\bEventSubscriber\s*\(", text, re.I))
         markers["event_publisher_attributes"] += len(re.findall(r"\[(?:IntegrationEvent|BusinessEvent|InternalEvent)\s*\(", text, re.I))
-        for match, block in split_objects(text):
+        parsed_items = [(OBJECT_RE.match(text), text)] if object_cache else split_objects(text)
+        for match, block in parsed_items:
+            if match is None:
+                continue
             header = OBJECT_RE.match(match.group(0).strip())
             if not header:
                 continue
@@ -169,7 +172,10 @@ EXTENDED_KEYS = (
 def _split_object_items(items):
     result, seen = [], set()
     for display, label, text in items:
-        for match, block in split_objects(text):
+        parsed_items = [(OBJECT_RE.match(text), text)] if _CACHE_OBJECT_LINE_OFFSETS else split_objects(text)
+        for match, block in parsed_items:
+            if match is None:
+                continue
             header = OBJECT_RE.match(match.group(0).strip())
             if not header:
                 continue

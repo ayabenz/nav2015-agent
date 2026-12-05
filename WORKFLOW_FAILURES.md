@@ -104,3 +104,12 @@ A historical failure remains recorded. It is considered superseded only when a l
 - Verification: NAV Agent Tests [47490824207](https://github.com/ayabenz/nav2015-agent/actions/runs/47490824207) on commit `03256869` passed **299 tests, 1 skipped**.
 - No production workflow or analysis output was accepted from the failed run.
 
+
+## 2026-12-05 — Stale Global Analysis artifact selected by candidate workflow
+
+- Workflow: Candidate-Level Business Process Inventory - Hardened [47492057564](https://github.com/ayabenz/nav2015-agent/actions/runs/47492057564), commit `9d19c891`.
+- Failure mode: candidate prepare selected the newest successful Global Analysis artifact without checking that its fingerprint matched the current source/analyzer identity. It selected stale fingerprint `db19dd5e...` instead of the reusable published fingerprint `421507523a...`. All 785 existing candidate manifests were rejected and a 32-shard re-trace was started.
+- Root cause: Global Analysis artifact discovery used a prefix match rather than exact fingerprint identity. In addition, the runner's generic active-workflow guard would leave a stale candidate run untouched.
+- Repair: candidate prepare now computes the expected fingerprint and selects only an artifact named exactly `nav-datascrip-global-<expected fingerprint>`. The runner compares active-run analysis fingerprints and the workflow/fingerprint contract files; stale runs are replaced. Candidate workflow concurrency now allows the replacement to cancel a stale run.
+- Verification of the repair: regression suite [47492417965](https://github.com/ayabenz/nav2015-agent/actions/runs/47492417965), **307 passed, 1 skipped**. A follow-up replacement run must still confirm 785/785 reusable results and cancellation of the stale run before this incident is closed.
+

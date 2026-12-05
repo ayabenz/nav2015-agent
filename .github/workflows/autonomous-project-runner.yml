@@ -74,6 +74,7 @@ jobs:
               /^scripts\/audit_codeunit_9180\.py$/,
               /^scripts\/validate_procedure_index\.py$/,
               /^scripts\/validate_extended_entrypoints\.py$/,
+              /^scripts\/extended_entrypoint_validation_report\.py$/,
               /^tests\/test_codeunit_audit\.py$/,
               /^tests\/test_procedure_index_validation\.py$/,
               /^tests\/test_control_flow\.py$/,

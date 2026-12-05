@@ -581,8 +581,8 @@ jobs:
                 return;
               }
               if (stage === "validation") {
-                const sourceFingerprint = await inventoryFingerprint(head);
-                const indexes = await findIncrementalArtifact(sourceFingerprint);
+                const sourceKey = await sourceFingerprint(head);
+                const indexes = await findIncrementalArtifact(sourceKey);
                 if (!indexes) {
                   if (!(await isActive(workflows.incremental))) {
                     await dispatch(workflows.incremental, { mode: "incremental" });

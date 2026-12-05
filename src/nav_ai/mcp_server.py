@@ -8,7 +8,7 @@ from .agent_contract import ToolContractError, call_tool
 SERVER_NAME = "nav2015-agent"
 
 def create_server() -> MCPServer:
-    """Create the MCP server and register the nine NAV tools."""
+    """Create the MCP server and register the NAV tools."""
     server = MCPServer(SERVER_NAME)
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -60,6 +60,16 @@ def create_server() -> MCPServer:
     def trace_process(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Trace bounded static CALL paths from an object or procedure."""
         return invoke("trace_process", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_candidate_results(results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
+        """List persisted business-process Candidate Results and completion metadata."""
+        return invoke("list_candidate_results", {"results_dir": results_dir})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
+        """Read one persisted Candidate Result and its evidence report."""
+        return invoke("get_candidate_result", {"candidate_id": candidate_id, "results_dir": results_dir})
     return server
 
 def main() -> None:

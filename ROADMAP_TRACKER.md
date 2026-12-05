@@ -85,7 +85,8 @@ Implementation order:
 - [ ] Implement and validate at least one concrete provider adapter (OpenAI-compatible and/or Anthropic) with provider-specific configuration, credentials, timeout, and error handling.
 - [x] Add initial multi-turn session management in `src/nav_ai/conversation.py`: session creation, transcript persistence, context reset, per-session operation serialization, and isolation. The default store is process-local/in-memory; validated by NAV Agent Tests run #1257 on commit `fdcd7581240d69e13f0d4e8f018a50d717fed5f1`: 368 passed, 1 skipped.
 - [ ] Add a durable ConversationStore implementation and context compaction/token-budget management; validate follow-up resolution with a concrete provider adapter.
-- [ ] Add grounded response generation with source citations and explicit uncertainty/insufficient-evidence behavior.
+- [x] Add deterministic grounded response assembly in `src/nav_ai/grounded_response.py` and enforce it after NAV tool use in orchestration: source file/line citations, static-index references, Candidate Result report/fingerprint provenance, multi-tool citation aggregation, and fail-closed behavior for errors/empty evidence/incomplete reports. Validated by NAV Agent Tests run #1266: 379 passed, 1 skipped.
+- [ ] Add provider-facing answer composition that preserves evidence references and limitations, then evaluate semantic claim-to-evidence support; deterministic citation packaging alone is not semantic verification.
 - [ ] Add evaluation fixtures for intent selection, tool selection/order, argument correctness, evidence coverage, answer correctness, and refusal to infer runtime facts.
 - [ ] Add conversation regression cases for follow-up questions, ambiguous requests, context switches, unsupported requests, and tool failures.
 - [ ] Add end-to-end smoke tests using at least one real MCP-compatible AI client; keep deterministic contract tests runnable without external AI credentials.

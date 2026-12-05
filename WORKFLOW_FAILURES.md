@@ -93,3 +93,14 @@ A historical failure remains recorded. It is considered superseded only when a l
 - The Global Analysis workflow now validates the restored manifest unconditionally after the restore action. It explicitly checks that the manifest exists, then verifies the expected fingerprint, per-database SHA-256, SQLite integrity and required tables. The separate guard based on `cache-hit` was removed.
 - A missing cache now fails at the manifest-presence check; a prefix-restored valid cache passes all integrity/provenance checks.
 - This changes the canonical fingerprint again. Incremental run 47298094362 is still building against the preceding commit and must not be treated as the final artifact for current HEAD. Autonomous Runner push run 47298448864 is queued for the new HEAD and must be inspected after it starts.
+
+
+## 2026-12-05 — Incremental impact planner test fixture correction
+
+- Workflow: NAV Agent Tests [47490540755](https://github.com/ayabenz/nav2015-agent/actions/runs/47490540755), commit `171427ed`.
+- Failure: the first planner test asserted that an old-only dependent (`Codeunit 30`) remained in `affected_current_objects`. The intended contract is to retain that node in `affected_objects` for auditability while excluding it from the current-object subset. The test fixture also contained a literal escaped newline in the generated manifest source.
+- Classification: test-fixture/assertion defect; planner behavior was correct.
+- Repair: corrected the expected current-object set, added explicit assertions for the deleted dependent, and fixed the manifest fixture newline. Added additional full-invalidation coverage for manifest schema changes and incompatible previous graph schema.
+- Verification: NAV Agent Tests [47490824207](https://github.com/ayabenz/nav2015-agent/actions/runs/47490824207) on commit `03256869` passed **299 tests, 1 skipped**.
+- No production workflow or analysis output was accepted from the failed run.
+

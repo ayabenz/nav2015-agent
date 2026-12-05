@@ -22,7 +22,7 @@
 | Conditional Logic Intelligence | IMPLEMENTED — static analysis foundation | IF/ELSE/CASE parsing, metadata-backed predicates, filter paths, explicit snapshots, local assignment provenance, Boolean-specialized multi-hop VAR propagation, semantic assignment resolution, and bounded nested Record-filter composition; broader grammar validation remains open |
 | Automatic entry-point discovery and direct Table-footprint mapping | IMPLEMENTED — heuristic first pass | `nav-intel discover` ranks candidates; `nav-intel map-processes` groups overlapping direct Table usage. Validated process boundaries and non-CALL entry-point semantics remain open. |
 | NAV Agent deterministic core | IMPLEMENTED — MVP | Deterministic router exposes symbol/object/procedure lookup, callers/callees, impact, table usage, condition explanation, process tracing, and source snippets; conversational orchestration remains the next product stage |
-| Conversational NAV Agent | NEXT — not yet implemented | Add natural-language understanding, multi-turn session context, analyzer orchestration, and evidence-grounded responses |
+| Conversational NAV Agent | NEXT — primary product priority | Stage 4: stable tool contract, MCP server, conversation/session management, AI orchestration, grounded responses, and AI/conversation regression evaluation |
 
 ## 2. Product roadmap — authoritative development sequence
 
@@ -67,14 +67,26 @@ This is the only section that determines the order of product development. Work 
 ### Stage 4 — Conversational NAV Agent
 **Status: NEXT — primary product priority.**
 
-- [ ] Add natural-language intent understanding while retaining deterministic analyzers as the source of facts.
-- [ ] Add multi-turn session context so follow-up questions resolve against prior objects, procedures, and findings.
-- [ ] Add automatic orchestration of multiple analyzers for compound questions.
-- [ ] Generate concise answers grounded in source object, procedure, file, and line/range citations.
-- [ ] State uncertainty and missing evidence explicitly; never invent runtime behavior or source facts.
-- [ ] Add conversation-level regression cases, including follow-up questions and context switches.
+Implementation order:
+1. Stabilize the agent-facing tool contract over the existing deterministic Agent Core.
+2. Expose the tool contract through an MCP Server; keep the core usable independently through the existing CLI/API boundary.
+3. Add conversation/session management for multi-turn context, explicit context reset, and safe context switching.
+4. Add provider-neutral AI orchestration so compatible models (including ChatGPT and Claude) can select and sequence NAV tools without embedding provider-specific logic in the analysis engine.
+5. Produce evidence-grounded answers with source object, procedure, file, and line/range references; distinguish static findings, supplied snapshots, configuration data, and runtime evidence.
+6. Add AI/tool evaluation and conversation regression tests.
 
-**Exit criteria:** users can ask natural-language questions about NAV code, ask meaningful follow-ups, and receive traceable answers without manually selecting analyzer commands.
+- [ ] Consolidate analyzer invocation behind a versioned, stable tool contract with typed inputs/outputs, validation, error semantics, and bounded result sizes.
+- [ ] Implement MCP Server tools for symbol search, object/procedure details, callers/callees, impact, table usage, condition explanation, process tracing, and source snippets.
+- [ ] Validate MCP discovery, tool invocation, schema compatibility, errors, cancellation/timeouts, and transport behavior with MCP clients.
+- [ ] Add provider-neutral orchestration and configuration; provider credentials must remain outside the NAV Agent core.
+- [ ] Add multi-turn session context, follow-up resolution, context reset, and isolation between sessions.
+- [ ] Add grounded response generation with source citations and explicit uncertainty/insufficient-evidence behavior.
+- [ ] Add evaluation fixtures for intent selection, tool selection/order, argument correctness, evidence coverage, answer correctness, and refusal to infer runtime facts.
+- [ ] Add conversation regression cases for follow-up questions, ambiguous requests, context switches, unsupported requests, and tool failures.
+- [ ] Add end-to-end smoke tests using at least one real MCP-compatible AI client; keep deterministic contract tests runnable without external AI credentials.
+- [ ] Document setup and connection instructions for ChatGPT, Claude, and other compatible clients, including authentication and network requirements.
+
+**Exit criteria:** a user can connect a compatible AI client to the NAV Agent through MCP, ask natural-language NAV questions and follow-ups, and receive answers grounded in traceable tool results. Deterministic tests must cover the tool contract independently of any AI provider; AI evaluation results must record model/provider and test configuration.
 
 ### Stage 5 — NAV knowledge intelligence
 **Status: PLANNED — build incrementally on real user questions.**
@@ -86,25 +98,46 @@ This is the only section that determines the order of product development. Work 
 
 **Exit criteria:** the agent can answer cross-object and cross-process questions with traceable evidence and clearly stated coverage limits.
 
-### Stage 6 — Runtime intelligence
-**Status: BLOCKED / CONDITIONAL — requires an authorized isolated NAV 2015 environment.**
+### Stage 6 — NAV 2015 integration and runtime intelligence
+**Status: BLOCKED / CONDITIONAL — implementation preparation can proceed; live validation requires an authorized isolated NAV 2015 environment matching the Datascrip build.**
 
-- [ ] Integrate optional read-only SQL/configuration metadata using least-privilege access.
-- [ ] Capture runtime execution evidence or telemetry where available.
+- [ ] Define a NAV Test Harness with test-case definitions, preconditions, fixtures, expected outcomes, execution evidence, result comparison, and regression history.
+- [ ] Implement an offline/mock harness mode first so test orchestration, evidence formats, and reporting can be developed before NAV access is available.
+- [ ] Prepare an isolated non-production NAV 2015 environment: matching NAV Server/build and application objects, SQL database, dedicated test company, controlled test data, least-privilege accounts, backup, and restore procedure.
+- [ ] Add a NAV environment adapter for approved read-only metadata/configuration access and explicitly controlled test execution.
+- [ ] Validate object, field, key, option, and configuration metadata against the actual NAV environment.
+- [ ] Execute documented business-process scenarios (including stocktake ST-001 through ST-008) and retain source, input, environment, and execution evidence.
+- [ ] Compare Agent predictions and explanations with actual NAV outcomes; classify results as PASS, FAIL, BLOCKED, or INCONCLUSIVE.
+- [ ] Capture relevant posted documents, ledger entries, error messages, and before/after state for each runtime case.
+- [ ] Add negative/control cases, rollback checks, repeatability checks, and regression runs after relevant source or analyzer changes.
 - [ ] Correlate runtime evidence with static source paths without treating current database state as proof of historical execution.
-- [ ] Execute the documented stocktake runtime cases in a matching non-production NAV environment.
+- [ ] Keep all state-changing execution disabled by default; require explicit authorization and isolated test data for approved runtime tests.
 
-**Exit criteria:** runtime claims are supported by actual execution evidence and remain clearly separated from static analysis. This stage must not block source-grounded conversational agent development.
+**Exit criteria:** the harness can execute or coordinate documented tests against a matching non-production NAV 2015 environment, compare expected and actual outcomes, and publish auditable evidence. Static CI success must never be represented as NAV runtime validation. This stage must not block source-grounded conversational agent development.
 
 ### Stage 7 — Production readiness
-**Status: PLANNED — after the conversational product path is validated.**
+**Status: PLANNED — after the conversational product path and applicable NAV validations are complete.**
 
-- [ ] Add security boundaries, access control, auditability, and safe read-only defaults.
-- [ ] Establish representative evaluation datasets and quality/reliability thresholds.
-- [ ] Add operational monitoring, failure handling, and reproducible deployment.
-- [ ] Keep code modification, posting, and other state-changing actions outside autonomous permissions unless explicitly approved.
+- [ ] Add security boundaries, authentication, authorization, tenant/session isolation, auditability, and safe read-only defaults.
+- [ ] Establish representative deterministic, MCP, AI-evaluation, and (when an environment is available) NAV runtime regression datasets with explicit quality/reliability thresholds.
+- [ ] Add operational monitoring, structured tool-call logs, failure handling, timeout/retry policy, and reproducible deployment.
+- [ ] Add release acceptance gates covering functional correctness, evidence quality, security, compatibility, and regression results.
+- [ ] Keep code modification, posting, and other state-changing actions outside autonomous permissions unless explicitly approved and executed in an isolated test environment.
+- [ ] Document supported NAV versions/builds, AI clients/providers, deployment topology, backup/recovery, and known limitations.
 
-**Exit criteria:** the agent is secure, observable, testable, and deployable for its approved use cases.
+**Exit criteria:** the agent is secure, observable, testable, and deployable for its approved use cases, with release claims backed by the appropriate level of automated, AI-client, and NAV runtime evidence.
+
+### Cross-stage testing and evidence policy
+
+Testing is layered; success in one layer does not imply success in another.
+
+- [ ] **Automated code tests:** parser, analyzers, deterministic Agent Core, tool contract, and regression suite.
+- [ ] **MCP integration tests:** server discovery, schemas, tool calls, transport, errors, timeout/cancellation, and client compatibility.
+- [ ] **AI/conversation evaluation:** intent and tool selection, argument correctness, context retention/isolation, evidence grounding, answer quality, and uncertainty handling. Record model/provider and evaluation configuration.
+- [ ] **NAV integration tests:** validate metadata/configuration against a matching NAV 2015 environment.
+- [ ] **NAV business runtime tests:** execute controlled business scenarios and verify actual documents, ledger entries, errors, and state transitions.
+
+Every result must identify its evidence source and tested revision/environment. Use PASS, FAIL, BLOCKED, or INCONCLUSIVE; do not mark an unexecuted or evidence-free scenario as PASS. Static analysis, mocks, and GitHub Actions are not substitutes for live NAV execution evidence.
 
 **Priority rule:** Stage 4 is the next primary development target. Complete only the Stage 2/3 fixes that are necessary for reliable agent behavior; keep runtime environment and optional analyzer optimizations as parallel or conditional work.
 

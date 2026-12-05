@@ -1,0 +1,154 @@
+"""Provider-neutral tool orchestration for conversational NAV clients.
+
+Provider adapters translate their native chat/tool-call format to the small
+protocol in this module. This layer owns tool selection/execution sequencing;
+it does not contain provider SDKs, credentials, NAV analysis logic, or session
+persistence.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from typing import Any, Mapping, Protocol, Sequence
+
+from .agent_contract import ToolContractError, call_tool, list_tools
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    """A provider-independent request to invoke one declared NAV Agent tool."""
+
+    id: str
+    name: str
+    arguments: Any
+
+
+@dataclass(frozen=True)
+class AssistantTurn:
+    """Normalized assistant response returned by a provider adapter."""
+
+    content: str | None = None
+    tool_calls: tuple[ToolCall, ...] = ()
+
+
+class ChatProvider(Protocol):
+    """Minimal interface implemented by OpenAI, Anthropic, or other adapters.
+
+    Messages use a provider-neutral representation. Adapters are responsible
+    for translating this representation to and from their provider's API.
+    """
+
+    def complete(
+        self,
+        messages: Sequence[Mapping[str, Any]],
+        tools: Sequence[Mapping[str, Any]],
+    ) -> AssistantTurn:
+        """Return the next assistant turn, optionally requesting NAV tools."""
+        ...
+
+
+@dataclass
+class OrchestrationResult:
+    status: str
+    answer: str | None
+    messages: list[dict[str, Any]]
+    tool_calls_executed: int
+    tool_rounds: int
+    stop_reason: str
+
+
+@dataclass
+class _Budget:
+    max_tool_calls: int
+    executed: int = 0
+
+
+def _tool_error(call: ToolCall, code: str, message: str) -> dict[str, Any]:
+    return {
+        "contract_version": "1.1.0",
+        "tool_name": call.name,
+        "status": "error",
+        "result": None,
+        "error": {"code": code, "message": message, "retryable": False},
+    }
+
+
+def run_turn(
+    provider: ChatProvider,
+    messages: Sequence[Mapping[str, Any]],
+    *,
+    max_tool_rounds: int = 4,
+    max_tool_calls: int = 12,
+) -> OrchestrationResult:
+    """Run one user turn, allowing bounded sequential NAV tool calls.
+
+    The caller supplies the conversation messages and owns session persistence.
+    The input messages are copied and never mutated. All tool execution passes
+    through the stable Agent Tool Contract; arbitrary functions are not exposed.
+    """
+    if max_tool_rounds < 0:
+        raise ValueError("max_tool_rounds must be zero or greater")
+    if max_tool_calls < 1:
+        raise ValueError("max_tool_calls must be at least one")
+
+    transcript = [dict(message) for message in messages]
+    budget = _Budget(max_tool_calls=max_tool_calls)
+    rounds = 0
+    catalog = list_tools()
+
+    while True:
+        turn = provider.complete(transcript, catalog)
+        if not isinstance(turn, AssistantTurn):
+            raise TypeError("Provider.complete must return an AssistantTurn")
+        if not turn.tool_calls:
+            if turn.content is not None:
+                transcript.append({"role": "assistant", "content": turn.content})
+            return OrchestrationResult(
+                status="success",
+                answer=turn.content,
+                messages=transcript,
+                tool_calls_executed=budget.executed,
+                tool_rounds=rounds,
+                stop_reason="assistant_completed",
+            )
+
+        transcript.append({
+            "role": "assistant",
+            "content": turn.content,
+            "tool_calls": [
+                {"id": item.id, "name": item.name, "arguments": item.arguments}
+                for item in turn.tool_calls
+            ],
+        })
+
+        if rounds >= max_tool_rounds:
+            return OrchestrationResult(
+                status="incomplete",
+                answer=turn.content,
+                messages=transcript,
+                tool_calls_executed=budget.executed,
+                tool_rounds=rounds,
+                stop_reason="tool_round_limit",
+            )
+
+        for item in turn.tool_calls:
+            if budget.executed >= budget.max_tool_calls:
+                envelope = _tool_error(
+                    item, "TOOL_CALL_LIMIT",
+                    f"Per-turn tool-call limit ({budget.max_tool_calls}) reached.",
+                )
+            else:
+                try:
+                    envelope = call_tool(item.name, item.arguments)
+                except ToolContractError as exc:
+                    envelope = _tool_error(item, "TOOL_CONTRACT_ERROR", str(exc))
+                budget.executed += 1
+
+            transcript.append({
+                "role": "tool",
+                "tool_call_id": item.id,
+                "name": item.name,
+                "content": json.dumps(envelope, ensure_ascii=False, default=str),
+            })
+
+        rounds += 1

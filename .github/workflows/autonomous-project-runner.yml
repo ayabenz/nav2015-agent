@@ -15,6 +15,8 @@ on:
       - "src/nav_ai/**"
       - "scripts/verify_inventory_fingerprint.py"
       - "scripts/run_candidate_inventory_shard.py"
+      - "scripts/validate_extended_entrypoints.py"
+      - "scripts/extended_entrypoint_validation_report.py"
       - "scripts/workflows/**"
       - "tests/**"
       - "pyproject.toml"

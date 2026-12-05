@@ -12,6 +12,19 @@ def _object_ids(values: list[str]) -> set[str]:
     return {str(value).strip().replace(":", " ", 1) for value in values if str(value).strip()}
 
 
+def _node_key(value: str) -> str:
+    parts = str(value).strip().split(None, 1)
+    return f"{parts[0].casefold()} {parts[1]}" if len(parts) == 2 else str(value).strip().casefold()
+
+
+def _object_nodes(db_path: Path) -> dict[str, str]:
+    with sqlite3.connect(db_path) as db:
+        tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "objects" not in tables:
+            raise ValueError(f"Dependency database has no objects table: {db_path}")
+        return {_node_key(row[0]): str(row[0]) for row in db.execute("SELECT node FROM objects")}
+
+
 def _reverse_dependencies(db_path: Path) -> dict[str, set[str]]:
     reverse: dict[str, set[str]] = {}
     with sqlite3.connect(db_path) as db:
@@ -25,7 +38,7 @@ def _reverse_dependencies(db_path: Path) -> dict[str, set[str]]:
             "SELECT DISTINCT src_object, dst_object FROM edges "
             "WHERE src_object IS NOT NULL AND dst_object IS NOT NULL"
         ):
-            source, target = str(source).strip(), str(target).strip()
+            source, target = _node_key(source), _node_key(target)
             if source and target and source != target:
                 reverse.setdefault(target, set()).add(source)
     return reverse
@@ -119,19 +132,16 @@ def build_incremental_impact_plan(
             "requires_full_analysis": True,
         }
     new_reverse = _reverse_dependencies(current_db_path)
-    roots = added | changed | removed
+    roots = {_node_key(value) for value in added | changed | removed}
     distances = _closure(roots, old_reverse)
     for node, distance in _closure(roots, new_reverse).items():
         distances[node] = min(distance, distances.get(node, distance))
 
-    current_objects: set[str] = set()
-    with sqlite3.connect(current_db_path) as db:
-        if "objects" not in {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}:
-            raise ValueError(f"Current dependency database has no objects table: {current_db_path}")
-        current_objects = {str(row[0]) for row in db.execute("SELECT node FROM objects")}
+    previous_objects = _object_nodes(previous_db_path)
+    current_objects = _object_nodes(current_db_path)
 
     affected = sorted(distances, key=lambda node: (distances[node], node))
-    affected_current = [node for node in affected if node in current_objects]
+    affected_current = [current_objects[node] for node in affected if node in current_objects]
     return {
         "schema_version": 1,
         "mode": "incremental",
@@ -139,7 +149,11 @@ def build_incremental_impact_plan(
         "parser_version": parser_version,
         "delta": {"added": sorted(added), "changed": sorted(changed), "removed": sorted(removed)},
         "affected_objects": [
-            {"object": node, "distance": distances[node], "present_in_current_graph": node in current_objects}
+            {
+                "object": current_objects.get(node) or previous_objects.get(node) or node,
+                "distance": distances[node],
+                "present_in_current_graph": node in current_objects,
+            }
             for node in affected
         ],
         "affected_current_objects": affected_current,

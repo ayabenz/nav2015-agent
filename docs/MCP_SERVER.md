@@ -1,0 +1,84 @@
+# NAV Agent MCP Server
+
+## Scope
+
+The MCP server exposes the versioned, provider-neutral NAV Agent tool contract through the Model Context Protocol. It is a thin local transport adapter and contains no analyzer logic or provider-specific orchestration.
+
+- Module: nav_ai.mcp_server
+- Executable: nav-ai-mcp
+- Server name: nav2015-agent
+- Transport: stdio
+- Tools: nine tools from Agent Tool Contract v1.0.0
+- Runtime: read-only; existing indexes and source exports only
+
+## Install and run
+
+Install the MCP extra:
+
+```bash
+python -m pip install -e ".[mcp]"
+nav-ai-mcp
+```
+
+Or run the module:
+
+```bash
+python -m nav_ai.mcp_server
+```
+
+The server communicates over stdin/stdout. Stdout is reserved for MCP protocol messages.
+
+## Local client configuration
+
+Configure a local MCP client to launch the environment where the project and data directory are available:
+
+```json
+{
+  "mcpServers": {
+    "nav2015-agent": {
+      "command": "python",
+      "args": ["-m", "nav_ai.mcp_server"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}
+```
+
+Use an absolute project working directory in clients that support cwd. An editable installation is preferable for normal use.
+
+## Tool catalog
+
+| Tool | Required arguments | Optional argument |
+|---|---|---|
+| search_symbols | company, query | data_dir |
+| get_object_details | company, target | data_dir |
+| get_procedure_details | company, target | data_dir |
+| find_callers | company, target | data_dir |
+| find_callees | company, target | data_dir |
+| analyze_impact | company, target | data_dir |
+| get_table_usage | company, target | data_dir |
+| explain_condition | company, target | data_dir |
+| trace_process | company, target | data_dir |
+
+data_dir defaults to data. Targets use canonical NAV identities such as Codeunit 80, Codeunit 80.PostItemJnlLine, or Table 36. Procedure-specific tools require an object/procedure identity.
+
+## Error behavior
+
+- Invalid tool names or arguments are surfaced as MCP tool errors.
+- Index, source, or analyzer failures retain the contract's normalized error envelope.
+- Results retain evidence and runtime_executed: false.
+- Protocol errors are distinct from NAV analysis results with status error.
+
+## Security and operational boundaries
+
+- stdio is intended for a local MCP client in a trusted user context.
+- No network listener, HTTP endpoint, authentication service, or remote multi-user deployment is enabled.
+- Tools do not rebuild indexes, write NAV source, connect to NAV Server/SQL, or execute business transactions.
+- The configured data directory must be trusted and readable by the server process.
+- Provider credentials and conversation state are not handled here.
+
+## Validation
+
+The MCP integration test launches the actual stdio server, initializes an MCP client session, discovers tools, and invokes a tool against isolated test indexes. Passing this test verifies protocol interoperability with the Python MCP SDK, not compatibility with every ChatGPT, Claude, or hosted MCP deployment. Client-specific connection tests remain separate acceptance criteria.

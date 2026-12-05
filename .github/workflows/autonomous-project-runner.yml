@@ -642,7 +642,7 @@ jobs:
     name: Synchronize roadmap and execution documents
     runs-on: ubuntu-latest
     needs: orchestrate
-    if: always()
+    if: always() && inputs.manual_confirmation == 'yes'
     timeout-minutes: 5
     permissions:
       actions: read
@@ -757,7 +757,7 @@ jobs:
     name: Report orchestrator failure
     runs-on: ubuntu-latest
     needs: [orchestrate, sync-project-docs]
-    if: always() && (needs.orchestrate.result == 'failure' || needs.sync-project-docs.result == 'failure')
+    if: always() && inputs.manual_confirmation == 'yes' && (needs.orchestrate.result == 'failure' || needs.sync-project-docs.result == 'failure')
     timeout-minutes: 5
     steps:
       - name: Record failure for manual diagnosis

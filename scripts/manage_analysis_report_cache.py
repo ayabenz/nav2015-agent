@@ -80,6 +80,8 @@ def main() -> int:
     if args.operation == "publish":
         digest = publish(args.stage, args.report, args.manifest, args.input_fingerprint, args.parent_fingerprint)
         valid, reason = True, "report manifest published"
+    elif os.environ.get("ANALYSIS_MODE") == "full":
+        valid, reason, digest = False, "full mode forces report rebuild", ""
     else:
         valid, reason, digest = validate(args.stage, args.report, args.manifest, args.input_fingerprint, args.parent_fingerprint)
 

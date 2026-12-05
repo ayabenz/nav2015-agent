@@ -51,6 +51,16 @@ jobs:
           restore-keys: |
             nav-incremental-datascrip-
 
+      - name: Preserve previous manifest and dependency graph for impact comparison
+        run: |
+          mkdir -p /tmp/nav-incremental-previous
+          if [ -s data/parsed/datascrip/run_manifest.json ]; then
+            cp data/parsed/datascrip/run_manifest.json /tmp/nav-incremental-previous/run_manifest.json
+          fi
+          if [ -s data/depgraph/datascrip/depgraph.db ]; then
+            cp data/depgraph/datascrip/depgraph.db /tmp/nav-incremental-previous/depgraph.db
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -91,6 +101,10 @@ jobs:
 
       - name: Rebuild dependency graph and impact database
         run: python -m nav_ai.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
+ 
+      - name: Build conservative object-level incremental impact plan
+        run: |
+          python -m nav_ai.incremental --current-manifest data/parsed/datascrip/run_manifest.json --previous-manifest /tmp/nav-incremental-previous/run_manifest.json --current-db data/depgraph/datascrip/depgraph.db --previous-db /tmp/nav-incremental-previous/depgraph.db --output reports/datascrip/INCREMENTAL_IMPACT_PLAN.json
 
       - name: Publish incremental delta summary
         run: |
@@ -192,6 +206,7 @@ jobs:
             data/search/datascrip/
             data/depgraph/datascrip/
             reports/datascrip/INCREMENTAL_ANALYSIS_SUMMARY.md
+            reports/datascrip/INCREMENTAL_IMPACT_PLAN.json
             reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
             reports/datascrip/NAV_Audit_Report.xlsx
             reports/datascrip/NAV_Dependency_Report.xlsx

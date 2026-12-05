@@ -21,6 +21,12 @@ nav_ai.agent_contract v1.1.0
         |
         v
 Deterministic NAV Agent Core / persisted Candidate Results
+        |
+        v
+Evidence-grounded response assembler
+        |
+        +--> cited source/index references
+        +--> uncertainty and static/runtime boundary
 ```
 
 The orchestration layer sequences tool calls requested by the model. Every
@@ -100,6 +106,32 @@ The default store is process-local and non-durable; deployments requiring
 cross-process persistence must supply an implementation of
 `ConversationStore`. Context compaction and token-budget management remain
 separate follow-up work.
+
+## Evidence-grounded final responses
+
+After one or more NAV tools execute, orchestration passes their normalized
+envelopes to `nav_ai.grounded_response.build_grounded_response`. The returned
+`OrchestrationResult.grounded_response` contains a status, deterministic
+summary, evidence references (`E1`, `E2`, ...), provenance where available,
+and explicit limitations. The user-facing `answer` is assembled from those
+tool results; the model's unverified final draft is not returned as a NAV
+conclusion.
+
+- Source citations use the indexed source file and exact line/range when the
+  deterministic tool resolved them.
+- Dependency-graph evidence is cited as a static index node; no source line is
+  invented when the graph does not provide one.
+- Candidate Result responses cite the persisted manifest/report and retain
+  source and analysis fingerprints.
+- Empty evidence, tool errors, missing reports, incomplete candidates, and
+  truncated traces fail closed or are marked with gaps.
+- Every grounded NAV response explicitly distinguishes static/indexed evidence
+  from runtime execution. Static evidence never proves that NAV executed a path.
+
+This is deterministic evidence packaging, not semantic verification of an
+arbitrary model-written paragraph. A future provider-facing answer composer
+must preserve the supplied references and limitations; citation presence alone
+must not be treated as proof that every generated sentence is correct.
 
 ## Safety and limits
 

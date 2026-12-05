@@ -4,6 +4,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from .agent_contract import ToolContractError, call_tool
+from .agent_tools import execute_agent_tool, list_specialized_agents as get_specialized_agents
 
 SERVER_NAME = "nav2015-agent"
 
@@ -60,6 +61,41 @@ def create_server() -> MCPServer:
     def trace_process(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Trace bounded static CALL paths from an object or procedure."""
         return invoke("trace_process", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_specialized_agents() -> dict[str, Any]:
+        """List registered NAV specialist agents and their declared capabilities."""
+        return get_specialized_agents()
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def run_code_intelligence(
+        company: str, intent: str, query: str | None = None,
+        target: str | None = None, data_dir: str = "data",
+    ) -> dict[str, Any]:
+        """Delegate NAV source-code questions to Agent 1 — Code Intelligence."""
+        arguments: dict[str, Any] = {
+            "company": company, "intent": intent, "data_dir": data_dir,
+        }
+        if query is not None:
+            arguments["query"] = query
+        if target is not None:
+            arguments["target"] = target
+        try:
+            return execute_agent_tool("run_code_intelligence", arguments)
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def investigate_nav_issue(
+        company: str, issue: str, target: str, data_dir: str = "data",
+    ) -> dict[str, Any]:
+        """Delegate a reported NAV issue to Agent 3 — Debugging Agent."""
+        try:
+            return execute_agent_tool("investigate_nav_issue", {
+                "company": company, "issue": issue, "target": target, "data_dir": data_dir,
+            })
+        except ValueError as exc:
+            raise ValueError(str(exc)) from exc
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_candidate_results(results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:

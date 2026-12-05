@@ -15,12 +15,18 @@ Provider adapter (provider API and credentials)
         v
 nav_ai.orchestration
         |
-        | allowlisted calls only
-        v
-nav_ai.agent_contract v1.1.0
+        +--> Agent 1 — Code Intelligence
+        |        |
+        |        +--> stable Agent Tool Contract
         |
-        v
-Deterministic NAV Agent Core / persisted Candidate Results
+        +--> Agent 3 — Debugging Agent
+        |        |
+        |        +--> Code Intelligence evidence
+        |
+        +--> persisted Candidate Result read tools
+                 |
+                 v
+        Shared NAV Knowledge Base
         |
         v
 Evidence-grounded response assembler
@@ -29,9 +35,15 @@ Evidence-grounded response assembler
         +--> uncertainty and static/runtime boundary
 ```
 
-The orchestration layer sequences tool calls requested by the model. Every
-execution passes through `agent_contract.call_tool`; arbitrary Python
-functions, shell commands, and write operations are not exposed.
+The orchestration layer exposes two specialist-selection tools to the model:
+`run_code_intelligence` and `investigate_nav_issue`. The selected task is
+validated and dispatched through the deterministic Agent Registry and
+Multi-Agent Orchestrator. Agent 1 delegates to the stable
+`agent_contract.call_tool`; Agent 3 delegates its investigation evidence to
+Agent 1. Persisted Candidate Result read tools remain separately available.
+Arbitrary Python functions, shell commands, and write operations are not exposed.
+The low-level NAV tools remain available through the versioned contract and MCP,
+but are no longer the default provider-facing selection surface.
 
 ## Provider adapter contract
 
@@ -39,8 +51,9 @@ Implement `ChatProvider.complete(messages, tools) -> AssistantTurn`.
 
 - `messages` is a sequence of provider-neutral dictionaries containing
   `system`, `user`, `assistant`, and `tool` messages.
-- `tools` is the versioned catalog returned by
-  `agent_contract.list_tools()`, including JSON input schemas.
+- `tools` is the provider-facing catalog from
+  `agent_tools.list_agent_tools()` plus the two read-only Candidate Result
+  tools. It includes JSON input schemas for the two registered specialists.
 - Return `AssistantTurn(content=...)` for a user-facing answer.
 - Return `AssistantTurn(tool_calls=(ToolCall(...), ...))` for tool requests.
 - Translate provider-native messages and tool calls to/from this neutral
@@ -59,6 +72,39 @@ class MyProviderAdapter:
         # Convert the response to AssistantTurn / ToolCall.
         ...
 ```
+
+## Multi-Agent specialist selection
+
+The model selects one of the two registered specialists using provider-facing
+function tools:
+
+- `run_code_intelligence`: requires `company` and a supported `intent`.
+  `symbol_search` additionally requires `query`; other intents require a
+  canonical NAV `target`. Supported intents are symbol search, object details,
+  procedure details, callers, callees, impact, table usage, condition
+  explanation, and static process tracing.
+- `investigate_nav_issue`: requires `company`, a concise `issue`, and a
+  canonical NAV object/procedure `target`. Agent 3 collects object details,
+  impact, process-path, procedure, and condition evidence as applicable by
+  delegating to Agent 1.
+
+The model chooses the specialist and supplies a structured task. The
+Multi-Agent Core validates the task, resolves the registered capability,
+executes the agent, and returns a structured result with an execution trace.
+Agent 3 findings are investigation leads only: static/indexed evidence cannot
+confirm a NAV runtime root cause or claim that a fix was applied.
+
+MCP clients can call `list_specialized_agents` to discover the active registry
+and each agent's declared capabilities. Each specialist invocation returns
+the selected agent ID, nested evidence, limitations, and the Multi-Agent
+execution trace. The MCP server does not expose a separate HTTP API in this
+increment; its supported transport remains stdio.
+
+The provider-facing catalog intentionally does not advertise low-level source
+analyzer functions as separate model choices. Those functions remain in the
+stable Agent Tool Contract and are called internally by Code Intelligence.
+The persisted Candidate Result list/detail tools remain directly available
+because they are read-only artifact retrieval operations.
 
 ## OpenAI-compatible provider adapter
 
@@ -183,7 +229,11 @@ must not be treated as proof that every generated sentence is correct.
 
 ## Safety and limits
 
-- Only tools declared by the stable Agent Tool Contract can execute.
+- The model can request only the two registered specialist capabilities and
+  the two read-only Candidate Result tools through the provider-facing catalog.
+- Specialist arguments are validated before deterministic registry dispatch;
+  Agent 1 validates each internal operation again at the stable Agent Tool
+  Contract boundary.
 - Contract validation and normalized execution-error envelopes are retained.
 - Tool execution inherits the contract's current read-only behavior.
 - Defaults: four tool-call rounds and twelve tool calls per user turn.
@@ -198,8 +248,10 @@ must not be treated as proof that every generated sentence is correct.
 ## Current scope and next work
 
 This is the provider integration seam and bounded tool-loop engine, not a
-ready-made connection to a hosted model. Multi-turn sessions and deterministic
-evidence-grounded response assembly are implemented. Next Stage 4 work is to
-implement at least one concrete provider adapter, then evaluate semantic
-claim-to-evidence support and end-to-end conversations. Provider SDKs must stay
+ready-made connection to a hosted model. Multi-turn sessions, the OpenAI-
+compatible provider adapter, deterministic Multi-Agent specialist selection,
+and evidence-grounded response assembly are implemented. Next Stage 4 work is
+to expose the two specialist tools through MCP, add agent routing/handoff/
+partial-failure evaluation, and evaluate semantic claim-to-evidence support
+and end-to-end conversations. Provider SDKs must stay
 optional and must not become dependencies of the deterministic core.

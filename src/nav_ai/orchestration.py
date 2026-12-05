@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Protocol, Sequence
 
 from .agent_contract import ToolContractError, call_tool, list_tools
+from .agent_tools import execute_agent_tool, list_agent_tools
 from .grounded_response import build_grounded_response
 
 
@@ -96,7 +97,14 @@ def run_turn(
     transcript = [dict(message) for message in messages]
     budget = _Budget(max_tool_calls=max_tool_calls)
     rounds = 0
-    catalog = list_tools()
+    # Models select one of the registered specialists rather than choosing
+    # low-level analyzer functions directly. Persisted Candidate Results remain
+    # directly readable; legacy tool calls are still accepted for compatibility.
+    candidate_tools = [
+        item for item in list_tools()
+        if item["name"] in {"list_candidate_results", "get_candidate_result"}
+    ]
+    catalog = list_agent_tools() + candidate_tools
 
     while True:
         turn = provider.complete(transcript, catalog)
@@ -176,8 +184,11 @@ def run_turn(
             else:
                 seen_call_ids.add(item.id)
                 try:
-                    envelope = call_tool(item.name, item.arguments)
-                except ToolContractError as exc:
+                    if item.name in {"run_code_intelligence", "investigate_nav_issue"}:
+                        envelope = execute_agent_tool(item.name, item.arguments)
+                    else:
+                        envelope = call_tool(item.name, item.arguments)
+                except (ToolContractError, ValueError, TypeError) as exc:
                     envelope = _tool_error(item, "TOOL_CONTRACT_ERROR", str(exc))
                 budget.executed += 1
 

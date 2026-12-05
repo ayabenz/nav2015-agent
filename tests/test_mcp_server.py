@@ -34,6 +34,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "search_symbols", "get_object_details", "get_procedure_details",
                     "find_callers", "find_callees", "analyze_impact", "get_table_usage",
                     "explain_condition", "trace_process", "list_candidate_results", "get_candidate_result",
+                    "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
@@ -48,5 +49,42 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert payload["tool_name"] == "search_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
+
+                registry = await session.call_tool("list_specialized_agents", {})
+                assert not registry.is_error
+                registered = registry.structured_content["agents"]
+                assert [item["agent_id"] for item in registered] == [
+                    "code_intelligence", "debugging"
+                ]
+
+                specialist = await session.call_tool(
+                    "run_code_intelligence",
+                    {
+                        "company": "demo",
+                        "intent": "symbol_search",
+                        "query": "PostItemJnlLine",
+                        "data_dir": str(data_dir),
+                    },
+                )
+                assert not specialist.is_error
+                specialist_payload = specialist.structured_content
+                assert specialist_payload["tool_name"] == "run_code_intelligence"
+                assert specialist_payload["result"]["agent"]["agent_id"] == "code_intelligence"
+                assert specialist_payload["result"]["runtime_executed"] is False
+
+                debugging = await session.call_tool(
+                    "investigate_nav_issue",
+                    {
+                        "company": "demo",
+                        "issue": "Unexpected posting result",
+                        "target": "Codeunit 80",
+                        "data_dir": str(data_dir),
+                    },
+                )
+                assert not debugging.is_error
+                debugging_payload = debugging.structured_content
+                assert debugging_payload["tool_name"] == "investigate_nav_issue"
+                assert debugging_payload["result"]["agent"]["agent_id"] == "debugging"
+                assert debugging_payload["result"]["agent"]["metadata"]["root_cause_confirmed"] is False
 
     asyncio.run(exercise())

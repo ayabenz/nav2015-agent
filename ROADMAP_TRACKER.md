@@ -1,6 +1,6 @@
 # NAV 2015 Agent — Roadmap & Validation Tracker
 
-**Branch:** `datascrip`  
+**Branch:** `feature/multi-agent-core`  
 **Last updated:** 2026-12-05
 **Project:** NAV 2015 Agent — unified product roadmap, source intelligence, and Datascrip analysis  
 **Authoritative roadmap:** The **Product Roadmap** below is the single source of truth for product-stage order, priority, and exit criteria. Supporting technical workstreams, validation matrices, and dated execution notes retain implementation detail and history; they do not define a competing product sequence.  
@@ -22,7 +22,7 @@
 | Conditional Logic Intelligence | IMPLEMENTED — static analysis foundation | IF/ELSE/CASE parsing, metadata-backed predicates, filter paths, explicit snapshots, local assignment provenance, Boolean-specialized multi-hop VAR propagation, semantic assignment resolution, and bounded nested Record-filter composition; broader grammar validation remains open |
 | Automatic entry-point discovery and direct Table-footprint mapping | IMPLEMENTED — heuristic first pass | `nav-intel discover` ranks candidates; `nav-intel map-processes` groups overlapping direct Table usage. Validated process boundaries and non-CALL entry-point semantics remain open. |
 | NAV Agent deterministic core | IMPLEMENTED — MVP | Deterministic router exposes symbol/object/procedure lookup, callers/callees, impact, table usage, condition explanation, process tracing, and source snippets; conversational orchestration remains the next product stage |
-| Conversational NAV Agent | NEXT — primary product priority | Stage 4: stable tool contract, MCP server, conversation/session management, AI orchestration, grounded responses, and AI/conversation regression evaluation |
+| Conversational NAV Agent | IN PROGRESS — primary product priority | Existing MCP/conversation foundation extended with Multi-Agent Core and the first two requested specialists: Code Intelligence and Debugging Agent |
 
 ## 2. Product roadmap — authoritative development sequence
 
@@ -65,7 +65,7 @@ This is the only section that determines the order of product development. Work 
 **Exit criteria:** one agent entry point can reliably invoke the relevant deterministic capability and return structured evidence.
 
 ### Stage 4 — Conversational NAV Agent
-**Status: NEXT — primary product priority.**
+**Status: IN PROGRESS — primary product priority; Multi-Agent Core and the first two specialized agents are being implemented.**
 
 Implementation order:
 1. Stabilize the agent-facing tool contract over the existing deterministic Agent Core.
@@ -91,6 +91,23 @@ Implementation order:
 - [ ] Add conversation regression cases for follow-up questions, ambiguous requests, context switches, unsupported requests, and tool failures.
 - [ ] Add end-to-end smoke tests using at least one real MCP-compatible AI client; keep deterministic contract tests runnable without external AI credentials.
 - [ ] Document setup and connection instructions for ChatGPT, Claude, and other compatible clients, including authentication and network requirements.
+
+#### Multi-Agent Core and initial Specialized Agents
+
+**Scope decision (2026-12-05):** implement Multi-Agent Core and only two specialized agents in this increment: **Agent 1 — Code Intelligence** and **Agent 3 — Debugging Agent**. Agent 2 — Object Developer and Agent 4 — Testing & Deployment are explicitly deferred; do not scaffold or activate them as part of this scope.
+
+- [x] Add a common specialized-agent contract: task, context, result, capabilities, evidence, and limitations.
+- [x] Add Agent Registry with duplicate-ID protection, capability discovery, and deterministic task resolution.
+- [x] Add Multi-Agent Orchestrator with deterministic dispatch, per-agent execution trace, prior-result context, failure isolation, and structured aggregation.
+- [x] Add Agent 1 — Code Intelligence as a specialist adapter over the existing versioned Agent Tool Contract; do not duplicate analyzers or indexes.
+- [x] Add Agent 3 — Debugging Agent using Code Intelligence tools for object/procedure details, impact, process tracing, and condition evidence. Findings remain investigation leads; runtime root cause is never claimed without runtime evidence.
+- [x] Add initial deterministic tests for registry, routing, unsupported tasks, missing targets, and root-cause evidence boundaries (tests/test_multi_agent_core.py).
+- [x] Validate Multi-Agent Core, AI specialist routing, MCP discovery/invocation, and the full Python suite on this feature branch: NAV Agent Tests run #1291 on commit `4f4ff406684cd034a561f48ad0f84900407860e5` — **409 passed, 1 skipped**. Run #1285 exposed an `agent_tools.py` fingerprint-boundary regression; the conversational adapter was excluded from Global Analysis/Candidate Analysis fingerprints and incremental triggers before successful validation.
+- [x] Connect AI orchestration to Multi-Agent task planning while keeping deterministic dispatch independently testable: the provider-facing catalog selects Agent 1 or Agent 3; specialist arguments are validated and routed through the registry, and existing NAV tools are delegated internally.
+- [x] Add initial multi-agent evaluation for routing, Agent 3 → Agent 1 handoff, evidence aggregation, partial failures, and conversation context isolation (`tests/test_agent_tools.py`, `tests/test_multi_agent_core.py`, `tests/test_orchestration.py`, and `tests/test_conversation.py`).
+- [x] Expose specialist tools, registry discovery, capabilities, structured evidence, and execution traces through MCP stdio (`run_code_intelligence`, `investigate_nav_issue`, `list_specialized_agents`); all analysis continues through the existing Agent Tool Contract. No separate HTTP API server exists in this repository yet.
+
+**Multi-Agent Core exit criteria:** the orchestrator can discover the two registered agents, route Code Intelligence and Debugging tasks, pass shared context, preserve tool evidence/provenance, isolate agent failures, and return a stable aggregate result. The AI provider chooses/plans tasks; the deterministic core executes only registered capabilities.
 
 **Exit criteria:** a user can connect a compatible AI client to the NAV Agent through MCP, ask natural-language NAV questions and follow-ups, and receive answers grounded in traceable tool results. Deterministic tests must cover the tool contract independently of any AI provider; AI evaluation results must record model/provider and test configuration.
 
@@ -146,6 +163,15 @@ Testing is layered; success in one layer does not imply success in another.
 Every result must identify its evidence source and tested revision/environment. Use PASS, FAIL, BLOCKED, or INCONCLUSIVE; do not mark an unexecuted or evidence-free scenario as PASS. Static analysis, mocks, and GitHub Actions are not substitutes for live NAV execution evidence.
 
 **Priority rule:** Stage 4 is the next primary development target. Complete only the Stage 2/3 fixes that are necessary for reliable agent behavior; keep runtime environment and optional analyzer optimizations as parallel or conditional work.
+
+
+## Multi-Agent implementation scope — 2026-12-05
+
+- Work started on branch feature/multi-agent-core, based on datascrip; no changes are made to the existing analysis workflows or their fingerprints.
+- Initial Multi-Agent Core and the two selected specialists are implemented under src/nav_ai/core/ and src/nav_ai/agents/.
+- Agent 1 reuses the existing stable Agent Tool Contract. Agent 3 delegates evidence collection to the same Code Intelligence capability and explicitly labels static findings as leads rather than confirmed runtime root causes.
+- Agent 2 — Object Developer and Agent 4 — Testing & Deployment are intentionally deferred.
+- NAV Agent Tests run #1277 on commit aca4f5af08cec69f678815553608043a096fe17f passed (394 passed, 1 skipped). Run #1291 on commit 4f4ff406684cd034a561f48ad0f84900407860e5 passed (409 passed, 1 skipped), including provider-to-specialist routing, MCP registry discovery and both specialist invocations, evidence grounding, handoff, and failure isolation. An intermediate run #1285 found a new `agent_tools.py` fingerprint regression; it was excluded from Global Analysis and Candidate Analysis fingerprints and incremental triggers before run #1291 passed.
 
 ## 3. Supporting technical workstreams and validation backlog
 

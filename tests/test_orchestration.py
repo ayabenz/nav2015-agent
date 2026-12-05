@@ -57,7 +57,9 @@ def test_provider_neutral_orchestrator_executes_sequential_tool_calls(monkeypatc
     assert result.stop_reason == "assistant_completed"
     assert seen == [("search_symbols", {"company": "demo", "query": "Item"})]
     assert original == [{"role": "user", "content": "Find Item"}]
-    assert provider.calls[0][1][0]["name"] == "search_symbols"
+    assert provider.calls[0][1][0]["name"] == "run_code_intelligence"
+    assert provider.calls[0][1][1]["name"] == "investigate_nav_issue"
+    assert "search_symbols" not in {item["name"] for item in provider.calls[0][1]}
     tool_message = next(message for message in result.messages if message["role"] == "tool")
     assert tool_message["tool_call_id"] == "call-1"
     assert json.loads(tool_message["content"])["result"]["answer"] == "NAV evidence"
@@ -245,3 +247,82 @@ def test_orchestrator_combines_citations_from_multiple_tool_rounds(monkeypatch):
     assert [item["id"] for item in result.grounded_response["citations"]] == ["E1", "E2"]
     assert "Caller ditemukan." in result.answer
     assert "Table usage ditemukan." in result.answer
+
+
+
+def test_ai_tool_catalog_routes_code_questions_through_specialist_and_grounded_evidence(tmp_path):
+    from .test_agent import _indexes
+
+    data_dir = _indexes(tmp_path)
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall(
+            "agent-code-1",
+            "run_code_intelligence",
+            {
+                "company": "demo",
+                "intent": "symbol_search",
+                "query": "PostItemJnlLine",
+                "data_dir": str(data_dir),
+            },
+        ),)),
+        AssistantTurn(content="Model draft must be replaced by grounded evidence."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Find PostItemJnlLine"}])
+
+    assert result.status == "success"
+    assert result.tool_calls_executed == 1
+    assert result.grounded_response["status"] == "grounded"
+    assert result.grounded_response["citations"][0]["location"] == "Codeunit_80.txt:100-180"
+    tool_message = next(item for item in result.messages if item["role"] == "tool")
+    envelope = json.loads(tool_message["content"])
+    assert envelope["tool_name"] == "run_code_intelligence"
+    assert envelope["result"]["agent"]["agent_id"] == "code_intelligence"
+    assert envelope["result"]["runtime_executed"] is False
+
+
+def test_ai_tool_catalog_routes_debugging_to_agent_three_with_static_limitations(tmp_path):
+    from .test_agent import _indexes
+
+    data_dir = _indexes(tmp_path)
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall(
+            "agent-debug-1",
+            "investigate_nav_issue",
+            {
+                "company": "demo",
+                "issue": "Posting produces an unexpected result",
+                "target": "Codeunit 80",
+                "data_dir": str(data_dir),
+            },
+        ),)),
+        AssistantTurn(content="Unverified model diagnosis."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Investigate posting issue"}])
+
+    assert result.grounded_response["status"] == "grounded"
+    tool_message = next(item for item in result.messages if item["role"] == "tool")
+    envelope = json.loads(tool_message["content"])
+    agent = envelope["result"]["agent"]
+    assert agent["agent_id"] == "debugging"
+    assert agent["metadata"]["root_cause_confirmed"] is False
+    assert any("runtime" in item.casefold() for item in agent["limitations"])
+    assert result.answer != "Unverified model diagnosis."
+
+
+def test_specialist_tool_validation_rejects_noncanonical_targets_without_execution():
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall(
+            "agent-invalid",
+            "investigate_nav_issue",
+            {"company": "demo", "issue": "broken posting", "target": "../../etc/passwd"},
+        ),)),
+        AssistantTurn(content="The invalid target was rejected."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Investigate"}])
+
+    envelope = json.loads(next(item["content"] for item in result.messages if item["role"] == "tool"))
+    assert envelope["status"] == "error"
+    assert envelope["error"]["code"] == "TOOL_CONTRACT_ERROR"

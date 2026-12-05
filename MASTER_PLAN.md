@@ -113,8 +113,8 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Return structured evidence, simple confidence, explicit limitations, and `runtime_executed=false`; do not mutate NAV data or trigger analysis rebuilds.
 - [x] Add focused router tests and usage examples in README.
 - [x] Keep the agent adapter out of Global Analysis and candidate-analysis fingerprints; preserve the published Global Analysis artifact identity.
-- [x] Validate full regression suite on commit `ff8a8f5126016a58cac53105203aac0109680961`: NAV Agent Tests [47494917811](https://github.com/ayabenz/nav2015-agent/actions/runs/47494917811), **313 passed, 1 skipped**; after source retrieval, benchmark and interactive CLI additions, NAV Agent Tests [47495555331](https://github.com/ayabenz/nav2015-agent/actions/runs/47495555331), **317 passed, 1 skipped**.
-- [x] Add bounded source-snippet retrieval from existing TXT/ZIP exports and stable file/line citations; unresolved/ambiguous source paths are explicitly marked.
+- [x] Validate full regression suite on commit `ff8a8f5126016a58cac53105203aac0109680961`: NAV Agent Tests [47494917811](https://github.com/ayabenz/nav2015-agent/actions/runs/47494917811), **313 passed, 1 skipped**; after source retrieval, benchmark and interactive CLI additions, NAV Agent Tests [47495555331](https://github.com/ayabenz/nav2015-agent/actions/runs/47495555331), **317 passed, 1 skipped**; ZIP source-resolution and duplicate-export regression added and validated by [47495883094](https://github.com/ayabenz/nav2015-agent/actions/runs/47495883094), **319 passed, 1 skipped**.
+- [x] Add bounded source-snippet retrieval from existing TXT/ZIP exports and stable file/line citations; unresolved/ambiguous source paths are explicitly marked, with identical duplicate exports safely deduplicated.
 - [x] Add a seven-question Indonesian NAV benchmark with expected intent/evidence and pass/fail regression scoring.
 - [x] Add an interactive read-only CLI session for multiple independent questions in one process.
 - [ ] Add condition explanation and process trace as routed intents only after evidence retrieval is stable.

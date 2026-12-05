@@ -239,7 +239,7 @@ def build_grounded_response(tool_envelope: Mapping[str, Any] | Sequence[Mapping[
 
     tool_name = tool_envelope.get("tool_name")
     if tool_name in {"list_candidate_results", "get_candidate_result"}:
-        return _candidate_response(result)
+        return _candidate_response({**result, "tool_name": tool_name})
 
     result_status = result.get("status")
     if result_status == "needs_clarification":

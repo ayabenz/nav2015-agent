@@ -6,6 +6,7 @@ import pytest
 
 from nav_ai import orchestration
 from nav_ai.orchestration import AssistantTurn, ToolCall, run_turn
+from .test_agent import _indexes
 
 
 class FakeProvider:
@@ -133,3 +134,29 @@ def test_provider_must_return_normalized_assistant_turn():
     provider = FakeProvider({"content": "not normalized"})
     with pytest.raises(TypeError, match="AssistantTurn"):
         run_turn(provider, [])
+
+
+
+def test_orchestrator_invokes_real_agent_tool_contract(tmp_path):
+    data_dir = _indexes(tmp_path)
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall(
+            "lookup-1",
+            "search_symbols",
+            {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},
+        ),)),
+        AssistantTurn(content="The NAV index returned the symbol evidence."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Find PostItemJnlLine"}])
+
+    assert result.status == "success"
+    assert result.tool_calls_executed == 1
+    tool_result = json.loads(next(
+        message["content"] for message in result.messages if message["role"] == "tool"
+    ))
+    assert tool_result["contract_version"] == "1.1.0"
+    assert tool_result["tool_name"] == "search_symbols"
+    assert tool_result["status"] == "success"
+    assert tool_result["result"]["intent"] == "symbol_search"
+    assert tool_result["result"]["runtime_executed"] is False

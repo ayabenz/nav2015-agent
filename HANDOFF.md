@@ -1,3 +1,14 @@
+## 2026-12-05 — Incremental Analysis Engine checkpoint
+
+- Current branch HEAD at checkpoint: `5239cc64c3473682a4fc5d5c421f342c98a63649` (checkpoint-only commit after implementation/test commit `03256869`).
+- Implemented object-level impact planning in `src/nav_ai/incremental.py`. The planner unions reverse dependency closures from the previous and current dependency DBs, reports old-only/deleted dependents, and safely requests full invalidation when prior state or compatible schemas are unavailable.
+- The incremental workflow preserves the previous manifest and graph before rebuild, runs the planner after rebuilding the current graph, and uploads `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json`.
+- NAV Agent Tests [47490824207](https://github.com/ayabenz/nav2015-agent/actions/runs/47490824207): **299 passed, 1 skipped**.
+- Planner-enabled Incremental Source Analysis [47490774329](https://github.com/ayabenz/nav2015-agent/actions/runs/47490774329) is pending behind old run [47490511520](https://github.com/ayabenz/nav2015-agent/actions/runs/47490511520). The older run is pinned to `7710ae87` and is not evidence for the planner. Verify the planner-enabled run and its uploaded JSON before proceeding.
+- The current planner is an invalidation report only. Symbol index, semantic diff, audit, dependency graph, and candidate traces still rebuild using existing full-analysis behavior.
+- Exact next action: inspect run `47490511520` until it terminates; then inspect run `47490774329` jobs/logs/artifacts, validate the JSON and compare its counts with the current source delta and graph. If it fails, fix the root cause and rerun only after correction.
+- After validation, implement candidate-root mapping and candidate-specific dependency fingerprints. Keep the current global fingerprint gate until equivalence tests demonstrate safe selective reuse.
+
 # Handoff — NAV 2015 Datascrip Code Intelligence
 
 Last updated: 2026-12-04

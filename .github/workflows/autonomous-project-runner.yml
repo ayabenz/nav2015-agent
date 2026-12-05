@@ -4,6 +4,15 @@ name: NAV Autonomous Project Runner
 # or completion of other workflows.
 on:
   workflow_dispatch:
+    inputs:
+      manual_confirmation:
+        description: "Set to yes only when intentionally starting the NAV Agent pipeline."
+        required: true
+        type: choice
+        options:
+          - no
+          - yes
+        default: no
 
 permissions:
   actions: write
@@ -16,7 +25,7 @@ concurrency:
 
 jobs:
   orchestrate:
-    if: github.actor != 'github-actions[bot]'
+    if: inputs.manual_confirmation == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

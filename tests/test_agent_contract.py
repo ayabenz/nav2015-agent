@@ -8,7 +8,7 @@ from .test_agent import _indexes
 
 def test_tool_catalog_is_versioned_and_has_strict_schemas():
     tools = agent_contract.list_tools()
-    assert agent_contract.CONTRACT_VERSION == "1.0.0"
+    assert agent_contract.CONTRACT_VERSION == "1.1.0"
     assert len(tools) == 11
     assert {tool["name"] for tool in tools} == {
         "search_symbols", "get_object_details", "get_procedure_details",

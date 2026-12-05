@@ -8,7 +8,7 @@ persistence.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Mapping, Protocol, Sequence
 
 from .agent_contract import ToolContractError, call_tool, list_tools
@@ -131,13 +131,20 @@ def run_turn(
                 stop_reason="tool_round_limit",
             )
 
+        seen_call_ids: set[str] = set()
         for item in turn.tool_calls:
-            if budget.executed >= budget.max_tool_calls:
+            if not isinstance(item.id, str) or not item.id.strip() or item.id in seen_call_ids:
+                envelope = _tool_error(
+                    item, "INVALID_TOOL_CALL_ID",
+                    "Tool call IDs must be non-empty and unique within an assistant turn.",
+                )
+            elif budget.executed >= budget.max_tool_calls:
                 envelope = _tool_error(
                     item, "TOOL_CALL_LIMIT",
                     f"Per-turn tool-call limit ({budget.max_tool_calls}) reached.",
                 )
             else:
+                seen_call_ids.add(item.id)
                 try:
                     envelope = call_tool(item.name, item.arguments)
                 except ToolContractError as exc:

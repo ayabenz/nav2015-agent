@@ -4,7 +4,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from .agent_contract import ToolContractError, call_tool
-from .agent_tools import execute_agent_tool, list_specialized_agents
+from .agent_tools import execute_agent_tool, list_specialized_agents as get_specialized_agents
 
 SERVER_NAME = "nav2015-agent"
 
@@ -65,7 +65,7 @@ def create_server() -> MCPServer:
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_specialized_agents() -> dict[str, Any]:
         """List registered NAV specialist agents and their declared capabilities."""
-        return list_specialized_agents()
+        return get_specialized_agents()
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def run_code_intelligence(

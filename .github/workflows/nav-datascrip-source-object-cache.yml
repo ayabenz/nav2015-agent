@@ -6,8 +6,6 @@ on:
       - datascrip
     paths:
       - data/input/datascrip/datascrip.zip
-  workflow_dispatch:
-
 permissions:
   contents: read
   actions: write
@@ -38,19 +36,6 @@ jobs:
         uses: ./.github/actions/restore-nav-source-object-cache
         with:
           build-on-miss: "true"
-
-      - name: Warm main-branch cache scope for main launchers
-        if: success() && github.ref != 'refs/heads/main'
-        uses: actions/github-script@v9
-        with:
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "nav-datascrip-source-object-cache.yml",
-              ref: "main"
-            });
-            core.notice("Dispatched main-scoped source-object cache warm-up for workflows launched from main.");
 
       - name: Publish cache summary
         if: always()

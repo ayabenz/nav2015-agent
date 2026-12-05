@@ -119,7 +119,7 @@ def build_incremental_impact_plan(
 
     try:
         old_reverse = _reverse_dependencies(previous_db_path)
-    except ValueError:
+    except (ValueError, sqlite3.DatabaseError):
         return {
             "schema_version": 1,
             "mode": "full_invalidation",

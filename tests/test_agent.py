@@ -34,6 +34,13 @@ def _indexes(root):
         db.execute("INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)",
                    ("procedure", "PostItemJnlLine", None, "Codeunit", 80, "Sales-Post",
                     "PostItemJnlLine()", "Codeunit_80.txt", 100, 180))
+    source_dir = root / "input" / "demo"
+    source_dir.mkdir(parents=True)
+    source_lines = [f"// source line {number}" for number in range(1, 201)]
+    source_lines[99] = "PROCEDURE PostItemJnlLine()"
+    source_lines[100] = "BEGIN"
+    source_lines[101] = "  // posting logic"
+    (source_dir / "Codeunit_80.txt").write_text("\n".join(source_lines), encoding="utf-8")
     return root
 
 
@@ -64,3 +71,21 @@ def test_agent_routes_symbol_search_without_canonical_node(tmp_path):
     result = answer_question("demo", "Cari PostItemJnlLine", root)
     assert result["intent"] == "symbol_search"
     assert result["evidence"][0]["source_file"] == "Codeunit_80.txt"
+
+
+
+def test_agent_returns_line_numbered_source_for_symbol_search(tmp_path):
+    root = _indexes(tmp_path)
+    result = answer_question("demo", "Cari PostItemJnlLine", root)
+    evidence = result["evidence"][0]
+    assert evidence["source_resolution"] == "resolved"
+    assert evidence["source_citation"] == "Codeunit_80.txt:100-180"
+    assert "100: PROCEDURE PostItemJnlLine()" in evidence["source_snippet"]
+
+
+def test_agent_returns_source_for_procedure_detail(tmp_path):
+    root = _indexes(tmp_path)
+    result = answer_question("demo", "Jelaskan Codeunit 80.PostItemJnlLine", root)
+    assert result["evidence"]["source_resolution"] == "resolved"
+    assert result["evidence"]["source_citation"] == "Codeunit_80.txt:100-180"
+    assert "101: BEGIN" in result["evidence"]["source_snippet"]

@@ -54,9 +54,11 @@ def main() -> None:
 
     catalog_candidate_count = len(candidates)
     candidate_limit = int(os.environ.get("MAX_CANDIDATES", str(catalog_candidate_count)))
+    if candidate_limit == 0:
+        candidate_limit = catalog_candidate_count
     if not 1 <= candidate_limit <= catalog_candidate_count:
         raise SystemExit(
-            f"MAX_CANDIDATES must be between 1 and {catalog_candidate_count}"
+            f"MAX_CANDIDATES must be 0 (all) or between 1 and {catalog_candidate_count}"
         )
     candidates = candidates[:candidate_limit]
 

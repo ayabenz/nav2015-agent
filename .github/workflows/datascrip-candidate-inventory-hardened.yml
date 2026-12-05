@@ -143,8 +143,8 @@ jobs:
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
-          SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate }}
-          MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard }}
+          SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
+          MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
         run: |
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py

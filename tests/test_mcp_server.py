@@ -37,7 +37,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
-                assert search.inputSchema["additionalProperties"] is False
+                assert search.input_schema["additionalProperties"] is False
                 result = await session.call_tool(
                     "search_symbols",
                     {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},

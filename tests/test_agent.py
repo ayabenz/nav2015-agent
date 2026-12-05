@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import sqlite3
+from pathlib import Path
 
 from nav_ai.agent import answer_question
 
@@ -89,3 +91,20 @@ def test_agent_returns_source_for_procedure_detail(tmp_path):
     assert result["evidence"]["source_resolution"] == "resolved"
     assert result["evidence"]["source_citation"] == "Codeunit_80.txt:100-180"
     assert "101: BEGIN" in result["evidence"]["source_snippet"]
+
+
+
+def test_nav_agent_question_benchmark(tmp_path):
+    root = _indexes(tmp_path)
+    benchmark_path = Path(__file__).parent / "fixtures" / "nav_agent_benchmark.json"
+    cases = json.loads(benchmark_path.read_text(encoding="utf-8"))
+    for case in cases:
+        result = answer_question("demo", case["question"], root)
+        assert result["intent"] == case["intent"], case["question"]
+        assert result["runtime_executed"] is False
+        expected = case["expected_evidence"]
+        serialized = json.dumps(result["evidence"], ensure_ascii=False)
+        if expected:
+            assert expected in serialized, case["question"]
+        else:
+            assert result["evidence"] == [], case["question"]

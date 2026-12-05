@@ -442,8 +442,8 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 20391c953e08 ([commit](https://github.com/ayabenz/nav2015-agent/commit/20391c953e08bd082879453d3def03016c747bbd)).
-- Runner execution ID: 47480443937.
+- Current source HEAD: ed0b67fa6d4f ([commit](https://github.com/ayabenz/nav2015-agent/commit/ed0b67fa6d4fc3aa341e5bd6b08fd90c60248be2)).
+- Runner execution ID: 47480470961.
 - Legacy sequential batch checkpoint: SUPERSEDED by Hardened Inventory run #47139467286; 785 candidates; next offset 0; batch size 10; source 5d3c273e0122.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
@@ -453,7 +453,7 @@ These are separate historical runs with different collection scopes. They must n
 | Extended entry-point validation | completed / success | [#123](https://github.com/ayabenz/nav2015-agent/actions/runs/47472132799) | f5c4b07baf76 |
 | Global Business Process Analysis | completed / success | [#22](https://github.com/ayabenz/nav2015-agent/actions/runs/47470722098) | 5d3c273e0122 |
 | Hardened Candidate-Level Business Process Inventory | in_progress / pending | [#39](https://github.com/ayabenz/nav2015-agent/actions/runs/47480449704) | 20391c953e08 |
-| Autonomous runner | in_progress / pending | [#850](https://github.com/ayabenz/nav2015-agent/actions/runs/47480443937) | 6d5f18a968d2 |
+| Autonomous runner | in_progress / pending | [#851](https://github.com/ayabenz/nav2015-agent/actions/runs/47480470961) | a022e2982fe6 |
 | OpenCode auto-repair | completed / cancelled | [#93](https://github.com/ayabenz/nav2015-agent/actions/runs/46688894170) | bf41cb4dbe0d |
 
 - Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.

@@ -28,7 +28,12 @@ def test_provider_neutral_orchestrator_executes_sequential_tool_calls(monkeypatc
             "contract_version": "1.1.0",
             "tool_name": name,
             "status": "success",
-            "result": {"answer": "NAV evidence"},
+            "result": {
+                "status": "answered",
+                "answer": "NAV evidence",
+                "evidence": [{"node": "Codeunit 80.PostItemJnlLine"}],
+                "runtime_executed": False,
+            },
             "error": None,
         }
 
@@ -44,7 +49,9 @@ def test_provider_neutral_orchestrator_executes_sequential_tool_calls(monkeypatc
     result = run_turn(provider, original)
 
     assert result.status == "success"
-    assert result.answer == "Found the indexed NAV evidence."
+    assert result.answer == "NAV evidence"
+    assert result.grounded_response["status"] == "grounded"
+    assert result.grounded_response["citations"][0]["identity"] == "Codeunit 80.PostItemJnlLine"
     assert result.tool_calls_executed == 1
     assert result.tool_rounds == 1
     assert result.stop_reason == "assistant_completed"
@@ -184,3 +191,57 @@ def test_duplicate_tool_call_ids_are_rejected_without_second_dispatch(monkeypatc
     assert invoked == ["search_symbols"]
     tool_messages = [m for m in result.messages if m["role"] == "tool"]
     assert json.loads(tool_messages[-1]["content"])["error"]["code"] == "INVALID_TOOL_CALL_ID"
+
+
+
+def test_orchestrator_does_not_return_model_claim_when_tool_evidence_is_missing(monkeypatch):
+    monkeypatch.setattr(
+        orchestration, "call_tool",
+        lambda name, args: {
+            "contract_version": "1.1.0",
+            "tool_name": name,
+            "status": "answered",
+            "result": {"status": "answered", "answer": "No evidence.", "evidence": []},
+            "error": None,
+        },
+    )
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall("no-evidence", "search_symbols", {}),)),
+        AssistantTurn(content="Invented claim: posting definitely occurred."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Did posting occur?"}])
+
+    assert result.grounded_response["status"] == "insufficient_evidence"
+    assert result.answer == "Bukti terindeks yang cukup tidak ditemukan; NAV Agent tidak akan menyimpulkan hasil."
+    assert "Invented claim" not in result.answer
+
+
+def test_orchestrator_combines_citations_from_multiple_tool_rounds(monkeypatch):
+    calls = iter([
+        {
+            "contract_version": "1.1.0", "tool_name": "find_callers", "status": "answered",
+            "result": {"status": "answered", "answer": "Caller ditemukan.",
+                       "evidence": [{"node": "Codeunit 50081.Receive"}]},
+            "error": None,
+        },
+        {
+            "contract_version": "1.1.0", "tool_name": "get_table_usage", "status": "answered",
+            "result": {"status": "answered", "answer": "Table usage ditemukan.",
+                       "evidence": [{"node": "Codeunit 80.PostItemJnlLine"}]},
+            "error": None,
+        },
+    ])
+    monkeypatch.setattr(orchestration, "call_tool", lambda name, args: next(calls))
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall("caller", "find_callers", {}),)),
+        AssistantTurn(tool_calls=(ToolCall("usage", "get_table_usage", {}),)),
+        AssistantTurn(content="A polished but unverified synthesis."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Trace the dependency"}])
+
+    assert result.grounded_response["status"] == "grounded"
+    assert [item["id"] for item in result.grounded_response["citations"]] == ["E1", "E2"]
+    assert "Caller ditemukan." in result.answer
+    assert "Table usage ditemukan." in result.answer

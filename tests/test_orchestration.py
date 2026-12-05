@@ -1,0 +1,141 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from nav_ai import orchestration
+from nav_ai.orchestration import AssistantTurn, ToolCall, run_turn
+
+
+class FakeProvider:
+    def __init__(self, *turns):
+        self.turns = list(turns)
+        self.calls = []
+
+    def complete(self, messages, tools):
+        self.calls.append((list(messages), list(tools)))
+        return self.turns.pop(0)
+
+
+def test_provider_neutral_orchestrator_executes_sequential_tool_calls(monkeypatch):
+    seen = []
+
+    def fake_call_tool(name, arguments):
+        seen.append((name, arguments))
+        return {
+            "contract_version": "1.1.0",
+            "tool_name": name,
+            "status": "success",
+            "result": {"answer": "NAV evidence"},
+            "error": None,
+        }
+
+    monkeypatch.setattr(orchestration, "call_tool", fake_call_tool)
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(
+            ToolCall("call-1", "search_symbols", {"company": "demo", "query": "Item"}),
+        )),
+        AssistantTurn(content="Found the indexed NAV evidence."),
+    )
+    original = [{"role": "user", "content": "Find Item"}]
+
+    result = run_turn(provider, original)
+
+    assert result.status == "success"
+    assert result.answer == "Found the indexed NAV evidence."
+    assert result.tool_calls_executed == 1
+    assert result.tool_rounds == 1
+    assert result.stop_reason == "assistant_completed"
+    assert seen == [("search_symbols", {"company": "demo", "query": "Item"})]
+    assert original == [{"role": "user", "content": "Find Item"}]
+    assert provider.calls[0][1][0]["name"] == "search_symbols"
+    tool_message = next(message for message in result.messages if message["role"] == "tool")
+    assert tool_message["tool_call_id"] == "call-1"
+    assert json.loads(tool_message["content"])["result"]["answer"] == "NAV evidence"
+
+
+def test_unknown_tool_is_rejected_at_contract_boundary(monkeypatch):
+    invoked = []
+    monkeypatch.setattr(
+        orchestration, "call_tool",
+        lambda name, args: invoked.append((name, args)),
+    )
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall("call-x", "run_shell", {}),)),
+        AssistantTurn(content="I cannot run arbitrary tools."),
+    )
+
+    result = run_turn(provider, [{"role": "user", "content": "Do something"}])
+
+    assert result.status == "success"
+    assert invoked == []
+    tool_result = json.loads(next(
+        message["content"] for message in result.messages if message["role"] == "tool"
+    ))
+    assert tool_result["error"]["code"] == "TOOL_CONTRACT_ERROR"
+
+
+def test_tool_call_budget_is_enforced(monkeypatch):
+    invoked = []
+    monkeypatch.setattr(
+        orchestration, "call_tool",
+        lambda name, args: invoked.append(name) or {"status": "success"},
+    )
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(
+            ToolCall("1", "search_symbols", {}),
+            ToolCall("2", "search_symbols", {}),
+        )),
+        AssistantTurn(content="Budget respected."),
+    )
+
+    result = run_turn(
+        provider, [{"role": "user", "content": "Search"}], max_tool_calls=1,
+    )
+
+    assert len(invoked) == 1
+    assert result.tool_calls_executed == 1
+    tool_messages = [m for m in result.messages if m["role"] == "tool"]
+    assert json.loads(tool_messages[1]["content"])["error"]["code"] == "TOOL_CALL_LIMIT"
+
+
+def test_tool_round_limit_stops_repeated_provider_requests(monkeypatch):
+    invoked = []
+    monkeypatch.setattr(
+        orchestration, "call_tool",
+        lambda name, args: invoked.append(name) or {"status": "success"},
+    )
+    provider = FakeProvider(
+        AssistantTurn(tool_calls=(ToolCall("1", "search_symbols", {}),)),
+        AssistantTurn(tool_calls=(ToolCall("2", "search_symbols", {}),)),
+    )
+
+    result = run_turn(
+        provider, [{"role": "user", "content": "Search"}], max_tool_rounds=1,
+    )
+
+    assert result.status == "incomplete"
+    assert result.stop_reason == "tool_round_limit"
+    assert result.tool_rounds == 1
+    assert result.tool_calls_executed == 1
+    assert len(provider.calls) == 2
+    assert len(invoked) == 1
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"max_tool_rounds": -1}, "max_tool_rounds"),
+        ({"max_tool_calls": 0}, "max_tool_calls"),
+    ],
+)
+def test_invalid_orchestration_limits_are_rejected(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        run_turn(FakeProvider(AssistantTurn(content="unused")), [], **kwargs)
+
+
+def test_provider_must_return_normalized_assistant_turn():
+    provider = FakeProvider({"content": "not normalized"})
+    with pytest.raises(TypeError, match="AssistantTurn"):
+        run_turn(provider, [])

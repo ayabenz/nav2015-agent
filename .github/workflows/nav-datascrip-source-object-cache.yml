@@ -37,6 +37,20 @@ jobs:
         with:
           build-on-miss: "true"
 
+      - name: Dispatch incremental analysis after cache is ready
+        if: success() && github.ref == 'refs/heads/datascrip'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "nav-incremental-analysis.yml",
+              ref: "datascrip",
+              inputs: { mode: "incremental" }
+            });
+            core.notice("Dispatched incremental analysis after the source-object cache was built or verified.");
+
       - name: Publish cache summary
         if: always()
         run: |

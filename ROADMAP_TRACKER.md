@@ -568,14 +568,14 @@ These are separate historical runs with different collection scopes. They must n
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: 38b850d9c740 ([commit](https://github.com/ayabenz/nav2015-agent/commit/38b850d9c74044311911e0fd3f227b17f27a79a7)).
-- Runner execution ID: 47517637115.
+- Current source HEAD: 378862e80bd6 ([commit](https://github.com/ayabenz/nav2015-agent/commit/378862e80bd6f1e9bd97f4cc4601178bd66c87bb)).
+- Runner execution ID: 47517704673.
 - Legacy sequential batch checkpoint: SUPERSEDED by Hardened Inventory run #47139467286; 785 candidates; next offset 0; batch size 10; source 479e97137e2f.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 
 | Workflow | Latest status | Run | Tested commit |
 |---|---|---|---|
-| Python tests | in_progress / pending | [#1215](https://github.com/ayabenz/nav2015-agent/actions/runs/47517547639) | 0e7b04c8f65d |
+| Python tests | completed / failure | [#1215](https://github.com/ayabenz/nav2015-agent/actions/runs/47517547639) | 0e7b04c8f65d |
 | Extended entry-point validation | completed / success | [#135](https://github.com/ayabenz/nav2015-agent/actions/runs/47514983197) | c34b636d1a36 |
 | Global Business Process Analysis | completed / success | [#24](https://github.com/ayabenz/nav2015-agent/actions/runs/47491638448) | 479e97137e2f |
 | Hardened Candidate-Level Business Process Inventory | in_progress / pending | [#50](https://github.com/ayabenz/nav2015-agent/actions/runs/47515309852) | 82255f308191 |

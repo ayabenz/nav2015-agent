@@ -1,0 +1,69 @@
+"""MCP stdio server exposing the stable NAV Agent tool contract."""
+from __future__ import annotations
+from typing import Any
+from mcp.server.fastmcp import FastMCP
+from .agent_contract import ToolContractError, call_tool
+
+SERVER_NAME = "nav2015-agent"
+
+def create_server() -> FastMCP:
+    """Create the MCP server and register the nine NAV tools."""
+    server = FastMCP(SERVER_NAME)
+    def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return call_tool(name, arguments)
+        except ToolContractError as exc:
+            raise ValueError(str(exc)) from exc
+
+    @server.tool()
+    def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
+        """Search indexed NAV symbols and return source locations."""
+        return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
+
+    @server.tool()
+    def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Get indexed metadata and dependencies for one NAV object."""
+        return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool()
+    def get_procedure_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Get indexed details and source evidence for one NAV procedure."""
+        return invoke("get_procedure_details", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool()
+    def find_callers(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Find direct CALL edges into an object or procedure."""
+        return invoke("find_callers", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool()
+    def find_callees(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Find direct CALL edges from an object or procedure."""
+        return invoke("find_callees", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool()
+    def analyze_impact(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Find transitive callers affected by an object or procedure."""
+        return invoke("analyze_impact", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool()
+    def get_table_usage(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Find indexed READ/WRITE usage for a NAV Table."""
+        return invoke("get_table_usage", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool()
+    def explain_condition(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Statically explain IF/ELSE/CASE structure for one procedure."""
+        return invoke("explain_condition", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool()
+    def trace_process(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Trace bounded static CALL paths from an object or procedure."""
+        return invoke("trace_process", {"company": company, "target": target, "data_dir": data_dir})
+    return server
+
+def main() -> None:
+    """Run the MCP server over stdio."""
+    create_server().run(transport="stdio")
+
+if __name__ == "__main__":
+    main()

@@ -4,7 +4,6 @@ on:
   push:
     branches: [datascrip]
     paths:
-      - .github/workflows/nav-full-regression-trigger.txt
       - "data/input/original/**"
       - "src/nav_ai/parser.py"
       - "src/nav_ai/**"

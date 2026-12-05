@@ -1,3 +1,11 @@
+## Candidate artifact recovery — 2026-12-05 14:15 +0700
+
+- Old stale candidate run [47492057564](https://github.com/ayabenz/nav2015-agent/actions/runs/47492057564) is cancelled.
+- Replacement [47492686957](https://github.com/ayabenz/nav2015-agent/actions/runs/47492686957) selected Global Analysis fingerprint `421507523a...`, validated 648 reusable artifacts, and scheduled zero new candidates.
+- The committed registry says 785/785 complete; 137 candidates have durable registry/report records but no reusable per-candidate ZIP in the validation index.
+- The zero-work aggregate is still downloading 648 reusable ZIPs. Verify merge, consolidated 785-candidate summary, and registry commit before closing recovery.
+- Next after aggregate: integrate candidate impact mapping into per-candidate reuse and introduce candidate-specific dependency fingerprints. Keep selective execution disabled until full-vs-incremental equivalence passes.
+
 ## 2026-12-05 — Incremental Analysis Engine checkpoint
 
 - Current branch HEAD at checkpoint: `a0b630ab9225a9bc7fd386c5148f44d8e5a4dd6a`.

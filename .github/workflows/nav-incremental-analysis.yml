@@ -8,6 +8,7 @@ on:
       - "src/nav_ai/parser.py"
       - "src/nav_ai/**"
       - "!src/nav_ai/agent.py"
+      - "!src/nav_ai/mcp_server.py"
       - ".github/workflows/nav-incremental-analysis.yml"
       - "pyproject.toml"
       - "scripts/verify_inventory_fingerprint.py"

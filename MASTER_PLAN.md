@@ -85,3 +85,18 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - Inventory and validation artifacts are complete, checksummed, and archived.
 - Runtime-only NAV tests are either backed by actual evidence or explicitly listed as externally blocked.
 - Checkpoints and technical documentation reflect the actual state.
+
+
+### G. Incremental downstream analysis — priority P0
+
+- [x] Add conservative object-level invalidation planning from source-object deltas.
+- [x] Preserve previous and current dependency graphs and union their reverse dependency closures, including removed-object dependents.
+- [x] Fall back to full invalidation when prior state is missing or parser version changes.
+- [x] Add focused fixtures for old/new dependency closure, cold start and parser-version invalidation.
+- [ ] Verify the focused and full regression suites on the current branch HEAD.
+- [ ] Validate the generated impact plan against the full Datascrip dependency graph and inspect its counts.
+- [ ] Map impacted objects to candidate roots and selectively regenerate only impacted candidate traces.
+- [ ] Prove incremental candidate output is equivalent to a full candidate analysis for controlled source changes.
+- [ ] Extend selective reuse to downstream symbol/dependency indexes only after equivalence tests pass.
+
+**Current boundary:** the first implementation produces an auditable invalidation plan. Downstream index generation and candidate trace generation remain full rebuilds until selective execution is implemented and verified.

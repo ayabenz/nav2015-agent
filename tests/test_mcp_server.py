@@ -36,14 +36,14 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "explain_condition", "trace_process",
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
-                assert set(search.inputSchema["required"]) == {"company", "query"}
+                assert set(search.input_schema["required"]) == {"company", "query"}
                 assert search.inputSchema["additionalProperties"] is False
                 result = await session.call_tool(
                     "search_symbols",
                     {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},
                 )
                 assert not result.isError
-                payload = result.structuredContent
+                payload = result.structured_content
                 assert payload["contract_version"] == "1.0.0"
                 assert payload["tool_name"] == "search_symbols"
                 assert payload["result"]["intent"] == "symbol_search"

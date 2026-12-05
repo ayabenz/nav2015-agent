@@ -21,7 +21,12 @@ OBJECT_RE = re.compile(
 
 
 def iter_source_texts(source: Path):
-    if source.is_file() and source.suffix.lower() == ".zip":
+    if source.is_dir():
+        import json
+        manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
+        for record in manifest["objects"]:
+            yield str(record["source_member"]), (source / record["path"]).read_text(encoding="utf-8")
+    elif source.is_file() and source.suffix.lower() == ".zip":
         with zipfile.ZipFile(source) as archive:
             for name in sorted(archive.namelist()):
                 if name.lower().endswith(".txt"):
@@ -30,7 +35,7 @@ def iter_source_texts(source: Path):
     elif source.is_file() and source.suffix.lower() == ".txt":
         yield source.name, source.read_text(encoding="utf-8-sig", errors="replace")
     else:
-        raise FileNotFoundError(f"Input must be an existing .txt or .zip file: {source}")
+        raise FileNotFoundError(f"Input must be a source-object cache directory, .txt, or .zip file: {source}")
 
 
 def extract_objects(text: str):
@@ -43,7 +48,7 @@ def extract_objects(text: str):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Extract selected NAV objects from a TXT or ZIP export.")
-    parser.add_argument("--input", required=True, type=Path, help="NAV AllObjects.txt or ZIP containing TXT exports")
+    parser.add_argument("--input", required=True, type=Path, help="Verified source-object cache directory (or legacy TXT/ZIP)")
     parser.add_argument("--output", required=True, type=Path, help="Directory for extracted object files")
     parser.add_argument("--objects", nargs="+", required=True, help="Object selectors, e.g. Table:50035 Codeunit:50107")
     args = parser.parse_args()

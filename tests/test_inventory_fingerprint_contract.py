@@ -7,7 +7,9 @@ def test_global_fingerprint_uses_stable_compatibility_anchors():
     assert "calculate_source_fingerprint" in verifier
     assert "calculate_analyzer_fingerprint" in verifier
     assert "calculate_fingerprint" in verifier
-    assert "scripts/verify_inventory_fingerprint.py" not in verifier.split("def calculate_analyzer_fingerprint")[1].split("def calculate_fingerprint")[0]
+    analyzer = verifier.split("def calculate_analyzer_fingerprint")[1].split("def calculate_fingerprint")[0]
+    assert "scripts/verify_inventory_fingerprint.py" not in analyzer
+    assert "src/nav_ai/incremental.py" not in analyzer
 
 
 def test_autonomous_runner_matches_legacy_compatible_global_fingerprint():
@@ -18,6 +20,7 @@ def test_autonomous_runner_matches_legacy_compatible_global_fingerprint():
     assert '"scripts/verify_inventory_fingerprint.py": "e3959d3dcca394dbee891e9a66b4ec511deac3ba"' in function
     assert '"data/input/datascrip/datascrip.zip"' in function
     assert 'path.startsWith("src/nav_ai/")' in function
+    assert 'path !== "src/nav_ai/incremental.py"' in function
 
 
 def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
@@ -26,6 +29,7 @@ def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
     end = fingerprint.index("def compute_execution_fingerprint", start)
     function = fingerprint[start:end]
     assert '"candidate_analyzer_code": code_hashes' in function
+    assert 'path.relative_to(root).as_posix() != "src/nav_ai/incremental.py"' in function
     assert "run_candidate_inventory_shard.py" not in function
     assert "datascrip-candidate-inventory-hardened.yml" not in function
     assert "def compute_execution_fingerprint(config: dict)" in fingerprint

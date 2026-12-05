@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from nav_ai import agent_contract
-from test_agent import _indexes
+from .test_agent import _indexes
 
 
 def test_tool_catalog_is_versioned_and_has_strict_schemas():

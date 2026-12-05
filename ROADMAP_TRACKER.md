@@ -102,7 +102,7 @@ Implementation order:
 - [x] Add Agent 1 — Code Intelligence as a specialist adapter over the existing versioned Agent Tool Contract; do not duplicate analyzers or indexes.
 - [x] Add Agent 3 — Debugging Agent using Code Intelligence tools for object/procedure details, impact, process tracing, and condition evidence. Findings remain investigation leads; runtime root cause is never claimed without runtime evidence.
 - [x] Add initial deterministic tests for registry, routing, unsupported tasks, missing targets, and root-cause evidence boundaries (tests/test_multi_agent_core.py).
-- [ ] Validate the new tests and full Python suite on this feature branch; record the exact commit and CI run before marking validation complete.
+- [x] Validate the new tests and full Python suite on this feature branch: NAV Agent Tests run #1276, commit `25887d10173e2d0573b86a298b30625cb66d71fb` — **394 passed, 1 skipped**. The first run #1273 exposed a fingerprint-boundary regression; the new agent/core modules were excluded from Global Analysis and Candidate Analysis fingerprints and the incremental trigger, then the full suite passed.
 - [ ] Connect AI orchestration to Multi-Agent task planning while keeping deterministic dispatch independently testable.
 - [ ] Add multi-agent evaluation for routing, handoff, evidence aggregation, partial failures, and context isolation.
 - [ ] Expose agent registry and execution traces through the common API/MCP service without duplicating tool business logic.
@@ -171,7 +171,7 @@ Every result must identify its evidence source and tested revision/environment. 
 - Initial Multi-Agent Core and the two selected specialists are implemented under src/nav_ai/core/ and src/nav_ai/agents/.
 - Agent 1 reuses the existing stable Agent Tool Contract. Agent 3 delegates evidence collection to the same Code Intelligence capability and explicitly labels static findings as leads rather than confirmed runtime root causes.
 - Agent 2 — Object Developer and Agent 4 — Testing & Deployment are intentionally deferred.
-- Automated validation is pending; implementation status must not be reported as test PASS until CI/test output is available.
+- NAV Agent Tests run #1276 passed on commit 25887d10173e2d0573b86a298b30625cb66d71fb: 394 passed, 1 skipped. Run #1273 initially failed because the new conversational agent modules changed the published Global Analysis fingerprint; fingerprint and trigger exclusions were corrected before the successful rerun.
 
 ## 3. Supporting technical workstreams and validation backlog
 

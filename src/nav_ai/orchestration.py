@@ -122,6 +122,17 @@ def run_turn(
         })
 
         if rounds >= max_tool_rounds:
+            for item in turn.tool_calls:
+                envelope = _tool_error(
+                    item, "TOOL_ROUND_LIMIT",
+                    f"Per-turn tool-round limit ({max_tool_rounds}) reached.",
+                )
+                transcript.append({
+                    "role": "tool",
+                    "tool_call_id": item.id,
+                    "name": item.name,
+                    "content": json.dumps(envelope, ensure_ascii=False, default=str),
+                })
             return OrchestrationResult(
                 status="incomplete",
                 answer=turn.content,

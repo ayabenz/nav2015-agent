@@ -9,7 +9,7 @@ from typing import Any
 
 
 def _object_ids(values: list[str]) -> set[str]:
-    return {str(value).strip() for value in values if str(value).strip()}
+    return {str(value).strip().replace(":", " ", 1) for value in values if str(value).strip()}
 
 
 def _reverse_dependencies(db_path: Path) -> dict[str, set[str]]:

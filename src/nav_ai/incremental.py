@@ -63,6 +63,7 @@ def build_incremental_impact_plan(
     changed = _object_ids(summary.get("changed_objects", []))
     removed = _object_ids(summary.get("removed_objects", []))
     parser_version = current_manifest.get("parser_version")
+    manifest_schema = current_manifest.get("schema_version")
 
     if not previous_manifest_exists or not previous_db_exists:
         return {
@@ -78,6 +79,18 @@ def build_incremental_impact_plan(
         }
 
     previous_manifest = json.loads(previous_manifest_path.read_text(encoding="utf-8"))
+    if previous_manifest.get("schema_version") != manifest_schema:
+        return {
+            "schema_version": 1,
+            "mode": "full_invalidation",
+            "reason": "manifest_schema_changed",
+            "parser_version": parser_version,
+            "delta": {"added": sorted(added), "changed": sorted(changed), "removed": sorted(removed)},
+            "affected_objects": [],
+            "affected_current_objects": [],
+            "affected_count": None,
+            "requires_full_analysis": True,
+        }
     if previous_manifest.get("parser_version") != parser_version:
         return {
             "schema_version": 1,
@@ -91,7 +104,20 @@ def build_incremental_impact_plan(
             "requires_full_analysis": True,
         }
 
-    old_reverse = _reverse_dependencies(previous_db_path)
+    try:
+        old_reverse = _reverse_dependencies(previous_db_path)
+    except ValueError:
+        return {
+            "schema_version": 1,
+            "mode": "full_invalidation",
+            "reason": "previous_dependency_schema_incompatible",
+            "parser_version": parser_version,
+            "delta": {"added": sorted(added), "changed": sorted(changed), "removed": sorted(removed)},
+            "affected_objects": [],
+            "affected_current_objects": [],
+            "affected_count": None,
+            "requires_full_analysis": True,
+        }
     new_reverse = _reverse_dependencies(current_db_path)
     roots = added | changed | removed
     distances = _closure(roots, old_reverse)

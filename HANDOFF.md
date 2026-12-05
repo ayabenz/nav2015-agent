@@ -157,8 +157,8 @@ Do not mark the project complete until all source-only acceptance criteria, full
 ## Automated execution snapshot
 
 - Snapshot branch: datascrip.
-- Current source HEAD: b8c5db46f872 ([commit](https://github.com/ayabenz/nav2015-agent/commit/b8c5db46f872667460c253496a0850862e22ef93)).
-- Runner execution ID: 47526068963.
+- Current source HEAD: 3fbb9807ba93 ([commit](https://github.com/ayabenz/nav2015-agent/commit/3fbb9807ba931db5d5c3a1feb86dde32dbcdc965)).
+- Runner execution ID: 47526108342.
 - Legacy sequential batch checkpoint: SUPERSEDED by Hardened Inventory run #47139467286; 785 candidates; next offset 0; batch size 10; source 479e97137e2f.
 - The table reports the latest GitHub Actions run for each workflow; a successful run is not proof of NAV runtime execution.
 

@@ -1,3 +1,14 @@
+## 2026-12-05 — Candidate aggregation recovery verified
+
+- Fix commit: `9bfd5ba6` (mixed ZIP/registry aggregation logic) plus `2166cd9a` (regression tests); recovery runner trigger commit: `b11ad17f`.
+- NAV Agent Tests [47493433823](https://github.com/ayabenz/nav2015-agent/actions/runs/47493433823): **309 passed, 1 skipped**.
+- Hardened candidate inventory [47493625221](https://github.com/ayabenz/nav2015-agent/actions/runs/47493625221): **success**. Prepare selected exact Global Analysis fingerprint `421507523ab52f5f505cfcc5108c89b544f29b5f2b8de96d9562342e7004d255`, validated 648 reusable ZIP artifacts (147,850,476 bytes), scheduled zero new candidates, and ran the zero-work aggregate path.
+- Summary builder safely reused the previous consolidated summary because 137 candidate ZIPs were absent. It verified both fingerprints, exact 785/785 candidate coverage, completed registry status, each report path/file, and every ZIP that was present against its registry trace status. Summary generation and registry/report commit both succeeded.
+- Published registry: 785 total / 785 completed / 0 remaining. Published summary: 785 rows; analysis kinds call_graph=579, object_structure=181, ui_navigation=25; trace/manifest mismatch count=0. Summary JSON blob `ff548297e85b1837a8f98a8ac3760f5f09db69d0`.
+- Incremental Source Analysis [47493551209](https://github.com/ayabenz/nav2015-agent/actions/runs/47493551209): **success**. Warm path: 4,696 active objects, 4,696 reused, zero reparsed, zero added/changed/removed, zero affected. Published graph: 20,293 procedures, 77,482 edges, 49,546 table-usage rows, 5,031 custom-to-standard mappings. Fingerprint remains `421507523a...`.
+- Final autonomous runner [47493918550](https://github.com/ayabenz/nav2015-agent/actions/runs/47493918550): **success**. It verified the candidate manifest is 785/785 complete with the current fingerprint and skipped duplicate candidate dispatch.
+- The aggregate failure caused by 137 registry-backed candidates without ZIP artifacts is closed. Candidate-level selective execution and full-vs-incremental equivalence remain separate unfinished engineering milestones; do not mark the entire Incremental Analysis Engine production-ready until those pass.
+
 ## Candidate artifact recovery — 2026-12-05 14:15 +0700
 
 - Stale candidate run [47492057564](https://github.com/ayabenz/nav2015-agent/actions/runs/47492057564) was cancelled after replacement dispatch. Six shards had already completed before cancellation; their manifests carry the stale `db19dd5e...` fingerprint and are rejected by the replacement.

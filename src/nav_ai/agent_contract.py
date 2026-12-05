@@ -7,8 +7,9 @@ CLI or analyzer implementations.
 from __future__ import annotations
 
 import re
+import sqlite3
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .agent import answer_question
 
@@ -199,7 +200,7 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
             "result": result,
             "error": None,
         }
-    except (FileNotFoundError, ValueError, OSError) as exc:
+    except (FileNotFoundError, ValueError, OSError, sqlite3.Error) as exc:
         return {
             "contract_version": CONTRACT_VERSION,
             "tool_name": name,

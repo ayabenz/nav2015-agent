@@ -60,7 +60,55 @@ class MyProviderAdapter:
         ...
 ```
 
+## OpenAI-compatible provider adapter
+
+The optional adapter in `nav_ai.openai_compatible` implements the provider
+protocol using Chat Completions function tools. It does not change the
+deterministic Agent Core or the MCP server.
+
+Install the SDK separately in the application environment:
+
+```shell
+pip install openai
+```
+
+Configure credentials and model selection outside source control:
+
+```shell
+export OPENAI_API_KEY="..."
+export NAV_AI_MODEL="your-model-id"
+# Optional for an OpenAI-compatible endpoint:
+export NAV_AI_BASE_URL="https://provider.example/v1"
+export NAV_AI_TIMEOUT="30"
+```
+
+Use it with the existing orchestrator:
+
+```python
+from nav_ai.openai_compatible import (
+    OpenAICompatibleConfig,
+    OpenAICompatibleProvider,
+)
+from nav_ai.orchestration import run_turn
+
+provider = OpenAICompatibleProvider(OpenAICompatibleConfig.from_env())
+result = run_turn(
+    provider,
+    [{"role": "user", "content": "Who calls Codeunit 80?"}],
+)
+print(result.answer)
+```
+
+The adapter disables SDK automatic retries to avoid replaying a turn that
+could request tool execution. It maps provider timeouts, connection failures,
+and status errors to sanitized `ProviderAdapterError` values; it never logs
+credentials or returns raw provider exception text. Inject an SDK-compatible
+client in tests to avoid network access. The endpoint must support the
+Chat Completions `tools` / function-calling format; arbitrary API-compatible
+branding does not guarantee that feature compatibility.
+
 ## Running a turn
+
 
 ```python
 from nav_ai.orchestration import run_turn

@@ -22,7 +22,7 @@ def _object_from_archive(
 ) -> dict[str, Any]:
     archive_path = Path(archive_path)
     if archive_path.is_dir():
-        manifest = json.loads((archive_path / "manifest.json").read_text(encoding="utf-8"))
+        manifest = json.loads((archive_path.parent / "manifest.json").read_text(encoding="utf-8"))
         for record in manifest.get("objects", []):
             if str(record.get("type", "")).casefold() != object_type.casefold() or int(record.get("id", -1)) != object_id:
                 continue

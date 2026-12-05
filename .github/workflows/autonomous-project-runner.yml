@@ -1,6 +1,7 @@
 name: NAV Autonomous Project Runner
 # Keep synchronized with main: workflow_run and schedule use the default-branch copy.
 # Validation script changes are included in push triggers so their fingerprint is revalidated.
+# Candidate summary recovery is driven by the inventory-relevant path guard below.
 
 on:
   workflow_dispatch:

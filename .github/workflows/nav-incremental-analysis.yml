@@ -75,11 +75,13 @@ jobs:
       - name: Run regression tests
         run: python -m pytest -q
 
-      - name: Compute source fingerprint
+      - name: Compute source and analyzer fingerprints
         id: fingerprint
         run: |
-          FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
-          echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
+          SOURCE_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source)"
+          ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
+          echo "fingerprint=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "analyzer=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
 
       - name: Restore fingerprint-matched downstream analysis indexes
         id: downstream_cache
@@ -161,11 +163,93 @@ jobs:
         if: steps.downstream_validation.outputs.reuse != 'true'
         run: python -m nav_ai.search index --company datascrip
 
-      - name: Rebuild semantic diff
+      - name: Restore semantic diff report cache
+        if: env.ANALYSIS_MODE != 'full'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
+            reports/datascrip/.cache-manifests/semantic-diff.json
+          key: nav-semantic-diff-v1-\${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}
+
+      - name: Validate semantic diff report cache
+        id: diff_validation
+        env:
+          INPUT_FINGERPRINT: \${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}
+          ANALYSIS_MODE: \${{ env.ANALYSIS_MODE }}
+        run: |
+          python scripts/manage_analysis_report_cache.py validate --stage semantic-diff --report reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx --manifest reports/datascrip/.cache-manifests/semantic-diff.json --input-fingerprint "$INPUT_FINGERPRINT"
+
+      - name: Rebuild semantic diff when cache is not reusable
+        if: steps.diff_validation.outputs.valid != 'true'
         run: python -m nav_ai.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
 
-      - name: Rebuild source change audit
+      - name: Publish semantic diff cache manifest
+        id: diff_publish
+        if: steps.diff_validation.outputs.valid != 'true'
+        env:
+          INPUT_FINGERPRINT: \${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}
+        run: |
+          python scripts/manage_analysis_report_cache.py publish --stage semantic-diff --report reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx --manifest reports/datascrip/.cache-manifests/semantic-diff.json --input-fingerprint "$INPUT_FINGERPRINT"
+
+      - name: Save semantic diff report cache
+        if: steps.diff_validation.outputs.valid != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
+            reports/datascrip/.cache-manifests/semantic-diff.json
+          key: nav-semantic-diff-v1-\${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}
+
+      - name: Resolve semantic diff fingerprint
+        id: diff_fingerprint
+        env:
+          RESTORED_SHA: \${{ steps.diff_validation.outputs.sha256 }}
+          GENERATED_SHA: \${{ steps.diff_publish.outputs.sha256 }}
+        run: |
+          VALUE="$RESTORED_SHA"
+          if [ -z "$VALUE" ]; then VALUE="$GENERATED_SHA"; fi
+          test -n "$VALUE"
+          echo "sha256=$VALUE" >> "$GITHUB_OUTPUT"
+
+      - name: Restore source change audit report cache
+        if: env.ANALYSIS_MODE != 'full'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            reports/datascrip/NAV_Audit_Report.xlsx
+            reports/datascrip/.cache-manifests/audit.json
+          key: nav-audit-v1-\${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}-\${{ steps.diff_fingerprint.outputs.sha256 }}
+
+      - name: Validate source change audit report cache
+        id: audit_validation
+        env:
+          INPUT_FINGERPRINT: \${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}
+          DIFF_FINGERPRINT: \${{ steps.diff_fingerprint.outputs.sha256 }}
+        run: |
+          python scripts/manage_analysis_report_cache.py validate --stage audit --report reports/datascrip/NAV_Audit_Report.xlsx --manifest reports/datascrip/.cache-manifests/audit.json --input-fingerprint "$INPUT_FINGERPRINT" --parent-fingerprint "$DIFF_FINGERPRINT"
+
+      - name: Rebuild source change audit when cache is not reusable
+        if: steps.audit_validation.outputs.valid != 'true'
         run: python -m nav_ai.audit --company datascrip --output NAV_Audit_Report.xlsx
+
+      - name: Publish source change audit cache manifest
+        id: audit_publish
+        if: steps.audit_validation.outputs.valid != 'true'
+        env:
+          INPUT_FINGERPRINT: \${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}
+          DIFF_FINGERPRINT: \${{ steps.diff_fingerprint.outputs.sha256 }}
+        run: |
+          python scripts/manage_analysis_report_cache.py publish --stage audit --report reports/datascrip/NAV_Audit_Report.xlsx --manifest reports/datascrip/.cache-manifests/audit.json --input-fingerprint "$INPUT_FINGERPRINT" --parent-fingerprint "$DIFF_FINGERPRINT"
+
+      - name: Save source change audit report cache
+        if: steps.audit_validation.outputs.valid != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            reports/datascrip/NAV_Audit_Report.xlsx
+            reports/datascrip/.cache-manifests/audit.json
+          key: nav-audit-v1-\${{ steps.fingerprint.outputs.fingerprint }}-\${{ steps.fingerprint.outputs.analyzer }}-\${{ steps.diff_fingerprint.outputs.sha256 }}
 
       - name: Rebuild dependency graph and impact database when downstream cache is not reusable
         if: steps.downstream_validation.outputs.reuse != 'true'

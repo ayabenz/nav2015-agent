@@ -1,0 +1,1 @@
+Temporary trigger for clean hardened inventory validation.

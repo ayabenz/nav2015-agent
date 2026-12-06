@@ -91,3 +91,73 @@ def test_mcp_candidate_result_tools_read_persisted_artifacts(tmp_path):
                 assert "# Codeunit 80 Candidate Result" in result["report_markdown"]
 
     asyncio.run(exercise())
+
+
+
+def test_mcp_stdio_reads_production_candidate_registry_and_reports():
+    repo_root = Path(__file__).resolve().parents[1]
+    results_dir = repo_root / "reports" / "datascrip" / "business_process"
+    manifest_path = results_dir / "candidate_manifest.json"
+    if not manifest_path.is_file():
+        pytest.skip("Production Candidate Registry is not present in this checkout.")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    candidates = manifest["candidates"]
+    assert len(candidates) == manifest["total_candidate_count"]
+    assert manifest["completed_candidate_count"] == len(candidates)
+    assert manifest["remaining_candidate_count"] == 0
+    candidate_id = sorted(candidates, key=str.casefold)[0]
+
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(repo_root / "src")
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=["-m", "nav_ai.mcp_server"],
+        env=env,
+    )
+
+    async def exercise():
+        async with stdio_client(params) as (read_stream, write_stream):
+            async with ClientSession(read_stream, write_stream) as session:
+                await session.initialize()
+                listed = await session.call_tool(
+                    "list_candidate_results",
+                    {"results_dir": str(results_dir), "limit": 1000},
+                )
+                assert not listed.is_error
+                payload = listed.structured_content["result"]
+                assert payload["candidate_count_in_manifest"] == len(candidates)
+                assert payload["returned_candidate_count"] == len(candidates)
+                assert payload["completed_candidate_count"] == len(candidates)
+                assert payload["remaining_candidate_count"] == 0
+                assert all(item["report_available"] for item in payload["candidates"])
+
+                detail = await session.call_tool(
+                    "get_candidate_result",
+                    {"candidate_id": candidate_id, "results_dir": str(results_dir)},
+                )
+                assert not detail.is_error
+                result = detail.structured_content["result"]
+                assert result["report_status"] == "available"
+                assert result["report_markdown"]
+                assert result["global_analysis_fingerprint"] == manifest["global_analysis_fingerprint"]
+                assert result["analysis_fingerprint"] == manifest["analysis_fingerprint"]
+                assert result["source_sha"] == manifest["source_sha"]
+
+                filtered = await session.call_tool(
+                    "list_candidate_results",
+                    {
+                        "results_dir": str(results_dir),
+                        "limit": 1000,
+                        "analysis_kind": "call_graph",
+                    },
+                )
+                assert not filtered.is_error
+                filtered_result = filtered.structured_content["result"]
+                assert filtered_result["matched_candidate_count"] == 579
+                assert all(
+                    item["analysis_kind"] == "call_graph"
+                    for item in filtered_result["candidates"]
+                )
+
+    asyncio.run(exercise())

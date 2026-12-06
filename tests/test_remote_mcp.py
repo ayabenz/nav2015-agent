@@ -37,6 +37,14 @@ TOOLS = [
     ("get_candidate_result", {"candidate_id": "Codeunit 12"}),
 ]
 
+TOOL_SCOPE = os.environ.get("MCP_TOOL_SCOPE", "all").strip().lower()
+if TOOL_SCOPE == "critical":
+    SELECTED_TOOLS = [item for item in TOOLS if item[0] in {"trace_process", "investigate_nav_issue"}]
+elif TOOL_SCOPE == "all":
+    SELECTED_TOOLS = TOOLS
+else:
+    raise ValueError("MCP_TOOL_SCOPE must be critical or all")
+
 lines: list[str] = []
 passed = 0
 failed = 0
@@ -99,7 +107,9 @@ def main() -> int:
     log("NAV2015 REMOTE MCP SMOKE TEST")
     log(f"Date UTC : {datetime.now(timezone.utc).isoformat()}")
     log(f"Endpoint : {MCP_URL}")
-    log(f"Tools expected: {len(TOOLS)}")
+    log(f"Tool scope: {TOOL_SCOPE}")
+    log(f"Tools selected: {len(SELECTED_TOOLS)}")
+    log(f"Tools registered expected: {len(TOOLS)}")
     log("=" * 72)
 
     if not TOKEN or not BYPASS:
@@ -154,7 +164,7 @@ def main() -> int:
         passed += 1
 
     # Run every tool even if an earlier call fails.
-    for index, (name, arguments) in enumerate(TOOLS, start=10):
+    for index, (name, arguments) in enumerate(SELECTED_TOOLS, start=10):
         log("\n" + "=" * 72)
         log(f"TOOL: {name}")
         payload = {
@@ -206,7 +216,7 @@ def main() -> int:
     log("\n" + "=" * 72)
     log("FINAL SUMMARY")
     log("=" * 72)
-    log(f"Tool calls             : {len(TOOLS)}")
+    log(f"Tool calls             : {len(SELECTED_TOOLS)}")
     log(f"Tools-list check       : included in total checks")
     log(f"Passed checks          : {passed}")
     log(f"Failed checks          : {failed}")

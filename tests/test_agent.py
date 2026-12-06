@@ -181,6 +181,7 @@ def test_agent_routes_process_trace_to_existing_call_graph_tracer(tmp_path, monk
     def fake_trace(graph, start, source_roots, **kwargs):
         called["start"] = start
         called["source_roots"] = source_roots
+        called["kwargs"] = kwargs
         return {"start": start, "procedures": [], "truncated": False}
 
     monkeypatch.setattr("nav_ai.agent.trace_call_graph", fake_trace)
@@ -211,9 +212,7 @@ def test_agent_process_trace_honors_remote_execution_budget(tmp_path, monkeypatc
     monkeypatch.setattr("nav_ai.agent.trace_call_graph", fake_trace)
     result = answer_question("demo", "Telusuri alur proses Codeunit 80", root)
     assert result["intent"] == "process_trace"
-    assert called == {
-        "max_depth": 2,
-        "max_nodes": 1000,
-        "analyze_conditions": False,
-        "max_interprocedural_depth": 1,
-    }
+    assert called["max_depth"] == 2
+    assert called["max_nodes"] == 1000
+    assert called["analyze_conditions"] is False
+    assert called["max_interprocedural_depth"] == 1

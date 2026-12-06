@@ -1,0 +1,71 @@
+"""Authenticated Streamable HTTP adapter for remote MCP deployments."""
+from __future__ import annotations
+
+import hmac
+import os
+from typing import Any, Awaitable, Callable
+
+from mcp.server.transport_security import TransportSecuritySettings
+
+from .mcp_server import create_server
+
+
+class BearerTokenMiddleware:
+    """Fail-closed bearer authentication for the remote MCP endpoint."""
+
+    def __init__(self, app: Any, token_env: str = "NAV_MCP_BEARER_TOKEN") -> None:
+        self.app = app
+        self.token_env = token_env
+
+    async def __call__(self, scope: dict[str, Any], receive: Callable[..., Awaitable[Any]], send: Callable[..., Awaitable[Any]]) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        configured = os.environ.get(self.token_env, "")
+        headers = {key.lower(): value for key, value in scope.get("headers", [])}
+        supplied = headers.get(b"authorization", b"").decode("latin-1")
+        expected = f"Bearer {configured}" if configured else ""
+
+        if not configured:
+            status = 503
+            body = b'{"error":"remote MCP authentication is not configured"}'
+            extra_headers = [(b"content-type", b"application/json")]
+        elif not hmac.compare_digest(supplied, expected):
+            status = 401
+            body = b'{"error":"unauthorized"}'
+            extra_headers = [
+                (b"content-type", b"application/json"),
+                (b"www-authenticate", b"Bearer"),
+            ]
+        else:
+            await self.app(scope, receive, send)
+            return
+
+        await send({
+            "type": "http.response.start",
+            "status": status,
+            "headers": extra_headers + [(b"content-length", str(len(body)).encode("ascii"))],
+        })
+        await send({"type": "http.response.body", "body": body})
+
+
+def create_http_app() -> Any:
+    """Build a stateless, authenticated Streamable HTTP MCP ASGI app.
+
+    Vercel terminates public TLS and controls the forwarded Host header, so
+    DNS-rebinding checks are disabled at the MCP layer. Remote access remains
+    fail-closed behind the mandatory bearer token.
+    """
+    server = create_server()
+    transport_security = TransportSecuritySettings(
+        enable_dns_rebinding_protection=False,
+    )
+    app = server.streamable_http_app(
+        streamable_http_path="/api",
+        stateless_http=True,
+        json_response=True,
+        max_request_body_size=256 * 1024,
+        transport_security=transport_security,
+    )
+    return BearerTokenMiddleware(app)

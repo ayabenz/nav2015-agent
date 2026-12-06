@@ -10,5 +10,6 @@
         "reports/datascrip/business_process/**"
       ]
     }
-  }
+  },
+  "installCommand": "pip install -e '.[mcp]'"
 }

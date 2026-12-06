@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -35,6 +36,15 @@ _NODE = re.compile(
     r"(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?",
     re.IGNORECASE,
 )
+
+
+def _trace_budget(name: str, default: int, minimum: int = 0) -> int:
+    """Read a bounded trace budget from the environment, falling back safely."""
+    try:
+        value = int(os.environ.get(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+    return max(minimum, value)
 
 
 def _target(question: str) -> str | None:
@@ -269,7 +279,12 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
             with _connect(symbol_path) as symbols:
                 trace = trace_call_graph(
                     graph, target, [str(source_root)], symbols=symbols,
-                    max_depth=5, max_nodes=5000, analyze_conditions=False,
+                    max_depth=_trace_budget("NAV_MCP_TRACE_MAX_DEPTH", 5),
+                    max_nodes=_trace_budget("NAV_MCP_TRACE_MAX_NODES", 5000, minimum=1),
+                    analyze_conditions=False,
+                    max_interprocedural_depth=_trace_budget(
+                        "NAV_MCP_TRACE_INTERPROCEDURAL_DEPTH", 2
+                    ),
                 )
             return _result(
                 "process_trace", target, trace,

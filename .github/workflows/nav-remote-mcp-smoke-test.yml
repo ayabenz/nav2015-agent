@@ -50,7 +50,7 @@ jobs:
 
       - name: Run Remote MCP smoke test
         id: smoke
-        run: python3 scripts/test_remote_mcp.py
+        run: python3 tests/test_remote_mcp.py
 
       - name: Upload complete curl-equivalent report
         if: always()

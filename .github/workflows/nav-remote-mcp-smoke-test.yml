@@ -1,6 +1,12 @@
 name: NAV Remote MCP Smoke Test
 
 on:
+  push:
+    branches:
+      - datascrip
+    paths:
+      - ".github/workflows/nav-remote-mcp-smoke-test.yml"
+      - "tests/test_remote_mcp.py"
   workflow_dispatch:
     inputs:
       mcp_url:
@@ -22,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      MCP_URL: ${{ inputs.mcp_url }}
+      MCP_URL: ${{ inputs.mcp_url || 'https://datascrip-nav2015-agent.vercel.app/api' }}
       NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
       MCP_REPORT_PATH: hasil_curl.txt

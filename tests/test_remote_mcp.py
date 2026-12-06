@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Smoke-test all NAV2015 Remote MCP tools and write a complete text report."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+MCP_URL = os.environ.get(
+    "MCP_URL",
+    "https://nav2015-agent-34c4xsgk6-bennys-projects-72c313aa.vercel.app/api",
+)
+TOKEN = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
+BYPASS = os.environ.get("VERCEL_AUTOMATION_BYPASS_SECRET", "")
+OUTPUT = Path(os.environ.get("MCP_REPORT_PATH", "hasil_curl.txt"))
+
+TOOLS = [
+    ("search_symbols", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
+    ("get_object_details", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("get_procedure_details", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
+    ("find_callers", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("find_callees", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("analyze_impact", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("get_table_usage", {"company": "datascrip", "target": "Table 17"}),
+    ("explain_condition", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
+    ("trace_process", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("list_specialized_agents", {}),
+    ("run_code_intelligence", {"company": "datascrip", "intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
+    ("investigate_nav_issue", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12"}),
+    ("list_candidate_results", {"limit": 5, "offset": 0}),
+    ("get_candidate_result", {"candidate_id": "Codeunit 12"}),
+]
+
+lines: list[str] = []
+passed = 0
+failed = 0
+
+
+def log(value: str = "") -> None:
+    lines.append(str(value))
+
+
+def parse_response(body: str, content_type: str) -> dict | None:
+    """Accept normal JSON or Streamable HTTP SSE data events."""
+    try:
+        value = json.loads(body)
+        if isinstance(value, dict) and ("result" in value or "error" in value):
+            return value
+    except (json.JSONDecodeError, TypeError):
+        pass
+
+    # A Streamable HTTP response may contain one or more SSE data events.
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if line.startswith("data:"):
+            candidate = line[5:].strip()
+            try:
+                value = json.loads(candidate)
+                if isinstance(value, dict) and ("result" in value or "error" in value):
+                    return value
+            except json.JSONDecodeError:
+                continue
+    return None
+
+
+def request(payload: dict) -> tuple[int, str, str, dict | None]:
+    encoded = json.dumps(payload).encode("utf-8")
+    headers = {
+        "Authorization": f"Bearer {TOKEN}",
+        "x-vercel-protection-bypass": BYPASS,
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+    }
+    req = urllib.request.Request(MCP_URL, data=encoded, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as response:
+            status = response.status
+            content_type = response.headers.get("Content-Type", "")
+            body = response.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        status = exc.code
+        content_type = exc.headers.get("Content-Type", "") if exc.headers else ""
+        body = exc.read().decode("utf-8", errors="replace")
+    except Exception as exc:  # preserve failure details in report
+        return 0, "", f"{type(exc).__name__}: {exc}", None
+
+    return status, content_type, body, parse_response(body, content_type)
+
+
+def main() -> int:
+    global passed, failed
+
+    log("NAV2015 REMOTE MCP SMOKE TEST")
+    log(f"Date UTC : {datetime.now(timezone.utc).isoformat()}")
+    log(f"Endpoint : {MCP_URL}")
+    log(f"Tools expected: {len(TOOLS)}")
+    log("=" * 72)
+
+    if not TOKEN or not BYPASS:
+        log("FATAL: Required GitHub Secrets are missing.")
+        OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print("Required secrets are missing; see hasil_curl.txt")
+        return 2
+
+    # Initialize the MCP connection.
+    log("\n" + "=" * 72)
+    log("MCP INITIALIZE")
+    init_payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-03-26",
+            "capabilities": {},
+            "clientInfo": {"name": "nav2015-github-actions-smoke-test", "version": "1.0.0"},
+        },
+    }
+    status, content_type, body, parsed = request(init_payload)
+    log(f"HTTP STATUS: {status}")
+    log(f"CONTENT TYPE: {content_type}")
+    log("RAW RESPONSE:")
+    log(body)
+    if status < 200 or status >= 300 or not parsed or "result" not in parsed:
+        log("INITIALIZE: FAIL")
+        OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print("MCP initialize failed; report saved.")
+        return 1
+    log("INITIALIZE: PASS")
+
+    # Confirm tool registration; record this independently of tool-call results.
+    log("\n" + "=" * 72)
+    log("MCP TOOLS LIST")
+    list_payload = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+    status, content_type, body, parsed = request(list_payload)
+    log(f"HTTP STATUS: {status}")
+    log(f"CONTENT TYPE: {content_type}")
+    log("RAW RESPONSE:")
+    log(body)
+    listed_tools = []
+    if parsed and isinstance(parsed.get("result"), dict):
+        listed_tools = parsed["result"].get("tools", [])
+    log(f"REGISTERED TOOL COUNT: {len(listed_tools)}")
+    if status < 200 or status >= 300 or len(listed_tools) != len(TOOLS):
+        log(f"TOOLS LIST: FAIL (expected {len(TOOLS)}, received {len(listed_tools)})")
+        failed += 1
+    else:
+        log("TOOLS LIST: PASS")
+        passed += 1
+
+    # Run every tool even if an earlier call fails.
+    for index, (name, arguments) in enumerate(TOOLS, start=10):
+        log("\n" + "=" * 72)
+        log(f"TOOL: {name}")
+        payload = {
+            "jsonrpc": "2.0",
+            "id": index,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": arguments},
+        }
+        log("REQUEST:")
+        log(json.dumps(payload, ensure_ascii=False, indent=2))
+
+        status, content_type, body, parsed = request(payload)
+        log(f"HTTP STATUS: {status}")
+        log(f"CONTENT TYPE: {content_type}")
+        log("RAW RESPONSE:")
+        log(body)
+
+        error_reason = None
+        if status < 200 or status >= 300:
+            error_reason = f"HTTP {status}"
+        elif parsed is None:
+            error_reason = "Invalid MCP response (body is neither JSON-RPC JSON nor parseable SSE)"
+        elif "error" in parsed:
+            error_reason = f"JSON-RPC error: {parsed['error']}"
+        elif not isinstance(parsed.get("result"), dict):
+            error_reason = "Missing JSON-RPC result"
+        elif parsed["result"].get("isError") is True:
+            texts = [
+                item.get("text", "")
+                for item in parsed["result"].get("content", [])
+                if isinstance(item, dict)
+            ]
+            error_reason = "MCP tool error: " + "\n".join(texts)
+        else:
+            structured = parsed["result"].get("structuredContent")
+            if isinstance(structured, dict) and structured.get("status") == "error":
+                error_reason = "Tool returned error envelope: " + json.dumps(structured.get("error"), ensure_ascii=False)
+
+        if error_reason:
+            log(f"STATUS: FAIL - {error_reason}")
+            failed += 1
+        else:
+            log("STATUS: PASS")
+            passed += 1
+
+        # Avoid sending a burst of requests to the serverless endpoint.
+        time.sleep(0.25)
+
+    log("\n" + "=" * 72)
+    log("FINAL SUMMARY")
+    log("=" * 72)
+    log(f"Tool calls             : {len(TOOLS)}")
+    log(f"Tools-list check       : included in total checks")
+    log(f"Passed checks          : {passed}")
+    log(f"Failed checks          : {failed}")
+    log(f"Report                 : {OUTPUT}")
+    log("FINAL RESULT            : " + ("PASS" if failed == 0 else "FAIL"))
+
+    OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines[-12:]))
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

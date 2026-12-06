@@ -29,10 +29,10 @@ TOOLS = [
     ("analyze_impact", {"company": "datascrip", "target": "Codeunit 12"}),
     ("get_table_usage", {"company": "datascrip", "target": "Table 17"}),
     ("explain_condition", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
-    ("trace_process", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("trace_process", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
     ("list_specialized_agents", {}),
     ("run_code_intelligence", {"company": "datascrip", "intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
-    ("investigate_nav_issue", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12"}),
+    ("investigate_nav_issue", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12.ABSMax"}),
     ("list_candidate_results", {"limit": 5, "offset": 0}),
     ("get_candidate_result", {"candidate_id": "Codeunit 12"}),
 ]

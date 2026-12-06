@@ -118,8 +118,8 @@ def test_candidate_list_supports_pagination_and_evidence_filters(tmp_path):
             "candidate_id": candidate_id, "status": "completed", "trace_status": "generated",
             "global_analysis_fingerprint": "global-abc", "analysis_fingerprint": "analysis-def",
             "candidate_type": "Codeunit",
-            "analysis_kind": "call_graph" if number % 2 else "object_structure",
-            "evidence_class": "source_dependency_evidence" if number % 2 else "structural_source_evidence",
+            "analysis_kind": "object_structure" if number == 84 else "call_graph",
+            "evidence_class": "structural_source_evidence" if number == 84 else "source_dependency_evidence",
             "domain": "sales" if number < 84 else "purchase",
             "report": "candidates/Codeunit_80.md",
         }
@@ -144,10 +144,12 @@ def test_candidate_manifest_rejects_inconsistent_coverage_and_fingerprints(tmp_p
     path = root / "candidate_manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
     manifest["completed_candidate_count"] = 0
+    manifest["remaining_candidate_count"] = 2
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(CandidateResultError, match="completed count mismatch"):
         list_candidate_results(root)
     manifest["completed_candidate_count"] = 1
+    manifest["remaining_candidate_count"] = 1
     manifest["candidates"]["Codeunit 80"]["global_analysis_fingerprint"] = "wrong"
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(CandidateResultError, match="fingerprint mismatch"):

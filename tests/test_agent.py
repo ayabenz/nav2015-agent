@@ -189,12 +189,11 @@ def test_agent_routes_process_trace_to_existing_call_graph_tracer(tmp_path, monk
     assert result["intent"] == "process_trace"
     assert called["start"] == "Codeunit 80"
     assert called["source_roots"] == [str(root / "input" / "demo")]
-    assert called["kwargs"] == {
-        "max_depth": 5,
-        "max_nodes": 5000,
-        "analyze_conditions": False,
-        "max_interprocedural_depth": 2,
-    }
+    assert called["kwargs"]["max_depth"] == 5
+    assert called["kwargs"]["max_nodes"] == 5000
+    assert called["kwargs"]["analyze_conditions"] is False
+    assert called["kwargs"]["max_interprocedural_depth"] == 2
+    assert isinstance(called["kwargs"]["symbols"], sqlite3.Connection)
     assert result["runtime_executed"] is False
 
 

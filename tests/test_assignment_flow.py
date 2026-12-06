@@ -1,5 +1,5 @@
-from nav_ai.assignment_flow import analyze_assignment_flow
-from nav_ai.control_flow import analyze_control_flow
+from nav_ai.analysis.assignment_flow import analyze_assignment_flow
+from nav_ai.analysis.control_flow import analyze_control_flow
 
 
 def run(source):

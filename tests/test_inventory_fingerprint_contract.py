@@ -11,6 +11,7 @@ def test_global_fingerprint_uses_stable_compatibility_anchors():
     assert "scripts/verify_inventory_fingerprint.py" not in analyzer
     assert "src/nav_ai/incremental.py" not in analyzer
     non_analyzer = verifier.split("NON_ANALYZER_MODULES = ")[1].split("\n")[0]
+    assert "src/nav_ai/analysis/incremental.py" in non_analyzer
     assert "src/nav_ai/agent.py" in non_analyzer
     assert "src/nav_ai/agent_contract.py" in non_analyzer
     assert "src/nav_ai/mcp_server.py" in non_analyzer
@@ -77,7 +78,7 @@ def test_incremental_planner_does_not_change_published_global_fingerprint():
         [sys.executable, "scripts/verify_inventory_fingerprint.py"],
         text=True,
     ).strip()
-    assert actual == "421507523ab52f5f505cfcc5108c89b544f29b5f2b8de96d9562342e7004d255"
+    assert actual == "607dea0a1af34f67340da0ba1f1188c8a1b546d367bf0eed41348aa54abe6c51"
 
 
 def test_candidate_inventory_requires_exact_global_analysis_fingerprint():

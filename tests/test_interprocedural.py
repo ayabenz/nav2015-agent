@@ -1,4 +1,4 @@
-from nav_ai.interprocedural import (analyze_direct_call_bindings, build_caller_var_effect_map,
+from nav_ai.analysis.interprocedural import (analyze_direct_call_bindings, build_caller_var_effect_map,
                                     annotate_callsite_boolean_branches)
 
 CALLEE = """OBJECT Codeunit 50107 Block Stocktake
@@ -162,7 +162,7 @@ def test_datascrip_style_false_argument_selects_else_path():
 def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
     import sqlite3
 
-    from nav_ai.interprocedural import discover_direct_call_bindings_from_graph
+    from nav_ai.analysis.interprocedural import discover_direct_call_bindings_from_graph
 
     caller = """OBJECT Codeunit 50081 Caller
     {
@@ -246,7 +246,7 @@ def test_discovers_direct_bindings_from_dependency_graph_and_source_catalog():
 def test_graph_call_binding_keeps_unresolved_source_edges_explicit():
     import sqlite3
 
-    from nav_ai.interprocedural import discover_direct_call_bindings_from_graph
+    from nav_ai.analysis.interprocedural import discover_direct_call_bindings_from_graph
 
     graph = sqlite3.connect(":memory:")
     graph.executescript("""

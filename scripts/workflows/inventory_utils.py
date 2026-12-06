@@ -26,8 +26,8 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     code_paths = [
         root / "scripts/apply_trace_instrumentation.py",
         *[
-            path for path in sorted((root / "src/nav_ai").rglob("*.py"))
-            if path.relative_to(root).as_posix() not in {"src/nav_ai/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py", "src/nav_ai/grounded_response.py", "src/nav_ai/openai_compatible.py", "src/nav_ai/agent_tools.py"} and not path.relative_to(root).as_posix().startswith(("src/nav_ai/agents/", "src/nav_ai/core/"))
+            path for path in sorted((root / "src/nav_ai/analysis").glob("*.py"))
+            if path.relative_to(root).as_posix() != "src/nav_ai/analysis/incremental.py"
         ],
     ]
     code_hashes = {

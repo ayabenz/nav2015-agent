@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai import source_discovery
+from nav_ai.analysis import source_discovery
 
 
 def test_table_metadata_is_loaded_outside_prebuilt_candidate_catalog(monkeypatch):

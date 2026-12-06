@@ -111,6 +111,21 @@ Implementation order:
 
 **Exit criteria:** a user can connect a compatible AI client to the NAV Agent through MCP, ask natural-language NAV questions and follow-ups, and receive answers grounded in traceable tool results. Deterministic tests must cover the tool contract independently of any AI provider; AI evaluation results must record model/provider and test configuration.
 
+#### Remote MCP deployment — Vercel (deployment scope: Phase 1)
+
+**Decision:** deploy the MCP Server as a standalone remote service first. Keep the existing STDIO transport working for local clients; add a Streamable HTTP adapter rather than replacing the current server or changing the provider-neutral Agent Tool Contract.
+
+- [ ] Add a Vercel-compatible Streamable HTTP MCP entry point over the existing MCP tools and Agent Tool Contract.
+- [ ] Preserve STDIO startup and add regression coverage proving both transports expose the same tool contract and behavior.
+- [ ] Resolve Candidate Registry, report, and source-cache access for the serverless deployment; do not assume repository-local files are writable or persist between invocations.
+- [ ] Add authentication and authorization for remote MCP access; keep tools read-only and enforce bounded request, execution, and response limits.
+- [ ] Add Vercel configuration, environment-variable documentation, and deployment instructions without committing credentials.
+- [ ] Add HTTP transport integration tests for initialization, tool discovery/calls, errors, session behavior, and transport compatibility.
+- [ ] Deploy to a Vercel preview environment and run an authenticated remote-client smoke test before production promotion.
+- [ ] Document supported MCP clients and connection configuration; record deployment URL/environment and tested revision.
+
+**Phase 1 exit criteria:** a deployed HTTPS MCP endpoint can be securely connected by at least one external MCP-compatible client and invoke the existing NAV tools, including Candidate Result reads, with evidence and provenance preserved. Local STDIO remains functional. This phase does not include a full platform/dashboard deployment or moving heavy NAV analysis execution into Vercel functions.
+
 ### Stage 5 — NAV knowledge intelligence
 **Status: PLANNED — build incrementally on real user questions.**
 

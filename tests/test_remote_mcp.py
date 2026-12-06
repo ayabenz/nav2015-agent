@@ -101,6 +101,44 @@ def request(payload: dict) -> tuple[int, str, str, dict | None]:
     return status, content_type, body, parse_response(body, content_type)
 
 
+def wait_for_expected_deployment() -> bool:
+    expected = os.environ.get("EXPECTED_DEPLOYMENT_SHA", "").strip()
+    if not expected:
+        log("DEPLOYMENT CHECK: skipped (EXPECTED_DEPLOYMENT_SHA is unset)")
+        return True
+
+    log("\n" + "=" * 72)
+    log("WAIT FOR EXPECTED VERCEL DEPLOYMENT")
+    log(f"Expected commit: {expected}")
+    deadline = time.monotonic() + 720
+    attempt = 0
+    while time.monotonic() < deadline:
+        attempt += 1
+        req = urllib.request.Request(
+            MCP_URL,
+            headers={
+                "Authorization": f"Bearer {TOKEN}",
+                "x-vercel-protection-bypass": BYPASS,
+                "x-nav-mcp-health-check": "1",
+                "Accept": "application/json",
+            },
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            deployed = payload.get("commit_sha", "")
+            log(f"Deployment check {attempt}: status={payload.get('status')} commit={deployed or '(empty)'}")
+            if payload.get("status") == "ok" and deployed == expected:
+                log("DEPLOYMENT CHECK: PASS")
+                return True
+        except Exception as exc:
+            log(f"Deployment check {attempt}: waiting ({type(exc).__name__}: {exc})")
+        time.sleep(10)
+
+    log("DEPLOYMENT CHECK: FAIL - expected deployment did not become ready within 12 minutes")
+    return False
+
 def main() -> int:
     global passed, failed
 
@@ -117,6 +155,11 @@ def main() -> int:
         OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("Required secrets are missing; see hasil_curl.txt")
         return 2
+
+    if not wait_for_expected_deployment():
+        OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print("Expected Vercel deployment was not ready; report saved.")
+        return 1
 
     # Initialize the MCP connection.
     log("\n" + "=" * 72)

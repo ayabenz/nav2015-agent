@@ -8,6 +8,7 @@ from typing import Any
 DEFAULT_RESULTS_DIR = Path("reports/datascrip/business_process")
 MAX_REPORT_BYTES = 1_000_000
 MAX_PAGE_SIZE = 1000
+MAX_FILTER_VALUE_LENGTH = 128
 _COMPLETED_STATUSES = {"completed", "completed_with_gaps"}
 
 
@@ -109,6 +110,8 @@ def list_candidate_results(
     for key, value in filters.items():
         if value is not None and (not isinstance(value, str) or not value.strip()):
             raise CandidateResultError(f"{key} must be a non-empty string when supplied.")
+        if value is not None and len(value.strip()) > MAX_FILTER_VALUE_LENGTH:
+            raise CandidateResultError(f"{key} must be at most {MAX_FILTER_VALUE_LENGTH} characters.")
 
     root, manifest = _load_manifest(Path(results_dir))
     candidates = []

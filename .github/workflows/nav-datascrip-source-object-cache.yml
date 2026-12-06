@@ -6,6 +6,7 @@ on:
       - datascrip
     paths:
       - data/input/datascrip/datascrip.zip
+      - data/input/original/original.zip
   workflow_dispatch:
 permissions:
   contents: read

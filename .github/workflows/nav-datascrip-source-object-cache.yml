@@ -49,7 +49,7 @@ jobs:
               if (!before || /^0+$/.test(before)) throw new Error('Cannot establish previous commit; refusing to bypass NAV Test.');
               const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: before, head: context.sha });
             if ((comparison.data.files || []).length >= 300) throw new Error('Push diff is truncated; refusing to bypass NAV Test gate.');
-              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
               if (codeChanged) { core.notice('Code changed in this push; NAV Agent Tests will dispatch Incremental Analysis after passing.'); return; }
             }
             await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip', inputs: { mode: 'incremental' } });

@@ -48,15 +48,27 @@ jobs:
             exit 1
           fi
 
-      - name: Run Remote MCP smoke test
-        id: smoke
+      - name: Test critical tools (trace_process, investigate_nav_issue)
+        id: critical
+        env:
+          MCP_TOOL_SCOPE: critical
+          MCP_REPORT_PATH: critical-tools-report.txt
         run: python3 tests/test_remote_mcp.py
 
-      - name: Upload complete curl-equivalent report
+      - name: Test all 14 tools after critical checks pass
+        if: steps.critical.outcome == 'success'
+        env:
+          MCP_TOOL_SCOPE: all
+          MCP_REPORT_PATH: all-tools-report.txt
+        run: python3 tests/test_remote_mcp.py
+
+      - name: Upload MCP smoke test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nav-remote-mcp-smoke-test-${{ github.run_id }}
-          path: hasil_curl.txt
+          path: |
+            critical-tools-report.txt
+            all-tools-report.txt
           if-no-files-found: warn
           retention-days: 14

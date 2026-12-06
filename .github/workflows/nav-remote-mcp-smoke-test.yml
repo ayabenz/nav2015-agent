@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      EXPECTED_DEPLOYMENT_SHA: ${{ github.sha }}
       MCP_URL: ${{ inputs.mcp_url || 'https://datascrip-nav2015-agent.vercel.app/api' }}
       NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}

@@ -25,8 +25,7 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     root = Path(__file__).resolve().parents[2]
     code_paths = [
         root / "scripts/apply_trace_instrumentation.py",
-        root / "scripts/run_candidate_inventory_shard.py",
-        root / "scripts/verify_inventory_fingerprint.py",
+        *sorted((root / "scripts").glob("*.py")),
         *sorted((root / "scripts/workflows").glob("*.py")),
         *sorted((root / "src/nav_ai/analysis").glob("*.py")),
         root / ".github/workflows/python-tests.yml",
@@ -36,7 +35,10 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
         root / ".github/workflows/datascrip-global-analysis.yml",
         root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
     ]
-    code_paths = [path for path in code_paths if path.is_file()]
+    code_paths = [
+        path for path in code_paths
+        if path.is_file() and path.relative_to(root).as_posix() != "src/nav_ai/analysis/incremental.py"
+    ]
     code_hashes = {
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in code_paths if path.is_file()

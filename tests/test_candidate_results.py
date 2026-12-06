@@ -128,7 +128,7 @@ def test_candidate_list_supports_pagination_and_evidence_filters(tmp_path):
     manifest["remaining_candidate_count"] = 1
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     page = list_candidate_results(root, limit=2, offset=1, analysis_kind="call_graph")
-    assert page["matched_candidate_count"] == 3
+    assert page["matched_candidate_count"] == 4
     assert page["returned_candidate_count"] == 2
     assert page["next_offset"] == 3
     assert page["has_more"] is True

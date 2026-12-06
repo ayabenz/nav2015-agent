@@ -38,7 +38,7 @@ jobs:
                 base: latestPassed.head_sha, head: context.sha
               });
               if ((comparison.data.files || []).length >= 300) throw new Error('Code changes since the last NAV Test may be truncated; refusing to reuse old test evidence.');
-              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
               if (codeChanged) throw new Error('Source code or pipeline scripts changed after the latest successful NAV Test run.');
             }
             core.notice('NAV Agent Tests evidence is valid: ' + latestPassed.head_sha + ' (current commit ' + context.sha + ').');

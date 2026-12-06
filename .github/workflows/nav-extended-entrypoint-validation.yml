@@ -97,35 +97,19 @@ jobs:
         uses: actions/github-script@v9
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
+          INCREMENTAL_RUN_ID: ${{ steps.incremental-attestation.outputs.run_id }}
         with:
           script: |
-            const expected = process.env.EXPECTED_SOURCE_FINGERPRINT;
-            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "nav-incremental-analysis.yml",
-              branch: "datascrip",
-              status: "success",
-              per_page: 100
-            });
-            const expectedName = "nav-datascrip-analysis-indexes-" + expected;
-            for (const run of runs) {
-              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: run.id,
-                per_page: 100
-              });
-              const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
-              if (artifact) {
-                core.setOutput("run_id", String(run.id));
-                core.setOutput("artifact_name", artifact.name);
-                core.notice("Using fingerprint-matched Incremental Analysis artifact from run " + run.id);
-                return;
-              }
-            }
-            core.setFailed("No successful Incremental Analysis artifact matches source fingerprint " + expected + ". Run NAV Incremental Source Analysis before validation.");
-
+            const runId = Number(process.env.INCREMENTAL_RUN_ID);
+            const run = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+            if (run.data.status !== 'completed' || run.data.conclusion !== 'success' || run.data.head_sha !== context.sha) throw new Error('Incremental Analysis run does not match the exact validated commit.');
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
+            const expectedName = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
+            const artifact = artifacts.find(item => item.name === expectedName && !item.expired);
+            if (!artifact) throw new Error('Exact Incremental Analysis run does not contain source-fingerprint-matched indexes: ' + expectedName);
+            core.setOutput('run_id', String(runId));
+            core.setOutput('artifact_name', artifact.name);
+            core.notice('Using exact-commit Incremental Analysis artifact from run ' + runId);
       - name: Download fingerprint-matched analysis indexes
         uses: actions/download-artifact@v8
         with:

@@ -212,7 +212,28 @@ MVP ini mendukung pencarian simbol, detail object/procedure, direct callers/call
 
 The deterministic Agent Core exposes a provider-neutral, versioned tool contract for future MCP and AI-client adapters. It currently defines nine read-only tools for symbol search, object/procedure details, callers/callees, impact, table usage, condition explanation, and process tracing.
 
-See [NAV Agent Tool Contract](./docs/AGENT_TOOL_CONTRACT.md). The Python API is `nav_ai.agent_contract.list_tools()` and `nav_ai.agent_contract.call_tool(name, arguments)`; current contract version is `1.0.0`. This is the tool boundary only; MCP transport, conversation sessions, and provider-specific orchestration are not implemented yet.
+See [NAV Agent Tool Contract](./docs/AGENT_TOOL_CONTRACT.md). The Python API is `nav_ai.agent_contract.list_tools()` and `nav_ai.agent_contract.call_tool(name, arguments)`; current contract version is `1.1.0`.
+
+### MCP Server — local STDIO and remote HTTP
+
+The MCP Server exposes the versioned, read-only Agent Tool Contract, the Code Intelligence and Debugging specialists, and persisted Candidate Results. Local STDIO remains available:
+
+```powershell
+pip install -e ".[mcp]"
+$env:PYTHONPATH="src"
+python -m nav_ai.mcp_server
+```
+
+A Vercel-compatible Streamable HTTP entrypoint is provided at `api/index.py` (endpoint: `/api`). Configure the Vercel environment variable `NAV_MCP_BEARER_TOKEN` with a long random secret before deployment. Requests must include `Authorization: Bearer <token>`. The endpoint fails closed with HTTP 503 if the secret is not configured and HTTP 401 for missing or invalid credentials. Never commit the token to Git.
+
+Deployment setup:
+
+1. Import this repository into Vercel and select the `datascrip` branch.
+2. Configure `NAV_MCP_BEARER_TOKEN` for Preview and Production environments.
+3. Deploy a Preview first; verify `https://<deployment>/api` with an authenticated MCP client.
+4. Promote to Production only after the transport and tool smoke tests pass.
+
+The remote adapter uses stateless Streamable HTTP and preserves the existing MCP tool registrations; it does not replace STDIO. Candidate reports are packaged from `reports/datascrip/business_process/`. NAV symbol and dependency indexes must also be present in the deployment bundle for source-intelligence tools; a successful MCP handshake alone does not prove those data assets are available. Vercel deployment and an external-client production connection have not yet been verified.
 
 ### Source evidence and interactive session
 

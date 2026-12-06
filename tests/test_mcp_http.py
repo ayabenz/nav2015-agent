@@ -78,3 +78,34 @@ def test_remote_mcp_initializes_and_lists_existing_tools(monkeypatch):
         "list_candidate_results",
         "get_candidate_result",
     }.issubset(names)
+
+
+def test_vercel_bundle_excludes_non_runtime_artifacts_only():
+    from pathlib import Path
+
+    config = json.loads((Path(__file__).resolve().parents[1] / "vercel.json").read_text())
+    function = config["functions"]["api/index.py"]
+    excluded = function["excludeFiles"]
+
+    assert "excludeFiles" in function
+    assert "includeFiles" not in function
+    for pattern in (
+        "tests/**",
+        "data/parsed/**",
+        "data/snapshots/**",
+        "reports/datascrip/business_process/batches/**",
+        "reports/datascrip/business_process/archive/**",
+        "reports/datascrip/business_process/cohorts/**",
+    ):
+        assert pattern in excluded
+
+    # These files remain available to MCP: indexed NAV data, source evidence,
+    # candidate manifest, and candidate Markdown reports.
+    for runtime_path in (
+        "data/search/datascrip/search.db",
+        "data/depgraph/datascrip/depgraph.db",
+        "data/input/datascrip/datascrip.zip",
+        "reports/datascrip/business_process/candidate_manifest.json",
+        "reports/datascrip/business_process/candidates/**",
+    ):
+        assert runtime_path not in excluded

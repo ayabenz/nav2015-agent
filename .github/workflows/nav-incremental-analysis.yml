@@ -1,13 +1,7 @@
 name: NAV Incremental Source Analysis
 
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - "data/input/original/**"
-      - "src/nav_ai/analysis/**"
-      - "pyproject.toml"
-      - "scripts/manage_analysis_report_cache.py"
+
   workflow_dispatch:
     inputs:
       mode:
@@ -367,4 +361,11 @@ jobs:
             reports/datascrip/NAV_Dependency_Report.xlsx
           if-no-files-found: error
           retention-days: 30
+      - name: Dispatch Extended Validation after successful Incremental Analysis
+        if: success() && github.ref == 'refs/heads/datascrip'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip' });
+            core.notice('Incremental Analysis succeeded; dispatched Extended Entry-point Runtime Validation.');
 

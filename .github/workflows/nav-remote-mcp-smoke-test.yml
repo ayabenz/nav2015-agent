@@ -27,10 +27,14 @@ jobs:
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
       MCP_REPORT_PATH: hasil_curl.txt
     steps:
-      - name: Checkout datascrip
+      - name: Checkout smoke test script
         uses: actions/checkout@v7
         with:
           ref: datascrip
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts/test_remote_mcp.py
+          sparse-checkout-cone-mode: false
 
       - name: Validate required secrets
         shell: bash

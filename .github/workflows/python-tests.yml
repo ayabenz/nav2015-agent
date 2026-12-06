@@ -59,6 +59,6 @@ jobs:
             if ((comparison.data.files || []).length >= 300) throw new Error('Push diff is truncated; refusing to bypass NAV Test gate.');
             const relevant = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
             if (!relevant) { core.notice('No code or pipeline-script changes; no Candidate pipeline dispatch.'); return; }
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip', inputs: { mode: 'incremental' } });
-            core.notice('NAV Test passed; dispatched Incremental Analysis.');
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-datascrip-source-object-cache.yml', ref: 'datascrip' });
+            core.notice('NAV Test passed; dispatched Source Object Cache, which will dispatch Incremental Analysis when ready.');
 

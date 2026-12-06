@@ -57,10 +57,10 @@ jobs:
         run: |
           {
             echo "## NAV Datascrip Source Object Cache"
-            echo "- Commit: \\`$GITHUB_SHA\\`"
-            echo "- Source SHA-256: \\`${{ steps.source_cache.outputs.source-sha256 }}\\`"
-            echo "- Cache key: \\`${{ steps.source_cache.outputs.cache-key }}\\`"
-            echo "- Cache hit: \\`${{ steps.source_cache.outputs.cache-hit }}\\`"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Source SHA-256: \`${{ steps.source_cache.outputs.source-sha256 }}\`"
+            echo "- Cache key: \`${{ steps.source_cache.outputs.cache-key }}\`"
+            echo "- Cache hit: \`${{ steps.source_cache.outputs.cache-hit }}\`"
             if [ -f .cache/nav-source-objects/manifest.json ]; then
               python - <<'PY'
           import json
@@ -68,7 +68,7 @@ jobs:
           manifest = json.loads(Path(".cache/nav-source-objects/manifest.json").read_text())
           print(f"- TXT members: {manifest['txt_member_count']}")
           print(f"- NAV objects: {manifest['object_count']}")
-          print(f"- Object counts: \\`{json.dumps(manifest['object_counts_by_type'], sort_keys=True)}\\`")
+          print(f"- Object counts: \`{json.dumps(manifest['object_counts_by_type'], sort_keys=True)}\`")
           PY
             fi
           } >> "$GITHUB_STEP_SUMMARY"

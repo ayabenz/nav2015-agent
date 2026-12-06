@@ -6,15 +6,14 @@ It does not change persisted Global Analysis artifacts or analysis limits.
 """
 from pathlib import Path
 
-source_file = Path("src/nav_ai/source_discovery.py")
+source_file = Path("src/nav_ai/analysis/source_discovery.py")
 source_text = source_file.read_text(encoding="utf-8")
 replacements = [
     (
         '    while queue:\n'
         '        node = queue.popleft()\n'
         '        current_object = node.rsplit(".", 1)[0] if "." in node else node\n'
-        '        log_object_discovered('
-        'current_object, f"CALL depth {depth_by_node[node]}")\n'
+        '        log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")\n'
         '        depth = depth_by_node[node]\n'
         '        if depth >= max_depth:\n'
         '            continue\n'

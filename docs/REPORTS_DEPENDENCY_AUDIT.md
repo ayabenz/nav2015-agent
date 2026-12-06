@@ -290,3 +290,36 @@ The CSV now includes an `interim_disposition` column for all 1,273 tracked repor
 | REVIEW_NO_DISPOSITION | 0 | All prior unclassified rows now have conservative interim handling labels |
 
 These labels intentionally default to preservation. They do not assert that all files are actively consumed at runtime. No MOVE, ARCHIVE or DELETE decision is approved by this audit pass.
+
+
+## Independent revalidation on 2026-12-06
+
+The working branch was rechecked against the current `datascrip` head before continuing this audit.
+
+- `chore/reports-cleanup` is 16 commits ahead and 0 commits behind `datascrip`.
+- The complete branch diff against `datascrip` contains only this audit document and `docs/REPORTS_FILE_INVENTORY.csv`; no report payload, application source, test, or workflow has been changed.
+- A fresh recursive Git tree walk confirms 1,273 tracked files under `reports/`.
+- The MCP contract was independently revalidated in `src/nav_ai/candidate_results.py` and `src/nav_ai/mcp_server.py`: both list/get tools default to `reports/datascrip/business_process` and load `candidate_manifest.json`. The persisted manifest and companion summary both describe 785 candidates.
+- The global-analysis checkpoint, candidate manifest, candidate inventory summary, and selective-regeneration plan/state files are present on the working branch. These are operational state/evidence, not ordinary presentation reports.
+- The 13 workflow definitions and 20 Python files under `scripts/` were rechecked for report-path references. The incremental-analysis workflow pairs its XLSX outputs with runtime cache manifests under `.cache-manifests/`; those manifests are cache state and are not tracked report files in the Git tree.
+- Both artifact-cleanup workflows call the GitHub Actions artifact deletion API. They do not delete files under the repository's tracked `reports/` directory. Actions artifact retention must remain a separate concern from report-file cleanup.
+- The stocktake caller manifest explicitly maps nine exported NAV objects to references in Codeunit 50107. The transfer-posting manifests map callers for Codeunits 5704 and 5705. These are static source/reference relationships; they do not prove runtime invocation or identify a complete executable consumer chain.
+- The cohort index explicitly documents that detailed JSON traces are retained inside ZIP bundles while Markdown traces provide navigation. The ZIP and loose Markdown members therefore cannot be treated as interchangeable duplicates.
+
+### Inventory evidence-status correction
+
+The content review above had already established source/manifest evidence for the domain families, while the per-file CSV still marked those rows `UNVERIFIED`. The inventory has now been aligned: rows classified `REVIEW_DOMAIN_EVIDENCE` with status `UNVERIFIED` are changed to `PARTIAL`, and their evidence basis now states that content/source evidence exists but the complete executable producer-consumer chain and retention lifecycle remain unproven.
+
+This is an evidence-status correction only. It does not upgrade those files to confirmed runtime consumers, and it does not authorize MOVE, ARCHIVE, or DELETE.
+
+### Verification boundary and next work
+
+No tests or analysis workflows were executed during this revalidation. The branch diff is documentation-only, and dispatching incremental analysis or extended validation would introduce unrelated rebuilds.
+
+Remaining audit work:
+1. Inspect the remaining ZIP central directories and establish member-level overlap/checksum evidence where retrieval permits.
+2. Inspect all four workbooks for sheet names, formulas, hyperlinks, and embedded metadata.
+3. Resolve the remaining business-process REVIEW families and per-file producer/consumer gaps.
+4. Reconcile final classifications and retention decisions before proposing any structural reorganization.
+
+No report files have been moved, renamed, archived, or deleted.

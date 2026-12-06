@@ -39,6 +39,28 @@ class BearerTokenMiddleware:
                 (b"www-authenticate", b"Bearer"),
             ]
         else:
+            health_check = (
+                scope.get("method") == "GET"
+                and scope.get("path", "").rstrip("/") == "/api"
+                and headers.get(b"x-nav-mcp-health-check") == b"1"
+            )
+            if health_check:
+                import json
+                body = json.dumps({
+                    "status": "ok",
+                    "commit_sha": os.environ.get("VERCEL_GIT_COMMIT_SHA", ""),
+                }).encode("utf-8")
+                await send({
+                    "type": "http.response.start",
+                    "status": 200,
+                    "headers": [
+                        (b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode("ascii")),
+                        (b"cache-control", b"no-store"),
+                    ],
+                })
+                await send({"type": "http.response.body", "body": body})
+                return
             await self.app(scope, receive, send)
             return
 

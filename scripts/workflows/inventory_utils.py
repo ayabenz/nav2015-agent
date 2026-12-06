@@ -17,28 +17,18 @@ def slug(value: str) -> str:
 
 
 def compute_analysis_fingerprint(global_fingerprint: str) -> str:
-    """Fingerprint all code and workflow inputs that can change candidate output.
+    """Fingerprint candidate semantics, not orchestration mechanics.
 
-    Global Analysis identifies NAV source and core analyzer. Candidate results
-    additionally depend on tracing, inventory/aggregation scripts, and the
-    validation and workflow definitions that gate and produce those results.
+    Global Analysis already identifies NAV source and core analyzer. Candidate
+    tracing additionally depends on the analyzer overlay and instrumentation.
     """
     root = Path(__file__).resolve().parents[2]
     code_paths = [
         root / "scripts/apply_trace_instrumentation.py",
-        *sorted((root / "scripts").glob("*.py")),
-        *sorted((root / "scripts/workflows").glob("*.py")),
-        *sorted((root / "src/nav_ai/analysis").glob("*.py")),
-        root / ".github/workflows/python-tests.yml",
-        root / ".github/workflows/nav-datascrip-source-object-cache.yml",
-        root / ".github/workflows/nav-incremental-analysis.yml",
-        root / ".github/workflows/nav-extended-entrypoint-validation.yml",
-        root / ".github/workflows/datascrip-global-analysis.yml",
-        root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
-    ]
-    code_paths = [
-        path for path in code_paths
-        if path.is_file() and path.relative_to(root).as_posix() != "src/nav_ai/analysis/incremental.py"
+        *[
+            path for path in sorted((root / "src/nav_ai/analysis").glob("*.py"))
+            if path.relative_to(root).as_posix() != "src/nav_ai/analysis/incremental.py"
+        ],
     ]
     code_hashes = {
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()

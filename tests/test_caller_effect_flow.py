@@ -1,4 +1,4 @@
-from nav_ai.intelligence import _analyze_caller_effect_flows
+from nav_ai.analysis.intelligence import _analyze_caller_effect_flows
 
 
 CALLER = """OBJECT Codeunit 50081 Caller

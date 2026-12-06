@@ -1,5 +1,5 @@
-from nav_ai.branch_effects import summarize_all_branch_effects, summarize_branch_effects
-from nav_ai.control_flow import analyze_control_flow
+from nav_ai.analysis.branch_effects import summarize_all_branch_effects, summarize_branch_effects
+from nav_ai.analysis.control_flow import analyze_control_flow
 
 
 def test_summarizes_error_commit_and_record_write_in_selected_branch():

@@ -1,5 +1,5 @@
 """Regression tests for C/AL-aware tokenization and string masking."""
-from nav_ai.semantic_diff import lexical_tokens, mask_cal_strings
+from nav_ai.analysis.semantic_diff import lexical_tokens, mask_cal_strings
 
 
 def test_semantic_diff_preserves_url_inside_string():

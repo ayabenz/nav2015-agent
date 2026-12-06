@@ -1,4 +1,4 @@
-from nav_ai.condition_expression import normalize_condition_expression
+from nav_ai.analysis.condition_expression import normalize_condition_expression
 
 
 def test_normalizes_comparison_and_option_member_operands():

@@ -1,4 +1,4 @@
-from nav_ai.control_flow import analyze_control_flow, tokenize
+from nav_ai.analysis.control_flow import analyze_control_flow, tokenize
 
 
 def test_nested_if_else_preserves_true_false_paths():

@@ -1,5 +1,5 @@
 """Regression tests for ambiguous object name resolution in Index.names."""
-from nav_ai.depgraph import Index, scan
+from nav_ai.analysis.depgraph import Index, scan
 
 KIND = {"record": "Table", "codeunit": "Codeunit", "page": "Page", "report": "Report",
         "xmlport": "XMLport", "query": "Query", "database": "Table"}

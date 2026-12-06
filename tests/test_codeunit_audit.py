@@ -1,7 +1,7 @@
 import sqlite3
 import zipfile
 
-from nav_ai.codeunit_audit import audit_codeunit_9180, render_codeunit_9180_markdown
+from nav_ai.analysis.codeunit_audit import audit_codeunit_9180, render_codeunit_9180_markdown
 
 
 def _write_archive(path, procedures):

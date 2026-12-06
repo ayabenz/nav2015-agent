@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 
-from nav_ai.business_docs import (
+from nav_ai.analysis.business_docs import (
     default_report_name,
     render_business_process_markdown,
     render_process_evidence_markdown,

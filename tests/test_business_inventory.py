@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai.business_inventory import (
+from nav_ai.analysis.business_inventory import (
     _matches_global_analysis_fingerprint,
     generate_business_process_inventory,
 )
@@ -294,7 +294,7 @@ def test_inventory_writes_audit_report_when_candidate_has_no_supported_entrypoin
 
 
 def test_entrypoint_evidence_report_fills_gap_without_procedure_trace(tmp_path):
-    from nav_ai.business_inventory import _write_entrypoint_evidence_report
+    from nav_ai.analysis.business_inventory import _write_entrypoint_evidence_report
 
     candidate = {
         "object": "Page 60003",
@@ -342,7 +342,7 @@ def test_entrypoint_evidence_report_fills_gap_without_procedure_trace(tmp_path):
 
 
 def test_entrypoint_evidence_report_returns_none_without_supported_evidence(tmp_path):
-    from nav_ai.business_inventory import _write_entrypoint_evidence_report
+    from nav_ai.analysis.business_inventory import _write_entrypoint_evidence_report
 
     result = _write_entrypoint_evidence_report(
         {"object": "Report 60005"}, {"entries": []}, {"entries": []},
@@ -352,7 +352,7 @@ def test_entrypoint_evidence_report_returns_none_without_supported_evidence(tmp_
 
 
 def test_object_structure_report_preserves_zero_procedure_page_metadata(tmp_path):
-    from nav_ai.business_inventory import _write_object_structure_report
+    from nav_ai.analysis.business_inventory import _write_object_structure_report
 
     source = """OBJECT Page 60030 Warehouse Card
 {

@@ -55,7 +55,7 @@ jobs:
         id: source-fingerprint
         run: |
           set -euo pipefail
-          echo "value=$(python scripts/verify_inventory_fingerprint.py)" >> "$GITHUB_OUTPUT"
+          echo "value=$(python scripts/verify_inventory_fingerprint.py --kind source)" >> "$GITHUB_OUTPUT"
 
       - name: Locate matching Incremental Analysis index artifact
         id: indexes

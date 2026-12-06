@@ -36,6 +36,37 @@ def _read_zip_json(archive, names: list[str], suffix: str, artifact: Path):
         ) from exc
 
 
+def _validate_candidate_fingerprints(
+    inventory: dict, progress: dict, fingerprint: str, artifact: Path
+) -> None:
+    for label, payload in (("process_inventory.json", inventory), ("candidate_progress.json", progress)):
+        actual = payload.get("global_analysis_fingerprint")
+        if actual != fingerprint:
+            raise SystemExit(
+                f"Candidate artifact Global Analysis fingerprint mismatch in {label}: "
+                f"{artifact}; expected={fingerprint}, actual={actual}"
+            )
+    inventory_source = inventory.get("source_fingerprint")
+    progress_source = progress.get("source_fingerprint")
+    if inventory_source and progress_source and inventory_source != progress_source:
+        raise SystemExit(f"Candidate artifact source fingerprint mismatch: {artifact}")
+
+
+def _candidate_registry_metadata(candidate: dict, trace: dict) -> dict:
+    classification = candidate.get("domain_classification") or {}
+    operational = classification.get("operational_profile") or {}
+    return {
+        "candidate_type": candidate.get("type"),
+        "candidate_name": candidate.get("name"),
+        "origin": candidate.get("origin"),
+        "domain": classification.get("primary_domain") or "unclassified",
+        "domain_confidence": classification.get("confidence") or "unknown",
+        "role_hint": operational.get("role_hint") or "undetermined",
+        "analysis_kind": str(trace.get("analysis_kind") or "not_specified"),
+        "evidence_class": str(trace.get("evidence_class") or "not_specified"),
+    }
+
+
 def _process_zip(
     zip_path: Path,
     destination: Path,
@@ -59,6 +90,7 @@ def _process_zip(
             progress = _read_zip_json(
                 archive, names, "candidate_progress.json", zip_path
             )
+            _validate_candidate_fingerprints(inventory, progress, fingerprint, zip_path)
             candidates = inventory.get("mapping", {}).get("candidates", [])
             if (
                 len(candidates) != 1
@@ -139,6 +171,7 @@ def _process_zip(
                 "trace_status": trace.get("status", "unknown"),
                 "procedure_count": trace.get("procedure_count", 0),
                 "truncated": trace.get("truncated", False),
+                **_candidate_registry_metadata(candidate, trace),
                 "completed_run_id": run_id,
                 "source_sha": source_sha,
             }
@@ -163,6 +196,7 @@ def _process_directory(
 
     inventory = json.loads(inventory_path.read_text())
     progress = json.loads(progress_path.read_text())
+    _validate_candidate_fingerprints(inventory, progress, fingerprint, artifact)
     candidates = inventory.get("mapping", {}).get("candidates", [])
     if (
         len(candidates) != 1
@@ -215,6 +249,7 @@ def _process_directory(
         "trace_status": trace.get("status", "unknown"),
         "procedure_count": trace.get("procedure_count", 0),
         "truncated": trace.get("truncated", False),
+        **_candidate_registry_metadata(candidate, trace),
         "completed_run_id": run_id,
         "source_sha": source_sha,
     }

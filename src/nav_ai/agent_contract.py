@@ -100,11 +100,21 @@ _RESULTS_DIR = {
         "description": "Directory containing candidate_manifest.json and candidates/ reports.",
     },
 }
+_CANDIDATE_LIST_PROPERTIES = {
+    **_RESULTS_DIR,
+    "limit": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 1000},
+    "offset": {"type": "integer", "minimum": 0, "default": 0},
+    "candidate_type": _string("Filter by NAV object type, e.g. Codeunit or Page."),
+    "status": _string("Filter by registry status."),
+    "analysis_kind": _string("Filter by analysis kind."),
+    "evidence_class": _string("Filter by evidence class."),
+    "domain": _string("Filter by classified business domain."),
+}
 TOOL_DEFINITIONS.extend([
     _tool(
         "list_candidate_results",
-        "List persisted business-process Candidate Results and manifest completeness.",
-        _schema(_RESULTS_DIR, []),
+        "List persisted Candidate Results with pagination and evidence-aware filters.",
+        _schema(_CANDIDATE_LIST_PROPERTIES, []),
     ),
     _tool(
         "get_candidate_result",
@@ -138,7 +148,7 @@ def list_tools() -> list[dict[str, Any]]:
     ]
 
 
-def _validate(name: str, arguments: Any) -> dict[str, str]:
+def _validate(name: str, arguments: Any) -> dict[str, Any]:
     if name not in TOOLS:
         raise ToolContractError(f"Unknown NAV Agent tool: {name}")
     if not isinstance(arguments, dict):
@@ -152,14 +162,26 @@ def _validate(name: str, arguments: Any) -> dict[str, str]:
     if missing:
         raise ToolContractError("Missing required argument(s): " + ", ".join(sorted(missing)))
 
-    normalized: dict[str, str] = {}
+    normalized: dict[str, Any] = {}
+    candidate_tools = {"list_candidate_results", "get_candidate_result"}
     for key, value in arguments.items():
+        if name == "list_candidate_results" and key in {"limit", "offset"}:
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise ToolContractError(f"Argument '{key}' must be an integer.")
+            lower, upper = (1, 1000) if key == "limit" else (0, 2**31 - 1)
+            if not lower <= value <= upper:
+                raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
+            normalized[key] = value
+            continue
         if not isinstance(value, str) or not value.strip():
             raise ToolContractError(f"Argument '{key}' must be a non-empty string.")
         normalized[key] = value.strip()
 
-    if name in {"list_candidate_results", "get_candidate_result"}:
+    if name in candidate_tools:
         normalized.setdefault("results_dir", "reports/datascrip/business_process")
+        if name == "list_candidate_results":
+            normalized.setdefault("limit", 1000)
+            normalized.setdefault("offset", 0)
         if "candidate_id" in normalized and len(normalized["candidate_id"]) > 256:
             raise ToolContractError("Argument 'candidate_id' is too long.")
         return normalized
@@ -212,7 +234,12 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
     if name in {"list_candidate_results", "get_candidate_result"}:
         try:
             result = (
-                list_candidate_results(args["results_dir"])
+                list_candidate_results(
+                    args["results_dir"], limit=args["limit"], offset=args["offset"],
+                    candidate_type=args.get("candidate_type"), status=args.get("status"),
+                    analysis_kind=args.get("analysis_kind"), evidence_class=args.get("evidence_class"),
+                    domain=args.get("domain"),
+                )
                 if name == "list_candidate_results"
                 else get_candidate_result(args["candidate_id"], args["results_dir"])
             )

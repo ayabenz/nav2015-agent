@@ -28,6 +28,12 @@ def _candidate_store(tmp_path):
                 "trace_status": "generated",
                 "procedure_count": 12,
                 "truncated": False,
+                "candidate_type": "Codeunit",
+                "candidate_name": "Sales-Post",
+                "origin": "MODIFIED_STANDARD",
+                "domain": "sales",
+                "analysis_kind": "call_graph",
+                "evidence_class": "source_dependency_evidence",
                 "global_analysis_fingerprint": "global-abc",
                 "analysis_fingerprint": "analysis-def",
                 "completed_run_id": "run-42",
@@ -48,6 +54,8 @@ def test_list_candidate_results_reads_manifest_without_reanalysis(tmp_path):
     assert result["remaining_candidate_count"] == 1
     assert result["global_analysis_fingerprint"] == "global-abc"
     assert result["candidates"][0]["report_available"] is True
+    assert result["candidates"][0]["analysis_kind"] == "call_graph"
+    assert result["candidates"][0]["evidence_class"] == "source_dependency_evidence"
     assert result["read_only"] is True
 
 
@@ -59,6 +67,9 @@ def test_get_candidate_result_returns_persisted_report_and_provenance(tmp_path):
     assert "# Candidate: Codeunit 80" in result["report_markdown"]
     assert result["global_analysis_fingerprint"] == "global-abc"
     assert result["source_sha"] == "source-123"
+    assert result["analysis_kind"] == "call_graph"
+    assert result["candidate_type"] == "Codeunit"
+    assert result["domain"] == "sales"
     assert result["read_only"] is True
 
 
@@ -95,3 +106,59 @@ def test_candidate_report_path_traversal_is_not_read(tmp_path):
     result = get_candidate_result("Codeunit 80", root)
     assert result["report_status"] == "missing"
     assert result["report_markdown"] is None
+
+
+def test_candidate_list_supports_pagination_and_evidence_filters(tmp_path):
+    root = _candidate_store(tmp_path)
+    manifest_path = root / "candidate_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for number in range(81, 85):
+        candidate_id = f"Codeunit {number}"
+        manifest["candidates"][candidate_id] = {
+            "candidate_id": candidate_id, "status": "completed", "trace_status": "generated",
+            "global_analysis_fingerprint": "global-abc", "analysis_fingerprint": "analysis-def",
+            "candidate_type": "Codeunit",
+            "analysis_kind": "call_graph" if number % 2 else "object_structure",
+            "evidence_class": "source_dependency_evidence" if number % 2 else "structural_source_evidence",
+            "domain": "sales" if number < 84 else "purchase",
+            "report": "candidates/Codeunit_80.md",
+        }
+    manifest["total_candidate_count"] = 6
+    manifest["completed_candidate_count"] = 5
+    manifest["remaining_candidate_count"] = 1
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    page = list_candidate_results(root, limit=2, offset=1, analysis_kind="call_graph")
+    assert page["matched_candidate_count"] == 3
+    assert page["returned_candidate_count"] == 2
+    assert page["next_offset"] == 3
+    assert page["has_more"] is True
+    assert all(item["analysis_kind"] == "call_graph" for item in page["candidates"])
+    filtered = list_candidate_results(root, candidate_type="codeunit", domain="sales")
+    assert filtered["matched_candidate_count"] == 4
+
+
+def test_candidate_manifest_rejects_inconsistent_coverage_and_fingerprints(tmp_path):
+    import pytest
+    from nav_ai.candidate_results import CandidateResultError
+    root = _candidate_store(tmp_path)
+    path = root / "candidate_manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["completed_candidate_count"] = 0
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(CandidateResultError, match="completed count mismatch"):
+        list_candidate_results(root)
+    manifest["completed_candidate_count"] = 1
+    manifest["candidates"]["Codeunit 80"]["global_analysis_fingerprint"] = "wrong"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(CandidateResultError, match="fingerprint mismatch"):
+        list_candidate_results(root)
+
+
+def test_candidate_list_rejects_invalid_pagination(tmp_path):
+    import pytest
+    from nav_ai.candidate_results import CandidateResultError
+    root = _candidate_store(tmp_path)
+    with pytest.raises(CandidateResultError, match="limit"):
+        list_candidate_results(root, limit=0)
+    with pytest.raises(CandidateResultError, match="offset"):
+        list_candidate_results(root, offset=-1)

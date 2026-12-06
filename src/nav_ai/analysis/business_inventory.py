@@ -716,7 +716,8 @@ def generate_business_process_inventory(
             raise ValueError("Global analysis call_graph_index.json has an incompatible schema")
         call_adjacency = {str(k): [str(v) for v in values] for k, values in call_index["call_adjacency"].items()}
         known_procedure_nodes = {str(x) for x in call_index["known_procedure_nodes"]}
-        global_analysis_fingerprint = str(artifact_manifest.get("source_fingerprint", ""))
+        global_analysis_fingerprint = str(artifact_manifest.get("global_analysis_fingerprint") or artifact_manifest.get("source_fingerprint") or "")
+        source_fingerprint = str(artifact_manifest.get("source_fingerprint") or "")
         progress(f"loaded verified global analysis artifacts: {len(required_artifacts)} files; fingerprint={global_analysis_fingerprint}")
 
     if global_analysis_only:
@@ -784,6 +785,7 @@ def generate_business_process_inventory(
         checkpoint = {
             "company": output.parent.name,
             "global_analysis_fingerprint": (global_analysis_fingerprint if not include_global_analysis else None),
+            "source_fingerprint": (source_fingerprint if not include_global_analysis else None),
             "candidate_count": len(mapping["candidates"]),
             "total_candidate_count": mapping.get("total_candidate_count", len(mapping["candidates"])),
             "offset": offset,
@@ -820,6 +822,7 @@ def generate_business_process_inventory(
                 traces[node] = {
                     "status": "generated",
                     "analysis_kind": "ui_navigation",
+                    "evidence_class": "ui_navigation_source_evidence",
                     "report": f"objects/{_slug(node)}.md",
                     "procedure_count": 0,
                     "navigation_entry_count": navigation_report["summary"]["launch_declaration_count"],
@@ -842,6 +845,7 @@ def generate_business_process_inventory(
                     traces[node] = {
                         "status": "generated",
                         "analysis_kind": "call_graph",
+                        "evidence_class": "source_dependency_evidence",
                         "report": f"objects/{_slug(node)}.md",
                         "procedure_count": trace.get("procedure_count", 0),
                         "truncated": trace.get("truncated", False),
@@ -855,6 +859,7 @@ def generate_business_process_inventory(
                         traces[node] = {
                             "status": "generated",
                             "analysis_kind": "source_entrypoint_evidence",
+                            "evidence_class": "source_entrypoint_evidence",
                             "report": f"objects/{_slug(node)}.md",
                             "procedure_count": trace.get("procedure_count", 0),
                             "entrypoint_evidence_count": sum(entrypoint_report["summary"].values()),
@@ -888,6 +893,7 @@ def generate_business_process_inventory(
                 traces[node] = {
                     "status": "generated",
                     "analysis_kind": "source_entrypoint_evidence",
+                    "evidence_class": "source_entrypoint_evidence",
                     "report": f"objects/{_slug(node)}.md",
                     "procedure_count": 0,
                     "entrypoint_evidence_count": sum(entrypoint_report["summary"].values()),
@@ -906,6 +912,7 @@ def generate_business_process_inventory(
                 traces[node] = {
                     "status": "unavailable",
                     "analysis_kind": "unavailable",
+                    "evidence_class": "unavailable",
                     "error": str(exc),
                     "report": f"objects/{_slug(node)}.md",
                 }
@@ -965,6 +972,7 @@ def generate_business_process_inventory(
             "source_roots": source_roots,
         },
         "global_analysis_fingerprint": (global_analysis_fingerprint if not include_global_analysis else None),
+        "source_fingerprint": (source_fingerprint if not include_global_analysis else None),
         "semantics": {
             "runtime_evaluated": False,
             "process_boundaries_validated": False,

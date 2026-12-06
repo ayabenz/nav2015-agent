@@ -98,9 +98,22 @@ def create_server() -> MCPServer:
             raise ValueError(str(exc)) from exc
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def list_candidate_results(results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
-        """List persisted business-process Candidate Results and completion metadata."""
-        return invoke("list_candidate_results", {"results_dir": results_dir})
+    def list_candidate_results(
+        results_dir: str = "reports/datascrip/business_process",
+        limit: int = 1000, offset: int = 0,
+        candidate_type: str | None = None, status: str | None = None,
+        analysis_kind: str | None = None, evidence_class: str | None = None,
+        domain: str | None = None,
+    ) -> dict[str, Any]:
+        """List validated Candidate Results with pagination and evidence-aware filters."""
+        arguments: dict[str, Any] = {"results_dir": results_dir, "limit": limit, "offset": offset}
+        for key, value in {
+            "candidate_type": candidate_type, "status": status,
+            "analysis_kind": analysis_kind, "evidence_class": evidence_class, "domain": domain,
+        }.items():
+            if value is not None:
+                arguments[key] = value
+        return invoke("list_candidate_results", arguments)
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:

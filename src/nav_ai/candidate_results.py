@@ -7,6 +7,8 @@ from typing import Any
 
 DEFAULT_RESULTS_DIR = Path("reports/datascrip/business_process")
 MAX_REPORT_BYTES = 1_000_000
+MAX_PAGE_SIZE = 1000
+_COMPLETED_STATUSES = {"completed", "completed_with_gaps"}
 
 
 class CandidateResultError(ValueError):
@@ -24,41 +26,41 @@ def _load_manifest(results_dir: Path) -> tuple[Path, dict[str, Any]]:
         raise CandidateResultError(f"Cannot read candidate manifest: {exc}") from exc
     if not isinstance(manifest, dict) or not isinstance(manifest.get("candidates"), dict):
         raise CandidateResultError("Candidate manifest has an invalid structure.")
+
+    records = manifest["candidates"]
+    counters = (
+        manifest.get("total_candidate_count"),
+        manifest.get("completed_candidate_count"),
+        manifest.get("remaining_candidate_count"),
+    )
+    if any(not isinstance(value, int) or isinstance(value, bool) or value < 0 for value in counters):
+        raise CandidateResultError("Candidate manifest has invalid coverage counters.")
+    total, completed, remaining = counters
+    if total < len(records) or completed + remaining != total or completed > len(records):
+        raise CandidateResultError("Candidate manifest coverage counters are inconsistent.")
+
+    global_fp = manifest.get("global_analysis_fingerprint")
+    analysis_fp = manifest.get("analysis_fingerprint")
+    source_sha = manifest.get("source_sha")
+    completed_records = 0
+    for candidate_id, record in records.items():
+        if not isinstance(candidate_id, str) or not candidate_id.strip() or not isinstance(record, dict):
+            raise CandidateResultError("Candidate manifest contains an invalid candidate record.")
+        if record.get("candidate_id", candidate_id) != candidate_id:
+            raise CandidateResultError(f"Candidate identity mismatch in manifest: {candidate_id}")
+        if global_fp and record.get("global_analysis_fingerprint") != global_fp:
+            raise CandidateResultError(f"Global Analysis fingerprint mismatch: {candidate_id}")
+        if analysis_fp and record.get("analysis_fingerprint") != analysis_fp:
+            raise CandidateResultError(f"Analysis fingerprint mismatch: {candidate_id}")
+        if source_sha and record.get("source_sha") not in (None, source_sha):
+            raise CandidateResultError(f"Source revision mismatch: {candidate_id}")
+        if record.get("status") in _COMPLETED_STATUSES:
+            completed_records += 1
+    if completed_records != completed:
+        raise CandidateResultError(
+            f"Candidate manifest completed count mismatch: counter={completed}, records={completed_records}"
+        )
     return root, manifest
-
-
-def list_candidate_results(results_dir: str | Path = DEFAULT_RESULTS_DIR) -> dict[str, Any]:
-    """Return manifest metadata and candidate summaries without reading reports."""
-    root, manifest = _load_manifest(Path(results_dir))
-    candidates = []
-    for candidate_id, record in sorted(
-        manifest["candidates"].items(), key=lambda item: str(item[0]).casefold()
-    ):
-        if not isinstance(record, dict):
-            continue
-        candidates.append({
-            "candidate_id": str(candidate_id),
-            "candidate_index": record.get("candidate_index"),
-            "status": record.get("status", "unknown"),
-            "trace_status": record.get("trace_status", "unknown"),
-            "procedure_count": record.get("procedure_count", 0),
-            "truncated": bool(record.get("truncated", False)),
-            "report_available": _report_path(root, record.get("report")) is not None,
-        })
-    return {
-        "schema_version": manifest.get("schema_version"),
-        "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
-        "analysis_fingerprint": manifest.get("analysis_fingerprint"),
-        "source_sha": manifest.get("source_sha"),
-        "total_candidate_count": manifest.get("total_candidate_count"),
-        "completed_candidate_count": manifest.get("completed_candidate_count"),
-        "remaining_candidate_count": manifest.get("remaining_candidate_count"),
-        "candidate_count_in_manifest": len(candidates),
-        "last_updated_run_id": manifest.get("last_updated_run_id"),
-        "candidates": candidates,
-        "results_dir": str(root),
-        "read_only": True,
-    }
 
 
 def _report_path(root: Path, report: Any) -> Path | None:
@@ -73,6 +75,96 @@ def _report_path(root: Path, report: Any) -> Path | None:
     except ValueError:
         return None
     return resolved if resolved.is_file() else None
+
+
+def _matches(record: dict[str, Any], key: str, expected: str | None) -> bool:
+    if expected is None:
+        return True
+    return str(record.get(key) or "not_specified").casefold() == expected.casefold()
+
+
+def list_candidate_results(
+    results_dir: str | Path = DEFAULT_RESULTS_DIR,
+    *,
+    limit: int = MAX_PAGE_SIZE,
+    offset: int = 0,
+    candidate_type: str | None = None,
+    status: str | None = None,
+    analysis_kind: str | None = None,
+    evidence_class: str | None = None,
+    domain: str | None = None,
+) -> dict[str, Any]:
+    """Return validated manifest metadata and a filtered page without reading reports."""
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= MAX_PAGE_SIZE:
+        raise CandidateResultError(f"limit must be between 1 and {MAX_PAGE_SIZE}.")
+    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
+        raise CandidateResultError("offset must be a non-negative integer.")
+    filters = {
+        "candidate_type": candidate_type,
+        "status": status,
+        "analysis_kind": analysis_kind,
+        "evidence_class": evidence_class,
+        "domain": domain,
+    }
+    for key, value in filters.items():
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise CandidateResultError(f"{key} must be a non-empty string when supplied.")
+
+    root, manifest = _load_manifest(Path(results_dir))
+    candidates = []
+    for candidate_id, record in sorted(
+        manifest["candidates"].items(), key=lambda item: str(item[0]).casefold()
+    ):
+        if not isinstance(record, dict):
+            continue
+        if not all((
+            _matches(record, "candidate_type", candidate_type),
+            _matches(record, "status", status),
+            _matches(record, "analysis_kind", analysis_kind),
+            _matches(record, "evidence_class", evidence_class),
+            _matches(record, "domain", domain),
+        )):
+            continue
+        candidates.append({
+            "candidate_id": str(candidate_id),
+            "candidate_index": record.get("candidate_index"),
+            "candidate_type": record.get("candidate_type"),
+            "name": record.get("candidate_name"),
+            "origin": record.get("origin"),
+            "domain": record.get("domain"),
+            "role_hint": record.get("role_hint"),
+            "status": record.get("status", "unknown"),
+            "trace_status": record.get("trace_status", "unknown"),
+            "analysis_kind": record.get("analysis_kind", "not_specified"),
+            "evidence_class": record.get("evidence_class", "not_specified"),
+            "procedure_count": record.get("procedure_count", 0),
+            "truncated": bool(record.get("truncated", False)),
+            "report_available": _report_path(root, record.get("report")) is not None,
+        })
+    matched_count = len(candidates)
+    page = candidates[offset:offset + limit]
+    next_offset = offset + len(page)
+    return {
+        "schema_version": manifest.get("schema_version"),
+        "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+        "analysis_fingerprint": manifest.get("analysis_fingerprint"),
+        "source_sha": manifest.get("source_sha"),
+        "total_candidate_count": manifest.get("total_candidate_count"),
+        "completed_candidate_count": manifest.get("completed_candidate_count"),
+        "remaining_candidate_count": manifest.get("remaining_candidate_count"),
+        "candidate_count_in_manifest": len(manifest["candidates"]),
+        "matched_candidate_count": matched_count,
+        "returned_candidate_count": len(page),
+        "limit": limit,
+        "offset": offset,
+        "next_offset": next_offset if next_offset < matched_count else None,
+        "has_more": next_offset < matched_count,
+        "filters": {key: value for key, value in filters.items() if value is not None},
+        "last_updated_run_id": manifest.get("last_updated_run_id"),
+        "candidates": page,
+        "results_dir": str(root),
+        "read_only": True,
+    }
 
 
 def get_candidate_result(
@@ -105,8 +197,16 @@ def get_candidate_result(
     return {
         "candidate_id": record.get("candidate_id", candidate_id),
         "candidate_index": record.get("candidate_index"),
+        "candidate_type": record.get("candidate_type"),
+        "name": record.get("candidate_name"),
+        "origin": record.get("origin"),
+        "domain": record.get("domain"),
+        "domain_confidence": record.get("domain_confidence"),
+        "role_hint": record.get("role_hint"),
         "status": record.get("status", "unknown"),
         "trace_status": record.get("trace_status", "unknown"),
+        "analysis_kind": record.get("analysis_kind", "not_specified"),
+        "evidence_class": record.get("evidence_class", "not_specified"),
         "procedure_count": record.get("procedure_count", 0),
         "truncated": bool(record.get("truncated", False)),
         "global_analysis_fingerprint": record.get("global_analysis_fingerprint"),

@@ -37,6 +37,12 @@ def test_mcp_candidate_result_tools_read_persisted_artifacts(tmp_path):
                 "trace_status": "generated",
                 "procedure_count": 7,
                 "truncated": False,
+                "candidate_type": "Codeunit",
+                "candidate_name": "Sales-Post",
+                "origin": "CUSTOM",
+                "domain": "sales",
+                "analysis_kind": "call_graph",
+                "evidence_class": "source_dependency_evidence",
                 "global_analysis_fingerprint": "global-fixture",
                 "analysis_fingerprint": "analysis-fixture",
                 "completed_run_id": "run-fixture",
@@ -62,11 +68,15 @@ def test_mcp_candidate_result_tools_read_persisted_artifacts(tmp_path):
             async with ClientSession(read_stream, write_stream) as session:
                 await session.initialize()
                 listed = await session.call_tool(
-                    "list_candidate_results", {"results_dir": str(results_dir)}
+                    "list_candidate_results", {
+                        "results_dir": str(results_dir), "limit": 10,
+                        "analysis_kind": "call_graph", "domain": "sales",
+                    }
                 )
                 assert not listed.is_error
                 assert listed.structured_content["result"]["candidate_count_in_manifest"] == 1
                 assert listed.structured_content["result"]["global_analysis_fingerprint"] == "global-fixture"
+                assert listed.structured_content["result"]["candidates"][0]["evidence_class"] == "source_dependency_evidence"
 
                 detail = await session.call_tool(
                     "get_candidate_result",
@@ -76,6 +86,8 @@ def test_mcp_candidate_result_tools_read_persisted_artifacts(tmp_path):
                 result = detail.structured_content["result"]
                 assert result["report_status"] == "available"
                 assert result["procedure_count"] == 7
+                assert result["analysis_kind"] == "call_graph"
+                assert result["candidate_type"] == "Codeunit"
                 assert "# Codeunit 80 Candidate Result" in result["report_markdown"]
 
     asyncio.run(exercise())

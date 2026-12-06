@@ -86,6 +86,7 @@ def test_vercel_bundle_excludes_non_runtime_artifacts_only():
     config = json.loads((Path(__file__).resolve().parents[1] / "vercel.json").read_text())
     function = config["functions"]["api/index.py"]
     excluded = function["excludeFiles"]
+    assert config["installCommand"] == "pip install --no-deps -e . && pip install 'mcp==2.3.0'"
 
     assert "excludeFiles" in function
     assert "includeFiles" not in function

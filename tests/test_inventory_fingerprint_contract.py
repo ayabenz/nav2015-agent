@@ -106,12 +106,15 @@ def test_runner_does_not_silently_leave_stale_candidate_run_active():
 
 
 
-def test_incremental_source_analysis_skips_agent_adapter_only_changes():
+def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     workflow = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
-    assert '- "src/nav_ai/analysis/**"' in workflow
-    assert '- "src/nav_ai/**"' not in workflow
-    assert '"scripts/verify_inventory_fingerprint.py"' not in workflow
-    assert '.github/workflows/nav-incremental-analysis.yml' not in workflow
+    assert "workflow_dispatch:" in workflow
+    assert "\n  push:" not in workflow
+    assert "nav-extended-entrypoint-validation.yml" in workflow
+    tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
+    assert '"scripts/**"' in tests
+    assert "NAV Test passed" in tests
+    assert "nav-datascrip-source-object-cache.yml" in tests
 
 
 

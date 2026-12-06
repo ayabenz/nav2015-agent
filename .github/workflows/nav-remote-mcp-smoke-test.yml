@@ -6,7 +6,7 @@ on:
       mcp_url:
         description: "Remote MCP endpoint URL"
         required: false
-        default: "https://nav2015-agent-34c4xsgk6-bennys-projects-72c313aa.vercel.app/api"
+        default: "https://nav2015-agent-e5lvj7lih-bennys-projects-72c313aa.vercel.app/api"
         type: string
 
 permissions:

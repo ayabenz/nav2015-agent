@@ -15,9 +15,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from nav_ai.entrypoint_extended import discover_extended_entrypoints
-from nav_ai.entrypoint_intelligence import _source_files
-from nav_ai.parser import OBJECT_RE, split_objects
+from nav_ai.analysis.entrypoint_extended import discover_extended_entrypoints
+from nav_ai.analysis.entrypoint_intelligence import _source_files
+from nav_ai.analysis.parser import OBJECT_RE, split_objects
 
 
 def _source_inventory(source: str) -> tuple[list[dict[str, Any]], list[str], dict[str, int]]:

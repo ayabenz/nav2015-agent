@@ -23,14 +23,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from nav_ai.entrypoint_extended import (
+from nav_ai.analysis.entrypoint_extended import (
     build_entrypoint_source_catalog,
     discover_extended_entrypoints,
 )
-from nav_ai.parser import OBJECT_RE, parse_nav_text, split_objects
+from nav_ai.analysis.parser import OBJECT_RE, parse_nav_text, split_objects
 
 # Importing this reader is the one and only read of the Datascrip ZIP.
-from nav_ai.entrypoint_intelligence import _source_files
+from nav_ai.analysis.entrypoint_intelligence import _source_files
 
 from scripts.extended_entrypoint_validation_report import (
     build_validation_summary,

@@ -104,8 +104,8 @@ jobs:
         if: steps.base.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          python -m nav_ai.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
-          python -m nav_ai.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
+          python -m nav_ai.analysis.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
+          python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
           test -s data/depgraph/datascrip/depgraph.db
 
       - name: Plan and execute only impacted object snapshots

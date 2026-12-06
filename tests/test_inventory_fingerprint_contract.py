@@ -36,6 +36,8 @@ def test_autonomous_runner_matches_legacy_compatible_global_fingerprint():
     assert '"data/input/datascrip/datascrip.zip"' in function
     assert 'path.startsWith("src/nav_ai/analysis/")' in function
     assert 'path !== "src/nav_ai/analysis/incremental.py"' in function
+    assert '"pyproject.toml": "64b6a5ef754b0f9f55ca196eca75f5e4e682894a"' in function
+    assert 'const analyzerPaths = [...byPath.keys()].filter(path => path.startsWith("src/nav_ai/analysis/")' in function
 
 
 def test_candidate_fingerprint_excludes_execution_and_orchestration_files():

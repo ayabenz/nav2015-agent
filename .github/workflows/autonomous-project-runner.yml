@@ -106,13 +106,14 @@ jobs:
               if (tree.truncated) throw new Error("Git tree was truncated; refusing an unsafe Global Analysis fingerprint.");
               const byPath = new Map((tree.tree || []).filter(item => item.type === "blob").map(item => [item.path, item.sha]));
               const sourcePaths = ["data/input/datascrip/datascrip.zip", "data/input/original/original.zip"];
-              const analyzerPaths = ["pyproject.toml", ...[...byPath.keys()].filter(path => path.startsWith("src/nav_ai/analysis/") && path.endsWith(".py") && path !== "src/nav_ai/analysis/incremental.py")];
+              const analyzerPaths = [...byPath.keys()].filter(path => path.startsWith("src/nav_ai/analysis/") && path.endsWith(".py") && path !== "src/nav_ai/analysis/incremental.py")];
               const missing = [...sourcePaths, "pyproject.toml"].filter(path => !byPath.has(path));
               if (missing.length) throw new Error("Cannot fingerprint Global Analysis; missing tracked inputs: " + missing.join(", "));
               const legacyOperational = {
                 "scripts/verify_inventory_fingerprint.py": "e3959d3dcca394dbee891e9a66b4ec511deac3ba",
                 ".github/workflows/nav-incremental-analysis.yml": "838f2cdef3e79ca01d13581b626a72e2339bae80",
-                ".github/workflows/datascrip-global-analysis.yml": "ac70ba7e0f889c3c750a2947c18d567ca9bcd85d"
+                ".github/workflows/datascrip-global-analysis.yml": "ac70ba7e0f889c3c750a2947c18d567ca9bcd85d",
+                "pyproject.toml": "64b6a5ef754b0f9f55ca196eca75f5e4e682894a"
               };
               const entries = [...sourcePaths, ...analyzerPaths].map(path => path + ":" + byPath.get(path));
               for (const [path, sha] of Object.entries(legacyOperational)) entries.push(path + ":" + sha);

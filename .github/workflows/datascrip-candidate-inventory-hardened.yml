@@ -143,6 +143,23 @@ jobs:
               raise SystemExit('Global Analysis manifest is not marked complete.')
           print(f'Validated Global Analysis provenance for {expected}.')
           PY
+      - name: Require Extended Validation for Global Analysis source and no later code changes
+        uses: actions/github-script@v9
+        env:
+          EXPECTED_VALIDATED_SHA: ${{ steps.discover.outputs.source_commit_sha }}
+        with:
+          script: |
+            const expectedSha = process.env.EXPECTED_VALIDATED_SHA;
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, { owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', branch: 'datascrip', status: 'success', per_page: 100 });
+            const validated = runs.find(run => run.head_sha === expectedSha && run.conclusion === 'success');
+            if (!validated) throw new Error('The Global Analysis source commit has no successful Extended Validation attestation.');
+            if (expectedSha !== context.sha) {
+              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: expectedSha, head: context.sha });
+              if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Candidate Result generation.');
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              if (codeChanged) throw new Error('Source code or candidate-producing scripts changed after Extended Validation.');
+            }
+            core.notice('Extended Validation is verified for Global Analysis source ' + expectedSha + '; no later code changes affect this run.');
 
       - name: Discover existing per-candidate result artifacts
         id: existing

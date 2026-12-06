@@ -297,7 +297,7 @@ analysis path to keep branch semantics consistent.
 
 ### End-to-end process evidence reconstruction
 
-`nav_ai.process_evidence.reconstruct_process_evidence(trace, ...)` composes
+`nav_ai.analysis.process_evidence.reconstruct_process_evidence(trace, ...)` composes
 an existing static source/dependency trace with optional per-procedure snapshots,
 Table metadata, source-declared entry-point evidence and a multi-hop SQL chain.
 Snapshots are keyed by exact procedure node (not just Record variable name) to
@@ -333,7 +333,7 @@ from being conflated.
 
 ### Company-wide object entry-point coverage
 
-`nav_ai.object_coverage.build_object_entrypoint_coverage` classifies every
+`nav_ai.analysis.object_coverage.build_object_entrypoint_coverage` classifies every
 object in the dependency graph against exact, indexed source evidence from
 trigger/RunObject declarations, typed object calls, statically resolved RUN
 targets, EventSubscriber/Event publisher declarations, Table field triggers,

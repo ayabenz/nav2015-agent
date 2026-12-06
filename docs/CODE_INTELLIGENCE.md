@@ -14,14 +14,14 @@ It does not parse C/AL again, rebuild the dependency graph, or infer runtime beh
 After installing the project in editable mode, or with `PYTHONPATH=src`:
 
 ```powershell
-python -m nav_ai.intelligence --company datascrip search stocktake
-python -m nav_ai.intelligence --company datascrip object "Codeunit 80"
-python -m nav_ai.intelligence --company datascrip procedure "Codeunit 80.PostItemJnlLine"
-python -m nav_ai.intelligence --company datascrip callers "Codeunit 80.PostItemJnlLine"
-python -m nav_ai.intelligence --company datascrip callees "Codeunit 80.PostItemJnlLine"
-python -m nav_ai.intelligence --company datascrip impact "Codeunit 80.PostItemJnlLine"
-python -m nav_ai.intelligence --company datascrip table "Table 36"
-python -m nav_ai.intelligence --company datascrip table "Table 36" --usage WRITE
+python -m nav_ai.analysis.intelligence --company datascrip search stocktake
+python -m nav_ai.analysis.intelligence --company datascrip object "Codeunit 80"
+python -m nav_ai.analysis.intelligence --company datascrip procedure "Codeunit 80.PostItemJnlLine"
+python -m nav_ai.analysis.intelligence --company datascrip callers "Codeunit 80.PostItemJnlLine"
+python -m nav_ai.analysis.intelligence --company datascrip callees "Codeunit 80.PostItemJnlLine"
+python -m nav_ai.analysis.intelligence --company datascrip impact "Codeunit 80.PostItemJnlLine"
+python -m nav_ai.analysis.intelligence --company datascrip table "Table 36"
+python -m nav_ai.analysis.intelligence --company datascrip table "Table 36" --usage WRITE
 ```
 
 ### Automatic call-graph tracing and source discovery
@@ -136,7 +136,7 @@ See ROADMAP_TRACKER.md, Phase 2.5, for implementation tasks and exit criteria.
 
 ## Initial implementation: control-flow structure extraction
 
-The first implementation adds `nav_ai.control_flow` and a `conditions` command. It extracts nested IF/ELSE and CASE/OF branches from a supplied NAV TXT export and preserves raw predicates, branch statements, source spans and parser diagnostics.
+The first implementation adds `nav_ai.analysis.control_flow` and a `conditions` command. It extracts nested IF/ELSE and CASE/OF branches from a supplied NAV TXT export and preserves raw predicates, branch statements, source spans and parser diagnostics.
 
 The analyzer also annotates simple Boolean callee conditions when a direct caller passes a literal `TRUE` or `FALSE`. For example, Codeunit 50081 calls `BlockStocktakeSalesHeader(Rec, FALSE)`, while Codeunit 50107 branches on `IF CreateWhseShipment THEN`. The call-site annotation identifies the ELSE outcome as compatible with that call and the THEN outcome as incompatible. This is call-site-specific static specialization, not proof that either procedure executed. Only simple predicates directly referencing the Boolean formal (or supported `NOT`/Boolean comparison forms) are recognized; compound expressions remain unresolved.
 
@@ -153,7 +153,7 @@ The source file must contain one resolvable object (or use `--object` to select 
 
 ## Semantic resolution: Record fields and Option members
 
-The semantic-resolution increment adds `nav_ai.semantic_conditions`. It resolves qualified C/AL references such as `tblStocktake."Start Date"` using the Record variable declaration and an explicit Table TXT export. Resolved references include Table ID/name, Field ID/name/type, metadata source and line. Option members are checked against the field's OptionString; a value not present in the metadata is marked `unverified`, not silently accepted.
+The semantic-resolution increment adds `nav_ai.analysis.semantic_conditions`. It resolves qualified C/AL references such as `tblStocktake."Start Date"` using the Record variable declaration and an explicit Table TXT export. Resolved references include Table ID/name, Field ID/name/type, metadata source and line. Option members are checked against the field's OptionString; a value not present in the metadata is marked `unverified`, not silently accepted.
 
 Example against the actual Stocktake source exports:
 
@@ -248,7 +248,7 @@ This describes what the source compares; it does not read a live or historical r
 
 ## Optional evaluation against an explicit record snapshot
 
-A separate helper, `nav_ai.snapshot_evaluator.evaluate_condition_snapshot`, evaluates the supported normalized expression tree against a caller-supplied dictionary of Record values. It performs no SQL access and does not invoke NAV. Missing fields, unsupported expressions and incompatible values produce `indeterminate`, never an assumed FALSE.
+A separate helper, `nav_ai.analysis.snapshot_evaluator.evaluate_condition_snapshot`, evaluates the supported normalized expression tree against a caller-supplied dictionary of Record values. It performs no SQL access and does not invoke NAV. Missing fields, unsupported expressions and incompatible values produce `indeterminate`, never an assumed FALSE.
 
 For NAV Option fields, a SQL-style integer ordinal is translated through the supplied Table TXT `OptionString` (zero-based option position) before comparison with an Option member. For example, Table 50063 `Jenis Transaksi` ordinal `2` resolves to `ALL` when its OptionString is `IN,OUT,ALL`.
 
@@ -283,7 +283,7 @@ The snapshot keys are Record variable names; nested keys are NAV field names. Re
 
 ## Static assignment and data-flow analysis
 
-The `conditions` command also runs `nav_ai.assignment_flow` and attaches `assignment_context` to each IF node. It tracks explicit assignments such as `Status := 'Released'` and `SalesHeader.Status := SalesHeader.Status::Released`, then links the latest visible assignment to a later condition. IF/ELSE and CASE branches retain separate incoming assignment alternatives; values from divergent paths are not collapsed into one assertion.
+The `conditions` command also runs `nav_ai.analysis.assignment_flow` and attaches `assignment_context` to each IF node. It tracks explicit assignments such as `Status := 'Released'` and `SalesHeader.Status := SalesHeader.Status::Released`, then links the latest visible assignment to a later condition. IF/ELSE and CASE branches retain separate incoming assignment alternatives; values from divergent paths are not collapsed into one assertion.
 
 Assignment expressions remain symbolic source text. The analyzer does not calculate expressions, query SQL, infer values from database state, or prove a path was executed. When an unrecognized procedure call is encountered, all currently tracked values on that path are invalidated because C/AL VAR parameters may be modified. The first implementation intentionally does not trace values across procedure boundaries, triggers, WITH scopes, or implicit database mutations.
 
@@ -458,7 +458,7 @@ The inventory also emits a separate **operational role hint** using CamelCase-aw
 
 ## Source-declared entry-point evidence
 
-The `nav_ai.entrypoint_intelligence.discover_source_entrypoints(source_roots)`
+The `nav_ai.analysis.entrypoint_intelligence.discover_source_entrypoints(source_roots)`
 API scans NAV TXT files and ZIP exports for source-declared trigger signatures,
 Page `OnAction` properties, and `RunObject` properties. Each finding retains
 object identity, source label, line number, section, and evidence kind.

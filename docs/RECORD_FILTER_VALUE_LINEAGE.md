@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The experimental `nav_ai.filter_value_resolution` module links a C/AL Record filter argument to the most recent statically visible assignment on a compatible source path. For example:
+The experimental `nav_ai.analysis.filter_value_resolution` module links a C/AL Record filter argument to the most recent statically visible assignment on a compatible source path. For example:
 
 ```pascal
 TransactionType := 'IN';
@@ -16,9 +16,9 @@ The analysis can explain that `TransactionType` was assigned the symbolic litera
 ## Python API
 
 ```python
-from nav_ai.control_flow import analyze_control_flow
-from nav_ai.filter_value_resolution import analyze_record_filter_value_flow
-from nav_ai.semantic_conditions import load_table_sources, parse_record_variables
+from nav_ai.analysis.control_flow import analyze_control_flow
+from nav_ai.analysis.filter_value_resolution import analyze_record_filter_value_flow
+from nav_ai.analysis.semantic_conditions import load_table_sources, parse_record_variables
 
 variables = parse_record_variables("StocktakeRule : Record 50063;")
 tables = load_table_sources(["Table50063.txt"])

@@ -3,12 +3,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": [
-        "data/search/datascrip/**",
-        "data/depgraph/datascrip/**",
-        "data/input/datascrip/**",
-        "reports/datascrip/business_process/**"
-      ]
+      "includeFiles": "{data/search/datascrip/**,data/depgraph/datascrip/**,data/input/datascrip/**,reports/datascrip/business_process/**}"
     }
   },
   "installCommand": "pip install -e '.[mcp]'"

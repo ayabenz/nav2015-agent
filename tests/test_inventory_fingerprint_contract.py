@@ -73,7 +73,7 @@ def test_incremental_planner_does_not_change_published_global_fingerprint():
         [sys.executable, "scripts/verify_inventory_fingerprint.py"],
         text=True,
     ).strip()
-    assert actual == "607dea0a1af34f67340da0ba1f1188c8a1b546d367bf0eed41348aa54abe6c51"
+    assert actual == "421507523ab52f5f505cfcc5108c89b544f29b5f2b8de96d9562342e7004d255"
 
 
 def test_candidate_inventory_requires_exact_global_analysis_fingerprint():

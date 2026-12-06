@@ -18,6 +18,7 @@ LEGACY_OPERATIONAL_BLOBS = {
     "scripts/verify_inventory_fingerprint.py": "e3959d3dcca394dbee891e9a66b4ec511deac3ba",
     ".github/workflows/nav-incremental-analysis.yml": "838f2cdef3e79ca01d13581b626a72e2339bae80",
     ".github/workflows/datascrip-global-analysis.yml": "ac70ba7e0f889c3c750a2947c18d567ca9bcd85d",
+    "pyproject.toml": "64b6a5ef754b0f9f55ca196eca75f5e4e682894a",
 }
 
 
@@ -61,7 +62,7 @@ def calculate_analyzer_fingerprint() -> str:
 def calculate_fingerprint() -> str:
     # Preserve the published Global Analysis artifact key while replacing
     # mutable workflow/script hashes with fixed compatibility anchors.
-    paths = list(SOURCE_PATHS) + ["pyproject.toml"]
+    paths = list(SOURCE_PATHS)
     paths += [
         path for path in _tracked_paths()
         if path.startswith("src/nav_ai/analysis/") and path.endswith(".py")

@@ -6,5 +6,5 @@
       "excludeFiles": "{.github,tests,data/{parsed,snapshots,input/original},reports/original,reports/datascrip/{item_*,ownership*,p2b,purchase*,runtime*,sales*,stocktake*,transfer*,warehouse*,business_process/{batches,archive,cohorts,objects,discovery,clusters,recovery*}}}/**"
     }
   },
-  "installCommand": "pip install -e '.[mcp]'"
+  "installCommand": "pip install --no-deps -e . && pip install 'mcp==2.3.0'"
 }

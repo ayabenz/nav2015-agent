@@ -17,10 +17,11 @@ def slug(value: str) -> str:
 
 
 def compute_analysis_fingerprint(global_fingerprint: str) -> str:
-    """Fingerprint candidate semantics, not orchestration mechanics.
+    """Fingerprint all code and workflow inputs that can change candidate output.
 
-    Global Analysis already identifies NAV source and core analyzer. Candidate
-    tracing additionally depends on the analyzer overlay and instrumentation.
+    Global Analysis identifies NAV source and core analyzer. Candidate results
+    additionally depend on tracing, inventory/aggregation scripts, and the
+    validation and workflow definitions that gate and produce those results.
     """
     root = Path(__file__).resolve().parents[2]
     code_paths = [

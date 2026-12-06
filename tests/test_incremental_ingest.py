@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from nav_ai import ingest
+from nav_ai.analysis import ingest
 
 
 def _parsed(path: Path, object_id: int, source_hash: str) -> dict:

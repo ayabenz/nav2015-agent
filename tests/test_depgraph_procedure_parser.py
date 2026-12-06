@@ -1,6 +1,6 @@
 """Regression tests for NAV procedure extraction across indentation styles."""
 
-from nav_ai import semantic_diff
+from nav_ai.analysis import semantic_diff
 from nav_ai.analysis.depgraph import split_procs
 
 

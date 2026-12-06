@@ -80,6 +80,21 @@ def test_remote_mcp_initializes_and_lists_existing_tools(monkeypatch):
     }.issubset(names)
 
 
+def test_vercel_remote_trace_budgets_are_bounded(monkeypatch):
+    from pathlib import Path
+    import os
+    import runpy
+
+    entrypoint = Path(__file__).resolve().parents[1] / "api" / "index.py"
+    monkeypatch.delenv("NAV_MCP_TRACE_MAX_DEPTH", raising=False)
+    monkeypatch.delenv("NAV_MCP_TRACE_MAX_NODES", raising=False)
+    monkeypatch.delenv("NAV_MCP_TRACE_INTERPROCEDURAL_DEPTH", raising=False)
+    runpy.run_path(str(entrypoint))
+    assert os.environ["NAV_MCP_TRACE_MAX_DEPTH"] == "1"
+    assert os.environ["NAV_MCP_TRACE_MAX_NODES"] == "100"
+    assert os.environ["NAV_MCP_TRACE_INTERPROCEDURAL_DEPTH"] == "0"
+
+
 def test_vercel_bundle_excludes_non_runtime_artifacts_only():
     from pathlib import Path
 

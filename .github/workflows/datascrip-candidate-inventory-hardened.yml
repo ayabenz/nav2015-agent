@@ -288,13 +288,13 @@ jobs:
           path: .trace-fixes
           fetch-depth: 1
           sparse-checkout: |
-            src/nav_ai/assignment_flow.py
-            src/nav_ai/interprocedural.py
-            src/nav_ai/record_filters.py
-            src/nav_ai/semantic_conditions.py
-            src/nav_ai/source_discovery.py
-            src/nav_ai/trace_interprocedural.py
-            src/nav_ai/trace_filters.py
+            src/nav_ai/analysis/assignment_flow.py
+            src/nav_ai/analysis/interprocedural.py
+            src/nav_ai/analysis/record_filters.py
+            src/nav_ai/analysis/semantic_conditions.py
+            src/nav_ai/analysis/source_discovery.py
+            src/nav_ai/analysis/trace_interprocedural.py
+            src/nav_ai/analysis/trace_filters.py
             scripts/apply_trace_instrumentation.py
             scripts/run_candidate_inventory_shard.py
           sparse-checkout-cone-mode: false
@@ -303,13 +303,13 @@ jobs:
         run: |
           set -euo pipefail
           for module in assignment_flow interprocedural record_filters semantic_conditions source_discovery trace_interprocedural trace_filters; do
-            test -s ".trace-fixes/src/nav_ai/$module.py"
-            cp ".trace-fixes/src/nav_ai/$module.py" "src/nav_ai/$module.py"
+            test -s ".trace-fixes/src/nav_ai/analysis/$module.py"
+            cp ".trace-fixes/src/nav_ai/analysis/$module.py" "src/nav_ai/analysis/$module.py"
           done
           test -s .trace-fixes/scripts/apply_trace_instrumentation.py
           python -m compileall -q src/nav_ai
           python .trace-fixes/scripts/apply_trace_instrumentation.py
-          python -m compileall -q src/nav_ai/source_discovery.py
+          python -m compileall -q src/nav_ai/analysis/source_discovery.py
           echo "Applied latest TEMPORARY Record parsing, CALL binding, bounded interprocedural Record-filter propagation, and detailed trace instrumentation."
 
       - name: Lint and syntax-check candidate tracing runner

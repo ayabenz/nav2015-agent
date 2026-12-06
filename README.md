@@ -33,12 +33,12 @@ Tidak memerlukan database eksternal, AI API, atau koneksi internet (Phase 1 mile
 
 | Tool | Command | Kegunaan |
 |------|---------|----------|
-| **nav-ai** | `python -m nav_ai.cli ingest <company>` | Ingest export NAV (`.txt`/`.zip`/folder) → inventory JSON/CSV + snapshots |
-| **nav-search** | `python -m nav_ai.search index --company <company>` | Bangun symbol index SQLite |
-| | `python -m nav_ai.search find --company <company> <terms>` | Cari simbol dalam index |
-| **nav-diff** | `python -m nav_ai.semantic_diff --company <company>` | Perbandingan semantik original vs company |
-| **nav-audit** | `python -m nav_ai.audit --company <company>` | Audit perubahan (REAL / WHITESPACE ONLY / BOUNDARY ARTIFACT) |
-| **nav-depgraph** | `python -m nav_ai.depgraph --company <company>` | Dependency graph + klasifikasi objek + impact analysis |\n| **nav-intel** | `nav-intel --company <company> impact \\\"Codeunit 80.PostItemJnlLine\\\"` | Evidence-oriented object, procedure, caller, impact and table queries |\n| | `nav-intel --company <company> document \\\"Codeunit 50107\\\" --source-root <TXT/ZIP> --analyze-conditions` | Generate business-process Markdown + JSON from dependency graph and source exports |
+| **nav-ai** | `python -m nav_ai.analysis.cli ingest <company>` | Ingest export NAV (`.txt`/`.zip`/folder) → inventory JSON/CSV + snapshots |
+| **nav-search** | `python -m nav_ai.analysis.search index --company <company>` | Bangun symbol index SQLite |
+| | `python -m nav_ai.analysis.search find --company <company> <terms>` | Cari simbol dalam index |
+| **nav-diff** | `python -m nav_ai.analysis.semantic_diff --company <company>` | Perbandingan semantik original vs company |
+| **nav-audit** | `python -m nav_ai.analysis.audit --company <company>` | Audit perubahan (REAL / WHITESPACE ONLY / BOUNDARY ARTIFACT) |
+| **nav-depgraph** | `python -m nav_ai.analysis.depgraph --company <company>` | Dependency graph + klasifikasi objek + impact analysis |\n| **nav-intel** | `nav-intel --company <company> impact \\\"Codeunit 80.PostItemJnlLine\\\"` | Evidence-oriented object, procedure, caller, impact and table queries |\n| | `nav-intel --company <company> document \\\"Codeunit 50107\\\" --source-root <TXT/ZIP> --analyze-conditions` | Generate business-process Markdown + JSON from dependency graph and source exports |
 | **nav-intel discover** | `nav-intel --company <company> discover --limit 200` | Rank candidate business-process entry objects from the dependency graph |\n| **clean** | `python clean.py --execute` | Hapus semua file hasil generate |
 
 ---
@@ -83,25 +83,25 @@ Dependensi utama: `pandas>=2.0`, `openpyxl>=3.1` (dev: `pytest>=8.0`).
 
 ```powershell
 # 1. Ingest export company
-python -m nav_ai.cli ingest datascrip
+python -m nav_ai.analysis.cli ingest datascrip
 
 # 2. Build symbol index
-python -m nav_ai.search index --company datascrip
+python -m nav_ai.analysis.search index --company datascrip
 
 # 3. Cari simbol
-python -m nav_ai.search find --company datascrip --exact "Sales Header" --type Table
+python -m nav_ai.analysis.search find --company datascrip --exact "Sales Header" --type Table
 
 # 4. Semantic diff vs baseline
-python -m nav_ai.semantic_diff --company datascrip --output diff.xlsx
+python -m nav_ai.analysis.semantic_diff --company datascrip --output diff.xlsx
 
 # 5. Audit perubahan
-python -m nav_ai.audit --company datascrip --output audit.xlsx
+python -m nav_ai.analysis.audit --company datascrip --output audit.xlsx
 
 # 6. Dependency graph
-python -m nav_ai.depgraph --company datascrip --diff diff.xlsx --excel NAV_Dependency_Report.xlsx
+python -m nav_ai.analysis.depgraph --company datascrip --diff diff.xlsx --excel NAV_Dependency_Report.xlsx
 
 # 7. Impact analysis (transitive dependents)
-python -m nav_ai.depgraph --company datascrip --impact "Codeunit 80.Sales-Post"
+python -m nav_ai.analysis.depgraph --company datascrip --impact "Codeunit 80.Sales-Post"
 
 # 8. Clean generated files
 python clean.py --execute
@@ -181,7 +181,7 @@ The inventory also emits a separate **operational role hint** using CamelCase-aw
 
 ### Incremental source analysis
 
-Incremental ingestion is now the default: `python -m nav_ai.cli ingest datascrip`. Use `--mode full` for a deliberate full reparse. See [Incremental NAV Source Analysis](./docs/INCREMENTAL_ANALYSIS.md). GitHub Actions workflow `NAV Incremental Source Analysis` runs ingestion, regression tests, symbol indexing, semantic diff, audit and dependency-graph generation when source exports change. The workflow uploads evidence as an artifact; downstream indexes are currently rebuilt deterministically in full after incremental ingestion.
+Incremental ingestion is now the default: `python -m nav_ai.analysis.cli ingest datascrip`. Use `--mode full` for a deliberate full reparse. See [Incremental NAV Source Analysis](./docs/INCREMENTAL_ANALYSIS.md). GitHub Actions workflow `NAV Incremental Source Analysis` runs ingestion, regression tests, symbol indexing, semantic diff, audit and dependency-graph generation when source exports change. The workflow uploads evidence as an artifact; downstream indexes are currently rebuilt deterministically in full after incremental ingestion.
 
 
 ## NAV Agent MVP (read-only question answering)

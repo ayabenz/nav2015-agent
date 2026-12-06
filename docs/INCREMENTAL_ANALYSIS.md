@@ -5,7 +5,7 @@
 A normal Datascrip export update is processed in **incremental** mode:
 
 ```powershell
-python -m nav_ai.cli ingest datascrip
+python -m nav_ai.analysis.cli ingest datascrip
 ```
 
 The ingest command compares the current source files with `data/parsed/datascrip/run_manifest.json` and the prior `inventory.json`. Unchanged source files reuse their parsed objects. New and changed files are parsed again. Objects no longer present in the current export are removed from the active inventory; content-addressed snapshots are retained.
@@ -21,7 +21,7 @@ The resulting `run_manifest.json` records:
 Use a full rebuild when intentionally replacing the cache, validating parser changes, repairing generated indexes, or reconciling a major NAV baseline change:
 
 ```powershell
-python -m nav_ai.cli ingest datascrip --mode full
+python -m nav_ai.analysis.cli ingest datascrip --mode full
 ```
 
 A parser-version mismatch automatically disables cache reuse even when incremental mode is selected. The previous inventory is still used to calculate the object delta.
@@ -67,11 +67,11 @@ The legacy serial workflow remains available for manual recovery, but automatic 
 
 ## Object-level downstream impact planning
 
-The incremental workflow now preserves the prior run manifest and dependency database before rebuilding the current graph. After the current graph is generated, `nav_ai.incremental` compares the source-object delta with both the previous and current dependency graphs.
+The incremental workflow now preserves the prior run manifest and dependency database before rebuilding the current graph. After the current graph is generated, `nav_ai.analysis.incremental` compares the source-object delta with both the previous and current dependency graphs.
 
 The planner walks dependency edges in reverse (dependent/caller objects are invalidated when a referenced object changes). It unions the old and new reverse closures so that both removed relationships and newly introduced relationships are covered. Object identity matching is case-insensitive to tolerate NAV object-type casing differences. Removed objects remain in the impact evidence even when they no longer exist in the current graph. A missing prior manifest/database, incompatible manifest or previous graph schema, or parser-version change produces an explicit full-invalidation plan.
 
-The planner is orchestration/diagnostic code, not a NAV source analyzer. `src/nav_ai/incremental.py` is therefore explicitly excluded from Global Analysis, Extended Validation and candidate-trace analyzer fingerprints; changing the invalidation planner alone must not invalidate previously verified NAV analysis or candidate traces.
+The planner is orchestration/diagnostic code, not a NAV source analyzer. `src/nav_ai/analysis/incremental.py` is therefore explicitly excluded from Global Analysis, Extended Validation and candidate-trace analyzer fingerprints; changing the invalidation planner alone must not invalidate previously verified NAV analysis or candidate traces.
 
 The workflow publishes `reports/datascrip/INCREMENTAL_IMPACT_PLAN.json` with:
 - added, changed and removed object identities;

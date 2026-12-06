@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 for import_root in (ROOT / "src", ROOT):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))
-from nav_ai.parser import OBJECT_RE, split_objects
+from nav_ai.analysis.parser import OBJECT_RE, split_objects
 FORMAT_VERSION = 2
 TYPE_RE = re.compile(r"[^A-Za-z0-9_-]+")
 def log(event: str, **fields: Any) -> None:

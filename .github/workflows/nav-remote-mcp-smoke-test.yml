@@ -33,7 +33,7 @@ jobs:
           ref: datascrip
           fetch-depth: 1
           sparse-checkout: |
-            scripts/test_remote_mcp.py
+            tests/test_remote_mcp.py
           sparse-checkout-cone-mode: false
 
       - name: Validate required secrets

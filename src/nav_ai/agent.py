@@ -14,12 +14,12 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from .control_flow import analyze_control_flow
-from .parser import parse_nav_text, split_objects
-from .source_discovery import trace_call_graph
-from .assignment_flow import analyze_assignment_flow
+from .analysis.control_flow import analyze_control_flow
+from .analysis.parser import parse_nav_text, split_objects
+from .analysis.source_discovery import trace_call_graph
+from .analysis.assignment_flow import analyze_assignment_flow
 
-from .intelligence import (
+from .analysis.intelligence import (
     _connect,
     graph_neighbors,
     impact,

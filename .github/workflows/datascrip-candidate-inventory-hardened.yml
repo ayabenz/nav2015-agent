@@ -85,6 +85,7 @@ jobs:
         uses: actions/github-script@v9
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.expected.outputs.fingerprint }}
+          GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}
         with:
           script: |
             const workflowId = "datascrip-global-analysis.yml";
@@ -97,8 +98,9 @@ jobs:
               status: "success",
               per_page: 100
             });
+            const requestedRunId = process.env.GLOBAL_ANALYSIS_RUN_ID;
             for (const run of runs) {
-              if (run.head_sha !== context.sha) continue;
+              if (requestedRunId && String(run.id) !== requestedRunId) continue;
               const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -111,6 +113,7 @@ jobs:
               if (artifact) {
                 core.setOutput("run_id", String(run.id));
                 core.setOutput("fingerprint", expectedFingerprint);
+                core.setOutput("source_commit_sha", run.head_sha);
                 core.notice(`Using fingerprint-matched Global Analysis run #${run.run_number} (${run.id}), fingerprint ${expectedFingerprint}`);
                 return;
               }
@@ -125,6 +128,21 @@ jobs:
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           path: global-analysis
+      - name: Verify Global Analysis artifact provenance
+        env:
+          EXPECTED_GLOBAL_RUN_SHA: ${{ steps.discover.outputs.source_commit_sha }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads(Path('global-analysis/manifest.json').read_text(encoding='utf-8'))
+          expected = os.environ['EXPECTED_GLOBAL_RUN_SHA']
+          if manifest.get('source_commit_sha') != expected:
+              raise SystemExit('Global Analysis manifest source commit does not match the successful workflow run.')
+          if manifest.get('complete') is not True:
+              raise SystemExit('Global Analysis manifest is not marked complete.')
+          print(f'Validated Global Analysis provenance for {expected}.')
+          PY
 
       - name: Discover existing per-candidate result artifacts
         id: existing

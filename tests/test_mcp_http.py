@@ -53,6 +53,20 @@ def test_remote_mcp_rejects_missing_or_invalid_bearer_token(monkeypatch):
     assert invalid.headers["www-authenticate"] == "Bearer"
 
 
+def test_remote_mcp_health_check_reports_deployed_commit(monkeypatch):
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "health-secret")
+    monkeypatch.setenv("VERCEL_GIT_COMMIT_SHA", "abc123")
+    with TestClient(create_http_app()) as client:
+        response = client.get(
+            "/api",
+            headers={
+                "Authorization": "Bearer health-secret",
+                "x-nav-mcp-health-check": "1",
+            },
+        )
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "commit_sha": "abc123"}
+
 def test_remote_mcp_initializes_and_lists_existing_tools(monkeypatch):
     monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "test-secret")
     with TestClient(create_http_app()) as client:

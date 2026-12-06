@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "company": "PT DATASCRIP",
-  "global_analysis_fingerprint": "d84cd0ee286387abc5fd74c679592a2dc7b2c7e560f8ff12c95927e440842995",
-  "source_sha": "fbae71e8c8acb1a591b6be754716881fa47c8cbf",
-  "analysis_fingerprint": "199a47c2f8e41a5d4649453b04fba4b0b8a87ea44227601fd974981006e6f152",
+  "global_analysis_fingerprint": "6a287927dfec5f093ebdba96c5448ce7367cde7a2dfd76241a1cf412ec524f8d",
+  "source_sha": "80563a6661b40aa5cb063108144b8bc4ae20ec75",
+  "analysis_fingerprint": "f1723de11b9dac8ac255053c5f0cd785ee592a1d3c7540d2131e21c5d4683029",
   "total_candidate_count": 785,
   "completed_candidate_count": 785,
   "remaining_candidate_count": 0,
@@ -17,8 +17,9 @@
   },
   "evidence_class_counts": {
     "metadata_only": 43,
-    "not_specified": 604,
-    "structural_source_evidence": 138
+    "source_dependency_evidence": 579,
+    "structural_source_evidence": 138,
+    "ui_navigation_source_evidence": 25
   },
   "candidate_type_counts": {
     "Codeunit": 98,
@@ -628,7 +629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_12.md"
     },
     {
@@ -648,7 +649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_2.md"
     },
     {
@@ -668,7 +669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_21.md"
     },
     {
@@ -688,7 +689,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_22.md"
     },
     {
@@ -708,7 +709,7 @@
       "unresolved_call_target_count": 3,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_228.md"
     },
     {
@@ -728,7 +729,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_229.md"
     },
     {
@@ -748,7 +749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_230.md"
     },
     {
@@ -768,7 +769,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_231.md"
     },
     {
@@ -788,7 +789,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_241.md"
     },
     {
@@ -808,7 +809,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_242.md"
     },
     {
@@ -828,7 +829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_311.md"
     },
     {
@@ -848,7 +849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_312.md"
     },
     {
@@ -868,7 +869,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_313.md"
     },
     {
@@ -908,7 +909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_315.md"
     },
     {
@@ -928,7 +929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_365.md"
     },
     {
@@ -948,7 +949,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_396.md"
     },
     {
@@ -968,7 +969,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_40.md"
     },
     {
@@ -988,7 +989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_400.md"
     },
     {
@@ -1008,7 +1009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_408.md"
     },
     {
@@ -1028,7 +1029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_410.md"
     },
     {
@@ -1048,7 +1049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_414.md"
     },
     {
@@ -1068,7 +1069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_415.md"
     },
     {
@@ -1088,7 +1089,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_439.md"
     },
     {
@@ -1108,7 +1109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50000.md"
     },
     {
@@ -1128,7 +1129,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50001.md"
     },
     {
@@ -1168,7 +1169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50003.md"
     },
     {
@@ -1208,7 +1209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50005.md"
     },
     {
@@ -1248,7 +1249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50020.md"
     },
     {
@@ -1268,7 +1269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50035.md"
     },
     {
@@ -1288,7 +1289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50051.md"
     },
     {
@@ -1308,7 +1309,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50052.md"
     },
     {
@@ -1328,7 +1329,7 @@
       "unresolved_call_target_count": 4,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50053.md"
     },
     {
@@ -1348,7 +1349,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50081.md"
     },
     {
@@ -1368,7 +1369,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50082.md"
     },
     {
@@ -1388,7 +1389,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50084.md"
     },
     {
@@ -1408,7 +1409,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50085.md"
     },
     {
@@ -1428,7 +1429,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50100.md"
     },
     {
@@ -1448,7 +1449,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50101.md"
     },
     {
@@ -1468,7 +1469,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50102.md"
     },
     {
@@ -1488,7 +1489,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50104.md"
     },
     {
@@ -1508,7 +1509,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50105.md"
     },
     {
@@ -1528,7 +1529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50106.md"
     },
     {
@@ -1548,7 +1549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_50107.md"
     },
     {
@@ -1588,7 +1589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5400.md"
     },
     {
@@ -1608,7 +1609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_56.md"
     },
     {
@@ -1628,7 +1629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_57.md"
     },
     {
@@ -1648,7 +1649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5700.md"
     },
     {
@@ -1668,7 +1669,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5704.md"
     },
     {
@@ -1688,7 +1689,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5705.md"
     },
     {
@@ -1708,7 +1709,7 @@
       "unresolved_call_target_count": 4,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5706.md"
     },
     {
@@ -1728,7 +1729,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5707.md"
     },
     {
@@ -1748,7 +1749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5750.md"
     },
     {
@@ -1768,7 +1769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5751.md"
     },
     {
@@ -1788,7 +1789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5752.md"
     },
     {
@@ -1808,7 +1809,7 @@
       "unresolved_call_target_count": 7,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5760.md"
     },
     {
@@ -1828,7 +1829,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5762.md"
     },
     {
@@ -1848,7 +1849,7 @@
       "unresolved_call_target_count": 8,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5763.md"
     },
     {
@@ -1868,7 +1869,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5764.md"
     },
     {
@@ -1888,7 +1889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5776.md"
     },
     {
@@ -1908,7 +1909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5777.md"
     },
     {
@@ -1928,7 +1929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5779.md"
     },
     {
@@ -1948,7 +1949,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5815.md"
     },
     {
@@ -1968,7 +1969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5836.md"
     },
     {
@@ -1988,7 +1989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5944.md"
     },
     {
@@ -2008,7 +2009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_5982.md"
     },
     {
@@ -2028,7 +2029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_63.md"
     },
     {
@@ -2048,7 +2049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_6500.md"
     },
     {
@@ -2068,7 +2069,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_6620.md"
     },
     {
@@ -2088,7 +2089,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7010.md"
     },
     {
@@ -2108,7 +2109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_73.md"
     },
     {
@@ -2128,7 +2129,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7301.md"
     },
     {
@@ -2148,7 +2149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7302.md"
     },
     {
@@ -2168,7 +2169,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7304.md"
     },
     {
@@ -2188,7 +2189,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7306.md"
     },
     {
@@ -2208,7 +2209,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7307.md"
     },
     {
@@ -2228,7 +2229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7308.md"
     },
     {
@@ -2248,7 +2249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7310.md"
     },
     {
@@ -2268,7 +2269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7311.md"
     },
     {
@@ -2288,7 +2289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7312.md"
     },
     {
@@ -2308,7 +2309,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_7313.md"
     },
     {
@@ -2328,7 +2329,7 @@
       "unresolved_call_target_count": 3,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_8.md"
     },
     {
@@ -2348,7 +2349,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_80.md"
     },
     {
@@ -2368,7 +2369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_81.md"
     },
     {
@@ -2388,7 +2389,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_82.md"
     },
     {
@@ -2408,7 +2409,7 @@
       "unresolved_call_target_count": 6,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_90.md"
     },
     {
@@ -2428,7 +2429,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_91.md"
     },
     {
@@ -2448,7 +2449,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_92.md"
     },
     {
@@ -2468,7 +2469,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_99000813.md"
     },
     {
@@ -2488,7 +2489,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_99000832.md"
     },
     {
@@ -2508,7 +2509,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_99000834.md"
     },
     {
@@ -2528,7 +2529,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Codeunit_99000836.md"
     },
     {
@@ -2548,7 +2549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_1.md"
     },
     {
@@ -2568,7 +2569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_10.md"
     },
     {
@@ -2588,7 +2589,7 @@
       "unresolved_call_target_count": 3,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_103.md"
     },
     {
@@ -2608,7 +2609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_11.md"
     },
     {
@@ -2648,7 +2649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_118.md"
     },
     {
@@ -2668,7 +2669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_119.md"
     },
     {
@@ -2688,7 +2689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_124.md"
     },
     {
@@ -2708,7 +2709,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_130.md"
     },
     {
@@ -2728,7 +2729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_1308.md"
     },
     {
@@ -2748,7 +2749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_131.md"
     },
     {
@@ -2768,7 +2769,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_132.md"
     },
     {
@@ -2788,7 +2789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_1323.md"
     },
     {
@@ -2808,7 +2809,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_133.md"
     },
     {
@@ -2828,7 +2829,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_134.md"
     },
     {
@@ -2848,7 +2849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_135.md"
     },
     {
@@ -2868,7 +2869,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_136.md"
     },
     {
@@ -2888,7 +2889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_137.md"
     },
     {
@@ -2908,7 +2909,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_138.md"
     },
     {
@@ -2928,7 +2929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_139.md"
     },
     {
@@ -2948,7 +2949,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_14.md"
     },
     {
@@ -2968,7 +2969,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_140.md"
     },
     {
@@ -2988,7 +2989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_141.md"
     },
     {
@@ -3008,7 +3009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_142.md"
     },
     {
@@ -3028,7 +3029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_143.md"
     },
     {
@@ -3048,7 +3049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_144.md"
     },
     {
@@ -3068,7 +3069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_145.md"
     },
     {
@@ -3088,7 +3089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_146.md"
     },
     {
@@ -3108,7 +3109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_147.md"
     },
     {
@@ -3128,7 +3129,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_15.md"
     },
     {
@@ -3148,7 +3149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_16.md"
     },
     {
@@ -3168,7 +3169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_160.md"
     },
     {
@@ -3188,7 +3189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_17.md"
     },
     {
@@ -3208,7 +3209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_18.md"
     },
     {
@@ -3228,7 +3229,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_20.md"
     },
     {
@@ -3248,7 +3249,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_202.md"
     },
     {
@@ -3268,7 +3269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_21.md"
     },
     {
@@ -3288,7 +3289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_22.md"
     },
     {
@@ -3308,7 +3309,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_25.md"
     },
     {
@@ -3328,7 +3329,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_253.md"
     },
     {
@@ -3348,7 +3349,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_254.md"
     },
     {
@@ -3368,7 +3369,7 @@
       "unresolved_call_target_count": 3,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_255.md"
     },
     {
@@ -3388,7 +3389,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_256.md"
     },
     {
@@ -3408,7 +3409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_26.md"
     },
     {
@@ -3428,7 +3429,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_27.md"
     },
     {
@@ -3448,7 +3449,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_29.md"
     },
     {
@@ -3468,7 +3469,7 @@
       "unresolved_call_target_count": 4,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_30.md"
     },
     {
@@ -3488,7 +3489,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_300.md"
     },
     {
@@ -3528,7 +3529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_306.md"
     },
     {
@@ -3548,7 +3549,7 @@
       "unresolved_call_target_count": 4,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_31.md"
     },
     {
@@ -3568,7 +3569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_312.md"
     },
     {
@@ -3588,7 +3589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_313.md"
     },
     {
@@ -3608,7 +3609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_343.md"
     },
     {
@@ -3628,7 +3629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_347.md"
     },
     {
@@ -3648,7 +3649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_36.md"
     },
     {
@@ -3688,7 +3689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_370.md"
     },
     {
@@ -3708,7 +3709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_371.md"
     },
     {
@@ -3728,7 +3729,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_372.md"
     },
     {
@@ -3748,7 +3749,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_38.md"
     },
     {
@@ -3768,7 +3769,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_39.md"
     },
     {
@@ -3788,7 +3789,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_390.md"
     },
     {
@@ -3808,7 +3809,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_392.md"
     },
     {
@@ -3828,7 +3829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_393.md"
     },
     {
@@ -3848,7 +3849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_397.md"
     },
     {
@@ -3868,7 +3869,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_398.md"
     },
     {
@@ -3888,7 +3889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_40.md"
     },
     {
@@ -3908,7 +3909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_402.md"
     },
     {
@@ -3928,7 +3929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_403.md"
     },
     {
@@ -3948,7 +3949,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_41.md"
     },
     {
@@ -3968,7 +3969,7 @@
       "unresolved_call_target_count": 12,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_42.md"
     },
     {
@@ -4008,7 +4009,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_43.md"
     },
     {
@@ -4028,7 +4029,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_44.md"
     },
     {
@@ -4048,7 +4049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_45.md"
     },
     {
@@ -4068,7 +4069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_456.md"
     },
     {
@@ -4148,7 +4149,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_46.md"
     },
     {
@@ -4208,7 +4209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_47.md"
     },
     {
@@ -4228,7 +4229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_470.md"
     },
     {
@@ -4248,7 +4249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_479.md"
     },
     {
@@ -4268,7 +4269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_48.md"
     },
     {
@@ -4288,7 +4289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_480.md"
     },
     {
@@ -4328,7 +4329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_489.md"
     },
     {
@@ -4348,7 +4349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_491.md"
     },
     {
@@ -4368,7 +4369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5.md"
     },
     {
@@ -4388,7 +4389,7 @@
       "unresolved_call_target_count": 7,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50.md"
     },
     {
@@ -4408,7 +4409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50000.md"
     },
     {
@@ -4448,7 +4449,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50002.md"
     },
     {
@@ -4468,7 +4469,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50003.md"
     },
     {
@@ -4488,7 +4489,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50004.md"
     },
     {
@@ -4548,7 +4549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50007.md"
     },
     {
@@ -4588,7 +4589,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50018.md"
     },
     {
@@ -4628,7 +4629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50034.md"
     },
     {
@@ -4648,7 +4649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50035.md"
     },
     {
@@ -4668,7 +4669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50036.md"
     },
     {
@@ -4768,7 +4769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50051.md"
     },
     {
@@ -4828,7 +4829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50054.md"
     },
     {
@@ -4848,7 +4849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50055.md"
     },
     {
@@ -4888,7 +4889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50057.md"
     },
     {
@@ -4948,7 +4949,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50060.md"
     },
     {
@@ -4988,7 +4989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50062.md"
     },
     {
@@ -5008,7 +5009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50063.md"
     },
     {
@@ -5068,7 +5069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50066.md"
     },
     {
@@ -5088,7 +5089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50069.md"
     },
     {
@@ -5108,7 +5109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50070.md"
     },
     {
@@ -5128,7 +5129,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50073.md"
     },
     {
@@ -5168,7 +5169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50075.md"
     },
     {
@@ -5208,7 +5209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50077.md"
     },
     {
@@ -5228,7 +5229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50078.md"
     },
     {
@@ -5248,7 +5249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50079.md"
     },
     {
@@ -5288,7 +5289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50081.md"
     },
     {
@@ -5308,7 +5309,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50082.md"
     },
     {
@@ -5328,7 +5329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_50083.md"
     },
     {
@@ -5348,7 +5349,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50084.md"
     },
     {
@@ -5368,7 +5369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_50085.md"
     },
     {
@@ -5408,7 +5409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50087.md"
     },
     {
@@ -5428,7 +5429,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50088.md"
     },
     {
@@ -5468,7 +5469,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50090.md"
     },
     {
@@ -5488,7 +5489,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50091.md"
     },
     {
@@ -5528,7 +5529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_50093.md"
     },
     {
@@ -5548,7 +5549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_50094.md"
     },
     {
@@ -5568,7 +5569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50095.md"
     },
     {
@@ -5588,7 +5589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50096.md"
     },
     {
@@ -5608,7 +5609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50097.md"
     },
     {
@@ -5648,7 +5649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50099.md"
     },
     {
@@ -5668,7 +5669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50100.md"
     },
     {
@@ -5688,7 +5689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50101.md"
     },
     {
@@ -5708,7 +5709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50102.md"
     },
     {
@@ -5768,7 +5769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50105.md"
     },
     {
@@ -5788,7 +5789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50106.md"
     },
     {
@@ -5828,7 +5829,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50108.md"
     },
     {
@@ -5848,7 +5849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50109.md"
     },
     {
@@ -5868,7 +5869,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50110.md"
     },
     {
@@ -5888,7 +5889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50111.md"
     },
     {
@@ -5908,7 +5909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50112.md"
     },
     {
@@ -5968,7 +5969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50115.md"
     },
     {
@@ -5988,7 +5989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50116.md"
     },
     {
@@ -6008,7 +6009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50117.md"
     },
     {
@@ -6048,7 +6049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50119.md"
     },
     {
@@ -6068,7 +6069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_50120.md"
     },
     {
@@ -6148,7 +6149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50152.md"
     },
     {
@@ -6188,7 +6189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50154.md"
     },
     {
@@ -6208,7 +6209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50155.md"
     },
     {
@@ -6288,7 +6289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50161.md"
     },
     {
@@ -6308,7 +6309,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50162.md"
     },
     {
@@ -6328,7 +6329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50163.md"
     },
     {
@@ -6348,7 +6349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50164.md"
     },
     {
@@ -6368,7 +6369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50165.md"
     },
     {
@@ -6408,7 +6409,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50168.md"
     },
     {
@@ -6508,7 +6509,7 @@
       "unresolved_call_target_count": 6,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50201.md"
     },
     {
@@ -6528,7 +6529,7 @@
       "unresolved_call_target_count": 6,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50202.md"
     },
     {
@@ -6548,7 +6549,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50204.md"
     },
     {
@@ -6568,7 +6569,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50205.md"
     },
     {
@@ -6588,7 +6589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50206.md"
     },
     {
@@ -6608,7 +6609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50288.md"
     },
     {
@@ -6628,7 +6629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50289.md"
     },
     {
@@ -6648,7 +6649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50290.md"
     },
     {
@@ -6668,7 +6669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50291.md"
     },
     {
@@ -6688,7 +6689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50292.md"
     },
     {
@@ -6708,7 +6709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50293.md"
     },
     {
@@ -6728,7 +6729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50294.md"
     },
     {
@@ -6748,7 +6749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50295.md"
     },
     {
@@ -6768,7 +6769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50296.md"
     },
     {
@@ -6788,7 +6789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50297.md"
     },
     {
@@ -6808,7 +6809,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50298.md"
     },
     {
@@ -6848,7 +6849,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_51.md"
     },
     {
@@ -6868,7 +6869,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_511.md"
     },
     {
@@ -6888,7 +6889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5116.md"
     },
     {
@@ -6908,7 +6909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5159.md"
     },
     {
@@ -6968,7 +6969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5161.md"
     },
     {
@@ -6988,7 +6989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5166.md"
     },
     {
@@ -7008,7 +7009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5167.md"
     },
     {
@@ -7068,7 +7069,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_52.md"
     },
     {
@@ -7148,7 +7149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_537.md"
     },
     {
@@ -7168,7 +7169,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_54.md"
     },
     {
@@ -7208,7 +7209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5404.md"
     },
     {
@@ -7228,7 +7229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_55.md"
     },
     {
@@ -7248,7 +7249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_554.md"
     },
     {
@@ -7268,7 +7269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_555.md"
     },
     {
@@ -7288,7 +7289,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_556.md"
     },
     {
@@ -7328,7 +7329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5600.md"
     },
     {
@@ -7348,7 +7349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5601.md"
     },
     {
@@ -7368,7 +7369,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5628.md"
     },
     {
@@ -7388,7 +7389,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5666.md"
     },
     {
@@ -7408,7 +7409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5703.md"
     },
     {
@@ -7428,7 +7429,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_571.md"
     },
     {
@@ -7448,7 +7449,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_5714.md"
     },
     {
@@ -7468,7 +7469,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5715.md"
     },
     {
@@ -7508,7 +7509,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_5731.md"
     },
     {
@@ -7528,7 +7529,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5740.md"
     },
     {
@@ -7548,7 +7549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5741.md"
     },
     {
@@ -7568,7 +7569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5742.md"
     },
     {
@@ -7588,7 +7589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5743.md"
     },
     {
@@ -7628,7 +7629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5745.md"
     },
     {
@@ -7688,7 +7689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5752.md"
     },
     {
@@ -7708,7 +7709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5753.md"
     },
     {
@@ -7728,7 +7729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5754.md"
     },
     {
@@ -7748,7 +7749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5758.md"
     },
     {
@@ -7768,7 +7769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5759.md"
     },
     {
@@ -7788,7 +7789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5768.md"
     },
     {
@@ -7808,7 +7809,7 @@
       "unresolved_call_target_count": 3,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5769.md"
     },
     {
@@ -7828,7 +7829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5770.md"
     },
     {
@@ -7848,7 +7849,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5771.md"
     },
     {
@@ -7908,7 +7909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5779.md"
     },
     {
@@ -7928,7 +7929,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5780.md"
     },
     {
@@ -7948,7 +7949,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5785.md"
     },
     {
@@ -7968,7 +7969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_5795.md"
     },
     {
@@ -7988,7 +7989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5796.md"
     },
     {
@@ -8008,7 +8009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5797.md"
     },
     {
@@ -8028,7 +8029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5798.md"
     },
     {
@@ -8048,7 +8049,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5802.md"
     },
     {
@@ -8068,7 +8069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5814.md"
     },
     {
@@ -8088,7 +8089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5824.md"
     },
     {
@@ -8108,7 +8109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5932.md"
     },
     {
@@ -8128,7 +8129,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6050.md"
     },
     {
@@ -8148,7 +8149,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6510.md"
     },
     {
@@ -8168,7 +8169,7 @@
       "unresolved_call_target_count": 4,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6630.md"
     },
     {
@@ -8188,7 +8189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6631.md"
     },
     {
@@ -8208,7 +8209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_6633.md"
     },
     {
@@ -8248,7 +8249,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6640.md"
     },
     {
@@ -8268,7 +8269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6641.md"
     },
     {
@@ -8288,7 +8289,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6650.md"
     },
     {
@@ -8308,7 +8309,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6651.md"
     },
     {
@@ -8328,7 +8329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6652.md"
     },
     {
@@ -8348,7 +8349,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6660.md"
     },
     {
@@ -8368,7 +8369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6661.md"
     },
     {
@@ -8388,7 +8389,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6662.md"
     },
     {
@@ -8428,7 +8429,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6667.md"
     },
     {
@@ -8488,7 +8489,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7002.md"
     },
     {
@@ -8528,7 +8529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7305.md"
     },
     {
@@ -8548,7 +8549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7315.md"
     },
     {
@@ -8568,7 +8569,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7316.md"
     },
     {
@@ -8608,7 +8609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7324.md"
     },
     {
@@ -8628,7 +8629,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7326.md"
     },
     {
@@ -8668,7 +8669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7329.md"
     },
     {
@@ -8688,7 +8689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7330.md"
     },
     {
@@ -8708,7 +8709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7331.md"
     },
     {
@@ -8728,7 +8729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_7332.md"
     },
     {
@@ -8748,7 +8749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_7333.md"
     },
     {
@@ -8768,7 +8769,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7335.md"
     },
     {
@@ -8788,7 +8789,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7336.md"
     },
     {
@@ -8808,7 +8809,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7337.md"
     },
     {
@@ -8828,7 +8829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7338.md"
     },
     {
@@ -8848,7 +8849,7 @@
       "unresolved_call_target_count": 3,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7339.md"
     },
     {
@@ -8868,7 +8869,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_7340.md"
     },
     {
@@ -8888,7 +8889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7343.md"
     },
     {
@@ -8908,7 +8909,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7345.md"
     },
     {
@@ -8928,7 +8929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_7349.md"
     },
     {
@@ -8948,7 +8949,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7350.md"
     },
     {
@@ -8968,7 +8969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7352.md"
     },
     {
@@ -9028,7 +9029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7364.md"
     },
     {
@@ -9048,7 +9049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7365.md"
     },
     {
@@ -9068,7 +9069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7374.md"
     },
     {
@@ -9088,7 +9089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7379.md"
     },
     {
@@ -9108,7 +9109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7391.md"
     },
     {
@@ -9128,7 +9129,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7393.md"
     },
     {
@@ -9188,7 +9189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_76.md"
     },
     {
@@ -9208,7 +9209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_77.md"
     },
     {
@@ -9248,7 +9249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_8625.md"
     },
     {
@@ -9268,7 +9269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_900.md"
     },
     {
@@ -9288,7 +9289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_9000.md"
     },
     {
@@ -9308,7 +9309,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_9001.md"
     },
     {
@@ -9328,7 +9329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_9004.md"
     },
     {
@@ -9348,7 +9349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_9006.md"
     },
     {
@@ -9368,7 +9369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_9053.md"
     },
     {
@@ -9388,7 +9389,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9082.md"
     },
     {
@@ -9408,7 +9409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9087.md"
     },
     {
@@ -9428,7 +9429,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9231.md"
     },
     {
@@ -9448,7 +9449,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9249.md"
     },
     {
@@ -9468,7 +9469,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9302.md"
     },
     {
@@ -9488,7 +9489,7 @@
       "unresolved_call_target_count": 4,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9304.md"
     },
     {
@@ -9508,7 +9509,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9305.md"
     },
     {
@@ -9528,7 +9529,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9307.md"
     },
     {
@@ -9548,7 +9549,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9308.md"
     },
     {
@@ -9568,7 +9569,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9309.md"
     },
     {
@@ -9588,7 +9589,7 @@
       "unresolved_call_target_count": 5,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9311.md"
     },
     {
@@ -9608,7 +9609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_9312.md"
     },
     {
@@ -9628,7 +9629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9313.md"
     },
     {
@@ -9648,7 +9649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_9314.md"
     },
     {
@@ -9668,7 +9669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9315.md"
     },
     {
@@ -9688,7 +9689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9343.md"
     },
     {
@@ -9708,7 +9709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9344.md"
     },
     {
@@ -9728,7 +9729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9345.md"
     },
     {
@@ -9748,7 +9749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9347.md"
     },
     {
@@ -9768,7 +9769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9349.md"
     },
     {
@@ -9788,7 +9789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_96.md"
     },
     {
@@ -9808,7 +9809,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9700.md"
     },
     {
@@ -9828,7 +9829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_98.md"
     },
     {
@@ -9848,7 +9849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9800.md"
     },
     {
@@ -9868,7 +9869,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9803.md"
     },
     {
@@ -9888,7 +9889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_99000902.md"
     },
     {
@@ -9908,7 +9909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_104.md"
     },
     {
@@ -9928,7 +9929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_106.md"
     },
     {
@@ -9948,7 +9949,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_108.md"
     },
     {
@@ -9968,7 +9969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_109.md"
     },
     {
@@ -9988,7 +9989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_111.md"
     },
     {
@@ -10008,7 +10009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_112.md"
     },
     {
@@ -10028,7 +10029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_113.md"
     },
     {
@@ -10048,7 +10049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_114.md"
     },
     {
@@ -10068,7 +10069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_121.md"
     },
     {
@@ -10088,7 +10089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_1401.md"
     },
     {
@@ -10108,7 +10109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_1404.md"
     },
     {
@@ -10128,7 +10129,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_205.md"
     },
     {
@@ -10148,7 +10149,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_207.md"
     },
     {
@@ -10168,7 +10169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_25.md"
     },
     {
@@ -10188,7 +10189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_27.md"
     },
     {
@@ -10208,7 +10209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_28.md"
     },
     {
@@ -10228,7 +10229,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_292.md"
     },
     {
@@ -10248,7 +10249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_304.md"
     },
     {
@@ -10268,7 +10269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_305.md"
     },
     {
@@ -10288,7 +10289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_308.md"
     },
     {
@@ -10308,7 +10309,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_309.md"
     },
     {
@@ -10328,7 +10329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_313.md"
     },
     {
@@ -10368,7 +10369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_324.md"
     },
     {
@@ -10388,7 +10389,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_408.md"
     },
     {
@@ -10408,7 +10409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_409.md"
     },
     {
@@ -10428,7 +10429,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_492.md"
     },
     {
@@ -10528,7 +10529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50004.md"
     },
     {
@@ -10548,7 +10549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50005.md"
     },
     {
@@ -10568,7 +10569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50006.md"
     },
     {
@@ -10588,7 +10589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50007.md"
     },
     {
@@ -10608,7 +10609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50008.md"
     },
     {
@@ -10648,7 +10649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50010.md"
     },
     {
@@ -10668,7 +10669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50011.md"
     },
     {
@@ -10688,7 +10689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50012.md"
     },
     {
@@ -10708,7 +10709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50013.md"
     },
     {
@@ -10768,7 +10769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50016.md"
     },
     {
@@ -10788,7 +10789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50017.md"
     },
     {
@@ -10828,7 +10829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50019.md"
     },
     {
@@ -10868,7 +10869,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50021.md"
     },
     {
@@ -10908,7 +10909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50023.md"
     },
     {
@@ -11068,7 +11069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50031.md"
     },
     {
@@ -11108,7 +11109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50033.md"
     },
     {
@@ -11128,7 +11129,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50034.md"
     },
     {
@@ -11148,7 +11149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50035.md"
     },
     {
@@ -11168,7 +11169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50036.md"
     },
     {
@@ -11188,7 +11189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50037.md"
     },
     {
@@ -11228,7 +11229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50039.md"
     },
     {
@@ -11248,7 +11249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50040.md"
     },
     {
@@ -11268,7 +11269,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50041.md"
     },
     {
@@ -11288,7 +11289,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50042.md"
     },
     {
@@ -11308,7 +11309,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50043.md"
     },
     {
@@ -11328,7 +11329,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50044.md"
     },
     {
@@ -11348,7 +11349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50045.md"
     },
     {
@@ -11388,7 +11389,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50052.md"
     },
     {
@@ -11408,7 +11409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50053.md"
     },
     {
@@ -11468,7 +11469,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50061.md"
     },
     {
@@ -11488,7 +11489,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50062.md"
     },
     {
@@ -11508,7 +11509,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50063.md"
     },
     {
@@ -11528,7 +11529,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50064.md"
     },
     {
@@ -11568,7 +11569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50066.md"
     },
     {
@@ -11668,7 +11669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50074.md"
     },
     {
@@ -11688,7 +11689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50075.md"
     },
     {
@@ -11708,7 +11709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50081.md"
     },
     {
@@ -11728,7 +11729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50083.md"
     },
     {
@@ -11748,7 +11749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50089.md"
     },
     {
@@ -11848,7 +11849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50094.md"
     },
     {
@@ -11888,7 +11889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50100.md"
     },
     {
@@ -11908,7 +11909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50101.md"
     },
     {
@@ -12008,7 +12009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50108.md"
     },
     {
@@ -12028,7 +12029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50111.md"
     },
     {
@@ -12048,7 +12049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50112.md"
     },
     {
@@ -12068,7 +12069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50120.md"
     },
     {
@@ -12088,7 +12089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50121.md"
     },
     {
@@ -12108,7 +12109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50122.md"
     },
     {
@@ -12148,7 +12149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50124.md"
     },
     {
@@ -12168,7 +12169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50125.md"
     },
     {
@@ -12188,7 +12189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50126.md"
     },
     {
@@ -12208,7 +12209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50127.md"
     },
     {
@@ -12228,7 +12229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50128.md"
     },
     {
@@ -12248,7 +12249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50131.md"
     },
     {
@@ -12288,7 +12289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50133.md"
     },
     {
@@ -12308,7 +12309,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50135.md"
     },
     {
@@ -12328,7 +12329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50136.md"
     },
     {
@@ -12348,7 +12349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50137.md"
     },
     {
@@ -12368,7 +12369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50138.md"
     },
     {
@@ -12408,7 +12409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50140.md"
     },
     {
@@ -12428,7 +12429,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50141.md"
     },
     {
@@ -12448,7 +12449,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50142.md"
     },
     {
@@ -12488,7 +12489,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50145.md"
     },
     {
@@ -12508,7 +12509,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50146.md"
     },
     {
@@ -12528,7 +12529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50147.md"
     },
     {
@@ -12548,7 +12549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50148.md"
     },
     {
@@ -12568,7 +12569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50154.md"
     },
     {
@@ -12608,7 +12609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50156.md"
     },
     {
@@ -12628,7 +12629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50157.md"
     },
     {
@@ -12648,7 +12649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50158.md"
     },
     {
@@ -12668,7 +12669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50160.md"
     },
     {
@@ -12688,7 +12689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50164.md"
     },
     {
@@ -12708,7 +12709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50167.md"
     },
     {
@@ -12788,7 +12789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50181.md"
     },
     {
@@ -12808,7 +12809,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50182.md"
     },
     {
@@ -12908,7 +12909,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50189.md"
     },
     {
@@ -12928,7 +12929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50190.md"
     },
     {
@@ -12948,7 +12949,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50196.md"
     },
     {
@@ -12968,7 +12969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50198.md"
     },
     {
@@ -13028,7 +13029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50201.md"
     },
     {
@@ -13068,7 +13069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50203.md"
     },
     {
@@ -13088,7 +13089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50205.md"
     },
     {
@@ -13108,7 +13109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50206.md"
     },
     {
@@ -13128,7 +13129,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50207.md"
     },
     {
@@ -13148,7 +13149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50208.md"
     },
     {
@@ -13168,7 +13169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50209.md"
     },
     {
@@ -13188,7 +13189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50216.md"
     },
     {
@@ -13228,7 +13229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50220.md"
     },
     {
@@ -13248,7 +13249,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50223.md"
     },
     {
@@ -13288,7 +13289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50228.md"
     },
     {
@@ -13308,7 +13309,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50230.md"
     },
     {
@@ -13328,7 +13329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50232.md"
     },
     {
@@ -13348,7 +13349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50233.md"
     },
     {
@@ -13368,7 +13369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50234.md"
     },
     {
@@ -13428,7 +13429,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50243.md"
     },
     {
@@ -13468,7 +13469,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50250.md"
     },
     {
@@ -13488,7 +13489,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50251.md"
     },
     {
@@ -13508,7 +13509,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50252.md"
     },
     {
@@ -13528,7 +13529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50253.md"
     },
     {
@@ -13548,7 +13549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50254.md"
     },
     {
@@ -13588,7 +13589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50259.md"
     },
     {
@@ -13608,7 +13609,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50260.md"
     },
     {
@@ -13628,7 +13629,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50261.md"
     },
     {
@@ -13648,7 +13649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50262.md"
     },
     {
@@ -13668,7 +13669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50263.md"
     },
     {
@@ -13688,7 +13689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50264.md"
     },
     {
@@ -13708,7 +13709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50265.md"
     },
     {
@@ -13728,7 +13729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50266.md"
     },
     {
@@ -13748,7 +13749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50268.md"
     },
     {
@@ -13788,7 +13789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50271.md"
     },
     {
@@ -13828,7 +13829,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50279.md"
     },
     {
@@ -13848,7 +13849,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50280.md"
     },
     {
@@ -13888,7 +13889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50282.md"
     },
     {
@@ -13928,7 +13929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50285.md"
     },
     {
@@ -13948,7 +13949,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50286.md"
     },
     {
@@ -13968,7 +13969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50287.md"
     },
     {
@@ -14008,7 +14009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50289.md"
     },
     {
@@ -14028,7 +14029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50290.md"
     },
     {
@@ -14048,7 +14049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50291.md"
     },
     {
@@ -14088,7 +14089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50293.md"
     },
     {
@@ -14148,7 +14149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50296.md"
     },
     {
@@ -14248,7 +14249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50301.md"
     },
     {
@@ -14268,7 +14269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50302.md"
     },
     {
@@ -14288,7 +14289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50303.md"
     },
     {
@@ -14308,7 +14309,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50304.md"
     },
     {
@@ -14348,7 +14349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50306.md"
     },
     {
@@ -14368,7 +14369,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50307.md"
     },
     {
@@ -14388,7 +14389,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50308.md"
     },
     {
@@ -14408,7 +14409,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50309.md"
     },
     {
@@ -14428,7 +14429,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50310.md"
     },
     {
@@ -14468,7 +14469,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50320.md"
     },
     {
@@ -14548,7 +14549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50339.md"
     },
     {
@@ -14588,7 +14589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50341.md"
     },
     {
@@ -14608,7 +14609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50342.md"
     },
     {
@@ -14648,7 +14649,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50344.md"
     },
     {
@@ -14668,7 +14669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50345.md"
     },
     {
@@ -14688,7 +14689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50346.md"
     },
     {
@@ -14708,7 +14709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50347.md"
     },
     {
@@ -14728,7 +14729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50348.md"
     },
     {
@@ -14768,7 +14769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50350.md"
     },
     {
@@ -14788,7 +14789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50351.md"
     },
     {
@@ -14928,7 +14929,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50358.md"
     },
     {
@@ -14968,7 +14969,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50370.md"
     },
     {
@@ -14988,7 +14989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50371.md"
     },
     {
@@ -15008,7 +15009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50372.md"
     },
     {
@@ -15028,7 +15029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50373.md"
     },
     {
@@ -15048,7 +15049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50374.md"
     },
     {
@@ -15068,7 +15069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50375.md"
     },
     {
@@ -15088,7 +15089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50376.md"
     },
     {
@@ -15108,7 +15109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50378.md"
     },
     {
@@ -15128,7 +15129,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50379.md"
     },
     {
@@ -15148,7 +15149,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50380.md"
     },
     {
@@ -15168,7 +15169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50381.md"
     },
     {
@@ -15188,7 +15189,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50382.md"
     },
     {
@@ -15208,7 +15209,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50383.md"
     },
     {
@@ -15228,7 +15229,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50384.md"
     },
     {
@@ -15248,7 +15249,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50385.md"
     },
     {
@@ -15268,7 +15269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50386.md"
     },
     {
@@ -15288,7 +15289,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50387.md"
     },
     {
@@ -15328,7 +15329,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50389.md"
     },
     {
@@ -15348,7 +15349,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50390.md"
     },
     {
@@ -15368,7 +15369,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50391.md"
     },
     {
@@ -15388,7 +15389,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50392.md"
     },
     {
@@ -15408,7 +15409,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50393.md"
     },
     {
@@ -15428,7 +15429,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50394.md"
     },
     {
@@ -15448,7 +15449,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50398.md"
     },
     {
@@ -15468,7 +15469,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50399.md"
     },
     {
@@ -15488,7 +15489,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_5056.md"
     },
     {
@@ -15508,7 +15509,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_5703.md"
     },
     {
@@ -15528,7 +15529,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_5704.md"
     },
     {
@@ -15548,7 +15549,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_5705.md"
     },
     {
@@ -15568,7 +15569,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_5753.md"
     },
     {
@@ -15588,7 +15589,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_5754.md"
     },
     {
@@ -15608,7 +15609,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_5808.md"
     },
     {
@@ -15628,7 +15629,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_6631.md"
     },
     {
@@ -15648,7 +15649,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_6646.md"
     },
     {
@@ -15668,7 +15669,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_704.md"
     },
     {
@@ -15688,7 +15689,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_705.md"
     },
     {
@@ -15708,7 +15709,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_708.md"
     },
     {
@@ -15728,7 +15729,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_714.md"
     },
     {
@@ -15748,7 +15749,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_7300.md"
     },
     {
@@ -15768,7 +15769,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_7301.md"
     },
     {
@@ -15788,7 +15789,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_7315.md"
     },
     {
@@ -15808,7 +15809,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_7318.md"
     },
     {
@@ -15888,7 +15889,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50004.md"
     },
     {
@@ -15908,7 +15909,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50007.md"
     },
     {
@@ -15928,7 +15929,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50008.md"
     },
     {
@@ -15948,7 +15949,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50009.md"
     },
     {
@@ -15988,7 +15989,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50015.md"
     },
     {
@@ -16008,7 +16009,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50016.md"
     },
     {
@@ -16028,7 +16029,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50020.md"
     },
     {
@@ -16048,7 +16049,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50027.md"
     },
     {
@@ -16068,7 +16069,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50051.md"
     },
     {
@@ -16088,7 +16089,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50052.md"
     },
     {
@@ -16108,7 +16109,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50053.md"
     },
     {
@@ -16128,7 +16129,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50054.md"
     },
     {
@@ -16148,7 +16149,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50056.md"
     },
     {
@@ -16168,7 +16169,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50057.md"
     },
     {
@@ -16268,7 +16269,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/XMLport_50098.md"
     }
   ],
@@ -16290,7 +16291,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_46.md"
     },
     {
@@ -16310,7 +16311,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_47.md"
     },
     {
@@ -16330,7 +16331,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50000.md"
     },
     {
@@ -16350,7 +16351,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50054.md"
     },
     {
@@ -16370,7 +16371,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50162.md"
     },
     {
@@ -16390,7 +16391,7 @@
       "unresolved_call_target_count": 6,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50201.md"
     },
     {
@@ -16410,7 +16411,7 @@
       "unresolved_call_target_count": 6,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50202.md"
     },
     {
@@ -16430,7 +16431,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_54.md"
     },
     {
@@ -16450,7 +16451,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_55.md"
     },
     {
@@ -16470,7 +16471,7 @@
       "unresolved_call_target_count": 3,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5769.md"
     },
     {
@@ -16490,7 +16491,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5771.md"
     },
     {
@@ -16510,7 +16511,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5780.md"
     },
     {
@@ -16530,7 +16531,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6631.md"
     },
     {
@@ -16550,7 +16551,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_6641.md"
     },
     {
@@ -16570,7 +16571,7 @@
       "unresolved_call_target_count": 2,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7336.md"
     },
     {
@@ -16590,7 +16591,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_96.md"
     },
     {
@@ -16610,7 +16611,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_98.md"
     },
     {
@@ -16630,7 +16631,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50004.md"
     },
     {
@@ -16650,7 +16651,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_7316.md"
     },
     {
@@ -16670,7 +16671,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50155.md"
     },
     {
@@ -16690,7 +16691,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50063.md"
     },
     {
@@ -16710,7 +16711,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50288.md"
     },
     {
@@ -16730,7 +16731,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5666.md"
     },
     {
@@ -16750,7 +16751,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50298.md"
     },
     {
@@ -16770,7 +16771,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50165.md"
     },
     {
@@ -16790,7 +16791,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50066.md"
     },
     {
@@ -16810,7 +16811,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50320.md"
     },
     {
@@ -16830,7 +16831,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50386.md"
     },
     {
@@ -16850,7 +16851,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50099.md"
     },
     {
@@ -16870,7 +16871,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_9087.md"
     },
     {
@@ -16890,7 +16891,7 @@
       "unresolved_call_target_count": 1,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50230.md"
     },
     {
@@ -16910,7 +16911,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50345.md"
     },
     {
@@ -16930,7 +16931,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50346.md"
     },
     {
@@ -16950,7 +16951,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50111.md"
     },
     {
@@ -16970,7 +16971,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50010.md"
     },
     {
@@ -16990,7 +16991,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50091.md"
     },
     {
@@ -17010,7 +17011,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50101.md"
     },
     {
@@ -17030,7 +17031,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50115.md"
     },
     {
@@ -17050,7 +17051,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50293.md"
     },
     {
@@ -17070,7 +17071,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_5703.md"
     },
     {
@@ -17090,7 +17091,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50036.md"
     },
     {
@@ -17110,7 +17111,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50039.md"
     },
     {
@@ -17130,7 +17131,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50120.md"
     },
     {
@@ -17150,7 +17151,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50121.md"
     },
     {
@@ -17170,7 +17171,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50122.md"
     },
     {
@@ -17190,7 +17191,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Report_50344.md"
     },
     {
@@ -17210,7 +17211,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50081.md"
     },
     {
@@ -17230,7 +17231,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50116.md"
     },
     {
@@ -17250,7 +17251,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "ui_navigation",
-      "evidence_class": "not_specified",
+      "evidence_class": "ui_navigation_source_evidence",
       "report": "candidates/Page_50120.md"
     },
     {
@@ -17270,7 +17271,7 @@
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
       "analysis_kind": "call_graph",
-      "evidence_class": "not_specified",
+      "evidence_class": "source_dependency_evidence",
       "report": "candidates/Page_50289.md"
     }
   ],

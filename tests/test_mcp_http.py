@@ -89,13 +89,12 @@ def test_vercel_bundle_excludes_non_runtime_artifacts_only():
 
     assert "excludeFiles" in function
     assert "includeFiles" not in function
+    assert len(excluded) <= 256
     for pattern in (
-        "tests/**",
-        "data/parsed/**",
-        "data/snapshots/**",
-        "reports/datascrip/business_process/batches/**",
-        "reports/datascrip/business_process/archive/**",
-        "reports/datascrip/business_process/cohorts/**",
+        "tests",
+        "data/{parsed,snapshots,input/original}",
+        "reports/datascrip",
+        "business_process/{batches,archive,cohorts,objects,discovery,clusters,recovery*}",
     ):
         assert pattern in excluded
 

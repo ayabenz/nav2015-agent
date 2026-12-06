@@ -31,8 +31,8 @@ TOOLS = [
     ("explain_condition", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
     ("trace_process", {"company": "datascrip", "target": "Codeunit 12"}),
     ("list_specialized_agents", {}),
-    ("run_code_intelligence", {"intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
-    ("investigate_nav_issue", {"target": "Codeunit 12", "query": "Analyze the posting process and its dependencies"}),
+    ("run_code_intelligence", {"company": "datascrip", "intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
+    ("investigate_nav_issue", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12"}),
     ("list_candidate_results", {"limit": 5, "offset": 0}),
     ("get_candidate_result", {"candidate_id": "Codeunit 12"}),
 ]
@@ -188,6 +188,10 @@ def main() -> int:
                 if isinstance(item, dict)
             ]
             error_reason = "MCP tool error: " + "\n".join(texts)
+        else:
+            structured = parsed["result"].get("structuredContent")
+            if isinstance(structured, dict) and structured.get("status") == "error":
+                error_reason = "Tool returned error envelope: " + json.dumps(structured.get("error"), ensure_ascii=False)
 
         if error_reason:
             log(f"STATUS: FAIL - {error_reason}")

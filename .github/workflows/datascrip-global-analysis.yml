@@ -52,7 +52,7 @@ jobs:
               const runs = await github.paginate(github.rest.actions.listWorkflowRuns, { owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', branch: 'datascrip', status: 'success', per_page: 100 });
               run = runs.find(item => item.head_sha === expectedSha && item.conclusion === 'success');
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha) throw new Error('No successful Extended Validation attestation for exact commit ' + expectedSha + '.');
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') throw new Error('No successful Extended Validation attestation for exact commit ' + expectedSha + '.');
             core.notice('Verified Extended Validation run ' + run.id + ' for ' + expectedSha + '.');
       - name: Pin immutable source commit
         id: source

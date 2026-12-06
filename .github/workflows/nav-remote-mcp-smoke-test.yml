@@ -1,0 +1,58 @@
+name: NAV Remote MCP Smoke Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      mcp_url:
+        description: "Remote MCP endpoint URL"
+        required: false
+        default: "https://nav2015-agent-34c4xsgk6-bennys-projects-72c313aa.vercel.app/api"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nav-remote-mcp-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  smoke-test:
+    name: Test all 14 Remote MCP tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MCP_URL: \${{ inputs.mcp_url }}
+      NAV_MCP_BEARER_TOKEN: \${{ secrets.NAV_MCP_BEARER_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: \${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      MCP_REPORT_PATH: hasil_curl.txt
+    steps:
+      - name: Checkout datascrip
+        uses: actions/checkout@v7
+        with:
+          ref: datascrip
+
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          if [[ -z "$NAV_MCP_BEARER_TOKEN" ]]; then
+            echo "::error::Repository secret NAV_MCP_BEARER_TOKEN is missing."
+            exit 1
+          fi
+          if [[ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]]; then
+            echo "::error::Repository secret VERCEL_AUTOMATION_BYPASS_SECRET is missing."
+            exit 1
+          fi
+
+      - name: Run Remote MCP smoke test
+        id: smoke
+        run: python3 scripts/test_remote_mcp.py
+
+      - name: Upload complete curl-equivalent report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-remote-mcp-smoke-test-\${{ github.run_id }}
+          path: hasil_curl.txt
+          if-no-files-found: warn
+          retention-days: 14

@@ -2,6 +2,15 @@ name: NAV Extended Entry-point Runtime Validation
 
 on:
   workflow_dispatch:
+    inputs:
+      incremental_run_id:
+        description: "Successful Incremental Analysis run ID required for this validation"
+        required: false
+        type: string
+      expected_commit_sha:
+        description: "Commit SHA analyzed by Incremental Analysis"
+        required: false
+        type: string
 
 permissions:
   actions: write
@@ -21,6 +30,53 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Require successful Incremental Analysis for this exact commit
+        id: incremental-attestation
+        uses: actions/github-script@v9
+        env:
+          INCREMENTAL_RUN_ID: ${{ inputs.incremental_run_id }}
+          EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+        with:
+          script: |
+            const expectedSha = process.env.EXPECTED_COMMIT_SHA || context.sha;
+            if (expectedSha !== context.sha) throw new Error('Extended Validation commit differs from Incremental Analysis attestation.');
+            let run = null;
+            if (process.env.INCREMENTAL_RUN_ID) {
+              const deadline = Date.now() + 12 * 60 * 1000;
+              while (Date.now() < deadline) {
+                const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: Number(process.env.INCREMENTAL_RUN_ID) });
+                run = response.data;
+                if (run.status === 'completed') break;
+                await new Promise(resolve => setTimeout(resolve, 5000));
+              }
+            } else {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, { owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-incremental-analysis.yml', branch: 'datascrip', status: 'success', per_page: 100 });
+              run = runs.find(item => item.head_sha === expectedSha && item.conclusion === 'success');
+            }
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.path !== '.github/workflows/nav-incremental-analysis.yml') throw new Error('No successful Incremental Analysis attestation for exact commit ' + expectedSha + '.');
+            core.setOutput('run_id', String(run.id));
+            core.notice('Verified Incremental Analysis run ' + run.id + ' for ' + expectedSha + '.');
+      - name: Require NAV Test success for source-code changes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'python-tests.yml', branch: 'datascrip',
+              status: 'success', per_page: 100
+            });
+            const latestPassed = runs.find(run => run.conclusion === 'success');
+            if (!latestPassed) throw new Error('No successful NAV Agent Tests run is available; source code cannot be assumed validated.');
+            if (latestPassed.head_sha !== context.sha) {
+              const comparison = await github.rest.repos.compareCommits({
+                owner: context.repo.owner, repo: context.repo.repo,
+                base: latestPassed.head_sha, head: context.sha
+              });
+              if ((comparison.data.files || []).length >= 300) throw new Error('Code changes since the last NAV Test may be truncated; refusing to reuse old test evidence.');
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              if (codeChanged) throw new Error('Source code or pipeline scripts changed after the latest successful NAV Test run.');
+            }
+            core.notice('NAV Agent Tests evidence is valid: ' + latestPassed.head_sha + ' (current commit ' + context.sha + ').');
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -34,42 +90,26 @@ jobs:
         id: source-fingerprint
         run: |
           set -euo pipefail
-          echo "value=$(python scripts/verify_inventory_fingerprint.py)" >> "$GITHUB_OUTPUT"
+          echo "value=$(python scripts/verify_inventory_fingerprint.py --kind source)" >> "$GITHUB_OUTPUT"
 
       - name: Locate matching Incremental Analysis index artifact
         id: indexes
         uses: actions/github-script@v9
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
+          INCREMENTAL_RUN_ID: ${{ steps.incremental-attestation.outputs.run_id }}
         with:
           script: |
-            const expected = process.env.EXPECTED_SOURCE_FINGERPRINT;
-            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "nav-incremental-analysis.yml",
-              branch: "datascrip",
-              status: "success",
-              per_page: 100
-            });
-            const expectedName = "nav-datascrip-analysis-indexes-" + expected;
-            for (const run of runs) {
-              const { data } = await github.rest.actions.listWorkflowRunArtifacts({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                run_id: run.id,
-                per_page: 100
-              });
-              const artifact = (data.artifacts || []).find(item => item.name === expectedName && !item.expired);
-              if (artifact) {
-                core.setOutput("run_id", String(run.id));
-                core.setOutput("artifact_name", artifact.name);
-                core.notice("Using fingerprint-matched Incremental Analysis artifact from run " + run.id);
-                return;
-              }
-            }
-            core.setFailed("No successful Incremental Analysis artifact matches source fingerprint " + expected + ". Run NAV Incremental Source Analysis before validation.");
-
+            const runId = Number(process.env.INCREMENTAL_RUN_ID);
+            const run = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+            if (run.data.status !== 'completed' || run.data.conclusion !== 'success' || run.data.head_sha !== context.sha) throw new Error('Incremental Analysis run does not match the exact validated commit.');
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
+            const expectedName = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
+            const artifact = artifacts.find(item => item.name === expectedName && !item.expired);
+            if (!artifact) throw new Error('Exact Incremental Analysis run does not contain source-fingerprint-matched indexes: ' + expectedName);
+            core.setOutput('run_id', String(runId));
+            core.setOutput('artifact_name', artifact.name);
+            core.notice('Using exact-commit Incremental Analysis artifact from run ' + runId);
       - name: Download fingerprint-matched analysis indexes
         uses: actions/download-artifact@v8
         with:
@@ -225,32 +265,17 @@ jobs:
             echo "Validation summary was not generated." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Dispatch Autonomous Project Runner
+      - name: Dispatch Global Analysis with validation attestation
         if: success()
         uses: actions/github-script@v9
         with:
           script: |
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              branch: "datascrip",
-              per_page: 10
-            });
-            const active = (data.workflow_runs || []).some(run =>
-              ["queued", "in_progress", "waiting", "requested", "pending"].includes(run.status)
-            );
-            if (active) {
-              core.notice("Autonomous Project Runner is already active on datascrip; no duplicate dispatch.");
-              return;
-            }
             await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              ref: "datascrip"
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'datascrip-global-analysis.yml', ref: 'datascrip',
+              inputs: { validation_run_id: String(context.runId), expected_commit_sha: context.sha }
             });
-            core.notice("Dispatched Autonomous Project Runner on datascrip after successful validation.");
+            core.notice('Extended Validation passed; dispatched Global Analysis with exact run and commit attestation.');
 
       - name: Upload full validation evidence
         if: always()

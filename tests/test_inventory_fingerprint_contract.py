@@ -106,15 +106,32 @@ def test_runner_does_not_silently_leave_stale_candidate_run_active():
 
 
 
-def test_incremental_source_analysis_skips_agent_adapter_only_changes():
+def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     workflow = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
-    assert '- "src/nav_ai/analysis/**"' in workflow
-    assert '- "src/nav_ai/**"' not in workflow
-    assert '"scripts/verify_inventory_fingerprint.py"' not in workflow
-    assert '.github/workflows/nav-incremental-analysis.yml' not in workflow
+    assert "workflow_dispatch:" in workflow
+    assert "\n  push:" not in workflow
+    assert "nav-extended-entrypoint-validation.yml" in workflow
+    tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
+    assert '"scripts/**"' in tests
+    assert "NAV Test passed" in tests
+    assert "nav-datascrip-source-object-cache.yml" in tests
 
 
 
+def test_candidate_pipeline_validation_gates_bind_exact_incremental_and_global_artifacts():
+    extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert "incremental_run_id:" in extended
+    assert "steps.incremental-attestation.outputs.run_id" in extended
+    assert "--kind source" in extended
+    assert "workflow_id: 'python-tests.yml'" in extended
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "source_fingerprint=$SOURCE_FINGERPRINT" in global_analysis
+    assert "steps.fingerprint.outputs.source_fingerprint" in global_analysis
+    assert "nav-extended-entrypoint-validation.yml" in global_analysis
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "global_analysis_run_id:" in candidate
+    assert "manifest.get('source_commit_sha') != expected" in candidate
+    assert "steps.discover.outputs.source_commit_sha" in candidate
 def test_autonomous_runner_requires_explicit_manual_confirmation():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
     assert "manual_confirmation:" in runner

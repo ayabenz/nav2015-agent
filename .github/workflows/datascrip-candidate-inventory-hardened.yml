@@ -3,6 +3,10 @@ name: NAV Datascrip Candidate-Level Business Process Inventory - Hardened
 on:
   workflow_dispatch:
     inputs:
+      global_analysis_run_id:
+        description: "Global Analysis run ID that dispatched this inventory"
+        required: false
+        type: string
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -45,6 +49,22 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
+      - name: Wait for successful Global Analysis run
+        if: inputs.global_analysis_run_id != ''
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const runId = Number('${{ inputs.global_analysis_run_id }}');
+            const deadline = Date.now() + 12 * 60 * 1000;
+            let run;
+            while (Date.now() < deadline) {
+              const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+              run = response.data;
+              if (run.status === 'completed') break;
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml') throw new Error('Candidate Inventory requires successful Global Analysis completion.');
+            core.notice('Verified successful Global Analysis run ' + run.id + '.');
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6
         with:
@@ -65,6 +85,7 @@ jobs:
         uses: actions/github-script@v9
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.expected.outputs.fingerprint }}
+          GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}
         with:
           script: |
             const workflowId = "datascrip-global-analysis.yml";
@@ -77,7 +98,9 @@ jobs:
               status: "success",
               per_page: 100
             });
+            const requestedRunId = process.env.GLOBAL_ANALYSIS_RUN_ID;
             for (const run of runs) {
+              if (requestedRunId && String(run.id) !== requestedRunId) continue;
               const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -90,6 +113,7 @@ jobs:
               if (artifact) {
                 core.setOutput("run_id", String(run.id));
                 core.setOutput("fingerprint", expectedFingerprint);
+                core.setOutput("source_commit_sha", run.head_sha);
                 core.notice(`Using fingerprint-matched Global Analysis run #${run.run_number} (${run.id}), fingerprint ${expectedFingerprint}`);
                 return;
               }
@@ -104,6 +128,38 @@ jobs:
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           path: global-analysis
+      - name: Verify Global Analysis artifact provenance
+        env:
+          EXPECTED_GLOBAL_RUN_SHA: ${{ steps.discover.outputs.source_commit_sha }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads(Path('global-analysis/manifest.json').read_text(encoding='utf-8'))
+          expected = os.environ['EXPECTED_GLOBAL_RUN_SHA']
+          if manifest.get('source_commit_sha') != expected:
+              raise SystemExit('Global Analysis manifest source commit does not match the successful workflow run.')
+          if manifest.get('complete') is not True:
+              raise SystemExit('Global Analysis manifest is not marked complete.')
+          print(f'Validated Global Analysis provenance for {expected}.')
+          PY
+      - name: Require Extended Validation for Global Analysis source and no later code changes
+        uses: actions/github-script@v9
+        env:
+          EXPECTED_VALIDATED_SHA: ${{ steps.discover.outputs.source_commit_sha }}
+        with:
+          script: |
+            const expectedSha = process.env.EXPECTED_VALIDATED_SHA;
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, { owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', branch: 'datascrip', status: 'success', per_page: 100 });
+            const validated = runs.find(run => run.head_sha === expectedSha && run.conclusion === 'success');
+            if (!validated) throw new Error('The Global Analysis source commit has no successful Extended Validation attestation.');
+            if (expectedSha !== context.sha) {
+              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: expectedSha, head: context.sha });
+              if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Candidate Result generation.');
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              if (codeChanged) throw new Error('Source code or candidate-producing scripts changed after Extended Validation.');
+            }
+            core.notice('Extended Validation is verified for Global Analysis source ' + expectedSha + '; no later code changes affect this run.');
 
       - name: Discover existing per-candidate result artifacts
         id: existing
@@ -493,18 +549,6 @@ jobs:
             exit 1
           fi
 
-      - name: Dispatch Autonomous Runner after successful inventory aggregation
-        if: success()
-        uses: actions/github-script@v9
-        with:
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              ref: "main"
-            });
-            core.notice("Dispatched Autonomous Project Runner on main after candidate inventory aggregation succeeded.");
 
   finalize:
     name: Finalize candidate inventory run status

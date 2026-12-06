@@ -11,7 +11,8 @@ on:
       - "scripts/**"
       - "pyproject.toml"
       - "requirements.txt"
-      - ".github/workflows/python-tests.yml"
+      - "requirements-mcp.txt"
+      - ".github/workflows/**"
   pull_request:
     branches: [datascrip]
     paths:
@@ -20,7 +21,8 @@ on:
       - "scripts/**"
       - "pyproject.toml"
       - "requirements.txt"
-      - ".github/workflows/python-tests.yml"
+      - "requirements-mcp.txt"
+      - ".github/workflows/**"
 
 permissions:
   actions: write
@@ -47,4 +49,17 @@ jobs:
         run: python -m pip install -r requirements-mcp.txt
       - name: Run test suite
         run: python -m pytest -q
+      - name: Advance Candidate pipeline after relevant code changes pass NAV Test
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/datascrip'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const before = context.payload.before;
+            if (!before || /^0+$/.test(before)) throw new Error('Cannot establish previous commit; refusing to bypass validation gate.');
+            const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: before, head: context.sha });
+            if ((comparison.data.files || []).length >= 300) throw new Error('Push diff is truncated; refusing to bypass NAV Test gate.');
+            const relevant = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+            if (!relevant) { core.notice('No code or pipeline-script changes; no Candidate pipeline dispatch.'); return; }
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-datascrip-source-object-cache.yml', ref: 'datascrip' });
+            core.notice('NAV Test passed; dispatched Source Object Cache, which will dispatch Incremental Analysis when ready.');
 

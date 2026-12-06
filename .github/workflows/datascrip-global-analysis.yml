@@ -2,6 +2,15 @@ name: NAV Datascrip Global Business Process Analysis
 
 on:
   workflow_dispatch:
+    inputs:
+      validation_run_id:
+        description: "Extended Validation run ID authorizing this analysis"
+        required: false
+        type: string
+      expected_commit_sha:
+        description: "Commit SHA validated by Extended Validation"
+        required: false
+        type: string
 
 permissions:
   actions: write
@@ -21,6 +30,30 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+      - name: Require successful Extended Validation for this exact commit
+        uses: actions/github-script@v9
+        env:
+          VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
+          EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+        with:
+          script: |
+            const expectedSha = process.env.EXPECTED_COMMIT_SHA || context.sha;
+            if (expectedSha !== context.sha) throw new Error('Global Analysis commit differs from Extended Validation attestation.');
+            let run = null;
+            if (process.env.VALIDATION_RUN_ID) {
+              const deadline = Date.now() + 12 * 60 * 1000;
+              while (Date.now() < deadline) {
+                const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: Number(process.env.VALIDATION_RUN_ID) });
+                run = response.data;
+                if (run.status === 'completed') break;
+                await new Promise(resolve => setTimeout(resolve, 5000));
+              }
+            } else {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, { owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', branch: 'datascrip', status: 'success', per_page: 100 });
+              run = runs.find(item => item.head_sha === expectedSha && item.conclusion === 'success');
+            }
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') throw new Error('No successful Extended Validation attestation for exact commit ' + expectedSha + '.');
+            core.notice('Verified Extended Validation run ' + run.id + ' for ' + expectedSha + '.');
       - name: Pin immutable source commit
         id: source
         run: |
@@ -35,14 +68,17 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           test -s data/input/datascrip/datascrip.zip
-      - name: Compute Global Analysis source fingerprint
+      - name: Compute Global Analysis and source fingerprints
         id: fingerprint
         run: |
           set -euo pipefail
           FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
+          SOURCE_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "source_fingerprint=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
-      - name: Verify computed Global Analysis source fingerprint
+          echo "Incremental source fingerprint: $SOURCE_FINGERPRINT"
+      - name: Verify computed Global Analysis fingerprint
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
         run: python scripts/verify_inventory_fingerprint.py --expected "$EXPECTED_GLOBAL_FINGERPRINT"
@@ -61,19 +97,19 @@ jobs:
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-latest
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source_fingerprint }}-latest
           restore-keys: |
-            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
+            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source_fingerprint }}-
 
       - name: Validate Incremental Analysis outputs for current fingerprint
         if: steps.index_cache.outputs.cache-hit != ''
         env:
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.source_fingerprint }}
         run: |
           python - <<'PY'
           import hashlib, json, os, sqlite3
           from pathlib import Path
-          expected = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+          expected = os.environ["EXPECTED_SOURCE_FINGERPRINT"]
           manifest_path = Path("data/analysis-index-manifest.json")
           if not manifest_path.is_file():
               raise SystemExit("No Incremental Analysis cache was restored; run NAV Incremental Source Analysis first.")
@@ -321,15 +357,14 @@ jobs:
           path: global-analysis/
           if-no-files-found: error
           retention-days: 90
-      - name: Dispatch Autonomous Runner after Global Analysis
+      - name: Dispatch Candidate Inventory after Global Analysis
         if: success()
         uses: actions/github-script@v9
         with:
           script: |
             await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              ref: "datascrip"
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: 'datascrip',
+              inputs: { global_analysis_run_id: String(context.runId) }
             });
-            core.notice("Dispatched Autonomous Runner to validate and distribute the Global Analysis artifact.");
+            core.notice('Global Analysis completed; dispatched Candidate Inventory with producing run ID.');

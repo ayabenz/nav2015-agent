@@ -48,7 +48,7 @@ def calculate_source_fingerprint() -> str:
 def calculate_analyzer_fingerprint() -> str:
     paths = [
         path for path in _tracked_paths()
-        if path.startswith("src/nav_ai/") and path.endswith(".py")
+        if path.startswith("src/nav_ai/analysis/") and path.endswith(".py")
         and path not in NON_ANALYZER_MODULES
     ]
     paths.append("pyproject.toml")
@@ -64,7 +64,7 @@ def calculate_fingerprint() -> str:
     paths = list(SOURCE_PATHS) + ["pyproject.toml"]
     paths += [
         path for path in _tracked_paths()
-        if path.startswith("src/nav_ai/") and path.endswith(".py")
+        if path.startswith("src/nav_ai/analysis/") and path.endswith(".py")
         and path not in NON_ANALYZER_MODULES
     ]
     entries = [f"{path}:{_blob(path)}" for path in paths]

@@ -5,19 +5,7 @@ on:
     branches: [datascrip]
     paths:
       - "data/input/original/**"
-      - "src/nav_ai/parser.py"
-      - "src/nav_ai/**"
-      - "!src/nav_ai/agent.py"
-      - "!src/nav_ai/agent_contract.py"
-      - "!src/nav_ai/candidate_results.py"
-      - "!src/nav_ai/mcp_server.py"
-      - "!src/nav_ai/orchestration.py"
-      - "!src/nav_ai/conversation.py"
-      - "!src/nav_ai/grounded_response.py"
-      - "!src/nav_ai/openai_compatible.py"
-      - "!src/nav_ai/agent_tools.py"
-      - "!src/nav_ai/agents/**"
-      - "!src/nav_ai/core/**"
+      - "src/nav_ai/analysis/**"
       - "pyproject.toml"
       - "scripts/manage_analysis_report_cache.py"
   workflow_dispatch:

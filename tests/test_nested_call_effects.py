@@ -1,5 +1,5 @@
-from nav_ai.intelligence import _build_nested_call_effects
-from nav_ai.var_mutation import analyze_var_parameter_mutations
+from nav_ai.analysis.intelligence import _build_nested_call_effects
+from nav_ai.analysis.var_mutation import analyze_var_parameter_mutations
 
 
 PARENT = """OBJECT Codeunit 60001 Parent

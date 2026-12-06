@@ -1,6 +1,6 @@
-from nav_ai.condition_expression import normalize_condition_expression
-from nav_ai.process_evidence import reconstruct_process_evidence
-from nav_ai.semantic_conditions import parse_record_variables, parse_table_metadata
+from nav_ai.analysis.condition_expression import normalize_condition_expression
+from nav_ai.analysis.process_evidence import reconstruct_process_evidence
+from nav_ai.analysis.semantic_conditions import parse_record_variables, parse_table_metadata
 
 
 TABLE = """OBJECT Table 50063 Setting Blocked Stocktake

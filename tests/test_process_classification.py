@@ -1,4 +1,4 @@
-from nav_ai.process_classification import classify_process_candidate
+from nav_ai.analysis.process_classification import classify_process_candidate
 
 
 def test_sales_candidate_uses_object_procedure_and_table_evidence():

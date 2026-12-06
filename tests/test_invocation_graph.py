@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai.invocation_graph import build_invocation_graph, summarize_invocation_coverage
+from nav_ai.analysis.invocation_graph import build_invocation_graph, summarize_invocation_coverage
 
 
 def _graph():

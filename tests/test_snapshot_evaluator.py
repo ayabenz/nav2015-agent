@@ -1,6 +1,6 @@
-from nav_ai.condition_expression import normalize_condition_expression
-from nav_ai.semantic_conditions import parse_record_variables, parse_table_metadata
-from nav_ai.snapshot_evaluator import evaluate_condition_snapshot
+from nav_ai.analysis.condition_expression import normalize_condition_expression
+from nav_ai.analysis.semantic_conditions import parse_record_variables, parse_table_metadata
+from nav_ai.analysis.snapshot_evaluator import evaluate_condition_snapshot
 
 
 TABLE = """OBJECT Table 50063 Setting Blocked Stocktake
@@ -138,7 +138,7 @@ def test_evaluates_conditions_across_multiple_record_snapshots():
       }
     }
     """
-    from nav_ai.semantic_conditions import parse_table_metadata
+    from nav_ai.analysis.semantic_conditions import parse_table_metadata
     customer = parse_table_metadata(customer_table, "Table_18.txt")
     variables = parse_record_variables("Customer : Record 18; tblStocktake : Record 50063;")
     condition = normalize_condition_expression(
@@ -154,7 +154,7 @@ def test_evaluates_conditions_across_multiple_record_snapshots():
 
 
 def test_control_flow_snapshot_selects_then_branch_and_reports_source_effect():
- from nav_ai.snapshot_evaluator import evaluate_control_flow_snapshot
+ from nav_ai.analysis.snapshot_evaluator import evaluate_control_flow_snapshot
  variables, tables = _context()
  nodes=[{
   "type":"if",
@@ -174,7 +174,7 @@ def test_control_flow_snapshot_selects_then_branch_and_reports_source_effect():
 
 
 def test_control_flow_snapshot_keeps_missing_values_unknown_and_both_branches_possible():
- from nav_ai.snapshot_evaluator import evaluate_control_flow_snapshot
+ from nav_ai.analysis.snapshot_evaluator import evaluate_control_flow_snapshot
  variables, tables = _context()
  nodes=[{
   "type":"if",

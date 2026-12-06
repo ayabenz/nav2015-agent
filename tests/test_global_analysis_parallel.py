@@ -1,7 +1,7 @@
 import sqlite3
 import zipfile
 
-from nav_ai.global_analysis_parallel import build_parallel_entrypoint_evidence
+from nav_ai.analysis.global_analysis_parallel import build_parallel_entrypoint_evidence
 
 
 def test_global_analysis_reads_archive_once_and_uses_six_workers(tmp_path):

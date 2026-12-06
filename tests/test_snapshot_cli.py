@@ -1,6 +1,6 @@
-from nav_ai.condition_expression import normalize_condition_expression
-from nav_ai.intelligence import _attach_snapshot_evaluations
-from nav_ai.semantic_conditions import parse_record_variables, parse_table_metadata
+from nav_ai.analysis.condition_expression import normalize_condition_expression
+from nav_ai.analysis.intelligence import _attach_snapshot_evaluations
+from nav_ai.analysis.semantic_conditions import parse_record_variables, parse_table_metadata
 
 
 def test_cli_snapshot_annotation_marks_source_and_keeps_runtime_false():
@@ -12,7 +12,7 @@ def test_cli_snapshot_annotation_marks_source_and_keeps_runtime_false():
   }
 }
 """
-    from nav_ai.semantic_conditions import parse_table_metadata
+    from nav_ai.analysis.semantic_conditions import parse_table_metadata
     variables = parse_record_variables(
         'PROCEDURE Check@1(tblStocktake : Record 50063);'
     )

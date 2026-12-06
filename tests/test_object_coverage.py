@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai.object_coverage import build_object_entrypoint_coverage
+from nav_ai.analysis.object_coverage import build_object_entrypoint_coverage
 
 
 def _graph():

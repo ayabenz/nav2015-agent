@@ -1,4 +1,4 @@
-from nav_ai.semantic_conditions import (
+from nav_ai.analysis.semantic_conditions import (
     parse_record_variables, parse_table_metadata, resolve_condition,
     describe_normalized_condition, enrich_control_flow,
     resolve_assignment, enrich_assignment_flow,
@@ -212,7 +212,7 @@ def test_condition_resolution_does_not_mistake_record_methods_for_fields():
 
 
 def test_source_table_property_is_parsed():
-    from nav_ai.semantic_conditions import parse_source_table_id
+    from nav_ai.analysis.semantic_conditions import parse_source_table_id
 
     assert parse_source_table_id(
         "OBJECT Page 50063 Test\n{ PROPERTIES { SourceTable=Table50063; } }"

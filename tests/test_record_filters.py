@@ -1,5 +1,5 @@
-from nav_ai.record_filters import analyze_record_filters, annotate_record_lookup_conditions
-from nav_ai.semantic_conditions import parse_record_variables, parse_table_metadata
+from nav_ai.analysis.record_filters import analyze_record_filters, annotate_record_lookup_conditions
+from nav_ai.analysis.semantic_conditions import parse_record_variables, parse_table_metadata
 
 
 TABLE = """OBJECT Table 50063 Setting Blocked Stocktake
@@ -63,8 +63,8 @@ def test_not_findfirst_annotation_describes_possible_false_branch():
 
 
 def test_if_branches_keep_distinct_filter_states_at_following_lookup():
-    from nav_ai.control_flow import analyze_control_flow
-    from nav_ai.record_filters import analyze_record_filter_paths
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    from nav_ai.analysis.record_filters import analyze_record_filter_paths
 
     source = """IF IsOutbound THEN
   R.SETFILTER("Jenis Transaksi", 'OUT|ALL')
@@ -85,8 +85,8 @@ IF R.FINDFIRST THEN
 
 
 def test_case_arms_keep_independent_filter_states():
-    from nav_ai.control_flow import analyze_control_flow
-    from nav_ai.record_filters import analyze_record_filter_paths
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    from nav_ai.analysis.record_filters import analyze_record_filter_paths
 
     source = """CASE Direction OF
   1: R.SETFILTER("Jenis Transaksi", 'OUT|ALL');
@@ -105,8 +105,8 @@ R.FINDFIRST;"""
 
 
 def test_stocktake_sales_document_type_builds_out_in_and_unfiltered_paths():
-    from nav_ai.control_flow import analyze_control_flow
-    from nav_ai.record_filters import analyze_record_filter_paths
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    from nav_ai.analysis.record_filters import analyze_record_filter_paths
 
     source = """IF SalesHeader."Document Type" IN [SalesHeader."Document Type"::Order, SalesHeader."Document Type"::Invoice] THEN
   tblStocktake.SETFILTER("Jenis Transaksi", 'OUT|ALL')

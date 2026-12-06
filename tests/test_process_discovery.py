@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from nav_ai.process_discovery import discover_process_entrypoints
+from nav_ai.analysis.process_discovery import discover_process_entrypoints
 
 
 def graph_db():

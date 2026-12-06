@@ -1,4 +1,4 @@
-from nav_ai.record_lookup_lineage import annotate_record_lookup_lineage
+from nav_ai.analysis.record_lookup_lineage import annotate_record_lookup_lineage
 
 
 def test_links_target_setrange_to_explicit_source_record_field():
@@ -77,7 +77,7 @@ def test_resolves_local_alias_to_explicit_source_record_field():
 
 
 def test_builds_lookup_where_from_source_snapshot_values():
-    from nav_ai.record_lookup_lineage import build_lookup_where_from_snapshot
+    from nav_ai.analysis.record_lookup_lineage import build_lookup_where_from_snapshot
 
     lookup = {"field_to_field_lineage": [{
         "target_variable": "Customer", "target_table_id": 18, "target_field": "No.",
@@ -92,7 +92,7 @@ def test_builds_lookup_where_from_source_snapshot_values():
 
 
 def test_lookup_where_remains_unknown_when_source_record_or_field_is_missing():
-    from nav_ai.record_lookup_lineage import build_lookup_where_from_snapshot
+    from nav_ai.analysis.record_lookup_lineage import build_lookup_where_from_snapshot
 
     lookup = {"field_to_field_lineage": [{
         "target_variable": "Customer", "target_field": "No.",
@@ -108,7 +108,7 @@ def test_lookup_where_remains_unknown_when_source_record_or_field_is_missing():
 
 
 def test_lookup_where_rejects_conflicting_values_for_same_target_field():
-    from nav_ai.record_lookup_lineage import build_lookup_where_from_snapshot
+    from nav_ai.analysis.record_lookup_lineage import build_lookup_where_from_snapshot
 
     lookup = {"field_to_field_lineage": [
         {"target_variable": "Customer", "target_field": "No.",
@@ -125,7 +125,7 @@ def test_lookup_where_rejects_conflicting_values_for_same_target_field():
 
 
 def test_remaps_record_lookup_lineage_through_direct_var_arguments():
-    from nav_ai.record_lookup_lineage import remap_record_lookup_lineage_through_call
+    from nav_ai.analysis.record_lookup_lineage import remap_record_lookup_lineage_through_call
 
     binding = {"call_sites": [{
         "caller_object": "Codeunit 50080",
@@ -159,7 +159,7 @@ def test_remaps_record_lookup_lineage_through_direct_var_arguments():
 
 
 def test_does_not_remap_record_expression_or_type_mismatch():
-    from nav_ai.record_lookup_lineage import remap_record_lookup_lineage_through_call
+    from nav_ai.analysis.record_lookup_lineage import remap_record_lookup_lineage_through_call
 
     binding = {"call_sites": [{
         "line": 12,
@@ -183,7 +183,7 @@ def test_does_not_remap_record_expression_or_type_mismatch():
 
 
 def test_composes_direct_call_binding_with_callee_lookup_lineage():
-    from nav_ai.record_lookup_lineage import analyze_interprocedural_record_lookup_lineage
+    from nav_ai.analysis.record_lookup_lineage import analyze_interprocedural_record_lookup_lineage
 
     caller = """OBJECT Codeunit 50080 Caller
     {
@@ -232,7 +232,7 @@ def test_composes_direct_call_binding_with_callee_lookup_lineage():
 
 
 def test_interprocedural_lookup_lineage_keeps_separate_callsite_alternatives():
-    from nav_ai.record_lookup_lineage import analyze_interprocedural_record_lookup_lineage
+    from nav_ai.analysis.record_lookup_lineage import analyze_interprocedural_record_lookup_lineage
 
     caller = """OBJECT Codeunit 50080 Caller
     {
@@ -275,7 +275,7 @@ def test_interprocedural_lookup_lineage_keeps_separate_callsite_alternatives():
 
 
 def test_graph_lookup_select_plan_uses_only_supplied_caller_snapshot():
-    from nav_ai.record_lookup_lineage import build_graph_lookup_select_plans
+    from nav_ai.analysis.record_lookup_lineage import build_graph_lookup_select_plans
 
     analysis = {
         "edges": [{
@@ -313,7 +313,7 @@ def test_graph_lookup_select_plan_uses_only_supplied_caller_snapshot():
 
 
 def test_graph_lookup_select_plan_keeps_missing_snapshot_value_unresolved():
-    from nav_ai.record_lookup_lineage import build_graph_lookup_select_plans
+    from nav_ai.analysis.record_lookup_lineage import build_graph_lookup_select_plans
 
     analysis = {
         "edges": [{

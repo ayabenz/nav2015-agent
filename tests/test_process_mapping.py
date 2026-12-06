@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from nav_ai.process_mapping import map_candidate_processes
+from nav_ai.analysis.process_mapping import map_candidate_processes
 
 
 def graph_db():

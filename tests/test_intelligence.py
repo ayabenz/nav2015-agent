@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from nav_ai.intelligence import graph_neighbors, impact, object_detail, procedure_detail, symbol_search, table_usage
+from nav_ai.analysis.intelligence import graph_neighbors, impact, object_detail, procedure_detail, symbol_search, table_usage
 
 
 def graph_db():

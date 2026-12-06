@@ -1,4 +1,4 @@
-from nav_ai.interprocedural import build_caller_var_effect_map
+from nav_ai.analysis.interprocedural import build_caller_var_effect_map
 
 
 def _binding(actual, path):

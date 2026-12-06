@@ -214,14 +214,51 @@ Inspected the domain audit Markdown and representative exported NAV object files
 
 Many `.txt` files in these domain folders are exported NAV object source (Page, Table, Codeunit, Report), not disposable rendered reports. Deleting or moving them would remove the source snapshot on which the Markdown analyses and dependency reconstructions rely. The CSV files in `sales/` are structured derived evidence. The Markdown files are human-readable analysis artifacts. These are different artifact classes and should not share a blanket cleanup rule.
 
-### ZIP inspection boundary
+### Binary package inspection (partial)
 
-The repository tree confirms 65 ZIP files across business-process batches/cohorts, runtime validation and sales evidence. Their tracked paths and sizes are inventoried by GitHub, but the connector's text/blob fetch cannot decode binary ZIP content as UTF-8. A binary/base64 fetch was attempted; the ordinary blob endpoint rejected decoding, and no archive extraction was performed. Therefore this pass does **not** claim to have inspected ZIP member lists, checksums, duplicate contents or embedded manifests. The ZIPs remain KEEP pending a binary-capable extraction pass in a repository checkout or equivalent environment.
+Base64 retrieval and ZIP central-directory parsing are now available for selected smaller archives. This is a structural inspection only: member payloads were not decompressed, and it does not establish content checksums or byte-for-byte equality with loose files.
+
+| Archive | Confirmed members / structure | Dependency interpretation | Interim decision |
+|---|---|---|---|
+| `reports/datascrip/sales/sales.zip` | 12 members: `Codeunit_12.txt`, `Codeunit_80.txt`, `Page_42.txt`, `Table_17.txt`, `Table_21.txt`, `Table_32.txt`, `Table_36.txt`, `Table_37.txt`, and four sales CSVs (`sales_edges.csv`, `sales_objects.csv`, `sales_procedures.csv`, `sales_table_usage.csv`) | The same named source/CSV files are also tracked loose in `reports/datascrip/sales/`. This is a bundled copy of the sales evidence family; no evidence yet proves the archive is unused or safe to remove. Historical path commit: `9657b85eaf` (2026-11-25, “test trace sales posting”) | KEEP pending consumer and distribution review |
+| `reports/datascrip/business_process/cohorts/custom_wave_004.zip` | 12 members: five Markdown object traces, five JSON trace payloads, the cohort README, and the top-level cohort directory entry | `cohorts/README.md` states that full JSON trace payloads are retained inside each cohort ZIP so Markdown reports remain navigable. This is an intentional content split, not a redundant archive. | KEEP — required cohort evidence bundle |
+
+The cohort README documents all five custom waves and states that the full JSON trace payloads are retained inside each ZIP. Only Wave 004's archive member list was directly inspected; the other four cohort archives and the 59 remaining ZIPs have not had their member lists/content inspected. The 65-file inventory label therefore remains conservative.
+
+### Workbook package inspection (partial)
+
+The Open Packaging Convention ZIP structure was inspected for three workbooks:
+
+- `audit.xlsx`: 10 package entries, including two worksheet XML parts.
+- `diff.xlsx`: 18 package entries, including four worksheet XML parts and three table definitions.
+- `NAV_Semantic_Source_Diff_Report_v3.xlsx`: 18 package entries, including four worksheet XML parts and three table definitions.
+
+This confirms workbook structure, not worksheet titles, cell values, formulas, external hyperlinks, or semantic equivalence. The fourth workbook, `NAV_Dependency_Report.xlsx`, remains uninspected at package-content level. All four workbooks remain KEEP pending full workbook inspection; no duplicate or deletion conclusion is made.
+
+### Historical provenance and unresolved binary work
+
+Path-specific commit history provides provenance that was absent from the first pass:
+
+- `reports/datascrip/ownership/Codeunit_50035.txt` was introduced by historical extraction commit `2311f734b3` (“extract ownership”, 2026-11-26). Its contents are NAV object source, not a disposable report.
+- `reports/datascrip/stocktake_callers/` was introduced by `5d8eb4f044` (“Extract NAV objects from source archive”, 2026-11-26). Its `callers_manifest.csv` maps nine exported NAV objects to `Codeunit 50107` stocktake-blocker references. This establishes provenance and analytical linkage, not a complete runtime consumer map.
+- `reports/datascrip/NAV_Dependency_Report.xlsx` has historical commits `c36b64b8b0` (“generate for datascrip”) and `5b2ca17fef` (“modify depgraph.py”), consistent with a generated dependency-analysis artifact. Its workbook contents still require inspection.
+
+Remaining binary work: inspect the other 63 ZIPs' member lists, establish checksums and loose-file overlap for candidate bundles, inspect all four workbooks' sheet/formula/link metadata, and map any external or workflow consumers before approving archive removal.
 
 ### Disposition update
 
 No files in these domain families are approved for MOVE, ARCHIVE or DELETE. The correct interim classification is KEEP_SOURCE_EVIDENCE / KEEP_ANALYSIS_ARTIFACT, while producer/consumer details remain PARTIAL or UNVERIFIED in the CSV. Do not upgrade dependency status merely because a report references a source object; that proves analytical provenance, not an executable reader in the agent.
 
+
+### Resolution of the 16 previously unclassified inventory rows
+
+The previous `REVIEW_NO_DISPOSITION` rows have now been reviewed individually:
+
+- Four files under `ownership/` are NAV object source snapshots. Their historical extraction commit is `2311f734b3`, and `scripts/export_nav_objects.py` declares this directory as its default output. They are now labelled `KEEP_SOURCE_EVIDENCE`; consumer mapping remains partial.
+- Ten files under `stocktake_callers/` comprise the explicit caller manifest and nine NAV object exports. The manifest maps each object to references to `Codeunit 50107` stocktake-blocking procedures. They are now labelled `KEEP_SOURCE_EVIDENCE`; this is source/analysis linkage, not proof that the Navision Agent reads each file at runtime.
+- The selective-regeneration plan and state JSON are operational artifacts. The plan pins base/head source commits, source archive SHA-256 and dependency-graph SHA-256; the state records the last processed commit and workflow run ID. Both are now labelled `KEEP_WORKFLOW_ARTIFACT_PENDING_REVIEW`.
+
+No row remains with `REVIEW_NO_DISPOSITION`. This resolves interim handling only; it does not approve moving, archiving, or deleting any of these files.
 
 ## Inventory retention-label column
 
@@ -229,13 +266,13 @@ The CSV now includes an `interim_disposition` column for all 1,273 tracked repor
 
 | Interim disposition | Files | Meaning |
 |---|---:|---|
-| KEEP_WORKFLOW_ARTIFACT_PENDING_REVIEW | 807 | Business-process workflow outputs/evidence; retain while consumer and retention mapping is completed |
-| KEEP_SOURCE_EVIDENCE | 288 | Exported NAV objects and domain analysis evidence; retain as source snapshots |
+| KEEP_WORKFLOW_ARTIFACT_PENDING_REVIEW | 809 | Business-process workflow outputs/evidence; retain while consumer and retention mapping is completed |
+| KEEP_SOURCE_EVIDENCE | 302 | Exported NAV objects and domain analysis evidence; retain as source snapshots |
 | KEEP_PENDING_ARCHIVE_INSPECTION | 83 | Non-ZIP batch/cohort contents; inspect provenance, manifests and retention before cleanup |
 | KEEP_PENDING_BINARY_INSPECTION | 65 | ZIP archives; member lists, duplicate contents and checksums not yet inspected |
 | KEEP_VALIDATION_EVIDENCE | 8 | Runtime validation reports; preserve workflow evidence |
 | KEEP_PENDING_WORKBOOK_INSPECTION | 4 | XLSX reports; inspect workbook sheets, formulas, hyperlinks and metadata before disposition |
 | PRESERVE_ORIGINAL_SOURCE | 2 | Original-source snapshots; preserve provenance |
-| REVIEW_NO_DISPOSITION | 16 | No safe interim class assigned yet; manual review required |
+| REVIEW_NO_DISPOSITION | 0 | All prior unclassified rows now have conservative interim handling labels |
 
 These labels intentionally default to preservation. They do not assert that all files are actively consumed at runtime. No MOVE, ARCHIVE or DELETE decision is approved by this audit pass.

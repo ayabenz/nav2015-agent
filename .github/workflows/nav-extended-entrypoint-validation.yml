@@ -21,6 +21,23 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Require NAV Test success for source-code changes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const commit = await github.rest.repos.getCommit({ owner: context.repo.owner, repo: context.repo.repo, ref: context.sha });
+            const parent = commit.data.parents && commit.data.parents[0] ? commit.data.parents[0].sha : null;
+            let codeChanged = true;
+            if (parent) {
+              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: parent, head: context.sha });
+              if ((comparison.data.files || []).length >= 300) throw new Error('Commit diff is truncated; cannot safely determine NAV Test requirement.');
+              codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+            }
+            if (!codeChanged) { core.notice('ZIP-only or non-code revision; NAV Test is not required.'); return; }
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, { owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'python-tests.yml', branch: 'datascrip', status: 'success', per_page: 100 });
+            const passed = runs.find(run => run.head_sha === context.sha && run.conclusion === 'success');
+            if (!passed) throw new Error('NAV Agent Tests has not passed for exact commit ' + context.sha + '.');
+            core.notice('NAV Agent Tests passed for exact commit ' + context.sha + '.');
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -225,32 +242,17 @@ jobs:
             echo "Validation summary was not generated." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Dispatch Autonomous Project Runner
+      - name: Dispatch Global Analysis with validation attestation
         if: success()
         uses: actions/github-script@v9
         with:
           script: |
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              branch: "datascrip",
-              per_page: 10
-            });
-            const active = (data.workflow_runs || []).some(run =>
-              ["queued", "in_progress", "waiting", "requested", "pending"].includes(run.status)
-            );
-            if (active) {
-              core.notice("Autonomous Project Runner is already active on datascrip; no duplicate dispatch.");
-              return;
-            }
             await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "autonomous-project-runner.yml",
-              ref: "datascrip"
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'datascrip-global-analysis.yml', ref: 'datascrip',
+              inputs: { validation_run_id: String(context.runId), expected_commit_sha: context.sha }
             });
-            core.notice("Dispatched Autonomous Project Runner on datascrip after successful validation.");
+            core.notice('Extended Validation passed; dispatched Global Analysis with exact run and commit attestation.');
 
       - name: Upload full validation evidence
         if: always()

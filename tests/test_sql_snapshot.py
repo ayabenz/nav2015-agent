@@ -1,6 +1,6 @@
 from decimal import Decimal
-from nav_ai.semantic_conditions import parse_table_metadata
-from nav_ai.sql_snapshot import build_select_query, extract_record_snapshot, parse_where_arguments
+from nav_ai.analysis.semantic_conditions import parse_table_metadata
+from nav_ai.analysis.sql_snapshot import build_select_query, extract_record_snapshot, parse_where_arguments
 TABLE="""OBJECT Table 50063 Setting Blocked Stocktake
 {
  FIELDS
@@ -59,7 +59,7 @@ def test_where_parser_preserves_equals_and_rejects_duplicates():
  else: raise AssertionError("duplicate filters accepted")
 
 def test_discovers_current_record_fields_from_page_if_and_case_predicates():
- from nav_ai.sql_snapshot import discover_source_table_fields
+ from nav_ai.analysis.sql_snapshot import discover_source_table_fields
  page = """OBJECT Page 50054 Test Page
 {
   PROPERTIES
@@ -94,7 +94,7 @@ def test_normalizes_sql_decimal_values_as_json_numbers():
 
 
 def test_discovers_explicit_record_variable_fields_and_table_ids():
- from nav_ai.sql_snapshot import discover_condition_record_fields
+ from nav_ai.analysis.sql_snapshot import discover_condition_record_fields
  customer_table = """OBJECT Table 18 Customer
  {
   FIELDS
@@ -140,7 +140,7 @@ def test_discovers_explicit_record_variable_fields_and_table_ids():
 
 
 def test_parses_explicit_record_sql_table_and_where_mappings():
- from nav_ai.sql_snapshot import parse_record_sql_table_arguments, parse_record_where_arguments
+ from nav_ai.analysis.sql_snapshot import parse_record_sql_table_arguments, parse_record_where_arguments
  assert parse_record_sql_table_arguments(["Customer=PT DATASCRIP$Customer"]) == {
   "customer": "PT DATASCRIP$Customer"
  }
@@ -153,7 +153,7 @@ def test_parses_explicit_record_sql_table_and_where_mappings():
 
 
 def test_discovers_record_fields_required_only_by_lookup_lineage():
- from nav_ai.sql_snapshot import discover_condition_record_fields
+ from nav_ai.analysis.sql_snapshot import discover_condition_record_fields
  customer_table = """OBJECT Table 18 Customer
  {
   FIELDS
@@ -213,7 +213,7 @@ def test_discovers_record_fields_required_only_by_lookup_lineage():
 
 
 def test_discovers_composite_get_primary_key_lineage():
- from nav_ai.sql_snapshot import discover_condition_record_fields
+ from nav_ai.analysis.sql_snapshot import discover_condition_record_fields
  customer = """OBJECT Table 18 Customer
  {
   FIELDS
@@ -256,7 +256,7 @@ def test_discovers_composite_get_primary_key_lineage():
  }
  }
  """
- from nav_ai.semantic_conditions import parse_table_metadata
+ from nav_ai.analysis.semantic_conditions import parse_table_metadata
  found = discover_condition_record_fields(
   page, "Page_50054.txt",
   {
@@ -277,8 +277,8 @@ def test_discovers_composite_get_primary_key_lineage():
 
 
 def test_discovers_two_hop_record_lookup_lineage():
- from nav_ai.sql_snapshot import discover_condition_record_fields
- from nav_ai.semantic_conditions import parse_table_metadata
+ from nav_ai.analysis.sql_snapshot import discover_condition_record_fields
+ from nav_ai.analysis.semantic_conditions import parse_table_metadata
 
  customer = """OBJECT Table 18 Customer
  {
@@ -360,7 +360,7 @@ def test_discovers_two_hop_record_lookup_lineage():
 
 
 def test_extracts_graph_lookup_snapshot_with_caller_record_key():
- from nav_ai.sql_snapshot import extract_graph_lookup_snapshot
+ from nav_ai.analysis.sql_snapshot import extract_graph_lookup_snapshot
 
  plan = {
   "status": "ready_for_select",
@@ -377,7 +377,7 @@ def test_extracts_graph_lookup_snapshot_with_caller_record_key():
 
 
 def test_rejects_graph_lookup_snapshot_table_metadata_mismatch():
- from nav_ai.sql_snapshot import extract_graph_lookup_snapshot
+ from nav_ai.analysis.sql_snapshot import extract_graph_lookup_snapshot
 
  plan = {
   "status": "ready_for_select",
@@ -397,7 +397,7 @@ def test_rejects_graph_lookup_snapshot_table_metadata_mismatch():
 
 
 def test_multi_hop_graph_lookup_chain_uses_prior_exact_row_snapshot():
- from nav_ai.sql_snapshot import extract_graph_lookup_chain
+ from nav_ai.analysis.sql_snapshot import extract_graph_lookup_chain
 
  class QueuedCursor:
   def __init__(self, rows): self.rows=rows; self.query=None; self.parameters=None; self.closed=False
@@ -461,7 +461,7 @@ def test_multi_hop_graph_lookup_chain_uses_prior_exact_row_snapshot():
 
 
 def test_multi_hop_chain_rejects_record_variable_snapshot_collision():
- from nav_ai.sql_snapshot import extract_graph_lookup_chain
+ from nav_ai.analysis.sql_snapshot import extract_graph_lookup_chain
 
  analysis={"edges":[{
   "caller_lookup_effect_map":{"10":[{

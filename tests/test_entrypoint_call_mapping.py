@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai.entrypoint_call_mapping import map_entrypoint_calls
+from nav_ai.analysis.entrypoint_call_mapping import map_entrypoint_calls
 
 
 def _graph():

@@ -1,4 +1,4 @@
-from nav_ai.filter_value_resolution import enrich_record_filter_values
+from nav_ai.analysis.filter_value_resolution import enrich_record_filter_values
 
 
 def test_resolves_filter_argument_from_prior_literal_assignment():

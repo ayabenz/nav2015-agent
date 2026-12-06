@@ -1,4 +1,4 @@
-from nav_ai.entrypoint_intelligence import discover_source_entrypoints
+from nav_ai.analysis.entrypoint_intelligence import discover_source_entrypoints
 
 
 def test_discovers_trigger_action_and_runobject_declarations(tmp_path):

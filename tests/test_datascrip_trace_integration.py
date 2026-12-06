@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from nav_ai.source_discovery import trace_call_graph
+from nav_ai.analysis.source_discovery import trace_call_graph
 
 
 ROOT = Path(__file__).resolve().parents[1]

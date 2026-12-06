@@ -1,4 +1,4 @@
-from nav_ai.entrypoint_bodies import discover_entrypoint_bodies
+from nav_ai.analysis.entrypoint_bodies import discover_entrypoint_bodies
 
 
 def test_extracts_individual_page_action_and_trigger_bodies(tmp_path):

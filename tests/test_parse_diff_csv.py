@@ -1,7 +1,7 @@
 """Regression tests for CSV v3 support in parse_diff()."""
 import os, tempfile, csv
 from pathlib import Path
-from nav_ai.depgraph import parse_diff
+from nav_ai.analysis.depgraph import parse_diff
 
 
 def _write_csv(tmpdir, name, rows, header):

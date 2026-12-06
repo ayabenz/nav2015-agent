@@ -108,7 +108,7 @@ def test_parser_version_change_invalidates_incremental_cache(tmp_path, monkeypat
 def test_zip_objects_keep_individual_hash_and_member_hash(tmp_path):
     import hashlib
     import zipfile
-    from nav_ai.parser import parse_zip
+    from nav_ai.analysis.parser import parse_zip
 
     archive = tmp_path / "objects.zip"
     payload = (

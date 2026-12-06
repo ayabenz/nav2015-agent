@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai.entrypoint_extended import discover_extended_entrypoints
+from nav_ai.analysis.entrypoint_extended import discover_extended_entrypoints
 
 
 def _graph():
@@ -95,7 +95,7 @@ def test_extracts_individual_table_field_onvalidate(tmp_path):
 
 
 def test_maps_job_queue_configuration_snapshot_without_claiming_execution():
-    from nav_ai.entrypoint_extended import map_job_queue_snapshot
+    from nav_ai.analysis.entrypoint_extended import map_job_queue_snapshot
 
     result = map_job_queue_snapshot({
         "snapshot_at": "2026-11-27T10:00:00+07:00",

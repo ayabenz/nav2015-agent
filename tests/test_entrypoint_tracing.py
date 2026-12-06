@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai.entrypoint_tracing import trace_entrypoint_graph
+from nav_ai.analysis.entrypoint_tracing import trace_entrypoint_graph
 
 
 def _graph():

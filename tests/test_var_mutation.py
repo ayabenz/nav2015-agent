@@ -1,4 +1,4 @@
-from nav_ai.var_mutation import analyze_var_parameter_mutations
+from nav_ai.analysis.var_mutation import analyze_var_parameter_mutations
 
 CALLEE = """OBJECT Codeunit 50107 Mutator
 {

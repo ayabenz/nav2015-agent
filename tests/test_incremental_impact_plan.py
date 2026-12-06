@@ -4,7 +4,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from nav_ai.incremental import build_incremental_impact_plan
+from nav_ai.analysis.incremental import build_incremental_impact_plan
 
 
 def _manifest(path: Path, *, parser_version: str = "p1", schema_version: str = "2.0", added=(), changed=(), removed=()):
@@ -157,7 +157,7 @@ def test_incremental_plan_matches_dependency_nodes_case_insensitively(tmp_path):
 
 
 def test_candidate_mapping_uses_current_and_previous_catalog_dependencies():
-    from nav_ai.incremental import map_affected_candidates
+    from nav_ai.analysis.incremental import map_affected_candidates
 
     plan = {
         "requires_full_analysis": False,
@@ -233,7 +233,7 @@ def test_candidate_mapping_uses_current_and_previous_catalog_dependencies():
 
 
 def test_candidate_mapping_requires_previous_catalog_for_changed_or_removed_objects():
-    from nav_ai.incremental import map_affected_candidates
+    from nav_ai.analysis.incremental import map_affected_candidates
 
     plan = {
         "requires_full_analysis": False,
@@ -252,7 +252,7 @@ def test_candidate_mapping_requires_previous_catalog_for_changed_or_removed_obje
 
 
 def test_candidate_mapping_uses_current_catalog_for_added_objects():
-    from nav_ai.incremental import map_affected_candidates
+    from nav_ai.analysis.incremental import map_affected_candidates
 
     plan = {
         "requires_full_analysis": False,

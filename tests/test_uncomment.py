@@ -1,5 +1,5 @@
 """Regression tests for uncomment() string masking in depgraph.py."""
-from nav_ai.depgraph import uncomment
+from nav_ai.analysis.depgraph import uncomment
 
 
 def test_uncomment_removes_plain_line_comment():

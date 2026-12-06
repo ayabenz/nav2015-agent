@@ -1,7 +1,7 @@
 """Regression tests for NAV procedure extraction across indentation styles."""
 
 from nav_ai import semantic_diff
-from nav_ai.depgraph import split_procs
+from nav_ai.analysis.depgraph import split_procs
 
 
 OBJECT = '''OBJECT Codeunit 9180 "Procedure Parser Fixture"

@@ -1,6 +1,6 @@
-from nav_ai.control_flow import analyze_control_flow
-from nav_ai.filter_value_resolution import analyze_record_filter_value_flow
-from nav_ai.semantic_conditions import parse_record_variables, parse_table_metadata
+from nav_ai.analysis.control_flow import analyze_control_flow
+from nav_ai.analysis.filter_value_resolution import analyze_record_filter_value_flow
+from nav_ai.analysis.semantic_conditions import parse_record_variables, parse_table_metadata
 
 
 TABLE = """OBJECT Table 50063 Stocktake Rule

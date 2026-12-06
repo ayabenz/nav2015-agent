@@ -1,5 +1,5 @@
 """Regression tests: procedure names inside C/AL strings are not calls."""
-from nav_ai.depgraph import Index, scan
+from nav_ai.analysis.depgraph import Index, scan
 
 
 def _codeunit():

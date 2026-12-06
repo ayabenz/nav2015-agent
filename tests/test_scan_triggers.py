@@ -1,5 +1,5 @@
 """Regression tests for object-level trigger code scanning in scan()."""
-from nav_ai.depgraph import scan, Index
+from nav_ai.analysis.depgraph import scan, Index
 
 
 def _make_index(objects):

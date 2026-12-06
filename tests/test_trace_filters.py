@@ -1,8 +1,8 @@
-from nav_ai.trace_filters import analyze_trace_filter_edges
+from nav_ai.analysis.trace_filters import analyze_trace_filter_edges
 
 
 def _source(text, path):
-    from nav_ai.parser import parse_nav_text
+    from nav_ai.analysis.parser import parse_nav_text
 
     parsed = parse_nav_text(text, path)
     return {

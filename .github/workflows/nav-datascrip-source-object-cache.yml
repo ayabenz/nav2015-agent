@@ -38,19 +38,20 @@ jobs:
         with:
           build-on-miss: "true"
 
-      - name: Dispatch incremental analysis after cache is ready
+      - name: Dispatch incremental analysis only when NAV Test is not required
         if: success() && github.ref == 'refs/heads/datascrip'
         uses: actions/github-script@v9
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "nav-incremental-analysis.yml",
-              ref: "datascrip",
-              inputs: { mode: "incremental" }
-            });
-            core.notice("Dispatched incremental analysis after the source-object cache was built or verified.");
+            if (context.eventName === 'push') {
+              const before = context.payload.before;
+              if (!before || /^0+$/.test(before)) throw new Error('Cannot establish previous commit; refusing to bypass NAV Test.');
+              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: before, head: context.sha });
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              if (codeChanged) { core.notice('Code changed in this push; NAV Agent Tests will dispatch Incremental Analysis after passing.'); return; }
+            }
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip', inputs: { mode: 'incremental' } });
+            core.notice('Dispatched Incremental Analysis after source-object cache readiness.');
 
       - name: Publish cache summary
         if: always()

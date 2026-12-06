@@ -166,18 +166,53 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+            // Candidate artifacts are produced by this workflow. Do not scan the
+            // repository-wide artifact collection: it grows without bound and can
+            // require hundreds of pages, making discovery vulnerable to transient
+            // GitHub API failures unrelated to this inventory.
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
               owner: context.repo.owner,
               repo: context.repo.repo,
+              workflow_id: "datascrip-candidate-inventory-hardened.yml",
+              branch: "datascrip",
               per_page: 100
             });
-            const candidates = artifacts
-              .filter(a => !a.expired && (
-                a.name.startsWith("candidate-result-") ||
-                a.name.startsWith("candidate-manifest-")
-              ))
-              .map(a => ({id: a.id, name: a.name, size_in_bytes: a.size_in_bytes, created_at: a.created_at}))
-              .sort((a, b) => b.created_at.localeCompare(a.created_at));
+            const candidates = [];
+            const retryable = new Set([408, 425, 429, 500, 502, 503, 504]);
+            for (const run of runs) {
+              let artifacts = null;
+              for (let attempt = 1; attempt <= 6; attempt++) {
+                try {
+                  artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    run_id: run.id,
+                    per_page: 100
+                  });
+                  break;
+                } catch (error) {
+                  const status = error.status || error.response?.status;
+                  if (!retryable.has(status) || attempt === 6) throw error;
+                  const delay = Math.min(30_000, 1_000 * (2 ** (attempt - 1)));
+                  core.warning(`Artifact discovery for run ${run.id} failed with HTTP ${status}; retry ${attempt}/5 in ${delay}ms.`);
+                  await new Promise(resolve => setTimeout(resolve, delay));
+                }
+              }
+              for (const artifact of artifacts || []) {
+                if (!artifact.expired && (
+                  artifact.name.startsWith("candidate-result-") ||
+                  artifact.name.startsWith("candidate-manifest-")
+                )) {
+                  candidates.push({
+                    id: artifact.id,
+                    name: artifact.name,
+                    size_in_bytes: artifact.size_in_bytes,
+                    created_at: artifact.created_at
+                  });
+                }
+              }
+            }
+            candidates.sort((a, b) => b.created_at.localeCompare(a.created_at));
             const fs = require("node:fs");
             fs.writeFileSync("existing_candidate_artifacts.json", JSON.stringify(candidates));
             core.notice(`Found ${candidates.filter(a => a.name.startsWith("candidate-manifest-")).length} reusable manifests and ${candidates.filter(a => a.name.startsWith("candidate-result-")).length} candidate ZIP artifacts; index written to existing_candidate_artifacts.json.`);

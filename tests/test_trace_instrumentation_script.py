@@ -12,7 +12,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 
 class TraceInstrumentationScriptTests(unittest.TestCase):
-    def test_instruments_analysis_implementation_not_compatibility_wrapper(self) -> None:
+    def test_instruments_analysis_implementation_without_legacy_shim(self) -> None:
         script = REPOSITORY_ROOT / "scripts" / "apply_trace_instrumentation.py"
         implementation = (
             REPOSITORY_ROOT
@@ -21,18 +21,12 @@ class TraceInstrumentationScriptTests(unittest.TestCase):
             / "analysis"
             / "source_discovery.py"
         )
-        wrapper = REPOSITORY_ROOT / "src" / "nav_ai" / "source_discovery.py"
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             target = root / "src" / "nav_ai" / "analysis" / "source_discovery.py"
             target.parent.mkdir(parents=True)
             shutil.copy2(implementation, target)
-
-            wrapper_target = root / "src" / "nav_ai" / "source_discovery.py"
-            wrapper_target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(wrapper, wrapper_target)
-            original_wrapper = wrapper_target.read_text(encoding="utf-8")
 
             copied_script = root / "scripts" / "apply_trace_instrumentation.py"
             copied_script.parent.mkdir(parents=True)
@@ -51,10 +45,7 @@ class TraceInstrumentationScriptTests(unittest.TestCase):
             self.assertIn("CALL GRAPH NODE START:", instrumented)
             self.assertIn("CALL GRAPH BFS COMPLETE:", instrumented)
             self.assertIn("PHASE START: source catalog", instrumented)
-            self.assertEqual(
-                wrapper_target.read_text(encoding="utf-8"),
-                original_wrapper,
-            )
+            self.assertFalse((root / "src" / "nav_ai" / "source_discovery.py").exists())
 
     def test_reports_missing_or_changed_anchors_without_partial_write(self) -> None:
         script = REPOSITORY_ROOT / "scripts" / "apply_trace_instrumentation.py"

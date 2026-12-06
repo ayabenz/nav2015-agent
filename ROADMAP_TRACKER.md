@@ -126,6 +126,8 @@ Implementation order:
 
 **Phase 1 exit criteria:** a deployed HTTPS MCP endpoint can be securely connected by at least one external MCP-compatible client and invoke the existing NAV tools, including Candidate Result reads, with evidence and provenance preserved. Local STDIO remains functional. This phase does not include a full platform/dashboard deployment or moving heavy NAV analysis execution into Vercel functions.
 
+**Implementation update — 2026-12-06:** the first implementation slice is committed on `datascrip`: authenticated stateless Streamable HTTP adapter (`src/nav_ai/mcp_http.py`), Vercel ASGI entrypoint (`api/index.py`), Vercel function configuration and bundled Candidate Result/source data paths, MCP SDK optional package extra, and setup documentation. Added HTTP tests for fail-closed configuration, bearer-token rejection, initialization, and tool discovery. NAV Agent Tests run [#1373](https://github.com/ayabenz/nav2015-agent/actions/runs/47642973984) completed the pytest step successfully. Preview deployment, external-client smoke test, and production promotion remain pending; do not mark Phase 1 complete yet.
+
 #### Full Nav2015 Agents platform deployment — Vercel (deployment scope: Phase 2)
 
 **Dependency:** begin after Phase 1 remote MCP is deployed and its security, transport, and external-client acceptance criteria pass.

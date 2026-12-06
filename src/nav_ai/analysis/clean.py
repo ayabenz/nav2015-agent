@@ -5,8 +5,8 @@ Hapus output dari nav-ai ingest, nav-search, nav-diff, nav-audit, dan nav-depgra
 sambil melestarikan file sumber, konfigurasi, dan data input asli.
 
 Usage:
-    python -m nav_ai.analysis.clean              # Tampilkan daftar yang akan dihapus (dry-run)
-    python -m nav_ai.analysis.clean --execute    # Hapus sebenarnya
+    python -m nav_ai.clean              # Tampilkan daftar yang akan dihapus (dry-run)
+    python -m nav_ai.clean --execute    # Hapus sebenarnya
 """
 
 from __future__ import annotations

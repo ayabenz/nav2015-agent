@@ -22,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      MCP_URL: \${{ inputs.mcp_url }}
-      NAV_MCP_BEARER_TOKEN: \${{ secrets.NAV_MCP_BEARER_TOKEN }}
-      VERCEL_AUTOMATION_BYPASS_SECRET: \${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      MCP_URL: ${{ inputs.mcp_url }}
+      NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
       MCP_REPORT_PATH: hasil_curl.txt
     steps:
       - name: Checkout datascrip
@@ -52,7 +52,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nav-remote-mcp-smoke-test-\${{ github.run_id }}
+          name: nav-remote-mcp-smoke-test-${{ github.run_id }}
           path: hasil_curl.txt
           if-no-files-found: warn
           retention-days: 14

@@ -78,9 +78,9 @@ jobs:
           echo "source_fingerprint=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
           echo "Incremental source fingerprint: $SOURCE_FINGERPRINT"
-      - name: Verify computed Global Analysis source fingerprint
+      - name: Verify computed Global Analysis fingerprint
         env:
-          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.source_fingerprint }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
         run: python scripts/verify_inventory_fingerprint.py --expected "$EXPECTED_GLOBAL_FINGERPRINT"
       - uses: actions/setup-python@v7
         with:
@@ -104,7 +104,7 @@ jobs:
       - name: Validate Incremental Analysis outputs for current fingerprint
         if: steps.index_cache.outputs.cache-hit != ''
         env:
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.source_fingerprint }}
         run: |
           python - <<'PY'
           import hashlib, json, os, sqlite3

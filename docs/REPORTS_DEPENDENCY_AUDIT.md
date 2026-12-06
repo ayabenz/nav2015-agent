@@ -223,7 +223,21 @@ Base64 retrieval and ZIP central-directory parsing are now available for selecte
 | `reports/datascrip/sales/sales.zip` | 12 members: eight NAV object exports (`Codeunit_12.txt`, `Codeunit_80.txt`, `Page_42.txt`, `Table_17.txt`, `Table_21.txt`, `Table_32.txt`, `Table_36.txt`, `Table_37.txt`) and four sales CSVs (`sales_edges.csv`, `sales_objects.csv`, `sales_procedures.csv`, `sales_table_usage.csv`) | The same named source/CSV files are also tracked loose in `reports/datascrip/sales/`. This is a bundled copy of the sales evidence family; no evidence yet proves the archive is unused or safe to remove. Historical path commit: `9657b85eaf` (2026-11-25, “test trace sales posting”) | KEEP pending consumer and distribution review |
 | `reports/datascrip/business_process/cohorts/custom_wave_004.zip` | 12 members: five Markdown object traces, five JSON trace payloads, the cohort README, and the top-level cohort directory entry | `cohorts/README.md` states that full JSON trace payloads are retained inside each cohort ZIP so Markdown reports remain navigable. This is an intentional content split, not a redundant archive. | KEEP — required cohort evidence bundle |
 
-The cohort README documents all five custom waves and states that the full JSON trace payloads are retained inside each ZIP. Only Wave 004's archive member list was directly inspected; the other four cohort archives and the 59 remaining ZIPs have not had their member lists/content inspected. The 65-file inventory label therefore remains conservative.
+The cohort README documents 24 static process traces across five waves and states that the full JSON trace payloads are retained inside each ZIP. Member lists were directly inspected for Waves 001 (10 entries: four Markdown traces, four JSON payloads, README and directory entry), 002 (12 entries: five Markdown traces, five JSON payloads, README and directory entry), and 004 (12 entries with the same five-Markdown/five-JSON structure). Waves 003 and 005 could not be fully retrieved because the binary responses were truncated. The runtime-validation ZIP was also not inspectable through the current response limit. In total, four of the 65 ZIPs (sales plus three cohort archives) had their central directories inspected; 61 still need member-level inspection. No archive payload was decompressed in this pass.
+
+The 30 loose Markdown files under `cohorts/` (24 object traces, five wave READMEs and the cohort index README) are human-readable static evidence and navigation surfaces. The JSON payloads in the ZIPs preserve detailed trace data; they are complementary, not interchangeable copies. Those 30 Markdown files are now labelled `KEEP_SOURCE_EVIDENCE` in the inventory.
+
+### Candidate-result producer/consumer contract confirmed from source
+
+The batch artifact family has a concrete producer and reader chain:
+
+- `scripts/run_candidate_inventory_shard.py` validates `candidate_progress.json`, `process_inventory.json`, and `process_inventory.md`; it writes object-level Markdown/JSON trace reports, compacts the process inventory, and packages the output directory into a candidate ZIP.
+- `scripts/workflows/merge_candidate_results.py` reads either candidate ZIPs or candidate-result directories. For ZIP input it validates the process inventory, progress and optional candidate metadata, then copies the candidate Markdown report into the durable `business_process/candidates/` registry. It does not extract the entire ZIP.
+- `scripts/workflows/build_candidate_inventory_summary.py` reads `process_inventory.json` and detailed `objects/<candidate>.json` trace payloads from candidate ZIPs, and validates candidate coverage against the Global Analysis catalog and candidate manifest.
+
+This confirms that candidate ZIPs are not disposable packaging: the merge and summary workflows read their contents. It does not prove that every loose batch-sidecar Markdown file has an independent runtime reader. The remaining 53 loose files under `batches/` stay pending per-file retention/reader review.
+
+The 65-file inventory label remains `KEEP_PENDING_BINARY_INSPECTION`: central-directory inspection alone is not a full archive-content, checksum, or duplicate analysis.
 
 ### Workbook package inspection (partial)
 
@@ -267,8 +281,8 @@ The CSV now includes an `interim_disposition` column for all 1,273 tracked repor
 | Interim disposition | Files | Meaning |
 |---|---:|---|
 | KEEP_WORKFLOW_ARTIFACT_PENDING_REVIEW | 809 | Business-process workflow outputs/evidence; retain while consumer and retention mapping is completed |
-| KEEP_SOURCE_EVIDENCE | 302 | Exported NAV objects and domain analysis evidence; retain as source snapshots |
-| KEEP_PENDING_ARCHIVE_INSPECTION | 83 | Non-ZIP batch/cohort contents; inspect provenance, manifests and retention before cleanup |
+| KEEP_SOURCE_EVIDENCE | 332 | Exported NAV objects and domain analysis evidence; retain as source snapshots |
+| KEEP_PENDING_ARCHIVE_INSPECTION | 53 | Non-ZIP batch/cohort contents; inspect provenance, manifests and retention before cleanup |
 | KEEP_PENDING_BINARY_INSPECTION | 65 | ZIP archives; member lists, duplicate contents and checksums not yet inspected |
 | KEEP_VALIDATION_EVIDENCE | 8 | Runtime validation reports; preserve workflow evidence |
 | KEEP_PENDING_WORKBOOK_INSPECTION | 4 | XLSX reports; inspect workbook sheets, formulas, hyperlinks and metadata before disposition |

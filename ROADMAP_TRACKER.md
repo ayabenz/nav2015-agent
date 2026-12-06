@@ -126,6 +126,22 @@ Implementation order:
 
 **Phase 1 exit criteria:** a deployed HTTPS MCP endpoint can be securely connected by at least one external MCP-compatible client and invoke the existing NAV tools, including Candidate Result reads, with evidence and provenance preserved. Local STDIO remains functional. This phase does not include a full platform/dashboard deployment or moving heavy NAV analysis execution into Vercel functions.
 
+#### Full Nav2015 Agents platform deployment — Vercel (deployment scope: Phase 2)
+
+**Dependency:** begin after Phase 1 remote MCP is deployed and its security, transport, and external-client acceptance criteria pass.
+
+- [ ] Define the target platform topology for dashboard/UI, remote MCP, Agent Core, session/conversation services, and data access.
+- [ ] Decide which components are suitable for Vercel Functions and which require a persistent or background compute service for long-running NAV analysis.
+- [ ] Add durable session/conversation storage and a deployment-safe data layer for Candidate Registry, reports, and source artifacts.
+- [ ] Implement centralized authentication, authorization, user/session isolation, secrets management, and audit logging across platform components.
+- [ ] Add asynchronous job orchestration and status/result retrieval for workloads that exceed serverless execution limits.
+- [ ] Deploy the platform UI/dashboard and connect it to the remote MCP and Agent Core APIs.
+- [ ] Add end-to-end tests covering UI → Agent Core → specialist agents → MCP tools/data, including failure recovery and access-control boundaries.
+- [ ] Establish observability, health checks, usage limits, backup/recovery, deployment rollback, and environment separation.
+- [ ] Run staging acceptance tests and promote to production only after security, reliability, and functional gates pass.
+
+**Phase 2 exit criteria:** the complete Nav2015 Agents platform is accessible through its deployed UI/API, with durable state, secure multi-user boundaries, observable agent execution, and a documented operational/recovery process. Heavy analysis execution must use an execution environment appropriate to its runtime rather than being forced into short-lived serverless functions.
+
 ### Stage 5 — NAV knowledge intelligence
 **Status: PLANNED — build incrementally on real user questions.**
 

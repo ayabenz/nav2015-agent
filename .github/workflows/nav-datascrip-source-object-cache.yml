@@ -9,11 +9,14 @@ on:
       - data/input/original/original.zip
   workflow_dispatch:
     inputs:
-      tests_passed:
-        description: "Set true only when dispatched after NAV Agent Tests succeeds"
+      nav_test_run_id:
+        description: "Successful NAV Agent Tests run ID (required for manual dispatch or code changes)"
         required: false
-        type: boolean
-        default: false
+        type: string
+      expected_commit_sha:
+        description: "Commit SHA covered by NAV Agent Tests"
+        required: false
+        type: string
 permissions:
   contents: read
   actions: write
@@ -73,22 +76,43 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Dispatch incremental analysis only when NAV Test is not required
+      - name: Dispatch Incremental Analysis with exact Source Cache and NAV Test attestations
         if: success() && github.ref == 'refs/heads/datascrip'
         uses: actions/github-script@v9
+        env:
+          NAV_TEST_RUN_ID: ${{ inputs.nav_test_run_id }}
+          EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
         with:
           script: |
+            const testRunId = process.env.NAV_TEST_RUN_ID;
+            const expectedSha = process.env.EXPECTED_COMMIT_SHA || context.sha;
+            let codeChanged = false;
             if (context.eventName === 'push') {
               const before = context.payload.before;
               if (!before || /^0+$/.test(before)) throw new Error('Cannot establish previous commit; refusing to bypass NAV Test.');
               const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: before, head: context.sha });
-            if ((comparison.data.files || []).length >= 300) throw new Error('Push diff is truncated; refusing to bypass NAV Test gate.');
-              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || file.filename.startsWith('.github/actions/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
-              if (codeChanged && '${{ inputs.tests_passed }}' !== 'true') { core.notice('Code changed in this push; skipping Incremental Analysis until NAV Agent Tests passes and dispatches this workflow with tests_passed=true.'); return; }
-              if (codeChanged) core.notice('NAV Agent Tests passed; proceeding to Incremental Analysis after source cache readiness.');
+              if ((comparison.data.files || []).length >= 300) throw new Error('Push diff is truncated; refusing to bypass NAV Test gate.');
+              codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('tests/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || file.filename.startsWith('.github/actions/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              if (codeChanged && !testRunId) {
+                core.notice('Code changed in this push; waiting for NAV Agent Tests to dispatch Source Cache with a successful run ID.');
+                return;
+              }
             }
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip', inputs: { mode: 'incremental' } });
-            core.notice('Dispatched Incremental Analysis after source-object cache readiness.');
+            if (context.eventName === 'workflow_dispatch' || testRunId) {
+              if (!testRunId || expectedSha !== context.sha) throw new Error('Manual/code-change Source Cache requires a NAV Test run ID for this exact commit.');
+              const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: Number(testRunId) });
+              const run = response.data;
+              if (run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/python-tests.yml' || run.head_branch !== 'datascrip' || run.head_sha !== expectedSha) {
+                throw new Error('NAV Agent Tests attestation is missing, unsuccessful, or for a different commit.');
+              }
+              core.notice('Verified NAV Agent Tests run ' + run.id + ' for ' + expectedSha + '.');
+            }
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip',
+              inputs: { mode: 'incremental', source_cache_run_id: String(context.runId), expected_commit_sha: context.sha }
+            });
+            core.notice('Dispatched Incremental Analysis with exact Source Cache run ' + context.runId + '.');
 
       - name: Publish cache summary
         if: always()

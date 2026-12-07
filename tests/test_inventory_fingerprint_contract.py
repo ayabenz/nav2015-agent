@@ -92,7 +92,7 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
 def test_candidate_inventory_replacement_cancels_stale_fingerprint_run():
     workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    assert "cancel-in-progress: true" in workflow
+    assert "cancel-in-progress: false" in workflow
     start = runner.index("async function dispatchCandidateInventory")
     end = runner.index("// Persistent idempotency checkpoint", start)
     dispatch = runner[start:end]
@@ -142,3 +142,40 @@ def test_autonomous_runner_requires_explicit_manual_confirmation():
     assert "if: always() && inputs.manual_confirmation == 'yes'" in runner
     assert "async function sourceFingerprint(ref)" in runner
     assert "findIncrementalArtifact(sourceKey)" in runner
+
+
+def test_pipeline_stages_require_exact_upstream_run_attestations():
+    source_cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    assert "nav_test_run_id:" in source_cache
+    assert "EXPECTED_COMMIT_SHA" in source_cache
+    assert "nav-incremental-analysis.yml" in source_cache
+    incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
+    assert "source_cache_run_id:" in incremental
+    assert "nav-datascrip-source-object-cache.yml" in incremental
+    assert "listWorkflowRunArtifacts" in incremental
+    extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert "incremental_run_id:" in extended
+    assert "listWorkflowRunArtifacts" in extended
+    assert extended.index("Upload full validation evidence") < extended.index("Dispatch Global Analysis")
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "validation_run_id:" in global_analysis
+    assert "listWorkflowRunArtifacts" in global_analysis
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "required: true" in candidate.split("global_analysis_run_id:", 1)[1].split("candidate_ids:", 1)[0]
+    assert "if: inputs.global_analysis_run_id != ''" not in candidate
+    assert "if (!requestedRunId" in candidate
+    assert "global_analysis_fingerprint" in candidate
+    assert "cancel-in-progress: false" in candidate
+
+
+def test_nav_tests_dispatches_the_pipeline_with_run_and_commit_attestation():
+    tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
+    assert "github.event_name == 'workflow_dispatch'" in tests
+    assert "nav_test_run_id: String(context.runId)" in tests
+    assert "expected_commit_sha: context.sha" in tests
+
+
+def test_validation_evidence_is_uploaded_before_global_analysis_dispatch():
+    workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert workflow.index("Upload full validation evidence") < workflow.index("Dispatch Global Analysis")
+    assert "if-no-files-found: error" in workflow

@@ -5,11 +5,11 @@ on:
     inputs:
       incremental_run_id:
         description: "Successful Incremental Analysis run ID required for this validation"
-        required: false
+        required: true
         type: string
       expected_commit_sha:
         description: "Commit SHA analyzed by Incremental Analysis"
-        required: false
+        required: true
         type: string
 
 permissions:
@@ -38,24 +38,23 @@ jobs:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
         with:
           script: |
-            const expectedSha = process.env.EXPECTED_COMMIT_SHA || context.sha;
-            if (expectedSha !== context.sha) throw new Error('Extended Validation commit differs from Incremental Analysis attestation.');
-            let run = null;
-            if (process.env.INCREMENTAL_RUN_ID) {
-              const deadline = Date.now() + 12 * 60 * 1000;
-              while (Date.now() < deadline) {
-                const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: Number(process.env.INCREMENTAL_RUN_ID) });
-                run = response.data;
-                if (run.status === 'completed') break;
-                await new Promise(resolve => setTimeout(resolve, 5000));
-              }
-            } else {
-              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, { owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-incremental-analysis.yml', branch: 'datascrip', status: 'success', per_page: 100 });
-              run = runs.find(item => item.head_sha === expectedSha && item.conclusion === 'success');
+            const expectedSha = process.env.EXPECTED_COMMIT_SHA;
+            const runId = Number(process.env.INCREMENTAL_RUN_ID);
+            if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
+              throw new Error('Extended Validation requires an Incremental Analysis run ID and exact commit SHA.');
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.path !== '.github/workflows/nav-incremental-analysis.yml') throw new Error('No successful Incremental Analysis attestation for exact commit ' + expectedSha + '.');
+            const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+            const run = response.data;
+            if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-incremental-analysis.yml') {
+              throw new Error('Incremental Analysis run is not successful or does not match this commit.');
+            }
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
+            const expectedName = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
+            if (!artifacts.some(item => !item.expired && item.name === expectedName)) {
+              throw new Error('The exact Incremental Analysis run has no matching analysis-index artifact: ' + expectedName);
+            }
             core.setOutput('run_id', String(run.id));
-            core.notice('Verified Incremental Analysis run ' + run.id + ' for ' + expectedSha + '.');
+            core.notice('Verified Incremental Analysis run ' + run.id + ' and index artifact for ' + expectedSha + '.');
       - name: Require NAV Test success for source-code changes
         uses: actions/github-script@v9
         with:
@@ -269,6 +268,17 @@ jobs:
             echo "Validation summary was not generated." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Upload full validation evidence
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-extended-entrypoint-runtime-validation
+          path: |
+            reports/datascrip/runtime_validation/extended_entrypoints/
+            reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Dispatch Global Analysis with validation attestation
         if: success()
         uses: actions/github-script@v9
@@ -280,14 +290,3 @@ jobs:
               inputs: { validation_run_id: String(context.runId), expected_commit_sha: context.sha }
             });
             core.notice('Extended Validation passed; dispatched Global Analysis with exact run and commit attestation.');
-
-      - name: Upload full validation evidence
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: nav-extended-entrypoint-runtime-validation
-          path: |
-            reports/datascrip/runtime_validation/extended_entrypoints/
-            reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
-          if-no-files-found: warn
-          retention-days: 30

@@ -8,6 +8,12 @@ on:
       - data/input/datascrip/datascrip.zip
       - data/input/original/original.zip
   workflow_dispatch:
+    inputs:
+      tests_passed:
+        description: "Set true only when dispatched after NAV Agent Tests succeeds"
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: write
@@ -77,8 +83,9 @@ jobs:
               if (!before || /^0+$/.test(before)) throw new Error('Cannot establish previous commit; refusing to bypass NAV Test.');
               const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: before, head: context.sha });
             if ((comparison.data.files || []).length >= 300) throw new Error('Push diff is truncated; refusing to bypass NAV Test gate.');
-              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
-              if (codeChanged) { core.notice('Code changed in this push; NAV Agent Tests will dispatch Incremental Analysis after passing.'); return; }
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || file.filename.startsWith('.github/actions/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              if (codeChanged && '${{ inputs.tests_passed }}' !== 'true') { core.notice('Code changed in this push; skipping Incremental Analysis until NAV Agent Tests passes and dispatches this workflow with tests_passed=true.'); return; }
+              if (codeChanged) core.notice('NAV Agent Tests passed; proceeding to Incremental Analysis after source cache readiness.');
             }
             await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip', inputs: { mode: 'incremental' } });
             core.notice('Dispatched Incremental Analysis after source-object cache readiness.');

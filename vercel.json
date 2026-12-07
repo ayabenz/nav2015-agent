@@ -8,5 +8,5 @@
     }
   },
   "installCommand": "pip install --no-deps -e . && pip install 'mcp==2.3.0'",
-  "buildCommand": "python -u scripts/tests/nav_source_object_cache.py build --source data/input/datascrip/datascrip.zip --cache-dir /tmp/nav-source-objects --expected-source-sha256 $(sha256sum data/input/datascrip/datascrip.zip | cut -d ' ' -f 1) --source-commit-sha ${VERCEL_GIT_COMMIT_SHA:-} && python -u scripts/package_nav_source_bundle.py --source-zip data/input/datascrip/datascrip.zip --cache-dir /tmp/nav-source-objects --output-zip data/input/datascrip/nav2015-source-bundle.zip --source-commit-sha ${VERCEL_GIT_COMMIT_SHA:-}"
+  "buildCommand": "python -u scripts/build_vercel_source_bundle.py"
 }

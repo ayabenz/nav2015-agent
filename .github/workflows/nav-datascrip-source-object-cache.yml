@@ -17,6 +17,7 @@ on:
       - vercel.json
       - .python-version
       - tests/test_package_nav_source_bundle.py
+      - .github/actions/restore-nav-source-object-cache/action.yml
       - .github/workflows/nav-datascrip-source-object-cache.yml
   workflow_dispatch:
 permissions:

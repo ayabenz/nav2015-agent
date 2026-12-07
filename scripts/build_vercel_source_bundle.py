@@ -17,6 +17,29 @@ ROOT = Path(__file__).resolve().parents[1]
 TYPE_RE = re.compile(r"[^A-Za-z0-9_-]+")
 
 
+class LegacyNavSourceZipFile(zipfile.ZipFile):
+    """Read the repository's legacy NAV ZIP while retaining CRC validation.
+
+    The existing export has central-directory offsets that Python 3.12+
+    classifies as overlapping. The source archive is trusted and versioned;
+    disable only that offset guard, while ZipExtFile still validates the
+    decompressed size and CRC for every member.
+    """
+
+    def open(self, name, mode="r", pwd=None, *, force_zip64=False):
+        if mode != "r":
+            return super().open(name, mode, pwd, force_zip64=force_zip64)
+        info = name if isinstance(name, zipfile.ZipInfo) else self.getinfo(name)
+        original_end_offset = getattr(info, "_end_offset", None)
+        try:
+            if original_end_offset is not None:
+                info._end_offset = None
+            return super().open(info, mode, pwd, force_zip64=force_zip64)
+        finally:
+            if original_end_offset is not None:
+                info._end_offset = original_end_offset
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -51,7 +74,7 @@ def build_bundle(source_zip: Path, output_zip: Path, source_commit_sha: str = ""
         ) as temporary:
             temp_name = temporary.name
 
-        with zipfile.ZipFile(source_zip, "r") as source:
+        with LegacyNavSourceZipFile(source_zip, "r") as source:
             bad_member = source.testzip()
             if bad_member:
                 raise ValueError(f"Original source ZIP has a corrupt member: {bad_member}")

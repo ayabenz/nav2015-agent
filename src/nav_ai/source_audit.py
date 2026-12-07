@@ -201,6 +201,10 @@ def _resolve_from_directory_cache(root: Path, target_kind: str, target_id: int):
     matches: list[dict[str, Any]] = []
     for manifest_path in sorted(root.rglob("manifest.json")):
         try:
+            # Other components may keep their own manifest files under data/input.
+            preview = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if preview.get("cache_kind") != "nav-source-object-snapshot":
+                continue
             stat = manifest_path.stat()
             manifest, records_by_identity = _load_directory_cache_index(
                 str(manifest_path.resolve()), stat.st_mtime_ns, stat.st_size

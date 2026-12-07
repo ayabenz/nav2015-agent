@@ -26,7 +26,8 @@ OBJECT Codeunit 80 Sales-Post
   {
     PROCEDURE Post()
     BEGIN
-      MESSAGE('posted');
+      MESSAGE('posted é');
+      EXIT(TRUE);
     END;
   }
 }
@@ -37,7 +38,7 @@ def test_builds_indexed_bundle_without_intermediate_object_cache(tmp_path):
     source_zip = tmp_path / "source.zip"
     output_zip = tmp_path / "nav2015-source-bundle.zip"
     with zipfile.ZipFile(source_zip, "w", zipfile.ZIP_DEFLATED) as source:
-        source.writestr("AllObjects.txt", "// NAV export\n" + _SOURCE)
+        source.writestr("AllObjects.txt", ("// NAV export\n" + _SOURCE).encode("cp1252"))
 
     result = build_bundle(source_zip, output_zip, "commit-123")
     assert result["object_count"] == 2
@@ -54,8 +55,10 @@ def test_builds_indexed_bundle_without_intermediate_object_cache(tmp_path):
         codeunit = records[("Codeunit", 80)]
         assert table["source_line"] == 2
         assert codeunit["source_line"] > table["source_line"]
+        assert codeunit["source_encoding"] == "cp1252"
+        assert codeunit["source_line_count"] > codeunit["source_line"]
         assert hashlib.sha256(bundle.read(table["path"])).hexdigest() == table["sha256"]
-        assert "MESSAGE('posted')" in bundle.read(codeunit["path"]).decode("utf-8")
+        assert "MESSAGE('posted é')" in bundle.read(codeunit["path"]).decode("utf-8")
         assert bundle.testzip() is None
 
 

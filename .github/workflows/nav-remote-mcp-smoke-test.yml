@@ -29,9 +29,8 @@ jobs:
     timeout-minutes: 20
     env:
       EXPECTED_DEPLOYMENT_SHA: ${{ github.sha }}
-      MCP_URL: ${{ inputs.mcp_url || 'https://datascrip-nav2015-agent.vercel.app/api' }}
+      MCP_URL: ${{ inputs.mcp_url }}
       NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
-      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
       MCP_REPORT_PATH: hasil_curl.txt
     steps:
       - name: Checkout smoke test script
@@ -47,11 +46,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$NAV_MCP_BEARER_TOKEN" ]]; then
-            echo "::error::Repository secret NAV_MCP_BEARER_TOKEN is missing."
-            exit 1
-          fi
-          if [[ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]]; then
-            echo "::error::Repository secret VERCEL_AUTOMATION_BYPASS_SECRET is missing."
+            echo "::error::NAV_MCP_BEARER_TOKEN secret is missing."
             exit 1
           fi
 

@@ -83,7 +83,12 @@ def build_bundle(source_zip: Path, output_zip: Path, source_commit_sha: str = ""
 
                 for member_index, info in enumerate(txt_members, start=1):
                     raw = source.read(info.filename)
-                    text = raw.decode("utf-8-sig", errors="replace")
+                    try:
+                        text = raw.decode("utf-8-sig")
+                        source_encoding = "utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8"
+                    except UnicodeDecodeError:
+                        text = raw.decode("cp1252")
+                        source_encoding = "cp1252"
                     normalized = text.replace("\r\n", "\n").replace("\r", "\n")
                     decoded_source_bytes += len(raw)
 
@@ -113,6 +118,8 @@ def build_bundle(source_zip: Path, output_zip: Path, source_commit_sha: str = ""
                             "path": relative.as_posix(),
                             "source_member": info.filename,
                             "source_line": normalized.count("\n", 0, match.start()) + 1,
+                            "source_line_count": normalized.count("\n") + 1,
+                            "source_encoding": source_encoding,
                             "size_bytes": len(payload),
                             "sha256": sha256_bytes(payload),
                         })

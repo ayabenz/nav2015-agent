@@ -147,7 +147,8 @@ def test_vercel_bundle_excludes_non_runtime_artifacts_only():
     assert config["installCommand"] == "pip install --no-deps -e . && pip install 'mcp==2.3.0'"
 
     assert "excludeFiles" in function
-    assert "includeFiles" not in function
+    assert function["includeFiles"] == "data/input/datascrip/nav2015-source-bundle.zip"
+    assert config["buildCommand"] == "python -u scripts/build_vercel_source_bundle.py"
     assert len(excluded) <= 256
     for pattern in (
         "tests",
@@ -163,6 +164,7 @@ def test_vercel_bundle_excludes_non_runtime_artifacts_only():
         "data/search/datascrip/search.db",
         "data/depgraph/datascrip/depgraph.db",
         "data/input/datascrip/datascrip.zip",
+        "data/input/datascrip/nav2015-source-bundle.zip",
         "reports/datascrip/business_process/candidate_manifest.json",
         "reports/datascrip/business_process/candidates/**",
     ):

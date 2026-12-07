@@ -83,14 +83,15 @@ jobs:
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}
           restore-keys: |
-            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-
+            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}-
 
       - name: Validate restored downstream indexes
         id: downstream_validation
         env:
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
           ANALYSIS_MODE: ${{ env.ANALYSIS_MODE }}
         run: |
           python - <<'PY'
@@ -107,9 +108,9 @@ jobs:
           if os.environ.get("ANALYSIS_MODE") != "full" and manifest_path.is_file():
               try:
                   manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-                  valid = manifest.get("schema_version") == 1 and manifest.get("company") == "datascrip" and manifest.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"]
+                  valid = manifest.get("schema_version") == 1 and manifest.get("company") == "datascrip" and manifest.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"] and manifest.get("analyzer_fingerprint") == os.environ["ANALYZER_FINGERPRINT"]
                   if not valid:
-                      reason = "source fingerprint or manifest schema mismatch"
+                      reason = "source/analyzer fingerprint or manifest schema mismatch"
                   for name, (path, required) in specs.items():
                       entry = manifest.get("artifacts", {}).get(name, {})
                       if not valid or not path.is_file() or not path.stat().st_size:
@@ -285,11 +286,13 @@ jobs:
         if: steps.downstream_validation.outputs.reuse != 'true'
         env:
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
         run: |
           python - <<'PY'
           import hashlib, json, os, sqlite3
           from pathlib import Path
           fingerprint = os.environ["SOURCE_FINGERPRINT"]
+          analyzer_fingerprint = os.environ["ANALYZER_FINGERPRINT"]
           specs = {
               "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
               "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
@@ -306,7 +309,7 @@ jobs:
                       raise SystemExit(f"Missing tables in {path}: {sorted(required - tables)}")
                   count = sum(db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in required)
               artifacts[name] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "source_fingerprint": fingerprint, "validated_tables": sorted(required), "row_count": count}
-          manifest = {"schema_version": 1, "company": "datascrip", "source_fingerprint": fingerprint, "artifacts": artifacts}
+          manifest = {"schema_version": 1, "company": "datascrip", "source_fingerprint": fingerprint, "analyzer_fingerprint": analyzer_fingerprint, "artifacts": artifacts}
           Path("data/analysis-index-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
           PY
@@ -323,7 +326,7 @@ jobs:
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}-${{ github.run_id }}
 
       - name: Upload fingerprinted analysis index artifact
         uses: actions/upload-artifact@v7

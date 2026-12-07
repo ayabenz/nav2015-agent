@@ -1,53 +1,77 @@
-"""Source-backed NAV object and procedure retrieval for MCP clients."""
+"""Memory-bounded, source-backed NAV object and procedure retrieval for MCP."""
 from __future__ import annotations
 
 import hashlib
+import re
 import zipfile
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
-from .analysis.parser import parse_nav_text, split_objects
+from .analysis.parser import parse_nav_text
 
 _MAX_SOURCE_CHARS = 16000
+_OBJECT_HEADER = re.compile(r"^\s*OBJECT\s+([A-Za-z][A-Za-z0-9]*)\s+(\d+)\b", re.IGNORECASE)
 
 
-def _decode(raw: bytes) -> tuple[str, str]:
+def _decode_line(raw_line: bytes, line_number: int, encoding: str | None) -> tuple[str, str | None]:
+    if encoding == "cp1252":
+        return raw_line.decode("cp1252", errors="replace"), encoding
+    codec = "utf-8-sig" if line_number == 1 else "utf-8"
     try:
-        return raw.decode("utf-8-sig"), "utf-8-sig"
+        decoded = raw_line.decode(codec)
+        if encoding is None and any(byte >= 128 for byte in raw_line):
+            encoding = "utf-8-sig" if codec == "utf-8-sig" else "utf-8"
+        return decoded, encoding
     except UnicodeDecodeError:
-        return raw.decode("cp1252", errors="replace"), "cp1252"
+        return raw_line.decode("cp1252", errors="replace"), "cp1252"
 
 
-@lru_cache(maxsize=8)
-def _source_candidates(root_text: str, stamp: tuple[tuple[str, int, int], ...]):
-    """Read source exports once per unchanged input tree."""
-    root = Path(root_text)
-    items: list[tuple[str, str, str, str]] = []
-    for path in sorted(root.rglob("*.txt")):
-        try:
-            raw = path.read_bytes()
-            text, encoding = _decode(raw)
-            items.append((path.relative_to(root).as_posix(), text,
-                          hashlib.sha256(raw).hexdigest(), encoding))
-        except (OSError, UnicodeError):
-            continue
-    for archive in sorted(root.rglob("*.zip")):
-        try:
-            with zipfile.ZipFile(archive) as zf:
-                for member in zf.namelist():
-                    if not member.casefold().endswith(".txt"):
-                        continue
-                    try:
-                        raw = zf.read(member)
-                        text, encoding = _decode(raw)
-                        items.append((archive.name + "!/" + member, text,
-                                      hashlib.sha256(raw).hexdigest(), encoding))
-                    except (KeyError, OSError, UnicodeError):
-                        continue
-        except (OSError, zipfile.BadZipFile):
-            continue
-    return tuple(items)
+def _scan_stream(stream: BinaryIO, source_name: str, target_kind: str, target_id: int):
+    """Stream one export, retaining only matching object blocks, never the full file."""
+    digest = hashlib.sha256()
+    line_number = 0
+    encoding: str | None = None
+    current_lines: list[str] | None = None
+    current_start = 0
+    found: list[dict[str, Any]] = []
+
+    for raw_line in stream:
+        digest.update(raw_line)
+        line_number += 1
+        line, encoding = _decode_line(raw_line, line_number, encoding)
+        header = _OBJECT_HEADER.match(line)
+        if header:
+            if current_lines is not None:
+                found.append({
+                    "object_text": "".join(current_lines),
+                    "object_line_start": current_start,
+                    "object_line_end": line_number - 1,
+                })
+                current_lines = None
+            if header.group(1).casefold() == target_kind and int(header.group(2)) == target_id:
+                current_lines = [line]
+                current_start = line_number
+        elif current_lines is not None:
+            current_lines.append(line)
+
+    if current_lines is not None:
+        found.append({
+            "object_text": "".join(current_lines),
+            "object_line_start": current_start,
+            "object_line_end": line_number,
+        })
+
+    file_hash = digest.hexdigest()
+    for item in found:
+        item.update({
+            "source_file": source_name,
+            "source_sha256": file_hash,
+            "source_encoding": encoding or "ascii",
+            "source_line_count": line_number,
+        })
+        item["parsed"] = parse_nav_text(item["object_text"], source_name)
+    return found
 
 
 def _tree_stamp(root: Path) -> tuple[tuple[str, int, int], ...]:
@@ -61,12 +85,10 @@ def _tree_stamp(root: Path) -> tuple[tuple[str, int, int], ...]:
     return tuple(stamp)
 
 
-def _load_source_tree(data_dir: Path, company: str):
+def _find_source_root(data_dir: Path, company: str) -> Path:
     for root in (data_dir / "input" / company, data_dir / company):
-        if root.is_dir():
-            items = _source_candidates(str(root.resolve()), _tree_stamp(root))
-            if items:
-                return root, items
+        if root.is_dir() and any(root.rglob("*.txt")) or root.is_dir() and any(root.rglob("*.zip")):
+            return root
     raise FileNotFoundError(f"No NAV source exports found for company '{company}'.")
 
 
@@ -76,35 +98,53 @@ def _identity(target: str) -> tuple[str, int, str | None]:
     return kind.casefold(), int(number), procedure.casefold() if dot else None
 
 
+@lru_cache(maxsize=32)
+def _resolve_cached(root_text: str, target_kind: str, target_id: int,
+                    stamp: tuple[tuple[str, int, int], ...]):
+    root = Path(root_text)
+    matches: list[dict[str, Any]] = []
+    for path in sorted(root.rglob("*.txt")):
+        try:
+            with path.open("rb") as stream:
+                matches.extend(_scan_stream(
+                    stream, path.relative_to(root).as_posix(), target_kind, target_id
+                ))
+        except OSError:
+            continue
+
+    for archive in sorted(root.rglob("*.zip")):
+        try:
+            with zipfile.ZipFile(archive) as zf:
+                for member in zf.namelist():
+                    if not member.casefold().endswith(".txt"):
+                        continue
+                    try:
+                        with zf.open(member) as stream:
+                            matches.extend(_scan_stream(
+                                stream, archive.name + "!/" + member, target_kind, target_id
+                            ))
+                    except (KeyError, OSError, RuntimeError):
+                        continue
+        except (OSError, zipfile.BadZipFile):
+            continue
+
+    if not matches:
+        raise FileNotFoundError(f"Source definition for {target_kind.title()} {target_id} was not found.")
+    unique_objects = {item["object_text"] for item in matches}
+    if len(unique_objects) > 1:
+        sources = ", ".join(item["source_file"] for item in matches)
+        raise ValueError(
+            f"Source definition for {target_kind.title()} {target_id} is ambiguous across exports: {sources}."
+        )
+    return matches[0]
+
+
 def _resolve_object(data_dir: Path, company: str, target: str):
     kind, number, _ = _identity(target)
-    _, sources = _load_source_tree(data_dir, company)
-    matches = []
-    for source_name, text, digest, encoding in sources:
-        normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-        for match, block in split_objects(normalized):
-            header = match.group(0).strip().split()
-            if len(header) < 4 or header[1].casefold() != kind or int(header[2]) != number:
-                continue
-            parsed = parse_nav_text(block, source_name)
-            object_line = normalized.count("\n", 0, match.start()) + 1
-            matches.append({
-                "source_file": source_name, "source_sha256": digest,
-                "source_encoding": encoding, "source_line_count": len(normalized.splitlines()),
-                "source_text": normalized, "object_text": block,
-                "object_line_start": object_line,
-                "object_line_end": object_line + len(block.splitlines()) - 1,
-                "parsed": parsed,
-            })
-    if not matches:
-        raise FileNotFoundError(f"Source definition for {target.split('.')[0]} was not found.")
-    if len(matches) > 1:
-        unique = {(item["source_sha256"], item["object_text"]) for item in matches}
-        if len(unique) == 1:
-            matches = matches[:1]
-        else:
-            raise ValueError(f"Source definition for {target.split('.')[0]} is ambiguous across {len(matches)} exports.")
-    return matches[0]
+    root = _find_source_root(data_dir, company)
+    return _resolve_cached(
+        str(root.resolve()), kind, number, _tree_stamp(root)
+    )
 
 
 def _bounded_lines(text: str, start: int, end: int, max_chars: int) -> dict[str, Any]:
@@ -142,21 +182,23 @@ def get_object_source(company: str, target: str, data_dir: Path,
     resolved = _resolve_object(data_dir, company, target)
     object_start = resolved["object_line_start"]
     object_end = resolved["object_line_end"]
+    object_lines = resolved["object_text"].splitlines()
     if start_line < 1 or (end_line is not None and end_line < start_line):
         raise ValueError("Source line range must be positive and end_line >= start_line.")
+    if start_line > len(object_lines):
+        raise ValueError(f"start_line {start_line} is beyond the {len(object_lines)}-line object.")
+    relative_end = len(object_lines) if end_line is None else min(end_line, len(object_lines))
     actual_start = object_start + start_line - 1
-    actual_end = object_end if end_line is None else min(object_end, object_start + end_line - 1)
-    source_lines = resolved["source_text"].splitlines()
-    excerpt = "\n".join(source_lines[actual_start - 1:actual_end])
+    actual_end = object_start + relative_end - 1
+    excerpt = "\n".join(object_lines[start_line - 1:relative_end])
     result = _bounded_lines(excerpt, actual_start, actual_end, min(max_chars, _MAX_SOURCE_CHARS))
     result.update({
-        "target": target.split(".")[0], "object": resolved["parsed"]["object"],
+        "target": target, "object": resolved["parsed"]["object"],
         "source_file": resolved["source_file"], "source_sha256": resolved["source_sha256"],
         "source_encoding": resolved["source_encoding"],
         "source_line_count": resolved["source_line_count"],
         "object_line_start": object_start, "object_line_end": object_end,
-        "object_relative_line_start": start_line,
-        "object_relative_line_end": end_line if end_line is not None else object_end - object_start + 1,
+        "object_relative_line_start": start_line, "object_relative_line_end": relative_end,
         "source_citation": f"{resolved['source_file']}:{result['line_start']}-{result['line_end']}",
         "runtime_executed": False,
     })

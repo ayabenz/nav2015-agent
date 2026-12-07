@@ -24,7 +24,7 @@ TOOLS = [
     ("search_symbols", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
     ("get_object_details", {"company": "datascrip", "target": "Codeunit 12"}),
     ("get_procedure_details", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
-    ("get_object_source", {"company": "datascrip", "target": "Codeunit 12", "start_line": 1, "end_line": 35}),
+    ("get_object_source", {"company": "datascrip", "target": "Codeunit 12", "start_line": 1, "end_line": 35, "max_chars": 1000}),
     ("get_procedure_source", {"company": "datascrip", "target": "Codeunit 12.Code"}),
     ("audit_object", {"company": "datascrip", "target": "Codeunit 12"}),
     ("find_callers", {"company": "datascrip", "target": "Codeunit 12"}),

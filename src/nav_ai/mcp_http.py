@@ -47,7 +47,7 @@ class BearerTokenMiddleware:
                 import json
                 body = json.dumps({
                     "status": "ok",
-                    "commit_sha": os.environ.get("VERCEL_GIT_COMMIT_SHA", ""),
+                    "commit_sha": os.environ.get("NAV_DEPLOYMENT_COMMIT_SHA", ""),
                 }).encode("utf-8")
                 await send({
                     "type": "http.response.start",
@@ -77,9 +77,9 @@ class BearerTokenMiddleware:
                 })
                 await send({"type": "http.response.body", "body": body})
                 return
-            # This ASGI app exposes one MCP route only. Vercel may pass the
-            # public function path (/api, /api/index.py, or /), so normalize
-            # every POST to the transport root before Starlette route matching.
+            # This ASGI app exposes one MCP route only. A reverse proxy may
+            # preserve a public prefix such as /api, so normalize POST requests
+            # to the transport root before Starlette route matching.
             if scope.get("method") == "POST":
                 scope["path"] = "/"
                 scope["raw_path"] = b"/"
@@ -98,16 +98,16 @@ class BearerTokenMiddleware:
 def create_http_app() -> Any:
     """Build a stateless, authenticated Streamable HTTP MCP ASGI app.
 
-    Vercel terminates public TLS and controls the forwarded Host header, so
-    DNS-rebinding checks are disabled at the MCP layer. Remote access remains
-    fail-closed behind the mandatory bearer token.
+    The reverse proxy terminates public TLS, so DNS-rebinding checks are
+    disabled at the MCP layer. Remote access remains fail-closed behind the
+    mandatory bearer token.
     """
     server = create_server()
     transport_security = TransportSecuritySettings(
         enable_dns_rebinding_protection=False,
     )
     app = server.streamable_http_app(
-        # The auth middleware normalizes both public /api and internal / paths.
+        # The auth middleware normalizes reverse-proxy prefixes to this route.
         streamable_http_path="/",
         stateless_http=True,
         json_response=True,

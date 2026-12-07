@@ -48,6 +48,8 @@ jobs:
             // Never delete them automatically, regardless of age.
             const protectedPrefixes = [
               "nav-datascrip-global-",
+              "nav2015-source-bundle-",
+              "nav-datascrip-analysis-indexes-",
               "candidate-result-",
               "candidate-manifest-",
               "datascrip-parallel-inventory-aggregate"

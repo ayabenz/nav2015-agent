@@ -98,10 +98,64 @@ def _identity(target: str) -> tuple[str, int, str | None]:
     return kind.casefold(), int(number), procedure.casefold() if dot else None
 
 
+def _resolve_from_bundle(root: Path, target_kind: str, target_id: int):
+    """Resolve one object directly from the generated object bundle index."""
+    matches: list[dict[str, Any]] = []
+    for bundle_path in sorted(root.rglob("nav2015-source-bundle.zip")):
+        try:
+            with zipfile.ZipFile(bundle_path) as archive:
+                manifest = __import__("json").loads(archive.read("indexes/manifest.json"))
+                if manifest.get("cache_kind") != "nav-source-object-snapshot" or manifest.get("complete") is not True:
+                    continue
+                records = [
+                    item for item in manifest.get("objects", [])
+                    if str(item.get("type", "")).casefold() == target_kind
+                    and int(item.get("id", -1)) == target_id
+                ]
+                for record in records:
+                    relative = Path(str(record.get("path", "")))
+                    if relative.is_absolute() or ".." in relative.parts or not relative.parts or relative.parts[0] != "objects":
+                        continue
+                    payload = archive.read(relative.as_posix())
+                    if len(payload) != record.get("size_bytes"):
+                        raise ValueError(f"Bundled source size mismatch for {relative}")
+                    if hashlib.sha256(payload).hexdigest() != record.get("sha256"):
+                        raise ValueError(f"Bundled source checksum mismatch for {relative}")
+                    object_text = payload.decode("utf-8-sig", errors="replace")
+                    source_member = str(record.get("source_member") or relative.name)
+                    source_file = f"{bundle_path.name}!/{source_member}"
+                    parsed = parse_nav_text(object_text, source_file)
+                    object_line_start = int(record.get("source_line", 1))
+                    object_line_count = len(object_text.splitlines())
+                    matches.append({
+                        "object_text": object_text,
+                        "object_line_start": object_line_start,
+                        "object_line_end": object_line_start + max(0, object_line_count - 1),
+                        "source_file": source_file,
+                        "source_sha256": str(manifest.get("source_sha256") or record["sha256"]),
+                        "source_encoding": "utf-8",
+                        "source_line_count": None,
+                        "parsed": parsed,
+                    })
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile, __import__("json").JSONDecodeError):
+            raise
+    if not matches:
+        return None
+    unique_objects = {item["object_text"] for item in matches}
+    if len(unique_objects) > 1:
+        raise ValueError(
+            f"Source definition for {target_kind.title()} {target_id} is ambiguous across object bundles."
+        )
+    return matches[0]
+
+
 @lru_cache(maxsize=32)
 def _resolve_cached(root_text: str, target_kind: str, target_id: int,
                     stamp: tuple[tuple[str, int, int], ...]):
     root = Path(root_text)
+    bundled = _resolve_from_bundle(root, target_kind, target_id)
+    if bundled is not None:
+        return bundled
     matches: list[dict[str, Any]] = []
     for path in sorted(root.rglob("*.txt")):
         try:

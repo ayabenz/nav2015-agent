@@ -156,15 +156,16 @@ jobs:
           path: |
             data/depgraph/datascrip/depgraph.db
             data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source }}
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source }}-${{ steps.fingerprint.outputs.analyzer }}
           restore-keys: |
-            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source }}-
+            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source }}-${{ steps.fingerprint.outputs.analyzer }}-
 
       - name: Validate dependency graph cache
         id: index_validation
         if: steps.base.outputs.skip != 'true'
         env:
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.source }}
+          ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
         run: |
           python - <<'PY'
           import hashlib, json, os, sqlite3
@@ -180,6 +181,7 @@ jobs:
                   manifest.get("schema_version") == 1
                   and manifest.get("company") == "datascrip"
                   and manifest.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"]
+                  and manifest.get("analyzer_fingerprint") == os.environ["ANALYZER_FINGERPRINT"]
                   and path.is_file() and path.stat().st_size > 0
                   and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get("sha256")
                   and entry.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"]

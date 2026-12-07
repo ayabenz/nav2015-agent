@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-
 import pytest
 
 pytest.importorskip("mcp")
@@ -55,7 +53,7 @@ def test_remote_mcp_rejects_missing_or_invalid_bearer_token(monkeypatch):
 
 def test_remote_mcp_health_check_reports_deployed_commit(monkeypatch):
     monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "health-secret")
-    monkeypatch.setenv("VERCEL_GIT_COMMIT_SHA", "abc123")
+    monkeypatch.setenv("NAV_DEPLOYMENT_COMMIT_SHA", "abc123")
     with TestClient(create_http_app()) as client:
         response = client.get(
             "/",
@@ -123,55 +121,8 @@ def test_remote_mcp_initializes_and_lists_existing_tools(monkeypatch):
     }.issubset(names)
 
 
-def test_vercel_remote_trace_budgets_are_bounded(monkeypatch):
-    from pathlib import Path
-    import os
-    import runpy
 
-    entrypoint = Path(__file__).resolve().parents[1] / "api" / "index.py"
-    monkeypatch.delenv("NAV_MCP_TRACE_MAX_DEPTH", raising=False)
-    monkeypatch.delenv("NAV_MCP_TRACE_MAX_NODES", raising=False)
-    monkeypatch.delenv("NAV_MCP_TRACE_INTERPROCEDURAL_DEPTH", raising=False)
-    runpy.run_path(str(entrypoint))
-    assert os.environ["NAV_MCP_TRACE_MAX_DEPTH"] == "1"
-    assert os.environ["NAV_MCP_TRACE_MAX_NODES"] == "100"
-    assert os.environ["NAV_MCP_TRACE_INTERPROCEDURAL_DEPTH"] == "0"
-
-
-def test_vercel_bundle_excludes_non_runtime_artifacts_only():
-    from pathlib import Path
-
-    config = json.loads((Path(__file__).resolve().parents[1] / "vercel.json").read_text())
-    function = config["functions"]["api/index.py"]
-    excluded = function["excludeFiles"]
-    assert config["installCommand"] == "pip install --no-deps -e . && pip install 'mcp==2.3.0'"
-
-    assert "excludeFiles" in function
-    assert function["includeFiles"] == "data/input/datascrip/nav2015-source-bundle.zip"
-    assert config["buildCommand"] == "python -u scripts/build_vercel_source_bundle.py"
-    assert len(excluded) <= 256
-    for pattern in (
-        "tests",
-        "data/{parsed,snapshots,input/original}",
-        "reports/datascrip",
-        "business_process/{batches,archive,cohorts,objects,discovery,clusters,recovery*}",
-    ):
-        assert pattern in excluded
-
-    # These files remain available to MCP: indexed NAV data, source evidence,
-    # candidate manifest, and candidate Markdown reports.
-    for runtime_path in (
-        "data/search/datascrip/search.db",
-        "data/depgraph/datascrip/depgraph.db",
-        "data/input/datascrip/datascrip.zip",
-        "data/input/datascrip/nav2015-source-bundle.zip",
-        "reports/datascrip/business_process/candidate_manifest.json",
-        "reports/datascrip/business_process/candidates/**",
-    ):
-        assert runtime_path not in excluded
-
-
-def test_remote_mcp_accepts_vercel_api_prefix(monkeypatch):
+def test_remote_mcp_accepts_reverse_proxy_api_prefix(monkeypatch):
     monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "test-secret")
     with TestClient(create_http_app()) as client:
         response = client.post(

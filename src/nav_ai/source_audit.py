@@ -169,6 +169,82 @@ def _resolve_from_bundle(root: Path, target_kind: str, target_id: int):
     return matches[0]
 
 
+@lru_cache(maxsize=8)
+def _load_directory_cache_index(manifest_path_text: str, mtime_ns: int, size_bytes: int):
+    """Load and validate the index for a locally generated object-directory cache."""
+    manifest_path = Path(manifest_path_text)
+    cache_root = manifest_path.parent.resolve()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if (manifest.get("cache_kind") != "nav-source-object-snapshot"
+            or manifest.get("complete") is not True):
+        raise ValueError(f"Invalid NAV source-object cache manifest: {manifest_path}")
+    records_by_identity = {}
+    objects = manifest.get("objects")
+    if not isinstance(objects, list) or len(objects) != manifest.get("object_count"):
+        raise ValueError(f"NAV source-object cache count mismatch: {manifest_path}")
+    for record in objects:
+        identity = (str(record.get("type", "")).casefold(), int(record.get("id", -1)))
+        if identity in records_by_identity:
+            raise ValueError(f"Duplicate object identity in cache manifest: {identity}")
+        relative = Path(str(record.get("path", "")))
+        if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+            raise ValueError(f"Unsafe object path in cache manifest: {relative}")
+        resolved = (cache_root / relative).resolve()
+        if not resolved.is_relative_to(cache_root):
+            raise ValueError(f"Object path escapes cache directory: {relative}")
+        records_by_identity[identity] = record
+    return manifest, records_by_identity
+
+
+def _resolve_from_directory_cache(root: Path, target_kind: str, target_id: int):
+    """Read one object directly from a local manifest-backed object cache."""
+    matches: list[dict[str, Any]] = []
+    for manifest_path in sorted(root.rglob("manifest.json")):
+        try:
+            # Other components may keep their own manifest files under data/input.
+            preview = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if preview.get("cache_kind") != "nav-source-object-snapshot":
+                continue
+            stat = manifest_path.stat()
+            manifest, records_by_identity = _load_directory_cache_index(
+                str(manifest_path.resolve()), stat.st_mtime_ns, stat.st_size
+            )
+            record = records_by_identity.get((target_kind, target_id))
+            if record is None:
+                continue
+            relative = Path(str(record["path"]))
+            payload_path = (manifest_path.parent / relative).resolve()
+            payload = payload_path.read_bytes()
+            if len(payload) != record.get("size_bytes"):
+                raise ValueError(f"Cached source size mismatch for {relative}")
+            if hashlib.sha256(payload).hexdigest() != record.get("sha256"):
+                raise ValueError(f"Cached source checksum mismatch for {relative}")
+            object_text = payload.decode("utf-8")
+            parsed = parse_nav_text(object_text, str(relative))
+            object_line_start = int(record.get("source_line", 1))
+            object_line_count = len(object_text.splitlines())
+            matches.append({
+                "object_text": object_text,
+                "object_line_start": object_line_start,
+                "object_line_end": object_line_start + max(0, object_line_count - 1),
+                "source_file": f"{manifest_path.parent.name}/{relative.as_posix()}",
+                "source_sha256": str(manifest.get("source_sha256") or record["sha256"]),
+                "source_encoding": str(record.get("source_encoding") or "utf-8"),
+                "source_line_count": record.get("source_line_count"),
+                "parsed": parsed,
+            })
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+            raise
+    if not matches:
+        return None
+    unique_objects = {item["object_text"] for item in matches}
+    if len(unique_objects) > 1:
+        raise ValueError(
+            f"Source definition for {target_kind.title()} {target_id} is ambiguous across local object caches."
+        )
+    return matches[0]
+
+
 @lru_cache(maxsize=32)
 def _resolve_cached(root_text: str, target_kind: str, target_id: int,
                     stamp: tuple[tuple[str, int, int], ...]):
@@ -176,6 +252,9 @@ def _resolve_cached(root_text: str, target_kind: str, target_id: int,
     bundled = _resolve_from_bundle(root, target_kind, target_id)
     if bundled is not None:
         return bundled
+    directory_cached = _resolve_from_directory_cache(root, target_kind, target_id)
+    if directory_cached is not None:
+        return directory_cached
     matches: list[dict[str, Any]] = []
     for path in sorted(root.rglob("*.txt")):
         try:

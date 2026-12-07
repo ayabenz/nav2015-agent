@@ -86,11 +86,12 @@ jobs:
       - name: Install project and validation dependencies
         run: python -m pip install -e ".[dev]"
 
-      - name: Compute canonical analysis source fingerprint
+      - name: Compute canonical analysis source and analyzer fingerprints
         id: source-fingerprint
         run: |
           set -euo pipefail
           echo "value=$(python scripts/verify_inventory_fingerprint.py --kind source)" >> "$GITHUB_OUTPUT"
+          echo "analyzer=$(python scripts/verify_inventory_fingerprint.py --kind analyzer)" >> "$GITHUB_OUTPUT"
 
       - name: Locate matching Incremental Analysis index artifact
         id: indexes
@@ -122,6 +123,7 @@ jobs:
       - name: Verify and install fingerprint-matched symbol index and dependency graph
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.source-fingerprint.outputs.analyzer }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -137,6 +139,8 @@ jobs:
           manifest = json.loads((root / "analysis-index-manifest.json").read_text(encoding="utf-8"))
           if manifest.get("source_fingerprint") != expected:
               raise SystemExit("Incremental Analysis manifest source fingerprint mismatch")
+          if manifest.get("analyzer_fingerprint") != os.environ["EXPECTED_ANALYZER_FINGERPRINT"]:
+              raise SystemExit("Incremental Analysis manifest analyzer fingerprint mismatch")
           specs = {
               "symbol_index": ("data/search/datascrip/search.db", {"symbols"}),
               "dependency_graph": ("data/depgraph/datascrip/depgraph.db", {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),

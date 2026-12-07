@@ -100,7 +100,9 @@ def create_http_app() -> Any:
         enable_dns_rebinding_protection=False,
     )
     app = server.streamable_http_app(
-        streamable_http_path="/api",
+        # Vercel's Python function router strips the /api prefix before
+        # invoking the ASGI app; the MCP transport therefore lives at "/".
+        streamable_http_path="/",
         stateless_http=True,
         json_response=True,
         max_request_body_size=256 * 1024,

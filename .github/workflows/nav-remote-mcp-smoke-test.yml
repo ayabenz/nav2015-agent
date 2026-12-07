@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   smoke-test:
-    name: Validate critical tools, then all 14 Remote MCP tools
+    name: Validate critical tools, then all 17 Remote MCP tools
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

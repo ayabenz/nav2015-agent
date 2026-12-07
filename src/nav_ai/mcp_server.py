@@ -1,10 +1,14 @@
 """MCP stdio server exposing the stable NAV Agent tool contract."""
 from __future__ import annotations
+
 from typing import Any
+
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
+
 from .agent_contract import ToolContractError, call_tool
-from .agent_tools import execute_agent_tool, list_specialized_agents as get_specialized_agents
+from .agent_tools import execute_agent_tool
+from .agent_tools import list_specialized_agents as get_specialized_agents
 
 SERVER_NAME = "nav2015-agent"
 
@@ -31,6 +35,29 @@ def create_server() -> MCPServer:
     def get_procedure_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get indexed details and source evidence for one NAV procedure."""
         return invoke("get_procedure_details", {"company": company, "target": target, "data_dir": data_dir})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_object_source(company: str, target: str, data_dir: str = "data",
+                         start_line: int = 1, end_line: int | None = None,
+                         max_chars: int = 16000) -> dict[str, Any]:
+        """Read original NAV object source. Requested lines are relative to the object; citations use absolute export lines."""
+        arguments: dict[str, Any] = {"company": company, "target": target, "data_dir": data_dir,
+                                     "start_line": start_line, "max_chars": max_chars}
+        if end_line is not None:
+            arguments["end_line"] = end_line
+        return invoke("get_object_source", arguments)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_procedure_source(company: str, target: str, data_dir: str = "data",
+                             max_chars: int = 16000) -> dict[str, Any]:
+        """Read exact NAV procedure source, signature, line citation and source hash."""
+        return invoke("get_procedure_source", {"company": company, "target": target,
+                                                "data_dir": data_dir, "max_chars": max_chars})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def audit_object(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+        """Audit NAV source structure, fields, keys, triggers, variables, procedures, declarations and source provenance."""
+        return invoke("audit_object", {"company": company, "target": target, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def find_callers(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:

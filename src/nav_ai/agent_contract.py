@@ -72,6 +72,18 @@ _PROCEDURE = _schema(
     {**_COMMON, "target": _string("Canonical NAV procedure identity, e.g. Codeunit 80.PostItemJnlLine.")},
     ["company", "target"],
 )
+_SOURCE_OBJECT = _schema(
+    {**_COMMON, "target": _string("Canonical NAV object identity, e.g. Codeunit 90."),
+     "start_line": {"type": "integer", "minimum": 1, "default": 1},
+     "end_line": {"type": "integer", "minimum": 1},
+     "max_chars": {"type": "integer", "minimum": 1000, "maximum": 16000, "default": 16000}},
+    ["company", "target"],
+)
+_SOURCE_PROCEDURE = _schema(
+    {**_COMMON, "target": _string("Canonical NAV procedure identity, e.g. Codeunit 90.CheckGudangWMS."),
+     "max_chars": {"type": "integer", "minimum": 1000, "maximum": 16000, "default": 16000}},
+    ["company", "target"],
+)
 
 
 def _tool(name: str, description: str, schema: dict[str, Any]) -> dict[str, Any]:
@@ -82,6 +94,9 @@ TOOL_DEFINITIONS = [
     _tool("search_symbols", "Search indexed NAV symbols and return source locations.", _QUERY),
     _tool("get_object_details", "Get indexed metadata and dependencies for one NAV object.", _TARGET),
     _tool("get_procedure_details", "Get indexed details and source evidence for one procedure.", _PROCEDURE),
+    _tool("get_object_source", "Read original NAV object source with line numbers, source hash and bounded pagination. start_line/end_line are 1-based within the object.", _SOURCE_OBJECT),
+    _tool("get_procedure_source", "Read exact source body and signature for one NAV procedure with absolute line citations.", _SOURCE_PROCEDURE),
+    _tool("audit_object", "Audit one NAV object from original source: identity, sections, fields, keys, triggers, variables, procedure signatures, dependencies, counts and source hash. Static evidence only.", _TARGET),
     _tool("find_callers", "Find direct CALL edges into an object or procedure.", _TARGET),
     _tool("find_callees", "Find direct CALL edges from an object or procedure.", _TARGET),
     _tool("analyze_impact", "Find transitive callers affected by an object or procedure.", _TARGET),
@@ -164,7 +179,18 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
 
     normalized: dict[str, Any] = {}
     candidate_tools = {"list_candidate_results", "get_candidate_result"}
+    source_tools = {"get_object_source", "get_procedure_source", "audit_object"}
     for key, value in arguments.items():
+        if key in {"start_line", "end_line", "max_chars"}:
+            if key == "end_line" and value is None:
+                continue
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise ToolContractError(f"Argument '{key}' must be an integer.")
+            lower, upper = (1000, 16000) if key == "max_chars" else (1, 2**31 - 1)
+            if not lower <= value <= upper:
+                raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
+            normalized[key] = value
+            continue
         if name == "list_candidate_results" and key in {"limit", "offset"}:
             if not isinstance(value, int) or isinstance(value, bool):
                 raise ToolContractError(f"Argument '{key}' must be an integer.")
@@ -176,6 +202,25 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
         if not isinstance(value, str) or not value.strip():
             raise ToolContractError(f"Argument '{key}' must be a non-empty string.")
         normalized[key] = value.strip()
+
+    if name in source_tools:
+        company = normalized["company"]
+        if not _COMPANY.fullmatch(company) or company in {".", ".."}:
+            raise ToolContractError("Argument 'company' must be a simple company identifier.")
+        target = normalized["target"]
+        if not _CANONICAL_TARGET.fullmatch(target):
+            raise ToolContractError("Argument 'target' must use a canonical NAV identity, e.g. 'Codeunit 90'.")
+        if name in {"get_object_source", "audit_object"} and "." in target:
+            raise ToolContractError(f"{name} requires an object identity without a procedure.")
+        if name == "get_procedure_source" and "." not in target:
+            raise ToolContractError("get_procedure_source requires an object.procedure target.")
+        normalized.setdefault("data_dir", "data")
+        normalized.setdefault("max_chars", 16000)
+        if name == "get_object_source":
+            normalized.setdefault("start_line", 1)
+            if normalized.get("end_line") is not None and normalized["end_line"] < normalized["start_line"]:
+                raise ToolContractError("Argument 'end_line' must be >= 'start_line'.")
+        return normalized
 
     if name in candidate_tools:
         normalized.setdefault("results_dir", "reports/datascrip/business_process")
@@ -262,6 +307,29 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                     "retryable": False,
                 },
             }
+
+    if name in {"get_object_source", "get_procedure_source", "audit_object"}:
+        from .source_audit import audit_object, get_object_source, get_procedure_source
+        try:
+            if name == "get_object_source":
+                result = get_object_source(
+                    args["company"], args["target"], Path(args["data_dir"]),
+                    start_line=args["start_line"], end_line=args.get("end_line"),
+                    max_chars=args["max_chars"],
+                )
+            elif name == "get_procedure_source":
+                result = get_procedure_source(
+                    args["company"], args["target"], Path(args["data_dir"]),
+                    max_chars=args["max_chars"],
+                )
+            else:
+                result = audit_object(args["company"], args["target"], Path(args["data_dir"]))
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "success", "result": result, "error": None}
+        except (FileNotFoundError, ValueError, OSError, sqlite3.Error) as exc:
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "error", "result": None,
+                    "error": {"code": "NAV_SOURCE_UNAVAILABLE", "message": str(exc), "retryable": False}}
 
     expected_intent = _TOOL_INTENTS[name]
     try:

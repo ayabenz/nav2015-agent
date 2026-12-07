@@ -3,15 +3,17 @@ from __future__ import annotations
 import pytest
 
 from nav_ai import agent_contract
+
 from .test_agent import _indexes
 
 
 def test_tool_catalog_is_versioned_and_has_strict_schemas():
     tools = agent_contract.list_tools()
     assert agent_contract.CONTRACT_VERSION == "1.1.0"
-    assert len(tools) == 11
+    assert len(tools) == 14
     assert {tool["name"] for tool in tools} == {
         "search_symbols", "get_object_details", "get_procedure_details",
+        "get_object_source", "get_procedure_source", "audit_object",
         "find_callers", "find_callees", "analyze_impact", "get_table_usage",
         "explain_condition", "trace_process", "list_candidate_results", "get_candidate_result",
     }
@@ -120,3 +122,26 @@ def test_routing_mismatch_fails_closed(monkeypatch):
     )
     assert result["status"] == "error"
     assert result["error"]["code"] == "ROUTING_MISMATCH"
+
+
+def test_source_tools_dispatch_and_validate_ranges(tmp_path):
+    from .test_source_audit import _data
+    data_dir = _data(tmp_path)
+    object_result = agent_contract.call_tool(
+        "get_object_source", {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
+                              "start_line": 13, "end_line": 18})
+    assert object_result["status"] == "success"
+    assert object_result["result"]["line_start"] == 13
+    procedure_result = agent_contract.call_tool(
+        "get_procedure_source", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
+                                  "data_dir": str(data_dir)})
+    assert procedure_result["status"] == "success"
+    audit_result = agent_contract.call_tool(
+        "audit_object", {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)})
+    assert audit_result["status"] == "success"
+    assert audit_result["result"]["counts"]["procedures"] == 1
+    with pytest.raises(agent_contract.ToolContractError, match="end_line"):
+        agent_contract.call_tool("get_object_source", {
+            "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
+            "start_line": 13, "end_line": 5,
+        })

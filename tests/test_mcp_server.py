@@ -10,11 +10,28 @@ import pytest
 pytest.importorskip("mcp")
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+
 from .test_agent import _indexes
 
 
 def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
     data_dir = _indexes(tmp_path)
+    source = """OBJECT Codeunit 80 Sales-Post
+{
+  OBJECT-PROPERTIES
+  {
+  }
+  CODE
+  {
+    PROCEDURE PostItemJnlLine()
+    BEGIN
+      MESSAGE('posting');
+    END;
+  }
+}
+"""
+    source_path = data_dir / "input" / "demo" / "AllObjects.txt"
+    source_path.write_text(source, encoding="utf-8")
     repo_root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
     env["PYTHONPATH"] = str(repo_root / "src")
@@ -25,13 +42,16 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
     )
 
     async def exercise():
-        async with stdio_client(params) as (read_stream, write_stream):
-            async with ClientSession(read_stream, write_stream) as session:
+        async with (
+            stdio_client(params) as (read_stream, write_stream),
+            ClientSession(read_stream, write_stream) as session,
+        ):
                 await session.initialize()
                 listed = await session.list_tools()
                 names = {tool.name for tool in listed.tools}
                 assert names == {
                     "search_symbols", "get_object_details", "get_procedure_details",
+                    "get_object_source", "get_procedure_source", "audit_object",
                     "find_callers", "find_callees", "analyze_impact", "get_table_usage",
                     "explain_condition", "trace_process", "list_candidate_results", "get_candidate_result",
                     "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
@@ -49,6 +69,30 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert payload["tool_name"] == "search_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
+
+                source_result = await session.call_tool(
+                    "get_object_source",
+                    {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)},
+                )
+                assert not source_result.is_error
+                source_payload = source_result.structured_content["result"]
+                assert source_payload["object"]["name"] == "Sales-Post"
+                assert "PROCEDURE PostItemJnlLine" in source_payload["source"]
+                assert source_payload["source_sha256"]
+
+                procedure_result = await session.call_tool(
+                    "get_procedure_source",
+                    {"company": "demo", "target": "Codeunit 80.PostItemJnlLine", "data_dir": str(data_dir)},
+                )
+                assert not procedure_result.is_error
+                assert "MESSAGE('posting')" in procedure_result.structured_content["result"]["source"]
+
+                audit_result = await session.call_tool(
+                    "audit_object",
+                    {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)},
+                )
+                assert not audit_result.is_error
+                assert audit_result.structured_content["result"]["counts"]["procedures"] == 1
 
                 registry = await session.call_tool("list_specialized_agents", {})
                 assert not registry.is_error

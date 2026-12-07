@@ -27,6 +27,8 @@ class DebuggingAgent:
 
         object_target = task.target.split(".", 1)[0]
         requests = [
+            {"tool": "audit_object", "arguments": {"company": context.company,
+             "target": object_target, "data_dir": str(context.data_dir)}},
             {"tool": "get_object_details", "arguments": {"company": context.company,
              "target": object_target, "data_dir": str(context.data_dir)}},
             {"tool": "analyze_impact", "arguments": {"company": context.company,
@@ -36,6 +38,8 @@ class DebuggingAgent:
         ]
         if "." in task.target:
             requests.extend([
+                {"tool": "get_procedure_source", "arguments": {"company": context.company,
+                 "target": task.target, "data_dir": str(context.data_dir)}},
                 {"tool": "get_procedure_details", "arguments": {"company": context.company,
                  "target": task.target, "data_dir": str(context.data_dir)}},
                 {"tool": "explain_condition", "arguments": {"company": context.company,

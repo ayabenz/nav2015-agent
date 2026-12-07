@@ -2,8 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from nav_ai.agent_tools import execute_agent_tool, list_agent_tools, list_specialized_agents
+from nav_ai.agent_tools import (
+    execute_agent_tool,
+    list_agent_tools,
+    list_specialized_agents,
+)
 from nav_ai.grounded_response import build_grounded_response
+
 from .test_agent import _indexes
 
 
@@ -45,7 +50,7 @@ def test_debugging_specialist_delegates_to_code_intelligence_and_never_confirms_
     assert agent["agent_id"] == "debugging"
     assert agent["metadata"]["root_cause_confirmed"] is False
     assert agent["metadata"]["investigation_tools"] == [
-        "get_object_details", "analyze_impact", "trace_process"
+        "audit_object", "get_object_details", "analyze_impact", "trace_process"
     ]
     assert any("runtime" in item.casefold() for item in agent["limitations"])
 

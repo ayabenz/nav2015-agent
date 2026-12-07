@@ -249,6 +249,27 @@ def main() -> int:
             if isinstance(structured, dict) and structured.get("status") == "error":
                 error_reason = "Tool returned error envelope: " + json.dumps(structured.get("error"), ensure_ascii=False)
 
+        if not error_reason and name in {"get_object_source", "get_procedure_source", "audit_object"}:
+            envelope = parsed["result"].get("structuredContent", {})
+            evidence = envelope.get("result", {}) if isinstance(envelope, dict) else {}
+            if envelope.get("status") != "success":
+                error_reason = "Source audit tool did not return a success envelope"
+            elif name == "get_object_source" and (
+                not evidence.get("source_sha256") or not evidence.get("source_citation")
+                or not evidence.get("source")
+            ):
+                error_reason = "Object source is missing source hash, citation or source text"
+            elif name == "get_procedure_source" and (
+                not evidence.get("procedure", {}).get("signature")
+                or not evidence.get("source_citation") or not evidence.get("source")
+            ):
+                error_reason = "Procedure source is missing signature, citation or source text"
+            elif name == "audit_object" and (
+                not evidence.get("source", {}).get("sha256")
+                or not evidence.get("counts", {}).get("procedures")
+            ):
+                error_reason = "Object audit is missing source provenance or procedure inventory"
+
         if error_reason:
             log(f"STATUS: FAIL - {error_reason}")
             failed += 1

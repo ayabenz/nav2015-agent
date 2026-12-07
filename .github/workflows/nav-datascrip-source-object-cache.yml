@@ -115,7 +115,7 @@ jobs:
             }
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'nav-incremental-analysis.yml', ref: context.sha,
+              workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip',
               inputs: { mode: 'incremental', source_cache_run_id: String(context.runId), expected_commit_sha: context.sha }
             });
             core.notice('Dispatched Incremental Analysis with exact Source Cache run ' + context.runId + '.');

@@ -39,7 +39,7 @@ jobs:
           script: |
             const expectedSha = process.env.EXPECTED_COMMIT_SHA;
             const runId = Number(process.env.VALIDATION_RUN_ID);
-            if (!Number.isSafeInteger(runId) || runId <= 0 || !/^[0-9a-f]{40}$/.test(expectedSha || '')) {
+            if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
               throw new Error('Global Analysis requires an Extended Validation run ID and exact validated commit SHA.');
             }
             const deadline = Date.now() + 12 * 60 * 1000;

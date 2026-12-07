@@ -40,7 +40,7 @@ jobs:
           script: |
             const expectedSha = process.env.EXPECTED_COMMIT_SHA;
             const runId = Number(process.env.INCREMENTAL_RUN_ID);
-            if (!Number.isSafeInteger(runId) || runId <= 0 || !/^[0-9a-f]{40}$/.test(expectedSha || '')) {
+            if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
               throw new Error('Extended Validation requires an Incremental Analysis run ID and exact commit SHA.');
             }
             const deadline = Date.now() + 12 * 60 * 1000;
@@ -292,7 +292,7 @@ jobs:
           script: |
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'datascrip-global-analysis.yml', ref: '${{ inputs.expected_commit_sha }}',
+              workflow_id: 'datascrip-global-analysis.yml', ref: 'datascrip',
               inputs: { validation_run_id: String(context.runId), expected_commit_sha: '${{ inputs.expected_commit_sha }}' }
             });
             core.notice('Extended Validation passed; dispatched Global Analysis with exact run and commit attestation.');

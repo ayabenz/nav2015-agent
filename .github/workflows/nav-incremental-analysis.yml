@@ -406,6 +406,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: '${{ inputs.expected_commit_sha }}', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: '${{ inputs.expected_commit_sha }}' } });
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: '${{ inputs.expected_commit_sha }}' } });
             core.notice('Incremental Analysis succeeded; dispatched Extended Entry-point Runtime Validation.');
 

@@ -191,9 +191,24 @@ def test_workflow_handoffs_wait_for_completion_and_pin_the_attested_commit():
     extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in extended
     assert "const deadline = Date.now() + 12 * 60 * 1000" in extended
-    assert "ref: '${{ inputs.expected_commit_sha }}'" in extended
+    assert "ref: 'datascrip'" in extended
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in global_analysis
     assert "const deadline = Date.now() + 12 * 60 * 1000" in global_analysis
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
     assert "Number.isSafeInteger(Number(requestedRunId))" in candidate
+
+
+def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
+    tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
+    assert "ref: 'datascrip'" in tests
+    cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    assert "ref: 'datascrip'" in cache
+    incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
+    assert "ref: ${{ inputs.expected_commit_sha }}" in incremental
+    assert "ref: 'datascrip'" in incremental
+    extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert "ref: ${{ inputs.expected_commit_sha }}" in extended
+    assert "ref: 'datascrip'" in extended
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "ref: ${{ inputs.expected_commit_sha }}" in global_analysis

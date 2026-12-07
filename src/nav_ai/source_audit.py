@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import zipfile
 from functools import lru_cache
@@ -104,7 +105,7 @@ def _resolve_from_bundle(root: Path, target_kind: str, target_id: int):
     for bundle_path in sorted(root.rglob("nav2015-source-bundle.zip")):
         try:
             with zipfile.ZipFile(bundle_path) as archive:
-                manifest = __import__("json").loads(archive.read("indexes/manifest.json"))
+                manifest = json.loads(archive.read("indexes/manifest.json"))
                 if manifest.get("cache_kind") != "nav-source-object-snapshot" or manifest.get("complete") is not True:
                     continue
                 records = [
@@ -137,7 +138,7 @@ def _resolve_from_bundle(root: Path, target_kind: str, target_id: int):
                         "source_line_count": None,
                         "parsed": parsed,
                     })
-        except (OSError, KeyError, ValueError, zipfile.BadZipFile, __import__("json").JSONDecodeError):
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile, json.JSONDecodeError):
             raise
     if not matches:
         return None

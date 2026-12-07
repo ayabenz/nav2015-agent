@@ -88,36 +88,47 @@ jobs:
           GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}
         with:
           script: |
-            const workflowId = "datascrip-global-analysis.yml";
             const expectedFingerprint = process.env.EXPECTED_GLOBAL_FINGERPRINT;
-            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+            const requestedRunId = process.env.GLOBAL_ANALYSIS_RUN_ID;
+            const artifactName = "nav-datascrip-global-" + expectedFingerprint;
+
+            // Query the repository artifact index by exact name instead of
+            // enumerating every historical workflow run and making one API
+            // request per run. This keeps lookup time independent of run history.
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
               owner: context.repo.owner,
               repo: context.repo.repo,
-              workflow_id: workflowId,
-              branch: "datascrip",
-              status: "completed",
+              name: artifactName,
               per_page: 100
             });
-            const requestedRunId = process.env.GLOBAL_ANALYSIS_RUN_ID;
-            for (const run of runs) {
-              if (requestedRunId && String(run.id) !== requestedRunId) continue;
-              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+
+            const matches = artifacts
+              .filter(artifact => !artifact.expired && artifact.name === artifactName && artifact.workflow_run?.id)
+              .filter(artifact => !requestedRunId || String(artifact.workflow_run.id) === requestedRunId)
+              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            for (const artifact of matches) {
+              const runId = artifact.workflow_run.id;
+              const response = await github.rest.actions.getWorkflowRun({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                run_id: run.id,
-                per_page: 100
+                run_id: runId
               });
-              const artifact = artifacts.find(a =>
-                !a.expired && a.name === "nav-datascrip-global-" + expectedFingerprint
-              );
-              if (artifact) {
-                core.setOutput("run_id", String(run.id));
-                core.setOutput("fingerprint", expectedFingerprint);
-                core.setOutput("source_commit_sha", run.head_sha);
-                core.notice(`Using fingerprint-matched Global Analysis run #${run.run_number} (${run.id}), fingerprint ${expectedFingerprint}`);
-                return;
-              }
+              const run = response.data;
+              if (
+                run.status !== "completed" ||
+                run.conclusion !== "success" ||
+                run.path !== ".github/workflows/datascrip-global-analysis.yml" ||
+                run.head_branch !== "datascrip"
+              ) continue;
+
+              core.setOutput("run_id", String(run.id));
+              core.setOutput("fingerprint", expectedFingerprint);
+              core.setOutput("source_commit_sha", run.head_sha);
+              core.notice(`Using fingerprint-matched Global Analysis run #${run.run_number} (${run.id}), fingerprint ${expectedFingerprint}`);
+              return;
             }
+
             core.setFailed("No successful Global Analysis run with a non-expired artifact matching the current fingerprint " + expectedFingerprint + " was found on branch datascrip.");
 
       - name: Download immutable Global Analysis artifact

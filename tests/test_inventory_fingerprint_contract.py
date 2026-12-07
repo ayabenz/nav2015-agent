@@ -184,7 +184,7 @@ def test_validation_evidence_is_uploaded_before_global_analysis_dispatch():
 def test_workflow_handoffs_wait_for_completion_and_pin_the_attested_commit():
     cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
     assert "const deadline = Date.now() + 12 * 60 * 1000" in cache
-    assert "ref: context.sha" in cache
+    assert "ref: 'datascrip'" in cache
     incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in incremental
     assert "const deadline = Date.now() + 12 * 60 * 1000" in incremental

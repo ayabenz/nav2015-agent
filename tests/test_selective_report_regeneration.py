@@ -9,7 +9,7 @@ from pathlib import Path
 
 def _write_source_archive(path: Path, comment: bytes) -> None:
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("AllObjects.txt", "OBJECT Codeunit 1 Example\\nPROPERTIES\\n{\\n}\\n")
+        archive.writestr("AllObjects.txt", "OBJECT Codeunit 1 Example\nPROPERTIES\n{\n}\n")
         archive.comment = comment
 
 

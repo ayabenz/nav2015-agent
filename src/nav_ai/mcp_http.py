@@ -61,6 +61,23 @@ class BearerTokenMiddleware:
                 })
                 await send({"type": "http.response.body", "body": body})
                 return
+            if scope.get("method") == "GET" and scope.get("path", "").rstrip("/") == "/api":
+                # Stateless Streamable HTTP has no server-initiated SSE channel.
+                # Return 405 instead of opening an idle stream that can make
+                # remote clients time out before sending POST initialize.
+                body = b'{"error":"GET is not supported by this stateless MCP endpoint; use POST"}'
+                await send({
+                    "type": "http.response.start",
+                    "status": 405,
+                    "headers": [
+                        (b"content-type", b"application/json"),
+                        (b"allow", b"POST"),
+                        (b"content-length", str(len(body)).encode("ascii")),
+                        (b"cache-control", b"no-store"),
+                    ],
+                })
+                await send({"type": "http.response.body", "body": body})
+                return
             await self.app(scope, receive, send)
             return
 

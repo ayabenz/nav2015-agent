@@ -100,13 +100,110 @@ jobs:
           echo "Against last successfully processed source commit: $BASE_SOURCE_COMMIT"
           echo "Branch tip (not used as comparison input): $BRANCH_TIP"
 
-      - name: Build fresh dependency graph for this source revision
+      - name: Compute source and analyzer fingerprints
+        id: fingerprint
         if: steps.base.outputs.skip != 'true'
         run: |
+          echo "source=$(python scripts/verify_inventory_fingerprint.py --kind source)" >> "$GITHUB_OUTPUT"
+          echo "analyzer=$(python scripts/verify_inventory_fingerprint.py --kind analyzer)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore fingerprinted semantic diff cache
+        id: diff_cache
+        if: steps.base.outputs.skip != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
+            reports/datascrip/.cache-manifests/semantic-diff.json
+          key: nav-semantic-diff-v1-${{ steps.fingerprint.outputs.source }}-${{ steps.fingerprint.outputs.analyzer }}
+          restore-keys: |
+            nav-semantic-diff-v1-${{ steps.fingerprint.outputs.source }}-${{ steps.fingerprint.outputs.analyzer }}-
+
+      - name: Validate semantic diff cache
+        id: diff_validation
+        if: steps.base.outputs.skip != 'true'
+        env:
+          INPUT_FINGERPRINT: ${{ steps.fingerprint.outputs.source }}-${{ steps.fingerprint.outputs.analyzer }}
+        run: |
+          python scripts/manage_analysis_report_cache.py validate --stage semantic-diff --report reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx --manifest reports/datascrip/.cache-manifests/semantic-diff.json --input-fingerprint "$INPUT_FINGERPRINT"
+
+      - name: Rebuild semantic diff when cache is not reusable
+        if: steps.base.outputs.skip != 'true' && steps.diff_validation.outputs.valid != 'true'
+        run: python -m nav_ai.analysis.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
+
+      - name: Publish semantic diff cache manifest
+        id: diff_publish
+        if: steps.base.outputs.skip != 'true' && steps.diff_validation.outputs.valid != 'true'
+        env:
+          INPUT_FINGERPRINT: ${{ steps.fingerprint.outputs.source }}-${{ steps.fingerprint.outputs.analyzer }}
+        run: |
+          python scripts/manage_analysis_report_cache.py publish --stage semantic-diff --report reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx --manifest reports/datascrip/.cache-manifests/semantic-diff.json --input-fingerprint "$INPUT_FINGERPRINT"
+
+      - name: Save semantic diff cache
+        if: steps.base.outputs.skip != 'true' && steps.diff_validation.outputs.valid != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
+            reports/datascrip/.cache-manifests/semantic-diff.json
+          key: nav-semantic-diff-v1-${{ steps.fingerprint.outputs.source }}-${{ steps.fingerprint.outputs.analyzer }}-${{ github.run_id }}
+
+      - name: Restore fingerprinted dependency graph cache
+        id: index_cache
+        if: steps.base.outputs.skip != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/depgraph/datascrip/depgraph.db
+            data/analysis-index-manifest.json
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source }}
+          restore-keys: |
+            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source }}-
+
+      - name: Validate dependency graph cache
+        id: index_validation
+        if: steps.base.outputs.skip != 'true'
+        env:
+          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.source }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sqlite3
+          from pathlib import Path
+          manifest_path = Path("data/analysis-index-manifest.json")
+          path = Path("data/depgraph/datascrip/depgraph.db")
+          valid = False
+          reason = "manifest or dependency graph missing"
+          try:
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              entry = manifest.get("artifacts", {}).get("dependency_graph", {})
+              valid = (
+                  manifest.get("schema_version") == 1
+                  and manifest.get("company") == "datascrip"
+                  and manifest.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"]
+                  and path.is_file() and path.stat().st_size > 0
+                  and hashlib.sha256(path.read_bytes()).hexdigest() == entry.get("sha256")
+                  and entry.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"]
+              )
+              if valid:
+                  with sqlite3.connect(path) as db:
+                      valid = db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+                      tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                      valid = valid and {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}.issubset(tables)
+              reason = "fingerprint, checksum, SQLite integrity and schema verified" if valid else "fingerprint/checksum/integrity/schema mismatch"
+          except Exception as exc:
+              reason = f"cache validation error: {exc}"
+          print(f"Dependency graph cache valid: {valid} ({reason})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"valid={'true' if valid else 'false'}\\n")
+          PY
+
+      - name: Build dependency graph when cache is not reusable
+        if: steps.base.outputs.skip != 'true' && steps.index_validation.outputs.valid != 'true'
+        run: |
           set -euo pipefail
-          python -m nav_ai.analysis.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
           python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
           test -s data/depgraph/datascrip/depgraph.db
+
 
       - name: Plan and execute only impacted object snapshots
         if: steps.base.outputs.skip != 'true'

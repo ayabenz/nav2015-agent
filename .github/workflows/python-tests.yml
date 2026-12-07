@@ -13,6 +13,7 @@ on:
       - "requirements.txt"
       - "requirements-mcp.txt"
       - ".github/workflows/**"
+      - ".github/actions/**"
   pull_request:
     branches: [datascrip]
     paths:
@@ -23,6 +24,7 @@ on:
       - "requirements.txt"
       - "requirements-mcp.txt"
       - ".github/workflows/**"
+      - ".github/actions/**"
 
 permissions:
   actions: write

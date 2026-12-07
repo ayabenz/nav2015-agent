@@ -38,7 +38,7 @@ def build(source: Path, cache_dir: Path, expected_sha: str, commit_sha: str) -> 
                 text = raw.decode("utf-8-sig")
                 source_encoding = "utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8"
             except UnicodeDecodeError:
-                text = raw.decode("cp1252")
+                text = raw.decode("cp1252", errors="replace")
                 source_encoding = "cp1252"
             normalized = text.replace("\r\n", "\n").replace("\r", "\n")
             txt_members += 1; decoded_bytes += len(raw); found_in_member = 0

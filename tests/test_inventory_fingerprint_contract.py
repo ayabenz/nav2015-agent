@@ -179,3 +179,21 @@ def test_validation_evidence_is_uploaded_before_global_analysis_dispatch():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert workflow.index("Upload full validation evidence") < workflow.index("Dispatch Global Analysis")
     assert "if-no-files-found: error" in workflow
+
+
+def test_workflow_handoffs_wait_for_completion_and_pin_the_attested_commit():
+    cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    assert "const deadline = Date.now() + 12 * 60 * 1000" in cache
+    assert "ref: context.sha" in cache
+    incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
+    assert "ref: ${{ inputs.expected_commit_sha }}" in incremental
+    assert "const deadline = Date.now() + 12 * 60 * 1000" in incremental
+    extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert "ref: ${{ inputs.expected_commit_sha }}" in extended
+    assert "const deadline = Date.now() + 12 * 60 * 1000" in extended
+    assert "ref: '${{ inputs.expected_commit_sha }}'" in extended
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "ref: ${{ inputs.expected_commit_sha }}" in global_analysis
+    assert "const deadline = Date.now() + 12 * 60 * 1000" in global_analysis
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "Number.isSafeInteger(Number(requestedRunId))" in candidate

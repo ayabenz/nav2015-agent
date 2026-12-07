@@ -39,7 +39,7 @@ jobs:
       - name: Checkout Datascrip source
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.expected_commit_sha }}
 
       - name: Require successful Source Object Cache run for this exact commit
         uses: actions/github-script@v9
@@ -53,9 +53,15 @@ jobs:
             if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
               throw new Error('Incremental Analysis requires a Source Cache run ID and the exact dispatched commit SHA.');
             }
-            const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
-            const run = response.data;
-            if (run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip' || run.head_sha !== expectedSha) {
+            const deadline = Date.now() + 12 * 60 * 1000;
+            let run;
+            while (Date.now() < deadline) {
+              const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+              run = response.data;
+              if (run.status === 'completed') break;
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip' || run.head_sha !== expectedSha) {
               throw new Error('Source Object Cache run is not successful or does not match this commit.');
             }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
@@ -400,6 +406,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: context.sha } });
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: '${{ inputs.expected_commit_sha }}', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: '${{ inputs.expected_commit_sha }}' } });
             core.notice('Incremental Analysis succeeded; dispatched Extended Entry-point Runtime Validation.');
 

@@ -28,7 +28,7 @@ jobs:
       - name: Checkout latest datascrip source
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.expected_commit_sha }}
           fetch-depth: 0
       - name: Require successful Extended Validation for this exact commit
         uses: actions/github-script@v9
@@ -39,12 +39,18 @@ jobs:
           script: |
             const expectedSha = process.env.EXPECTED_COMMIT_SHA;
             const runId = Number(process.env.VALIDATION_RUN_ID);
-            if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
+            if (!Number.isSafeInteger(runId) || runId <= 0 || !/^[0-9a-f]{40}$/.test(expectedSha || '')) {
               throw new Error('Global Analysis requires an Extended Validation run ID and exact validated commit SHA.');
             }
-            const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
-            const run = response.data;
-            if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            const deadline = Date.now() + 12 * 60 * 1000;
+            let run;
+            while (Date.now() < deadline) {
+              const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+              run = response.data;
+              if (run.status === 'completed') break;
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
               throw new Error('Extended Validation run is not successful or does not match this commit.');
             }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });

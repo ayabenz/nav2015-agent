@@ -90,7 +90,7 @@ jobs:
           script: |
             const expectedFingerprint = process.env.EXPECTED_GLOBAL_FINGERPRINT;
             const requestedRunId = process.env.GLOBAL_ANALYSIS_RUN_ID;
-            if (!requestedRunId || !/^\\d+$/.test(requestedRunId)) throw new Error('A producing Global Analysis run ID is mandatory.');
+            if (!requestedRunId || !Number.isSafeInteger(Number(requestedRunId)) || Number(requestedRunId) <= 0) throw new Error('A producing Global Analysis run ID is mandatory.');
             const artifactName = "nav-datascrip-global-" + expectedFingerprint;
 
             // Query the repository artifact index by exact name instead of

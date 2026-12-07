@@ -41,7 +41,7 @@ def main():
               "changed_objects":[],"affected_objects":[],"regenerated":[],"stale_or_manual":[],
               "source_object_count":len(after)}
         a.plan.parent.mkdir(parents=True,exist_ok=True)
-        a.plan.write_text(json.dumps(plan,indent=2)+"\\n",encoding="utf-8")
+        a.plan.write_text(json.dumps(plan,indent=2)+"\n",encoding="utf-8")
         print(json.dumps(plan,indent=2))
         return
     if not a.depgraph.is_file(): raise SystemExit(f"Fresh dependency graph missing: {a.depgraph}")

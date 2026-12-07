@@ -41,7 +41,6 @@ class BearerTokenMiddleware:
         else:
             health_check = (
                 scope.get("method") == "GET"
-                and scope.get("path", "").rstrip("/") == "/api"
                 and headers.get(b"x-nav-mcp-health-check") == b"1"
             )
             if health_check:
@@ -61,7 +60,7 @@ class BearerTokenMiddleware:
                 })
                 await send({"type": "http.response.body", "body": body})
                 return
-            if scope.get("method") == "GET" and scope.get("path", "").rstrip("/") == "/api":
+            if scope.get("method") == "GET":
                 # Stateless Streamable HTTP has no server-initiated SSE channel.
                 # Return 405 instead of opening an idle stream that can make
                 # remote clients time out before sending POST initialize.

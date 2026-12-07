@@ -33,7 +33,17 @@ def main():
     before,after=read_objects(a.base_zip),read_objects(a.head_zip)
     changed=sorted(k for k in before.keys()|after.keys() if before.get(k)!=after.get(k))
     if not changed:
-        print("No NAV object content changes detected."); return
+        import hashlib
+        plan={"schema":2,"base_source_commit":a.base_source_commit,"head_source_commit":a.head_source_commit,
+              "source_archive_sha256":hashlib.sha256(a.head_zip.read_bytes()).hexdigest(),
+              "base_source_archive_sha256":hashlib.sha256(a.base_zip.read_bytes()).hexdigest(),
+              "dependency_graph":str(a.depgraph),"dependency_graph_sha256":None,
+              "changed_objects":[],"affected_objects":[],"regenerated":[],"stale_or_manual":[],
+              "source_object_count":len(after)}
+        a.plan.parent.mkdir(parents=True,exist_ok=True)
+        a.plan.write_text(json.dumps(plan,indent=2)+"\\n",encoding="utf-8")
+        print(json.dumps(plan,indent=2))
+        return
     if not a.depgraph.is_file(): raise SystemExit(f"Fresh dependency graph missing: {a.depgraph}")
     db=sqlite3.connect(a.depgraph)
     tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}

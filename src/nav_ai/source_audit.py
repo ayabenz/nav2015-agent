@@ -153,8 +153,8 @@ def _resolve_from_bundle(root: Path, target_kind: str, target_id: int):
                         "object_line_end": object_line_start + max(0, object_line_count - 1),
                         "source_file": source_file,
                         "source_sha256": str(manifest.get("source_sha256") or record["sha256"]),
-                        "source_encoding": "utf-8",
-                        "source_line_count": None,
+                        "source_encoding": str(record.get("source_encoding") or "utf-8"),
+                        "source_line_count": record.get("source_line_count"),
                         "parsed": parsed,
                     })
         except (OSError, KeyError, ValueError, zipfile.BadZipFile, json.JSONDecodeError):

@@ -12,7 +12,7 @@ from nav_ai.mcp_http import create_http_app
 
 def _initialize(client: TestClient, token: str):
     return client.post(
-        "/api",
+        "/",
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
@@ -34,7 +34,7 @@ def _initialize(client: TestClient, token: str):
 def test_remote_mcp_fails_closed_without_configured_token(monkeypatch):
     monkeypatch.delenv("NAV_MCP_BEARER_TOKEN", raising=False)
     with TestClient(create_http_app()) as client:
-        response = client.post("/api", json={})
+        response = client.post("/", json={})
     assert response.status_code == 503
     assert response.json()["error"] == "remote MCP authentication is not configured"
 
@@ -42,9 +42,9 @@ def test_remote_mcp_fails_closed_without_configured_token(monkeypatch):
 def test_remote_mcp_rejects_missing_or_invalid_bearer_token(monkeypatch):
     monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "expected-secret")
     with TestClient(create_http_app()) as client:
-        missing = client.post("/api", json={})
+        missing = client.post("/", json={})
         invalid = client.post(
-            "/api",
+            "/",
             headers={"Authorization": "Bearer wrong"},
             json={},
         )
@@ -58,7 +58,7 @@ def test_remote_mcp_health_check_reports_deployed_commit(monkeypatch):
     monkeypatch.setenv("VERCEL_GIT_COMMIT_SHA", "abc123")
     with TestClient(create_http_app()) as client:
         response = client.get(
-            "/api",
+            "/",
             headers={
                 "Authorization": "Bearer health-secret",
                 "x-nav-mcp-health-check": "1",
@@ -71,7 +71,7 @@ def test_remote_mcp_stateless_get_returns_405_instead_of_opening_idle_sse(monkey
     monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "test-secret")
     with TestClient(create_http_app()) as client:
         response = client.get(
-            "/api",
+            "/",
             headers={
                 "Authorization": "Bearer test-secret",
                 "Accept": "text/event-stream",
@@ -104,7 +104,7 @@ def test_remote_mcp_initializes_and_lists_existing_tools(monkeypatch):
         assert initialized.json()["result"]["serverInfo"]["name"] == "nav2015-agent"
 
         listed = client.post(
-            "/api",
+            "/",
             headers={
                 "Authorization": "Bearer test-secret",
                 "Content-Type": "application/json",

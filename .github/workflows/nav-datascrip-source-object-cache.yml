@@ -39,6 +39,31 @@ jobs:
         with:
           build-on-miss: "true"
 
+      - name: Package original source with per-object files and indexes
+        id: source_bundle
+        env:
+          SOURCE_ZIP: data/input/datascrip/datascrip.zip
+          CACHE_DIR: .cache/nav-source-objects
+          OUTPUT_ZIP: dist/nav2015-source-bundle.zip
+          SOURCE_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python -u scripts/package_nav_source_bundle.py \
+            --source-zip "$SOURCE_ZIP" \
+            --cache-dir "$CACHE_DIR" \
+            --output-zip "$OUTPUT_ZIP" \
+            --source-commit-sha "$SOURCE_COMMIT_SHA"
+          echo "path=$OUTPUT_ZIP" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$OUTPUT_ZIP" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload enriched NAV source ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav2015-source-bundle-${{ steps.source_cache.outputs.source-sha256 }}
+          path: ${{ steps.source_bundle.outputs.path }}
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Dispatch incremental analysis only when NAV Test is not required
         if: success() && github.ref == 'refs/heads/datascrip'
         uses: actions/github-script@v9

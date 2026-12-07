@@ -5,7 +5,7 @@ import json
 import zipfile
 from pathlib import Path
 
-from scripts.build_vercel_source_bundle import build_bundle
+from scripts.build_vercel_source_bundle import LegacyNavSourceZipFile, build_bundle
 
 _SOURCE = """OBJECT Table 17 G/L Entry
 {
@@ -76,3 +76,17 @@ def test_rejects_duplicate_object_identity_in_source_zip(tmp_path):
     else:
         raise AssertionError("Duplicate object identity should be rejected")
     assert not output_zip.exists()
+
+
+
+def test_legacy_zip_reader_checks_crc_without_python312_overlap_guard(tmp_path):
+    source_zip = tmp_path / "source.zip"
+    payload = b"OBJECT Table 17 G/L Entry\n{}\n"
+    with zipfile.ZipFile(source_zip, "w", zipfile.ZIP_DEFLATED) as source:
+        source.writestr("AllObjects.txt", payload)
+
+    with LegacyNavSourceZipFile(source_zip) as source:
+        info = source.getinfo("AllObjects.txt")
+        info._end_offset = info.header_offset
+        assert source.read(info) == payload
+        assert source.testzip() is None

@@ -12,7 +12,7 @@ on:
       mcp_url:
         description: "Remote MCP endpoint URL"
         required: false
-        default: "https://datascrip-nav2015-agent.vercel.app/api"
+        default: ""
         type: string
 
 permissions:
@@ -28,7 +28,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      EXPECTED_DEPLOYMENT_SHA: ${{ github.sha }}
       MCP_URL: ${{ inputs.mcp_url }}
       NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
       MCP_REPORT_PATH: hasil_curl.txt

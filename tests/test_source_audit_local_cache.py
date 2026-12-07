@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import pytest
 
 from nav_ai.source_audit import get_object_source
 
@@ -81,73 +80,56 @@ def test_local_cache_checksum_mismatch_is_rejected(tmp_path: Path):
         )
 
 
-def test_real_datascrip_archive_cache_matches_raw_source(tmp_path: Path):
+def test_generated_cache_matches_raw_source_for_small_archive(tmp_path: Path):
     import subprocess
     import sys
+    import zipfile
 
     repository_root = Path(__file__).resolve().parents[1]
-    source_archive = repository_root / "data" / "input" / "datascrip" / "datascrip.zip"
-    if not source_archive.is_file():
-        pytest.skip("Datascrip source archive is not included in this checkout")
-
     company_dir = tmp_path / "input" / "datascrip"
     company_dir.mkdir(parents=True)
-    copied_archive = company_dir / "datascrip.zip"
-    copied_archive.write_bytes(source_archive.read_bytes())
+    source_archive = company_dir / "datascrip.zip"
+    with zipfile.ZipFile(source_archive, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("AllObjects.txt", OBJECT_TEXT)
+
     cache_dir = company_dir / "source-cache"
-    source_sha = hashlib.sha256(copied_archive.read_bytes()).hexdigest()
+    source_sha = hashlib.sha256(source_archive.read_bytes()).hexdigest()
+    builder = repository_root / "scripts" / "tests" / "nav_source_object_cache.py"
 
     subprocess.run(
         [
-            sys.executable,
-            str(repository_root / "scripts" / "tests" / "nav_source_object_cache.py"),
-            "build",
-            "--source", str(copied_archive),
+            sys.executable, str(builder), "build",
+            "--source", str(source_archive),
             "--cache-dir", str(cache_dir),
             "--expected-source-sha256", source_sha,
             "--source-commit-sha", "integration-test",
         ],
-        check=True,
-        cwd=repository_root,
-        capture_output=True,
-        text=True,
+        check=True, cwd=repository_root, capture_output=True, text=True,
     )
     subprocess.run(
         [
-            sys.executable,
-            str(repository_root / "scripts" / "tests" / "nav_source_object_cache.py"),
-            "verify",
+            sys.executable, str(builder), "verify",
             "--cache-dir", str(cache_dir),
             "--expected-source-sha256", source_sha,
         ],
-        check=True,
-        cwd=repository_root,
-        capture_output=True,
-        text=True,
+        check=True, cwd=repository_root, capture_output=True, text=True,
     )
 
-    manifest = json.loads((cache_dir / "manifest.json").read_text(encoding="utf-8"))
-    selected = next(
-        row for row in manifest["objects"]
-        if row["type"].casefold() == "codeunit"
-    )
-    target = f'Codeunit {selected["id"]}'
     cached_result = get_object_source(
-        company="datascrip", target=target, data_dir=tmp_path,
+        company="datascrip", target="Codeunit 90", data_dir=tmp_path,
     )
 
     raw_dir = tmp_path / "raw-only"
     raw_company_dir = raw_dir / "input" / "datascrip"
     raw_company_dir.mkdir(parents=True)
-    (raw_company_dir / "datascrip.zip").write_bytes(copied_archive.read_bytes())
+    (raw_company_dir / "datascrip.zip").write_bytes(source_archive.read_bytes())
     raw_result = get_object_source(
-        company="datascrip", target=target, data_dir=raw_dir,
+        company="datascrip", target="Codeunit 90", data_dir=raw_dir,
     )
 
     assert cached_result["source"] == raw_result["source"]
     assert cached_result["object"] == raw_result["object"]
     assert cached_result["object_line_start"] == raw_result["object_line_start"]
     assert cached_result["object_line_end"] == raw_result["object_line_end"]
-    # The cache records the whole ZIP archive hash; raw scanning hashes the TXT member.
     assert cached_result["source_sha256"] == source_sha
     assert cached_result["source_line_count"] == raw_result["source_line_count"]

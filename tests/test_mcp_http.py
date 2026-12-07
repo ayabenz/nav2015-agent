@@ -167,3 +167,28 @@ def test_vercel_bundle_excludes_non_runtime_artifacts_only():
         "reports/datascrip/business_process/candidates/**",
     ):
         assert runtime_path not in excluded
+
+
+def test_remote_mcp_accepts_vercel_api_prefix(monkeypatch):
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "test-secret")
+    with TestClient(create_http_app()) as client:
+        response = client.post(
+            "/api",
+            headers={
+                "Authorization": "Bearer test-secret",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            json={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": {},
+                    "clientInfo": {"name": "nav2015-api-prefix-test", "version": "1.0"},
+                },
+            },
+        )
+    assert response.status_code == 200
+    assert response.json()["result"]["serverInfo"]["name"] == "nav2015-agent"

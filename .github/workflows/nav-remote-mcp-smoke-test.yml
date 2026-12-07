@@ -62,7 +62,7 @@ jobs:
           MCP_REPORT_PATH: critical-tools-report.txt
         run: python3 tests/test_remote_mcp.py
 
-      - name: Test all 14 tools after critical checks pass
+      - name: Test all 17 tools after critical checks pass
         if: steps.critical.outcome == 'success'
         env:
           MCP_TOOL_SCOPE: all

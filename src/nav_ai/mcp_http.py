@@ -19,6 +19,17 @@ class BearerTokenMiddleware:
 
     async def __call__(self, scope: dict[str, Any], receive: Callable[..., Awaitable[Any]], send: Callable[..., Awaitable[Any]]) -> None:
         if scope["type"] != "http":
+            # The public endpoint is /api, but Vercel may pass either /api or /
+            # as the ASGI path depending on the function router. Normalize both.
+            request_path = scope.get("path", "")
+            if request_path == "/api" or request_path == "/api/":
+                scope["path"] = "/"
+                scope["raw_path"] = b"/"
+                scope["root_path"] = ""
+            elif request_path.startswith("/api/"):
+                scope["path"] = request_path[4:]
+                scope["raw_path"] = scope["path"].encode("utf-8")
+                scope["root_path"] = ""
             await self.app(scope, receive, send)
             return
 
@@ -100,8 +111,7 @@ def create_http_app() -> Any:
         enable_dns_rebinding_protection=False,
     )
     app = server.streamable_http_app(
-        # Vercel's Python function router strips the /api prefix before
-        # invoking the ASGI app; the MCP transport therefore lives at "/".
+        # The auth middleware normalizes both public /api and internal / paths.
         streamable_http_path="/",
         stateless_http=True,
         json_response=True,

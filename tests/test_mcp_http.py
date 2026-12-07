@@ -67,6 +67,21 @@ def test_remote_mcp_health_check_reports_deployed_commit(monkeypatch):
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "commit_sha": "abc123"}
 
+def test_remote_mcp_stateless_get_returns_405_instead_of_opening_idle_sse(monkeypatch):
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "test-secret")
+    with TestClient(create_http_app()) as client:
+        response = client.get(
+            "/api",
+            headers={
+                "Authorization": "Bearer test-secret",
+                "Accept": "text/event-stream",
+            },
+        )
+    assert response.status_code == 405
+    assert response.headers["allow"] == "POST"
+    assert response.json()["error"].startswith("GET is not supported")
+
+
 def test_remote_mcp_initializes_and_lists_existing_tools(monkeypatch):
     monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "test-secret")
     with TestClient(create_http_app()) as client:

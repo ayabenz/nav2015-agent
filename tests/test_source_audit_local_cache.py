@@ -148,5 +148,6 @@ def test_real_datascrip_archive_cache_matches_raw_source(tmp_path: Path):
     assert cached_result["object"] == raw_result["object"]
     assert cached_result["object_line_start"] == raw_result["object_line_start"]
     assert cached_result["object_line_end"] == raw_result["object_line_end"]
-    assert cached_result["source_sha256"] == raw_result["source_sha256"]
+    # The cache records the whole ZIP archive hash; raw scanning hashes the TXT member.
+    assert cached_result["source_sha256"] == source_sha
     assert cached_result["source_line_count"] == raw_result["source_line_count"]

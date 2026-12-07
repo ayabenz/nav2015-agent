@@ -40,7 +40,7 @@ jobs:
           script: |
             const expectedSha = process.env.EXPECTED_COMMIT_SHA;
             const runId = Number(process.env.INCREMENTAL_RUN_ID);
-            if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
+            if (!Number.isSafeInteger(runId) || runId <= 0 || !/^[0-9a-f]{40}$/.test(expectedSha || '')) {
               throw new Error('Extended Validation requires an Incremental Analysis run ID and exact commit SHA.');
             }
             const deadline = Date.now() + 12 * 60 * 1000;
@@ -51,18 +51,15 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-incremental-analysis.yml') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-incremental-analysis.yml') {
               throw new Error('Incremental Analysis run is not successful or does not match this commit.');
-            }
-            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
-            const expectedName = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
-            if (!artifacts.some(item => !item.expired && item.name === expectedName)) {
-              throw new Error('The exact Incremental Analysis run has no matching analysis-index artifact: ' + expectedName);
             }
             core.setOutput('run_id', String(run.id));
             core.notice('Verified Incremental Analysis run ' + run.id + ' and index artifact for ' + expectedSha + '.');
       - name: Require NAV Test success for source-code changes
         uses: actions/github-script@v9
+        env:
+          EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
         with:
           script: |
             const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
@@ -70,18 +67,26 @@ jobs:
               workflow_id: 'python-tests.yml', branch: 'datascrip',
               status: 'success', per_page: 100
             });
+            const expectedSha = process.env.EXPECTED_COMMIT_SHA;
             const latestPassed = runs.find(run => run.conclusion === 'success');
             if (!latestPassed) throw new Error('No successful NAV Agent Tests run is available; source code cannot be assumed validated.');
-            if (latestPassed.head_sha !== context.sha) {
-              const comparison = await github.rest.repos.compareCommits({
-                owner: context.repo.owner, repo: context.repo.repo,
-                base: latestPassed.head_sha, head: context.sha
-              });
-              if ((comparison.data.files || []).length >= 300) throw new Error('Code changes since the last NAV Test may be truncated; refusing to reuse old test evidence.');
-              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
-              if (codeChanged) throw new Error('Source code or pipeline scripts changed after the latest successful NAV Test run.');
+            if (!/^[0-9a-f]{40}$/.test(expectedSha || '')) throw new Error('Expected source commit SHA is missing or invalid.');
+            const codeChanged = files => (files || []).some(file =>
+              file.filename.startsWith('src/') || file.filename.startsWith('tests/') ||
+              file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') ||
+              file.filename.startsWith('.github/actions/') ||
+              ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename)
+            );
+            for (const [base, head, label] of [
+              [expectedSha, latestPassed.head_sha, 'NAV Test evidence'],
+              [expectedSha, context.sha, 'current branch']
+            ]) {
+              if (base === head) continue;
+              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base, head });
+              if ((comparison.data.files || []).length >= 300) throw new Error(label + ' comparison may be truncated; refusing to reuse old validation.');
+              if (codeChanged(comparison.data.files)) throw new Error(label + ' contains source, tests, workflow, or action changes relative to the pinned source commit.');
             }
-            core.notice('NAV Agent Tests evidence is valid: ' + latestPassed.head_sha + ' (current commit ' + context.sha + ').');
+            core.notice('NAV Agent Tests evidence covers pinned source commit ' + expectedSha + '; later branch changes are report-only.');
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -108,7 +113,7 @@ jobs:
           script: |
             const runId = Number(process.env.INCREMENTAL_RUN_ID);
             const run = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
-            if (run.data.status !== 'completed' || run.data.conclusion !== 'success' || run.data.head_sha !== context.sha) throw new Error('Incremental Analysis run does not match the exact validated commit.');
+            if (run.data.status !== 'completed' || run.data.conclusion !== 'success' || run.data.head_branch !== 'datascrip' || run.data.path !== '.github/workflows/nav-incremental-analysis.yml') throw new Error('Incremental Analysis run is not a successful Datascrip Incremental Analysis run.');
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
             const expectedName = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
             const artifact = artifacts.find(item => item.name === expectedName && !item.expired);
@@ -182,12 +187,13 @@ jobs:
         run: |
           set -euo pipefail
           source_hash="$(sha256sum data/input/datascrip/datascrip.zip | cut -d' ' -f1)"
+          original_hash="$(sha256sum data/input/original/original.zip | cut -d' ' -f1)"
           graph_hash="$(sha256sum data/depgraph/datascrip/depgraph.db | cut -d' ' -f1)"
           validator_hash="$(sha256sum scripts/extended_entrypoint_validation_report.py | cut -d' ' -f1)"
           six_worker_hash="$(sha256sum scripts/validate_extended_entrypoints.py | cut -d' ' -f1)"
           modules_hash="$(find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
           project_hash="$(sha256sum pyproject.toml | cut -d' ' -f1)"
-          echo "key=extended-entrypoints-v3-six-worker-${source_hash}-${graph_hash}-${validator_hash}-${six_worker_hash}-${modules_hash}-${project_hash}" >> "$GITHUB_OUTPUT"
+          echo "key=extended-entrypoints-v4-six-worker-${source_hash}-${original_hash}-${graph_hash}-${validator_hash}-${six_worker_hash}-${modules_hash}-${project_hash}" >> "$GITHUB_OUTPUT"
 
       - name: Restore extended validation result
         id: validation-cache
@@ -253,6 +259,39 @@ jobs:
           set -euo pipefail
           mkdir -p reports/datascrip/runtime_validation/extended_entrypoints
           cp .cache/extended_entrypoint_validation/* reports/datascrip/runtime_validation/extended_entrypoints/
+
+      - name: Write immutable Extended Validation attestation
+        if: success()
+        env:
+          SOURCE_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+          INCREMENTAL_RUN_ID: ${{ inputs.incremental_run_id }}
+          VALIDATION_RUN_ID: ${{ github.run_id }}
+          SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
+          ANALYZER_FINGERPRINT: ${{ steps.source-fingerprint.outputs.analyzer }}
+          VALIDATION_CACHE_KEY: ${{ steps.validation-cache-key.outputs.key }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          source_sha = os.environ["SOURCE_COMMIT_SHA"]
+          if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+              raise SystemExit("Invalid pinned source commit SHA.")
+          payload = {
+              "schema_version": 1,
+              "source_commit_sha": source_sha,
+              "incremental_run_id": int(os.environ["INCREMENTAL_RUN_ID"]),
+              "validation_run_id": int(os.environ["VALIDATION_RUN_ID"]),
+              "source_fingerprint": os.environ["SOURCE_FINGERPRINT"],
+              "analyzer_fingerprint": os.environ["ANALYZER_FINGERPRINT"],
+              "validation_cache_key": os.environ["VALIDATION_CACHE_KEY"],
+              "complete": True,
+          }
+          path = Path("reports/datascrip/runtime_validation/extended_entrypoints/validation-attestation.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text(json.dumps(payload, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(payload, indent=2))
+          PY
 
       - name: Package and verify validation evidence
         if: success()

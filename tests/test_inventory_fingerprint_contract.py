@@ -133,8 +133,9 @@ def test_candidate_pipeline_validation_gates_bind_exact_incremental_and_global_a
     assert "nav-extended-entrypoint-validation.yml" in global_analysis
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
     assert "global_analysis_run_id:" in candidate
-    assert "manifest.get('source_commit_sha') != expected" in candidate
-    assert "steps.discover.outputs.source_commit_sha" in candidate
+    assert "source_commit_sha" in candidate
+    assert "validation_run_id" in candidate
+    assert "steps.global-provenance.outputs.source_commit_sha" in candidate
 def test_autonomous_runner_requires_explicit_manual_confirmation():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
     assert "manual_confirmation:" in runner
@@ -212,3 +213,34 @@ def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
     assert "ref: 'datascrip'" in extended
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in global_analysis
+
+
+def test_extended_validation_cache_includes_original_archive_and_attestation():
+    workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert 'original_hash="$(sha256sum data/input/original/original.zip' in workflow
+    assert "extended-entrypoints-v4-six-worker-" in workflow
+    assert "validation-attestation.json" in workflow
+    assert "source_commit_sha" in workflow
+    assert "analyzer_fingerprint" in workflow
+
+
+def test_global_analysis_verifies_exact_validation_artifact_attestation():
+    workflow = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "Download exact Extended Validation evidence artifact" in workflow
+    assert "validation-attestation.json" in workflow
+    assert "EXPECTED_VALIDATION_RUN_ID" in workflow
+    assert '"validation_run_id": int(os.environ["VALIDATION_RUN_ID"])' in workflow
+
+
+def test_candidate_uses_global_manifest_source_and_validation_identity():
+    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "id: global-provenance" in workflow
+    assert "manifest.get('validation_run_id')" in workflow
+    assert "EXPECTED_VALIDATION_RUN_ID" in workflow
+    assert "needs.bootstrap.result == 'failure'" in workflow
+    assert "file.filename.startsWith('tests/')" in workflow
+
+
+def test_extended_validation_cleanup_protects_required_attestation_artifact():
+    workflow = Path(".github/workflows/cleanup-unneeded-artifacts.yml").read_text(encoding="utf-8")
+    assert '"nav-extended-entrypoint-runtime-validation"' in workflow

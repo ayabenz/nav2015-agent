@@ -39,7 +39,7 @@ jobs:
           script: |
             const expectedSha = process.env.EXPECTED_COMMIT_SHA;
             const runId = Number(process.env.VALIDATION_RUN_ID);
-            if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
+            if (!Number.isSafeInteger(runId) || runId <= 0 || !/^[0-9a-f]{40}$/.test(expectedSha || '')) {
               throw new Error('Global Analysis requires an Extended Validation run ID and exact validated commit SHA.');
             }
             const deadline = Date.now() + 12 * 60 * 1000;
@@ -50,7 +50,7 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
               throw new Error('Extended Validation run is not successful or does not match this commit.');
             }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
@@ -58,6 +58,15 @@ jobs:
               throw new Error('The exact Extended Validation run has no unexpired validation evidence artifact.');
             }
             core.notice('Verified Extended Validation run ' + run.id + ', evidence artifact, and commit ' + expectedSha + '.');
+      - name: Download exact Extended Validation evidence artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-extended-entrypoint-runtime-validation
+          run-id: ${{ inputs.validation_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: validation-evidence
+
       - name: Pin immutable source commit
         id: source
         run: |
@@ -84,6 +93,35 @@ jobs:
           echo "analyzer_fingerprint=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
           echo "Incremental source fingerprint: $SOURCE_FINGERPRINT"
+      - name: Verify Extended Validation attestation for pinned source and analyzer
+        env:
+          EXPECTED_SOURCE_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+          EXPECTED_VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.source_fingerprint }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer_fingerprint }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("validation-evidence/extended_entrypoints/validation-attestation.json")
+          if not path.is_file():
+              raise SystemExit("Extended Validation artifact is missing validation-attestation.json")
+          attestation = json.loads(path.read_text(encoding="utf-8"))
+          expected = {
+              "source_commit_sha": os.environ["EXPECTED_SOURCE_COMMIT_SHA"],
+              "validation_run_id": int(os.environ["EXPECTED_VALIDATION_RUN_ID"]),
+              "source_fingerprint": os.environ["EXPECTED_SOURCE_FINGERPRINT"],
+              "analyzer_fingerprint": os.environ["EXPECTED_ANALYZER_FINGERPRINT"],
+          }
+          for key, value in expected.items():
+              if attestation.get(key) != value:
+                  raise SystemExit(f"Extended Validation attestation mismatch for {key}")
+          if attestation.get("complete") is not True:
+              raise SystemExit("Extended Validation attestation is not complete.")
+          print("Verified exact Extended Validation run, source commit, source fingerprint, and analyzer fingerprint.")
+          PY
+
       - name: Verify computed Global Analysis fingerprint
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
@@ -226,6 +264,7 @@ jobs:
         env:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
         run: |
           python - <<'PY'
           import hashlib, json, os, subprocess
@@ -247,6 +286,7 @@ jobs:
               "schema_version": 1, "company": "datascrip",
               "source_sha": subprocess.check_output(["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True).strip(),
               "source_commit_sha": os.environ["SOURCE_SHA"],
+              "validation_run_id": int(os.environ["VALIDATION_RUN_ID"]),
               "source_fingerprint": calculate_source_fingerprint(),
               "analyzer_fingerprint": calculate_analyzer_fingerprint(),
               "global_analysis_fingerprint": os.environ["SOURCE_FINGERPRINT"],

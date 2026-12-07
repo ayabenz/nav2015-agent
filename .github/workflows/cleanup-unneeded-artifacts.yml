@@ -50,6 +50,7 @@ jobs:
               "nav-datascrip-global-",
               "nav2015-source-bundle-",
               "nav-datascrip-analysis-indexes-",
+              "nav-extended-entrypoint-runtime-validation",
               "candidate-result-",
               "candidate-manifest-",
               "datascrip-parallel-inventory-aggregate"

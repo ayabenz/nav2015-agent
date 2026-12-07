@@ -33,7 +33,7 @@ jobs:
       - name: Checkout exact source revision
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
 
       - name: Set up Python
@@ -57,7 +57,7 @@ jobs:
           SOURCE_ZIP: data/input/datascrip/datascrip.zip
           CACHE_DIR: .cache/nav-source-objects
           OUTPUT_ZIP: dist/nav2015-source-bundle.zip
-          SOURCE_COMMIT_SHA: ${{ github.sha }}
+          SOURCE_COMMIT_SHA: ${{ inputs.expected_commit_sha || github.sha }}
         run: |
           set -euo pipefail
           python -u scripts/package_nav_source_bundle.py \
@@ -99,7 +99,7 @@ jobs:
               }
             }
             if (context.eventName === 'workflow_dispatch' || testRunId) {
-              if (!testRunId || expectedSha !== context.sha) throw new Error('Manual/code-change Source Cache requires a NAV Test run ID for this exact commit.');
+              if (!testRunId || !/^[0-9a-f]{40}$/.test(expectedSha || '')) throw new Error('Manual/code-change Source Cache requires a NAV Test run ID and a valid tested commit SHA.');
               const deadline = Date.now() + 12 * 60 * 1000;
               let run;
               while (Date.now() < deadline) {
@@ -116,7 +116,7 @@ jobs:
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip',
-              inputs: { mode: 'incremental', source_cache_run_id: String(context.runId), expected_commit_sha: context.sha }
+              inputs: { mode: 'incremental', source_cache_run_id: String(context.runId), expected_commit_sha: expectedSha }
             });
             core.notice('Dispatched Incremental Analysis with exact Source Cache run ' + context.runId + '.');
 

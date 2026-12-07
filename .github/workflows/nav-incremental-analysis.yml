@@ -42,6 +42,7 @@ jobs:
           ref: ${{ inputs.expected_commit_sha }}
 
       - name: Require successful Source Object Cache run for this exact commit
+        id: source-cache-attestation
         uses: actions/github-script@v9
         env:
           SOURCE_CACHE_RUN_ID: ${{ inputs.source_cache_run_id }}
@@ -50,7 +51,7 @@ jobs:
           script: |
             const runId = Number(process.env.SOURCE_CACHE_RUN_ID);
             const expectedSha = process.env.EXPECTED_COMMIT_SHA;
-            if (!Number.isSafeInteger(runId) || runId <= 0 || expectedSha !== context.sha) {
+            if (!Number.isSafeInteger(runId) || runId <= 0 || !/^[0-9a-f]{40}$/.test(expectedSha || '')) {
               throw new Error('Incremental Analysis requires a Source Cache run ID and the exact dispatched commit SHA.');
             }
             const deadline = Date.now() + 12 * 60 * 1000;
@@ -61,14 +62,45 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip' || run.head_sha !== expectedSha) {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip') {
               throw new Error('Source Object Cache run is not successful or does not match this commit.');
             }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
-            if (!artifacts.some(item => !item.expired && item.name.startsWith('nav2015-source-bundle-'))) {
-              throw new Error('The exact Source Object Cache run has no unexpired source-bundle artifact.');
-            }
-            core.notice('Verified Source Object Cache run ' + run.id + ' and its source-bundle artifact for ' + expectedSha + '.');
+            const sourceBundle = artifacts.find(item => !item.expired && item.name.startsWith('nav2015-source-bundle-'));
+            if (!sourceBundle) throw new Error('The exact Source Object Cache run has no unexpired source-bundle artifact.');
+            core.setOutput('artifact_name', sourceBundle.name);
+            core.setOutput('run_id', String(run.id));
+            core.notice('Verified Source Object Cache run ' + run.id + ' and source-bundle artifact for pinned source ' + expectedSha + '.');
+
+      - name: Download exact source bundle from attested Source Cache run
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.source-cache-attestation.outputs.artifact_name }}
+          run-id: ${{ steps.source-cache-attestation.outputs.run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: source-bundle
+
+      - name: Verify source bundle commit and archive checksum
+        env:
+          EXPECTED_SOURCE_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, zipfile
+          from pathlib import Path
+          bundles = list(Path("source-bundle").rglob("nav2015-source-bundle.zip"))
+          if len(bundles) != 1:
+              raise SystemExit(f"Expected exactly one source bundle ZIP, found {len(bundles)}")
+          expected_archive_sha = hashlib.sha256(Path("data/input/datascrip/datascrip.zip").read_bytes()).hexdigest()
+          with zipfile.ZipFile(bundles[0]) as bundle:
+              info = json.loads(bundle.read("metadata/source_info.json"))
+          if info.get("source_commit_sha") != os.environ["EXPECTED_SOURCE_COMMIT_SHA"]:
+              raise SystemExit("Source bundle was packaged from a different source commit.")
+          if info.get("source_archive_sha256") != expected_archive_sha:
+              raise SystemExit("Source bundle archive checksum differs from the pinned source archive.")
+          print("Verified source bundle commit and archive SHA-256.")
+          PY
 
       - name: Restore prior incremental analysis cache
         uses: actions/cache/restore@v6

@@ -82,7 +82,10 @@ def test_incremental_planner_does_not_change_published_global_fingerprint():
 def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
     assert "Compute expected Global Analysis fingerprint" in workflow
-    assert 'a.name === "nav-datascrip-global-" + expectedFingerprint' in workflow
+    assert 'const artifactName = "nav-datascrip-global-" + expectedFingerprint' in workflow
+    assert "github.rest.actions.listArtifactsForRepo" in workflow
+    assert "artifact.name === artifactName" in workflow
+    assert "run.path !== \".github/workflows/datascrip-global-analysis.yml\"" in workflow
     assert "fingerprint-matched Global Analysis run" in workflow
 
 

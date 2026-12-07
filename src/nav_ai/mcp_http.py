@@ -19,13 +19,6 @@ class BearerTokenMiddleware:
 
     async def __call__(self, scope: dict[str, Any], receive: Callable[..., Awaitable[Any]], send: Callable[..., Awaitable[Any]]) -> None:
         if scope["type"] != "http":
-            # This ASGI app exposes one MCP route only. Vercel may pass the
-            # public function path (/api, /api/index.py, or /), so normalize
-            # every POST to the transport root before Starlette route matching.
-            if scope.get("method") == "POST":
-                scope["path"] = "/"
-                scope["raw_path"] = b"/"
-                scope["root_path"] = ""
             await self.app(scope, receive, send)
             return
 
@@ -84,6 +77,13 @@ class BearerTokenMiddleware:
                 })
                 await send({"type": "http.response.body", "body": body})
                 return
+            # This ASGI app exposes one MCP route only. Vercel may pass the
+            # public function path (/api, /api/index.py, or /), so normalize
+            # every POST to the transport root before Starlette route matching.
+            if scope.get("method") == "POST":
+                scope["path"] = "/"
+                scope["raw_path"] = b"/"
+                scope["root_path"] = ""
             await self.app(scope, receive, send)
             return
 

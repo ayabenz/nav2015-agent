@@ -7,18 +7,6 @@ on:
     paths:
       - data/input/datascrip/datascrip.zip
       - data/input/original/original.zip
-      - scripts/package_nav_source_bundle.py
-      - scripts/build_vercel_source_bundle.py
-      - scripts/tests/nav_source_object_cache.py
-      - src/nav_ai/analysis/parser.py
-      - src/nav_ai/source_audit.py
-      - tests/test_build_vercel_source_bundle.py
-      - tests/test_source_bundle_lookup.py
-      - vercel.json
-      - .python-version
-      - tests/test_package_nav_source_bundle.py
-      - .github/actions/restore-nav-source-object-cache/action.yml
-      - .github/workflows/nav-datascrip-source-object-cache.yml
   workflow_dispatch:
 permissions:
   contents: read

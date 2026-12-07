@@ -14,10 +14,9 @@ from pathlib import Path
 
 MCP_URL = os.environ.get(
     "MCP_URL",
-    "https://nav2015-agent-34c4xsgk6-bennys-projects-72c313aa.vercel.app/api",
+    "",
 )
 TOKEN = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
-BYPASS = os.environ.get("VERCEL_AUTOMATION_BYPASS_SECRET", "")
 OUTPUT = Path(os.environ.get("MCP_REPORT_PATH", "hasil_curl.txt"))
 
 TOOLS = [
@@ -84,7 +83,6 @@ def request(payload: dict) -> tuple[int, str, str, dict | None]:
     encoded = json.dumps(payload).encode("utf-8")
     headers = {
         "Authorization": f"Bearer {TOKEN}",
-        "x-vercel-protection-bypass": BYPASS,
         "Content-Type": "application/json",
         "Accept": "application/json, text/event-stream",
     }
@@ -111,7 +109,7 @@ def wait_for_expected_deployment() -> bool:
         return True
 
     log("\n" + "=" * 72)
-    log("WAIT FOR EXPECTED VERCEL DEPLOYMENT")
+    log("WAIT FOR EXPECTED DEPLOYMENT")
     log(f"Expected commit: {expected}")
     deadline = time.monotonic() + 720
     attempt = 0
@@ -121,7 +119,6 @@ def wait_for_expected_deployment() -> bool:
             MCP_URL,
             headers={
                 "Authorization": f"Bearer {TOKEN}",
-                "x-vercel-protection-bypass": BYPASS,
                 "x-nav-mcp-health-check": "1",
                 "Accept": "application/json",
             },
@@ -153,15 +150,15 @@ def main() -> int:
     log(f"Tools registered expected: {len(TOOLS)}")
     log("=" * 72)
 
-    if not TOKEN or not BYPASS:
-        log("FATAL: Required GitHub Secrets are missing.")
+    if not MCP_URL or not TOKEN:
+        log("FATAL: MCP_URL or NAV_MCP_BEARER_TOKEN is missing.")
         OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print("Required secrets are missing; see hasil_curl.txt")
+        print("Endpoint or authentication secret is missing; see report")
         return 2
 
     if not wait_for_expected_deployment():
         OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        print("Expected Vercel deployment was not ready; report saved.")
+        print("Expected deployment was not ready; report saved.")
         return 1
 
     # Initialize the MCP connection.

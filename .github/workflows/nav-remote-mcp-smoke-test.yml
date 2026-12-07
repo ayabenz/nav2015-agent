@@ -1,12 +1,6 @@
 name: NAV Remote MCP Smoke Test
 
 on:
-  push:
-    branches:
-      - datascrip
-    paths:
-      - ".github/workflows/nav-remote-mcp-smoke-test.yml"
-      - "tests/test_remote_mcp.py"
   workflow_dispatch:
     inputs:
       mcp_url:

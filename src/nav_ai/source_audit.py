@@ -99,20 +99,39 @@ def _identity(target: str) -> tuple[str, int, str | None]:
     return kind.casefold(), int(number), procedure.casefold() if dot else None
 
 
+@lru_cache(maxsize=8)
+def _load_bundle_index(bundle_path_text: str, mtime_ns: int, size_bytes: int):
+    """Load and index a bundle manifest once per deployed bundle revision."""
+    bundle_path = Path(bundle_path_text)
+    with zipfile.ZipFile(bundle_path) as archive:
+        manifest = json.loads(archive.read("indexes/manifest.json"))
+    if manifest.get("cache_kind") != "nav-source-object-snapshot" or manifest.get("complete") is not True:
+        raise ValueError(f"Invalid NAV source bundle manifest: {bundle_path}")
+    records_by_identity = {}
+    for record in manifest.get("objects", []):
+        identity = (str(record.get("type", "")).casefold(), int(record.get("id", -1)))
+        if identity in records_by_identity:
+            raise ValueError(f"Duplicate object identity in bundle manifest: {identity}")
+        records_by_identity[identity] = record
+    if len(records_by_identity) != manifest.get("object_count"):
+        raise ValueError(f"NAV source bundle manifest count mismatch: {bundle_path}")
+    return manifest, records_by_identity
+
+
 def _resolve_from_bundle(root: Path, target_kind: str, target_id: int):
     """Resolve one object directly from the generated object bundle index."""
     matches: list[dict[str, Any]] = []
     for bundle_path in sorted(root.rglob("nav2015-source-bundle.zip")):
         try:
+            stat = bundle_path.stat()
+            manifest, records_by_identity = _load_bundle_index(
+                str(bundle_path), stat.st_mtime_ns, stat.st_size
+            )
+            record = records_by_identity.get((target_kind, target_id))
+            if record is None:
+                continue
             with zipfile.ZipFile(bundle_path) as archive:
-                manifest = json.loads(archive.read("indexes/manifest.json"))
-                if manifest.get("cache_kind") != "nav-source-object-snapshot" or manifest.get("complete") is not True:
-                    continue
-                records = [
-                    item for item in manifest.get("objects", [])
-                    if str(item.get("type", "")).casefold() == target_kind
-                    and int(item.get("id", -1)) == target_id
-                ]
+                records = [record]
                 for record in records:
                     relative = Path(str(record.get("path", "")))
                     if relative.is_absolute() or ".." in relative.parts or not relative.parts or relative.parts[0] != "objects":

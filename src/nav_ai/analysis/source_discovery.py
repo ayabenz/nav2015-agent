@@ -502,6 +502,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         source_catalog if source_catalog is not None
         else build_source_catalog(source_roots, wanted_objects, symbols)
     )
+    table_dependencies = []
     tables: dict[int, dict[str, Any]] = {}
     table_source_status: list[dict[str, Any]] = []
     if analyze_conditions:
@@ -547,6 +548,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             if object_type != "table":
                 continue
             resolved_table = _resolve_source(catalog, symbols, "Table", object_id)
+            table_dependencies.append({"object_node": f"Table {object_id}", "source": {k: resolved_table.get(k) for k in ("status", "source_label")}})
             if resolved_table.get("status") != "resolved":
                 table_source_status.append({
                     "table_id": object_id,
@@ -925,6 +927,8 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "conditions_analyzed": bool(analyze_conditions),
         "condition_analysis_count": condition_analysis_count,
         "table_metadata_count": len(tables),
+        "table_dependencies": table_dependencies,
+        "table_dependency_coverage_complete": not table_source_status,
         "table_source_status": table_source_status,
         "procedures": procedures,
         "business_flow": business_flow,

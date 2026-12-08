@@ -13,7 +13,7 @@
 
 ## Reconstructed path
 
-<CodeBlock language="mermaid" editable>
+```mermaid
 flowchart TD
     A["Page 42 — Sales Order"] --> B{"User posting action"}
     B -->|"Ship"| C["ActionPostShipClick"]
@@ -30,7 +30,7 @@ flowchart TD
     J --> M["Codeunit 12 — General journal / customer posting"]
     J --> N["Codeunit 22 — Item journal / inventory posting"]
     K --> O["Return receipt and credit memo records"]
-</CodeBlock>
+```
 
 ### 1. User action and pre-post validation
 

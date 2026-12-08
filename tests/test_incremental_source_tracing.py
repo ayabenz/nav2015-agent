@@ -200,12 +200,13 @@ def test_source_archive_diff_detects_added_deleted_and_modified_members():
         return stream.getvalue()
 
     previous = source_archive_member_hashes(
-        archive({"src/a.txt": "old", "src/b.txt": "same", "src/deleted.txt": "gone"})
+        archive({"src/a.txt": "old", "src/b.txt": "same", "src/deleted.txt": "gone", "src\\windows.txt": "windows"})
     )
     current = source_archive_member_hashes(
         archive({"src/a.txt": "new", "src/b.txt": "same", "src/added.txt": "new"})
     )
 
+    assert "src/windows.txt" in previous
     assert changed_source_labels(previous, current) == {
         "src/a.txt", "src/deleted.txt", "src/added.txt"
     }

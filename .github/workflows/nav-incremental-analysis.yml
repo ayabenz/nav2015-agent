@@ -164,8 +164,8 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install NAV AI
-        run: python -m pip install -e ".[dev]"
+      - name: Install NAV AI and workflow-test dependencies
+        run: python -m pip install -e ".[dev]" pyyaml
 
       - name: Run regression tests
         run: python -m pytest -q

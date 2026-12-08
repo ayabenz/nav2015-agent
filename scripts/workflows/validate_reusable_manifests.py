@@ -6,7 +6,11 @@ import re
 import zipfile
 from pathlib import Path
 
-from inventory_utils import (\n    compute_legacy_analysis_fingerprint,\n    compute_candidate_semantic_fingerprint,\n    download_artifacts_parallel,\n    slug,\n)
+from inventory_utils import (
+    compute_legacy_analysis_fingerprint,
+    compute_candidate_semantic_fingerprint,
+    download_artifacts_parallel,
+    slug,\n)
 
 
 def main() -> None:
@@ -47,7 +51,8 @@ def main() -> None:
     )
 
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
-    analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)\n    semantic_fingerprint = compute_candidate_semantic_fingerprint(fingerprint)
+    analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
+    semantic_fingerprint = compute_candidate_semantic_fingerprint(fingerprint)
 
     newest_manifests = []
     newest_candidate_ids = set()

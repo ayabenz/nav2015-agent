@@ -139,6 +139,7 @@ jobs:
               ) continue;
 
               core.setOutput("run_id", String(run.id));
+              core.setOutput("head_sha", run.head_sha);
               core.setOutput("fingerprint", expectedFingerprint);
               core.notice(`Using fingerprint-matched Global Analysis run #${run.run_number} (${run.id}), fingerprint ${expectedFingerprint}`);
               return;
@@ -160,6 +161,7 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.expected.outputs.analyzer_fingerprint }}
           EXPECTED_SOURCE_OBJECT_FINGERPRINT: ${{ steps.expected.outputs.source_object_fingerprint }}
+          EXPECTED_GLOBAL_RUN_HEAD_SHA: ${{ steps.discover.outputs.head_sha }}
         run: |
           python - <<'PY'
           import hashlib, json, os, re
@@ -175,6 +177,8 @@ jobs:
               raise SystemExit('Global Analysis source-object builder fingerprint does not match the current extractor.')
           if not re.fullmatch(r'[0-9a-f]{40}', source_commit):
               raise SystemExit('Global Analysis manifest has no valid pinned source commit SHA.')
+          if source_commit != os.environ['EXPECTED_GLOBAL_RUN_HEAD_SHA']:
+              raise SystemExit('Global Analysis workflow run head SHA differs from manifest source_commit_sha.')
           if not isinstance(validation_run_id, int) or validation_run_id <= 0:
               raise SystemExit('Global Analysis manifest has no valid Extended Validation run ID.')
           if manifest.get('global_analysis_fingerprint') != os.environ['EXPECTED_GLOBAL_FINGERPRINT']:

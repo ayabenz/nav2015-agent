@@ -769,3 +769,70 @@ def test_depth_extension_resolves_objects_missing_from_global_catalog(tmp_path):
     assert all(p["source"]["status"] == "resolved" for p in resumed["procedures"])
     assert resumed["procedures"] == fresh["procedures"]
     assert ("codeunit", 3) not in catalog
+
+
+def test_inventory_artifact_preserves_dependency_evidence(tmp_path):
+    import hashlib
+    import json
+    import zipfile
+    from nav_ai.analysis.business_inventory import generate_business_process_inventory
+    from inventory_utils import assess_candidate_source_impact
+
+    graph = _graph()
+    source = tmp_path / "source"
+    source.mkdir()
+    for n, name in [(1, "Main"), (2, "Run"), (3, "Execute")]:
+        (source / f"Codeunit{n}.txt").write_text(
+            f"OBJECT Codeunit {n} Test\n{{\n  CODE\n  {{\n"
+            f"    PROCEDURE {name}()\n    BEGIN\n      MESSAGE('test');\n"
+            "    END;\n  }\n}\n", encoding="utf-8")
+    global_dir = tmp_path / "global"
+    global_dir.mkdir()
+    artifacts = {name: {} for name in (
+        "entrypoints.json", "entrypoint_bodies.json", "entrypoint_call_mapping.json",
+        "extended_entrypoints.json", "invocation_graph.json", "invocation_coverage.json",
+        "object_entrypoint_coverage.json", "entrypoint_traces.json")}
+    artifacts["candidate_catalog.json"] = {"candidates": [{
+        "object": "Codeunit 1", "origin": "source", "score": 1,
+        "reachable_procedure_count": 2,
+        "reachable_procedures": [{"node": "Codeunit 1.Main"}, {"node": "Codeunit 2.Run"}],
+    }]}
+    artifacts["call_graph_index.json"] = {
+        "call_adjacency": {"Codeunit 1.Main": ["Codeunit 2.Run"],
+                           "Codeunit 2.Run": ["Codeunit 3.Execute"]},
+        "known_procedure_nodes": ["Codeunit 1.Main", "Codeunit 2.Run", "Codeunit 3.Execute"],
+    }
+    checksums = {}
+    for name, payload in artifacts.items():
+        path = global_dir / name
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        checksums[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    (global_dir / "manifest.json").write_text(json.dumps({
+        "complete": True, "global_analysis_fingerprint": "test-global",
+        "files": checksums}), encoding="utf-8")
+    output = tmp_path / "inventory"
+    options = dict(include_global_analysis=False, global_analysis_dir=global_dir,
+                   checkpoint_dir=output / "checkpoints", checkpoint_identity="stable")
+    generate_business_process_inventory(graph, None, [str(source)], output,
+                                        max_depth=1, **options)
+    first = json.loads((output / "process_inventory.json").read_text())
+    assert not build_candidate_dependency_snapshot(first["traces"]["Codeunit 1"],
+                                                    "Codeunit 1")["coverage"]["static_call_graph_complete"]
+    generate_business_process_inventory(graph, None, [str(source)], output,
+                                        max_depth=5, **options)
+    archive_path = tmp_path / "candidate.zip"
+    with zipfile.ZipFile(archive_path, "w") as archive:
+        for path in output.rglob("*"):
+            if path.is_file():
+                archive.write(path, path.relative_to(output).as_posix())
+    with zipfile.ZipFile(archive_path) as archive:
+        inventory = json.loads(archive.read("process_inventory.json"))
+        progress = json.loads(archive.read("candidate_progress.json"))
+    trace = inventory["traces"]["Codeunit 1"]
+    assert trace == progress["traces"]["Codeunit 1"]
+    snapshot = build_candidate_dependency_snapshot(trace, "Codeunit 1")
+    assert snapshot["objects"] == ["Codeunit 1", "Codeunit 2", "Codeunit 3"]
+    assert snapshot["coverage"]["static_call_graph_complete"]
+    assert snapshot["coverage"]["source_resolution_complete"]
+    assert not assess_candidate_source_impact(snapshot, {"Codeunit3.txt"})["reusable"]
+    assert assess_candidate_source_impact(snapshot, {"Codeunit99.txt"})["reusable"]

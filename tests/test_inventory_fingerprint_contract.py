@@ -128,7 +128,7 @@ def test_candidate_only_changes_dispatch_hardened_without_rebuilding_global_anal
     assert "expectedArtifact = 'nav-datascrip-global-' + expectedFingerprint" in tests
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
     assert "only separately fingerprinted candidate-inventory code may have changed" in candidate
-    assert "scripts/workflows/inventory_utils.py" in candidate
+    assert "inventory_utils|plan_candidate_matrix" in candidate
     assert "Non-candidate analysis inputs changed after Extended Validation" in candidate
 
 
@@ -143,7 +143,7 @@ def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     assert "nav-datascrip-source-object-cache.yml" in tests
     assert "no NAV analysis inputs changed" in tests
     assert "src/nav_ai/analysis/" in tests
-    assert "scripts/verify_inventory_fingerprint.py" not in tests
+    assert "scripts/verify_inventory_fingerprint.py" in tests
     assert "scripts/run_candidate_inventory_shard.py" in tests
     assert "github.rest.repos.compareCommits" in tests
     assert "sourceObjectPaths" in tests

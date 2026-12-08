@@ -34,7 +34,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nav-candidate-inventory-${{ github.ref }}
+  group: nav-datascrip-analysis-inventory-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

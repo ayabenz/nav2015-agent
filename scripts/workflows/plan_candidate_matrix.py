@@ -56,7 +56,7 @@ def main() -> None:
     subprocess.run(["git", "cat-file", "-e", f"{source_sha}^{{commit}}"], check=True)
 
     analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
-    semantic_fingerprint = compute_candidate_semantic_fingerprint(fingerprint)
+    semantic_fingerprint = compute_candidate_semantic_fingerprint()
 
     state_path = Path("reports/datascrip/business_process/candidate_manifest.json")
     state = json.loads(state_path.read_text()) if state_path.exists() else {}

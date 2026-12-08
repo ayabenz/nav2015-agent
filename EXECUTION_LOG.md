@@ -14,3 +14,5 @@
 - efe7dbfd: add depth 2→5 and node budget equivalence tests against fresh traversal.
 - CI 48131962529 started; result pending at checkpoint.
 - BFS expansion is incremental, but downstream source/condition analysis still recomputes visited procedures; full end-to-end no-reprocessing claim is not verified.
+
+- CI 48131962529: completed successfully. BFS equivalence tests passed. Stage D remains open for artifact integration and downstream recomputation.

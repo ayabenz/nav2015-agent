@@ -549,3 +549,36 @@ def test_node_budget_resume_matches_fresh(tmp_path):
     assert resumed["traversal_checkpoint"] == fresh["traversal_checkpoint"]
     assert resumed["call_edges"] == fresh["call_edges"]
     assert not resumed["truncated"]
+
+
+def test_condition_cache_reuses_unchanged_analysis_after_json_roundtrip(tmp_path, monkeypatch):
+    import json
+    from nav_ai.analysis import source_discovery
+
+    graph = _graph()
+    for n, name in [(1, "Main"), (2, "Run"), (3, "Execute")]:
+        (tmp_path / f"Codeunit{n}.txt").write_text(
+            f"OBJECT Codeunit {n} Test\n{{\n  CODE\n  {{\n"
+            f"    PROCEDURE {name}()\n    BEGIN\n      MESSAGE('ok');\n"
+            "    END;\n  }\n}\n", encoding="utf-8"
+        )
+    options = dict(analyze_conditions=True, checkpoint_identity="stable", max_nodes=500)
+    first = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=1, **options)
+    checkpoint = json.loads(json.dumps(first["traversal_checkpoint"]))
+    assert checkpoint["condition_cache"]["Codeunit 1.Main"]["result"]["status"] == "analyzed"
+    calls = []
+    original = source_discovery.analyze_control_flow
+
+    def counted(*args, **kwargs):
+        calls.append(args[4])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(source_discovery, "analyze_control_flow", counted)
+    resumed = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=2,
+                               checkpoint=checkpoint, **options)
+    assert "Main" not in calls
+    assert "Execute" in calls
+    fresh = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=2, **options)
+    assert resumed["procedures"] == fresh["procedures"]
+    assert resumed["business_flow"] == fresh["business_flow"]
+    assert resumed["process_summary"] == fresh["process_summary"]

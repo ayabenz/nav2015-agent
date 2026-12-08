@@ -364,6 +364,74 @@ jobs:
           python-version: "3.11"
           cache: pip
 
+      - name: Compute source and analyzer fingerprints for shared analysis indexes
+        id: index_fingerprint
+        run: |
+          SOURCE_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source)"
+          ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
+          echo "source=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "analyzer=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
+
+      - name: Restore fingerprint-matched Incremental Analysis indexes
+        id: analysis_indexes
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/search/datascrip/search.db
+            data/depgraph/datascrip/depgraph.db
+            data/analysis-index-manifest.json
+          key: nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}-${{ steps.index_fingerprint.outputs.analyzer }}-hardened-${{ github.run_id }}
+          restore-keys: |
+            nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}-${{ steps.index_fingerprint.outputs.analyzer }}-
+
+      - name: Validate restored Incremental Analysis indexes
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.index_fingerprint.outputs.analyzer }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sqlite3
+          from pathlib import Path
+          manifest_path = Path("data/analysis-index-manifest.json")
+          if not manifest_path.is_file():
+              raise SystemExit("Missing Incremental Analysis index manifest; refusing to run Hardened workers without the symbol index.")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if manifest.get("schema_version") != 1 or manifest.get("company") != "datascrip":
+              raise SystemExit("Unsupported Incremental Analysis index manifest.")
+          if manifest.get("source_fingerprint") != os.environ["EXPECTED_SOURCE_FINGERPRINT"]:
+              raise SystemExit("Incremental Analysis indexes have a stale source fingerprint.")
+          if manifest.get("analyzer_fingerprint") != os.environ["EXPECTED_ANALYZER_FINGERPRINT"]:
+              raise SystemExit("Incremental Analysis indexes have a stale analyzer fingerprint.")
+          specs = {
+              "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
+              "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+          }
+          for name, (path, required) in specs.items():
+              record = manifest.get("artifacts", {}).get(name, {})
+              if not path.is_file() or not path.stat().st_size:
+                  raise SystemExit(f"Required Incremental Analysis database is missing: {path}")
+              if record.get("source_fingerprint") != os.environ["EXPECTED_SOURCE_FINGERPRINT"]:
+                  raise SystemExit(f"Stale source fingerprint in {name} manifest record.")
+              if hashlib.sha256(path.read_bytes()).hexdigest() != record.get("sha256"):
+                  raise SystemExit(f"Checksum mismatch for {name}: {path}")
+              with sqlite3.connect(path) as db:
+                  if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                      raise SystemExit(f"SQLite integrity failure: {path}")
+                  tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+              if not required.issubset(tables):
+                  raise SystemExit(f"Incomplete schema for {name}: {sorted(required - tables)}")
+          stage = Path("candidate-analysis-indexes")
+          for relative in (
+              Path("data/search/datascrip/search.db"),
+              Path("data/depgraph/datascrip/depgraph.db"),
+              Path("data/analysis-index-manifest.json"),
+          ):
+              destination = stage / relative
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              destination.write_bytes(relative.read_bytes())
+          print("Validated and staged fingerprint-matched symbol and dependency indexes.")
+          PY
+
       - name: Build shared Python environment once
         run: |
           python -m venv --copies .venv
@@ -385,6 +453,13 @@ jobs:
           SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
           test -d "$SOURCE_ROOT"
           echo "Prepared source-object cache: $SOURCE_ROOT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-analysis-indexes-${{ github.run_id }}
+          path: candidate-analysis-indexes/
+          if-no-files-found: error
+          retention-days: 1
 
       - uses: actions/upload-artifact@v7
         with:
@@ -441,6 +516,22 @@ jobs:
         with:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-analysis-indexes-${{ github.run_id }}
+          path: .
+
+      - name: Restore verified symbol and dependency indexes for NAV Intel
+        run: |
+          set -euo pipefail
+          test -s candidate-analysis-indexes/data/search/datascrip/search.db
+          test -s candidate-analysis-indexes/data/analysis-index-manifest.json
+          mkdir -p data/search/datascrip data/depgraph/datascrip
+          cp candidate-analysis-indexes/data/search/datascrip/search.db data/search/datascrip/search.db
+          cp candidate-analysis-indexes/data/depgraph/datascrip/depgraph.db data/depgraph/datascrip/depgraph.db
+          cp candidate-analysis-indexes/data/analysis-index-manifest.json data/analysis-index-manifest.json
+          echo "Restored fingerprint-validated Incremental Analysis indexes for this worker."
 
       - uses: actions/download-artifact@v8
         with:

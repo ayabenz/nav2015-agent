@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import json
 import os
 import shutil
@@ -123,10 +124,19 @@ def _process_zip(
                         or source_proof.get("current_source_commit_sha") != source_sha
                         or source_proof.get("previous_source_commit_sha") != metadata.get("source_commit_sha")
                         or source_proof.get("previous_global_analysis_fingerprint") != artifact_fingerprint
+                        or candidate_proof_record.get("global_analysis_fingerprint") != artifact_fingerprint
+                        or candidate_proof_record.get("source_commit_sha") != metadata.get("source_commit_sha")
                         or source_proof.get("semantic_fingerprint") != compute_candidate_semantic_fingerprint()
                         or metadata.get("semantic_fingerprint") != source_proof.get("semantic_fingerprint")
                         or metadata.get("semantic_fingerprint_contract_version") != 2
                         or metadata.get("analysis_fingerprint") != candidate_proof_record.get("legacy_analysis_fingerprint")
+                        or source_proof.get("dependency_snapshot_sha256") != hashlib.sha256(
+                            json.dumps(
+                                candidate_proof_record.get("dependency_snapshot"),
+                                sort_keys=True,
+                                separators=(",", ":"),
+                            ).encode("utf-8")
+                        ).hexdigest()
                     ):
                         raise SystemExit(f"Invalid cross-revision compatibility proof for {candidate_id}: {zip_path}")
                     _validate_candidate_fingerprints(

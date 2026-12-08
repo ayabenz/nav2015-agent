@@ -65,8 +65,9 @@ jobs:
       - name: Capture proposed changes
         if: always()
         run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git add -N -- .
-          git diff --binary HEAD > "$RUNNER_TEMP/proposed.patch"
+          git diff --binary "$GITHUB_SHA" > "$RUNNER_TEMP/proposed.patch"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -86,6 +87,11 @@ jobs:
         run: |
           python -m unittest discover -s tests/autonomous -v
           pytest -q tests/test_incremental_source_tracing.py tests/test_candidate_fingerprint_contract.py
+          mkdir -p "$RUNNER_TEMP/baseline-tests"
+          for name in test_incremental_source_tracing.py test_candidate_fingerprint_contract.py; do
+            git show "$GITHUB_SHA:tests/$name" > "$RUNNER_TEMP/baseline-tests/$name"
+          done
+          PYTHONPATH="$PWD:$PWD/src:$PWD/tests" pytest -q "$RUNNER_TEMP/baseline-tests"
       - uses: actions/upload-artifact@v4
         if: success() && steps.plan.outputs.task != 'completed'
         with:
@@ -116,7 +122,7 @@ jobs:
           patch="$RUNNER_TEMP/proposal/proposed.patch"
           if test -s "$patch"; then
             git apply --index "$patch"
-            python scripts/autonomous/validate_patch.py
+            python -I scripts/autonomous/validate_patch.py
             git config user.name autonomous-engine
             git config user.email autonomous-engine@users.noreply.github.com
             git commit -m "autonomous: validated stage D proposal"

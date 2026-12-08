@@ -246,7 +246,10 @@ def test_candidate_uses_global_manifest_source_and_validation_identity():
     assert "manifest.get('validation_run_id')" in workflow
     assert "EXPECTED_VALIDATION_RUN_ID" in workflow
     assert "needs.bootstrap.result == 'failure'" in workflow
-    assert "file.filename.startsWith('tests/')" in workflow
+    assert "Verify all changes since Extended Validation using local Git history" in workflow
+    assert 'git merge-base --is-ancestor "$expected_sha" "$current_sha"' in workflow
+    assert 'git diff --name-only "$expected_sha...$current_sha"' in workflow
+    assert "tests/" in workflow
 
 
 def test_extended_validation_cleanup_protects_required_attestation_artifact():
@@ -289,7 +292,9 @@ def test_global_and_candidate_artifacts_are_checksum_verified():
     assert "manifest.get('schema_version') != 3" in candidate
     assert "EXPECTED_ANALYZER_FINGERPRINT" in candidate
     assert "EXPECTED_SOURCE_OBJECT_FINGERPRINT" in candidate
-    assert "comparison.data.status === 'diverged'" in candidate
+    assert 'git merge-base --is-ancestor "$expected_sha" "$current_sha"' in candidate
+    assert 'git diff --name-only "$expected_sha...$current_sha"' in candidate
+    assert "Changes after Extended Validation may be truncated" not in candidate
 
 
 def test_extended_validation_evidence_retention_matches_global_analysis():

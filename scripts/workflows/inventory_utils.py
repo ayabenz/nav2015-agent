@@ -26,7 +26,7 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     code_paths = [
         root / "pyproject.toml",
         root / ".github/actions/restore-nav-source-object-cache/action.yml",
-        root / "scripts/tests/nav_source_object_cache.py",
+        root / "scripts/nav_source_object_cache.py",
         root / "scripts/run_candidate_inventory_shard.py",
         root / "scripts/apply_trace_instrumentation.py",
         root / "scripts/workflows/inventory_utils.py",

@@ -11,7 +11,7 @@ SOURCE_PATHS = (
 SOURCE_OBJECT_PATHS = (
     ".github/actions/restore-nav-source-object-cache/action.yml",
     ".github/workflows/nav-datascrip-source-object-cache.yml",
-    "scripts/tests/nav_source_object_cache.py",
+    "scripts/nav_source_object_cache.py",
     "src/nav_ai/analysis/parser.py",
     "src/nav_ai/analysis/ingest.py",
     "src/nav_ai/analysis/clean.py",

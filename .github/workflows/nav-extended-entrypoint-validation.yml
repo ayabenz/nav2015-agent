@@ -186,20 +186,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_hash="$(sha256sum data/input/datascrip/datascrip.zip | cut -d' ' -f1)"
-          original_hash="$(sha256sum data/input/original/original.zip | cut -d' ' -f1)"
           graph_hash="$(sha256sum data/depgraph/datascrip/depgraph.db | cut -d' ' -f1)"
-          validator_hash="$(sha256sum scripts/extended_entrypoint_validation_report.py | cut -d' ' -f1)"
-          six_worker_hash="$(sha256sum scripts/validate_extended_entrypoints.py | cut -d' ' -f1)"
-          modules_hash="$(find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
-          project_hash="$(sha256sum pyproject.toml | cut -d' ' -f1)"
-          fingerprint_hash="$(sha256sum scripts/verify_inventory_fingerprint.py | cut -d' ' -f1)"
-          audit_wrapper_hash="$(sha256sum scripts/audit_codeunit_9180.py | cut -d' ' -f1)"
-          workflow_hash="$(sha256sum .github/workflows/nav-extended-entrypoint-validation.yml | cut -d' ' -f1)"
-          source_object_hash="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
-          key_material="${source_hash}:${original_hash}:${graph_hash}:${validator_hash}:${six_worker_hash}:${modules_hash}:${project_hash}:${fingerprint_hash}:${audit_wrapper_hash}:${workflow_hash}:${source_object_hash}"
+          source_fingerprint="${{ steps.source-fingerprint.outputs.value }}"
+          analyzer_fingerprint="${{ steps.source-fingerprint.outputs.analyzer }}"
+          source_object_fingerprint="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
+          validation_fingerprint="$(python scripts/verify_inventory_fingerprint.py --kind validation)"
+          key_material="${source_fingerprint}:${analyzer_fingerprint}:${graph_hash}:${source_object_fingerprint}:${validation_fingerprint}"
           cache_hash="$(printf '%s' "$key_material" | sha256sum | cut -d' ' -f1)"
-          echo "key=extended-entrypoints-v8-six-worker-${cache_hash}" >> "$GITHUB_OUTPUT"
+          echo "key=extended-entrypoints-v9-layered-${cache_hash}" >> "$GITHUB_OUTPUT"
 
       - name: Restore extended validation result
         id: validation-cache

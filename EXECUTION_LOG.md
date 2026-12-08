@@ -21,3 +21,5 @@
 - 25c4c1a5: cache successful condition analysis by identity, source, full table context and effective CALL/filter inputs; reuse only on exact key match. CI 48134257139 success.
 - dc8ff743: real NAV TXT fixture and JSON checkpoint roundtrip; count control-flow calls and compare fresh results. CI 48134318994 pending.
 - Tradeoff: checkpoint grows; full table context invalidates conservatively; interprocedural analysis and source catalog still recompute. Artifact-level verification pending.
+
+- CI 48134318994 completed successfully; persisted condition cache avoids repeated Main control-flow analysis and matches fresh results in fixture.

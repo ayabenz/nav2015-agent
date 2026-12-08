@@ -160,8 +160,8 @@ jobs:
           if manifest.get('complete') is not True:
               raise SystemExit('Global Analysis manifest is not marked complete.')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-              output.write(f'source_commit_sha={source_commit}\\n')
-              output.write(f'validation_run_id={validation_run_id}\\n')
+              output.write(f'source_commit_sha={source_commit}\n')
+              output.write(f'validation_run_id={validation_run_id}\n')
           print(f'Validated Global Analysis provenance for pinned source {source_commit}.')
           PY
       - name: Require Extended Validation for Global Analysis source and no later code changes

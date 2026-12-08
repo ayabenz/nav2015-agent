@@ -53,6 +53,13 @@ jobs:
             if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
               throw new Error('Extended Validation run is not successful or does not match this commit.');
             }
+            if (expectedSha !== context.sha) {
+              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: expectedSha, head: context.sha });
+              if (comparison.status === 'diverged' || comparison.status === 'behind') throw new Error('Current branch is not a descendant of the validated source commit.');
+              if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Global Analysis.');
+              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('tests/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/actions/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
+              if (codeChanged) throw new Error('Source, tests, workflow, or action code changed after Extended Validation.');
+            }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
             if (!artifacts.some(item => !item.expired && item.name === 'nav-extended-entrypoint-runtime-validation')) {
               throw new Error('The exact Extended Validation run has no unexpired validation evidence artifact.');
@@ -73,10 +80,10 @@ jobs:
           set -euo pipefail
           SOURCE_SHA="$(git rev-parse HEAD)"
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
-          echo "Analyzing latest datascrip commit: $SOURCE_SHA"
+          echo "Analyzing validated source commit: $SOURCE_SHA"
       - name: Verify immutable revision and source archive
         env:
-          EXPECTED_SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_commit_sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"

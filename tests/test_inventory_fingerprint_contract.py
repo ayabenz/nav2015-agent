@@ -244,3 +244,17 @@ def test_candidate_uses_global_manifest_source_and_validation_identity():
 def test_extended_validation_cleanup_protects_required_attestation_artifact():
     workflow = Path(".github/workflows/cleanup-unneeded-artifacts.yml").read_text(encoding="utf-8")
     assert '"nav-extended-entrypoint-runtime-validation"' in workflow
+
+
+def test_validation_and_global_analysis_are_bound_to_pinned_source_not_branch_head():
+    source_cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    assert "SOURCE_COMMIT_SHA: ${{ inputs.expected_commit_sha || github.sha }}" in source_cache
+    incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
+    assert "metadata/source_info.json" in incremental
+    assert "source_archive_sha256" in incremental
+    extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert "EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}" in extended
+    assert "original_hash" in extended
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "EXPECTED_SOURCE_SHA: ${{ inputs.expected_commit_sha }}" in global_analysis
+    assert "Current branch is not a descendant" in global_analysis

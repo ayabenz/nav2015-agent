@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "98c355002b8685e2fd26b2f7fd4c48cf826de53a",
+  "verified_code_sha": "64a62108f01bbe34ea3fa3e54acb4a17826524e9",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -27,15 +27,16 @@
         "diagnostics preservation",
         "condition cache JSON roundtrip and fresh-result equivalence",
         "local interprocedural cache roundtrip and binding reuse regression",
-        "source parsing cache focused CI"
+        "source parsing cache focused CI",
+        "source body cache invalidation with unchanged graph"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "64a62108f01bbe34ea3fa3e54acb4a17826524e9",
-      "pending_run_id": 48136668667
+      "pending_commit_sha": "753aed4a40e3ce41e6a25f8ad78e0f953c0bf0fe",
+      "pending_run_id": 48137068965
     },
     "E": {
       "status": "pending"
@@ -45,11 +46,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "98c355002b8685e2fd26b2f7fd4c48cf826de53a",
-    "workflow_run_id": 48136498266,
+    "commit_sha": "64a62108f01bbe34ea3fa3e54acb4a17826524e9",
+    "workflow_run_id": 48136668667,
     "conclusion": "success"
   },
-  "next_action": "Verify source content invalidation regression; validate propagation and artifact integration",
+  "next_action": "Verify propagation regression CI; fix failures; integrate artifact pipeline",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

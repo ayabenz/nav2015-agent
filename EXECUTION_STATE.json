@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "4a965375390eeed4eaf6adabd1dba0fa8a94bc14",
+  "verified_code_sha": "72918b87093e64b95e51e18d89b983295611fad7",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -37,15 +37,16 @@
         "JSON cache safety regression",
         "shallow source catalog extension regression",
         "actual inventory resume and local ZIP dependency evidence",
-        "merger rejects inconsistent inventory/progress"
+        "merger rejects inconsistent inventory/progress",
+        "cross-revision ZIP proof acceptance and tamper rejection"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "72918b87093e64b95e51e18d89b983295611fad7",
-      "pending_run_id": null
+      "pending_commit_sha": "45b91fd1772fd1fae2378be7d72fcd4672d9001c",
+      "pending_run_id": 48184409229
     },
     "E": {
       "status": "pending"
@@ -55,11 +56,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "4a965375390eeed4eaf6adabd1dba0fa8a94bc14",
-    "workflow_run_id": 48183934497,
+    "commit_sha": "72918b87093e64b95e51e18d89b983295611fad7",
+    "workflow_run_id": 48184212600,
     "conclusion": "success"
   },
-  "next_action": "Verify cross-revision ZIP proof regression; planner-worker-merger integration and Hardened dispatch capability",
+  "next_action": "Verify actual planner regression; worker integration and Hardened dispatch",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

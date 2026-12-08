@@ -12,6 +12,8 @@ from inventory_utils import compute_analysis_fingerprint, slug
 def main() -> None:
     root = Path("global-analysis")
     manifest = json.loads((root / "manifest.json").read_text())
+    if manifest.get("schema_version") != 3:
+        raise SystemExit("Global Analysis manifest schema version is unsupported")
     if manifest.get("complete") is not True:
         raise SystemExit("Global Analysis artifact is incomplete")
 

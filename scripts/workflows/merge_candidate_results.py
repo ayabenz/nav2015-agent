@@ -118,13 +118,14 @@ def _process_zip(
                         "Candidate artifact Global Analysis fingerprint mismatch: "
                         f"{zip_path}"
                     )
+                if metadata.get("fingerprint_contract_version") != 3 or metadata.get("analysis_fingerprint") != analysis_fp:
+                    raise SystemExit(
+                        "Candidate artifact analysis fingerprint/contract mismatch: "
+                        f"{zip_path}"
+                    )
                 index = int(metadata["candidate_index"])
             else:
-                # Backward compatibility for pre-metadata numeric-folder artifacts.
-                try:
-                    index = int(zip_path.stem)
-                except ValueError:
-                    raise SystemExit(f"Missing candidate metadata: {zip_path}")
+                raise SystemExit(f"Missing candidate metadata required by fingerprint contract v3: {zip_path}")
 
             trace = inventory.get("traces", {}).get(candidate_id, {})
             report_name = f"{slug(candidate_id)}.md"
@@ -216,6 +217,8 @@ def _process_directory(
             raise SystemExit(
                 f"Candidate artifact Global Analysis fingerprint mismatch: {artifact}"
             )
+        if metadata.get("fingerprint_contract_version") != 3 or metadata.get("analysis_fingerprint") != analysis_fp:
+            raise SystemExit(f"Candidate artifact analysis fingerprint/contract mismatch: {artifact}")
         index = int(metadata["candidate_index"])
     else:
         try:

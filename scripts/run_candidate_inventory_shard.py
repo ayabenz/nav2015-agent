@@ -116,7 +116,7 @@ def trace_one(position: int, item: dict) -> dict:
         "candidate_index": index,
         "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
         "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
-        "fingerprint_contract_version": 2,
+        "fingerprint_contract_version": 3,
         "execution_fingerprint": execution_fingerprint,
     }
     (output_dir / "candidate_metadata.json").write_text(

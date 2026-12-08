@@ -54,9 +54,11 @@ runs:
           SHA256="$(python -c 'import hashlib,os; p=os.environ["SOURCE_ZIP"]; h=hashlib.sha256(); f=open(p,"rb"); [h.update(b) for b in iter(lambda:f.read(1048576),b"")]; f.close(); print(h.hexdigest())')"
         fi
         [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid source SHA-256"; exit 1; }
-        CACHE_KEY="nav-source-objects-v3-$SHA256"
+        BUILDER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
+        CACHE_KEY="nav-source-objects-v4-$SHA256-$BUILDER_FINGERPRINT"
         echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
         echo "cache_key=$CACHE_KEY" >> "$GITHUB_OUTPUT"
+        echo "builder_fingerprint=$BUILDER_FINGERPRINT" >> "$GITHUB_OUTPUT"
         echo "NAV source SHA-256: $SHA256"
         echo "Canonical NAV source-object cache key: $CACHE_KEY"
     - name: Restore exact source-object cache

@@ -8,6 +8,11 @@ SOURCE_PATHS = (
     "data/input/datascrip/datascrip.zip",
     "data/input/original/original.zip",
 )
+SOURCE_OBJECT_PATHS = (
+    ".github/actions/restore-nav-source-object-cache/action.yml",
+    "scripts/tests/nav_source_object_cache.py",
+    "src/nav_ai/analysis/parser.py",
+)
 CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
 NON_ANALYZER_MODULES = {"src/nav_ai/analysis/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/agent_contract.py", "src/nav_ai/mcp_server.py", "src/nav_ai/candidate_results.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py", "src/nav_ai/grounded_response.py", "src/nav_ai/openai_compatible.py", "src/nav_ai/agent_tools.py", "src/nav_ai/agents/__init__.py", "src/nav_ai/agents/base.py", "src/nav_ai/agents/code_intelligence.py", "src/nav_ai/agents/debugging.py", "src/nav_ai/core/__init__.py", "src/nav_ai/core/registry.py", "src/nav_ai/core/multi_agent.py"}
 
@@ -46,6 +51,10 @@ def calculate_source_fingerprint() -> str:
     return _hash_entries([f"{path}:{_blob(path)}" for path in SOURCE_PATHS])
 
 
+def calculate_source_object_fingerprint() -> str:
+    return _hash_entries([f"{path}:{_blob(path)}" for path in SOURCE_OBJECT_PATHS])
+
+
 def calculate_analyzer_fingerprint() -> str:
     paths = [
         path for path in _tracked_paths()
@@ -79,12 +88,13 @@ def calculate_fingerprint() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--expected")
-    parser.add_argument("--kind", choices=("global", "source", "analyzer"), default="global")
+    parser.add_argument("--kind", choices=("global", "source", "analyzer", "source-object"), default="global")
     args = parser.parse_args()
     calculators = {
         "global": calculate_fingerprint,
         "source": calculate_source_fingerprint,
         "analyzer": calculate_analyzer_fingerprint,
+        "source-object": calculate_source_object_fingerprint,
     }
     actual = calculators[args.kind]()
     if args.expected and actual != args.expected:

@@ -24,7 +24,12 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     """
     root = Path(__file__).resolve().parents[2]
     code_paths = [
+        root / "pyproject.toml",
+        root / ".github/actions/restore-nav-source-object-cache/action.yml",
+        root / "scripts/tests/nav_source_object_cache.py",
+        root / "scripts/run_candidate_inventory_shard.py",
         root / "scripts/apply_trace_instrumentation.py",
+        root / "scripts/workflows/inventory_utils.py",
         *[
             path for path in sorted((root / "src/nav_ai/analysis").glob("*.py"))
             if path.relative_to(root).as_posix() != "src/nav_ai/analysis/incremental.py"

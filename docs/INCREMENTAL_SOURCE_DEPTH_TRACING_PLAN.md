@@ -668,3 +668,17 @@ Verifikasi:
 - Container sesi ini tidak memiliki akses jaringan untuk clone repo; tidak ada klaim test runtime berhasil.
 
 Status Tahap 3: **mekanisme BFS checkpoint, metadata artifact, planner depth-extension, worker restore, dan merger depth guard telah ditulis; verifikasi runtime dan branch-safety masih wajib sebelum workflow dapat dijalankan.**
+
+
+### 17.1 Integrasi lintas-run tambahan dan koreksi setelah audit
+
+- `972150c`: worker mengunduh reuse index dan ZIP hanya untuk kandidat shard yang memiliki `resume_checkpoint=true`.
+- `3fa00aa` + `e177bc5`: workflow dispatch menerima `max_depth` dan `max_nodes`; planner mengeluarkan kedua run policy tersebut.
+- `3cce74f` + `7f42e7a`: planner menjadwalkan depth extension dari run policy artifact; legacy artifact tanpa checkpoint memakai baseline depth 2 dan diproses fresh jika target lebih tinggi.
+- `5cbfe34` + `cb2d67e`: worker memulihkan checkpoint dari ZIP, lalu memvalidasi schema, semantic identity, dan candidate start sebelum menyimpannya ke working directory.
+- `bc7d7bf` + `441365e`: validated artifact index mengekspos completed depth, checkpoint schema/path, dan prior run policy.
+- `56a6d6b` + `f23abab`: merger mempertahankan record yang sudah diketahui lebih dalam ketika artifact masuk lebih dangkal.
+- Koreksi newline/sparse checkout dan metadata: `46a5243`, `69a77c0`, `71a94ec`, `9469a17`, `9a5f90d`, `32d3218`, `52a8bd3`, `716d347`.
+- Test dependency dan resume diperbarui pada `4aed010`; belum dieksekusi.
+
+**Catatan penting:** planner dan worker sekarang memiliki jalur kode untuk depth extension lintas-run pada Global Analysis + semantic fingerprint yang sama. Ini belum berarti seluruh Tahap 2 selesai: source-change impact belum dipakai untuk menerima artifact dari Global Analysis fingerprint yang berbeda. Tahap 2 masih membutuhkan dependency snapshot/diff dan planner gate. Workflow tetap tidak boleh dijalankan sampai branch-safety guard dan verifikasi runtime diselesaikan.

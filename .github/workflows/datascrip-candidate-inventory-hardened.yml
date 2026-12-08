@@ -439,6 +439,7 @@ jobs:
           python -m venv --copies .venv
           .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m pip install "ruff>=0.11"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -czf nav-candidate-python-env.tar.gz .venv
@@ -461,8 +462,8 @@ jobs:
           set -euo pipefail
           python scripts/apply_trace_instrumentation.py
           python -m compileall -q src/nav_ai/analysis/source_discovery.py
-          python -m ruff check --select E4,E7,E9,F scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
-          python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
+          .venv/bin/python -m ruff check --select E4,E7,E9,F scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
+          .venv/bin/python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
 
       - name: Prepare shared artifact uploader runtime once
         run: |

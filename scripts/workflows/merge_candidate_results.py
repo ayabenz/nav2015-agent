@@ -319,13 +319,37 @@ def main() -> None:
         or state.get("analysis_fingerprint") != analysis_fp
         or state.get("source_sha") != source_sha
     ):
+        prior_records = state.get("candidates", {})
+        preserved = {}
+        for candidate_id, record in prior_records.items():
+            proof = (
+                validated_artifacts.get(candidate_id, {})
+                .get("source_compatibility_proof")
+            )
+            report_path = Path("reports/datascrip/business_process") / record.get("report", "")
+            if (
+                isinstance(proof, dict)
+                and proof.get("candidate_id") == candidate_id
+                and proof.get("previous_source_commit_sha") == record.get("source_sha")
+                and proof.get("previous_global_analysis_fingerprint") == record.get("global_analysis_fingerprint")
+                and proof.get("current_source_commit_sha") == source_sha
+                and report_path.is_file()
+                and record.get("status") in ("completed", "completed_with_gaps")
+            ):
+                preserved[candidate_id] = {
+                    **record,
+                    "global_analysis_fingerprint": fingerprint,
+                    "analysis_fingerprint": analysis_fp,
+                    "source_sha": source_sha,
+                    "source_compatibility_proof": proof,
+                }
         state = {
             "schema_version": 1,
             "global_analysis_fingerprint": fingerprint,
             "analysis_fingerprint": analysis_fp,
             "source_sha": source_sha,
             "total_candidate_count": expected_count,
-            "candidates": {},
+            "candidates": preserved,
         }
 
     records = state.setdefault("candidates", {})

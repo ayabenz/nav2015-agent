@@ -167,6 +167,19 @@ def main() -> None:
         raise SystemExit(0)
 
     records = json.loads(index_path.read_text())
+    shard_raw = os.environ.get("SHARD_CANDIDATES", "").strip()
+    if shard_raw:
+        shard_candidates = json.loads(shard_raw)
+        resume_ids = {
+            str(item["candidate_id"])
+            for item in shard_candidates
+            if item.get("resume_checkpoint") is True
+        }
+        records = {
+            candidate_id: record
+            for candidate_id, record in records.items()
+            if candidate_id in resume_ids
+        }
     root = Path("candidate-results/reused")
     root.mkdir(parents=True, exist_ok=True)
     if not records:

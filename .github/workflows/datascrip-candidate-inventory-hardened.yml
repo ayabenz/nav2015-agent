@@ -71,7 +71,7 @@ jobs:
               workflow_id: 'datascrip-global-analysis.yml', branch: 'datascrip', per_page: 100
             });
             const competing = globalRuns.find(item =>
-              item.id !== runId && item.status === 'in_progress'
+              item.id !== runId && ['queued', 'in_progress', 'waiting', 'pending'].includes(item.status)
             );
             if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is already in progress: #' + competing.id + '.');
             core.notice('Verified successful Global Analysis run ' + run.id + '; no competing Global Analysis run is queued or active.');
@@ -552,7 +552,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: datascrip
+          # Aggregate with the exact orchestration code used by prepare/workers.
+          # The final push still rebases onto the latest datascrip branch below.
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Restore NAV artifact download cache

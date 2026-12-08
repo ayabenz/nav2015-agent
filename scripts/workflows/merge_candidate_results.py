@@ -266,7 +266,11 @@ def main() -> None:
     run_id = os.environ["GITHUB_RUN_ID"]
 
     state = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    if state.get("global_analysis_fingerprint") != fingerprint:
+    if (
+        state.get("global_analysis_fingerprint") != fingerprint
+        or state.get("analysis_fingerprint") != analysis_fp
+        or state.get("source_sha") != source_sha
+    ):
         state = {
             "schema_version": 1,
             "global_analysis_fingerprint": fingerprint,
@@ -277,6 +281,38 @@ def main() -> None:
         }
 
     records = state.setdefault("candidates", {})
+    catalog_path = Path("global-analysis/candidate_catalog.json")
+    if not catalog_path.is_file():
+        raise SystemExit(
+            "Missing Global Analysis candidate_catalog.json; refusing to finalize "
+            "candidate inventory without the authoritative candidate identity set."
+        )
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    catalog_candidates = catalog.get("candidates", [])
+    if not isinstance(catalog_candidates, list):
+        raise SystemExit("Invalid Global Analysis candidate catalog: candidates must be a list")
+    try:
+        expected_ids = [str(item["object"]) for item in catalog_candidates]
+    except (KeyError, TypeError) as exc:
+        raise SystemExit(f"Invalid Global Analysis candidate identity in catalog: {exc}") from exc
+    expected_set = set(expected_ids)
+    if len(expected_ids) != expected_count or len(expected_set) != len(expected_ids):
+        raise SystemExit(
+            "Global Analysis candidate catalog count/identity mismatch: "
+            f"expected={expected_count}, catalog={len(expected_ids)}, "
+            f"unique={len(expected_set)}"
+        )
+    records = {
+        candidate_id: item
+        for candidate_id, item in records.items()
+        if candidate_id in expected_set
+        and item.get("candidate_id") == candidate_id
+        and item.get("global_analysis_fingerprint") == fingerprint
+        and item.get("analysis_fingerprint") == analysis_fp
+        and item.get("status") in ("completed", "completed_with_gaps")
+        and (Path("reports/datascrip/business_process") / item.get("report", "")).is_file()
+    }
+    state["candidates"] = records
     previous_completed_count = sum(
         1
         for item in records.values()
@@ -293,6 +329,7 @@ def main() -> None:
     ]
     total = len(zip_paths) + len(directory_roots)
     merged = 0
+    seen_this_run: set[str] = set()
     print(
         f"[aggregate] streaming {total} candidate artifacts without extracting ZIP contents",
         flush=True,
@@ -308,6 +345,11 @@ def main() -> None:
             source_sha,
             run_id,
         )
+        if candidate_id in seen_this_run:
+            raise SystemExit(f"Duplicate candidate result in current run: {candidate_id}")
+        seen_this_run.add(candidate_id)
+        if expected_ids is not None and candidate_id not in set(expected_ids):
+            raise SystemExit(f"Candidate result is not present in Global Analysis catalog: {candidate_id}")
         merged += 1
         if number == 1 or number % 25 == 0 or number == total:
             print(
@@ -325,6 +367,11 @@ def main() -> None:
             source_sha,
             run_id,
         )
+        if candidate_id in seen_this_run:
+            raise SystemExit(f"Duplicate candidate result in current run: {candidate_id}")
+        seen_this_run.add(candidate_id)
+        if expected_ids is not None and candidate_id not in set(expected_ids):
+            raise SystemExit(f"Candidate result is not present in Global Analysis catalog: {candidate_id}")
         merged += 1
         print(
             f"[aggregate] processed={merged}/{total} candidate={candidate_id} source=directory",
@@ -343,13 +390,36 @@ def main() -> None:
             flush=True,
         )
 
-    completed_count = sum(
-        1
-        for item in records.values()
-        if item.get("status") in ("completed", "completed_with_gaps")
+    completed_ids = {
+        candidate_id
+        for candidate_id, item in records.items()
+        if item.get("candidate_id") == candidate_id
+        and item.get("status") in ("completed", "completed_with_gaps")
         and item.get("global_analysis_fingerprint") == fingerprint
         and item.get("analysis_fingerprint") == analysis_fp
-    )
+        and (base / item.get("report", "")).is_file()
+    }
+    if expected_ids is not None:
+        unexpected = completed_ids - set(expected_ids)
+        if unexpected:
+            raise SystemExit(f"Registry contains candidates outside the current catalog: {sorted(unexpected)[:10]}")
+        missing = set(expected_ids) - completed_ids
+        completed_count = len(completed_ids)
+    else:
+        completed_count = len(completed_ids)
+        missing = set()
+    remaining_count = expected_count - completed_count
+    if remaining_count < 0:
+        raise SystemExit(
+            f"Candidate registry exceeds expected catalog: completed={completed_count}, expected={expected_count}"
+        )
+    if remaining_count != 0:
+        missing_preview = ", ".join(sorted(missing)[:10]) if missing else "not available"
+        raise SystemExit(
+            "Candidate aggregation is incomplete; refusing to publish a successful registry: "
+            f"completed={completed_count}, expected={expected_count}, remaining={remaining_count}, "
+            f"missing_candidates={missing_preview}"
+        )
     state.update(
         {
             "schema_version": 1,
@@ -358,7 +428,7 @@ def main() -> None:
             "source_sha": source_sha,
             "total_candidate_count": expected_count,
             "completed_candidate_count": completed_count,
-            "remaining_candidate_count": expected_count - completed_count,
+            "remaining_candidate_count": remaining_count,
             "last_updated_run_id": run_id,
             "last_run_newly_completed_count": max(0, completed_count - previous_completed_count),
         }

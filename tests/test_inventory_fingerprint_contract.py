@@ -1,9 +1,11 @@
 from pathlib import Path
 
 
-def test_global_fingerprint_uses_stable_compatibility_anchors():
+def test_global_fingerprint_tracks_executable_contract_and_configuration():
     verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
-    assert "LEGACY_OPERATIONAL_BLOBS" in verifier
+    assert "GLOBAL_OPERATIONAL_PATHS" in verifier
+    assert ".github/workflows/datascrip-global-analysis.yml" in verifier
+    assert "LEGACY_OPERATIONAL_BLOBS" not in verifier
     assert "calculate_source_fingerprint" in verifier
     assert "calculate_analyzer_fingerprint" in verifier
     assert "calculate_fingerprint" in verifier
@@ -11,6 +13,7 @@ def test_global_fingerprint_uses_stable_compatibility_anchors():
     assert "scripts/verify_inventory_fingerprint.py" not in analyzer
     assert "NON_ANALYZER_MODULES" in analyzer
     non_analyzer = verifier.split("NON_ANALYZER_MODULES = ")[1].split("\n")[0]
+    assert ".github/workflows/nav-incremental-analysis.yml" in verifier
     assert "src/nav_ai/analysis/incremental.py" in non_analyzer
     assert "src/nav_ai/agent.py" in non_analyzer
     assert "src/nav_ai/agent_contract.py" in non_analyzer
@@ -48,6 +51,12 @@ def test_candidate_fingerprint_covers_result_producing_code_and_dependencies():
         "scripts/run_candidate_inventory_shard.py",
         "scripts/apply_trace_instrumentation.py",
         "scripts/workflows/inventory_utils.py",
+        "scripts/workflows/plan_candidate_matrix.py",
+        "scripts/workflows/validate_reusable_manifests.py",
+        "scripts/workflows/merge_candidate_results.py",
+        "scripts/workflows/build_candidate_inventory_summary.py",
+        "scripts/workflows/download_current_run_candidate_zips.py",
+        ".github/workflows/datascrip-candidate-inventory-hardened.yml",
     ):
         assert path in function
     assert "def compute_execution_fingerprint(config: dict)" in fingerprint
@@ -66,15 +75,16 @@ def test_reusable_candidate_artifacts_require_exact_current_fingerprint_contract
     assert "LEGACY-COMPAT" not in validator
 
 
-def test_incremental_planner_does_not_change_published_global_fingerprint():
+def test_global_fingerprint_is_a_stable_sha256_for_the_checked_out_contract():
+    import re
     import subprocess
     import sys
 
-    actual = subprocess.check_output(
-        [sys.executable, "scripts/verify_inventory_fingerprint.py"],
-        text=True,
-    ).strip()
-    assert actual == "6a287927dfec5f093ebdba96c5448ce7367cde7a2dfd76241a1cf412ec524f8d"
+    command = [sys.executable, "scripts/verify_inventory_fingerprint.py"]
+    first = subprocess.check_output(command, text=True).strip()
+    second = subprocess.check_output(command, text=True).strip()
+    assert re.fullmatch(r"[0-9a-f]{64}", first)
+    assert first == second
 
 
 def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
@@ -85,6 +95,9 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     assert "artifact.name === artifactName" in workflow
     assert "run.path !== \".github/workflows/datascrip-global-analysis.yml\"" in workflow
     assert "fingerprint-matched Global Analysis run" in workflow
+    aggregate = workflow.split("  aggregate:", 1)[1].split("  finalize:", 1)[0]
+    assert "ref: ${{ github.sha }}" in aggregate
+    assert "rebase origin/datascrip" in aggregate
 
 
 def test_global_and_candidate_workflows_share_exclusive_concurrency():
@@ -210,7 +223,8 @@ def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
 def test_extended_validation_cache_includes_original_archive_and_attestation():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert 'original_hash="$(sha256sum data/input/original/original.zip' in workflow
-    assert "extended-entrypoints-v7-six-worker-" in workflow
+    assert "extended-entrypoints-v8-six-worker-" in workflow
+    assert "workflow_hash=" in workflow
     assert "cache_hash=" in workflow
     assert "source_object_hash=" in workflow
     assert "validation-attestation.json" in workflow
@@ -289,7 +303,10 @@ def test_source_object_cache_key_tracks_extractor_and_parser_implementation():
     assert "nav-source-objects-v4-$SHA256-$BUILDER_FINGERPRINT" in action
     assert "calculate_source_object_fingerprint" in verifier
     assert "scripts/tests/nav_source_object_cache.py" in verifier
+    assert ".github/workflows/nav-datascrip-source-object-cache.yml" in verifier
     assert "src/nav_ai/analysis/parser.py" in verifier
+    assert "src/nav_ai/analysis/ingest.py" in verifier
+    assert "src/nav_ai/analysis/clean.py" in verifier
 
 
 def test_global_analysis_cache_key_tracks_analyzer_and_source_object_builder():

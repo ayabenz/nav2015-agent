@@ -10,21 +10,22 @@ SOURCE_PATHS = (
 )
 SOURCE_OBJECT_PATHS = (
     ".github/actions/restore-nav-source-object-cache/action.yml",
+    ".github/workflows/nav-datascrip-source-object-cache.yml",
     "scripts/tests/nav_source_object_cache.py",
     "src/nav_ai/analysis/parser.py",
+    "src/nav_ai/analysis/ingest.py",
+    "src/nav_ai/analysis/clean.py",
 )
 CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
 NON_ANALYZER_MODULES = {"src/nav_ai/analysis/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/agent_contract.py", "src/nav_ai/mcp_server.py", "src/nav_ai/candidate_results.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py", "src/nav_ai/grounded_response.py", "src/nav_ai/openai_compatible.py", "src/nav_ai/agent_tools.py", "src/nav_ai/agents/__init__.py", "src/nav_ai/agents/base.py", "src/nav_ai/agents/code_intelligence.py", "src/nav_ai/agents/debugging.py", "src/nav_ai/core/__init__.py", "src/nav_ai/core/registry.py", "src/nav_ai/core/multi_agent.py"}
 
-# Compatibility anchors for the already-published immutable Global Analysis
-# artifacts. These operational files are no longer read from HEAD, so edits to
-# workflow orchestration cannot invalidate existing analysis artifacts.
-LEGACY_OPERATIONAL_BLOBS = {
-    "scripts/verify_inventory_fingerprint.py": "e3959d3dcca394dbee891e9a66b4ec511deac3ba",
-    ".github/workflows/nav-incremental-analysis.yml": "838f2cdef3e79ca01d13581b626a72e2339bae80",
-    ".github/workflows/datascrip-global-analysis.yml": "ac70ba7e0f889c3c750a2947c18d567ca9bcd85d",
-    "pyproject.toml": "64b6a5ef754b0f9f55ca196eca75f5e4e682894a",
-}
+# Global Analysis identity includes its executable entrypoint and configuration.
+# A change to this contract intentionally invalidates old Global Analysis artifacts.
+GLOBAL_OPERATIONAL_PATHS = (
+    "scripts/verify_inventory_fingerprint.py",
+    ".github/workflows/datascrip-global-analysis.yml",
+    "pyproject.toml",
+)
 
 
 def _tracked_paths() -> list[str]:
@@ -61,7 +62,7 @@ def calculate_analyzer_fingerprint() -> str:
         if path.startswith("src/nav_ai/analysis/") and path.endswith(".py")
         and path not in NON_ANALYZER_MODULES
     ]
-    paths.append("pyproject.toml")
+    paths.extend(("pyproject.toml", ".github/workflows/nav-incremental-analysis.yml"))
     entries = [f"{path}:{_blob(path)}" for path in paths]
     return hashlib.sha256(
         ("|".join(sorted(entries)) + "|" + CONFIG).encode("utf-8")
@@ -78,9 +79,7 @@ def calculate_fingerprint() -> str:
         and path not in NON_ANALYZER_MODULES
     ]
     entries = [f"{path}:{_blob(path)}" for path in paths]
-    entries += [
-        f"{path}:{blob}" for path, blob in LEGACY_OPERATIONAL_BLOBS.items()
-    ]
+    entries += [f"{path}:{_blob(path)}" for path in GLOBAL_OPERATIONAL_PATHS]
     payload = "|".join(sorted(entries)) + "|" + CONFIG
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 

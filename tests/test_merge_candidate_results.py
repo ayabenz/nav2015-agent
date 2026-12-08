@@ -9,13 +9,15 @@ from pathlib import Path
 from scripts.workflows.inventory_utils import compute_analysis_fingerprint
 
 
-def _run_merge(tmp_path: Path, *, expected_pending: int) -> subprocess.CompletedProcess:
+def _run_merge(
+    tmp_path: Path, *, expected_pending: int, create_report: bool = True, create_catalog: bool = True
+) -> subprocess.CompletedProcess:
     repository = Path(__file__).resolve().parents[1]
     fingerprint = "b" * 64
     analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
     source_sha = "c" * 40
     candidate_dir = tmp_path / "reports/datascrip/business_process"
-    candidate_dir.mkdir(parents=True)
+    candidate_dir.mkdir(parents=True, exist_ok=True)
     state_path = candidate_dir / "candidate_manifest.json"
     state_path.write_text(
         json.dumps(
@@ -39,8 +41,15 @@ def _run_merge(tmp_path: Path, *, expected_pending: int) -> subprocess.Completed
             }
         )
     )
-    (candidate_dir / "candidates").mkdir()
-    (candidate_dir / "candidates/Page_1.md").write_text("Existing report\n")
+    (candidate_dir / "candidates").mkdir(exist_ok=True)
+    if create_report:
+        (candidate_dir / "candidates/Page_1.md").write_text("Existing report\\n")
+    if create_catalog:
+        catalog_dir = tmp_path / "global-analysis"
+        catalog_dir.mkdir(exist_ok=True)
+        (catalog_dir / "candidate_catalog.json").write_text(
+            json.dumps({"candidates": [{"object": "Page 1"}]})
+        )
 
     env = os.environ.copy()
     env.update(
@@ -81,3 +90,23 @@ def test_merge_candidate_results_still_fails_if_pending_results_are_missing(tmp_
 
     assert result.returncode != 0
     assert "despite EXPECTED_PENDING_COUNT=1" in result.stdout + result.stderr
+
+
+
+def test_merge_candidate_results_refuses_zero_work_when_registry_report_is_missing(tmp_path: Path):
+    result = _run_merge(tmp_path, expected_pending=0)
+    report = tmp_path / "reports/datascrip/business_process/candidates/Page_1.md"
+    report.unlink()
+
+    # Re-run against the same durable checkpoint after its proof file disappears.
+    result = _run_merge(tmp_path, expected_pending=0, create_report=False)
+    assert result.returncode != 0
+    assert "Candidate aggregation is incomplete" in result.stdout + result.stderr
+
+
+
+def test_merge_candidate_results_requires_authoritative_global_catalog(tmp_path: Path):
+    result = _run_merge(tmp_path, expected_pending=0, create_catalog=False)
+
+    assert result.returncode != 0
+    assert "Missing Global Analysis candidate_catalog.json" in result.stdout + result.stderr

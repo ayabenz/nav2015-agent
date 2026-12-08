@@ -74,19 +74,22 @@ jobs:
           path: ${{ runner.temp }}/proposed.patch
   publish:
     needs: execute
-    if: needs.execute.result == 'success' && needs.execute.outputs.task == 'D'
+    if: always() && needs.execute.outputs.task == 'D' && github.ref_name == 'feature/incremental-source-depth-tracing'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
       - uses: actions/download-artifact@v4
+        if: needs.execute.result == 'success'
         with:
           name: validated-proposal
           path: ${{ runner.temp }}/proposal
       - name: Publish validated implementation only
+        if: needs.execute.result == 'success'
         env:
           TARGET: ${{ github.ref_name }}
         run: |
@@ -99,4 +102,33 @@ jobs:
             git config user.email autonomous-engine@users.noreply.github.com
             git commit -m "autonomous: validated stage D proposal"
             git push origin "HEAD:refs/heads/$TARGET"
+          fi
+      - name: Persist bounded iteration checkpoint
+        id: checkpoint
+        if: always()
+        env:
+          RESULT: ${{ needs.execute.result }}
+          PUBLISH_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.autonomous.orchestrator import transition, save
+          p = Path("AUTONOMOUS_STATE.json")
+          state = json.loads(p.read_text()) if p.exists() else {}
+          transition(state, "D", os.environ["RESULT"] == "success" and os.environ["PUBLISH_STATUS"] == "success", os.environ["GITHUB_RUN_ID"])
+          save(p, state)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("status=" + state["status"], file=f)
+          PY
+          git config user.name autonomous-engine
+          git config user.email autonomous-engine@users.noreply.github.com
+          git add AUTONOMOUS_STATE.json
+          git commit -m "autonomous: persist iteration checkpoint"
+          git push origin HEAD:refs/heads/feature/incremental-source-depth-tracing
+      - name: Report checkpoint
+        if: always()
+        run: |
+          if test -f AUTONOMOUS_STATE.json; then
+            cat AUTONOMOUS_STATE.json >> "$GITHUB_STEP_SUMMARY"
           fi

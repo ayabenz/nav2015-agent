@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 for import_root in (ROOT / "src", ROOT):
     if str(import_root) not in sys.path:
         sys.path.insert(0, str(import_root))

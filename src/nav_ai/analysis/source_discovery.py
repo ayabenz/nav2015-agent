@@ -30,6 +30,14 @@ from .trace_filters import analyze_trace_filter_edges
 from .branch_effects import summarize_all_branch_effects
 
 
+def _json_cache_safe(value: Any) -> bool:
+    """Persist only values whose JSON roundtrip preserves Python semantics."""
+    try:
+        return json.loads(json.dumps(value, allow_nan=False)) == value
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def _iter_source_texts(root: str, source_labels: set[str] | None = None):
     path = Path(root)
     normalized_labels = {
@@ -478,7 +486,8 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "node_budget": max_nodes,
     }
 
-    prior_local = (checkpoint or {}).get("local_analysis_cache", {})
+    cache_version_valid = (checkpoint or {}).get("analysis_cache_version") == 2
+    prior_local = (checkpoint or {}).get("local_analysis_cache", {}) if cache_version_valid else {}
     local_cache = {}
     def memoize_local(kind, inputs, compute):
         key = hashlib.sha256(json.dumps(
@@ -648,7 +657,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     # Cache only successful condition analyses, keyed by their complete inputs.
     # The global table context is included conservatively because it can affect
     # enrichment and published metadata even when the procedure itself is unchanged.
-    prior_conditions = (checkpoint or {}).get("condition_cache", {})
+    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}
     condition_cache = {}
     condition_cache_hits = 0
     condition_analysis_count = 0
@@ -839,8 +848,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             condition_cache[node] = {"key": condition_key, "result": deepcopy(item["condition_analysis"])}
         procedures.append(item)
 
-    traversal_checkpoint["local_analysis_cache"] = local_cache
-    traversal_checkpoint["condition_cache"] = condition_cache
+    traversal_checkpoint["analysis_cache_version"] = 2
+    traversal_checkpoint["local_analysis_cache"] = {k: v for k, v in local_cache.items() if _json_cache_safe(v)}
+    traversal_checkpoint["condition_cache"] = {k: v for k, v in condition_cache.items() if _json_cache_safe(v)}
     trace_log(f"CONDITION CACHE: hits={condition_cache_hits}; stored={len(condition_cache)}")
     business_flow: list[dict[str, Any]] = []
     effect_counts: dict[str, int] = {}

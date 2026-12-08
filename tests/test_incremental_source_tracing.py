@@ -251,4 +251,4 @@ def test_worker_honors_requested_depth_and_records_source_revision():
     workflow = Path(
         ".github/workflows/datascrip-candidate-inventory-hardened.yml"
     ).read_text(encoding="utf-8")
-    assert "SOURCE_COMMIT_SHA: \${{ needs.prepare.outputs.source_sha }}" in workflow
+    assert "SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}" in workflow

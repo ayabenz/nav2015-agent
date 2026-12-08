@@ -189,7 +189,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                      analyze_conditions: bool = False,
                      max_interprocedural_depth: int = 2,
                      source_catalog: dict[tuple[str, int], list[dict[str, Any]]] | None = None,
-                     call_graph_index: tuple[dict[str, list[str]], set[str]] | None = None) -> dict[str, Any]:
+                     call_graph_index: tuple[dict[str, list[str]], set[str]] | None = None,
+                     checkpoint: dict[str, Any] | None = None,
+                     checkpoint_identity: str | None = None) -> dict[str, Any]:
     """Trace reachable CALL procedure nodes and resolve each to a source export."""
     if max_depth < 0:
         raise ValueError("max_depth must be zero or greater")
@@ -264,11 +266,32 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
 
     depth_by_node: dict[str, int] = {}
     parent_by_node: dict[str, str] = {}
+    expanded_nodes: set[str] = set()
     queue = deque()
-    for node in starts:
-        if node not in depth_by_node:
-            depth_by_node[node] = 0
-            queue.append(node)
+    resumed_from_depth = 0
+    if checkpoint is not None:
+        if not checkpoint_identity or checkpoint.get("identity") != checkpoint_identity:
+            raise ValueError("Traversal checkpoint identity mismatch; a fresh trace is required")
+        if checkpoint.get("schema_version") != 1 or checkpoint.get("start") != start_label:
+            raise ValueError("Unsupported traversal checkpoint; a fresh trace is required")
+        depth_by_node = {str(k): int(v) for k, v in checkpoint.get("depth_by_node", {}).items()}
+        parent_by_node = {str(k): str(v) for k, v in checkpoint.get("parent_by_node", {}).items()}
+        expanded_nodes = set(map(str, checkpoint.get("expanded_nodes", [])))
+        queue.extend(map(str, checkpoint.get("frontier", [])))
+        resumed_from_depth = int(checkpoint.get("completed_depth", 0))
+        if not depth_by_node or any(node not in procedure_nodes and node not in starts for node in depth_by_node):
+            raise ValueError("Traversal checkpoint references nodes outside the active graph")
+        # Nodes on the prior depth boundary were deliberately not expanded.
+        if max_depth > resumed_from_depth and not queue:
+            queue.extend(
+                node for node, depth in depth_by_node.items()
+                if depth == resumed_from_depth and node not in expanded_nodes
+            )
+    else:
+        for node in starts:
+            if node not in depth_by_node:
+                depth_by_node[node] = 0
+                queue.append(node)
     truncated = False
     unresolved_call_targets: set[tuple[str, str]] = set()
     object_dispatch_targets: set[tuple[str, str]] = set()
@@ -282,7 +305,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")
         depth = depth_by_node[node]
         if depth >= max_depth:
-            continue
+            # Preserve this boundary as the next run's resumable frontier.
+            queue.appendleft(node)
+            break
         for target in adjacency.get(node, []):
             if target not in procedure_nodes:
                 if target in known_object_nodes:
@@ -294,7 +319,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                 continue
             if len(depth_by_node) >= max_nodes:
                 truncated = True
-                queue.clear()
+                queue.appendleft(node)
                 break
             depth_by_node[target] = depth + 1
             parent_by_node[target] = node
@@ -302,6 +327,35 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             log_object_discovered(target_object, f"CALL from {node}")
             trace_log(f"PROCEDURE REACHED: {target} (depth={depth + 1}; caller={node})")
             queue.append(target)
+        if truncated:
+            break
+        expanded_nodes.add(node)
+
+    completed_depth = max(
+        (depth for node, depth in depth_by_node.items() if node in expanded_nodes),
+        default=0,
+    )
+    # A depth is complete only when every discovered node at that layer was expanded.
+    for depth in sorted({value for value in depth_by_node.values()}):
+        layer_nodes = {node for node, value in depth_by_node.items() if value == depth}
+        if layer_nodes and layer_nodes.issubset(expanded_nodes):
+            completed_depth = max(completed_depth, depth)
+        else:
+            break
+    traversal_checkpoint = {
+        "schema_version": 1,
+        "identity": checkpoint_identity,
+        "start": start_label,
+        "completed_depth": completed_depth,
+        "depth_by_node": dict(sorted(depth_by_node.items())),
+        "parent_by_node": dict(sorted(parent_by_node.items())),
+        "expanded_nodes": sorted(expanded_nodes),
+        "frontier": list(queue),
+        "visited_count": len(depth_by_node),
+        "truncated": truncated,
+        "requested_max_depth": max_depth,
+        "node_budget": max_nodes,
+    }
 
     wanted_objects: set[tuple[str, int]] = set()
     for node in depth_by_node:
@@ -697,6 +751,10 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "procedure_count": len(procedures),
         "edge_count": len(trace_edges),
         "truncated": truncated,
+        "completed_depth": completed_depth,
+        "visited_node_count": len(depth_by_node),
+        "resumed_from_depth": resumed_from_depth,
+        "traversal_checkpoint": traversal_checkpoint,
         "conditions_analyzed": bool(analyze_conditions),
         "condition_analysis_count": condition_analysis_count,
         "table_metadata_count": len(tables),

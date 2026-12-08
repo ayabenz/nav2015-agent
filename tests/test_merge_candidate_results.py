@@ -81,3 +81,15 @@ def test_merge_candidate_results_still_fails_if_pending_results_are_missing(tmp_
 
     assert result.returncode != 0
     assert "despite EXPECTED_PENDING_COUNT=1" in result.stdout + result.stderr
+
+
+
+def test_merge_candidate_results_refuses_zero_work_when_registry_report_is_missing(tmp_path: Path):
+    result = _run_merge(tmp_path, expected_pending=0)
+    report = tmp_path / "reports/datascrip/business_process/candidates/Page_1.md"
+    report.unlink()
+
+    # Re-run against the same durable checkpoint after its proof file disappears.
+    result = _run_merge(tmp_path, expected_pending=0)
+    assert result.returncode != 0
+    assert "Candidate aggregation is incomplete" in result.stdout + result.stderr

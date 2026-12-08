@@ -70,11 +70,32 @@ jobs:
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'datascrip-global-analysis.yml', branch: 'datascrip', per_page: 100
             });
-            const competing = globalRuns.find(item =>
-              item.id !== runId && ['queued', 'in_progress', 'waiting', 'pending'].includes(item.status)
-            );
-            if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is already in progress: #' + competing.id + '.');
-            core.notice('Verified successful Global Analysis run ' + run.id + '; no competing Global Analysis run is queued or active.');
+            // A genuinely active run must block inventory. A queued run can remain
+            // stranded indefinitely (for example, after runner/concurrency issues),
+            // so only treat recent queued/waiting/pending runs as competing.
+            // Older queued runs are reported and ignored; they do not represent
+            // work currently executing and must not deadlock the pipeline.
+            const now = Date.now();
+            const staleQueueMs = 60 * 60 * 1000;
+            const activeStatuses = new Set(['in_progress']);
+            const queueStatuses = new Set(['queued', 'waiting', 'pending']);
+            const competing = globalRuns.find(item => {
+              if (item.id === runId) return false;
+              if (activeStatuses.has(item.status)) return true;
+              if (!queueStatuses.has(item.status)) return false;
+              const queuedAt = Date.parse(item.run_started_at || item.created_at || '');
+              return Number.isFinite(queuedAt) && now - queuedAt < staleQueueMs;
+            });
+            const staleQueued = globalRuns.filter(item => {
+              if (item.id === runId || !queueStatuses.has(item.status)) return false;
+              const queuedAt = Date.parse(item.run_started_at || item.created_at || '');
+              return !Number.isFinite(queuedAt) || now - queuedAt >= staleQueueMs;
+            });
+            if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is active or recently queued: #' + competing.id + ' (' + competing.status + ').');
+            for (const stale of staleQueued) {
+              core.warning('Ignoring stale Global Analysis run #' + stale.id + ' (' + stale.status + '); it has been queued for at least 60 minutes and is not considered active.');
+            }
+            core.notice('Verified successful Global Analysis run ' + run.id + '; no active or recently queued competing Global Analysis run exists.');
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6
         with:

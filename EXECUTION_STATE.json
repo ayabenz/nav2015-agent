@@ -35,8 +35,8 @@
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "753aed4a40e3ce41e6a25f8ad78e0f953c0bf0fe",
-      "pending_run_id": 48137068965
+      "pending_commit_sha": "b13e0508d2c1d0552f474422017d1193393765a8",
+      "pending_run_id": null
     },
     "E": {
       "status": "pending"
@@ -50,7 +50,7 @@
     "workflow_run_id": 48136668667,
     "conclusion": "success"
   },
-  "next_action": "Verify propagation regression CI; fix failures; integrate artifact pipeline",
+  "next_action": "Verify corrected propagation fixture CI; resolve remaining failures before artifact integration",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

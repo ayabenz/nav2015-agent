@@ -6,7 +6,7 @@ import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from inventory_utils import compute_candidate_semantic_fingerprint, slug
+from inventory_utils import build_candidate_dependency_snapshot, compute_candidate_semantic_fingerprint, slug
 
 
 def _safe_member_name(name: str) -> str:
@@ -118,7 +118,18 @@ def _process_zip(
                 source_proof = candidate_proof_record.get("source_compatibility_proof")
                 artifact_fingerprint = metadata.get("global_analysis_fingerprint")
                 if source_proof and artifact_fingerprint != fingerprint:
+                    digest = hashlib.sha256()
+                    with zip_path.open("rb") as stream:
+                        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                            digest.update(chunk)
+                    embedded_snapshot = build_candidate_dependency_snapshot(
+                        inventory.get("traces", {}).get(candidate_id, {}), candidate_id
+                    )
                     if (
+                        digest.hexdigest() != candidate_proof_record.get("zip_sha256")
+                        or embedded_snapshot != candidate_proof_record.get("dependency_snapshot")
+                        or inventory.get("traces", {}).get(candidate_id) != progress.get("traces", {}).get(candidate_id)
+                        or
                         source_proof.get("schema_version") != 1
                         or source_proof.get("candidate_id") != candidate_id
                         or source_proof.get("current_source_commit_sha") != source_sha
@@ -164,6 +175,8 @@ def _process_zip(
                 raise SystemExit(f"Missing candidate metadata required by fingerprint contract v3: {zip_path}")
 
             trace = inventory.get("traces", {}).get(candidate_id, {})
+            if trace != progress.get("traces", {}).get(candidate_id):
+                raise SystemExit(f"Candidate inventory/progress trace mismatch: {zip_path}")
             incoming_depth = trace.get("completed_depth")
             existing_record = records.get(candidate_id, {})
             existing_depth = existing_record.get("completed_depth")

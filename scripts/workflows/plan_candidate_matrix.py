@@ -124,9 +124,12 @@ def main() -> None:
         validated = validated_index.get(candidate_id, {})
         prior_policy = validated.get("run_policy") or {}
         prior_depth = prior_policy.get("requested_max_depth")
-        if prior_depth is None and validated.get("legacy_completed_only") is True:
-            # The pinned legacy fingerprint contract hard-coded depth 2; no frontier exists.
-            prior_depth = 2
+        prior_nodes = prior_policy.get("max_nodes")
+        if validated.get("legacy_completed_only") is True:
+            # The pinned legacy fingerprint contract hard-coded depth 2 and 500 nodes;
+            # legacy artifacts have no resumable frontier.
+            prior_depth = 2 if prior_depth is None else prior_depth
+            prior_nodes = 500 if prior_nodes is None else prior_nodes
         has_checkpoint = (
             validated.get("checkpoint_schema_version") == 1
             and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"
@@ -135,8 +138,10 @@ def main() -> None:
         )
         needs_depth_extension = (
             candidate_id in validated_artifact_ids
-            and isinstance(prior_depth, int)
-            and requested_depth > prior_depth
+            and (
+                (isinstance(prior_depth, int) and requested_depth > prior_depth)
+                or (isinstance(prior_nodes, int) and requested_nodes > prior_nodes)
+            )
         )
         if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
             artifact_skipped += 1
@@ -149,8 +154,9 @@ def main() -> None:
             depth_extensions += 1
             resume_checkpoint = bool(has_checkpoint)
             print(
-                f"Scheduling depth extension for {candidate_id}: prior_depth={prior_depth}; "
-                f"requested_depth={requested_depth}; resume_checkpoint={resume_checkpoint}"
+                f"Scheduling trace extension for {candidate_id}: prior_depth={prior_depth}; "
+                f"requested_depth={requested_depth}; prior_nodes={prior_nodes}; "
+                f"requested_nodes={requested_nodes}; resume_checkpoint={resume_checkpoint}"
             )
             pending.append({
                 "index": index,

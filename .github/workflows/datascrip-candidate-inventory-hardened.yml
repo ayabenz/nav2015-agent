@@ -236,7 +236,7 @@ jobs:
             const validationArtifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId, per_page: 100 });
             if (!validationArtifacts.some(item => !item.expired && item.name === 'nav-extended-entrypoint-runtime-validation')) throw new Error('Extended Validation run has no retained evidence artifact.');
             core.setOutput('validated_source_sha', expectedSha);
-            core.notice('Extended Validation run ' + validationRunId + ' is verified for Global Analysis source ' + expectedSha + '.
+            core.notice('Extended Validation run ' + validationRunId + ' is verified for Global Analysis source ' + expectedSha + '.');
 
       - name: Verify all changes since Extended Validation using local Git history
         env:

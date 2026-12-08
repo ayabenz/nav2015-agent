@@ -360,3 +360,14 @@ def test_source_cache_cannot_succeed_for_code_push_without_nav_test_attestation(
     action = Path(".github/actions/restore-nav-source-object-cache/action.yml").read_text(encoding="utf-8")
     save_step = action.split("name: Save source-object snapshot under canonical fingerprint key", 1)[1]
     assert "continue-on-error: true" not in save_step
+
+
+def test_source_cache_push_trigger_is_reserved_for_source_archive_changes():
+    workflow = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    push = workflow.split("  push:", 1)[1].split("  workflow_dispatch:", 1)[0]
+    assert "data/input/datascrip/datascrip.zip" in push
+    assert "data/input/original/original.zip" in push
+    assert "nav-datascrip-source-object-cache.yml" not in push
+    tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
+    assert '".github/workflows/**"' in tests
+    assert '".github/actions/**"' in tests

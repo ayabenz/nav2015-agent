@@ -105,7 +105,9 @@ Codeunit 90 has direct call edges to:
 
 The Codeunit 5760 `Code` procedure validates the inbound Warehouse Request and its Released status (source: `Codeunit5760.txt:67–70`), obtains the warehouse receipt header and validates Posting Date and number-series requirements (lines 85–89), modifies the header, and contains COMMIT statements at lines 96 and 108.
 
-This confirms explicit transaction boundaries inside the receipt posting routine. The overall purchase posting should not be assumed to be one indivisible transaction.
+The full standalone Codeunit 5760 trace (67 procedures, 80 call edges, no truncation and zero unresolved calls) adds an important connection that the depth-2 Codeunit 90 artifact could not show. In Codeunit 5760.Code, after source documents are posted, the code checks `Location.RequirePutaway("Location Code")` and `NOT Location."Use Put-away Worksheet"` before calling `CreatePutAwayDoc(WhseRcptHeader)` (source: `Codeunit5760.txt:119–122`). Thus automatic put-away document generation is part of warehouse receipt posting when put-away is required and the location is not configured to use the Put-away Worksheet. When the worksheet setting is enabled, this automatic branch is skipped; the alternate worksheet path is not reconstructed here.
+
+The routine also contains explicit transaction boundaries: it modifies the receipt header and commits at source line 96, then commits again at line 108. The overall purchase posting should not be assumed to be one indivisible transaction.
 
 ### 4.3 Datascrip custom Penerimaan Barang application
 
@@ -115,7 +117,19 @@ The procedure reads custom Tables 50032 and 50033. It filters the Penerimaan Bar
 
 This is direct evidence that posted warehouse receipt processing is integrated with a separate Datascrip Penerimaan Barang application. The trace does not establish the full user-facing receiving workflow or all custom approval steps; those need separate analysis of the Penerimaan Barang pages and tables.
 
-### 4.4 Create Put-away from posted receipt lines
+### 4.4 Automatic put-away generation and activity creation
+
+The full Codeunit 5760 trace shows this call path:
+
+```
+Codeunit 5760.Code
+  -> [if Location.RequirePutaway AND NOT Use Put-away Worksheet]
+     Codeunit 5760.CreatePutAwayDoc
+       -> Codeunit 7313 (Create Put-away).RUN(TempPostedWhseRcptLine)
+       -> Codeunit 7313.GetFirstPutAwayDocument / GetNextPutAwayDocument
+```
+
+The source-level condition is at `Codeunit5760.txt:119–122`. Inside `CreatePutAwayDoc`, the code filters Posted Whse. Receipt Line by the receiving number (line 737), exits if no lines exist (line 739), iterates the receipt lines, initializes item tracking where required, splits posted receipt lines, and calls `CreatePutAway.RUN(TempPostedWhseRcptLine2)` (lines 741–765). It then iterates the resulting put-away documents via GetFirst/GetNextPutAwayDocument (lines 768–771). The dispatch target is explicitly recorded as Codeunit 7313 in the Codeunit 5760 artifact's object-dispatch metadata.
 
 Codeunit 7313 is **Create Put-away**. Its `Code` procedure:
 
@@ -129,7 +143,7 @@ Its changed `CreateNewWhseActivity` procedure reads Posted Whse. Receipt Header 
 
 A custom receiving/bin branch is also visible: `AssignPlaceBinZone` checks `Location.IsBWReceive`, cross-dock information and `Location.IsBinBWReceiveOrShip` (source condition around `Codeunit7313.txt:370–372`). It excludes the configured receipt/shipment bins and the source receipt bin when filtering candidate bins. This is evidence of Datascrip-specific bin zoning behavior; it is not sufficient to infer the full meaning of the BW acronym or the operational policy behind it.
 
-The call graph confirms that Codeunit 7313 creates activity lines from posted receipt lines. It does **not** show Codeunit 90 directly calling Codeunit 7313 in the inspected trace, so automatic put-away invocation must not be assumed.
+The resulting conclusion is now stronger and conditional: warehouse receipt posting invokes put-away generation automatically when the Location requires put-away and is not configured for the Put-away Worksheet. Actual activity-line creation remains subject to Codeunit 7313's own location, bin, template, quantity and tracking checks.
 
 ## 5. Handheld / HH indicators
 
@@ -145,11 +159,12 @@ These are concrete indicators of a handheld-related extension around warehouse a
 | Codeunit 7313 — Create Put-away | 36 | 44 | No | 0 |
 | Codeunit 7307 — Whse.-Activity-Register | 115 | 157 | No | 0 |
 | Codeunit 90 — Purch.-Post | 319 | 437 | No | 0 |
+| Codeunit 5760 — Whse.-Post Receipt | 67 | 80 | No | 0 |
 
-- The Codeunit 90 artifact includes some warehouse callees at depth 2; it is not a complete standalone trace of every Codeunit 5760 / 5763 branch.
+- The Codeunit 90 artifact includes some warehouse callees at depth 2; the separate Codeunit 5760 artifact provides the deeper inbound receipt/put-away path. Codeunit 5763 outbound posting is not fully reconstructed here.
 - A zero unresolved-call count applies only to each candidate's bounded trace, not to the entire NAV application.
 - Conditions are symbolic and not evaluated. A source branch being represented does not prove it ran.
-- The put-away routine is traced independently from purchase posting; an automatic end-to-end call between them is not established.
+- Automatic put-away is conditional on Location.RequirePutaway and Use Put-away Worksheet; actual activity creation also depends on Codeunit 7313's own location, bin, template, quantity and tracking checks.
 - The handheld extension is only partially visible through Codeunit 7307.
 - No database snapshot, live NAV execution, scanner session, or physical inventory movement was tested.
 

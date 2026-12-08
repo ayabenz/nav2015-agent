@@ -76,29 +76,45 @@ jobs:
             ${{ runner.temp }}/proposed.patch
             ${{ runner.temp }}/codex-result.md
             ${{ runner.temp }}/heartbeat.log
-      - name: Validate proposed paths
-        if: steps.plan.outputs.task != 'completed'
-        run: python scripts/autonomous/validate_patch.py
-      - name: Install test dependencies
-        if: steps.plan.outputs.task != 'completed'
+  validate:
+    needs: execute
+    if: needs.execute.result == 'success' && needs.execute.outputs.task == 'D'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: autonomous-proposal
+          path: ${{ runner.temp }}/proposal
+      - name: Apply and validate proposal
+        run: |
+          patch="$RUNNER_TEMP/proposal/proposed.patch"
+          if test -s "$patch"; then git apply --index "$patch"; fi
+          git show "$GITHUB_SHA:scripts/autonomous/validate_patch.py" > "$RUNNER_TEMP/validate_patch.py"
+          python -I "$RUNNER_TEMP/validate_patch.py"
+      - name: Install dependencies
         run: python -m pip install -e ".[dev]" PyYAML
-      - name: Independent focused tests
-        if: steps.plan.outputs.task != 'completed'
+      - name: Test proposed implementation
         run: |
           python -m unittest discover -s tests/autonomous -v
           pytest -q tests/test_incremental_source_tracing.py tests/test_candidate_fingerprint_contract.py
-          mkdir -p "$RUNNER_TEMP/baseline-tests"
+      - name: Test original regression contracts
+        run: |
           for name in test_incremental_source_tracing.py test_candidate_fingerprint_contract.py; do
-            git show "$GITHUB_SHA:tests/$name" > "$RUNNER_TEMP/baseline-tests/$name"
+            git show "$GITHUB_SHA:tests/$name" > "tests/$name"
           done
-          PYTHONPATH="$PWD:$PWD/src:$PWD/tests" pytest -q "$RUNNER_TEMP/baseline-tests"
+          pytest -q tests/test_incremental_source_tracing.py tests/test_candidate_fingerprint_contract.py
       - uses: actions/upload-artifact@v4
-        if: success() && steps.plan.outputs.task != 'completed'
         with:
           name: validated-proposal
-          path: ${{ runner.temp }}/proposed.patch
+          path: ${{ runner.temp }}/proposal/proposed.patch
   publish:
-    needs: execute
+    needs: [execute, validate]
     if: always() && needs.execute.outputs.task == 'D' && github.ref_name == 'feature/incremental-source-depth-tracing'
     runs-on: ubuntu-latest
     permissions:
@@ -109,12 +125,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
       - uses: actions/download-artifact@v4
-        if: needs.execute.result == 'success'
+        if: needs.validate.result == 'success'
         with:
           name: validated-proposal
           path: ${{ runner.temp }}/proposal
       - name: Publish validated implementation only
-        if: needs.execute.result == 'success'
+        if: needs.validate.result == 'success'
         env:
           TARGET: ${{ github.ref_name }}
         run: |
@@ -132,7 +148,7 @@ jobs:
         id: checkpoint
         if: always()
         env:
-          RESULT: ${{ needs.execute.result }}
+          RESULT: ${{ needs.validate.result }}
           PUBLISH_STATUS: ${{ job.status }}
         run: |
           python - <<'PY'

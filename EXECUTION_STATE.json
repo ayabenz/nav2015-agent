@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "64a62108f01bbe34ea3fa3e54acb4a17826524e9",
+  "verified_code_sha": "b13e0508d2c1d0552f474422017d1193393765a8",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -28,15 +28,16 @@
         "condition cache JSON roundtrip and fresh-result equivalence",
         "local interprocedural cache roundtrip and binding reuse regression",
         "source parsing cache focused CI",
-        "source body cache invalidation with unchanged graph"
+        "source body cache invalidation with unchanged graph",
+        "two-hop VAR and filter propagation fresh equivalence"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "b13e0508d2c1d0552f474422017d1193393765a8",
-      "pending_run_id": null
+      "pending_commit_sha": "cb3d34e38d0397d0cf8f19b807886e7e6cb50fbe",
+      "pending_run_id": 48137650179
     },
     "E": {
       "status": "pending"
@@ -46,11 +47,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "64a62108f01bbe34ea3fa3e54acb4a17826524e9",
-    "workflow_run_id": 48136668667,
+    "commit_sha": "b13e0508d2c1d0552f474422017d1193393765a8",
+    "workflow_run_id": 48137375841,
     "conclusion": "success"
   },
-  "next_action": "Verify corrected propagation fixture CI; resolve remaining failures before artifact integration",
+  "next_action": "Verify frontier coverage regression and audit artifact validator/merger compatibility",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

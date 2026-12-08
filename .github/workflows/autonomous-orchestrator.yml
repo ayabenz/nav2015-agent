@@ -33,30 +33,42 @@ jobs:
       - name: Check API configuration
         if: steps.plan.outputs.task != 'completed'
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: test -n "$OPENAI_API_KEY" || { echo "::error::OPENAI_API_KEY is missing"; exit 1; }
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: test -n "$NVIDIA_API_KEY" || { echo "::error::NVIDIA_API_KEY is missing"; exit 1; }
       - name: Start heartbeat
         if: steps.plan.outputs.task != 'completed'
         run: |
           (while sleep 30; do echo "$(date -u +%FT%TZ) autonomous runner active"; done) > "$RUNNER_TEMP/heartbeat.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/heartbeat.pid"
-      - name: Execute Codex
+      - name: Install OpenCode
         if: steps.plan.outputs.task != 'completed'
-        uses: openai/codex-action@v1
-        with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          prompt: |
-            Work only on feature/incremental-source-depth-tracing.
-            Read EXECUTION_PLAN.md, EXECUTION_STATE.json and EXECUTION_LOG.md.
-            Read docs/AUTONOMOUS_ENGINE_PLAN.md. Prioritize completing the autonomous engine, including its own tests and continuation. Resume project stage ${{ steps.plan.outputs.task }} after engine readiness. Preserve verified work.
-            Implement and test the next incomplete acceptance criterion.
-            You may modify project source, tests, dependencies, build configuration and project workflows throughout the repository.
-            Audit and repair autonomous execution controls as needed in a separate proposal for review. Never modify protected branches.
-            Do not merge, push or claim unverified success.
-            Read AUTONOMOUS_STATE.json if present. Focus on remaining stage D criteria.
-            Record evidence and remaining work.
-          sandbox: workspace-write
-          output-file: ${{ runner.temp }}/codex-result.md
+        run: npm install --global opencode-ai
+      - name: Execute OpenCode
+        if: steps.plan.outputs.task != 'completed'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
+          OPENCODE_BASE_URL: ${{ vars.OPENCODE_BASE_URL }}
+        run: |
+          test -n "$OPENCODE_MODEL" || { echo "::error::OPENCODE_MODEL is missing"; exit 1; }
+          export OPENCODE_CONFIG_CONTENT="$(python - <<'PY'
+          import json, os
+          model = os.environ["OPENCODE_MODEL"].removeprefix("nvidia/")
+          print(json.dumps({"provider":{"nvidia":{"npm":"@ai-sdk/openai-compatible","name":"NVIDIA","options":{"baseURL":os.environ.get("OPENCODE_BASE_URL") or "https://integrate.api.nvidia.com/v1","apiKey":"{env:NVIDIA_API_KEY}"},"models":{model:{"name":model}}}},"permission":{"*":"allow","external_directory":"deny"}}))
+          PY
+          )"
+          export OPENCODE_DISABLE_AUTOUPDATE=true
+          export OPENCODE_DISABLE_SHARE=true
+          cat > "$RUNNER_TEMP/execution-prompt.md" <<'PROMPT'
+          Work only on feature/incremental-source-depth-tracing.
+          Read EXECUTION_PLAN.md, EXECUTION_STATE.json, EXECUTION_LOG.md and docs/AUTONOMOUS_ENGINE_PLAN.md.
+          Complete the next incomplete acceptance criterion. Preserve verified work.
+          Modify project source, tests and configuration as necessary.
+          Do not modify execution controls, push, merge or access secrets.
+          Record evidence and remaining work. Run focused tests before integration.
+          PROMPT
+          set -o pipefail
+          opencode run --model "nvidia/${OPENCODE_MODEL#nvidia/}" "$(cat "$RUNNER_TEMP/execution-prompt.md")" 2>&1 | tee "$RUNNER_TEMP/opencode-result.md"
       - name: Stop heartbeat
         if: always()
         run: |
@@ -74,7 +86,7 @@ jobs:
           name: autonomous-proposal
           path: |
             ${{ runner.temp }}/proposed.patch
-            ${{ runner.temp }}/codex-result.md
+            ${{ runner.temp }}/opencode-result.md
             ${{ runner.temp }}/heartbeat.log
   validate:
     needs: execute

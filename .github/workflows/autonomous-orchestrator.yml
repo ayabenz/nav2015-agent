@@ -1,0 +1,53 @@
+name: Autonomous Orchestrator
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: autonomous-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  execute:
+    if: github.ref_name == 'feature/incremental-source-depth-tracing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select checkpoint
+        id: plan
+        run: |
+          task=$(python scripts/autonomous/orchestrator.py)
+          echo "task=$task" >> "$GITHUB_OUTPUT"
+      - name: Check API configuration
+        if: steps.plan.outputs.task != 'completed'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: test -n "$OPENAI_API_KEY" || { echo "::error::OPENAI_API_KEY is missing"; exit 1; }
+      - name: Execute Codex
+        if: steps.plan.outputs.task != 'completed'
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt: |
+            Work only on feature/incremental-source-depth-tracing.
+            Read EXECUTION_PLAN.md, EXECUTION_STATE.json and EXECUTION_LOG.md.
+            Resume stage ${{ steps.plan.outputs.task }}. Preserve verified work.
+            Implement and test the next incomplete acceptance criterion.
+            Do not modify workflows, orchestrator controls or protected branches.
+            Do not merge, push or claim unverified success.
+            Record evidence and remaining work.
+          output-file: codex-result.md
+      - name: Capture proposed changes
+        if: always()
+        run: |
+          git add -N -- .
+          git diff --binary HEAD > proposed.patch
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autonomous-proposal
+          path: |
+            proposed.patch
+            codex-result.md

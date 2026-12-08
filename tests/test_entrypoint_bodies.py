@@ -57,3 +57,34 @@ def test_extracts_action_bodies_from_combined_export_with_absolute_lines(tmp_pat
     assert action["action_id"] == 7
     assert action["line_start"] == 9
     assert action["line_end"] == 11
+
+
+def test_extracts_classic_onrun_property_trigger_body(tmp_path):
+    source = tmp_path / "classic_codeunit.txt"
+    source.write_text(
+        """OBJECT Codeunit 103 "Cust. Entry-Edit"
+  PROPERTIES
+  {
+    OnRun=VAR
+             CustLedgEntry@1000 : Record 21;
+             DtldCustLedgEntry@1001 : Record 379;
+           BEGIN
+             CustLedgEntry.GET("Entry No.");
+             CODEUNIT.RUN(CODEUNIT::"Entry-Edit",CustLedgEntry);
+           END;
+  }
+}
+""",
+        encoding="utf-8",
+    )
+
+    result = discover_entrypoint_bodies([str(source)])
+    trigger = next(item for item in result["entries"] if item["trigger"] == "OnRun")
+
+    assert trigger["entry_kind"] == "object_trigger_body"
+    assert trigger["body_extracted"] is True
+    assert "CustLedgEntry.GET" in trigger["body"]
+    assert "CODEUNIT.RUN" in trigger["body"]
+    assert trigger["line_start"] == 5
+    assert trigger["line_end"] >= trigger["line_start"]
+    assert trigger["runtime_invoked"] is False

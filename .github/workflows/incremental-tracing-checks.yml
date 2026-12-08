@@ -1,0 +1,45 @@
+name: Incremental tracing checks
+
+on:
+  pull_request:
+    branches: [datascrip]
+  push:
+    branches: [feature/incremental-source-depth-tracing]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  focused-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: python -m pip install -e ".[dev]" PyYAML
+      - name: Compile Python sources
+        run: python -m compileall -q src scripts tests
+      - name: Validate workflow YAML syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          paths = [
+              Path(".github/workflows/datascrip-candidate-inventory-hardened.yml"),
+              Path(".github/workflows/incremental-tracing-checks.yml"),
+          ]
+          for path in paths:
+              with path.open(encoding="utf-8") as stream:
+                  yaml.safe_load(stream)
+              print(f"YAML syntax OK: {path}")
+          PY
+      - name: Run incremental tracing contract tests
+        run: |
+          pytest -q \
+            tests/test_incremental_source_tracing.py \
+            tests/test_candidate_fingerprint_contract.py

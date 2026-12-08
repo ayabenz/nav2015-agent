@@ -95,6 +95,9 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     assert "artifact.name === artifactName" in workflow
     assert "run.path !== \".github/workflows/datascrip-global-analysis.yml\"" in workflow
     assert "fingerprint-matched Global Analysis run" in workflow
+    aggregate = workflow.split("  aggregate:", 1)[1].split("  finalize:", 1)[0]
+    assert "ref: ${{ github.sha }}" in aggregate
+    assert "rebase origin/datascrip" in aggregate
 
 
 def test_global_and_candidate_workflows_share_exclusive_concurrency():

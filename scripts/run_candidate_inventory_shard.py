@@ -440,6 +440,8 @@ def trace_one(position: int, item: dict) -> dict:
                     or saved_checkpoint.get("requested_max_depth") != requested_max_depth
                     or saved_checkpoint.get("node_budget") != requested_max_nodes):
                 raise RuntimeError("generated checkpoint identity or policy mismatch")
+        if item.get("resume_checkpoint") is True and trace.get("resumed_from_depth") is None:
+            raise RuntimeError("scheduled checkpoint resume did not occur")
         trace_failure = data.get("trace_failures", {}).get(candidate_id, {})
         trace_error = (
             str(trace.get("error") or trace_failure.get("error") or "")

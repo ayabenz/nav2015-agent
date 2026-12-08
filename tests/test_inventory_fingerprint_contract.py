@@ -218,7 +218,7 @@ def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
 def test_extended_validation_cache_includes_original_archive_and_attestation():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert 'original_hash="$(sha256sum data/input/original/original.zip' in workflow
-    assert "extended-entrypoints-v4-six-worker-" in workflow
+    assert "extended-entrypoints-v5-six-worker-" in workflow
     assert "validation-attestation.json" in workflow
     assert "source_commit_sha" in workflow
     assert "analyzer_fingerprint" in workflow
@@ -258,3 +258,25 @@ def test_validation_and_global_analysis_are_bound_to_pinned_source_not_branch_he
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "EXPECTED_SOURCE_SHA: ${{ inputs.expected_commit_sha }}" in global_analysis
     assert "Current branch is not a descendant" in global_analysis
+
+
+def test_extended_validation_cache_preserves_all_required_evidence_files():
+    workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert "find reports/datascrip/runtime_validation/extended_entrypoints -maxdepth 1 -type f" in workflow
+    assert "codeunit_9180_source_audit.json" in workflow
+    assert "codeunit_9180_source_audit.md" in workflow
+    assert "procedure_index_validation.json" in workflow
+    assert "extended_entrypoint_validation_metrics.json" in workflow
+    assert "fingerprint_hash" in workflow
+    assert "audit_wrapper_hash" in workflow
+
+
+def test_global_and_candidate_artifacts_are_checksum_verified():
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "evidence_files = attestation.get" in global_analysis
+    assert "hashlib.sha256(evidence_file.read_bytes())" in global_analysis
+    assert '"schema_version": 2' in global_analysis
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "hashlib.sha256(artifact_file.read_bytes())" in candidate
+    assert "manifest.get('schema_version') != 2" in candidate
+    assert "comparison.data.status === 'diverged'" in candidate

@@ -146,11 +146,13 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
         run: |
           python - <<'PY'
-          import json, os, re
+          import hashlib, json, os, re
           from pathlib import Path
           manifest = json.loads(Path('global-analysis/manifest.json').read_text(encoding='utf-8'))
           source_commit = manifest.get('source_commit_sha', '')
           validation_run_id = manifest.get('validation_run_id')
+          if manifest.get('schema_version') != 2:
+              raise SystemExit('Global Analysis manifest schema version is unsupported.')
           if not re.fullmatch(r'[0-9a-f]{40}', source_commit):
               raise SystemExit('Global Analysis manifest has no valid pinned source commit SHA.')
           if not isinstance(validation_run_id, int) or validation_run_id <= 0:
@@ -159,6 +161,15 @@ jobs:
               raise SystemExit('Global Analysis manifest fingerprint does not match the selected artifact.')
           if manifest.get('complete') is not True:
               raise SystemExit('Global Analysis manifest is not marked complete.')
+          files = manifest.get('files')
+          if not isinstance(files, dict) or 'candidate_catalog.json' not in files:
+              raise SystemExit('Global Analysis manifest has no complete file checksum map.')
+          for name, digest in files.items():
+              if Path(name).name != name:
+                  raise SystemExit(f'Unsafe Global Analysis artifact path in manifest: {name}')
+              artifact_file = Path('global-analysis') / name
+              if not artifact_file.is_file() or hashlib.sha256(artifact_file.read_bytes()).hexdigest() != digest:
+                  raise SystemExit(f'Global Analysis artifact checksum mismatch: {name}')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
               output.write(f'source_commit_sha={source_commit}\n')
               output.write(f'validation_run_id={validation_run_id}\n')
@@ -185,7 +196,8 @@ jobs:
             if (!validationArtifacts.some(item => !item.expired && item.name === 'nav-extended-entrypoint-runtime-validation')) throw new Error('Extended Validation run has no retained evidence artifact.');
             if (expectedSha !== context.sha) {
               const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: expectedSha, head: context.sha });
-              if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Candidate Result generation.');
+              if (comparison.data.status === 'diverged' || comparison.data.status === 'behind') throw new Error('Current branch is not a descendant of the Extended Validation source commit.');
+              if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Candidate Result generation.')
               const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('tests/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/actions/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
               if (codeChanged) throw new Error('Source, tests, workflow, or candidate-producing code changed after Extended Validation.');
             }

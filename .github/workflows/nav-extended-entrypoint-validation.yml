@@ -193,7 +193,9 @@ jobs:
           six_worker_hash="$(sha256sum scripts/validate_extended_entrypoints.py | cut -d' ' -f1)"
           modules_hash="$(find src/nav_ai -type f -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)"
           project_hash="$(sha256sum pyproject.toml | cut -d' ' -f1)"
-          echo "key=extended-entrypoints-v4-six-worker-${source_hash}-${original_hash}-${graph_hash}-${validator_hash}-${six_worker_hash}-${modules_hash}-${project_hash}" >> "$GITHUB_OUTPUT"
+          fingerprint_hash="$(sha256sum scripts/verify_inventory_fingerprint.py | cut -d' ' -f1)"
+          audit_wrapper_hash="$(sha256sum scripts/audit_codeunit_9180.py | cut -d' ' -f1)"
+          echo "key=extended-entrypoints-v5-six-worker-${source_hash}-${original_hash}-${graph_hash}-${validator_hash}-${six_worker_hash}-${modules_hash}-${project_hash}-${fingerprint_hash}-${audit_wrapper_hash}" >> "$GITHUB_OUTPUT"
 
       - name: Restore extended validation result
         id: validation-cache
@@ -241,10 +243,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .cache/extended_entrypoint_validation
-          cp reports/datascrip/runtime_validation/extended_entrypoints/extended_entrypoints.json .cache/extended_entrypoint_validation/
-          cp reports/datascrip/runtime_validation/extended_entrypoints/runtime_validation_summary.json .cache/extended_entrypoint_validation/
-          cp reports/datascrip/runtime_validation/extended_entrypoints/runtime_validation_summary.md .cache/extended_entrypoint_validation/
-          cp reports/datascrip/runtime_validation/extended_entrypoints/SHA256SUMS.txt .cache/extended_entrypoint_validation/
+          find reports/datascrip/runtime_validation/extended_entrypoints -maxdepth 1 -type f ! -name 'validation-live.log' -exec cp -t .cache/extended_entrypoint_validation {} +
+          test -s .cache/extended_entrypoint_validation/codeunit_9180_source_audit.json
+          test -s .cache/extended_entrypoint_validation/codeunit_9180_source_audit.md
+          test -s .cache/extended_entrypoint_validation/procedure_index_validation.json
+          test -s .cache/extended_entrypoint_validation/extended_entrypoint_validation_metrics.json
 
       - name: Save extended validation result
         if: steps.validation-cache.outputs.cache-hit != 'true' && success()
@@ -272,11 +275,26 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os, re
+          import hashlib, json, os, re
           from pathlib import Path
           source_sha = os.environ["SOURCE_COMMIT_SHA"]
           if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
               raise SystemExit("Invalid pinned source commit SHA.")
+          root = Path("reports/datascrip/runtime_validation/extended_entrypoints")
+          required = {
+              "extended_entrypoints.json", "runtime_validation_summary.json",
+              "runtime_validation_summary.md", "SHA256SUMS.txt",
+              "procedure_index_validation.json", "extended_entrypoint_validation_metrics.json",
+              "codeunit_9180_source_audit.json", "codeunit_9180_source_audit.md",
+          }
+          missing = sorted(name for name in required if not (root / name).is_file() or (root / name).stat().st_size == 0)
+          if missing:
+              raise SystemExit("Extended Validation evidence is incomplete: " + ", ".join(missing))
+          evidence_files = {
+              item.name: hashlib.sha256(item.read_bytes()).hexdigest()
+              for item in sorted(root.iterdir())
+              if item.is_file() and item.name != "validation-attestation.json"
+          }
           payload = {
               "schema_version": 1,
               "source_commit_sha": source_sha,
@@ -285,10 +303,10 @@ jobs:
               "source_fingerprint": os.environ["SOURCE_FINGERPRINT"],
               "analyzer_fingerprint": os.environ["ANALYZER_FINGERPRINT"],
               "validation_cache_key": os.environ["VALIDATION_CACHE_KEY"],
+              "evidence_files": evidence_files,
               "complete": True,
           }
-          path = Path("reports/datascrip/runtime_validation/extended_entrypoints/validation-attestation.json")
-          path.parent.mkdir(parents=True, exist_ok=True)
+          path = root / "validation-attestation.json"
           path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(payload, indent=2))
           PY

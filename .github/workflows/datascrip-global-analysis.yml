@@ -55,7 +55,7 @@ jobs:
             }
             if (expectedSha !== context.sha) {
               const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: expectedSha, head: context.sha });
-              if (comparison.status === 'diverged' || comparison.status === 'behind') throw new Error('Current branch is not a descendant of the validated source commit.');
+              if (comparison.data.status === 'diverged' || comparison.data.status === 'behind') throw new Error('Current branch is not a descendant of the validated source commit.');
               if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Global Analysis.');
               const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('tests/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/actions/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
               if (codeChanged) throw new Error('Source, tests, workflow, or action code changed after Extended Validation.');
@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, os
+          import hashlib, json, os
           from pathlib import Path
           path = Path("validation-evidence/extended_entrypoints/validation-attestation.json")
           if not path.is_file():
@@ -126,7 +126,25 @@ jobs:
                   raise SystemExit(f"Extended Validation attestation mismatch for {key}")
           if attestation.get("complete") is not True:
               raise SystemExit("Extended Validation attestation is not complete.")
-          print("Verified exact Extended Validation run, source commit, source fingerprint, and analyzer fingerprint.")
+          evidence_root = path.parent
+          evidence_files = attestation.get("evidence_files")
+          if not isinstance(evidence_files, dict) or not evidence_files:
+              raise SystemExit("Extended Validation attestation has no evidence file checksums.")
+          required = {
+              "extended_entrypoints.json", "runtime_validation_summary.json",
+              "runtime_validation_summary.md", "SHA256SUMS.txt",
+              "procedure_index_validation.json", "extended_entrypoint_validation_metrics.json",
+              "codeunit_9180_source_audit.json", "codeunit_9180_source_audit.md",
+          }
+          if not required.issubset(evidence_files):
+              raise SystemExit("Extended Validation attestation is missing required evidence checksums.")
+          for name, digest in evidence_files.items():
+              if Path(name).name != name:
+                  raise SystemExit("Extended Validation attestation contains an unsafe evidence path.")
+              evidence_file = evidence_root / name
+              if not evidence_file.is_file() or hashlib.sha256(evidence_file.read_bytes()).hexdigest() != digest:
+                  raise SystemExit(f"Extended Validation evidence checksum mismatch: {name}")
+          print("Verified exact Extended Validation run, source commit, fingerprints, and all evidence file checksums.")
           PY
 
       - name: Verify computed Global Analysis fingerprint
@@ -290,7 +308,7 @@ jobs:
           files = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in required}
           summary = json.loads((root / "global_analysis_summary.json").read_text())
           manifest = {
-              "schema_version": 1, "company": "datascrip",
+              "schema_version": 2, "company": "datascrip",
               "source_sha": subprocess.check_output(["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True).strip(),
               "source_commit_sha": os.environ["SOURCE_SHA"],
               "validation_run_id": int(os.environ["VALIDATION_RUN_ID"]),

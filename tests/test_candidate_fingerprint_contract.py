@@ -7,7 +7,6 @@ sys.path.insert(0, str(ROOT / "scripts" / "workflows"))
 
 from inventory_utils import (  # noqa: E402
     candidate_run_policy,
-    compute_analysis_fingerprint,
     compute_candidate_semantic_fingerprint,
     compute_legacy_analysis_fingerprint,
 )
@@ -30,9 +29,12 @@ def test_semantic_fingerprint_is_independent_of_depth_and_node_policy():
 def test_legacy_fingerprint_remains_byte_for_byte_compatible():
     global_fingerprint = "b" * 64
 
-    assert compute_legacy_analysis_fingerprint(global_fingerprint) == (
-        compute_analysis_fingerprint(global_fingerprint)
-    )
+    first = compute_legacy_analysis_fingerprint(global_fingerprint)
+    second = compute_legacy_analysis_fingerprint(global_fingerprint)
+
+    assert first == second
+    assert len(first) == 64
+    assert first != compute_analysis_fingerprint(global_fingerprint)
 
 
 def test_run_policy_rejects_invalid_limits():

@@ -877,6 +877,8 @@ def generate_business_process_inventory(
                                         for k in ("status", "source_label")}}
                             for p in trace.get("procedures", [])
                         ],
+                        "table_dependencies": trace.get("table_dependencies", []),
+                        "table_dependency_coverage_complete": trace.get("table_dependency_coverage_complete", False),
                         "call_edges": trace.get("call_edges", []),
                         "unresolved_call_targets": trace.get("unresolved_call_targets", []),
                         "object_dispatch_targets": trace.get("object_dispatch_targets", []),

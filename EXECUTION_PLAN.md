@@ -1,0 +1,16 @@
+# Incremental source depth tracing — execution plan
+Branch: feature/incremental-source-depth-tracing
+Baseline: 93a3c79ead8cdb524f4e418579155f429992b908
+
+Goal: extend depth 2 to 5 without reprocessing visited nodes or changing semantic identity solely because execution limits change. Invalidate safely when source or analyzer semantics change.
+
+| ID | Stage | Depends on | Acceptance criteria |
+|---|---|---|---|
+| A | Fingerprint and BFS checkpoint | — | Stable identity across limits; incompatible checkpoint rejected; focused CI passes |
+| B | Source impact and provenance | A | Changed dependencies rejected; unchanged static dependencies reusable only with complete proof; focused CI passes |
+| C | Worker/planner/aggregation contracts | A,B | Actual limits forwarded, checkpoint metadata persisted, duplicate ZIPs excluded; focused CI passes |
+| D | Controlled integration | A–C | Depth 2→5 resume equals fresh depth 5; node budget resume; changed/unchanged source cases; actual checkpoint reuse verified |
+| E | Hardened workflow validation | D | Baseline and extension runs succeed; artifact provenance, registry and no duplicate results verified; no unnecessary upstream rebuild |
+| F | Final review and merge | E | All acceptance criteria verified; no unresolved critical issues; merge to datascrip only after gates pass |
+
+Execution rules: focused tests first; retain valid artifacts; never delete production caches for routine tests; record actual CI results and checkpoint after each stage. Fail closed on incomplete coverage, unresolved calls, source member additions/deletions or semantic mismatch. Static CALL coverage is not proof of dynamic/implicit calls. Existing detailed history: docs/INCREMENTAL_SOURCE_DEPTH_TRACING_PLAN.md.

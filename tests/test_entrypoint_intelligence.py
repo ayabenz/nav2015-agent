@@ -78,12 +78,12 @@ def test_reports_absolute_line_numbers_for_multiple_objects_in_one_file(tmp_path
 def test_reports_absolute_lines_for_runobject_and_onaction_in_combined_export(tmp_path):
     source = tmp_path / "combined_actions.txt"
     source.write_text(
-        "OBJECT Page 50020 First\\n  CODE\\n    OnOpenPage()\\n"
-        "    BEGIN\\n    END;\\n\\n"
-        "OBJECT Page 50021 Second\\n  PROPERTIES\\n"
-        "    RunObject=Page 42;\\n  ACTIONS\\n"
-        "    { 7 ;    ;Action;\\n      OnAction=BEGIN\\n"
-        "        MESSAGE('x');\\n      END;\\n    }\\n",
+        "OBJECT Page 50020 First\n  CODE\n    OnOpenPage()\n"
+        "    BEGIN\n    END;\n\n"
+        "OBJECT Page 50021 Second\n  PROPERTIES\n"
+        "    RunObject=Page 42;\n  ACTIONS\n"
+        "    { 7 ;    ;Action;\n      OnAction=BEGIN\n"
+        "        MESSAGE('x');\n      END;\n    }\n",
         encoding="utf-8",
     )
 

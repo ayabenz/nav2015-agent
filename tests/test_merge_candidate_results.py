@@ -9,7 +9,9 @@ from pathlib import Path
 from scripts.workflows.inventory_utils import compute_analysis_fingerprint
 
 
-def _run_merge(tmp_path: Path, *, expected_pending: int, create_report: bool = True) -> subprocess.CompletedProcess:
+def _run_merge(
+    tmp_path: Path, *, expected_pending: int, create_report: bool = True
+) -> subprocess.CompletedProcess:
     repository = Path(__file__).resolve().parents[1]
     fingerprint = "b" * 64
     analysis_fingerprint = compute_analysis_fingerprint(fingerprint)

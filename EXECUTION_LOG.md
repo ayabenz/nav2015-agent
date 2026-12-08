@@ -46,3 +46,6 @@
 - CI 48137375841 success: VAR/filter propagation regression passed.
 - 9005ab2f: coverage schema 2 requires empty frontier; previous coverage proofs rejected across revisions.
 - cb3d34e3: regression for non-truncated depth-limited frontier. CI 48137650179 pending. Artifact integration remains open.
+
+- CI 48137650179 success: frontier coverage regression passed.
+- Audit found worker consumes summarized inventory trace without procedures, edges or frontier. This prevented complete dependency snapshots. 7d17b056 preserves minimal source evidence, edges, diagnostics and frontier in inventory summary. CI 48137961444 pending. Actual inventory-to-manifest regression and table dependencies still open.

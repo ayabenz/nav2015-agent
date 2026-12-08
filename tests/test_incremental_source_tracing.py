@@ -4,7 +4,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts" / "workflows"))
 
+from inventory_utils import build_candidate_dependency_snapshot
 from nav_ai.analysis.source_discovery import (
     affected_candidates_for_source_changes,
     affected_trace_roots,
@@ -143,3 +145,40 @@ def test_candidate_workflow_discovers_and_publishes_on_dispatch_branch():
     assert 'target_branch="$GITHUB_REF_NAME"' in workflow
     assert 'git push origin "HEAD:refs/heads/$target_branch"' in workflow
     assert "git push origin HEAD:refs/heads/datascrip" not in workflow
+
+
+
+def test_candidate_dependency_snapshot_is_deterministic_and_complete():
+    trace = {
+        "procedures": [
+            {
+                "object_node": "Codeunit 2",
+                "source": {"source_label": "SRC\\Middle.txt"},
+            },
+            {
+                "object_node": "Codeunit 1",
+                "source": {"source_label": "SRC\\Root.txt"},
+            },
+            {
+                "object_node": "Codeunit 2",
+                "source": {"source_label": "SRC\\Middle.txt"},
+            },
+        ],
+        "call_edges": [
+            {"src": "Codeunit 1.Main", "dst": "Codeunit 2.Run"},
+            {"src": "Codeunit 1.Main", "dst": "Codeunit 2.Run"},
+        ],
+    }
+
+    snapshot = build_candidate_dependency_snapshot(trace, "Codeunit 1")
+
+    assert snapshot["schema_version"] == 1
+    assert snapshot["candidate_id"] == "Codeunit 1"
+    assert snapshot["objects"] == ["Codeunit 1", "Codeunit 2"]
+    assert snapshot["call_edges"] == [
+        {"src": "Codeunit 1.Main", "dst": "Codeunit 2.Run"}
+    ]
+    assert snapshot["source_labels"] == {
+        "Codeunit 1": ["SRC/Root.txt"],
+        "Codeunit 2": ["SRC/Middle.txt"],
+    }

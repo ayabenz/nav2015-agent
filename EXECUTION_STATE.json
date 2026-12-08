@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "afd0a0c2a9b8ce8c4d4d6327d24a235d2ef4fc0c",
+  "verified_code_sha": "a37627ef94d7d8d76ccdf151b2dd3cfbfdf64ef8",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -33,15 +33,16 @@
         "depth frontier coverage regression",
         "inventory evidence fix focused CI",
         "table metadata coverage regression",
-        "graph table usage dependency regression"
+        "graph table usage dependency regression",
+        "JSON cache safety regression"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "a37627ef94d7d8d76ccdf151b2dd3cfbfdf64ef8",
-      "pending_run_id": 48176360108
+      "pending_commit_sha": "74685430e584b20b8eac478df1d22249a0e98f16",
+      "pending_run_id": 48176595102
     },
     "E": {
       "status": "pending"
@@ -51,11 +52,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "afd0a0c2a9b8ce8c4d4d6327d24a235d2ef4fc0c",
-    "workflow_run_id": 48176112749,
+    "commit_sha": "a37627ef94d7d8d76ccdf151b2dd3cfbfdf64ef8",
+    "workflow_run_id": 48176360108,
     "conclusion": "success"
   },
-  "next_action": "Verify JSON cache safety CI; inventory-to-manifest and artifact integration",
+  "next_action": "Verify shallow catalog extension regression; inventory-to-manifest actual integration",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

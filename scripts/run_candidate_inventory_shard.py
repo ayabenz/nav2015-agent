@@ -117,6 +117,35 @@ def trace_one(position: int, item: dict) -> dict:
     ).hexdigest()
     global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
     semantic_fingerprint = compute_candidate_semantic_fingerprint(global_fingerprint)
+    if item.get("resume_checkpoint") is True:
+        previous_zip = (
+            Path("candidate-results/reused") / slug / f"{slug}.zip"
+        )
+        if not previous_zip.is_file():
+            raise RuntimeError(
+                f"validated checkpoint ZIP is missing for depth extension: {candidate_id}"
+            )
+        checkpoint_member = f"checkpoints/{slug}.json"
+        with zipfile.ZipFile(previous_zip) as previous_archive:
+            if checkpoint_member not in previous_archive.namelist():
+                raise RuntimeError(
+                    f"checkpoint {checkpoint_member} is absent from reusable artifact"
+                )
+            restored_checkpoint = json.loads(previous_archive.read(checkpoint_member))
+        if (
+            restored_checkpoint.get("schema_version") != 1
+            or restored_checkpoint.get("identity") != semantic_fingerprint
+            or restored_checkpoint.get("start") != candidate_id
+        ):
+            raise RuntimeError(
+                f"checkpoint identity/start mismatch for {candidate_id}; refusing unsafe resume"
+            )
+        checkpoint_dir = output_dir / "checkpoints"
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        (checkpoint_dir / f"{slug}.json").write_text(
+            json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
     requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
     requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
     run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)

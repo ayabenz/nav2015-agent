@@ -913,3 +913,52 @@ def test_merger_cross_revision_proof_binds_zip_and_snapshot(tmp_path, monkeypatc
     record["dependency_snapshot"] = {**snapshot, "objects": ["Codeunit 99"]}
     with pytest.raises(SystemExit, match="Invalid cross-revision compatibility proof"):
         merger._process_zip(*args)
+
+
+def test_planner_targeted_id_and_registry_only_depth_extension(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import plan_candidate_matrix as planner
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(planner.subprocess, "run", lambda *a, **kw: None)
+    monkeypatch.setattr(planner, "compute_legacy_analysis_fingerprint", lambda _: "analysis")
+    monkeypatch.setattr(planner, "compute_candidate_semantic_fingerprint", lambda: "semantic")
+    root = tmp_path / "global-analysis"
+    root.mkdir()
+    files = {}
+    for name in ("candidate_catalog.json", "call_graph_index.json", "entrypoints.json",
+                 "entrypoint_bodies.json", "entrypoint_call_mapping.json",
+                 "extended_entrypoints.json", "invocation_graph.json", "invocation_coverage.json",
+                 "object_entrypoint_coverage.json", "entrypoint_traces.json"):
+        payload = {"candidates": [{"object": "Codeunit 90"}, {"object": "Codeunit 91"}]} if name == "candidate_catalog.json" else {}
+        path = root / name
+        path.write_text(json.dumps(payload))
+        files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    (root / "manifest.json").write_text(json.dumps({"schema_version": 3, "complete": True,
+        "global_analysis_fingerprint": "global", "source_commit_sha": "source", "files": files}))
+    base = tmp_path / "reports/datascrip/business_process"
+    (base / "candidates").mkdir(parents=True)
+    (base / "candidates" / (planner.slug("Codeunit 90") + ".md")).write_text("old report")
+    (base / "candidate_manifest.json").write_text(json.dumps({
+        "global_analysis_fingerprint": "global", "candidates": {"Codeunit 90": {
+            "status": "completed", "global_analysis_fingerprint": "global",
+            "analysis_fingerprint": "analysis", "completed_depth": 2}}}))
+    output = tmp_path / "outputs"
+    for key, value in {"EXPECTED_GLOBAL_FINGERPRINT": "global", "SKIP_COMPLETED_CANDIDATE": "true",
+                       "REQUESTED_CANDIDATE_IDS": "Codeunit 90", "CANDIDATE_MAX_DEPTH": "5",
+                       "CANDIDATE_MAX_NODES": "500", "MAX_CANDIDATE_PER_SHARD": "1",
+                       "GITHUB_OUTPUT": str(output)}.items():
+        monkeypatch.setenv(key, value)
+    planner.main()
+    values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+    assert json.loads(values["pending_candidate_ids"]) == ["Codeunit 90"]
+    assert json.loads(values["matrix"])["include"][0]["candidates"][0]["resume_checkpoint"] is False
+    (tmp_path / "validated_candidate_artifact_ids.json").write_text(json.dumps(["Codeunit 90"]))
+    (tmp_path / "validated_candidate_artifacts.json").write_text(json.dumps({"Codeunit 90": {
+        "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
+        "checkpoint_schema_version": 1, "checkpoint_file": "checkpoints/" + planner.slug("Codeunit 90") + ".json",
+        "semantic_fingerprint": "semantic", "completed_depth": 1, "visited_node_count": 10}}))
+    output.unlink()
+    planner.main()
+    values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+    assert json.loads(values["matrix"])["include"][0]["candidates"][0]["resume_checkpoint"] is True

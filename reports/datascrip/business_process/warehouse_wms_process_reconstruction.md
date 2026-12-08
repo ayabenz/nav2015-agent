@@ -52,7 +52,7 @@ Codeunit 5752.OpenWarehouseShipmentPage
        -> Codeunit 7310.CreateWhsePickRqst
 ```
 
-Codeunit 7310.Release also calls Table 901 `CalcQtyToPickBase` and Table 904 `AsmExistsForWhseShptLine`. This supports a pick-request creation stage and quantity/assembly checks, but the inspected artifact does not include a complete Codeunit 7310 body. Do not infer the exact UI steps or all pick-generation rules from this edge alone.
+A separate trace of Codeunit 7310 (**Whse.-Shipment Release**, 8 procedures / 7 edges, no truncation, zero unresolved calls) confirms the details. Release filters non-zero Warehouse Shipment Lines, requires Item No. and Unit of Measure Code, and for directed put-away/pick locations requires Zone Code; for Bin Mandatory locations it requires Bin Code (source: `Codeunit7310.txt:35–49`). It checks assembly-to-order component bin requirements, then creates or modifies Whse. Pick Request (Table 7325; source: `Codeunit7310.txt:134`). This establishes that the pick request is created as part of releasing a warehouse shipment, subject to location/bin and assembly validations.
 
 ### 3.3 Register warehouse activity
 
@@ -115,7 +115,18 @@ A particularly important customization appears in Codeunit 5760 `PostUpdatePener
 
 The procedure reads custom Tables 50032 and 50033. It filters the Penerimaan Barang Apply records by Warehouse Receipt No. and Warehouse Receipt Line No. (source: `Codeunit5760.txt:816–818`), locates the corresponding Penerimaan Barang Line, updates Qty. Applied and Qty. On Apply (lines 826–827), modifies the Penerimaan Barang Line (line 828), and modifies the Apply record (line 834).
 
-This is direct evidence that posted warehouse receipt processing is integrated with a separate Datascrip Penerimaan Barang application. The trace does not establish the full user-facing receiving workflow or all custom approval steps; those need separate analysis of the Penerimaan Barang pages and tables.
+This is direct evidence that posted warehouse receipt processing is integrated with a separate Datascrip Penerimaan Barang application.
+
+The user-facing **Page 50095 — Penerimaan Barang Application** trace adds the operational side of this integration (12 procedures / 11 edges, no truncation, zero unresolved calls). Its root calls `QtyApplyValid`, `SaveToDetail` and `UpdateWhseRcpt`; `SaveToDetail` calls `UpdatePenerimaan`. It works directly with Table 50032 (Penerimaan Barang Line) and Table 50033 (Penerimaan Barang Application), as well as Warehouse Receipt Header/Line (Tables 7316/7317).
+
+- `SaveToDetail` keys application rows by Warehouse Receipt No./Line No., Penerimaan No./Line No. and Item No.; it modifies an existing application row or inserts a new one (source: `Page50095.txt:113–147`).
+- `UpdateWhseRcpt` aggregates apply quantities by Warehouse Receipt line and item, including lot number and expiration date, and calls `OpenItemTrackingLines2` to reconcile tracking (source: `Page50095.txt:200–227`).
+- `QtyApplyValid` rejects an applied quantity exceeding the receipt quantity (source: `Page50095.txt:372–377`).
+- `UpdatePenerimaan` updates the corresponding Penerimaan Barang Line (source: `Page50095.txt:160–173`).
+
+Together with Codeunit 5760.PostUpdatePenerimaan, this shows a two-sided integration: the receiving application allocates/applies quantities against warehouse receipt lines, and warehouse receipt posting updates the custom application quantities. This is more than a simple note or status flag. The trace still does not prove approval policy or the complete lifecycle of the Penerimaan Barang header.
+
+
 
 ### 4.4 Automatic put-away generation and activity creation
 
@@ -156,16 +167,18 @@ These are concrete indicators of a handheld-related extension around warehouse a
 | Candidate | Procedures | CALL edges | Truncated | Unresolved calls |
 |---|---:|---:|---|---:|
 | Codeunit 5752 — Get Source Doc. Outbound | 30 | 32 | No | 0 |
+| Codeunit 7310 — Whse.-Shipment Release | 8 | 7 | No | 0 |
 | Codeunit 7313 — Create Put-away | 36 | 44 | No | 0 |
 | Codeunit 7307 — Whse.-Activity-Register | 115 | 157 | No | 0 |
 | Codeunit 90 — Purch.-Post | 319 | 437 | No | 0 |
 | Codeunit 5760 — Whse.-Post Receipt | 67 | 80 | No | 0 |
+| Page 50095 — Penerimaan Barang Application | 12 | 11 | No | 0 |
 
 - The Codeunit 90 artifact includes some warehouse callees at depth 2; the separate Codeunit 5760 artifact provides the deeper inbound receipt/put-away path. Codeunit 5763 outbound posting is not fully reconstructed here.
 - A zero unresolved-call count applies only to each candidate's bounded trace, not to the entire NAV application.
 - Conditions are symbolic and not evaluated. A source branch being represented does not prove it ran.
 - Automatic put-away is conditional on Location.RequirePutaway and Use Put-away Worksheet; actual activity creation also depends on Codeunit 7313's own location, bin, template, quantity and tracking checks.
-- The handheld extension is only partially visible through Codeunit 7307.
+- The handheld extension is only partially visible through Codeunit 7307. The available Hardened artifact list has a Page 50165 manifest but no corresponding process-result trace, so its entrypoint behavior remains unverified.
 - No database snapshot, live NAV execution, scanner session, or physical inventory movement was tested.
 
 ## 7. Next analysis targets

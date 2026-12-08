@@ -132,6 +132,12 @@ jobs:
               const { execFileSync } = require('child_process');
               const expectedFingerprint = execFileSync('python', ['scripts/verify_inventory_fingerprint.py'], { encoding: 'utf8' }).trim();
               const expectedArtifact = 'nav-datascrip-global-' + expectedFingerprint;
+              const globalInvalidators = new Set([
+                'scripts/verify_inventory_fingerprint.py',
+                'pyproject.toml',
+                '.github/workflows/nav-extended-entrypoint-validation.yml',
+                '.github/workflows/datascrip-global-analysis.yml'
+              ]);
               const globalRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner: context.repo.owner, repo: context.repo.repo,
                 workflow_id: 'datascrip-global-analysis.yml',
@@ -145,6 +151,7 @@ jobs:
                   base: run.head_sha, head: context.sha
                 });
                 if (comparison.data.status === 'diverged' || comparison.data.status === 'behind') continue;
+                if ((comparison.data.files || []).some(file => globalInvalidators.has(file.filename))) continue;
                 const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
                   owner: context.repo.owner, repo: context.repo.repo, run_id: run.id, per_page: 100
                 });

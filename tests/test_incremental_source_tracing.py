@@ -119,7 +119,7 @@ def test_changed_source_file_maps_to_transitive_candidate_roots():
     )
     symbols.execute(
         "INSERT INTO symbols VALUES(?,?,?)",
-        ("Codeunit", 3, "src\\\\leaf.txt"),
+        ("Codeunit", 3, "src\\leaf.txt"),
     )
 
     affected = affected_candidates_for_source_changes(

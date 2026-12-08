@@ -508,10 +508,15 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         if proc_row:
             object_type, object_id = proc_row[0].rsplit(" ", 1)
             wanted_objects.add((object_type, int(object_id)))
-    catalog = (
-        source_catalog if source_catalog is not None
-        else build_source_catalog(source_roots, wanted_objects, symbols)
-    )
+    # Global candidate catalog reachability may have been generated at a
+    # shallower depth than this run. Resolve newly reached objects explicitly.
+    catalog = dict(source_catalog) if source_catalog is not None else {}
+    missing_objects = {
+        (kind, object_id) for kind, object_id in wanted_objects
+        if (kind.casefold(), object_id) not in catalog
+    }
+    if missing_objects:
+        catalog.update(build_source_catalog(source_roots, missing_objects, symbols))
     table_dependencies = []
     tables: dict[int, dict[str, Any]] = {}
     table_source_status: list[dict[str, Any]] = []

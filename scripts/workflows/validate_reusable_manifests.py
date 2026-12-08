@@ -260,8 +260,25 @@ def main() -> None:
                 raise ValueError("invalid ZIP size")
             if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
                 raise ValueError("invalid ZIP SHA-256")
-            if not required.issubset(set(manifest.get("required_files", []))):
+            declared_required_files = set(manifest.get("required_files", []))
+            if not required.issubset(declared_required_files):
                 raise ValueError("required inventory files are not declared")
+            checkpoint_file = manifest.get("checkpoint_file")
+            checkpoint_schema = manifest.get("checkpoint_schema_version")
+            if checkpoint_file is not None:
+                expected_checkpoint = f"checkpoints/{slug(candidate_id)}.json"
+                if (
+                    checkpoint_file != expected_checkpoint
+                    or checkpoint_file not in declared_required_files
+                    or checkpoint_schema != 1
+                    or not isinstance(manifest.get("completed_depth"), int)
+                    or manifest.get("completed_depth") < 0
+                    or not isinstance(manifest.get("visited_node_count"), int)
+                    or manifest.get("visited_node_count") < 0
+                ):
+                    raise ValueError("candidate checkpoint metadata is incomplete or inconsistent")
+            elif checkpoint_schema is not None:
+                raise ValueError("checkpoint schema is declared without a checkpoint file")
 
             reports = manifest.get("object_reports", [])
             if not reports or not all(

@@ -151,3 +151,69 @@ def test_source_catalog_fallback_finds_zero_procedure_object_without_symbol_labe
     assert ("page", 60021) in catalog
     assert catalog[("page", 60021)][0]["object_name"] == "Warehouse Card"
     assert catalog[("page", 60021)][0]["procedures"] == {}
+
+
+
+def test_trace_call_graph_separates_indexed_object_dispatch_from_unresolved_calls(tmp_path):
+    source = """OBJECT Codeunit 60000 Caller
+{
+  CODE
+  {
+    PROCEDURE Run()
+    BEGIN
+      MESSAGE('before');
+    END;
+  }
+}
+"""
+    (tmp_path / "codeunit60000.txt").write_text(source, encoding="utf-8")
+    catalog = source_discovery.build_source_catalog(
+        [str(tmp_path)], {("Codeunit", 60000)}
+    )
+
+    graph = sqlite3.connect(":memory:")
+    graph.row_factory = sqlite3.Row
+    graph.executescript(
+        """
+        CREATE TABLE objects(node TEXT, type TEXT, id INTEGER, name TEXT);
+        CREATE TABLE procedures(
+            node TEXT, object_node TEXT, name TEXT, line INTEGER,
+            is_local INTEGER, origin TEXT
+        );
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        CREATE TABLE table_usage(
+            src TEXT, table_node TEXT, table_name TEXT, usage TEXT,
+            count INTEGER, new_vs_original INTEGER, src_object TEXT
+        );
+        INSERT INTO objects VALUES
+            ('Codeunit 60000', 'Codeunit', 60000, 'Caller'),
+            ('Page 60001', 'Page', 60001, 'Target');
+        INSERT INTO procedures VALUES (
+            'Codeunit 60000.Run', 'Codeunit 60000', 'Run', 5, 0, 'CUSTOM'
+        );
+        INSERT INTO edges VALUES (
+            'Codeunit 60000.Run', 'Page 60001', 'CALL'
+        );
+        """
+    )
+    try:
+        result = source_discovery.trace_call_graph(
+            graph,
+            "Codeunit 60000",
+            [str(tmp_path)],
+            max_depth=2,
+            analyze_conditions=False,
+            source_catalog=catalog,
+        )
+    finally:
+        graph.close()
+
+    assert result["object_dispatch_targets"] == [{
+        "src": "Codeunit 60000.Run",
+        "dst": "Page 60001",
+        "reason": "CALL target is an indexed NAV object, not a procedure",
+        "expanded": False,
+    }]
+    assert result["unresolved_call_targets"] == []
+    assert result["process_summary"]["object_dispatch_target_count"] == 1
+    assert result["process_summary"]["unresolved_call_target_count"] == 0

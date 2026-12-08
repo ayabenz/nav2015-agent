@@ -158,6 +158,8 @@ jobs:
           PRODUCTIVE: ${{ steps.publication.outputs.productive }}
         run: |
           git reset --hard HEAD
+          git fetch origin refs/heads/feature/incremental-source-depth-tracing
+          git checkout --detach FETCH_HEAD
           python -I - <<'PY'
           import json, os
           from pathlib import Path

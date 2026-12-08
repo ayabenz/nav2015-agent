@@ -570,3 +570,23 @@ Karena itu implementasi harus dilakukan sebagai transisi kompatibel:
 - Berikutnya: implementasikan fungsi fingerprint versi baru dan metadata run policy secara additive, kemudian migrator/validator kompatibel sebelum mengganti gating planner.
 
 Status: **Tahap 1 — audit dan desain kontrak selesai; implementasi kode belum selesai.**
+
+
+## 14. Implementasi awal Tahap 1 — fingerprint additive
+
+Commit implementasi:
+- `6857d5318dd16e3746b5d90a17015435bd016ea6`: menambahkan `compute_candidate_semantic_fingerprint()`, `compute_legacy_analysis_fingerprint()`, dan `candidate_run_policy()` di `scripts/workflows/inventory_utils.py`.
+- `bda68fb9668f74ef5c9471d9b79c1defaf232371`: menambahkan `tests/test_candidate_fingerprint_contract.py`.
+
+Kontrak yang ditambahkan:
+- Semantic fingerprint mengikat Global Analysis fingerprint, hash kode `src/nav_ai/analysis/*.py`, instrumentation, `pyproject.toml`, dan opsi semantic.
+- `max_depth` dan `max_nodes` hanya masuk metadata run policy yang divalidasi, bukan semantic fingerprint.
+- Fungsi fingerprint lama tetap tersedia tanpa perubahan perilaku sebagai jalur legacy.
+
+Batas aman tahap ini:
+- Pemanggil aktif planner, validator, worker, dan merger **belum dialihkan** ke fingerprint baru. Dengan demikian belum ada perubahan keputusan reuse artifact produksi dan tidak ada risiko artifact lama mendadak dianggap tidak valid akibat transisi parsial.
+- Manifest worker belum menulis semantic fingerprint/run policy baru.
+- Legacy artifact belum dimigrasikan atau diterima sebagai checkpoint resume; hanya jalur penghitungan legacy yang dipertahankan.
+- Belum menjalankan pytest atau workflow GitHub Actions pada tahap ini. File test sudah ditambahkan, tetapi statusnya belum terverifikasi lewat eksekusi.
+
+Status: **Tahap 1 — helper additive dan test awal ditambahkan; integrasi consumer serta verifikasi runtime masih tertunda.**

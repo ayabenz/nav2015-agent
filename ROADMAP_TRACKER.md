@@ -1,10 +1,19 @@
 # NAV 2015 Agent — Roadmap & Validation Tracker
 
-**Branch:** `feature/multi-agent-core`  
-**Last updated:** 2026-12-05
+**Branch:** `datascrip`  
+**Last updated:** 2026-12-08
 **Project:** NAV 2015 Agent — unified product roadmap, source intelligence, and Datascrip analysis  
 **Authoritative roadmap:** The **Product Roadmap** below is the single source of truth for product-stage order, priority, and exit criteria. Supporting technical workstreams, validation matrices, and dated execution notes retain implementation detail and history; they do not define a competing product sequence.  
 **Tracker rule:** Only mark a test PASS/FAIL when its execution output or NAV evidence is recorded. Historical validation entries are preserved and must not be presented as current HEAD results. Static source findings are not runtime test results.
+
+## 2026-12-08 — Latest pipeline and inventory checkpoint
+
+- NAV Agent Tests [47981808005](https://github.com/ayabenz/nav2015-agent/actions/runs/47981808005): 473 passed, 1 skipped.
+- Source Object Cache [47981895107](https://github.com/ayabenz/nav2015-agent/actions/runs/47981895107), Incremental Source Analysis [47981980585](https://github.com/ayabenz/nav2015-agent/actions/runs/47981980585), Extended Entry-point Validation [47982131585](https://github.com/ayabenz/nav2015-agent/actions/runs/47982131585), Global Business Process Analysis [47982307408](https://github.com/ayabenz/nav2015-agent/actions/runs/47982307408), and Candidate Inventory [47982402505](https://github.com/ayabenz/nav2015-agent/actions/runs/47982402505) all succeeded for source SHA `87521441b867f7748d1f43a23b23cadf0b75d222`.
+- Candidate inventory is 785/785 generated (579 call graph, 181 object structure, 25 UI navigation); 43 results are metadata-only. This is not equivalent to 785 complete business-process traces.
+- Quality backlog: 332 candidates have zero indexed procedures, 206 have zero reachable procedures in the trace, and 272 unresolved CALL targets remain. Conditional logic is static/unevaluated. The detailed metrics and evidence boundary are recorded in [EXECUTION_STATUS.md](./EXECUTION_STATUS.md) and [candidate inventory summary](./reports/datascrip/business_process/candidate_inventory_summary.md).
+- Two obsolete runs [47900308904](https://github.com/ayabenz/nav2015-agent/actions/runs/47900308904) and [47899889933](https://github.com/ayabenz/nav2015-agent/actions/runs/47899889933) are still Queued on old commit `bf26895` with no jobs. Cancel them manually if they remain queued; do not use them as current pipeline evidence.
+- Next priority: resolve CALL-target gaps, investigate candidates without reachable procedures, and implement candidate-specific dependency fingerprints with full-vs-incremental equivalence tests. Preserve NAV runtime validation as blocked until a matching isolated NAV 2015 test environment exists.
 
 ## 1. Executive status
 

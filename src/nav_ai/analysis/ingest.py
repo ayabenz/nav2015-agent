@@ -12,12 +12,34 @@ def sha256_file(path: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
-def ingest_directory(input_dir: Path, output_dir: Path, snapshots_dir: Path) -> dict[str, Any]:
+def ingest_directory(input_dir: Path, output_dir: Path, snapshots_dir: Path, mode: str = "incremental") -> dict[str, Any]:
+    if mode not in {"incremental", "full"}:
+        raise ValueError("mode must be 'incremental' or 'full'")
+    previous_inventory = {}
+    previous_manifest = {}
+    inventory_path = output_dir / "inventory.json"
+    manifest_path = output_dir / "run_manifest.json"
+    if inventory_path.is_file() and manifest_path.is_file():
+        try:
+            previous_inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+            previous_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous_inventory, previous_manifest = {}, {}
+    cache_compatible = previous_manifest.get("parser_version") == PARSER_VERSION
+    previous_files = {x.get("file"): x for x in previous_manifest.get("files", []) if isinstance(x, dict)}
+    previous_by_file: dict[str, list[dict[str, Any]]] = {}
+    for prior_obj in previous_inventory.get("objects", []):
+        source = prior_obj.get("source", {})
+        key = source.get("input_file") or Path(source.get("original_path", source.get("file", ""))).name
+        if key:
+            previous_by_file.setdefault(str(key), []).append(prior_obj)
     input_dir = input_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     snapshots_dir.mkdir(parents=True, exist_ok=True)
     objects = []
     manifest_files = []
+    reused_files: list[str] = []
+    parsed_files: list[str] = []
 
     def _register(path: Path, parsed: dict[str, Any]) -> None:
         source_hash = sha256_file(path)
@@ -25,7 +47,8 @@ def ingest_directory(input_dir: Path, output_dir: Path, snapshots_dir: Path) -> 
         snapshot.parent.mkdir(parents=True, exist_ok=True)
         if not snapshot.exists():
             shutil.copy2(path, snapshot)
-        parsed["source"]["original_path"] = str(path)
+        parsed["source"]["original_path"] = str(path.resolve())
+        parsed["source"]["input_file"] = str(path.relative_to(input_dir)) if path.is_relative_to(input_dir) else path.name
         parsed["source"]["snapshot_path"] = str(snapshot)
         objects.append(parsed)
         manifest_files.append({
@@ -51,23 +74,44 @@ def ingest_directory(input_dir: Path, output_dir: Path, snapshots_dir: Path) -> 
         raise FileNotFoundError(f"No .txt or .zip files found under {input_dir}")
 
     for path in paths:
-        if path.suffix.lower() == ".zip":
-            for parsed in parse_zip(path):
-                _register(path, parsed)
-        else:
-            _register(path, parse_file(path))
+        relative = str(path.relative_to(input_dir)) if path.is_relative_to(input_dir) else path.name
+        source_hash = sha256_file(path)
+        old_file = previous_files.get(relative, {})
+        if mode == "incremental" and cache_compatible and old_file.get("sha256") == source_hash and relative in previous_by_file:
+            reused_files.append(relative)
+            for prior_obj in previous_by_file[relative]:
+                parsed = json.loads(json.dumps(prior_obj))
+                parsed["source"]["original_path"] = str(path.resolve())
+                parsed["source"]["input_file"] = relative
+                snapshot = snapshots_dir / source_hash[:16] / path.name
+                parsed["source"]["snapshot_path"] = str(snapshot)
+                objects.append(parsed)
+                manifest_files.append({"file": relative, "sha256": source_hash, "bytes": path.stat().st_size, "snapshot": str(snapshot), "object_type": parsed["object"]["type"], "object_id": parsed["object"]["id"], "object_name": parsed["object"]["name"]})
+            continue
+        parsed_items = parse_zip(path) if path.suffix.lower() == ".zip" else [parse_file(path)]
+        for parsed in parsed_items:
+            _register(path, parsed)
+        parsed_files.append(relative)
     seen = set()
     for obj in objects:
         key = (obj["object"]["type"], obj["object"]["id"])
         if key in seen:
             raise ValueError(f"Duplicate object in input: {key}. Use one authoritative export per object.")
         seen.add(key)
+    def _identity(obj: dict[str, Any]) -> str:
+        return f'{obj["object"]["type"]}:{obj["object"]["id"]}'
+    old_by_id = {_identity(x): x for x in previous_inventory.get("objects", [])}
+    new_by_id = {_identity(x): x for x in objects}
+    added = sorted(set(new_by_id) - set(old_by_id))
+    removed = sorted(set(old_by_id) - set(new_by_id))
+    changed = sorted(k for k in set(old_by_id) & set(new_by_id) if old_by_id[k].get("source", {}).get("sha256") != new_by_id[k].get("source", {}).get("sha256"))
+    unchanged = sorted((set(old_by_id) & set(new_by_id)) - set(changed))
+    delta = {"added_objects": added, "changed_objects": changed, "removed_objects": removed, "unchanged_objects": unchanged, "reused_files": sorted(reused_files), "parsed_files": sorted(parsed_files)}
+    generated_at = datetime.now(timezone.utc).isoformat()
     inventory = {
-        "schema_version": "1.0",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "parser_version": PARSER_VERSION,
-        "object_count": len(objects),
-        "objects": objects,
+        "schema_version": "1.0", "generated_at": generated_at, "parser_version": PARSER_VERSION,
+        "mode": mode, "cache_compatible": cache_compatible, "incremental": delta,
+        "object_count": len(objects), "objects": objects,
     }
     (output_dir / "inventory.json").write_text(json.dumps(inventory, ensure_ascii=False, indent=2), encoding="utf-8")
     with (output_dir / "inventory.csv").open("w", newline="", encoding="utf-8-sig") as stream:
@@ -113,9 +157,11 @@ def ingest_directory(input_dir: Path, output_dir: Path, snapshots_dir: Path) -> 
                 writer.writerow({"object_type": o["type"], "object_id": o["id"], "object_name": o["name"], "symbol_type": "variable", "symbol_name": var["name"], "signature": var["data_type"], "line_start": var["line"], "line_end": var["line"], "is_local": ""})
 
     manifest = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "parser_version": PARSER_VERSION,
-        "input_directory": str(input_dir),
+        "schema_version": "1.0", "generated_at": generated_at, "parser_version": PARSER_VERSION,
+        "input_directory": str(input_dir), "mode": mode,
+        "summary": {"total_objects": len(objects), "added_objects": added, "changed_objects": changed,
+                    "removed_objects": removed, "unchanged_objects": unchanged,
+                    "reused_files": sorted(reused_files), "parsed_files": sorted(parsed_files)},
         "files": manifest_files,
     }
     (output_dir / "run_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

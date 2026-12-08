@@ -5,7 +5,7 @@ name: NAV Agent Tests
 on:
   workflow_dispatch:
   push:
-    branches: [datascrip]
+    branches: [datascrip, feature/incremental-source-depth-tracing]
     paths:
       - "src/**"
       - "tests/**"
@@ -55,7 +55,7 @@ jobs:
       - name: Run test suite
         run: python -m pytest -q
       - name: Advance NAV analysis pipeline only for analysis-impacting changes
-        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/datascrip'
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
         uses: actions/github-script@v9
         with:
           script: |
@@ -145,12 +145,12 @@ jobs:
               const globalResponse = await github.rest.actions.listWorkflowRuns({
                 owner: context.repo.owner, repo: context.repo.repo,
                 workflow_id: 'datascrip-global-analysis.yml',
-                branch: 'datascrip', status: 'success', per_page: 20
+                branch: context.ref.replace(/^refs\/heads\//, ''), status: 'success', per_page: 20
               });
               const globalRuns = globalResponse.data.workflow_runs;
               let compatibleGlobalRun = null;
               for (const run of globalRuns) {
-                if (run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml' || run.head_branch !== 'datascrip') continue;
+                if (run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml' || run.head_branch !== context.ref.replace(/^refs\/heads\//, '')) continue;
                 const comparison = await github.rest.repos.compareCommits({
                   owner: context.repo.owner, repo: context.repo.repo,
                   base: run.head_sha, head: context.sha
@@ -169,7 +169,7 @@ jobs:
                 await github.rest.actions.createWorkflowDispatch({
                   owner: context.repo.owner, repo: context.repo.repo,
                   workflow_id: 'datascrip-candidate-inventory-hardened.yml',
-                  ref: 'datascrip',
+                  ref: context.ref.replace(/^refs\/heads\//, ''),
                   inputs: { global_analysis_run_id: String(compatibleGlobalRun.id) }
                 });
                 core.notice('NAV Test passed; candidate-only changes dispatched Hardened directly with compatible Global Analysis run ' + compatibleGlobalRun.id + '.');
@@ -183,7 +183,7 @@ jobs:
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner, repo: context.repo.repo,
                 workflow_id: 'nav-datascrip-source-object-cache.yml',
-                ref: 'datascrip',
+                ref: context.ref.replace(/^refs\/heads\//, ''),
                 inputs: {
                   nav_test_run_id: String(context.runId),
                   expected_commit_sha: context.sha
@@ -198,12 +198,12 @@ jobs:
             const cacheResponse = await github.rest.actions.listWorkflowRuns({
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'nav-datascrip-source-object-cache.yml',
-              branch: 'datascrip', status: 'success', per_page: 20
+              branch: context.ref.replace(/^refs\/heads\//, ''), status: 'success', per_page: 20
             });
             const cacheRuns = cacheResponse.data.workflow_runs;
             let reusableCacheRun = null;
             for (const run of cacheRuns) {
-              if (run.conclusion !== 'success' || run.head_branch !== 'datascrip' || !/^[0-9a-f]{40}$/.test(run.head_sha || '')) continue;
+              if (run.conclusion !== 'success' || run.head_branch !== context.ref.replace(/^refs\/heads\//, '') || !/^[0-9a-f]{40}$/.test(run.head_sha || '')) continue;
               const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
                 owner: context.repo.owner, repo: context.repo.repo, run_id: run.id, per_page: 100
               });
@@ -224,7 +224,7 @@ jobs:
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner, repo: context.repo.repo,
                 workflow_id: 'nav-datascrip-source-object-cache.yml',
-                ref: 'datascrip',
+                ref: context.ref.replace(/^refs\/heads\//, ''),
                 inputs: {
                   nav_test_run_id: String(context.runId),
                   expected_commit_sha: context.sha
@@ -237,7 +237,7 @@ jobs:
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'nav-incremental-analysis.yml',
-              ref: 'datascrip',
+              ref: context.ref.replace(/^refs\/heads\//, ''),
               inputs: {
                 mode: 'incremental',
                 source_cache_run_id: String(reusableCacheRun.id),

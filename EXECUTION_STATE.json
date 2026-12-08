@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "a37627ef94d7d8d76ccdf151b2dd3cfbfdf64ef8",
+  "verified_code_sha": "74685430e584b20b8eac478df1d22249a0e98f16",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -34,15 +34,16 @@
         "inventory evidence fix focused CI",
         "table metadata coverage regression",
         "graph table usage dependency regression",
-        "JSON cache safety regression"
+        "JSON cache safety regression",
+        "shallow source catalog extension regression"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "74685430e584b20b8eac478df1d22249a0e98f16",
-      "pending_run_id": 48176595102
+      "pending_commit_sha": "a7cbd09d830764a7fe697cebfb180c03422b58f2",
+      "pending_run_id": 48177079401
     },
     "E": {
       "status": "pending"
@@ -52,11 +53,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "a37627ef94d7d8d76ccdf151b2dd3cfbfdf64ef8",
-    "workflow_run_id": 48176360108,
+    "commit_sha": "74685430e584b20b8eac478df1d22249a0e98f16",
+    "workflow_run_id": 48176595102,
     "conclusion": "success"
   },
-  "next_action": "Verify shallow catalog extension regression; inventory-to-manifest actual integration",
+  "next_action": "Verify actual inventory ZIP dependency evidence regression; then planner-worker-merger integration",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

@@ -140,11 +140,12 @@ jobs:
                 '.github/workflows/nav-extended-entrypoint-validation.yml',
                 '.github/workflows/datascrip-global-analysis.yml'
               ]);
-              const globalRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              const globalResponse = await github.rest.actions.listWorkflowRuns({
                 owner: context.repo.owner, repo: context.repo.repo,
                 workflow_id: 'datascrip-global-analysis.yml',
-                branch: 'datascrip', status: 'success', per_page: 100
+                branch: 'datascrip', status: 'success', per_page: 20
               });
+              const globalRuns = globalResponse.data.workflow_runs;
               let compatibleGlobalRun = null;
               for (const run of globalRuns) {
                 if (run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml' || run.head_branch !== 'datascrip') continue;
@@ -192,11 +193,12 @@ jobs:
 
             // Reuse the latest successful source-object bundle only if no source archive
             // or object-builder input changed between its commit and this tested commit.
-            const cacheRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
+            const cacheResponse = await github.rest.actions.listWorkflowRuns({
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'nav-datascrip-source-object-cache.yml',
-              branch: 'datascrip', status: 'success', per_page: 100
+              branch: 'datascrip', status: 'success', per_page: 20
             });
+            const cacheRuns = cacheResponse.data.workflow_runs;
             let reusableCacheRun = null;
             for (const run of cacheRuns) {
               if (run.conclusion !== 'success' || run.head_branch !== 'datascrip' || !/^[0-9a-f]{40}$/.test(run.head_sha || '')) continue;

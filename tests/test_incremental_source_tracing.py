@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from nav_ai.analysis.source_discovery import (
+    affected_candidates_for_source_changes,
     affected_trace_roots,
     build_reverse_call_dependencies,
     trace_call_graph,
@@ -108,3 +109,21 @@ def test_checkpoint_identity_mismatch_is_rejected(tmp_path):
             max_depth=2, checkpoint=first["traversal_checkpoint"],
             checkpoint_identity="identity-b",
         )
+
+
+def test_changed_source_file_maps_to_transitive_candidate_roots():
+    graph = _graph()
+    symbols = sqlite3.connect(":memory:")
+    symbols.execute(
+        "CREATE TABLE symbols(object_type TEXT, object_id INTEGER, source_file TEXT)"
+    )
+    symbols.execute(
+        "INSERT INTO symbols VALUES(?,?,?)",
+        ("Codeunit", 3, "src\\\\leaf.txt"),
+    )
+
+    affected = affected_candidates_for_source_changes(
+        graph, symbols, {"src/leaf.txt"}
+    )
+
+    assert affected == ["Codeunit 1", "Codeunit 2", "Codeunit 3"]

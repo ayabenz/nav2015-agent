@@ -124,6 +124,11 @@ def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     assert '"scripts/**"' in tests
     assert "NAV Test passed" in tests
     assert "nav-datascrip-source-object-cache.yml" in tests
+    assert "No NAV analysis inputs changed" in tests
+    assert "src/nav_ai/analysis/" in tests
+    assert "scripts/verify_inventory_fingerprint.py" in tests
+    assert "scripts/run_candidate_inventory_shard.py" in tests
+    assert "github.rest.repos.compareCommits" in tests
 
 
 

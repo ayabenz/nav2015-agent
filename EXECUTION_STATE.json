@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "93a3c79ead8cdb524f4e418579155f429992b908",
+  "verified_code_sha": "efe7dbfdfa52717d3d1d6ef9c8662497f7a5accb",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -20,7 +20,16 @@
       "status": "in_progress",
       "commit_sha": "efe7dbfdfa52717d3d1d6ef9c8662497f7a5accb",
       "run_id": 48131962529,
-      "conclusion": null
+      "conclusion": "success",
+      "verified": [
+        "depth 2→5 BFS equivalence",
+        "node budget resume equivalence",
+        "diagnostics preservation"
+      ],
+      "remaining": [
+        "artifact pipeline integration",
+        "avoid recomputation of downstream source analysis"
+      ]
     },
     "E": {
       "status": "pending"
@@ -30,13 +39,14 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "93a3c79ead8cdb524f4e418579155f429992b908",
-    "workflow_run_id": 48124833317,
-    "conclusion": "success",
-    "pending_run_id": 48131962529
+    "commit_sha": "efe7dbfdfa52717d3d1d6ef9c8662497f7a5accb",
+    "workflow_run_id": 48131962529,
+    "conclusion": "success"
   },
-  "next_action": "Verify CI 48131962529; fix failures if any; then test artifact pipeline and Hardened baseline/extension",
-  "blockers": [],
+  "next_action": "Audit downstream source analysis recomputation and artifact-level integration before Hardened dispatch",
+  "blockers": [
+    "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
+  ],
   "progress": {
     "passed": 3,
     "total": 6

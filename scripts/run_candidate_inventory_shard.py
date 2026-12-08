@@ -626,6 +626,11 @@ def trace_one(position: int, item: dict) -> dict:
         )
 
         stage(f"MANIFEST BUILD START: {manifest_name}")
+        checkpoint_path = output_dir / "checkpoints" / (slug + ".json")
+        checkpoint_summary = (
+            json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            if checkpoint_path.is_file() else None
+        )
         manifest = {
             "schema_version": 1,
             "status": "completed",

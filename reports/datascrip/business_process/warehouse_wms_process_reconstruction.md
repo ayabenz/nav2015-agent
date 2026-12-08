@@ -84,6 +84,33 @@ The prior Sales-Post reconstruction showed Codeunit 80 invoking Codeunit 5763 fo
 
 For the Sales Order path already traced, warehouse activity registration should therefore be distinguished from Sales-Post: registering the pick does not itself prove that the Sales Shipment / Sales Invoice has been posted.
 
+### 3.5 Post Warehouse Shipment — distinct from Sales-Post
+
+The standalone Codeunit 5763 trace identifies **Whse.-Post Shipment** (93 procedures / 106 edges, no truncation, zero unresolved calls). Its `Code` routine validates the outbound Warehouse Request, posting date/number series, shipment lines, item tracking and location constraints before it posts source documents.
+
+Important prechecks include:
+
+- The Warehouse Request must exist for the Outbound source document (source: `Codeunit5763.txt:80–81`).
+- When Location requires Pick and Shipping Advice is Complete, the picked item tracking must pass `CheckItemTrkgPicked` (lines 84–86).
+- Bin Code is required for Bin Mandatory locations (lines 87–88).
+- Ownership must be present where Location Ownership applies (lines 90–91).
+- Assemble-to-Order lines cannot be posted until the related assembly posting is complete (lines 93–95).
+- The header's Posting Date and Shipping No. Series are validated, the posted-header flag is set, and the routine commits at lines 104–114. A second commit occurs at line 129.
+
+The source-document dispatcher in `PostSourceDocument` branches by source type (lines 345–495). For Sales Order it sets SalesHeader.Ship = TRUE, passes the warehouse shipment header to Sales-Post and runs Sales-Post; Purchase Order uses Purch.-Post with Receive/Ship flags; Purchase Return Order, Transfer and Service Order have their respective posting paths. Therefore Warehouse Shipment posting is an orchestration layer over multiple source-document posting engines, not just a routine that inserts a posted warehouse shipment record.
+
+There are two notable Datascrip/custom controls in this codeunit:
+
+- Added `CheckDeptMAS` validates Source Department Code on the Warehouse Shipment Header. It errors if the code is blank (source: `Codeunit5763.txt:1204–1209`), and applies date/responsibility-center-specific department code restrictions (lines 1211–1227).
+- `EnsureAuthorization` is called before source-document posting for the Sales Header path; the trace links it to Codeunit 825 payment authorization functions. This is a separate posting guard from warehouse pick/quantity validation.
+
+After source posting, `CreatePostedShptHeader` inserts Posted Whse. Shipment Header (Table 7322) when the Create Posted Header flag allows it (source: `Codeunit5763.txt:593–595, 655`). `PostUpdateWhseDocuments` reduces Qty. Outstanding or deletes fully shipped Warehouse Shipment Lines, then updates/deletes the shipment header depending on remaining lines (lines 533–562).
+
+This gives a clearer distinction between:
+- **Pick registration** — Codeunit 7307 updates registered warehouse activity and source-line status.
+- **Warehouse Shipment posting** — Codeunit 5763 posts the linked source document, creates posted warehouse shipment records and closes/reduces the warehouse shipment request.
+- **Sales-Post** — Codeunit 80 is the sales-document posting engine invoked by the warehouse shipment dispatcher for Sales Order sources. Its earlier reconstructed posting branches remain separate evidence.
+
 ## 4. Inbound flow — Purchase receipt and put-away
 
 ### 4.1 Warehouse requirement is location-dependent
@@ -188,6 +215,7 @@ Codeunit 7307 contains the added `setFromHH` and `SetAssigned` procedures; `SetA
 |---|---:|---:|---|---:|
 | Codeunit 5752 — Get Source Doc. Outbound | 30 | 32 | No | 0 |
 | Codeunit 7310 — Whse.-Shipment Release | 8 | 7 | No | 0 |
+| Codeunit 5763 — Whse.-Post Shipment | 93 | 106 | No | 0 |
 | Codeunit 7313 — Create Put-away | 36 | 44 | No | 0 |
 | Codeunit 7307 — Whse.-Activity-Register | 115 | 157 | No | 0 |
 | Codeunit 90 — Purch.-Post | 319 | 437 | No | 0 |
@@ -196,7 +224,7 @@ Codeunit 7307 contains the added `setFromHH` and `SetAssigned` procedures; `SetA
 | Page 50165 — Warehouse Pick - Handheld | 7 | 7 | No | 0 |
 | Codeunit 7306 — Whse.-Act.-Register (Yes/No) | 12 | 14 | No | 0 |
 
-- The Codeunit 90 artifact includes some warehouse callees at depth 2; the separate Codeunit 5760 artifact provides the deeper inbound receipt/put-away path. Codeunit 5763 outbound posting is not fully reconstructed here.
+- The Codeunit 90 artifact includes some warehouse callees at depth 2; separate Codeunit 5760 and 5763 artifacts provide deeper inbound receipt/put-away and outbound shipment-posting paths.
 - A zero unresolved-call count applies only to each candidate's bounded trace, not to the entire NAV application.
 - Conditions are symbolic and not evaluated. A source branch being represented does not prove it ran.
 - Automatic put-away is conditional on Location.RequirePutaway and Use Put-away Worksheet; actual activity creation also depends on Codeunit 7313's own location, bin, template, quantity and tracking checks.
@@ -205,4 +233,4 @@ Codeunit 7307 contains the added `setFromHH` and `SetAssigned` procedures; `SetA
 
 ## 7. Next analysis targets
 
-To close the remaining WMS gaps, trace the actual handheld page/API entrypoint and the full custom receiving application around Tables 50032/50033; then trace Codeunit 7310 and the warehouse shipment/pick pages at greater depth. This will distinguish manual warehouse activity, handheld registration and automatic request generation without assuming they are one process.
+Remaining WMS gaps are the external handheld transport/API contract, the alternate Put-away Worksheet branch, and deeper page-level navigation for warehouse receipt/shipment/pick. After those, the next major business family to reconstruct is Purchase-to-Pay, including purchase approval, receipt, invoice posting and vendor ledger integration.

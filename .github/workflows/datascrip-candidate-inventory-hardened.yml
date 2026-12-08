@@ -626,7 +626,7 @@ jobs:
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |
           set -euo pipefail
-          python .trace-fixes/scripts/run_candidate_inventory_shard.py
+          python scripts/run_candidate_inventory_shard.py
 
       - name: Upload worker diagnostics (always)
         if: always()

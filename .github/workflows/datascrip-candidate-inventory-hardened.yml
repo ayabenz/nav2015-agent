@@ -235,15 +235,30 @@ jobs:
             }
             const validationArtifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId, per_page: 100 });
             if (!validationArtifacts.some(item => !item.expired && item.name === 'nav-extended-entrypoint-runtime-validation')) throw new Error('Extended Validation run has no retained evidence artifact.');
-            if (expectedSha !== context.sha) {
-              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: expectedSha, head: context.sha });
-              if (comparison.data.status === 'diverged' || comparison.data.status === 'behind') throw new Error('Current branch is not a descendant of the Extended Validation source commit.');
-              if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Candidate Result generation.')
-              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('tests/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/actions/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
-              if (codeChanged) throw new Error('Source, tests, workflow, or candidate-producing code changed after Extended Validation.');
-            }
-            core.notice('Extended Validation run ' + validationRunId + ' is verified for Global Analysis source ' + expectedSha + '; later changes are report-only.');
+            core.setOutput('validated_source_sha', expectedSha);
+            core.notice('Extended Validation run ' + validationRunId + ' is verified for Global Analysis source ' + expectedSha + '.
 
+      - name: Verify all changes since Extended Validation using local Git history
+        env:
+          EXPECTED_VALIDATED_SHA: ${{ steps.global-provenance.outputs.source_commit_sha }}
+        run: |
+          set -euo pipefail
+          expected_sha="$EXPECTED_VALIDATED_SHA"
+          current_sha="$GITHUB_SHA"
+
+          git cat-file -e "${expected_sha}^{commit}"
+          git cat-file -e "${current_sha}^{commit}"
+          if ! git merge-base --is-ancestor "$expected_sha" "$current_sha"; then
+            echo "::error::Current branch is not a descendant of the Extended Validation source commit."
+            exit 1
+          fi
+
+          changed_files="$(git diff --name-only "$expected_sha...$current_sha")"
+          if printf '%s\\n' "$changed_files" | grep -E '^(src/|tests/|scripts/|\\.github/actions/|\\.github/workflows/|pyproject\\.toml$|requirements\\.txt$|requirements-mcp\\.txt$)'; then
+            echo "::error::Source, tests, workflow, or candidate-producing code changed after Extended Validation."
+            exit 1
+          fi
+          echo "Verified complete Git diff from Extended Validation source $expected_sha to $current_sha."
       - name: Discover existing per-candidate result artifacts
         id: existing
         uses: actions/github-script@v9

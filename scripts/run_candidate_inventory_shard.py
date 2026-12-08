@@ -10,10 +10,14 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "workflows"))
+from inventory_utils import candidate_run_policy, compute_candidate_semantic_fingerprint
 
 candidates = json.loads(os.environ["SHARD_CANDIDATES"])
 total = int(os.environ["SHARD_CANDIDATE_COUNT"])
@@ -111,6 +115,9 @@ def trace_one(position: int, item: dict) -> dict:
     execution_fingerprint = hashlib.sha256(
         json.dumps(execution_config, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
+    global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
+    semantic_fingerprint = compute_candidate_semantic_fingerprint(global_fingerprint)
+    run_policy = candidate_run_policy(max_depth=2, max_nodes=500)
     metadata = {
         "candidate_id": candidate_id,
         "candidate_index": index,
@@ -118,6 +125,9 @@ def trace_one(position: int, item: dict) -> dict:
         "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
         "fingerprint_contract_version": 3,
         "execution_fingerprint": execution_fingerprint,
+        "semantic_fingerprint": semantic_fingerprint,
+        "semantic_fingerprint_contract_version": 1,
+        "run_policy": run_policy,
     }
     (output_dir / "candidate_metadata.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
@@ -613,6 +623,9 @@ def trace_one(position: int, item: dict) -> dict:
             "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
             "fingerprint_contract_version": 2,
             "execution_fingerprint": execution_fingerprint,
+            "semantic_fingerprint": semantic_fingerprint,
+            "semantic_fingerprint_contract_version": 1,
+            "run_policy": run_policy,
             "zip_artifact_name": artifact_name,
             "zip_artifact_id": int(uploaded_record["id"]),
             "zip_file_name": zip_path.name,

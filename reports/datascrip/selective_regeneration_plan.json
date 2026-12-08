@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "base_source_commit": "5b2ca17fef10cc1d4071f678198b37dc3953f4bb",
+  "head_source_commit": "84a4b4f7bc81a4987e6d3e4c1f73cd1a9f1a8a71",
+  "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+  "base_source_archive_sha256": "228980fe63cb88587798eb334c759125326c8216709a16d866a6b664400e27a9",
+  "dependency_graph": "data/depgraph/datascrip/depgraph.db",
+  "dependency_graph_sha256": null,
+  "changed_objects": [],
+  "affected_objects": [],
+  "regenerated": [],
+  "stale_or_manual": [],
+  "source_object_count": 4696
+}

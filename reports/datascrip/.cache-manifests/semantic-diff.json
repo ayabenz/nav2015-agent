@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "stage": "semantic-diff",
+  "input_fingerprint": "92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754-b20f5c4f8f6249c0246b09d562ad3b1ac3200184e72ab5bc082c570ad7361461",
+  "parent_fingerprint": null,
+  "artifact_path": "reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx",
+  "artifact_sha256": "183965046f34b2364cbb3b894e302f24871061c7c2aa72d5a748fd2b80204465",
+  "artifact_size": 459306
+}

@@ -106,3 +106,28 @@ def test_mapping_supports_disjoint_offset_batches():
 def test_mapping_rejects_negative_offset():
     with pytest.raises(ValueError, match="offset"):
         map_candidate_processes(graph_db(), offset=-1)
+
+ 
+def test_mapping_classifies_indexed_object_dispatch_separately_from_unresolved_targets():
+    db = graph_db()
+    db.executemany("INSERT INTO edges VALUES(?,?,?,?,?,?,?)", [
+        ("Codeunit 60001.Write", "Report 60002", "CALL", 1, 1,
+         "Codeunit 60001", "Report 60002"),
+        ("Codeunit 60001.Write", "Codeunit 99999", "CALL", 1, 1,
+         "Codeunit 60001", "Codeunit 99999"),
+    ])
+    result = map_candidate_processes(db, max_depth=3)
+    candidate = next(item for item in result["candidates"]
+                     if item["object"] == "Page 42")
+    assert candidate["object_dispatch_targets"] == [{
+        "src": "Codeunit 60001.Write",
+        "dst": "Report 60002",
+        "reason": "CALL target is an indexed NAV object, not a procedure",
+        "expanded": False,
+    }]
+    assert candidate["unresolved_call_targets"] == [{
+        "src": "Codeunit 60001.Write",
+        "dst": "Codeunit 99999",
+        "reason": "CALL target is neither an indexed procedure nor an indexed object",
+    }]
+    assert candidate["reachable_procedure_count"] == 3

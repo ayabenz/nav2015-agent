@@ -861,3 +861,55 @@ def test_merger_rejects_mismatched_inventory_progress(tmp_path):
             archive.writestr(name, json.dumps(payload))
     with pytest.raises(SystemExit, match="inventory/progress trace mismatch"):
         _process_zip(path, tmp_path, {}, "global", "analysis", "source", "run", {})
+
+
+def test_merger_cross_revision_proof_binds_zip_and_snapshot(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import zipfile
+    import pytest
+    import merge_candidate_results as merger
+    monkeypatch.setattr(merger, "compute_candidate_semantic_fingerprint", lambda: "semantic")
+    candidate = "Codeunit 1"
+    trace = {"status": "generated", "completed_depth": 5, "truncated": False,
+             "procedures": [{"object_node": candidate, "source": {
+                 "status": "resolved", "source_label": "Codeunit1.txt"}}],
+             "table_dependency_coverage_complete": True,
+             "traversal_checkpoint": {"frontier": []}}
+    snapshot = build_candidate_dependency_snapshot(trace, candidate)
+    inventory = {"global_analysis_fingerprint": "old-global",
+                 "mapping": {"candidates": [{"object": candidate}]},
+                 "traces": {candidate: trace}}
+    progress = {"global_analysis_fingerprint": "old-global", "batch_complete": True,
+                "completed_count": 1, "traces": {candidate: trace}}
+    metadata = {"candidate_id": candidate, "candidate_index": 0,
+                "global_analysis_fingerprint": "old-global", "analysis_fingerprint": "old-analysis",
+                "source_commit_sha": "old-source", "semantic_fingerprint": "semantic",
+                "semantic_fingerprint_contract_version": 2, "fingerprint_contract_version": 3}
+    path = tmp_path / "candidate.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, payload in [("process_inventory.json", inventory),
+                              ("candidate_progress.json", progress),
+                              ("candidate_metadata.json", metadata)]:
+            archive.writestr(name, json.dumps(payload))
+        archive.writestr("objects/" + merger.slug(candidate) + ".md", "report")
+    proof = {"schema_version": 1, "candidate_id": candidate,
+             "current_source_commit_sha": "new-source", "previous_source_commit_sha": "old-source",
+             "previous_global_analysis_fingerprint": "old-global", "semantic_fingerprint": "semantic",
+             "dependency_snapshot_sha256": hashlib.sha256(json.dumps(
+                 snapshot, sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
+    record = {"source_compatibility_proof": proof, "dependency_snapshot": snapshot,
+              "global_analysis_fingerprint": "old-global", "source_commit_sha": "old-source",
+              "legacy_analysis_fingerprint": "old-analysis",
+              "zip_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    records = {}
+    args = (path, tmp_path, records, "new-global", "new-analysis", "new-source", "run", {candidate: record})
+    assert merger._process_zip(*args) == candidate
+    assert records[candidate]["source_sha"] == "new-source"
+    record["zip_sha256"] = "0" * 64
+    with pytest.raises(SystemExit, match="Invalid cross-revision compatibility proof"):
+        merger._process_zip(*args)
+    record["zip_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record["dependency_snapshot"] = {**snapshot, "objects": ["Codeunit 99"]}
+    with pytest.raises(SystemExit, match="Invalid cross-revision compatibility proof"):
+        merger._process_zip(*args)

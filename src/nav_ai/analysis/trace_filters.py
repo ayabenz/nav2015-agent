@@ -112,10 +112,14 @@ def analyze_trace_filter_edges(
     summaries: dict[str, dict[str, Any]] = {}
     for node, context in contexts.items():
         if context.get("tree"):
-            summaries[node] = analyze_record_filter_paths(
+            compute = lambda: analyze_record_filter_paths(
                 context["tree"]["nodes"], context["variables"], tables,
                 context["source"]["source_path"],
             )
+            summaries[node] = memoize(
+                "filter_local", [context["tree"], context["variables"], tables,
+                                 context["source"]["source_path"]], compute
+            ) if memoize else compute()
             from .record_lookup_lineage import annotate_record_lookup_lineage
             annotate_record_lookup_lineage(summaries[node], context["variables"])
 

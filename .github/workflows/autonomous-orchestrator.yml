@@ -24,6 +24,11 @@ jobs:
         id: plan
         run: |
           task=$(python scripts/autonomous/orchestrator.py)
+          if test -f AUTONOMOUS_STATE.json; then
+            status=$(python -c 'import json; print(json.load(open("AUTONOMOUS_STATE.json"))["status"])')
+            if test "$status" = blocked; then task=completed; fi
+          fi
+          if test "$task" != D; then task=completed; fi
           echo "task=$task" >> "$GITHUB_OUTPUT"
       - name: Check API configuration
         if: steps.plan.outputs.task != 'completed'
@@ -42,6 +47,7 @@ jobs:
             Implement and test the next incomplete acceptance criterion.
             Do not modify workflows, orchestrator controls or protected branches.
             Do not merge, push or claim unverified success.
+            Read AUTONOMOUS_STATE.json if present. Focus on remaining stage D criteria.
             Record evidence and remaining work.
           output-file: ${{ runner.temp }}/codex-result.md
       - name: Capture proposed changes
@@ -132,3 +138,8 @@ jobs:
           if test -f AUTONOMOUS_STATE.json; then
             cat AUTONOMOUS_STATE.json >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Continue bounded execution
+        if: success() && steps.checkpoint.outputs.status == 'ready'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run autonomous-orchestrator.yml --ref feature/incremental-source-depth-tracing

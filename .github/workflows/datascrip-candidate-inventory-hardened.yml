@@ -821,13 +821,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "::warning::Candidate-level inventory did not complete. Only successfully aggregated candidate results are marked complete; unaggregated candidates remain eligible for retry."
- || true)"
-          if [ -n "$blocked_files" ]; then
-            echo "::error::Non-candidate analysis inputs changed after Extended Validation:"
-            printf '%s\n' "$blocked_files"
-            exit 1
-          fi
-          echo "Verified Extended Validation provenance; only separately fingerprinted candidate-inventory code may have changed."
       - name: Discover existing per-candidate result artifacts
         id: existing
         uses: actions/github-script@v9

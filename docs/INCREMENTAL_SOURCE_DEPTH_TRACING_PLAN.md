@@ -735,3 +735,33 @@ Batas yang masih berlaku:
 - Merger masih mensyaratkan Global Analysis fingerprint dan legacy analysis fingerprint exact-match.
 - Source archive diff dan impact assessment baru tersedia sebagai primitive teruji; belum menjadi keputusan reusable-artifact acceptance.
 - Dengan demikian selective reuse lintas source revision belum aktif. Perubahan source tetap menyebabkan invalidasi konservatif sampai proof kompatibilitas lintas-revisi diintegrasikan secara konsisten ke validator, planner, downloader, merger, registry, dan summary.
+
+
+## 23. Integrasi selective reuse lintas source revision
+
+Perubahan implementasi:
+- Worker kini meneruskan CANDIDATE_MAX_DEPTH dan CANDIDATE_MAX_NODES ke argumen nav-intel. Sebelumnya metadata/log mencatat nilai dispatch, tetapi command tracer masih hardcoded ke depth 2 dan node budget 500.
+- Candidate metadata dan manifest kini menyimpan source_commit_sha; semantic fingerprint contract pada manifest diselaraskan ke versi 2 seperti metadata dan validator.
+- Validator membaca source archive pada commit lama dan commit Global Analysis aktif melalui Git, menghitung SHA-256 setiap anggota ZIP, lalu membangun proof per kandidat.
+- Cross-revision reuse hanya diterima jika semantic fingerprint sama, source commit berbeda, himpunan nama anggota ZIP tetap sama, dependency snapshot lengkap, dan tidak ada source label kandidat yang berubah.
+- Penambahan/penghapusan anggota ZIP, source commit yang tidak tersedia, semantic mismatch, snapshot hilang/tidak lengkap, atau perubahan pada source dependency menyebabkan artifact ditolak dan kandidat dijadwalkan ulang.
+- Source label NAV berasal dari basename file, bukan selalu path anggota ZIP. Impact assessment sekarang membandingkan path dan basename secara case-insensitive untuk mencegah perubahan file lolos karena perbedaan representasi label.
+- Planner menggunakan artifact yang lolos proof seperti reusable artifact biasa. Bila depth target lebih tinggi dan checkpoint valid tersedia, planner dapat menjadwalkan depth extension; kandidat yang terdampak atau tidak memiliki proof akan ditrace ulang.
+- Merger memverifikasi kembali proof terhadap candidate ID, source commit lama/baru, Global Analysis fingerprint lama, semantic fingerprint, legacy analysis fingerprint, serta SHA-256 dependency snapshot. Registry hanya membawa record lintas revisi jika proof cocok dengan provenance record sebelumnya dan laporan masih tersedia.
+- Perbaikan normalisasi path source ZIP memastikan separator Windows dinormalisasi satu backslash dengan benar.
+
+Batas keamanan yang disengaja:
+- Artifact sebelum penambahan source_commit_sha tidak dapat dipakai untuk reuse lintas revisi; artifact tersebut harus ditrace ulang sekali agar provenance baru tersimpan.
+- Perubahan penambahan/penghapusan anggota ZIP belum dioptimalkan secara selektif. Semua kandidat yang menggunakan proof tersebut ditolak untuk kasus ini karena file baru dapat membuat referensi yang sebelumnya tidak ter-resolve menjadi ter-resolve.
+- Tidak ada fallback yang menerima artifact lintas revisi hanya berdasarkan kemiripan fingerprint atau registry.
+
+Verifikasi:
+- CI 48120625875 sukses untuk perbaikan worker depth/node dispatch dan source provenance assertion.
+- CI 48121464945, 48121552145, 48121720649, dan 48121747056 sukses untuk normalisasi ZIP, proof validator, pemeriksaan merger, basename source-label matching, compileall, YAML parsing, dan focused pytest.
+- CI 48120586799 dan 48121306765 sempat gagal pada assertion test yang kemudian diperbaiki; kegagalan tersebut bukan hasil akhir. Run setelah koreksi pada HEAD 74e72d9e7ce76df8c9a93d36778a526016090c57 sukses.
+
+Status:
+- Selective source-change reuse kini terintegrasi di validator, planner (melalui validated artifact index), downloader (melalui daftar artifact tervalidasi), merger, dan registry.
+- Summary tetap membaca registry/ZIP hasil agregasi yang sudah lolos gate merger; tidak ada jalur bypass di summary.
+- Belum dilakukan dispatch workflow Hardened atau uji end-to-end terhadap dataset produksi. Jangan menganggap perilaku lintas-revisi produksi terbukti sebelum simulasi/workflow terkontrol dijalankan.
+

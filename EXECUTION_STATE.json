@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "cb3d34e38d0397d0cf8f19b807886e7e6cb50fbe",
+  "verified_code_sha": "7d17b0561c63addfb6f6aecaffda7acc1d19a7da",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -30,15 +30,16 @@
         "source parsing cache focused CI",
         "source body cache invalidation with unchanged graph",
         "two-hop VAR and filter propagation fresh equivalence",
-        "depth frontier coverage regression"
+        "depth frontier coverage regression",
+        "inventory evidence fix focused CI"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "7d17b0561c63addfb6f6aecaffda7acc1d19a7da",
-      "pending_run_id": 48137961444
+      "pending_commit_sha": "855399c41aede80c88c5f79cbc76cb632d52afed",
+      "pending_run_id": 48138225689
     },
     "E": {
       "status": "pending"
@@ -48,11 +49,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "cb3d34e38d0397d0cf8f19b807886e7e6cb50fbe",
-    "workflow_run_id": 48137650179,
+    "commit_sha": "7d17b0561c63addfb6f6aecaffda7acc1d19a7da",
+    "workflow_run_id": 48137961444,
     "conclusion": "success"
   },
-  "next_action": "Verify inventory summary evidence fix; add actual inventory-to-manifest regression; audit table dependencies",
+  "next_action": "Verify table coverage CI; audit graph table usage dependencies and actual inventory-to-manifest integration",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

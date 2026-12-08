@@ -125,3 +125,17 @@ def test_changed_source_file_maps_to_transitive_candidate_roots():
     )
 
     assert affected == ["Codeunit 1", "Codeunit 2", "Codeunit 3"]
+
+
+
+def test_candidate_workflow_discovers_and_publishes_on_dispatch_branch():
+    from pathlib import Path
+
+    workflow = Path(
+        ".github/workflows/datascrip-candidate-inventory-hardened.yml"
+    ).read_text(encoding="utf-8")
+
+    assert 'branch: context.ref.replace(/^refs\\/heads\\//, "")' in workflow
+    assert 'target_branch="$GITHUB_REF_NAME"' in workflow
+    assert 'git push origin "HEAD:refs/heads/$target_branch"' in workflow
+    assert "git push origin HEAD:refs/heads/datascrip" not in workflow

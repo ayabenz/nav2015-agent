@@ -9,7 +9,7 @@ from pathlib import Path
 from scripts.workflows.inventory_utils import compute_analysis_fingerprint
 
 
-def _run_merge(tmp_path: Path, *, expected_pending: int) -> subprocess.CompletedProcess:
+def _run_merge(tmp_path: Path, *, expected_pending: int, create_report: bool = True) -> subprocess.CompletedProcess:
     repository = Path(__file__).resolve().parents[1]
     fingerprint = "b" * 64
     analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
@@ -40,7 +40,7 @@ def _run_merge(tmp_path: Path, *, expected_pending: int) -> subprocess.Completed
         )
     )
     (candidate_dir / "candidates").mkdir()
-    (candidate_dir / "candidates/Page_1.md").write_text("Existing report\n")
+    if create_report:\n        (candidate_dir / "candidates/Page_1.md").write_text("Existing report\\n")
 
     env = os.environ.copy()
     env.update(

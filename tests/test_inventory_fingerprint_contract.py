@@ -4,16 +4,20 @@ from pathlib import Path
 def test_global_fingerprint_tracks_executable_contract_and_configuration():
     verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
     assert "GLOBAL_OPERATIONAL_PATHS" in verifier
-    assert ".github/workflows/datascrip-global-analysis.yml" in verifier
+    assert "pyproject.toml" in verifier.split("GLOBAL_OPERATIONAL_PATHS = ", 1)[1]
     assert "LEGACY_OPERATIONAL_BLOBS" not in verifier
     assert "calculate_source_fingerprint" in verifier
     assert "calculate_analyzer_fingerprint" in verifier
     assert "calculate_fingerprint" in verifier
+    assert "calculate_validation_fingerprint" in verifier
+    assert "FINGERPRINT_CONTRACT_VERSION = 2" in verifier
+    assert "VALIDATION_PATHS" in verifier
+    assert ".github/workflows/datascrip-global-analysis.yml" not in verifier.split("GLOBAL_OPERATIONAL_PATHS = ", 1)[1].split(")", 1)[0]
     analyzer = verifier.split("def calculate_analyzer_fingerprint")[1].split("def calculate_fingerprint")[0]
     assert "scripts/verify_inventory_fingerprint.py" not in analyzer
     assert "NON_ANALYZER_MODULES" in analyzer
     non_analyzer = verifier.split("NON_ANALYZER_MODULES = ")[1].split("\n")[0]
-    assert ".github/workflows/nav-incremental-analysis.yml" in verifier
+    assert ".github/workflows/nav-incremental-analysis.yml" not in analyzer
     assert "src/nav_ai/analysis/incremental.py" in non_analyzer
     assert "src/nav_ai/agent.py" in non_analyzer
     assert "src/nav_ai/agent_contract.py" in non_analyzer
@@ -126,7 +130,7 @@ def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     assert "nav-datascrip-source-object-cache.yml" in tests
     assert "no NAV analysis inputs changed" in tests
     assert "src/nav_ai/analysis/" in tests
-    assert "scripts/verify_inventory_fingerprint.py" in tests
+    assert "scripts/verify_inventory_fingerprint.py" not in tests
     assert "scripts/run_candidate_inventory_shard.py" in tests
     assert "github.rest.repos.compareCommits" in tests
     assert "sourceObjectPaths" in tests
@@ -232,11 +236,11 @@ def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
 
 def test_extended_validation_cache_includes_original_archive_and_attestation():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
-    assert 'original_hash="$(sha256sum data/input/original/original.zip' in workflow
-    assert "extended-entrypoints-v8-six-worker-" in workflow
-    assert "workflow_hash=" in workflow
+    assert "extended-entrypoints-v9-layered-" in workflow
+    assert "validation_fingerprint=" in workflow
+    assert "analyzer_fingerprint=" in workflow
     assert "cache_hash=" in workflow
-    assert "source_object_hash=" in workflow
+    assert "source_object_fingerprint=" in workflow
     assert "validation-attestation.json" in workflow
     assert "source_commit_sha" in workflow
     assert "analyzer_fingerprint" in workflow
@@ -288,8 +292,8 @@ def test_extended_validation_cache_preserves_all_required_evidence_files():
     assert "codeunit_9180_source_audit.md" in workflow
     assert "procedure_index_validation.json" in workflow
     assert "extended_entrypoint_validation_metrics.json" in workflow
-    assert "fingerprint_hash" in workflow
-    assert "audit_wrapper_hash" in workflow
+    assert "--kind validation" in workflow
+    assert "validation_fingerprint" in workflow
 
 
 def test_global_and_candidate_artifacts_are_checksum_verified():

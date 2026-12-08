@@ -129,6 +129,11 @@ def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     assert "scripts/verify_inventory_fingerprint.py" in tests
     assert "scripts/run_candidate_inventory_shard.py" in tests
     assert "github.rest.repos.compareCommits" in tests
+    assert "sourceObjectPaths" in tests
+    assert "reusableCacheRun" in tests
+    assert "nav-incremental-analysis.yml" in tests
+    assert "source_cache_commit_sha" in Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
+    assert "NAV_TEST_RUN_ID" in Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
 
 
 

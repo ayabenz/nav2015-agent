@@ -259,6 +259,18 @@ def test_extended_validation_cache_includes_original_archive_and_attestation():
     assert "analyzer_fingerprint" in workflow
 
 
+def test_validation_fingerprint_is_attested_through_global_and_hardened_stages():
+    extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert '"validation_fingerprint": os.environ["VALIDATION_FINGERPRINT"]' in extended
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "--kind validation" in global_analysis
+    assert '"validation_fingerprint": os.environ["EXPECTED_VALIDATION_FINGERPRINT"]' in global_analysis
+    assert '"validation_fingerprint": calculate_validation_fingerprint()' in global_analysis
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "EXPECTED_VALIDATION_FINGERPRINT" in candidate
+    assert "manifest.get('validation_fingerprint')" in candidate
+
+
 def test_global_analysis_verifies_exact_validation_artifact_attestation():
     workflow = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "Download exact Extended Validation evidence artifact" in workflow

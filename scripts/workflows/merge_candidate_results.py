@@ -128,6 +128,20 @@ def _process_zip(
                 raise SystemExit(f"Missing candidate metadata required by fingerprint contract v3: {zip_path}")
 
             trace = inventory.get("traces", {}).get(candidate_id, {})
+            incoming_depth = trace.get("completed_depth")
+            existing_record = records.get(candidate_id, {})
+            existing_depth = existing_record.get("completed_depth")
+            if (
+                isinstance(incoming_depth, int)
+                and isinstance(existing_depth, int)
+                and incoming_depth < existing_depth
+            ):
+                print(
+                    f"[merge] PRESERVE deeper result candidate={candidate_id}; "
+                    f"incoming_completed_depth={incoming_depth}; existing_completed_depth={existing_depth}",
+                    flush=True,
+                )
+                return candidate_id
             report_name = f"{slug(candidate_id)}.md"
             expected_report = f"objects/{report_name}"
             report_matches = _matching_members(names, expected_report)
@@ -171,7 +185,7 @@ def _process_zip(
                 "report": f"candidates/{report_name}",
                 "trace_status": trace.get("status", "unknown"),
                 "procedure_count": trace.get("procedure_count", 0),
-                "truncated": trace.get("truncated", False),
+                "truncated": trace.get("truncated", False),\n                "completed_depth": incoming_depth,\n                "requested_max_depth": (metadata.get("run_policy") or {}).get("requested_max_depth"),\n                "visited_node_count": trace.get("visited_node_count"),
                 **_candidate_registry_metadata(candidate, trace),
                 "completed_run_id": run_id,
                 "source_sha": source_sha,

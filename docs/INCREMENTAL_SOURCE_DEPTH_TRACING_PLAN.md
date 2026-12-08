@@ -613,3 +613,58 @@ Verifikasi:
 - Perlu verifikasi bahwa workflow checkout menyediakan commit baseline melalui Git history. Workflow checkout saat ini memakai `fetch-depth: 0` pada tahap persiapan; jika checkout lain menjalankan helper ini, persyaratan history harus dipenuhi juga.
 
 Status: **Tahap 1 — transisi metadata dan validasi legacy diimplementasikan secara additive; verifikasi runtime dan pengaktifan semantic fingerprint sebagai gating belum selesai.**
+
+
+## 16. Tahap 2 — dependency impact analysis (implementasi awal)
+
+Perubahan kode:
+- `61b5e92`: menambahkan `build_reverse_call_dependencies()` untuk membangun reverse index object-level dari edge CALL.
+- `8e39b07`: menambahkan pemetaan source label ke object NAV melalui tabel `symbols`, serta helper `affected_candidates_for_source_changes()`.
+- `d679bed`: memperluas reverse index agar turut menangani CALL dari object scope dan trigger scope, bukan hanya procedure-to-procedure.
+- Test awal di `2676493` menguji pemetaan source filename ke kandidat terdampak melalui rantai caller.
+
+Kontrak:
+- File source yang berubah dipetakan ke object type/id berdasarkan `symbols.source_file`.
+- Kandidat terdampak adalah object yang berubah ditambah seluruh caller transitif melalui CALL edges.
+- Traversal cycle-safe dan deterministik.
+- Helper hanya menyimpulkan dampak berdasarkan static CALL graph. Dynamic RUN, trigger implisit, external event, dan objek yang tidak tercatat di symbol index tidak boleh dianggap sudah tercakup.
+
+Batas yang masih tersisa:
+- Helper sudah tersedia, tetapi **belum menjadi planner gate**. Planner belum menerima daftar changed source labels dari diff source archive/commit.
+- Global Analysis fingerprint masih menjadi syarat exact-match pada reusable validator. Perubahan source yang mengganti Global Analysis fingerprint saat ini tetap dapat menolak artifact lama secara massal sebelum impact filter dapat mengadopsi hasil yang tidak terdampak.
+- Untuk menyelesaikan invalidasi lintas source revision dengan aman, pipeline perlu menyimpan dependency snapshot per kandidat dan membandingkan old/new source-object identities serta graph edges. Helper saat ini adalah fondasi algoritmik, bukan klaim bahwa invalidasi selektif lintas revision sudah aktif.
+
+Status Tahap 2: **helper reverse-dependency dan source-to-object tersedia; integrasi planner dan cross-revision reuse belum selesai.**
+
+## 17. Tahap 3 — BFS checkpoint dan depth extension
+
+Perubahan kode:
+- `44d03e1`: `trace_call_graph()` menerima `checkpoint` dan `checkpoint_identity`, menyimpan depth map, parent map, expanded nodes, frontier, visited count, truncation state, requested depth, dan cumulative node budget.
+- `5ce70f4`, `5ea97a8`, `a1683bc`, `ae1c5d5`: inventory menyimpan checkpoint per kandidat secara atomic, memvalidasi identity, dan mengekspos CLI `--checkpoint-dir` serta `--checkpoint-identity`.
+- `ded63d0`, `ccb716d`, `7c2704c`: worker menerima max depth/node budget, mengemas checkpoint ke ZIP, serta mencatat completed depth dan checkpoint path dalam manifest.
+- `3fa00aa`, `441365e`, `3cce74f`, `785b7b5`, `7f42e7a`: workflow/planner menerima requested depth, mendeteksi artifact yang memerlukan depth extension, dan menandai kandidat yang memiliki checkpoint kompatibel.
+- `f88f21e`, `5cbfe34`, `972150c`: worker mengunduh hanya artifact yang diperlukan shard, memulihkan checkpoint, dan menolak resume jika identity/start tidak cocok.
+- `56a6d6b`, `f23abab`: merger mencatat depth metadata dan menolak hasil yang lebih dangkal ketika registry sudah memiliki completed depth yang lebih tinggi.
+- Test dasar BFS resume dan checkpoint identity ada di `6f83d34`; path normalization diperbaiki pada `96d8d2c`.
+
+Semantik BFS:
+- `completed_depth` adalah layer terdalam yang seluruh node-nya sudah diekspansi. Node di batas requested depth tetap berada di frontier.
+- Depth 2 menghasilkan frontier depth 2; run depth 5 dapat melanjutkan frontier tersebut.
+- Node budget bersifat kumulatif karena checkpoint mempertahankan seluruh visited node; menaikkan `max_nodes` membuka ruang untuk node baru tanpa mengulang visited set.
+- Identity mismatch, graph node yang tidak dikenal, schema checkpoint yang tidak didukung, atau checkpoint hilang saat planner meminta resume menyebabkan kegagalan tertutup, bukan fallback diam-diam.
+- Workflow dispatch kini memiliki input `max_depth` dan `max_nodes`.
+
+Batas dan risiko:
+- Legacy artifact tanpa checkpoint diperlakukan sebagai completed depth 2 berdasarkan legacy fingerprint yang mengikat konfigurasi historis depth 2; depth extension dari artifact tersebut dijadwalkan fresh, bukan resume palsu.
+- Checkpoint disimpan dalam candidate ZIP dan dapat dipulihkan oleh worker untuk kandidat yang planner tandai `resume_checkpoint`.
+- Source revision berbeda masih ditolak oleh Global Analysis fingerprint gate. Resume yang diaktifkan saat ini ditujukan untuk depth/node-budget extension dengan Global Analysis dan semantic identity yang sama.
+- Guard merger melindungi record yang sudah memiliki `completed_depth`. Record registry lama yang tidak memiliki field depth tidak dapat membuktikan kedalaman terdahulunya.
+- Object/UI-only trace yang tidak menghasilkan BFS checkpoint tidak dapat dilanjutkan sebagai BFS; planner akan menjadwalkan retrace jika depth diminta lebih tinggi.
+- Branch safety workflow yang sudah diaudit pada Tahap 0 belum diperbaiki di rangkaian perubahan ini. Jangan dispatch workflow fitur sampai hardcoded branch discovery/push ditangani.
+
+Verifikasi:
+- Test baru mencakup reverse dependency, source-file mapping, BFS depth-boundary resume, dan checkpoint identity mismatch.
+- **Belum menjalankan pytest, static type check, YAML validation, atau GitHub Actions.** Perubahan workflow belum terbukti berjalan end-to-end.
+- Container sesi ini tidak memiliki akses jaringan untuk clone repo; tidak ada klaim test runtime berhasil.
+
+Status Tahap 3: **mekanisme BFS checkpoint, metadata artifact, planner depth-extension, worker restore, dan merger depth guard telah ditulis; verifikasi runtime dan branch-safety masih wajib sebelum workflow dapat dijalankan.**

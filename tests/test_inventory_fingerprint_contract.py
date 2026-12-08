@@ -351,3 +351,12 @@ def test_global_analysis_cache_restore_and_save_use_identical_runtime_key():
 def test_candidate_merge_rejects_legacy_directory_artifacts():
     merge = Path("scripts/workflows/merge_candidate_results.py").read_text(encoding="utf-8")
     assert "Missing candidate metadata required by fingerprint contract v3" in merge
+
+
+def test_source_cache_cannot_succeed_for_code_push_without_nav_test_attestation():
+    workflow = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    assert "Code changed in this push but no NAV Agent Tests attestation was supplied" in workflow
+    assert "core.notice('Code changed in this push; waiting for NAV Agent Tests" not in workflow
+    action = Path(".github/actions/restore-nav-source-object-cache/action.yml").read_text(encoding="utf-8")
+    save_step = action.split("name: Save source-object snapshot under canonical fingerprint key", 1)[1]
+    assert "continue-on-error: true" not in save_step

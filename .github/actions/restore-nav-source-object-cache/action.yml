@@ -121,7 +121,6 @@ runs:
     - name: Save source-object snapshot under canonical fingerprint key
       if: inputs.build-on-miss == 'true' && (steps.restore.outputs.cache-hit != 'true' || steps.verify_restored.outcome != 'success') && steps.verify.outputs.ready == 'true'
       uses: actions/cache/save@v6
-      continue-on-error: true
       with:
         path: ${{ inputs.cache-dir }}
         key: ${{ steps.source.outputs.cache_key }}

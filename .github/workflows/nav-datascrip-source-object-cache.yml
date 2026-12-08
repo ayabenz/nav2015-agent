@@ -94,8 +94,7 @@ jobs:
               if ((comparison.data.files || []).length >= 300) throw new Error('Push diff is truncated; refusing to bypass NAV Test gate.');
               codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('tests/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') || file.filename.startsWith('.github/actions/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
               if (codeChanged && !testRunId) {
-                core.notice('Code changed in this push; waiting for NAV Agent Tests to dispatch Source Cache with a successful run ID.');
-                return;
+                throw new Error('Code changed in this push but no NAV Agent Tests attestation was supplied; Source Cache cannot be marked successful.');
               }
             }
             if (context.eventName === 'workflow_dispatch' || testRunId) {

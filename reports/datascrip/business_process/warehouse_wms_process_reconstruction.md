@@ -156,11 +156,31 @@ A custom receiving/bin branch is also visible: `AssignPlaceBinZone` checks `Loca
 
 The resulting conclusion is now stronger and conditional: warehouse receipt posting invokes put-away generation automatically when the Location requires put-away and is not configured for the Put-away Worksheet. Actual activity-line creation remains subject to Codeunit 7313's own location, bin, template, quantity and tracking checks.
 
-## 5. Handheld / HH indicators
+## 5. Handheld warehouse pick — Page 50165
 
-Codeunit 7307 contains two added procedures: `setFromHH` and `SetAssigned`. `SetAssigned` modifies Warehouse Activity Header (Table 5766) at source line 1872. The trace also includes the `setFromHH` procedure and an edge from it into Codeunit 7307.Code.
+The handheld entrypoint is now identified directly: **Page 50165 — Warehouse Pick - Handheld**. Its trace has 7 procedures / 7 edges, no truncation and zero unresolved calls. It reads Warehouse Activity Header/Line (Tables 5766/5767), Warehouse Receipt Header, Posted Whse. Receipt Header, Warehouse Shipment Header and Posted Whse. Shipment Header. It writes Warehouse Activity Line.
 
-These are concrete indicators of a handheld-related extension around warehouse activity registration/assignment. However, the inspected artifacts do not include the complete handheld page/API entrypoint or the full body of `setFromHH`; therefore they do not establish the complete mobile scan sequence, authentication contract, device payload, or which user actions invoke it. Those need a separate trace starting from the actual handheld page/API objects and the custom tables they call.
+The page delegates the main handheld actions to its warehouse-activity subpage:
+
+- `AutofillQtyToHandle` delegates to `CurrPage.WhseActivityLines.PAGE.AutofillQtyToHandle` (source: `Page50165.txt:349`).
+- `DeleteQtyToHandle` delegates to the subpage's corresponding method (line 354).
+- `RegisterActivityYesNo` passes the finish flag, calls the subpage registration routine and clears the flag (lines 359–361).
+- Sorting and breakbulk filter changes refresh the page (lines 366 and 371).
+- The page also invokes Codeunit 7306 `CheckAllLineProcessed` and Codeunit 5776 `PrintPickHeader`.
+
+Codeunit 7306 is **Whse.-Act.-Register (Yes/No)** (12 procedures / 14 edges, no truncation, zero unresolved calls). Its `Code` procedure provides the concrete handheld registration sequence:
+
+1. Update the Place line's Qty. to Handle from the sum of the related Take lines for a Pick activity when the current line is marked `From Handheld` (source: `Codeunit7306.txt:82–110`).
+2. Run `WMSMgt.CheckBalanceQtyToHandle` (line 46).
+3. If GUI is allowed, request confirmation before continuing (lines 48–50).
+4. Call Codeunit 7307 `PickFinished`, set the activity header assignment, and pass the handheld user/flag into Codeunit 7307 `setFromHH` (lines 54–62).
+5. Run Codeunit 7307 to register the warehouse activity (line 63).
+
+The added `CheckAllLineProcessed` routine filters activity lines by activity type and number; for Pick it checks Take lines, and for Put-away it checks Place lines (lines 122–128). It returns false if any selected line is not Processed (lines 129–132). When `gVar_FromHH` is true, it also returns false if `Confirmed Item No.` is blank (lines 135–136). The field is Table 5767 Warehouse Activity Line field 50051. This is direct source evidence of a handheld confirmation gate: a line must be processed and have a confirmed item number before the check can pass.
+
+The added `UpdateQtyToHandlePlace` routine is also significant. For a Pick/Take line with `From Handheld = TRUE`, it totals Qty. to Handle across the corresponding Take lines, finds the matching Place line for the same warehouse document/activity line, and sets the Place Qty. to Handle (Base) to that total (lines 82–110). This keeps Take/Place quantities aligned in the handheld pick flow.
+
+Codeunit 7307 contains the added `setFromHH` and `SetAssigned` procedures; `SetAssigned` modifies Warehouse Activity Header (Table 5766) at source line 1872. The trace therefore establishes a concrete UI-to-registration path for handheld pick processing. It does not establish the external mobile transport/API, authentication contract, device payload format, or all scan validations outside these NAV objects.
 
 ## 6. Evidence coverage and limitations
 
@@ -173,12 +193,14 @@ These are concrete indicators of a handheld-related extension around warehouse a
 | Codeunit 90 — Purch.-Post | 319 | 437 | No | 0 |
 | Codeunit 5760 — Whse.-Post Receipt | 67 | 80 | No | 0 |
 | Page 50095 — Penerimaan Barang Application | 12 | 11 | No | 0 |
+| Page 50165 — Warehouse Pick - Handheld | 7 | 7 | No | 0 |
+| Codeunit 7306 — Whse.-Act.-Register (Yes/No) | 12 | 14 | No | 0 |
 
 - The Codeunit 90 artifact includes some warehouse callees at depth 2; the separate Codeunit 5760 artifact provides the deeper inbound receipt/put-away path. Codeunit 5763 outbound posting is not fully reconstructed here.
 - A zero unresolved-call count applies only to each candidate's bounded trace, not to the entire NAV application.
 - Conditions are symbolic and not evaluated. A source branch being represented does not prove it ran.
 - Automatic put-away is conditional on Location.RequirePutaway and Use Put-away Worksheet; actual activity creation also depends on Codeunit 7313's own location, bin, template, quantity and tracking checks.
-- The handheld extension is only partially visible through Codeunit 7307. The available Hardened artifact list has a Page 50165 manifest but no corresponding process-result trace, so its entrypoint behavior remains unverified.
+- The handheld flow is traced through Page 50165 and Codeunit 7306, but its external mobile transport/API, authentication contract and device payload format are outside these artifacts.
 - No database snapshot, live NAV execution, scanner session, or physical inventory movement was tested.
 
 ## 7. Next analysis targets

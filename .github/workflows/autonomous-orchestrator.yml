@@ -50,7 +50,8 @@ jobs:
             Read EXECUTION_PLAN.md, EXECUTION_STATE.json and EXECUTION_LOG.md.
             Resume stage ${{ steps.plan.outputs.task }}. Preserve verified work.
             Implement and test the next incomplete acceptance criterion.
-            Do not modify workflows, orchestrator controls or protected branches.
+            You may modify project source, tests, dependencies, build configuration and project workflows throughout the repository.
+            Do not modify autonomous execution controls or protected branches.
             Do not merge, push or claim unverified success.
             Read AUTONOMOUS_STATE.json if present. Focus on remaining stage D criteria.
             Record evidence and remaining work.

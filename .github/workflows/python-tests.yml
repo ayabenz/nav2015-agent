@@ -94,7 +94,6 @@ jobs:
                     path === 'src/nav_ai/cli.py' ||
                     path.startsWith('scripts/workflows/') ||
                     [
-                      'scripts/verify_inventory_fingerprint.py',
                       'scripts/nav_source_object_cache.py',
                       'scripts/package_nav_source_bundle.py',
                       'scripts/validate_extended_entrypoints.py',

@@ -509,3 +509,43 @@ def test_cross_revision_proof_rejects_same_source_revision(monkeypatch):
             _source_revision_manifest(), "Codeunit 1", "a" * 40,
             previous, {}, "e" * 64,
         )
+
+
+def test_depth_two_to_five_resume_matches_fresh_with_diagnostics(tmp_path):
+    graph = _graph()
+    for n in range(4, 7):
+        obj = f"Codeunit {n}"
+        proc = f"{obj}.Run"
+        graph.execute("INSERT INTO objects VALUES(?,?,?,?)", (obj, "Codeunit", n, obj))
+        graph.execute("INSERT INTO procedures VALUES(?,?,?,?,?,?)", (proc, obj, "Run", 1, 0, "source"))
+        caller = "Codeunit 3.Execute" if n == 4 else f"Codeunit {n-1}.Run"
+        graph.execute("INSERT INTO edges VALUES(?,?,?)", (caller, proc, "CALL"))
+    graph.executemany("INSERT INTO edges VALUES(?,?,?)", [
+        ("Codeunit 1.Main", "Codeunit 999.Missing", "CALL"),
+        ("Codeunit 1.Main", "Codeunit 3", "CALL"),
+    ])
+    options = dict(max_nodes=500, checkpoint_identity="stable-semantic")
+    first = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=2, **options)
+    resumed = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=5,
+                               checkpoint=first["traversal_checkpoint"], **options)
+    fresh = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=5, **options)
+    for key in ("traversal_checkpoint", "call_edges", "procedures",
+                "unresolved_call_targets", "object_dispatch_targets"):
+        assert resumed[key] == fresh[key], key
+    assert resumed["resumed_from_depth"] == first["completed_depth"]
+    assert "Codeunit 6.Run" in resumed["traversal_checkpoint"]["depth_by_node"]
+    assert resumed["unresolved_call_targets"]
+    assert resumed["object_dispatch_targets"]
+
+
+def test_node_budget_resume_matches_fresh(tmp_path):
+    graph = _graph()
+    options = dict(max_depth=5, checkpoint_identity="stable-semantic")
+    first = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_nodes=4, **options)
+    assert first["truncated"]
+    resumed = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_nodes=20,
+                               checkpoint=first["traversal_checkpoint"], **options)
+    fresh = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_nodes=20, **options)
+    assert resumed["traversal_checkpoint"] == fresh["traversal_checkpoint"]
+    assert resumed["call_edges"] == fresh["call_edges"]
+    assert not resumed["truncated"]

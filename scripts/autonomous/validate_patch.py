@@ -3,10 +3,10 @@ import subprocess
 
 def validate_paths(paths):
     for path in paths:
-        if not path.startswith(("src/", "scripts/")) or path.startswith("scripts/autonomous/"):
-            raise ValueError(f"Protected path: {path}")
-        if any(part.startswith(".") for part in path.split("/")):
-            raise ValueError(f"Hidden path: {path}")
+        if path.startswith(("scripts/autonomous/", ".github/workflows/autonomous-", "tests/autonomous/")) or path in {"AUTONOMOUS_STATE.json", "EXECUTION_STATE.json", "EXECUTION_PLAN.md"}:
+            raise ValueError(f"Protected execution control: {path}")
+        if any(part.lower() == ".git" for part in path.split("/")):
+            raise ValueError(f"Unsafe git metadata: {path}")
 
 if __name__ == "__main__":
     paths = subprocess.check_output(

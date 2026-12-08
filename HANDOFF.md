@@ -1,3 +1,11 @@
+## Documentation update — 2026-12-08
+
+- Added [Pipeline Operations and Artifact Lifecycle](./docs/PIPELINE_OPERATIONS.md) as the operator guide for the current `datascrip` GitHub Actions architecture.
+- Documented the manual confirmation gate and responsibilities of NAV Autonomous Project Runner; NAV Tests attestation and source-object cache producer/consumer separation; cache fingerprint and verification contract; hardened candidate prepare/bootstrap/worker/aggregate/finalize flow; manifest/digest-backed reuse; artifact cleanup scopes; and queued-run recovery rules.
+- Added README navigation to the new guide. This is a documentation update based on the current workflow/action definitions; it does not claim a new workflow run or runtime validation.
+
+---
+
 ## Candidate aggregation recovery verified — 2026-12-05
 
 - Aggregator now supports mixed reusable ZIP artifacts and durable-registry-backed candidate results.

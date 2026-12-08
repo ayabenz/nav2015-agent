@@ -529,6 +529,8 @@ def generate_business_process_inventory(
         raise ValueError("limit/max_nodes must be positive and max_depth non-negative")
     if offset < 0:
         raise ValueError("offset must be zero or greater")
+    if checkpoint_dir and not checkpoint_identity:
+        raise ValueError("checkpoint_identity is required when checkpoint_dir is enabled")
     output = Path(output_dir)
     objects_dir = output / "objects"
     clusters_dir = output / "clusters"

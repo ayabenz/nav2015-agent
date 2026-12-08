@@ -15,7 +15,7 @@ def _run_merge(tmp_path: Path, *, expected_pending: int, create_report: bool = T
     analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
     source_sha = "c" * 40
     candidate_dir = tmp_path / "reports/datascrip/business_process"
-    candidate_dir.mkdir(parents=True)
+    candidate_dir.mkdir(parents=True, exist_ok=True)
     state_path = candidate_dir / "candidate_manifest.json"
     state_path.write_text(
         json.dumps(
@@ -39,7 +39,7 @@ def _run_merge(tmp_path: Path, *, expected_pending: int, create_report: bool = T
             }
         )
     )
-    (candidate_dir / "candidates").mkdir()
+    (candidate_dir / "candidates").mkdir(exist_ok=True)
     if create_report:
         (candidate_dir / "candidates/Page_1.md").write_text("Existing report\\n")
 

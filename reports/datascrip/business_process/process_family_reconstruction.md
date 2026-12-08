@@ -87,3 +87,7 @@ These are high-priority source anchors, not proven workflow starts.
 - Static CALL/RUN/trigger/UI declarations do not prove runtime invocation or execution order.
 - Validate proposed paths against runtime logs, configured Job Queue entries, user actions and transaction snapshots.
 - Domain labels and operational roles are lexical/structural heuristics, not confirmed business classifications.
+
+## Detailed process reconstruction
+
+- [Sales Order posting and fulfilment reconstruction](sales_order_posting_reconstruction.md) — source-backed path from Page 42 through Codeunit 82 and Codeunit 80, including shipment, invoice, inventory and ledger branches.

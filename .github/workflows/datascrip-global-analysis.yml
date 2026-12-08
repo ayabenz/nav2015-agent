@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nav-datascrip-analysis-inventory-datascrip
+  group: nav-datascrip-analysis-inventory-datascrip-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +50,7 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== context.ref.replace(/^refs\/heads\//, '') || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
               throw new Error('Extended Validation run is not successful or does not match this commit.');
             }
             if (expectedSha !== context.sha) {
@@ -342,12 +342,12 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           CHECKPOINT_DIR="$RUNNER_TEMP/nav-datascrip-checkpoint"
-          git fetch origin datascrip
-          git worktree add --detach "$CHECKPOINT_DIR" origin/datascrip
+          git fetch origin "$GITHUB_REF_NAME"
+          git worktree add --detach "$CHECKPOINT_DIR" "origin/$GITHUB_REF_NAME"
           pushed=false
           for attempt in 1 2 3; do
             git -C "$CHECKPOINT_DIR" fetch origin datascrip
-            git -C "$CHECKPOINT_DIR" reset --hard origin/datascrip
+            git -C "$CHECKPOINT_DIR" reset --hard "origin/$GITHUB_REF_NAME"
             CHECKPOINT_DIR="$CHECKPOINT_DIR" python - <<'PY'
           import json, os
           from pathlib import Path
@@ -424,7 +424,7 @@ jobs:
               break
             fi
             git -C "$CHECKPOINT_DIR" commit -m 'Checkpoint Datascrip global analysis fingerprint'
-            if git -C "$CHECKPOINT_DIR" push origin HEAD:refs/heads/datascrip; then
+            if git -C "$CHECKPOINT_DIR" push origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then
               pushed=true
               break
             fi
@@ -449,6 +449,6 @@ jobs:
           script: |
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: 'datascrip'
+              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: context.ref.replace(/^refs\/heads\//, '')
             });
             core.notice('Global Analysis completed; dispatched Candidate Inventory. Hardened will discover the latest successful fingerprint-matched run automatically.');

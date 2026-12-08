@@ -154,10 +154,13 @@ jobs:
           RESULT: ${{ needs.validate.result }}
           PUBLISH_STATUS: ${{ job.status }}
         run: |
-          python - <<'PY'
+          git reset --hard HEAD
+          python -I - <<'PY'
           import json, os
           from pathlib import Path
-          from scripts.autonomous.orchestrator import transition, save
+          import runpy
+          control = runpy.run_path("scripts/autonomous/orchestrator.py")
+          transition, save = control["transition"], control["save"]
           p = Path("AUTONOMOUS_STATE.json")
           state = json.loads(p.read_text()) if p.exists() else {}
           # Focused tests alone do not establish stage D acceptance. Count each

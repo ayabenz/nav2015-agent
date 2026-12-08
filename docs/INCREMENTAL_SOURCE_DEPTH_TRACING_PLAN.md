@@ -470,3 +470,43 @@ Sebelum implementasi:
 3. Perluas validator artifact untuk mengenali checkpoint yang valid dan hasil completed pada depth tertentu.
 4. Perluas planner agar membedakan up-to-date, depth extension, source invalidation, dan analyzer invalidation.
 5. Tambahkan branch-aware guard agar workflow fitur tidak pernah menulis ke `datascrip` tanpa instruksi eksplisit.
+
+
+## 12. Status setelah audit Tahap 0
+
+**Tahap 0 — Audit baseline dan persistence lintas-run: SELESAI pada level inspeksi kode.**
+
+Bukti yang diperiksa:
+- `scripts/verify_inventory_fingerprint.py`
+- `scripts/workflows/inventory_utils.py`
+- `src/nav_ai/analysis/source_discovery.py`
+- `src/nav_ai/analysis/intelligence.py`
+- `src/nav_ai/analysis/business_inventory.py`
+- `scripts/run_candidate_inventory_shard.py`
+- `scripts/workflows/validate_reusable_manifests.py`
+- `scripts/workflows/plan_candidate_matrix.py`
+- `scripts/workflows/merge_candidate_results.py`
+- `scripts/workflows/download_reusable_zips.py`
+- `.github/workflows/datascrip-candidate-inventory-hardened.yml`
+
+Kesimpulan teknis:
+1. Pipeline sudah memiliki reuse artifact **hasil kandidat completed** lintas-run.
+2. Pipeline belum memiliki checkpoint traversal atau resume frontier.
+3. Target depth dan max_nodes saat ini ikut menentukan analysis fingerprint, sehingga depth-only extension membuat artifact lama ditolak.
+4. Worker selalu memulai direktori kerja kandidat dari kondisi kosong dan memakai depth/node budget tetap.
+5. Workflow saat ini memiliki hardcoded branch `datascrip` pada discovery dan push; branch safety wajib dibereskan sebelum workflow fitur dapat diuji.
+6. Global Analysis fingerprint harus dipertahankan kompatibel selama tidak ada perubahan semantik Global Analysis; jangan mengubahnya hanya untuk menampung run policy candidate tracing.
+
+**Tahap berikutnya: Tahap 1 — Finalisasi identity/fingerprint contract.**
+
+Urutan subtask Tahap 1:
+- 1A. Petakan seluruh pemanggil `compute_analysis_fingerprint` dan `verify_inventory_fingerprint.py`.
+- 1B. Definisikan fingerprint semantic candidate tracing yang tidak memuat target `max_depth` dan `max_nodes`.
+- 1C. Definisikan run policy metadata untuk depth/node budget dan completed depth.
+- 1D. Definisikan kompatibilitas artifact lama: migrasi hanya jika metadata dan hasil lama cukup membuktikan kesesuaian; jika tidak, invalidasi terarah.
+- 1E. Pastikan Global Analysis fingerprint/artifact key tidak berubah akibat perubahan run policy candidate tracing.
+- 1F. Tambahkan unit tests untuk identity stability dan invalidation.
+
+**Peringatan implementasi:** perubahan file analyzer memang mengubah code hash yang dipakai saat ini. Jangan menghapus hash kode analyzer demi mempertahankan reuse. Desain harus memisahkan perubahan mekanisme checkpoint dari perubahan semantik hasil, dengan versi kontrak/migrasi yang eksplisit. Artifact lama hanya boleh diadopsi sebagai baseline checkpoint depth lama setelah lolos validasi; tidak boleh sekadar diberi fingerprint baru.
+
+Status keseluruhan diperbarui: **Tahap 0 selesai; Tahap 1 belum dimulai. Tidak ada source code analyzer atau workflow yang diubah dalam audit ini.**

@@ -4,7 +4,7 @@
 
 ## Coverage
 
-- Global Analysis fingerprint: 2ac70a910714119a9bfec5c0b75864bc9b2033267625068d39d7f74f1d6e2a6c
+- Global Analysis fingerprint: 27ee89e2d86bea19d82fce8c0c91f16928dc89c2e60b58625c951abd0259476e
 - Candidates: 785
 - Completed: 785
 - Remaining: 0
@@ -56,7 +56,7 @@
 | Zero reachable procedures | 206 |
 | Zero procedures in candidate trace | 206 |
 | Truncated candidate traversals | 0 |
-| Unresolved CALL targets across candidates | 272 |
+| Unresolved CALL targets across candidates | 0 |
 
 A generated structural inventory is not equivalent to a procedure trace. Check the analysis kind and evidence class before treating an object as executable business logic.
 

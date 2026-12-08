@@ -1,6 +1,9 @@
 name: Autonomous Orchestrator
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/incremental-source-depth-tracing]
+    paths: ['.github/workflows/autonomous-start.yml']
 permissions:
   contents: read
 concurrency:
@@ -38,7 +41,7 @@ jobs:
             Do not modify workflows, orchestrator controls or protected branches.
             Do not merge, push or claim unverified success.
             Record evidence and remaining work.
-          output-file: codex-result.md
+          output-file: ${{ runner.temp }}/codex-result.md
       - name: Capture proposed changes
         if: always()
         run: |
@@ -50,4 +53,15 @@ jobs:
           name: autonomous-proposal
           path: |
             proposed.patch
-            codex-result.md
+            ${{ runner.temp }}/codex-result.md
+      - name: Validate proposed paths
+        if: steps.plan.outputs.task != 'completed'
+        run: python scripts/autonomous/validate_patch.py
+      - name: Install test dependencies
+        if: steps.plan.outputs.task != 'completed'
+        run: python -m pip install -e ".[dev]" PyYAML
+      - name: Independent focused tests
+        if: steps.plan.outputs.task != 'completed'
+        run: |
+          python -m unittest discover -s tests/autonomous -v
+          pytest -q tests/test_incremental_source_tracing.py tests/test_candidate_fingerprint_contract.py

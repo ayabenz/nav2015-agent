@@ -234,6 +234,19 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
     assert affected["reusable"] is False
     assert affected["impacted_labels"] == ["src/leaf.txt"]
 
+    basename_snapshot = dict(
+        snapshot,
+        source_labels={
+            "Codeunit 1": ["Root.txt"],
+            "Codeunit 2": ["Leaf.TXT"],
+        },
+    )
+    basename_affected = assess_candidate_source_impact(
+        basename_snapshot, {"src/leaf.txt"}
+    )
+    assert basename_affected["reusable"] is False
+    assert basename_affected["impacted_labels"] == ["leaf.txt"]
+
     incomplete = dict(snapshot, source_labels={"Codeunit 1": ["src/root.txt"]})
     assert assess_candidate_source_impact(incomplete, {"src/unrelated.txt"}) == {
         "reusable": False,

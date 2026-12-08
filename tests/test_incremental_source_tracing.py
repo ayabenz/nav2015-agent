@@ -238,3 +238,17 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
         "reusable": False,
         "reason": "incomplete_source_mapping",
     }
+
+
+def test_worker_honors_requested_depth_and_records_source_revision():
+    worker = Path("scripts/run_candidate_inventory_shard.py").read_text(encoding="utf-8")
+
+    assert '"--max-depth",\n        str(requested_max_depth)' in worker
+    assert '"--max-nodes",\n        str(requested_max_nodes)' in worker
+    assert '"source_commit_sha": os.environ["SOURCE_COMMIT_SHA"]' in worker
+    assert '"semantic_fingerprint_contract_version": 2' in worker
+
+    workflow = Path(
+        ".github/workflows/datascrip-candidate-inventory-hardened.yml"
+    ).read_text(encoding="utf-8")
+    assert "SOURCE_COMMIT_SHA: \${{ needs.prepare.outputs.source_sha }}" in workflow

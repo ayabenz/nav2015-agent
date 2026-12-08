@@ -1,9 +1,9 @@
 {
   "total_candidate_count": 785,
-  "source_sha": "543bd61d7da2f13afec4e8b23c34aeadbc6ff214",
+  "source_sha": "6d3f1431cbe55ba8592d516985baeeae05391dbe",
   "source_archive_sha": "7264aa4b9c93a48d8a076349be4081e6f3ba4a60",
-  "global_analysis_fingerprint": "fca4308a3295b5bce91ea7d6dfa1188c10f2a4b152eb04f7086b2be72d48ab21",
-  "global_analysis_run_id": "48043667778",
+  "global_analysis_fingerprint": "1c68e8f6ab4084c6a08c16314a8d9debc038a26c73008f6634e1028679950cd0",
+  "global_analysis_run_id": "48057371989",
   "batch_size": 10,
   "last_offset": -1,
   "next_offset": 0,

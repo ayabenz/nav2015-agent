@@ -57,3 +57,7 @@
 - CI 48138225689 success: table metadata coverage regression.
 - d6b9ff96: include table_usage dependencies; reject unknown labels, parse failures and absent metadata coverage.
 - afd0a0c2: graph-only missing table metadata regression. CI not yet listed pending. Actual artifact integration and cache JSON type safety remain open.
+
+- CI 48176112749 success: graph table usage dependency regression.
+- 38b20f7c: analysis cache version 2; persist only JSON roundtrip-safe values; old analysis caches ignored while traversal checkpoint remains compatible.
+- a37627ef: regression for integer keys, tuples, NaN and sets. CI 48176360108 pending. Actual artifact integration remains open.

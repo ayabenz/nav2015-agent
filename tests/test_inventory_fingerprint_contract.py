@@ -27,19 +27,11 @@ def test_global_fingerprint_uses_stable_compatibility_anchors():
     assert "NON_ANALYZER_MODULES" in global_calculator
 
 
-def test_autonomous_runner_matches_legacy_compatible_global_fingerprint():
+def test_autonomous_runner_delegates_pipeline_order_to_nav_tests():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    start = runner.index("async function inventoryFingerprint")
-    end = runner.index("async function findGlobalArtifact", start)
-    function = runner[start:end]
-    assert '"scripts/verify_inventory_fingerprint.py": "e3959d3dcca394dbee891e9a66b4ec511deac3ba"' in function
-    assert '"data/input/datascrip/datascrip.zip"' in function
-    assert 'path.startsWith("src/nav_ai/analysis/")' in function
-    assert 'path !== "src/nav_ai/analysis/incremental.py"' in function
-    assert '"pyproject.toml": "64b6a5ef754b0f9f55ca196eca75f5e4e682894a"' in function
-    assert 'const analyzerPaths = [...byPath.keys()].filter(path => path.startsWith("src/nav_ai/analysis/")' in function
-    assert 'path !== "src/nav_ai/analysis/incremental.py");' in function
-
+    assert "Manual recovery always restarts at NAV Agent Tests" in runner
+    assert 'workflow_id: "python-tests.yml"' in runner
+    assert "Downstream stages are dispatched only by their successful upstream workflows" in runner
 
 def test_candidate_fingerprint_covers_result_producing_code_and_dependencies():
     fingerprint = Path("scripts/workflows/inventory_utils.py").read_text(encoding="utf-8")
@@ -95,25 +87,19 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     assert "fingerprint-matched Global Analysis run" in workflow
 
 
-def test_candidate_inventory_replacement_cancels_stale_fingerprint_run():
-    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+def test_global_and_candidate_workflows_share_exclusive_concurrency():
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "group: nav-datascrip-analysis-inventory-datascrip" in global_analysis
+    assert "group: nav-datascrip-analysis-inventory-datascrip" in candidate
+    assert "cancel-in-progress: false" in candidate
+
+def test_manual_runner_refuses_duplicate_pipeline_dispatches():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    assert "cancel-in-progress: false" in workflow
-    start = runner.index("async function dispatchCandidateInventory")
-    end = runner.index("// Persistent idempotency checkpoint", start)
-    dispatch = runner[start:end]
-    assert "activeFingerprint !== currentFingerprint" in dispatch
-    assert "datascrip-candidate-inventory-hardened.yml" in dispatch
-    assert "inventory_utils.py" in dispatch
-
-
-def test_runner_does_not_silently_leave_stale_candidate_run_active():
-    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    loop = runner[runner.index('for (const [stage, file]'):runner.index('core.notice("All configured stages')]
-    assert 'if (stage === "inventory")' in loop
-    assert "await dispatchCandidateInventory()" in loop
-
-
+    assert 'const activeStatuses = new Set(["queued", "pending", "in_progress", "waiting", "requested"])' in runner
+    assert "workflowIds" in runner
+    assert "if (active)" in runner
+    assert "no duplicate dispatch" in runner
 
 def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     workflow = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
@@ -147,9 +133,8 @@ def test_autonomous_runner_requires_explicit_manual_confirmation():
     assert "manual_confirmation:" in runner
     assert "if: inputs.manual_confirmation == 'yes'" in runner
     assert "if: always() && inputs.manual_confirmation == 'yes'" in runner
-    assert "async function sourceFingerprint(ref)" in runner
-    assert "findIncrementalArtifact(sourceKey)" in runner
-
+    assert 'workflow_id: "python-tests.yml"' in runner
+    assert "async function sourceFingerprint(ref)" not in runner
 
 def test_pipeline_stages_require_exact_upstream_run_attestations():
     source_cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")

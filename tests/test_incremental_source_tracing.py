@@ -402,3 +402,110 @@ def test_reusable_zip_selection_excludes_candidates_being_retraced():
         ],
     )
     assert set(worker_selection) == {"Codeunit 1"}
+
+
+def _source_revision_manifest():
+    return {
+        "semantic_fingerprint_contract_version": 2,
+        "semantic_fingerprint": "e" * 64,
+        "global_analysis_fingerprint": "c" * 64,
+        "analysis_fingerprint": "d" * 64,
+        "source_commit_sha": "a" * 40,
+        "dependency_snapshot": {
+            "schema_version": 2,
+            "candidate_id": "Codeunit 1",
+            "objects": ["Codeunit 1"],
+            "call_edges": [],
+            "source_labels": {"Codeunit 1": ["root.al"]},
+            "coverage": {
+                "schema_version": 1,
+                "source_resolution_complete": True,
+                "static_call_graph_complete": True,
+            },
+        },
+    }
+
+
+def test_cross_revision_proof_accepts_only_unchanged_candidate_dependencies(monkeypatch):
+    import validate_reusable_manifests as validator
+
+    previous = {"root.al": "1" * 64, "unrelated.al": "2" * 64}
+    current = {"root.al": "1" * 64, "unrelated.al": "3" * 64}
+    monkeypatch.setattr(
+        validator, "_source_hashes_for_commit",
+        lambda commit_sha, cache: previous,
+    )
+    proof = validator._cross_revision_proof(
+        _source_revision_manifest(),
+        "Codeunit 1",
+        "b" * 40,
+        current,
+        {},
+        "e" * 64,
+    )
+    assert proof["proof"] == "unchanged_candidate_source_dependencies"
+    assert proof["changed_source_labels"] == ["unrelated.al"]
+    assert proof["previous_source_commit_sha"] == "a" * 40
+    assert proof["current_source_commit_sha"] == "b" * 40
+
+
+def test_cross_revision_proof_rejects_changed_dependency_and_semantic_mismatch(monkeypatch):
+    import pytest
+    import validate_reusable_manifests as validator
+
+    previous = {"root.al": "1" * 64}
+    monkeypatch.setattr(
+        validator, "_source_hashes_for_commit",
+        lambda commit_sha, cache: previous,
+    )
+    manifest = _source_revision_manifest()
+    with pytest.raises(ValueError, match="dependencies changed"):
+        validator._cross_revision_proof(
+            manifest, "Codeunit 1", "b" * 40,
+            {"root.al": "9" * 64}, {}, "e" * 64,
+        )
+
+    with pytest.raises(ValueError, match="semantic fingerprint"):
+        validator._cross_revision_proof(
+            manifest, "Codeunit 1", "b" * 40,
+            previous, {}, "f" * 64,
+        )
+
+
+def test_cross_revision_proof_rejects_source_member_additions_and_deletions(monkeypatch):
+    import pytest
+    import validate_reusable_manifests as validator
+
+    previous = {"root.al": "1" * 64}
+    monkeypatch.setattr(
+        validator, "_source_hashes_for_commit",
+        lambda commit_sha, cache: previous,
+    )
+    manifest = _source_revision_manifest()
+
+    with pytest.raises(ValueError, match="additions/deletions"):
+        validator._cross_revision_proof(
+            manifest, "Codeunit 1", "b" * 40,
+            {"root.al": "1" * 64, "new.al": "2" * 64}, {}, "e" * 64,
+        )
+    with pytest.raises(ValueError, match="additions/deletions"):
+        validator._cross_revision_proof(
+            manifest, "Codeunit 1", "b" * 40,
+            {}, {}, "e" * 64,
+        )
+
+
+def test_cross_revision_proof_rejects_same_source_revision(monkeypatch):
+    import pytest
+    import validate_reusable_manifests as validator
+
+    previous = {"root.al": "1" * 64}
+    monkeypatch.setattr(
+        validator, "_source_hashes_for_commit",
+        lambda commit_sha, cache: previous,
+    )
+    with pytest.raises(ValueError, match="different source revision"):
+        validator._cross_revision_proof(
+            _source_revision_manifest(), "Codeunit 1", "a" * 40,
+            previous, {}, "e" * 64,
+        )

@@ -436,8 +436,10 @@ jobs:
       - name: Dispatch Extended Validation after successful Incremental Analysis
         if: success() && github.ref == 'refs/heads/datascrip'
         uses: actions/github-script@v9
+        env:
+          EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: '${{ inputs.expected_commit_sha }}' } });
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: process.env.EXPECTED_COMMIT_SHA } });
             core.notice('Incremental Analysis succeeded; dispatched Extended Entry-point Runtime Validation.');
 

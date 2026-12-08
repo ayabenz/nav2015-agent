@@ -41,7 +41,7 @@ def test_autonomous_runner_matches_legacy_compatible_global_fingerprint():
     assert 'path !== "src/nav_ai/analysis/incremental.py");' in function
 
 
-def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
+def test_candidate_fingerprint_covers_result_producing_code_and_dependencies():
     fingerprint = Path("scripts/workflows/inventory_utils.py").read_text(encoding="utf-8")
     start = fingerprint.index("def compute_analysis_fingerprint")
     end = fingerprint.index("def compute_execution_fingerprint", start)
@@ -49,23 +49,29 @@ def test_candidate_fingerprint_excludes_execution_and_orchestration_files():
     assert '"candidate_analyzer_code": code_hashes' in function
     assert 'sorted((root / "src/nav_ai/analysis").glob("*.py"))' in function
     assert '"src/nav_ai/analysis/incremental.py"' in function
-    assert 'rglob("*.py")' not in function
-    assert "run_candidate_inventory_shard.py" not in function
-    assert "datascrip-candidate-inventory-hardened.yml" not in function
+    for path in (
+        "pyproject.toml",
+        ".github/actions/restore-nav-source-object-cache/action.yml",
+        "scripts/tests/nav_source_object_cache.py",
+        "scripts/run_candidate_inventory_shard.py",
+        "scripts/apply_trace_instrumentation.py",
+        "scripts/workflows/inventory_utils.py",
+    ):
+        assert path in function
     assert "def compute_execution_fingerprint(config: dict)" in fingerprint
 
 
 def test_new_candidate_manifests_record_contract_and_execution_identity():
     worker = Path("scripts/run_candidate_inventory_shard.py").read_text(encoding="utf-8")
-    assert '"fingerprint_contract_version": 2' in worker
+    assert '"fingerprint_contract_version": 3' in worker
     assert '"execution_fingerprint": execution_fingerprint' in worker
 
 
-def test_legacy_candidate_artifacts_are_accepted_only_with_matching_global_identity():
+def test_reusable_candidate_artifacts_require_exact_current_fingerprint_contract():
     validator = Path("scripts/workflows/validate_reusable_manifests.py").read_text(encoding="utf-8")
-    assert 'manifest.get("fingerprint_contract_version") == 2' in validator
-    assert "LEGACY-COMPAT" in validator
-    assert 'manifest.get("global_analysis_fingerprint") != fingerprint' in validator
+    assert 'manifest.get("fingerprint_contract_version") != 3' in validator
+    assert 'manifest.get("analysis_fingerprint") != analysis_fingerprint' in validator
+    assert "LEGACY-COMPAT" not in validator
 
 
 def test_incremental_planner_does_not_change_published_global_fingerprint():
@@ -218,8 +224,9 @@ def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
 def test_extended_validation_cache_includes_original_archive_and_attestation():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert 'original_hash="$(sha256sum data/input/original/original.zip' in workflow
-    assert "extended-entrypoints-v6-six-worker-" in workflow
+    assert "extended-entrypoints-v7-six-worker-" in workflow
     assert "cache_hash=" in workflow
+    assert "source_object_hash=" in workflow
     assert "validation-attestation.json" in workflow
     assert "source_commit_sha" in workflow
     assert "analyzer_fingerprint" in workflow
@@ -276,13 +283,60 @@ def test_global_and_candidate_artifacts_are_checksum_verified():
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "evidence_files = attestation.get" in global_analysis
     assert "hashlib.sha256(evidence_file.read_bytes())" in global_analysis
-    assert '"schema_version": 2' in global_analysis
+    assert '"schema_version": 3' in global_analysis
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
     assert "hashlib.sha256(artifact_file.read_bytes())" in candidate
-    assert "manifest.get('schema_version') != 2" in candidate
+    assert "manifest.get('schema_version') != 3" in candidate
+    assert "EXPECTED_ANALYZER_FINGERPRINT" in candidate
+    assert "EXPECTED_SOURCE_OBJECT_FINGERPRINT" in candidate
     assert "comparison.data.status === 'diverged'" in candidate
 
 
 def test_extended_validation_evidence_retention_matches_global_analysis():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert "retention-days: 90" in workflow
+
+
+def test_source_object_cache_key_tracks_extractor_and_parser_implementation():
+    action = Path(".github/actions/restore-nav-source-object-cache/action.yml").read_text(encoding="utf-8")
+    verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
+    assert "nav-source-objects-v4-$SHA256-$BUILDER_FINGERPRINT" in action
+    assert "calculate_source_object_fingerprint" in verifier
+    assert "scripts/tests/nav_source_object_cache.py" in verifier
+    assert "src/nav_ai/analysis/parser.py" in verifier
+
+
+def test_global_analysis_cache_key_tracks_analyzer_and_source_object_builder():
+    workflow = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    assert "nav-datascrip-global-analysis-v2-" in workflow
+    assert "steps.fingerprint.outputs.analyzer_fingerprint" in workflow
+    assert "steps.fingerprint.outputs.source_object_fingerprint" in workflow
+    assert '"source_object_builder_fingerprint"' in workflow
+
+
+def test_global_analysis_and_candidate_inventory_are_mutually_exclusive():
+    global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    group = "nav-datascrip-analysis-inventory-datascrip"
+    assert f"group: {group}" in global_analysis
+    assert f"group: {group}" in candidate
+    assert "competing Global Analysis run is queued or running" in candidate
+    assert "GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}" in candidate
+
+
+def test_candidate_merge_rejects_wrong_analysis_fingerprint_and_old_contract():
+    merge = Path("scripts/workflows/merge_candidate_results.py").read_text(encoding="utf-8")
+    assert 'metadata.get("fingerprint_contract_version") != 3' in merge
+    assert 'metadata.get("analysis_fingerprint") != analysis_fp' in merge
+    assert "Missing candidate metadata required by fingerprint contract v3" in merge
+
+
+def test_dispatch_inputs_are_passed_through_environment_not_javascript_interpolation():
+    extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}" in extended
+    assert "expected_commit_sha: process.env.EXPECTED_COMMIT_SHA" in extended
+    assert "expected_commit_sha: process.env.EXPECTED_COMMIT_SHA" in incremental
+    assert "Number(process.env.GLOBAL_ANALYSIS_RUN_ID)" in candidate
+    assert "Number('${{ inputs.global_analysis_run_id }}')" not in candidate

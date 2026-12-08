@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nav-datascrip-global-analysis-datascrip
+  group: nav-datascrip-analysis-inventory-datascrip
   cancel-in-progress: false
 
 jobs:
@@ -95,11 +95,14 @@ jobs:
           FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
           SOURCE_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source)"
           ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
+          SOURCE_OBJECT_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "source_fingerprint=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "analyzer_fingerprint=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "source_object_fingerprint=$SOURCE_OBJECT_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
           echo "Incremental source fingerprint: $SOURCE_FINGERPRINT"
+          echo "Source-object builder fingerprint: $SOURCE_OBJECT_FINGERPRINT"
       - name: Verify Extended Validation attestation for pinned source and analyzer
         env:
           EXPECTED_SOURCE_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
@@ -223,7 +226,7 @@ jobs:
             global-analysis/call_graph_index.json
             global-analysis/global_analysis_summary.json
             global-analysis/candidate_catalog.json
-          key: nav-datascrip-global-analysis-${{ steps.fingerprint.outputs.fingerprint }}
+          key: nav-datascrip-global-analysis-v2-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer_fingerprint }}-${{ steps.fingerprint.outputs.source_object_fingerprint }}
 
       - name: Restore or build verified NAV source-object cache
         if: steps.global_cache.outputs.cache-hit != 'true'
@@ -290,6 +293,7 @@ jobs:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
           VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
+          SOURCE_OBJECT_BUILDER_FINGERPRINT: ${{ steps.fingerprint.outputs.source_object_fingerprint }}
         run: |
           python - <<'PY'
           import hashlib, json, os, subprocess
@@ -308,12 +312,13 @@ jobs:
           files = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in required}
           summary = json.loads((root / "global_analysis_summary.json").read_text())
           manifest = {
-              "schema_version": 2, "company": "datascrip",
+              "schema_version": 3, "company": "datascrip",
               "source_sha": subprocess.check_output(["git", "rev-parse", "HEAD:data/input/datascrip/datascrip.zip"], text=True).strip(),
               "source_commit_sha": os.environ["SOURCE_SHA"],
               "validation_run_id": int(os.environ["VALIDATION_RUN_ID"]),
               "source_fingerprint": calculate_source_fingerprint(),
               "analyzer_fingerprint": calculate_analyzer_fingerprint(),
+              "source_object_builder_fingerprint": os.environ["SOURCE_OBJECT_BUILDER_FINGERPRINT"],
               "global_analysis_fingerprint": os.environ["SOURCE_FINGERPRINT"],
               "analysis_config": {"candidate_catalog": "all", "min_similarity": 0.25, "max_depth": 2, "max_nodes": 500, "max_interprocedural_depth": 1, "analyze_conditions": True, "include_standard": False},
               "summary": summary, "files": files, "complete": True

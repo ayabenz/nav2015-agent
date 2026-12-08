@@ -28,7 +28,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: datascrip-candidate-inventory
+  group: nav-datascrip-analysis-inventory-datascrip
   cancel-in-progress: false
 
 jobs:
@@ -51,9 +51,11 @@ jobs:
 
       - name: Require successful Global Analysis run ID before any inventory work
         uses: actions/github-script@v9
+        env:
+          GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}
         with:
           script: |
-            const runId = Number('${{ inputs.global_analysis_run_id }}');
+            const runId = Number(process.env.GLOBAL_ANALYSIS_RUN_ID);
             if (!Number.isSafeInteger(runId) || runId <= 0) throw new Error('A valid Global Analysis run ID is mandatory; manual bypass is disabled.');
             const deadline = Date.now() + 12 * 60 * 1000;
             let run;
@@ -64,7 +66,15 @@ jobs:
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
             if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml' || run.head_branch !== 'datascrip') throw new Error('Candidate Inventory requires successful Global Analysis completion on datascrip.');
-            core.notice('Verified successful Global Analysis run ' + run.id + '.');
+            const globalRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'datascrip-global-analysis.yml', branch: 'datascrip', per_page: 100
+            });
+            const competing = globalRuns.find(item =>
+              item.id !== runId && ['queued', 'in_progress', 'waiting', 'requested'].includes(item.status)
+            );
+            if (competing) throw new Error('Candidate Inventory is blocked while another Global Analysis run is queued or running: #' + competing.id + ' (' + competing.status + ').');
+            core.notice('Verified successful Global Analysis run ' + run.id + '; no competing Global Analysis run is queued or active.');
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6
         with:
@@ -73,11 +83,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nav-artifacts-v1-
 
-      - name: Compute expected Global Analysis fingerprint
+      - name: Compute expected Global Analysis and runtime fingerprints
         id: expected
         run: |
           FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
+          ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
+          SOURCE_OBJECT_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "analyzer_fingerprint=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "source_object_fingerprint=$SOURCE_OBJECT_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Expected Global Analysis fingerprint: $FINGERPRINT"
 
       - name: Discover successful Global Analysis run matching the exact current fingerprint
@@ -144,6 +158,8 @@ jobs:
         id: global-provenance
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.expected.outputs.analyzer_fingerprint }}
+          EXPECTED_SOURCE_OBJECT_FINGERPRINT: ${{ steps.expected.outputs.source_object_fingerprint }}
         run: |
           python - <<'PY'
           import hashlib, json, os, re
@@ -151,8 +167,12 @@ jobs:
           manifest = json.loads(Path('global-analysis/manifest.json').read_text(encoding='utf-8'))
           source_commit = manifest.get('source_commit_sha', '')
           validation_run_id = manifest.get('validation_run_id')
-          if manifest.get('schema_version') != 2:
+          if manifest.get('schema_version') != 3:
               raise SystemExit('Global Analysis manifest schema version is unsupported.')
+          if manifest.get('analyzer_fingerprint') != os.environ['EXPECTED_ANALYZER_FINGERPRINT']:
+              raise SystemExit('Global Analysis analyzer fingerprint does not match the current runtime.')
+          if manifest.get('source_object_builder_fingerprint') != os.environ['EXPECTED_SOURCE_OBJECT_FINGERPRINT']:
+              raise SystemExit('Global Analysis source-object builder fingerprint does not match the current extractor.')
           if not re.fullmatch(r'[0-9a-f]{40}', source_commit):
               raise SystemExit('Global Analysis manifest has no valid pinned source commit SHA.')
           if not isinstance(validation_run_id, int) or validation_run_id <= 0:

@@ -379,3 +379,26 @@ def test_cross_revision_proof_accepts_only_unaffected_complete_snapshots(monkeyp
             {},
             "semantic-v2",
         )
+
+
+def test_reusable_zip_selection_excludes_candidates_being_retraced():
+    from download_reusable_zips import select_reusable_records
+
+    records = {
+        "Codeunit 1": {"result_artifact_id": 1},
+        "Codeunit 2": {"result_artifact_id": 2},
+        "Codeunit 3": {"result_artifact_id": 3},
+    }
+    aggregate_selection = select_reusable_records(
+        records, pending_candidate_ids={"Codeunit 2"}
+    )
+    assert set(aggregate_selection) == {"Codeunit 1", "Codeunit 3"}
+
+    worker_selection = select_reusable_records(
+        records,
+        shard_candidates=[
+            {"candidate_id": "Codeunit 1", "resume_checkpoint": True},
+            {"candidate_id": "Codeunit 2", "resume_checkpoint": False},
+        ],
+    )
+    assert set(worker_selection) == {"Codeunit 1"}

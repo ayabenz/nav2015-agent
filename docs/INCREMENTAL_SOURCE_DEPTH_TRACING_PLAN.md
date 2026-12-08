@@ -590,3 +590,26 @@ Batas aman tahap ini:
 - Belum menjalankan pytest atau workflow GitHub Actions pada tahap ini. File test sudah ditambahkan, tetapi statusnya belum terverifikasi lewat eksekusi.
 
 Status: **Tahap 1 — helper additive dan test awal ditambahkan; integrasi consumer serta verifikasi runtime masih tertunda.**
+
+
+## 15. Integrasi transisi fingerprint dan metadata artifact
+
+Perubahan:
+- `d161b3c` dan `e47ea81`: legacy fingerprint direproduksi dari seluruh file input pada commit baseline `b6801976db50092b5548ca308b5fa12d99509928`, bukan dari file yang sedang berubah. Jika commit baseline tidak tersedia, fungsi gagal tertutup.
+- `43ace24`: worker menulis `semantic_fingerprint`, versi kontraknya, dan `run_policy` ke `candidate_metadata.json` serta candidate manifest. Field legacy `analysis_fingerprint` dan versi kontrak lama tetap dipertahankan.
+- `1e86fae`: reusable manifest validator membandingkan fingerprint lama dengan hasil rekonstruksi historis. Jika manifest memiliki semantic fingerprint, nilainya juga harus cocok. Manifest lama tanpa field semantic ditandai `legacy_completed_only=true` pada validated index.
+- `f6d435f`: planner memakai legacy fingerprint untuk mempertahankan kompatibilitas registry dan mengeluarkan semantic fingerprint sebagai output terpisah.
+- Perbaikan newline/syntax dan test: `0d804c3`, `0b69f01`, `b356cd9`, `2339ea9`.
+
+Batas kompatibilitas:
+- Legacy artifact dapat dipakai sebagai hasil completed pada kontrak lama jika semua pemeriksaan validator yang ada lolos.
+- Legacy artifact tidak dianggap memiliki BFS checkpoint dan tidak boleh dipakai untuk resume depth.
+- Artifact baru menyimpan semantic identity dan run policy, tetapi worker masih menjalankan depth 2/node budget 500. Resume frontier belum diimplementasikan.
+- Planner belum menggunakan semantic fingerprint untuk menganggap hasil berbeda analyzer kompatibel; legacy fingerprint tetap menjadi gating hasil completed selama transisi.
+
+Verifikasi:
+- File test diperbarui untuk memeriksa determinisme fingerprint legacy dan validasi run policy.
+- **Belum menjalankan pytest atau GitHub Actions**; hasil runtime belum terverifikasi.
+- Perlu verifikasi bahwa workflow checkout menyediakan commit baseline melalui Git history. Workflow checkout saat ini memakai `fetch-depth: 0` pada tahap persiapan; jika checkout lain menjalankan helper ini, persyaratan history harus dipenuhi juga.
+
+Status: **Tahap 1 — transisi metadata dan validasi legacy diimplementasikan secara additive; verifikasi runtime dan pengaktifan semantic fingerprint sebagai gating belum selesai.**

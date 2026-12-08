@@ -53,3 +53,7 @@
 - CI 48137961444 success: inventory evidence fix focused checks.
 - 1b18ba8d, cf3cbfdd, 820a41f4: table metadata source dependencies included in trace, inventory and snapshot; coverage schema 3 rejects missing table metadata coverage.
 - 855399c4: table change invalidation regression. CI 48138225689 pending. Graph table usage coverage and real artifact integration still require validation.
+
+- CI 48138225689 success: table metadata coverage regression.
+- d6b9ff96: include table_usage dependencies; reject unknown labels, parse failures and absent metadata coverage.
+- afd0a0c2: graph-only missing table metadata regression. CI not yet listed pending. Actual artifact integration and cache JSON type safety remain open.

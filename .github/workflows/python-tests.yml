@@ -95,7 +95,7 @@ jobs:
                   );
                   if (analysisInputs.length === 0) {
                     core.notice(
-                      'NAV Agent Tests passed. No NAV analysis inputs changed; skipping Source Object Cache, Incremental Analysis, Extended Validation, Global Analysis, and Hardened.'
+                      'NAV Test passed; no NAV analysis inputs changed. Skipping Source Object Cache, Incremental Analysis, Extended Validation, Global Analysis, and Hardened.'
                     );
                     core.setOutput('pipeline_skipped', 'true');
                     return;

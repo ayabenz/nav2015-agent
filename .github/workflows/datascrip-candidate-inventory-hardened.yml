@@ -71,7 +71,7 @@ jobs:
               workflow_id: 'datascrip-global-analysis.yml', branch: 'datascrip', per_page: 100
             });
             const competing = globalRuns.find(item =>
-              item.id !== runId && item.status === 'in_progress'
+              item.id !== runId && ['queued', 'in_progress', 'waiting', 'pending'].includes(item.status)
             );
             if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is already in progress: #' + competing.id + '.');
             core.notice('Verified successful Global Analysis run ' + run.id + '; no competing Global Analysis run is queued or active.');
@@ -209,7 +209,7 @@ jobs:
             }
             const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId });
             const validated = response.data;
-            if (validated.status !== 'completed' || validated.conclusion !== 'success' || validated.head_branch !== 'datascrip' || validated.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            if (validated.status !== 'completed' || validated.conclusion !== 'success' || validated.head_branch !== 'datascrip' || validated.path !== '.github/workflows/nav-extended-entrypoint-validation.yml' || validated.head_sha !== expectedSha) {
               throw new Error('Global Analysis references an unsuccessful or unrelated Extended Validation run.');
             }
             const validationArtifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId, per_page: 100 });

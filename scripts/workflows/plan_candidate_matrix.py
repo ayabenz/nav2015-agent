@@ -70,7 +70,7 @@ def main() -> None:
     requested_ids = []
     if requested_raw:
         requested_ids = list(
-            dict.fromkeys(item for item in re.split(r"[,;\s]+", requested_raw) if item)
+            dict.fromkeys(item.strip() for item in re.split(r"[,;\n]+", requested_raw) if item.strip())
         )
         catalog_by_id = {str(item["object"]): i for i, item in enumerate(candidates)}
         unknown = [item for item in requested_ids if item not in catalog_by_id]
@@ -172,8 +172,8 @@ def main() -> None:
                 "resume_checkpoint": resume_checkpoint,
             })
             continue
-        if reusable and not retry and candidate_id not in validated_artifact_ids:
-            continue
+        # Registry reports alone do not establish depth coverage or checkpoint integrity.
+        # Without a validated artifact, schedule a fresh trace.
         pending.append({
             "index": index,
             "candidate_id": candidate_id,

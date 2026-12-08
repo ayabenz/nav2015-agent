@@ -1,6 +1,6 @@
 name: Incremental tracing checks
 
-# Validates the incremental tracing contract independently of the full inventory workflow.
+# Validates the incremental tracing contract independently of the full inventory workflow, including dependency snapshot contracts.
 
 on:
   pull_request:

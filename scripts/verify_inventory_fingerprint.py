@@ -17,13 +17,19 @@ SOURCE_OBJECT_PATHS = (
     "src/nav_ai/analysis/clean.py",
 )
 CONFIG = "datascrip|catalog=all|min_similarity=0.25|max_depth=2|max_nodes=500|max_interprocedural_depth=1|analyze_conditions=true|include_standard=false|schema=1"
+FINGERPRINT_CONTRACT_VERSION = 2
+VALIDATION_CONFIG = "extended-entrypoints|six-workers|codeunit-9180-audit|procedure-index-validation|schema=1"
+VALIDATION_PATHS = (
+    "scripts/extended_entrypoint_validation_report.py",
+    "scripts/validate_extended_entrypoints.py",
+    "scripts/audit_codeunit_9180.py",
+    ".github/workflows/nav-extended-entrypoint-validation.yml",
+)
 NON_ANALYZER_MODULES = {"src/nav_ai/analysis/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/agent_contract.py", "src/nav_ai/mcp_server.py", "src/nav_ai/candidate_results.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py", "src/nav_ai/grounded_response.py", "src/nav_ai/openai_compatible.py", "src/nav_ai/agent_tools.py", "src/nav_ai/agents/__init__.py", "src/nav_ai/agents/base.py", "src/nav_ai/agents/code_intelligence.py", "src/nav_ai/agents/debugging.py", "src/nav_ai/core/__init__.py", "src/nav_ai/core/registry.py", "src/nav_ai/core/multi_agent.py"}
 
 # Global Analysis identity includes its executable entrypoint and configuration.
 # A change to this contract intentionally invalidates old Global Analysis artifacts.
 GLOBAL_OPERATIONAL_PATHS = (
-    "scripts/verify_inventory_fingerprint.py",
-    ".github/workflows/datascrip-global-analysis.yml",
     "pyproject.toml",
 )
 
@@ -62,11 +68,17 @@ def calculate_analyzer_fingerprint() -> str:
         if path.startswith("src/nav_ai/analysis/") and path.endswith(".py")
         and path not in NON_ANALYZER_MODULES
     ]
-    paths.extend(("pyproject.toml", ".github/workflows/nav-incremental-analysis.yml"))
+    paths.append("pyproject.toml")
     entries = [f"{path}:{_blob(path)}" for path in paths]
     return hashlib.sha256(
         ("|".join(sorted(entries)) + "|" + CONFIG).encode("utf-8")
     ).hexdigest()
+
+
+def calculate_validation_fingerprint() -> str:
+    entries = [path + ":" + _blob(path) for path in VALIDATION_PATHS]
+    payload = "|".join(sorted(entries)) + "|" + VALIDATION_CONFIG + "|contract=" + str(FINGERPRINT_CONTRACT_VERSION)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def calculate_fingerprint() -> str:
@@ -80,20 +92,21 @@ def calculate_fingerprint() -> str:
     ]
     entries = [f"{path}:{_blob(path)}" for path in paths]
     entries += [f"{path}:{_blob(path)}" for path in GLOBAL_OPERATIONAL_PATHS]
-    payload = "|".join(sorted(entries)) + "|" + CONFIG
+    payload = "|".join(sorted(entries)) + "|" + CONFIG + "|fingerprint-contract=" + str(FINGERPRINT_CONTRACT_VERSION)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--expected")
-    parser.add_argument("--kind", choices=("global", "source", "analyzer", "source-object"), default="global")
+    parser.add_argument("--kind", choices=("global", "source", "analyzer", "source-object", "validation"), default="global")
     args = parser.parse_args()
     calculators = {
         "global": calculate_fingerprint,
         "source": calculate_source_fingerprint,
         "analyzer": calculate_analyzer_fingerprint,
         "source-object": calculate_source_object_fingerprint,
+        "validation": calculate_validation_fingerprint,
     }
     actual = calculators[args.kind]()
     if args.expected and actual != args.expected:

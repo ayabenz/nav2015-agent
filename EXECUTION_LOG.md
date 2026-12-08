@@ -39,3 +39,6 @@
 
 - CI 48136668667: success; source body invalidation regression passed.
 - 753aed4a: added two-hop VAR/filter propagation regression using persisted local cache and fresh-result equality. CI 48137068965 pending verification.
+
+- CI 48137068965 failed: 24 passed, 1 failed due to fixture ModuleNotFoundError before propagation assertions.
+- b13e0508: load fixture via runpy with explicit file path; retry CI not yet listed.

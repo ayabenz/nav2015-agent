@@ -1,0 +1,158 @@
+# Warehouse / WMS Process Reconstruction
+
+## 1. Scope and provenance
+
+This reconstruction uses candidate-result artifacts from Hardened run **#121** (run ID `48084430494`). The inspected candidates are:
+
+- Codeunit 5752 — **Get Source Doc. Outbound**
+- Codeunit 7313 — **Create Put-away**
+- Codeunit 7307 — **Whse.-Activity-Register**
+- Codeunit 90 — **Purch.-Post** (including the depth-2 warehouse receipt/shipment posting callees)
+
+All four artifacts carry the same provenance fingerprints:
+
+- Global Analysis fingerprint: `3d940f0853d402390dba00080f81239f5c859c1503a61e92a98fcbdc81159019`
+- Analysis fingerprint: `f226e2ea6197a2610aa65703d8d7655e305a8be66393b32a19c16bf99a5395ea`
+- Execution fingerprint: `3bfdc84b6627769581c016a0ec1ac8d73f2c4e76ba93bc43fb5843248468cbd4`
+- Source fingerprint: `92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754`
+
+This is static source/dependency evidence. It does not prove runtime execution, actual document state, physical warehouse movement, or that a particular branch was taken.
+
+## 2. Executive model
+
+The source shows two connected but distinct warehouse lifecycles:
+
+1. **Outbound / sales**: released Sales Order lines can produce an outbound Warehouse Shipment request; releasing the warehouse shipment path can create a pick request. Warehouse activity registration records the handled quantities and updates the linked source document / shipment state. Sales posting later creates the posted shipment documents.
+2. **Inbound / purchase**: Purchase posting creates posted warehouse receipt documents and updates warehouse documents. A separate Create Put-away routine consumes posted receipt lines and creates warehouse activity lines for put-away. The inspected call graph does not prove that every purchase receipt automatically invokes Create Put-away; that depends on location setup and the user/process path.
+
+The architecture therefore has at least three separate states that should not be collapsed into one “WMS transaction”: source document release/request, warehouse activity execution/registration, and financial/item posting.
+
+## 3. Outbound flow — Sales Order to warehouse shipment and pick
+
+### 3.1 Create outbound Warehouse Shipment request
+
+Codeunit 5752 `CreateFromSalesOrder` is a changed procedure. Its source call graph shows it calling:
+
+- Codeunit 50107 `BlockStocktakeSalesHeader`
+- Codeunit 5752 `CheckSalesHeader`
+- Codeunit 5752 `GetRequireShipRqst`
+- Codeunit 5752 `OpenWarehouseShipmentPage`
+
+The procedure checks for a warehouse shipment conflict and raises an error when `WhseShpmntConflict("Document Type","No.","Shipping Advice")` is true (source evidence: `Codeunit5752.txt:88`). It then filters Warehouse Request to Outbound, source type Sales Line, the Sales Order document subtype and source document number, and Released status (lines 90–94). The trace also shows conditional modifications to the Sales Header and Warehouse Shipment Header (lines 102 and 111).
+
+This establishes that the outbound request is linked back to the released Sales Order lines; it is not simply a free-standing warehouse document.
+
+### 3.2 Release and create pick request
+
+The same Codeunit 5752 trace contains this call chain:
+
+```
+Codeunit 5752.OpenWarehouseShipmentPage
+  -> Codeunit 7310.Release
+       -> Codeunit 7310.CreateWhsePickRqst
+```
+
+Codeunit 7310.Release also calls Table 901 `CalcQtyToPickBase` and Table 904 `AsmExistsForWhseShptLine`. This supports a pick-request creation stage and quantity/assembly checks, but the inspected artifact does not include a complete Codeunit 7310 body. Do not infer the exact UI steps or all pick-generation rules from this edge alone.
+
+### 3.3 Register warehouse activity
+
+Codeunit 7307 is **Whse.-Activity-Register**. Its trace covers 115 procedures and 157 call edges; traversal is not truncated and there are zero unresolved call targets in this candidate trace.
+
+Its `Code` procedure (source lines 73–197) filters Warehouse Activity Line (Table 5767) by activity type, activity number and non-zero Qty. to Handle (lines 80–83). It errors if no eligible line is found (line 85). The call graph then shows it invoking:
+
+- `CheckLines`
+- `CheckWhseItemTrkgLine`
+- `CreateRegActivHeader` and `CreateRegActivLine`
+- `RegisterWhseJnlLine`
+- `UpdateWhseDocHeader`
+- `UpdateWhseSourceDocLine`
+- `DeleteBinContent`
+- item-tracking synchronization through Codeunit 6500
+
+The source-level effects include writes to Warehouse Activity Line and registered activity records. The registration logic updates different source families through dedicated procedures, including:
+- `UpdateWhseShptLine` for Warehouse Shipment Line (Table 7321)
+- `UpdateWhseIntPickLine` for Warehouse Internal Pick Line (Table 7334)
+- `UpdateWhseIntPutAwayLine` for Warehouse Internal Put-away Line (Table 7332)
+- `UpdatePostedWhseRcptLine` for Posted Whse. Receipt Line (Table 7319)
+- `UpdateProdCompLine` / `UpdateAssemblyLine` for production and assembly sources
+
+This is important: registration is not only a status change on the activity header. It reconciles registered quantities and source-document line state, and handles item tracking and bin-content effects.
+
+### 3.4 Posted shipment is a separate posting stage
+
+The prior Sales-Post reconstruction showed Codeunit 80 invoking Codeunit 5763 for posted warehouse shipment header/line creation and document updates. The current Purchase-Post trace also exposes Codeunit 5763 procedures, but does not establish a single universal caller for every sales shipment scenario.
+
+For the Sales Order path already traced, warehouse activity registration should therefore be distinguished from Sales-Post: registering the pick does not itself prove that the Sales Shipment / Sales Invoice has been posted.
+
+## 4. Inbound flow — Purchase receipt and put-away
+
+### 4.1 Warehouse requirement is location-dependent
+
+In the Codeunit 90 (Purch.-Post) trace, the call chain includes Codeunit 5772 `Release` -> `CreateWhseRqst`. The latter uses this condition (source: `Codeunit5772.txt:116`):
+
+- Outbound: `Location.RequireShipment` or `Location.RequirePicking`
+- Inbound: `Location.RequireReceive` or `Location.RequirePutaway`
+
+When the condition applies, the source filters purchase lines by location and checks the Unit of Measure Code (line 119). This shows that the warehouse request path depends on Location configuration; not every purchase order necessarily follows the same warehouse process.
+
+### 4.2 Purchase posting creates posted receipt documents
+
+Codeunit 90 has direct call edges to:
+
+- Codeunit 5760 `CreatePostedRcptHeader`
+- Codeunit 5760 `CreatePostedRcptLine`
+- Codeunit 5760 `PostUpdateWhseDocuments`
+
+The Codeunit 5760 `Code` procedure validates the inbound Warehouse Request and its Released status (source: `Codeunit5760.txt:67–70`), obtains the warehouse receipt header and validates Posting Date and number-series requirements (lines 85–89), modifies the header, and contains COMMIT statements at lines 96 and 108.
+
+This confirms explicit transaction boundaries inside the receipt posting routine. The overall purchase posting should not be assumed to be one indivisible transaction.
+
+### 4.3 Datascrip custom Penerimaan Barang application
+
+A particularly important customization appears in Codeunit 5760 `PostUpdatePenerimaan`, reached from `PostUpdateWhseDocuments`. It is marked **ADDED**, not merely unchanged standard NAV logic.
+
+The procedure reads custom Tables 50032 and 50033. It filters the Penerimaan Barang Apply records by Warehouse Receipt No. and Warehouse Receipt Line No. (source: `Codeunit5760.txt:816–818`), locates the corresponding Penerimaan Barang Line, updates Qty. Applied and Qty. On Apply (lines 826–827), modifies the Penerimaan Barang Line (line 828), and modifies the Apply record (line 834).
+
+This is direct evidence that posted warehouse receipt processing is integrated with a separate Datascrip Penerimaan Barang application. The trace does not establish the full user-facing receiving workflow or all custom approval steps; those need separate analysis of the Penerimaan Barang pages and tables.
+
+### 4.4 Create Put-away from posted receipt lines
+
+Codeunit 7313 is **Create Put-away**. Its `Code` procedure:
+
+- Clears temporary Warehouse Activity Lines (source: `Codeunit7313.txt:78`)
+- Exits when Location is not Bin Mandatory (line 84)
+- For Directed Put-away and Pick locations, requires a put-away template and matching template lines (lines 93–100)
+- Uses bin content, warehouse class and location/bin selection logic to determine placement
+- Calls `CalcQtyToPutAway`, `FindBin`, `FindBinContent`, `MakeCrossDockPutAway` and `CreateNewWhseActivity`
+
+Its changed `CreateNewWhseActivity` procedure reads Posted Whse. Receipt Header (Table 7318) and writes Warehouse Activity Line (Table 5767). It validates Quantity and the Qty. per Unit of Measure for serial-tracked items, then inserts/modifies the activity line (source: `Codeunit7313.txt:264–265, 332, 345, 350, 354`).
+
+A custom receiving/bin branch is also visible: `AssignPlaceBinZone` checks `Location.IsBWReceive`, cross-dock information and `Location.IsBinBWReceiveOrShip` (source condition around `Codeunit7313.txt:370–372`). It excludes the configured receipt/shipment bins and the source receipt bin when filtering candidate bins. This is evidence of Datascrip-specific bin zoning behavior; it is not sufficient to infer the full meaning of the BW acronym or the operational policy behind it.
+
+The call graph confirms that Codeunit 7313 creates activity lines from posted receipt lines. It does **not** show Codeunit 90 directly calling Codeunit 7313 in the inspected trace, so automatic put-away invocation must not be assumed.
+
+## 5. Handheld / HH indicators
+
+Codeunit 7307 contains two added procedures: `setFromHH` and `SetAssigned`. `SetAssigned` modifies Warehouse Activity Header (Table 5766) at source line 1872. The trace also includes the `setFromHH` procedure and an edge from it into Codeunit 7307.Code.
+
+These are concrete indicators of a handheld-related extension around warehouse activity registration/assignment. However, the inspected artifacts do not include the complete handheld page/API entrypoint or the full body of `setFromHH`; therefore they do not establish the complete mobile scan sequence, authentication contract, device payload, or which user actions invoke it. Those need a separate trace starting from the actual handheld page/API objects and the custom tables they call.
+
+## 6. Evidence coverage and limitations
+
+| Candidate | Procedures | CALL edges | Truncated | Unresolved calls |
+|---|---:|---:|---|---:|
+| Codeunit 5752 — Get Source Doc. Outbound | 30 | 32 | No | 0 |
+| Codeunit 7313 — Create Put-away | 36 | 44 | No | 0 |
+| Codeunit 7307 — Whse.-Activity-Register | 115 | 157 | No | 0 |
+| Codeunit 90 — Purch.-Post | 319 | 437 | No | 0 |
+
+- The Codeunit 90 artifact includes some warehouse callees at depth 2; it is not a complete standalone trace of every Codeunit 5760 / 5763 branch.
+- A zero unresolved-call count applies only to each candidate's bounded trace, not to the entire NAV application.
+- Conditions are symbolic and not evaluated. A source branch being represented does not prove it ran.
+- The put-away routine is traced independently from purchase posting; an automatic end-to-end call between them is not established.
+- The handheld extension is only partially visible through Codeunit 7307.
+- No database snapshot, live NAV execution, scanner session, or physical inventory movement was tested.
+
+## 7. Next analysis targets
+
+To close the remaining WMS gaps, trace the actual handheld page/API entrypoint and the full custom receiving application around Tables 50032/50033; then trace Codeunit 7310 and the warehouse shipment/pick pages at greater depth. This will distinguish manual warehouse activity, handheld registration and automatic request generation without assuming they are one process.

@@ -143,6 +143,16 @@ def main() -> None:
                 or declared_semantic != semantic_fingerprint
             ):
                 raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")
+            dependency_snapshot = manifest.get("dependency_snapshot")
+            if dependency_snapshot is not None:
+                if (
+                    dependency_snapshot.get("schema_version") != 1
+                    or str(dependency_snapshot.get("candidate_id")) != candidate_id
+                    or not isinstance(dependency_snapshot.get("objects"), list)
+                    or not isinstance(dependency_snapshot.get("call_edges"), list)
+                    or not isinstance(dependency_snapshot.get("source_labels"), dict)
+                ):
+                    raise ValueError("invalid candidate dependency snapshot")
             if manifest.get("zip_artifact_name") != expected_zip:
                 raise ValueError("ZIP artifact name mismatch")
 
@@ -184,6 +194,7 @@ def main() -> None:
                 "checkpoint_file": manifest.get("checkpoint_file"),
                 "visited_node_count": manifest.get("visited_node_count"),
                 "run_policy": manifest.get("run_policy"),
+                "dependency_snapshot": dependency_snapshot,
             }
             print(
                 f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",

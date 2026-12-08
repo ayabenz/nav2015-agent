@@ -119,6 +119,19 @@ def test_manual_runner_refuses_duplicate_pipeline_dispatches():
     assert "if (active)" in runner
     assert "workflowIds" in runner
     assert "no duplicate dispatch" in runner
+def test_candidate_only_changes_dispatch_hardened_without_rebuilding_global_analysis():
+    tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
+    assert "const candidatePaths = new Set([" in tests
+    assert "candidateInputs = changedFiles.filter(path => candidatePaths.has(path))" in tests
+    assert "candidateInputs.length > 0 && analysisInputs.length === 0" in tests
+    assert "workflow_id: 'datascrip-candidate-inventory-hardened.yml'" in tests
+    assert "expectedArtifact = 'nav-datascrip-global-' + expectedFingerprint" in tests
+    candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
+    assert "only separately fingerprinted candidate-inventory code may have changed" in candidate
+    assert "scripts/workflows/inventory_utils.py" in candidate
+    assert "Non-candidate analysis inputs changed after Extended Validation" in candidate
+
+
 def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     workflow = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
     assert "workflow_dispatch:" in workflow

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import io
 import json
 import os
@@ -47,6 +48,10 @@ def _cross_revision_proof(
         or manifest.get("semantic_fingerprint") != semantic_fingerprint
     ):
         raise ValueError("candidate semantic fingerprint is incompatible")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("global_analysis_fingerprint") or "")):
+        raise ValueError("prior manifest has no valid Global Analysis fingerprint")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("analysis_fingerprint") or "")):
+        raise ValueError("prior manifest has no valid legacy analysis fingerprint")
     previous_source_sha = manifest.get("source_commit_sha")
     if not re.fullmatch(r"[0-9a-f]{40}", str(previous_source_sha or "")):
         raise ValueError("prior manifest has no trusted source commit SHA")
@@ -67,7 +72,7 @@ def _cross_revision_proof(
         )
     if str(snapshot.get("candidate_id")) != candidate_id:
         raise ValueError("dependency snapshot candidate identity mismatch")
-    snapshot_digest = __import__("hashlib").sha256(
+    snapshot_digest = hashlib.sha256(
         json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
     return {

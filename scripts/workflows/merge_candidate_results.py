@@ -5,7 +5,7 @@ import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from inventory_utils import slug
+from inventory_utils import compute_candidate_semantic_fingerprint, slug
 
 
 def _safe_member_name(name: str) -> str:
@@ -75,6 +75,7 @@ def _process_zip(
     analysis_fp: str,
     source_sha: str,
     run_id: str,
+    validated_artifacts: dict,
 ) -> str:
     try:
         with zipfile.ZipFile(zip_path) as archive:
@@ -90,7 +91,6 @@ def _process_zip(
             progress = _read_zip_json(
                 archive, names, "candidate_progress.json", zip_path
             )
-            _validate_candidate_fingerprints(inventory, progress, fingerprint, zip_path)
             candidates = inventory.get("mapping", {}).get("candidates", [])
             if (
                 len(candidates) != 1
@@ -113,14 +113,40 @@ def _process_zip(
                     raise SystemExit(
                         f"Candidate metadata identity mismatch: {zip_path}"
                     )
-                if metadata.get("global_analysis_fingerprint") != fingerprint:
-                    raise SystemExit(
-                        "Candidate artifact Global Analysis fingerprint mismatch: "
-                        f"{zip_path}"
+                candidate_proof_record = validated_artifacts.get(candidate_id, {})
+                source_proof = candidate_proof_record.get("source_compatibility_proof")
+                artifact_fingerprint = metadata.get("global_analysis_fingerprint")
+                if source_proof:
+                    if (
+                        source_proof.get("schema_version") != 1
+                        or source_proof.get("candidate_id") != candidate_id
+                        or source_proof.get("current_source_commit_sha") != source_sha
+                        or source_proof.get("previous_source_commit_sha") != metadata.get("source_commit_sha")
+                        or source_proof.get("previous_global_analysis_fingerprint") != artifact_fingerprint
+                        or source_proof.get("semantic_fingerprint") != compute_candidate_semantic_fingerprint()
+                        or metadata.get("semantic_fingerprint") != source_proof.get("semantic_fingerprint")
+                        or metadata.get("semantic_fingerprint_contract_version") != 2
+                        or metadata.get("analysis_fingerprint") != candidate_proof_record.get("legacy_analysis_fingerprint")
+                    ):
+                        raise SystemExit(f"Invalid cross-revision compatibility proof for {candidate_id}: {zip_path}")
+                    _validate_candidate_fingerprints(
+                        inventory, progress, artifact_fingerprint, zip_path
                     )
-                if metadata.get("fingerprint_contract_version") != 3 or metadata.get("analysis_fingerprint") != analysis_fp:
+                else:
+                    if artifact_fingerprint != fingerprint:
+                        raise SystemExit(
+                            "Candidate artifact Global Analysis fingerprint mismatch: "
+                            f"{zip_path}"
+                        )
+                    if metadata.get("analysis_fingerprint") != analysis_fp:
+                        raise SystemExit(
+                            "Candidate artifact analysis fingerprint mismatch: "
+                            f"{zip_path}"
+                        )
+                    _validate_candidate_fingerprints(inventory, progress, fingerprint, zip_path)
+                if metadata.get("fingerprint_contract_version") != 3:
                     raise SystemExit(
-                        "Candidate artifact analysis fingerprint/contract mismatch: "
+                        "Candidate artifact fingerprint contract mismatch: "
                         f"{zip_path}"
                     )
                 index = int(metadata["candidate_index"])
@@ -281,6 +307,11 @@ def main() -> None:
     expected_count = int(os.environ["EXPECTED_CANDIDATE_COUNT"])
     source_sha = os.environ["SOURCE_SHA"]
     run_id = os.environ["GITHUB_RUN_ID"]
+    validated_index_path = Path("candidate-reuse-index/validated_candidate_artifacts.json")
+    validated_artifacts = (
+        json.loads(validated_index_path.read_text())
+        if validated_index_path.is_file() else {}
+    )
 
     state = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     if (
@@ -361,6 +392,7 @@ def main() -> None:
             analysis_fp,
             source_sha,
             run_id,
+            validated_artifacts,
         )
         if candidate_id in seen_this_run:
             raise SystemExit(f"Duplicate candidate result in current run: {candidate_id}")

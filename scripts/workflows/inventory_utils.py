@@ -223,8 +223,12 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
     })
     unresolved = trace.get("unresolved_call_targets", []) if isinstance(trace, dict) else []
     object_dispatch = trace.get("object_dispatch_targets", []) if isinstance(trace, dict) else []
+    checkpoint = trace.get('traversal_checkpoint', {}) if isinstance(trace, dict) else {}
+    frontier = checkpoint.get('frontier') if isinstance(checkpoint, dict) else None
     graph_complete = (
-        isinstance(trace, dict)
+        isinstance(frontier, list)
+        and not frontier
+        and isinstance(trace, dict)
         and trace.get("truncated") is False
         and isinstance(unresolved, list)
         and not unresolved
@@ -241,7 +245,8 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
             for key, values in sorted(source_labels.items(), key=lambda item: item[0].casefold())
         },
         "coverage": {
-            "schema_version": 1,
+            "schema_version": 2,
+            "frontier_count": len(frontier) if isinstance(frontier, list) else None,
             "source_resolution_complete": source_resolution_complete,
             "static_call_graph_complete": graph_complete,
             "unresolved_call_target_count": len(unresolved) if isinstance(unresolved, list) else None,
@@ -288,7 +293,8 @@ def assess_candidate_source_impact(snapshot: dict, changed_labels: set[str]) -> 
     coverage = snapshot.get("coverage")
     if (
         not isinstance(coverage, dict)
-        or coverage.get("schema_version") != 1
+        or coverage.get("schema_version") != 2
+        or coverage.get("frontier_count") != 0
         or coverage.get("source_resolution_complete") is not True
         or coverage.get("static_call_graph_complete") is not True
     ):

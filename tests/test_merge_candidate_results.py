@@ -91,6 +91,6 @@ def test_merge_candidate_results_refuses_zero_work_when_registry_report_is_missi
     report.unlink()
 
     # Re-run against the same durable checkpoint after its proof file disappears.
-    result = _run_merge(tmp_path, expected_pending=0)
+    result = _run_merge(tmp_path, expected_pending=0, create_report=False)
     assert result.returncode != 0
     assert "Candidate aggregation is incomplete" in result.stdout + result.stderr

@@ -80,3 +80,8 @@
 - CI 48184212600 success: cross-revision ZIP proof acceptance and tamper rejection.
 - 595fbc51: preserve spaces in targeted candidate IDs; registry-only reports cannot skip validated depth coverage.
 - 45b91fd1: actual planner regression with targeted ID, missing artifact fresh trace, validated checkpoint resume. CI 48184409229 pending. Worker integration remains open.
+
+- CI 48184409229 success: planner regression.
+- 449136f7 and 845ba1c6: worker checkpoint CLI wiring and validation; CI 48184596637 and 48184622256 success.
+- 33464694: reject scheduled resume without observed resume provenance.
+- 6d494130: assert actual resume provenance in inventory integration; CI 48184933738 pending. Actual worker subprocess and remote artifact integration remain open; connector lacks direct workflow dispatch.

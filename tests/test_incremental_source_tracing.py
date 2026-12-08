@@ -645,7 +645,10 @@ def test_cached_local_effects_recompose_when_deeper_edge_added():
     from copy import deepcopy
     from nav_ai.analysis.trace_interprocedural import analyze_trace_call_edges
     from nav_ai.analysis.trace_filters import analyze_trace_filter_edges
-    from test_trace_interprocedural import A_SOURCE, B_SOURCE, C_SOURCE, _source
+    from runpy import run_path
+    from pathlib import Path
+    fixture = run_path(str(Path(__file__).with_name('test_trace_interprocedural.py')))
+    A_SOURCE, B_SOURCE, C_SOURCE, _source = (fixture[k] for k in ('A_SOURCE', 'B_SOURCE', 'C_SOURCE', '_source'))
 
     deep = C_SOURCE.replace("Header.Status := Header.Status::Released;",
                             "BEGIN\n        Header.Status := Header.Status::Released;\n"

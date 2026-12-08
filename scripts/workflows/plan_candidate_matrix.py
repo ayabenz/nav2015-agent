@@ -100,6 +100,9 @@ def main() -> None:
     requested_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
     if requested_depth < 0:
         raise SystemExit("CANDIDATE_MAX_DEPTH must be non-negative")
+    requested_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
+    if requested_nodes < 1:
+        raise SystemExit("CANDIDATE_MAX_NODES must be positive")
 
     pending = []
     artifact_skipped = 0
@@ -206,6 +209,7 @@ def main() -> None:
         out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
         out.write("semantic_fingerprint=" + semantic_fingerprint + "\n")
         out.write("max_depth=" + str(requested_depth) + "\n")
+        out.write("max_nodes=" + str(requested_nodes) + "\n")
 
     print(f"Candidate catalog: {len(candidates)}")
     print(
@@ -220,6 +224,7 @@ def main() -> None:
     print(f"Candidate semantic fingerprint: {semantic_fingerprint}")
     print(f"Requested maximum depth: {requested_depth}")
     print(f"Depth extensions scheduled: {depth_extensions}")
+    print(f"Requested cumulative node budget: {requested_nodes}")
 
 
 if __name__ == "__main__":

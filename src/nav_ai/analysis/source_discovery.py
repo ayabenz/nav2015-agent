@@ -405,6 +405,15 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     truncated = False
     unresolved_call_targets: set[tuple[str, str]] = set()
     object_dispatch_targets: set[tuple[str, str]] = set()
+    # Reconstruct diagnostics for previously expanded nodes without traversing
+    # their descendants again. Otherwise resume silently loses unresolved calls.
+    for node in expanded_nodes:
+        for target in adjacency.get(node, []):
+            if target not in procedure_nodes:
+                if target in known_object_nodes:
+                    object_dispatch_targets.add((node, target))
+                else:
+                    unresolved_call_targets.add((node, target))
     trace_log(
         f"CALL GRAPH START: {start_label}; roots={len(starts)}; "
         f"max_depth={max_depth}; max_nodes={max_nodes}"

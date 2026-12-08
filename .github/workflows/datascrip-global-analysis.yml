@@ -96,10 +96,12 @@ jobs:
           SOURCE_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source)"
           ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
           SOURCE_OBJECT_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
+          VALIDATION_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind validation)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "source_fingerprint=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "analyzer_fingerprint=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "source_object_fingerprint=$SOURCE_OBJECT_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "validation_fingerprint=$VALIDATION_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Global Analysis fingerprint: $FINGERPRINT"
           echo "Incremental source fingerprint: $SOURCE_FINGERPRINT"
           echo "Source-object builder fingerprint: $SOURCE_OBJECT_FINGERPRINT"
@@ -109,6 +111,7 @@ jobs:
           EXPECTED_VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.source_fingerprint }}
           EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer_fingerprint }}
+          EXPECTED_VALIDATION_FINGERPRINT: ${{ steps.fingerprint.outputs.validation_fingerprint }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -123,6 +126,7 @@ jobs:
               "validation_run_id": int(os.environ["EXPECTED_VALIDATION_RUN_ID"]),
               "source_fingerprint": os.environ["EXPECTED_SOURCE_FINGERPRINT"],
               "analyzer_fingerprint": os.environ["EXPECTED_ANALYZER_FINGERPRINT"],
+              "validation_fingerprint": os.environ["EXPECTED_VALIDATION_FINGERPRINT"],
           }
           for key, value in expected.items():
               if attestation.get(key) != value:
@@ -294,11 +298,12 @@ jobs:
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
           VALIDATION_RUN_ID: ${{ inputs.validation_run_id }}
           SOURCE_OBJECT_BUILDER_FINGERPRINT: ${{ steps.fingerprint.outputs.source_object_fingerprint }}
+          VALIDATION_FINGERPRINT: ${{ steps.fingerprint.outputs.validation_fingerprint }}
         run: |
           python - <<'PY'
           import hashlib, json, os, subprocess
           from pathlib import Path
-          from scripts.verify_inventory_fingerprint import calculate_source_fingerprint, calculate_analyzer_fingerprint
+          from scripts.verify_inventory_fingerprint import calculate_source_fingerprint, calculate_analyzer_fingerprint, calculate_validation_fingerprint
           root = Path("global-analysis")
           required = [
               "entrypoints.json", "entrypoint_bodies.json", "entrypoint_call_mapping.json",
@@ -318,6 +323,7 @@ jobs:
               "validation_run_id": int(os.environ["VALIDATION_RUN_ID"]),
               "source_fingerprint": calculate_source_fingerprint(),
               "analyzer_fingerprint": calculate_analyzer_fingerprint(),
+              "validation_fingerprint": calculate_validation_fingerprint(),
               "source_object_builder_fingerprint": os.environ["SOURCE_OBJECT_BUILDER_FINGERPRINT"],
               "global_analysis_fingerprint": os.environ["SOURCE_FINGERPRINT"],
               "analysis_config": {"candidate_catalog": "all", "min_similarity": 0.25, "max_depth": 2, "max_nodes": 500, "max_interprocedural_depth": 1, "analyze_conditions": True, "include_standard": False},

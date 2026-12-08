@@ -117,7 +117,9 @@ def trace_one(position: int, item: dict) -> dict:
     ).hexdigest()
     global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
     semantic_fingerprint = compute_candidate_semantic_fingerprint(global_fingerprint)
-    requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))\n    requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))\n    run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)
+    requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
+    requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
+    run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)
     metadata = {
         "candidate_id": candidate_id,
         "candidate_index": index,

@@ -199,7 +199,7 @@ jobs:
           source_object_hash="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
           key_material="${source_hash}:${original_hash}:${graph_hash}:${validator_hash}:${six_worker_hash}:${modules_hash}:${project_hash}:${fingerprint_hash}:${audit_wrapper_hash}:${workflow_hash}:${source_object_hash}"
           cache_hash="$(printf '%s' "$key_material" | sha256sum | cut -d' ' -f1)"
-          echo "key=extended-entrypoints-v7-six-worker-${cache_hash}" >> "$GITHUB_OUTPUT"
+          echo "key=extended-entrypoints-v8-six-worker-${cache_hash}" >> "$GITHUB_OUTPUT"
 
       - name: Restore extended validation result
         id: validation-cache

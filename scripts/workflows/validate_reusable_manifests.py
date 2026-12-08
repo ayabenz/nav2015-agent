@@ -3,15 +3,84 @@ import io
 import json
 import os
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 
 from inventory_utils import (
     compute_legacy_analysis_fingerprint,
     compute_candidate_semantic_fingerprint,
+    assess_candidate_source_impact,
+    changed_source_labels,
+    source_archive_member_hashes,
     download_artifacts_parallel,
     slug,
 )
+
+
+SOURCE_ARCHIVE_PATH = "data/input/datascrip/datascrip.zip"
+
+
+def _source_hashes_for_commit(commit_sha: str, cache: dict[str, dict[str, str]]) -> dict[str, str]:
+    if not re.fullmatch(r"[0-9a-f]{40}", str(commit_sha or "")):
+        raise ValueError("source commit SHA is missing or malformed")
+    if commit_sha not in cache:
+        result = subprocess.run(
+            ["git", "show", f"{commit_sha}:{SOURCE_ARCHIVE_PATH}"],
+            check=True,
+            capture_output=True,
+        )
+        cache[commit_sha] = source_archive_member_hashes(result.stdout)
+    return cache[commit_sha]
+
+
+def _cross_revision_proof(
+    manifest: dict,
+    candidate_id: str,
+    current_source_sha: str,
+    current_source_hashes: dict[str, str],
+    source_hash_cache: dict[str, dict[str, str]],
+    semantic_fingerprint: str,
+) -> dict:
+    if (
+        manifest.get("semantic_fingerprint_contract_version") != 2
+        or manifest.get("semantic_fingerprint") != semantic_fingerprint
+    ):
+        raise ValueError("candidate semantic fingerprint is incompatible")
+    previous_source_sha = manifest.get("source_commit_sha")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(previous_source_sha or "")):
+        raise ValueError("prior manifest has no trusted source commit SHA")
+    if previous_source_sha == current_source_sha:
+        raise ValueError("Global Analysis changed without a source revision change")
+    previous_hashes = _source_hashes_for_commit(previous_source_sha, source_hash_cache)
+    previous_members = set(previous_hashes)
+    current_members = set(current_source_hashes)
+    if previous_members != current_members:
+        raise ValueError("source archive member additions/deletions are not reusable")
+    changed = changed_source_labels(previous_hashes, current_source_hashes)
+    snapshot = manifest.get("dependency_snapshot")
+    impact = assess_candidate_source_impact(snapshot, changed)
+    if not impact.get("reusable"):
+        raise ValueError(
+            "candidate source dependencies changed or snapshot is incomplete: "
+            + str(impact.get("reason"))
+        )
+    if str(snapshot.get("candidate_id")) != candidate_id:
+        raise ValueError("dependency snapshot candidate identity mismatch")
+    snapshot_digest = __import__("hashlib").sha256(
+        json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return {
+        "schema_version": 1,
+        "candidate_id": candidate_id,
+        "previous_source_commit_sha": previous_source_sha,
+        "current_source_commit_sha": current_source_sha,
+        "previous_global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+        "semantic_fingerprint": semantic_fingerprint,
+        "dependency_snapshot_sha256": snapshot_digest,
+        "changed_source_labels": sorted(changed, key=str.casefold),
+        "proof": "unchanged_candidate_source_dependencies",
+    }
 
 
 def main() -> None:

@@ -164,7 +164,7 @@ def test_candidate_dependency_snapshot_is_deterministic_and_complete():
             },
             {
                 "object_node": "Codeunit 2",
-                "source": {"source_label": "SRC\\Middle.txt"},
+                "source": {"status": "resolved", "source_label": "SRC\\Middle.txt"},
             },
         ],
         "call_edges": [
@@ -256,6 +256,21 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
     )
     assert basename_affected["reusable"] is False
     assert basename_affected["impacted_labels"] == ["leaf.txt"]
+
+    incomplete_coverage = dict(
+        snapshot,
+        coverage={
+            "schema_version": 1,
+            "source_resolution_complete": True,
+            "static_call_graph_complete": False,
+        },
+    )
+    assert assess_candidate_source_impact(
+        incomplete_coverage, {"src/unrelated.txt"}
+    ) == {
+        "reusable": False,
+        "reason": "incomplete_dependency_coverage",
+    }
 
     incomplete = dict(snapshot, source_labels={"Codeunit 1": ["src/root.txt"]})
     assert assess_candidate_source_impact(incomplete, {"src/unrelated.txt"}) == {

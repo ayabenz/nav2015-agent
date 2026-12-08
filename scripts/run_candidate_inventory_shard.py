@@ -163,7 +163,7 @@ def trace_one(position: int, item: dict) -> dict:
         "fingerprint_contract_version": 3,
         "execution_fingerprint": execution_fingerprint,
         "semantic_fingerprint": semantic_fingerprint,
-        "semantic_fingerprint_contract_version": 1,
+        "semantic_fingerprint_contract_version": 2,
         "run_policy": run_policy,
     }
     (output_dir / "candidate_metadata.json").write_text(

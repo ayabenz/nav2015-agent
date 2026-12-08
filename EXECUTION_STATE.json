@@ -31,7 +31,9 @@
         "interprocedural binding and summary reuse",
         "source catalog recomputation",
         "artifact pipeline integration"
-      ]
+      ],
+      "pending_run_id": 48135564515,
+      "pending_commit_sha": "7b50d925dd7cb1a3359f0ffda58acd568268268e"
     },
     "E": {
       "status": "pending"
@@ -45,7 +47,7 @@
     "workflow_run_id": 48134318994,
     "conclusion": "success"
   },
-  "next_action": "Optimize interprocedural binding and summary reuse with input-keyed cache; verify artifact pipeline",
+  "next_action": "Verify CI 48135564515; fix failures; test propagated effects and source catalog reuse",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

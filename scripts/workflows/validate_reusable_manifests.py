@@ -169,7 +169,10 @@ def main() -> None:
                 "result_artifact_id": zip_artifact_id,
                 "result_artifact_name": expected_zip,
                 "zip_size_bytes": manifest["zip_size_bytes"],
-                "zip_sha256": manifest["zip_sha256"],\n                "legacy_analysis_fingerprint": analysis_fingerprint,\n                "semantic_fingerprint": semantic_fingerprint,\n                "legacy_completed_only": declared_semantic is None,
+                "zip_sha256": manifest["zip_sha256"],
+                "legacy_analysis_fingerprint": analysis_fingerprint,
+                "semantic_fingerprint": semantic_fingerprint,
+                "legacy_completed_only": declared_semantic is None,
             }
             print(
                 f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",

@@ -519,6 +519,8 @@ def generate_business_process_inventory(
     global_analysis_only: bool = False,
     expected_global_fingerprint: str | None = None,
     parallel_global_analysis: bool = False,
+    checkpoint_dir: str | Path | None = None,
+    checkpoint_identity: str | None = None,
 ) -> dict[str, Any]:
     """Map candidates, trace each one, and write a complete evidence inventory."""
     if not source_roots:
@@ -829,6 +831,15 @@ def generate_business_process_inventory(
                     "target_object_count": navigation_report["summary"]["unique_target_count"],
                 }
             else:
+                checkpoint_path = (
+                    Path(checkpoint_dir) / (_slug(node) + ".json")
+                    if checkpoint_dir else None
+                )
+                candidate_checkpoint = None
+                if checkpoint_path and checkpoint_path.is_file():
+                    candidate_checkpoint = json.loads(
+                        checkpoint_path.read_text(encoding="utf-8")
+                    )
                 trace = trace_call_graph(
                     graph, node, source_roots, symbols,
                     max_depth=max_depth, max_nodes=max_nodes,
@@ -836,7 +847,17 @@ def generate_business_process_inventory(
                     max_interprocedural_depth=max_interprocedural_depth,
                     source_catalog=source_catalog,
                     call_graph_index=call_graph_index,
+                    checkpoint=candidate_checkpoint,
+                    checkpoint_identity=checkpoint_identity,
                 )
+                if checkpoint_path:
+                    checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+                    temporary_checkpoint = checkpoint_path.with_suffix(".json.tmp")
+                    temporary_checkpoint.write_text(
+                        json.dumps(trace["traversal_checkpoint"], ensure_ascii=False, indent=2) + "\\n",
+                        encoding="utf-8",
+                    )
+                    temporary_checkpoint.replace(checkpoint_path)
                 write_business_process_report(
                     trace, objects_dir / f"{_slug(node)}.md"
                 )
@@ -848,7 +869,7 @@ def generate_business_process_inventory(
                         "evidence_class": "source_dependency_evidence",
                         "report": f"objects/{_slug(node)}.md",
                         "procedure_count": trace.get("procedure_count", 0),
-                        "truncated": trace.get("truncated", False),
+                        "truncated": trace.get("truncated", False),\n                        "completed_depth": trace.get("completed_depth", 0),\n                        "visited_node_count": trace.get("visited_node_count", 0),\n                        "resumed_from_depth": trace.get("resumed_from_depth", 0),\n                        "checkpoint_file": (str(checkpoint_path.relative_to(output)) if checkpoint_path else None),
                     }
                 else:
                     entrypoint_report = _write_entrypoint_evidence_report(
@@ -969,7 +990,7 @@ def generate_business_process_inventory(
             "min_similarity": min_similarity, "max_depth": max_depth,
             "max_nodes": max_nodes, "analyze_conditions": analyze_conditions,
             "max_interprocedural_depth": max_interprocedural_depth,
-            "source_roots": source_roots,
+            "source_roots": source_roots,\n            "checkpoint_identity": checkpoint_identity,\n            "checkpoint_schema_version": 1 if checkpoint_dir else None,
         },
         "global_analysis_fingerprint": (global_analysis_fingerprint if not include_global_analysis else None),
         "source_fingerprint": (source_fingerprint if not include_global_analysis else None),

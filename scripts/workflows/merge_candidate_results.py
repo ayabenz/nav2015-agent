@@ -282,29 +282,37 @@ def main() -> None:
 
     records = state.setdefault("candidates", {})
     catalog_path = Path("global-analysis/candidate_catalog.json")
-    expected_ids = None
-    if catalog_path.is_file():
-        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-        catalog_candidates = catalog.get("candidates", [])
+    if not catalog_path.is_file():
+        raise SystemExit(
+            "Missing Global Analysis candidate_catalog.json; refusing to finalize "
+            "candidate inventory without the authoritative candidate identity set."
+        )
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    catalog_candidates = catalog.get("candidates", [])
+    if not isinstance(catalog_candidates, list):
+        raise SystemExit("Invalid Global Analysis candidate catalog: candidates must be a list")
+    try:
         expected_ids = [str(item["object"]) for item in catalog_candidates]
-        if len(expected_ids) != expected_count or len(set(expected_ids)) != len(expected_ids):
-            raise SystemExit(
-                "Global Analysis candidate catalog count/identity mismatch: "
-                f"expected={expected_count}, catalog={len(expected_ids)}, "
-                f"unique={len(set(expected_ids))}"
-            )
-        expected_set = set(expected_ids)
-        records = {
-            candidate_id: item
-            for candidate_id, item in records.items()
-            if candidate_id in expected_set
-            and item.get("candidate_id") == candidate_id
-            and item.get("global_analysis_fingerprint") == fingerprint
-            and item.get("analysis_fingerprint") == analysis_fp
-            and item.get("status") in ("completed", "completed_with_gaps")
-            and (Path("reports/datascrip/business_process") / item.get("report", "")).is_file()
-        }
-        state["candidates"] = records
+    except (KeyError, TypeError) as exc:
+        raise SystemExit(f"Invalid Global Analysis candidate identity in catalog: {exc}") from exc
+    expected_set = set(expected_ids)
+    if len(expected_ids) != expected_count or len(expected_set) != len(expected_ids):
+        raise SystemExit(
+            "Global Analysis candidate catalog count/identity mismatch: "
+            f"expected={expected_count}, catalog={len(expected_ids)}, "
+            f"unique={len(expected_set)}"
+        )
+    records = {
+        candidate_id: item
+        for candidate_id, item in records.items()
+        if candidate_id in expected_set
+        and item.get("candidate_id") == candidate_id
+        and item.get("global_analysis_fingerprint") == fingerprint
+        and item.get("analysis_fingerprint") == analysis_fp
+        and item.get("status") in ("completed", "completed_with_gaps")
+        and (Path("reports/datascrip/business_process") / item.get("report", "")).is_file()
+    }
+    state["candidates"] = records
     previous_completed_count = sum(
         1
         for item in records.values()

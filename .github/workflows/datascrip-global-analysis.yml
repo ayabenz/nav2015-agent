@@ -50,7 +50,7 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml' || run.head_sha !== expectedSha) {
               throw new Error('Extended Validation run is not successful or does not match this commit.');
             }
             if (expectedSha !== context.sha) {

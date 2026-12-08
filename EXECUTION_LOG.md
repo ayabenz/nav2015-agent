@@ -8,3 +8,9 @@
 - Earlier implementation and CI history: docs/INCREMENTAL_SOURCE_DEPTH_TRACING_PLAN.md, sections 23–26.
 - A–C focused verification complete; D controlled integration in progress; E production-like Hardened and F merge pending.
 - Decision: retain existing artifacts and avoid production dispatch until controlled integration passes.
+
+## Controlled integration
+- 6e0eb47f: restore unresolved CALL and object-dispatch diagnostics for expanded nodes during resume.
+- efe7dbfd: add depth 2→5 and node budget equivalence tests against fresh traversal.
+- CI 48131962529 started; result pending at checkpoint.
+- BFS expansion is incremental, but downstream source/condition analysis still recomputes visited procedures; full end-to-end no-reprocessing claim is not verified.

@@ -202,6 +202,7 @@ def main() -> None:
         out.write("pending_count=" + str(len(pending)) + "\n")
         out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
         out.write("semantic_fingerprint=" + semantic_fingerprint + "\n")
+        out.write("max_depth=" + str(requested_depth) + "\n")
 
     print(f"Candidate catalog: {len(candidates)}")
     print(
@@ -213,7 +214,9 @@ def main() -> None:
     print(f"Shard count: {shard_count}")
     print(f"Source commit: {source_sha}")
     print(f"Legacy-compatible analysis fingerprint: {analysis_fingerprint}")
-    print(f"Candidate semantic fingerprint: {semantic_fingerprint}")\n    print(f"Requested maximum depth: {requested_depth}")\n    print(f"Depth extensions scheduled: {depth_extensions}")
+    print(f"Candidate semantic fingerprint: {semantic_fingerprint}")
+    print(f"Requested maximum depth: {requested_depth}")
+    print(f"Depth extensions scheduled: {depth_extensions}")\n    print(f"Requested maximum depth: {requested_depth}")\n    print(f"Depth extensions scheduled: {depth_extensions}")
 
 
 if __name__ == "__main__":

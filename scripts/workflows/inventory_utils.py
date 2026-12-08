@@ -207,7 +207,7 @@ def source_archive_member_hashes(archive_bytes: bytes) -> dict[str, str]:
         for info in archive.infolist():
             if info.is_dir():
                 continue
-            label = info.filename.replace("\\\\", "/")
+            label = info.filename.replace("\\", "/")
             if label.startswith("/"):
                 raise ValueError(f"unsafe source archive member: {info.filename}")
             parts = [part for part in label.split("/") if part not in ("", ".")]
@@ -244,7 +244,7 @@ def assess_candidate_source_impact(snapshot: dict, changed_labels: set[str]) -> 
         or any(not isinstance(labels_by_object[item], list) or not labels_by_object[item] for item in objects)
     ):
         return {"reusable": False, "reason": "incomplete_source_mapping"}
-    normalized_changes = {str(label).replace("\\\\", "/") for label in changed_labels}
+    normalized_changes = {str(label).replace("\\", "/") for label in changed_labels}
     used = {
         str(label).replace("\\\\", "/")
         for object_labels in labels_by_object.values()

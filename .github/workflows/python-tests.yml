@@ -89,7 +89,7 @@ jobs:
               'src/nav_ai/analysis/clean.py'
             ]);
 
-            if (!isManual) {
+            if (!isManual && context.ref !== 'refs/heads/feature/incremental-source-depth-tracing') {
               const before = context.payload.before;
               if (!before || /^0+$/.test(before)) {
                 dispatchReason = 'push has no comparable base commit; conservative full pipeline';

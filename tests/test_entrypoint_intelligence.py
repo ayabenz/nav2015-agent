@@ -73,3 +73,22 @@ def test_reports_absolute_line_numbers_for_multiple_objects_in_one_file(tmp_path
     by_object = {item["object"]: item["line"] for item in result["entries"]}
     assert by_object["Page 50010"] == 3
     assert by_object["Codeunit 50011"] == 9
+
+
+def test_reports_absolute_lines_for_runobject_and_onaction_in_combined_export(tmp_path):
+    source = tmp_path / "combined_actions.txt"
+    source.write_text(
+        "OBJECT Page 50020 First\\n  CODE\\n    OnOpenPage()\\n"
+        "    BEGIN\\n    END;\\n\\n"
+        "OBJECT Page 50021 Second\\n  PROPERTIES\\n"
+        "    RunObject=Page 42;\\n  ACTIONS\\n"
+        "    { 7 ;    ;Action;\\n      OnAction=BEGIN\\n"
+        "        MESSAGE('x');\\n      END;\\n    }\\n",
+        encoding="utf-8",
+    )
+
+    result = discover_source_entrypoints([str(source)])
+    second = [item for item in result["entries"] if item["object"] == "Page 50021"]
+    by_kind = {item["entry_kind"]: item["line"] for item in second}
+    assert by_kind["object_launch_property"] == 9
+    assert by_kind["page_action_trigger"] == 12

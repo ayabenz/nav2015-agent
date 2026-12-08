@@ -143,7 +143,7 @@ def trace_one(position: int, item: dict) -> dict:
         checkpoint_dir = output_dir / "checkpoints"
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
         (checkpoint_dir / f"{slug}.json").write_text(
-            json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
@@ -423,7 +423,7 @@ def trace_one(position: int, item: dict) -> dict:
         trace_error = (
             str(trace.get("error") or trace_failure.get("error") or "")
             .replace("\\r", " ")
-            .replace("\\n", " ")
+            .replace("\n", " ")
             .strip()
         )
         stage(

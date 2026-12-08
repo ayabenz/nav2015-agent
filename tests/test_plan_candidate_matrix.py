@@ -89,6 +89,10 @@ def test_plan_candidate_matrix_accepts_zero_pending_candidates(tmp_path: Path):
     state_path = work / "reports/datascrip/business_process/candidate_manifest.json"
     state_path.write_text(json.dumps(state))
 
+    (work / "validated_candidate_artifact_ids.json").write_text(json.dumps(["Page 1"]))
+    (work / "validated_candidate_artifacts.json").write_text(json.dumps({
+        "Page 1": {"run_policy": {"requested_max_depth": 2, "max_nodes": 500}}
+    }))
     output_path = work / "github-output.txt"
     env = os.environ.copy()
     env.update(

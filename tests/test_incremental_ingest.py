@@ -105,6 +105,30 @@ def test_parser_version_change_invalidates_incremental_cache(tmp_path, monkeypat
     assert result["incremental"]["unchanged_objects"] == ["Codeunit:9"]
 
 
+def test_zip_parser_reads_nested_per_object_source_directories(tmp_path):
+    import zipfile
+    from nav_ai.analysis.parser import parse_zip
+
+    archive = tmp_path / "datascrip.zip"
+    members = {
+        "codeunit/Codeunit60000.txt": "OBJECT Codeunit 60000 Test\\n{\\n}\\n",
+        "page/Page46.txt": "OBJECT Page 46 Customer Card\\n{\\n}\\n",
+        "report/Report50000.txt": "OBJECT Report 50000 Test Report\\n{\\n}\\n",
+        "table/Table36.txt": "OBJECT Table 36 Sales Header\\n{\\n}\\n",
+        "xmlport/XMLport50000.txt": "OBJECT XMLport 50000 Test Import\\n{\\n}\\n",
+    }
+    with zipfile.ZipFile(archive, "w") as zf:
+        for member, payload in members.items():
+            zf.writestr(member, payload)
+
+    objects = parse_zip(archive)
+    assert {(obj["object"]["type"], obj["object"]["id"]) for obj in objects} == {
+        ("Codeunit", 60000), ("Page", 46), ("Report", 50000),
+        ("Table", 36), ("XMLport", 50000),
+    }
+    assert {obj["source"]["zip_member"] for obj in objects} == set(members)
+
+
 def test_zip_objects_keep_individual_hash_and_member_hash(tmp_path):
     import hashlib
     import zipfile

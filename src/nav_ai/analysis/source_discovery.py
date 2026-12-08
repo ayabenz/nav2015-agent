@@ -236,6 +236,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     else:
         adjacency, procedure_nodes = call_graph_index
 
+    known_object_nodes = {
+        row[0] for row in graph.execute("SELECT node FROM objects").fetchall()
+    }
     trace_started = time.monotonic()
     traced_object_nodes: set[str] = set()
 
@@ -268,6 +271,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             queue.append(node)
     truncated = False
     unresolved_call_targets: set[tuple[str, str]] = set()
+    object_dispatch_targets: set[tuple[str, str]] = set()
     trace_log(
         f"CALL GRAPH START: {start_label}; roots={len(starts)}; "
         f"max_depth={max_depth}; max_nodes={max_nodes}"
@@ -281,7 +285,10 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             continue
         for target in adjacency.get(node, []):
             if target not in procedure_nodes:
-                unresolved_call_targets.add((node, target))
+                if target in known_object_nodes:
+                    object_dispatch_targets.add((node, target))
+                else:
+                    unresolved_call_targets.add((node, target))
                 continue
             if target in depth_by_node:
                 continue
@@ -715,10 +722,18 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             "branch_effect_counts": dict(sorted(effect_counts.items())),
             "business_flow_procedure_count": len(business_flow),
             "origin_transition_count": len(origin_transitions),
+            "object_dispatch_target_count": len(object_dispatch_targets),
             "unresolved_call_target_count": len(unresolved_call_targets),
         },
+        "object_dispatch_targets": [
+            {"src": src, "dst": dst,
+             "reason": "CALL target is an indexed NAV object, not a procedure",
+             "expanded": False}
+            for src, dst in sorted(object_dispatch_targets)
+        ],
         "unresolved_call_targets": [
-            {"src": src, "dst": dst, "reason": "CALL edge targets an object/non-procedure graph node"}
+            {"src": src, "dst": dst,
+             "reason": "CALL target is neither an indexed procedure nor an indexed object"}
             for src, dst in sorted(unresolved_call_targets)
         ],
         "semantics": {
@@ -732,7 +747,8 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             "runtime_evaluated": False,
             "limitations": [
                 "Only CALL edges already present in the dependency graph are traversed.",
-                "CALL edges targeting object nodes (for example Var.RUN) are reported as unresolved targets, not expanded into guessed procedures.",
+                "CALL edges targeting indexed object nodes (for example Var.RUN) are reported as object_dispatch_targets and are not expanded into guessed procedures.",
+                "Only CALL targets absent from both the procedure and object indexes are classified as unresolved.",
                 "Calls absent from the graph, dynamic dispatch, triggers and implicit side effects are not discovered.",
                 "Missing or ambiguous source exports are reported rather than inferred.",
                 "Depth is measured in procedure-call edges; starting all procedures of an object begins at depth zero.",

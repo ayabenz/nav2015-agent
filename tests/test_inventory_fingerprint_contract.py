@@ -391,3 +391,17 @@ def test_candidate_manifest_writer_and_reuse_validator_use_matching_manifest_con
     assert 'manifest.get("fingerprint_contract_version") != 2' in validator
     assert 'metadata.get("fingerprint_contract_version") != 3' in merge
     assert 'manifest.get("analysis_fingerprint") != analysis_fingerprint' in validator
+
+
+def test_manual_runner_ignores_stale_queued_runs_but_blocks_in_progress_runs():
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    assert 'const pendingStatuses = new Set(["queued", "pending", "waiting", "requested"])' in runner
+    assert 'run.status === "in_progress" ||' in runner
+    assert "pendingStatuses.has(run.status) && run.head_sha === head" in runner
+    assert "const head = branchInfo.data.commit.sha" in runner
+
+
+def test_execution_snapshot_reports_every_pipeline_stage():
+    runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    assert '{ id: "nav-datascrip-source-object-cache.yml", label: "Source Object Cache" }' in runner
+    assert '{ id: "nav-incremental-analysis.yml", label: "Incremental Source Analysis" }' in runner

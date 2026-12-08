@@ -43,19 +43,25 @@ jobs:
               "datascrip-global-analysis.yml",
               "datascrip-candidate-inventory-hardened.yml"
             ];
-            const activeStatuses = new Set(["queued", "pending", "in_progress", "waiting", "requested"]);
+            const branchInfo = await github.rest.repos.getBranch({ owner, repo, branch });
+            const head = branchInfo.data.commit.sha;
+            const pendingStatuses = new Set(["queued", "pending", "waiting", "requested"]);
             for (const workflowId of workflowIds) {
               const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner, repo, workflow_id: workflowId, branch, per_page: 100
               });
-              const active = runs.find(run => activeStatuses.has(run.status));
+              // A stale queued run from an older commit must not block recovery.
+              // An in-progress run remains a blocker because it may still publish
+              // artifacts or reports; pending runs only block for the current HEAD.
+              const active = runs.find(run =>
+                run.status === "in_progress" ||
+                (pendingStatuses.has(run.status) && run.head_sha === head)
+              );
               if (active) {
-                core.notice("Pipeline is already active at " + workflowId + " run #" + active.run_number + " (" + active.status + "); no duplicate dispatch.");
+                core.notice("Pipeline is already active at " + workflowId + " run #" + active.run_number + " (" + active.status + ", " + active.head_sha.slice(0, 12) + "); no duplicate dispatch.");
                 return;
               }
             }
-            const branchInfo = await github.rest.repos.getBranch({ owner, repo, branch });
-            const head = branchInfo.data.commit.sha;
             await github.rest.actions.createWorkflowDispatch({
               owner, repo, workflow_id: "python-tests.yml", ref: branch
             });
@@ -80,6 +86,8 @@ jobs:
             const files = ["ROADMAP_TRACKER.md", "EXECUTION_STATUS.md", "HANDOFF.md"];
             const workflows = [
               { id: "python-tests.yml", label: "Python tests" },
+              { id: "nav-datascrip-source-object-cache.yml", label: "Source Object Cache" },
+              { id: "nav-incremental-analysis.yml", label: "Incremental Source Analysis" },
               { id: "nav-extended-entrypoint-validation.yml", label: "Extended entry-point validation" },
               { id: "datascrip-global-analysis.yml", label: "Global Business Process Analysis" },
               { id: "datascrip-candidate-inventory-hardened.yml", label: "Hardened Candidate-Level Business Process Inventory" },

@@ -1,16 +1,15 @@
-"""Fail closed on changes outside the approved implementation scope."""
+"""Fail closed on changes outside approved implementation scope."""
 import subprocess
 
 def validate_paths(paths):
     for path in paths:
-        if (path.startswith((".github/", "scripts/autonomous/", "tests/", ".git"))
-            or path in {"AGENTS.md", "EXECUTION_PLAN.md", "EXECUTION_STATE.json",
-                        "EXECUTION_LOG.md", "MASTER_PLAN.md"}
-            or path.startswith("docs/AUTONOMOUS_")):
+        if not path.startswith(("src/", "scripts/")) or path.startswith("scripts/autonomous/"):
             raise ValueError(f"Protected path: {path}")
+        if any(part.startswith(".") for part in path.split("/")):
+            raise ValueError(f"Hidden path: {path}")
 
 if __name__ == "__main__":
     paths = subprocess.check_output(
-        ["git", "diff", "--name-only", "-z", "HEAD"], text=True
+        ["git", "diff", "--no-renames", "--name-only", "-z", "HEAD"], text=True
     ).split("\0")
     validate_paths(filter(None, paths))

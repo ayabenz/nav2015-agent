@@ -854,7 +854,7 @@ def generate_business_process_inventory(
                     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
                     temporary_checkpoint = checkpoint_path.with_suffix(".json.tmp")
                     temporary_checkpoint.write_text(
-                        json.dumps(trace["traversal_checkpoint"], ensure_ascii=False, indent=2) + "\\n",
+                        json.dumps(trace["traversal_checkpoint"], ensure_ascii=False, indent=2) + "\n",
                         encoding="utf-8",
                     )
                     temporary_checkpoint.replace(checkpoint_path)

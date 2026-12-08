@@ -19,6 +19,7 @@ def analyze_trace_call_edges(
     symbols: Any = None,
     max_call_depth: int = 2,
     progress_callback: Any = None,
+    memoize: Any = None,
 ) -> dict[str, Any]:
     """Compose explicit VAR effects across a bounded number of discovered edges.
 
@@ -95,12 +96,18 @@ def analyze_trace_call_edges(
                     "callee_source_status": callee.get("status"),
                 })
             else:
-                item["binding"] = analyze_direct_call_bindings(
+                item["binding"] = (memoize("direct_binding", [caller, callee, callee_proc], lambda: analyze_direct_call_bindings(
                     caller["raw_block"], callee["raw_block"], callee_proc,
                     caller["source_path"], callee["source_path"],
                     _parsed_cache=parsed_source_cache,
                     _calls_cache=parsed_call_cache,
-                )
+                ))
+                    if memoize else analyze_direct_call_bindings(
+                    caller["raw_block"], callee["raw_block"], callee_proc,
+                    caller["source_path"], callee["source_path"],
+                    _parsed_cache=parsed_source_cache,
+                    _calls_cache=parsed_call_cache,
+                ))
                 item["status"] = (
                     "analyzed" if item["binding"].get("call_sites")
                     else "no_matching_direct_call"
@@ -125,9 +132,10 @@ def analyze_trace_call_edges(
         if source.get("status") != "resolved":
             continue
         try:
-            summaries[node] = analyze_var_parameter_mutations(
+            compute = lambda: analyze_var_parameter_mutations(
                 source["raw_block"], info["procedure"], source["source_path"]
             )
+            summaries[node] = memoize("var_local", [source, info["procedure"]], compute) if memoize else compute()
         except (ValueError, KeyError, OSError) as exc:
             report(f"INTERPROC VAR SUMMARY UNAVAILABLE: {node}; {type(exc).__name__}: {exc}")
             continue

@@ -8,6 +8,7 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     ingest = sub.add_parser("ingest", help="Ingest all .txt exports from a directory")
     ingest.add_argument("company", type=Path)
+    ingest.add_argument("--mode", choices=("incremental", "full"), default="incremental")
     #ingest.add_argument("--output", type=Path, default=Path("data/parsed"))
     #ingest.add_argument("--snapshots", type=Path, default=Path("data/snapshots"))
     args = parser.parse_args()
@@ -15,8 +16,11 @@ def main() -> None:
         input_directory = Path(f"data/input/{args.company}")
         output_directory = Path(f"data/parsed/{args.company}")
         snapshots_directory = Path(f"data/snapshots/{args.company}")
-        result = ingest_directory(input_directory, output_directory, snapshots_directory)
+        result = ingest_directory(input_directory, output_directory, snapshots_directory, mode=args.mode)
+        print(f"Mode: {result['mode']}")
         print(f"Parsed {result['object_count']} NAV object(s)")
+        delta = result["incremental"]
+        print(f"Added: {len(delta['added_objects'])}, changed: {len(delta['changed_objects'])}, removed: {len(delta['removed_objects'])}, unchanged: {len(delta['unchanged_objects'])}")
         for obj in result["objects"]:
             o = obj["object"]
             print(f"- {o['type']} {o['id']} {o['name']}: "

@@ -42,7 +42,8 @@ jobs:
       pending_count: ${{ steps.plan.outputs.pending_count }}
       global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
-      analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}\n      max_depth: ${{ steps.plan.outputs.max_depth }}
+      analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
+      max_depth: ${{ steps.plan.outputs.max_depth }}
       reuse_count: ${{ steps.reuse.outputs.count }}
     steps:
       - uses: actions/checkout@v7

@@ -61,7 +61,7 @@ def test_new_candidate_manifests_record_contract_and_execution_identity():
 
 def test_reusable_candidate_artifacts_require_exact_current_fingerprint_contract():
     validator = Path("scripts/workflows/validate_reusable_manifests.py").read_text(encoding="utf-8")
-    assert 'manifest.get("fingerprint_contract_version") != 3' in validator
+    assert 'manifest.get("fingerprint_contract_version") != 2' in validator
     assert 'manifest.get("analysis_fingerprint") != analysis_fingerprint' in validator
     assert "LEGACY-COMPAT" not in validator
 

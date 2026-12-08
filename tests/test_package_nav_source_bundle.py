@@ -9,19 +9,21 @@ from scripts.package_nav_source_bundle import build_bundle
 
 
 class PackageNavSourceBundleTests(unittest.TestCase):
-    def test_preserves_original_and_adds_verified_object_and_indexes(self):
+    def test_preserves_per_object_source_layout_and_adds_verified_indexes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source_zip = root / "source.zip"
             cache_dir = root / "cache"
-            object_path = cache_dir / "objects" / "Codeunit" / "90" / "AllObjects.txt"
+            object_path = cache_dir / "objects" / "Codeunit" / "90" / "Codeunit90.txt"
             object_path.parent.mkdir(parents=True)
-            object_payload = b"OBJECT Codeunit 90 Purch.-Post\nBEGIN\nEND.\n"
+            object_payload = b"OBJECT Codeunit 90 Purch.-Post\\nBEGIN\\nEND.\\n"
             object_path.write_bytes(object_payload)
+            original_object = b"OBJECT Codeunit 90 Purch.-Post\\nBEGIN\\nEND.\\n"
+            original_table = b"OBJECT Table 36 Sales Header\\nBEGIN\\nEND.\\n"
 
             with zipfile.ZipFile(source_zip, "w", zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr("AllObjects.txt", b"original full source")
-                archive.writestr("README.txt", b"source metadata")
+                archive.writestr("codeunit/Codeunit90.txt", original_object)
+                archive.writestr("table/Table36.txt", original_table)
 
             source_sha = hashlib.sha256(source_zip.read_bytes()).hexdigest()
             manifest = {
@@ -36,7 +38,9 @@ class PackageNavSourceBundleTests(unittest.TestCase):
                     "type": "Codeunit",
                     "id": 90,
                     "name": "Purch.-Post",
-                    "path": "objects/Codeunit/90/AllObjects.txt",
+                    "path": "objects/Codeunit/90/Codeunit90.txt",
+                    "source_member": "codeunit/Codeunit90.txt",
+                    "source_line": 1,
                     "size_bytes": len(object_payload),
                     "sha256": hashlib.sha256(object_payload).hexdigest(),
                 }],
@@ -48,9 +52,9 @@ class PackageNavSourceBundleTests(unittest.TestCase):
 
             self.assertEqual(result["object_count"], 1)
             with zipfile.ZipFile(output_zip) as bundle:
-                self.assertEqual(bundle.read("AllObjects.txt"), b"original full source")
-                self.assertEqual(bundle.read("README.txt"), b"source metadata")
-                self.assertEqual(bundle.read("objects/Codeunit/90/AllObjects.txt"), object_payload)
+                self.assertEqual(bundle.read("codeunit/Codeunit90.txt"), original_object)
+                self.assertEqual(bundle.read("table/Table36.txt"), original_table)
+                self.assertEqual(bundle.read("objects/Codeunit/90/Codeunit90.txt"), object_payload)
                 bundled_manifest = json.loads(bundle.read("indexes/manifest.json"))
                 self.assertEqual(bundled_manifest["object_count"], 1)
                 self.assertEqual(bundle.testzip(), None)
@@ -60,7 +64,7 @@ class PackageNavSourceBundleTests(unittest.TestCase):
             root = Path(tmp)
             source_zip = root / "source.zip"
             with zipfile.ZipFile(source_zip, "w") as archive:
-                archive.writestr("AllObjects.txt", "source")
+                archive.writestr("codeunit/Codeunit90.txt", "source")
             cache_dir = root / "cache"
             cache_dir.mkdir()
             (cache_dir / "manifest.json").write_text(json.dumps({

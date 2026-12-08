@@ -287,6 +287,7 @@ def test_worker_honors_requested_depth_and_records_source_revision():
     assert '"source_commit_sha": os.environ["SOURCE_COMMIT_SHA"]' in worker
     assert '"semantic_fingerprint_contract_version": 2' in worker
     assert '"completed_depth": candidate_trace.get("completed_depth")' in worker
+    assert '"trace_truncated": candidate_trace.get("truncated")' in worker
     assert '"checkpoint_schema_version": (' in worker
     assert '"checkpoint_file": (' in worker
 

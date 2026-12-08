@@ -49,3 +49,7 @@
 
 - CI 48137650179 success: frontier coverage regression passed.
 - Audit found worker consumes summarized inventory trace without procedures, edges or frontier. This prevented complete dependency snapshots. 7d17b056 preserves minimal source evidence, edges, diagnostics and frontier in inventory summary. CI 48137961444 pending. Actual inventory-to-manifest regression and table dependencies still open.
+
+- CI 48137961444 success: inventory evidence fix focused checks.
+- 1b18ba8d, cf3cbfdd, 820a41f4: table metadata source dependencies included in trace, inventory and snapshot; coverage schema 3 rejects missing table metadata coverage.
+- 855399c4: table change invalidation regression. CI 48138225689 pending. Graph table usage coverage and real artifact integration still require validation.

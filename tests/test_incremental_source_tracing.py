@@ -185,3 +185,56 @@ def test_candidate_dependency_snapshot_is_deterministic_and_complete():
         "Codeunit 1": ["SRC/Root.txt"],
         "Codeunit 2": ["SRC/Middle.txt"],
     }
+
+
+def test_source_archive_diff_detects_added_deleted_and_modified_members():
+    import io
+    import zipfile
+    from inventory_utils import source_archive_member_hashes, changed_source_labels
+
+    def archive(files):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as output:
+            for name, value in files.items():
+                output.writestr(name, value)
+        return stream.getvalue()
+
+    previous = source_archive_member_hashes(
+        archive({"src/a.txt": "old", "src/b.txt": "same", "src/deleted.txt": "gone"})
+    )
+    current = source_archive_member_hashes(
+        archive({"src/a.txt": "new", "src/b.txt": "same", "src/added.txt": "new"})
+    )
+
+    assert changed_source_labels(previous, current) == {
+        "src/a.txt", "src/deleted.txt", "src/added.txt"
+    }
+
+
+def test_candidate_source_impact_is_selective_and_fails_closed():
+    from inventory_utils import assess_candidate_source_impact
+
+    snapshot = {
+        "schema_version": 1,
+        "candidate_id": "Codeunit 1",
+        "objects": ["Codeunit 1", "Codeunit 2"],
+        "call_edges": [],
+        "source_labels": {
+            "Codeunit 1": ["src/root.txt"],
+            "Codeunit 2": ["src/leaf.txt"],
+        },
+    }
+
+    unaffected = assess_candidate_source_impact(snapshot, {"src/unrelated.txt"})
+    assert unaffected["reusable"] is True
+    assert unaffected["reason"] == "source_dependencies_unchanged"
+
+    affected = assess_candidate_source_impact(snapshot, {"src/leaf.txt"})
+    assert affected["reusable"] is False
+    assert affected["impacted_labels"] == ["src/leaf.txt"]
+
+    incomplete = dict(snapshot, source_labels={"Codeunit 1": ["src/root.txt"]})
+    assert assess_candidate_source_impact(incomplete, {"src/unrelated.txt"}) == {
+        "reusable": False,
+        "reason": "incomplete_source_mapping",
+    }

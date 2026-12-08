@@ -10,7 +10,8 @@ from inventory_utils import (
     compute_legacy_analysis_fingerprint,
     compute_candidate_semantic_fingerprint,
     download_artifacts_parallel,
-    slug,\n)
+    slug,
+)
 
 
 def main() -> None:

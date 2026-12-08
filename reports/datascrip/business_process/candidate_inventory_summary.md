@@ -4,7 +4,7 @@
 
 ## Coverage
 
-- Global Analysis fingerprint: 34903bb7d9891eeaaff567af0304596e73f4fcd49d16c292313ba81c29c7fb65
+- Global Analysis fingerprint: fca4308a3295b5bce91ea7d6dfa1188c10f2a4b152eb04f7086b2be72d48ab21
 - Candidates: 785
 - Completed: 785
 - Remaining: 0
@@ -41,11 +41,13 @@
 | Role hint: setup_or_configuration_candidate | 15 |
 | Role hint: undetermined | 108 |
 | Analysis kind: call_graph | 579 |
-| Analysis kind: object_structure | 181 |
+| Analysis kind: object_structure | 174 |
+| Analysis kind: source_entrypoint_evidence | 7 |
 | Analysis kind: ui_navigation | 25 |
 | Evidence class: metadata_only | 43 |
 | Evidence class: source_dependency_evidence | 579 |
-| Evidence class: structural_source_evidence | 138 |
+| Evidence class: source_entrypoint_evidence | 7 |
+| Evidence class: structural_source_evidence | 131 |
 | Evidence class: ui_navigation_source_evidence | 25 |
 
 ## Trace coverage quality

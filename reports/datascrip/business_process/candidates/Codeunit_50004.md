@@ -1,70 +1,37 @@
-# NAV Object Structure Inventory: Codeunit 50004
+# NAV Source Entry-point Evidence: Codeunit 50004
 
-> Exact-source structural inventory. This is not a confirmed business-process trace.
+> Static source evidence only. This report does not prove runtime invocation or execution.
 
-## Source provenance
+## Candidate
 
-- Source: Codeunit50004.txt
-- Evidence class: structural_source_evidence
-- Object name: Update GL Setup
+- Object: `Codeunit 50004`
+- Name: Update GL Setup
+- Origin: CUSTOM
+- Indexed procedures: 0
 
-## Structural summary
+## Evidence summary
 
-| Element | Count |
+| Evidence type | Count |
 |---|---:|
-| Property Count | 1 |
-| Field Count | 0 |
-| Key Count | 0 |
-| Control Count | 0 |
-| Action Count | 0 |
-| Trigger Declaration Count | 1 |
-| Variable Count | 3 |
-| Procedure Count | 0 |
-| Dependency Count | 2 |
-| Section Count | 3 |
+| Individual action/trigger bodies | 1 |
+| Body-to-CALL mappings | 1 |
+| Table field triggers | 0 |
+| Typed object-variable calls | 0 |
+| Dynamic RUN targets | 0 |
+| Event subscribers / publishers | 0 / 0 |
+| Job Queue source evidence | 0 |
 
-## Properties
+## Individual entry-point bodies
 
-- OnRun: {'value': 'BEGIN', 'line': 12}
+### Codeunit 50004.OnRun
 
-## Fields
+- Kind: object_trigger_body
+- Source: `Codeunit50004.txt::Codeunit 50004:12-52`
+- Direct static targets: 0
 
-- None extracted
+## Interpretation
 
-## Keys
-
-- None extracted
-
-## Controls
-
-- None extracted
-
-## Actions
-
-- None extracted
-
-## Trigger declarations
-
-- {"line": 12, "name": "OnRun", "raw": "OnRun=BEGIN", "section": "PROPERTIES"}
-
-## Variables
-
-- {"data_type": "Record 98", "line": 58, "name": "GLSetup2", "nav_id": 1000, "raw": "GLSetup2@1000 : Record 98;"}
-- {"data_type": "Record 50023", "line": 59, "name": "APTable", "nav_id": 1001, "raw": "APTable@1001 : Record 50023;"}
-- {"data_type": "Record 50023", "line": 60, "name": "APTable2", "nav_id": 1002, "raw": "APTable2@1002 : Record 50023;"}
-
-## Procedures
-
-- None extracted
-
-## Object dependencies
-
-- {"confidence": "static", "evidence": [58], "evidence_kind": ["variable_declaration"], "object_id": 98, "object_type": "Table"}
-- {"confidence": "static", "evidence": [59, 60], "evidence_kind": ["variable_declaration"], "object_id": 50023, "object_type": "Table"}
-
-## Interpretation limits
-
-- Static declarations do not prove invocation or runtime execution.
-- No business-process sequence is asserted from object structure alone.
-- Branch outcomes and field values are not evaluated.
+- This report fills a source-entry-point evidence gap; it is not a validated end-to-end business process.
+- Conditions remain symbolic unless explicit supported values or a runtime snapshot are supplied.
+- Static CALL edges do not establish invocation order, UI visibility, permission, or transaction commit.
 

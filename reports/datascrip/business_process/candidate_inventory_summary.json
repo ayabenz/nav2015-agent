@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "company": "PT DATASCRIP",
-  "global_analysis_fingerprint": "34903bb7d9891eeaaff567af0304596e73f4fcd49d16c292313ba81c29c7fb65",
-  "source_sha": "2c092c4226bda3444f082b3bcf4247b94fcf56f4",
-  "analysis_fingerprint": "05bf239e1d6631be5652bcd1cdca63ffb44e0a29be3bf6c1629293cd6c34d1dc",
+  "global_analysis_fingerprint": "fca4308a3295b5bce91ea7d6dfa1188c10f2a4b152eb04f7086b2be72d48ab21",
+  "source_sha": "543bd61d7da2f13afec4e8b23c34aeadbc6ff214",
+  "analysis_fingerprint": "1af2b8aa08e14a9b7cf1604227402e24ab039cb905dfaf65d799f39ca88f4971",
   "total_candidate_count": 785,
   "completed_candidate_count": 785,
   "remaining_candidate_count": 0,
@@ -12,13 +12,15 @@
   },
   "analysis_kind_counts": {
     "call_graph": 579,
-    "object_structure": 181,
+    "object_structure": 174,
+    "source_entrypoint_evidence": 7,
     "ui_navigation": 25
   },
   "evidence_class_counts": {
     "metadata_only": 43,
     "source_dependency_evidence": 579,
-    "structural_source_evidence": 138,
+    "source_entrypoint_evidence": 7,
+    "structural_source_evidence": 131,
     "ui_navigation_source_evidence": 25
   },
   "candidate_type_counts": {
@@ -588,8 +590,8 @@
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
-      "analysis_kind": "object_structure",
-      "evidence_class": "structural_source_evidence",
+      "analysis_kind": "source_entrypoint_evidence",
+      "evidence_class": "source_entrypoint_evidence",
       "report": "candidates/Codeunit_103.md"
     },
     {
@@ -608,8 +610,8 @@
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
-      "analysis_kind": "object_structure",
-      "evidence_class": "structural_source_evidence",
+      "analysis_kind": "source_entrypoint_evidence",
+      "evidence_class": "source_entrypoint_evidence",
       "report": "candidates/Codeunit_113.md"
     },
     {
@@ -888,8 +890,8 @@
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
-      "analysis_kind": "object_structure",
-      "evidence_class": "structural_source_evidence",
+      "analysis_kind": "source_entrypoint_evidence",
+      "evidence_class": "source_entrypoint_evidence",
       "report": "candidates/Codeunit_314.md"
     },
     {
@@ -1148,8 +1150,8 @@
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
-      "analysis_kind": "object_structure",
-      "evidence_class": "structural_source_evidence",
+      "analysis_kind": "source_entrypoint_evidence",
+      "evidence_class": "source_entrypoint_evidence",
       "report": "candidates/Codeunit_50002.md"
     },
     {
@@ -1188,8 +1190,8 @@
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
-      "analysis_kind": "object_structure",
-      "evidence_class": "structural_source_evidence",
+      "analysis_kind": "source_entrypoint_evidence",
+      "evidence_class": "source_entrypoint_evidence",
       "report": "candidates/Codeunit_50004.md"
     },
     {
@@ -1228,8 +1230,8 @@
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
-      "analysis_kind": "object_structure",
-      "evidence_class": "structural_source_evidence",
+      "analysis_kind": "source_entrypoint_evidence",
+      "evidence_class": "source_entrypoint_evidence",
       "report": "candidates/Codeunit_50006.md"
     },
     {
@@ -1568,8 +1570,8 @@
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
-      "analysis_kind": "object_structure",
-      "evidence_class": "structural_source_evidence",
+      "analysis_kind": "source_entrypoint_evidence",
+      "evidence_class": "source_entrypoint_evidence",
       "report": "candidates/Codeunit_50200.md"
     },
     {

@@ -1,67 +1,37 @@
-# NAV Object Structure Inventory: Codeunit 50006
+# NAV Source Entry-point Evidence: Codeunit 50006
 
-> Exact-source structural inventory. This is not a confirmed business-process trace.
+> Static source evidence only. This report does not prove runtime invocation or execution.
 
-## Source provenance
+## Candidate
 
-- Source: Codeunit50006.txt
-- Evidence class: structural_source_evidence
-- Object name: Delete Empty DefDim
+- Object: `Codeunit 50006`
+- Name: Delete Empty DefDim
+- Origin: CUSTOM
+- Indexed procedures: 0
 
-## Structural summary
+## Evidence summary
 
-| Element | Count |
+| Evidence type | Count |
 |---|---:|
-| Property Count | 1 |
-| Field Count | 0 |
-| Key Count | 0 |
-| Control Count | 0 |
-| Action Count | 0 |
-| Trigger Declaration Count | 1 |
-| Variable Count | 1 |
-| Procedure Count | 0 |
-| Dependency Count | 1 |
-| Section Count | 3 |
+| Individual action/trigger bodies | 1 |
+| Body-to-CALL mappings | 1 |
+| Table field triggers | 0 |
+| Typed object-variable calls | 0 |
+| Dynamic RUN targets | 0 |
+| Event subscribers / publishers | 0 / 0 |
+| Job Queue source evidence | 0 |
 
-## Properties
+## Individual entry-point bodies
 
-- OnRun: {'value': 'BEGIN', 'line': 12}
+### Codeunit 50006.OnRun
 
-## Fields
+- Kind: object_trigger_body
+- Source: `Codeunit50006.txt::Codeunit 50006:12-21`
+- Direct static targets: 0
 
-- None extracted
+## Interpretation
 
-## Keys
-
-- None extracted
-
-## Controls
-
-- None extracted
-
-## Actions
-
-- None extracted
-
-## Trigger declarations
-
-- {"line": 12, "name": "OnRun", "raw": "OnRun=BEGIN", "section": "PROPERTIES"}
-
-## Variables
-
-- {"data_type": "Record 352", "line": 27, "name": "DefDimTable", "nav_id": 1000, "raw": "DefDimTable@1000 : Record 352;"}
-
-## Procedures
-
-- None extracted
-
-## Object dependencies
-
-- {"confidence": "static", "evidence": [27], "evidence_kind": ["variable_declaration"], "object_id": 352, "object_type": "Table"}
-
-## Interpretation limits
-
-- Static declarations do not prove invocation or runtime execution.
-- No business-process sequence is asserted from object structure alone.
-- Branch outcomes and field values are not evaluated.
+- This report fills a source-entry-point evidence gap; it is not a validated end-to-end business process.
+- Conditions remain symbolic unless explicit supported values or a runtime snapshot are supplied.
+- Static CALL edges do not establish invocation order, UI visibility, permission, or transaction commit.
 

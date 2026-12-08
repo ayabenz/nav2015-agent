@@ -1,75 +1,37 @@
-# NAV Object Structure Inventory: Codeunit 50002
+# NAV Source Entry-point Evidence: Codeunit 50002
 
-> Exact-source structural inventory. This is not a confirmed business-process trace.
+> Static source evidence only. This report does not prove runtime invocation or execution.
 
-## Source provenance
+## Candidate
 
-- Source: Codeunit50002.txt
-- Evidence class: structural_source_evidence
-- Object name: Undo Feedback Sales Delivery
+- Object: `Codeunit 50002`
+- Name: Undo Feedback Sales Delivery
+- Origin: CUSTOM
+- Indexed procedures: 0
 
-## Structural summary
+## Evidence summary
 
-| Element | Count |
+| Evidence type | Count |
 |---|---:|
-| Property Count | 5 |
-| Field Count | 0 |
-| Key Count | 0 |
-| Control Count | 0 |
-| Action Count | 0 |
-| Trigger Declaration Count | 1 |
-| Variable Count | 3 |
-| Procedure Count | 0 |
-| Dependency Count | 3 |
-| Section Count | 3 |
+| Individual action/trigger bodies | 1 |
+| Body-to-CALL mappings | 1 |
+| Table field triggers | 0 |
+| Typed object-variable calls | 0 |
+| Dynamic RUN targets | 0 |
+| Event subscribers / publishers | 0 / 0 |
+| Job Queue source evidence | 0 |
 
-## Properties
+## Individual entry-point bodies
 
-- TableNo: {'value': '110', 'line': 12}
-- Permissions: {'value': 'TableData 110=rimd,', 'line': 13}
-- TableData 111: {'value': 'rimd', 'line': 14}
-- OnRun: {'value': 'BEGIN', 'line': 15}
-- UNTIL SalesShptLine.NEXT: {'value': '0', 'line': 38}
+### Codeunit 50002.OnRun
 
-## Fields
+- Kind: object_trigger_body
+- Source: `Codeunit50002.txt::Codeunit 50002:15-49`
+- Direct static targets: 0
 
-- None extracted
+## Interpretation
 
-## Keys
-
-- None extracted
-
-## Controls
-
-- None extracted
-
-## Actions
-
-- None extracted
-
-## Trigger declarations
-
-- {"line": 15, "name": "OnRun", "raw": "OnRun=BEGIN", "section": "PROPERTIES"}
-
-## Variables
-
-- {"data_type": "Record 110", "line": 55, "name": "SalesShptHeader", "nav_id": 1002, "raw": "SalesShptHeader@1002 : Record 110;"}
-- {"data_type": "Record 111", "line": 56, "name": "SalesShptLine", "nav_id": 1001, "raw": "SalesShptLine@1001 : Record 111;"}
-- {"data_type": "Record 37", "line": 57, "name": "SalesLine", "nav_id": 1000, "raw": "SalesLine@1000 : Record 37;"}
-
-## Procedures
-
-- None extracted
-
-## Object dependencies
-
-- {"confidence": "static", "evidence": [57], "evidence_kind": ["variable_declaration"], "object_id": 37, "object_type": "Table"}
-- {"confidence": "static", "evidence": [12, 55], "evidence_kind": ["object_property", "variable_declaration"], "object_id": 110, "object_type": "Table"}
-- {"confidence": "static", "evidence": [56], "evidence_kind": ["variable_declaration"], "object_id": 111, "object_type": "Table"}
-
-## Interpretation limits
-
-- Static declarations do not prove invocation or runtime execution.
-- No business-process sequence is asserted from object structure alone.
-- Branch outcomes and field values are not evaluated.
+- This report fills a source-entry-point evidence gap; it is not a validated end-to-end business process.
+- Conditions remain symbolic unless explicit supported values or a runtime snapshot are supplied.
+- Static CALL edges do not establish invocation order, UI visibility, permission, or transaction commit.
 

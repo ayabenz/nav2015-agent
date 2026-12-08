@@ -208,6 +208,45 @@ def build_reverse_call_dependencies(
     return {key: sorted(values, key=str.casefold) for key, values in sorted(reverse.items())}
 
 
+
+def changed_objects_for_source_labels(
+    symbols: sqlite3.Connection,
+    changed_source_labels: set[str],
+) -> set[str]:
+    """Resolve changed source filenames to indexed NAV object nodes.
+
+    Matching is case-insensitive and supports either full source labels or
+    basenames. Objects absent from the symbol index require a separate source
+    catalog scan and are intentionally not guessed here.
+    """
+    normalized = {str(label).replace("\\\\", "/").casefold() for label in changed_source_labels}
+    basenames = {Path(label).name for label in normalized}
+    if not normalized:
+        return set()
+    try:
+        rows = symbols.execute(
+            "SELECT DISTINCT object_type, object_id, source_file FROM symbols"
+        ).fetchall()
+    except sqlite3.Error:
+        return set()
+    changed = set()
+    for object_type, object_id, source_file in rows:
+        label = str(source_file or "").replace("\\\\", "/").casefold()
+        if label in normalized or Path(label).name in basenames:
+            changed.add(f"{object_type} {int(object_id)}")
+    return changed
+
+
+def affected_candidates_for_source_changes(
+    graph: sqlite3.Connection,
+    symbols: sqlite3.Connection,
+    changed_source_labels: set[str],
+) -> list[str]:
+    """Map changed source labels to changed objects and transitive CALL callers."""
+    changed_objects = changed_objects_for_source_labels(symbols, changed_source_labels)
+    return affected_trace_roots(graph, changed_objects)
+
+
 def affected_trace_roots(
     graph: sqlite3.Connection,
     changed_objects: set[str],

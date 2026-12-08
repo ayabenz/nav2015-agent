@@ -180,6 +180,19 @@ def main() -> None:
             for candidate_id, record in records.items()
             if candidate_id in resume_ids
         }
+    pending_raw = os.environ.get("PENDING_CANDIDATE_IDS", "").strip()
+    if pending_raw:
+        pending_values = json.loads(pending_raw)
+        if not isinstance(pending_values, list) or any(
+            not isinstance(item, str) for item in pending_values
+        ):
+            raise SystemExit("PENDING_CANDIDATE_IDS must be a JSON array of candidate IDs")
+        pending_ids = set(pending_values)
+        records = {
+            candidate_id: record
+            for candidate_id, record in records.items()
+            if candidate_id not in pending_ids
+        }
     root = Path("candidate-results/reused")
     root.mkdir(parents=True, exist_ok=True)
     if not records:

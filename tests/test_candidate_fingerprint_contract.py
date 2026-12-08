@@ -20,7 +20,11 @@ def test_semantic_fingerprint_is_independent_of_depth_and_node_policy():
     deep_policy = candidate_run_policy(max_depth=5, max_nodes=5000)
 
     assert shallow_policy != deep_policy
-    # Run policy is intentionally not an input to semantic identity.\n    assert list(signature(compute_candidate_semantic_fingerprint).parameters) == [\n        "global_fingerprint"\n    ]\n    assert shallow_policy["requested_max_depth"] != deep_policy["requested_max_depth"]
+    # Run policy is intentionally not an input to semantic identity.
+    assert list(signature(compute_candidate_semantic_fingerprint).parameters) == [
+        "global_fingerprint"
+    ]
+    assert shallow_policy["requested_max_depth"] != deep_policy["requested_max_depth"]
 
 
 def test_legacy_fingerprint_remains_byte_for_byte_compatible():

@@ -5,6 +5,7 @@ import json
 import zipfile
 from pathlib import Path
 
+from scripts import nav_source_object_cache
 from scripts.nav_source_object_cache import build, verify
 
 
@@ -75,6 +76,7 @@ def test_source_object_cache_reads_foldered_per_object_archive(tmp_path: Path):
 
 
 def test_source_object_cache_uses_incremental_line_accounting():
+    assert nav_source_object_cache.ROOT == Path(__file__).resolve().parents[1]
     source = Path("scripts/nav_source_object_cache.py").read_text(encoding="utf-8")
     assert "last_line_offset = 0" in source
     assert "current_source_line += normalized.count" in source

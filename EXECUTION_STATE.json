@@ -29,7 +29,9 @@
       "remaining": [
         "artifact pipeline integration",
         "avoid recomputation of downstream source analysis"
-      ]
+      ],
+      "pending_run_id": 48134318994,
+      "pending_commit_sha": "dc8ff743e19e45bc000174bdbf3977bfb775270a"
     },
     "E": {
       "status": "pending"
@@ -43,7 +45,7 @@
     "workflow_run_id": 48131962529,
     "conclusion": "success"
   },
-  "next_action": "Audit downstream source analysis recomputation and artifact-level integration before Hardened dispatch",
+  "next_action": "Verify condition-cache roundtrip CI 48134318994; then optimize interprocedural binding/summary recomputation and validate artifact pipeline",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

@@ -145,6 +145,7 @@ def main() -> None:
                 requested_depth=requested_depth,
                 requested_nodes=requested_nodes,
                 legacy_completed_only=validated.get("legacy_completed_only") is True,
+                prior_truncated=validated.get("trace_truncated"),
             )
         )
         if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:

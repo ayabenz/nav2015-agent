@@ -9,8 +9,12 @@ on:
         required: true
         type: string
       expected_commit_sha:
-        description: "Exact commit processed by Source Object Cache"
+        description: "Exact source commit to analyze"
         required: true
+        type: string
+      nav_test_run_id:
+        description: "Optional successful NAV Agent Tests run ID for code changes"
+        required: false
         type: string
       mode:
         description: "Incremental cache reuse or full source rebuild"
@@ -47,6 +51,7 @@ jobs:
         env:
           SOURCE_CACHE_RUN_ID: ${{ inputs.source_cache_run_id }}
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+          NAV_TEST_RUN_ID: ${{ inputs.nav_test_run_id }}
         with:
           script: |
             const runId = Number(process.env.SOURCE_CACHE_RUN_ID);
@@ -63,14 +68,43 @@ jobs:
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
             if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip') {
-              throw new Error('Source Object Cache run is not successful or does not match this commit.');
+              throw new Error('Source Object Cache run is not successful or is not from the Datascrip branch.');
+            }
+            if (!/^[0-9a-f]{40}$/.test(run.head_sha || '')) throw new Error('Source Object Cache run has no valid source commit.');
+            if (run.head_sha !== expectedSha) {
+              const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: run.head_sha, head: expectedSha });
+              if (comparison.data.status === 'diverged' || comparison.data.status === 'behind' || (comparison.data.files || []).length >= 300) {
+                throw new Error('Cannot prove the cached source-object bundle is an ancestor of the requested analysis commit.');
+              }
+              const invalidating = (comparison.data.files || []).filter(file =>
+                [
+                  'data/input/datascrip/datascrip.zip',
+                  'data/input/original/original.zip',
+                  '.github/actions/restore-nav-source-object-cache/action.yml',
+                  '.github/workflows/nav-datascrip-source-object-cache.yml',
+                  'scripts/nav_source_object_cache.py',
+                  'scripts/package_nav_source_bundle.py',
+                  'src/nav_ai/analysis/parser.py',
+                  'src/nav_ai/analysis/ingest.py',
+                  'src/nav_ai/analysis/clean.py'
+                ].includes(file.filename)
+              );
+              if (invalidating.length) throw new Error('Source-object cache is stale after changes to: ' + invalidating.map(file => file.filename).join(', '));
+            }
+            const testRunId = process.env.NAV_TEST_RUN_ID;
+            if (testRunId) {
+              const testRun = (await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: Number(testRunId) })).data;
+              if (testRun.status !== 'completed' || testRun.conclusion !== 'success' || testRun.path !== '.github/workflows/python-tests.yml' || testRun.head_branch !== 'datascrip' || testRun.head_sha !== expectedSha) {
+                throw new Error('NAV Agent Tests attestation does not cover the exact analysis commit.');
+              }
             }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
             const sourceBundle = artifacts.find(item => !item.expired && item.name.startsWith('nav2015-source-bundle-'));
-            if (!sourceBundle) throw new Error('The exact Source Object Cache run has no unexpired source-bundle artifact.');
+            if (!sourceBundle) throw new Error('The Source Object Cache run has no unexpired source-bundle artifact.');
             core.setOutput('artifact_name', sourceBundle.name);
             core.setOutput('run_id', String(run.id));
-            core.notice('Verified Source Object Cache run ' + run.id + ' and source-bundle artifact for pinned source ' + expectedSha + '.');
+            core.setOutput('source_cache_commit_sha', run.head_sha);
+            core.notice('Verified reusable Source Object Cache run ' + run.id + ', source commit ' + run.head_sha + ', for analysis commit ' + expectedSha + '.');
 
       - name: Download exact source bundle from attested Source Cache run
         uses: actions/download-artifact@v8
@@ -81,9 +115,9 @@ jobs:
           repository: ${{ github.repository }}
           path: source-bundle
 
-      - name: Verify source bundle commit and archive checksum
+      - name: Verify source bundle provenance and archive checksum
         env:
-          EXPECTED_SOURCE_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+          EXPECTED_SOURCE_COMMIT_SHA: ${{ steps.source-cache-attestation.outputs.source_cache_commit_sha }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -96,7 +130,7 @@ jobs:
           with zipfile.ZipFile(bundles[0]) as bundle:
               info = json.loads(bundle.read("metadata/source_info.json"))
           if info.get("source_commit_sha") != os.environ["EXPECTED_SOURCE_COMMIT_SHA"]:
-              raise SystemExit("Source bundle was packaged from a different source commit.")
+              raise SystemExit("Source bundle provenance does not match the attested Source Object Cache run.")
           if info.get("source_archive_sha256") != expected_archive_sha:
               raise SystemExit("Source bundle archive checksum differs from the pinned source archive.")
           print("Verified source bundle commit and archive SHA-256.")

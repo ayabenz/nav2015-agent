@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "b13e0508d2c1d0552f474422017d1193393765a8",
+  "verified_code_sha": "cb3d34e38d0397d0cf8f19b807886e7e6cb50fbe",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -29,15 +29,16 @@
         "local interprocedural cache roundtrip and binding reuse regression",
         "source parsing cache focused CI",
         "source body cache invalidation with unchanged graph",
-        "two-hop VAR and filter propagation fresh equivalence"
+        "two-hop VAR and filter propagation fresh equivalence",
+        "depth frontier coverage regression"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "cb3d34e38d0397d0cf8f19b807886e7e6cb50fbe",
-      "pending_run_id": 48137650179
+      "pending_commit_sha": "7d17b0561c63addfb6f6aecaffda7acc1d19a7da",
+      "pending_run_id": 48137961444
     },
     "E": {
       "status": "pending"
@@ -47,11 +48,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "b13e0508d2c1d0552f474422017d1193393765a8",
-    "workflow_run_id": 48137375841,
+    "commit_sha": "cb3d34e38d0397d0cf8f19b807886e7e6cb50fbe",
+    "workflow_run_id": 48137650179,
     "conclusion": "success"
   },
-  "next_action": "Verify frontier coverage regression and audit artifact validator/merger compatibility",
+  "next_action": "Verify inventory summary evidence fix; add actual inventory-to-manifest regression; audit table dependencies",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

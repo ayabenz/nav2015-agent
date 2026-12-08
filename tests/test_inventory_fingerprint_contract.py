@@ -87,7 +87,7 @@ def test_incremental_planner_does_not_change_published_global_fingerprint():
 
 def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
-    assert "Compute expected Global Analysis fingerprint" in workflow
+    assert "Compute expected Global Analysis and runtime fingerprints" in workflow
     assert 'const artifactName = "nav-datascrip-global-" + expectedFingerprint' in workflow
     assert "github.rest.actions.listArtifactsForRepo" in workflow
     assert "artifact.name === artifactName" in workflow
@@ -320,7 +320,7 @@ def test_global_analysis_and_candidate_inventory_are_mutually_exclusive():
     group = "nav-datascrip-analysis-inventory-datascrip"
     assert f"group: {group}" in global_analysis
     assert f"group: {group}" in candidate
-    assert "competing Global Analysis run is queued or running" in candidate
+    assert "another Global Analysis run is queued or running" in candidate
     assert "GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}" in candidate
 
 

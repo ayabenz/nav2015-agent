@@ -64,6 +64,7 @@ def test_plan_candidate_matrix_accepts_zero_pending_candidates(tmp_path: Path):
     (global_dir / "manifest.json").write_text(
         json.dumps(
             {
+                "schema_version": 3,
                 "complete": True,
                 "source_fingerprint": fingerprint,
                 "source_commit_sha": source_sha,

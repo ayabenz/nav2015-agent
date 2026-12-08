@@ -1,0 +1,105 @@
+import sqlite3
+
+from nav_ai.analysis.source_discovery import (
+    affected_trace_roots,
+    build_reverse_call_dependencies,
+    trace_call_graph,
+)
+
+
+def _graph():
+    graph = sqlite3.connect(":memory:")
+    graph.row_factory = sqlite3.Row
+    graph.executescript(
+        """
+        CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT);
+        CREATE TABLE procedures(
+            node TEXT PRIMARY KEY, object_node TEXT, name TEXT,
+            line INTEGER, is_local INTEGER, origin TEXT
+        );
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        """
+    )
+    objects = [
+        ("Codeunit 1", "Codeunit", 1, "Root"),
+        ("Codeunit 2", "Codeunit", 2, "Middle"),
+        ("Codeunit 3", "Codeunit", 3, "Leaf"),
+    ]
+    procedures = [
+        ("Codeunit 1.Main", "Codeunit 1", "Main", 1, 0, "source"),
+        ("Codeunit 2.Run", "Codeunit 2", "Run", 1, 0, "source"),
+        ("Codeunit 3.Execute", "Codeunit 3", "Execute", 1, 0, "source"),
+    ]
+    graph.executemany("INSERT INTO objects VALUES(?,?,?,?)", objects)
+    graph.executemany("INSERT INTO procedures VALUES(?,?,?,?,?,?)", procedures)
+    graph.executemany(
+        "INSERT INTO edges VALUES(?,?,?)",
+        [
+            ("Codeunit 1.Main", "Codeunit 2.Run", "CALL"),
+            ("Codeunit 2.Run", "Codeunit 3.Execute", "CALL"),
+        ],
+    )
+    return graph
+
+
+def test_reverse_dependency_finds_only_transitive_callers():
+    graph = _graph()
+
+    reverse = build_reverse_call_dependencies(graph)
+    affected = affected_trace_roots(graph, {"Codeunit 3"}, reverse)
+
+    assert affected == ["Codeunit 1", "Codeunit 2", "Codeunit 3"]
+
+
+def test_call_graph_checkpoint_resumes_from_depth_boundary(tmp_path):
+    graph = _graph()
+    source_root = tmp_path / "source"
+    source_root.mkdir()
+
+    first = trace_call_graph(
+        graph,
+        "Codeunit 1",
+        [str(source_root)],
+        max_depth=1,
+        max_nodes=20,
+        checkpoint_identity="semantic-source-v1",
+    )
+    checkpoint = first["traversal_checkpoint"]
+
+    assert checkpoint["completed_depth"] == 0
+    assert "Codeunit 2.Run" in checkpoint["frontier"]
+
+    resumed = trace_call_graph(
+        graph,
+        "Codeunit 1",
+        [str(source_root)],
+        max_depth=2,
+        max_nodes=20,
+        checkpoint=checkpoint,
+        checkpoint_identity="semantic-source-v1",
+    )
+
+    assert resumed["resumed_from_depth"] == 0
+    assert resumed["completed_depth"] == 1
+    assert "Codeunit 3.Execute" in resumed["depth_by_node"] if "depth_by_node" in resumed else (
+        "Codeunit 3.Execute" in resumed["traversal_checkpoint"]["depth_by_node"]
+    )
+
+
+def test_checkpoint_identity_mismatch_is_rejected(tmp_path):
+    graph = _graph()
+    source_root = tmp_path / "source"
+    source_root.mkdir()
+    first = trace_call_graph(
+        graph, "Codeunit 1", [str(source_root)],
+        max_depth=1, checkpoint_identity="identity-a",
+    )
+
+    import pytest
+
+    with pytest.raises(ValueError, match="identity mismatch"):
+        trace_call_graph(
+            graph, "Codeunit 1", [str(source_root)],
+            max_depth=2, checkpoint=first["traversal_checkpoint"],
+            checkpoint_identity="identity-b",
+        )

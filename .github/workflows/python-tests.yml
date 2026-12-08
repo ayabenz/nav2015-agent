@@ -59,12 +59,23 @@ jobs:
           script: |
             const isManual = context.eventName === 'workflow_dispatch';
             let changedFiles = [];
+            let analysisInputs = [];
             let dispatchReason = 'manual operator request';
+            const sourceObjectPaths = new Set([
+              'data/input/datascrip/datascrip.zip',
+              'data/input/original/original.zip',
+              '.github/actions/restore-nav-source-object-cache/action.yml',
+              '.github/workflows/nav-datascrip-source-object-cache.yml',
+              'scripts/nav_source_object_cache.py',
+              'scripts/package_nav_source_bundle.py',
+              'src/nav_ai/analysis/parser.py',
+              'src/nav_ai/analysis/ingest.py',
+              'src/nav_ai/analysis/clean.py'
+            ]);
 
             if (!isManual) {
               const before = context.payload.before;
               if (!before || /^0+$/.test(before)) {
-                // Cannot prove the diff is harmless: fail safe and run the pipeline.
                 dispatchReason = 'push has no comparable base commit; conservative full pipeline';
               } else {
                 const comparison = await github.rest.repos.compareCommits({
@@ -75,7 +86,7 @@ jobs:
                 if (changedFiles.length >= 300) {
                   dispatchReason = 'push diff is truncated; conservative full pipeline';
                 } else {
-                  const analysisInputs = changedFiles.filter(path =>
+                  analysisInputs = changedFiles.filter(path =>
                     path.startsWith('src/nav_ai/analysis/') ||
                     path === 'src/nav_ai/cli.py' ||
                     path.startsWith('scripts/workflows/') ||
@@ -94,24 +105,78 @@ jobs:
                     ].includes(path)
                   );
                   if (analysisInputs.length === 0) {
-                    core.notice(
-                      'NAV Test passed; no NAV analysis inputs changed. Skipping Source Object Cache, Incremental Analysis, Extended Validation, Global Analysis, and Hardened.'
-                    );
-                    core.setOutput('pipeline_skipped', 'true');
+                    core.notice('NAV Test passed; no NAV analysis inputs changed. Skipping all downstream analysis workflows.');
                     return;
                   }
-                  dispatchReason = 'analysis-impacting files changed: ' + analysisInputs.join(', ');
                 }
               }
             }
 
-            await github.rest.actions.createWorkflowDispatch({
+            const mustRebuildSourceObjects = isManual || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));
+            if (mustRebuildSourceObjects) {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner, repo: context.repo.repo,
+                workflow_id: 'nav-datascrip-source-object-cache.yml',
+                ref: 'datascrip',
+                inputs: {
+                  nav_test_run_id: String(context.runId),
+                  expected_commit_sha: context.sha
+                }
+              });
+              core.notice('NAV Test passed; Source Object Cache dispatched because source archive/parser/builder inputs changed or no safe cache could be selected: ' + dispatchReason);
+              return;
+            }
+
+            // Reuse the latest successful source-object bundle only if no source archive
+            // or object-builder input changed between its commit and this tested commit.
+            const cacheRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'nav-datascrip-source-object-cache.yml',
+              branch: 'datascrip', status: 'success', per_page: 100
+            });
+            let reusableCacheRun = null;
+            for (const run of cacheRuns) {
+              if (run.conclusion !== 'success' || run.head_branch !== 'datascrip' || !/^[0-9a-f]{40}$/.test(run.head_sha || '')) continue;
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner: context.repo.owner, repo: context.repo.repo, run_id: run.id, per_page: 100
+              });
+              if (!artifacts.some(item => !item.expired && item.name.startsWith('nav2015-source-bundle-'))) continue;
+              if (run.head_sha !== context.sha) {
+                const comparison = await github.rest.repos.compareCommits({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  base: run.head_sha, head: context.sha
+                });
+                if (comparison.data.status === 'diverged' || comparison.data.status === 'behind' || (comparison.data.files || []).length >= 300) continue;
+                if ((comparison.data.files || []).some(file => sourceObjectPaths.has(file.filename))) continue;
+              }
+              reusableCacheRun = run;
+              break;
+            }
+
+            if (!reusableCacheRun) {
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner, repo: context.repo.repo,
+                workflow_id: 'nav-datascrip-source-object-cache.yml',
+                ref: 'datascrip',
+                inputs: {
+                  nav_test_run_id: String(context.runId),
+                  expected_commit_sha: context.sha
+                }
+              });
+              core.notice('NAV Test passed; no compatible Source Object Cache artifact found, so a fresh source cache was dispatched.');
+              return;
+            }
+
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'nav-incremental-analysis.yml',
               ref: 'datascrip',
               inputs: {
-                nav_test_run_id: String(context.runId),
-                expected_commit_sha: context.sha
+                mode: 'incremental',
+                source_cache_run_id: String(reusableCacheRun.id),
+                expected_commit_sha: context.sha,
+                nav_test_run_id: String(context.runId)
               }
             });
-            core.notice('NAV analysis pipeline dispatched: ' + dispatchReason);
+            core.notice('NAV Test passed; skipped Source Object Cache and dispatched Incremental Analysis using compatible source bundle from run ' + reusableCacheRun.id + '.');
+

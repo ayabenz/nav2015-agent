@@ -871,7 +871,11 @@ def generate_business_process_inventory(
                         "evidence_class": "source_dependency_evidence",
                         "report": f"objects/{_slug(node)}.md",
                         "procedure_count": trace.get("procedure_count", 0),
-                        "truncated": trace.get("truncated", False),\n                        "completed_depth": trace.get("completed_depth", 0),\n                        "visited_node_count": trace.get("visited_node_count", 0),\n                        "resumed_from_depth": trace.get("resumed_from_depth", 0),\n                        "checkpoint_file": (str(checkpoint_path.relative_to(output)) if checkpoint_path else None),
+                        "truncated": trace.get("truncated", False),
+                        "completed_depth": trace.get("completed_depth", 0),
+                        "visited_node_count": trace.get("visited_node_count", 0),
+                        "resumed_from_depth": trace.get("resumed_from_depth", 0),
+                        "checkpoint_file": (str(checkpoint_path.relative_to(output)) if checkpoint_path else None),
                     }
                 else:
                     entrypoint_report = _write_entrypoint_evidence_report(

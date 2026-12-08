@@ -91,7 +91,7 @@ jobs:
               const queuedAt = Date.parse(item.run_started_at || item.created_at || '');
               return !Number.isFinite(queuedAt) || now - queuedAt >= staleQueueMs;
             });
-            if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is active or recently queued: #' + competing.id + ' (' + competing.status + ').');
+            if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is already in progress (active or recently queued): #' + competing.id + ' (' + competing.status + ').');
             for (const stale of staleQueued) {
               core.warning('Ignoring stale Global Analysis run #' + stale.id + ' (' + stale.status + '); it has been queued for at least 60 minutes and is not considered active.');
             }

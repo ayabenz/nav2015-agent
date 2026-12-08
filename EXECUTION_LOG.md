@@ -16,3 +16,8 @@
 - BFS expansion is incremental, but downstream source/condition analysis still recomputes visited procedures; full end-to-end no-reprocessing claim is not verified.
 
 - CI 48131962529: completed successfully. BFS equivalence tests passed. Stage D remains open for artifact integration and downstream recomputation.
+
+## Downstream condition cache
+- 25c4c1a5: cache successful condition analysis by identity, source, full table context and effective CALL/filter inputs; reuse only on exact key match. CI 48134257139 success.
+- dc8ff743: real NAV TXT fixture and JSON checkpoint roundtrip; count control-flow calls and compare fresh results. CI 48134318994 pending.
+- Tradeoff: checkpoint grows; full table context invalidates conservatively; interprocedural analysis and source catalog still recompute. Artifact-level verification pending.

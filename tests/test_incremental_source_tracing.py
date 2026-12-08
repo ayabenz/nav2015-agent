@@ -156,11 +156,11 @@ def test_candidate_dependency_snapshot_is_deterministic_and_complete():
         "procedures": [
             {
                 "object_node": "Codeunit 2",
-                "source": {"source_label": "SRC\\Middle.txt"},
+                "source": {"status": "resolved", "source_label": "SRC\\Middle.txt"},
             },
             {
                 "object_node": "Codeunit 1",
-                "source": {"source_label": "SRC\\Root.txt"},
+                "source": {"status": "resolved", "source_label": "SRC\\Root.txt"},
             },
             {
                 "object_node": "Codeunit 2",
@@ -171,11 +171,14 @@ def test_candidate_dependency_snapshot_is_deterministic_and_complete():
             {"src": "Codeunit 1.Main", "dst": "Codeunit 2.Run"},
             {"src": "Codeunit 1.Main", "dst": "Codeunit 2.Run"},
         ],
+        "truncated": False,
+        "unresolved_call_targets": [],
+        "object_dispatch_targets": [],
     }
 
     snapshot = build_candidate_dependency_snapshot(trace, "Codeunit 1")
 
-    assert snapshot["schema_version"] == 1
+    assert snapshot["schema_version"] == 2
     assert snapshot["candidate_id"] == "Codeunit 1"
     assert snapshot["objects"] == ["Codeunit 1", "Codeunit 2"]
     assert snapshot["call_edges"] == [
@@ -185,6 +188,8 @@ def test_candidate_dependency_snapshot_is_deterministic_and_complete():
         "Codeunit 1": ["SRC/Root.txt"],
         "Codeunit 2": ["SRC/Middle.txt"],
     }
+    assert snapshot["coverage"]["source_resolution_complete"] is True
+    assert snapshot["coverage"]["static_call_graph_complete"] is True
 
 
 def test_source_archive_diff_detects_added_deleted_and_modified_members():
@@ -216,13 +221,18 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
     from inventory_utils import assess_candidate_source_impact
 
     snapshot = {
-        "schema_version": 1,
+        "schema_version": 2,
         "candidate_id": "Codeunit 1",
         "objects": ["Codeunit 1", "Codeunit 2"],
         "call_edges": [],
         "source_labels": {
             "Codeunit 1": ["src/root.txt"],
             "Codeunit 2": ["src/leaf.txt"],
+        },
+        "coverage": {
+            "schema_version": 1,
+            "source_resolution_complete": True,
+            "static_call_graph_complete": True,
         },
     }
 
@@ -276,11 +286,16 @@ def test_cross_revision_proof_accepts_only_unaffected_complete_snapshots(monkeyp
     current_sha = "2" * 40
     previous_hashes = {"src/root.al": "root", "src/unrelated.al": "old"}
     snapshot = {
-        "schema_version": 1,
+        "schema_version": 2,
         "candidate_id": "Codeunit 1",
         "objects": ["Codeunit 1"],
         "call_edges": [],
         "source_labels": {"Codeunit 1": ["src/root.al"]},
+        "coverage": {
+            "schema_version": 1,
+            "source_resolution_complete": True,
+            "static_call_graph_complete": True,
+        },
     }
     manifest = {
         "source_commit_sha": previous_sha,

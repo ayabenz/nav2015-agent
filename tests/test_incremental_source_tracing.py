@@ -745,3 +745,27 @@ def test_json_cache_safety_rejects_lossy_types():
     assert not _json_cache_safe({"path": ("a", "b")})
     assert not _json_cache_safe({"value": float("nan")})
     assert not _json_cache_safe({"value": {"a", "b"}})
+
+
+def test_depth_extension_resolves_objects_missing_from_global_catalog(tmp_path):
+    import json
+    from nav_ai.analysis.source_discovery import build_source_catalog
+    graph = _graph()
+    for n, name in [(1, "Main"), (2, "Run"), (3, "Execute")]:
+        (tmp_path / f"Codeunit{n}.txt").write_text(
+            f"OBJECT Codeunit {n} Test\n{{\n  CODE\n  {{\n"
+            f"    PROCEDURE {name}()\n    BEGIN\n      MESSAGE('test');\n"
+            "    END;\n  }\n}\n", encoding="utf-8")
+    roots = [str(tmp_path)]
+    catalog = build_source_catalog(roots, {("Codeunit", 1), ("Codeunit", 2)}, None)
+    options = dict(analyze_conditions=True, checkpoint_identity="stable", max_nodes=500)
+    first = trace_call_graph(graph, "Codeunit 1", roots, max_depth=1,
+                             source_catalog=catalog, **options)
+    resumed = trace_call_graph(graph, "Codeunit 1", roots, max_depth=2,
+                               source_catalog=catalog,
+                               checkpoint=json.loads(json.dumps(first["traversal_checkpoint"])),
+                               **options)
+    fresh = trace_call_graph(graph, "Codeunit 1", roots, max_depth=2, **options)
+    assert all(p["source"]["status"] == "resolved" for p in resumed["procedures"])
+    assert resumed["procedures"] == fresh["procedures"]
+    assert ("codeunit", 3) not in catalog

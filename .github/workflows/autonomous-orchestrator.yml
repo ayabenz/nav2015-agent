@@ -48,10 +48,10 @@ jobs:
           prompt: |
             Work only on feature/incremental-source-depth-tracing.
             Read EXECUTION_PLAN.md, EXECUTION_STATE.json and EXECUTION_LOG.md.
-            Resume stage ${{ steps.plan.outputs.task }}. Preserve verified work.
+            Read docs/AUTONOMOUS_ENGINE_PLAN.md. Prioritize completing the autonomous engine, including its own tests and continuation. Resume project stage ${{ steps.plan.outputs.task }} after engine readiness. Preserve verified work.
             Implement and test the next incomplete acceptance criterion.
             You may modify project source, tests, dependencies, build configuration and project workflows throughout the repository.
-            Do not modify autonomous execution controls or protected branches.
+            Audit and repair autonomous execution controls as needed in a separate proposal for review. Never modify protected branches.
             Do not merge, push or claim unverified success.
             Read AUTONOMOUS_STATE.json if present. Focus on remaining stage D criteria.
             Record evidence and remaining work.

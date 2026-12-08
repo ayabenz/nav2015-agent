@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import io
+import json
+import urllib.error
 import zipfile
 from pathlib import Path
 
@@ -10,6 +13,8 @@ from scripts.workflows.download_reusable_zips import download_artifact_with_retr
 from scripts.workflows.download_current_run_candidate_zips import (
     collect_candidate_artifacts,
     download_candidate_artifacts,
+    _download_one,
+    _fetch_artifact_page,
 )
 
 
@@ -45,14 +50,14 @@ def test_collect_candidate_artifacts_paginates_and_filters_expired():
 
 
 def test_download_candidate_artifacts_downloads_every_expected_zip(tmp_path: Path):
-    artifacts = [
-        {"id": 11, "name": "candidate-result-Page_1"},
-        {"id": 12, "name": "candidate-result-Report_2"},
-    ]
     payloads = {
         11: _zip_bytes("Page_1.zip", b"page-one"),
         12: _zip_bytes("Report_2.zip", b"report-two"),
     }
+    artifacts = [
+        {"id": 11, "name": "candidate-result-Page_1", "size_in_bytes": len(payloads[11]), "digest": "sha256:" + hashlib.sha256(payloads[11]).hexdigest()},
+        {"id": 12, "name": "candidate-result-Report_2", "size_in_bytes": len(payloads[12]), "digest": "sha256:" + hashlib.sha256(payloads[12]).hexdigest()},
+    ]
     downloaded = download_candidate_artifacts(
         artifacts,
         tmp_path,
@@ -79,3 +84,43 @@ def test_download_candidate_artifacts_refuses_partial_download_set(tmp_path: Pat
 def test_current_run_downloads_use_bounded_retry_wrapper_by_default():
     defaults = download_candidate_artifacts.__kwdefaults__
     assert defaults["downloader"] is download_artifact_with_retry
+
+
+def test_download_one_rejects_artifact_digest_mismatch(tmp_path: Path):
+    payload = _zip_bytes("Page_1.zip", b"page-one")
+    artifact = {
+        "id": 11,
+        "name": "candidate-result-Page_1",
+        "size_in_bytes": len(payload),
+        "digest": "sha256:" + ("0" * 64),
+    }
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        _download_one(artifact, tmp_path, lambda _: payload)
+
+
+def test_fetch_artifact_page_retries_transient_http_error(monkeypatch):
+    monkeypatch.setenv("GH_REPOSITORY", "ayabenz/nav2015-agent")
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GH_TOKEN", "token")
+    calls = 0
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def read(self):
+            return json.dumps({"artifacts": []}).encode("utf-8")
+
+    def opener(request, timeout):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise urllib.error.HTTPError(request.full_url, 503, "Unavailable", {}, None)
+        return Response()
+
+    payload = _fetch_artifact_page(1, opener=opener, sleep=lambda _: None)
+    assert payload == {"artifacts": []}
+    assert calls == 2

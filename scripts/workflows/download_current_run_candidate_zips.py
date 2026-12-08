@@ -8,13 +8,18 @@ paginates the run-artifact API and verifies the expected pending-candidate count
 from __future__ import annotations
 
 import concurrent.futures
+import hashlib
 import io
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
 from typing import Callable
+
+RETRYABLE_HTTP_CODES = {403, 408, 425, 429, 500, 502, 503, 504}
 
 try:
     from .inventory_utils import slug
@@ -68,6 +73,22 @@ def _download_one(
         raise ValueError(f"Unsafe candidate artifact name: {name}")
 
     outer_bytes = downloader(int(artifact["id"]))
+    expected_size = artifact.get("size_in_bytes")
+    if expected_size is None or int(expected_size) != len(outer_bytes):
+        raise ValueError(
+            f"{name}: downloaded artifact size mismatch; "
+            f"expected={expected_size}, actual={len(outer_bytes)}"
+        )
+    expected_digest = str(artifact.get("digest") or "")
+    if not expected_digest.startswith("sha256:"):
+        raise ValueError(f"{name}: GitHub artifact SHA-256 digest is missing")
+    actual_digest = hashlib.sha256(outer_bytes).hexdigest()
+    if actual_digest != expected_digest.removeprefix("sha256:"):
+        raise ValueError(
+            f"{name}: GitHub artifact SHA-256 mismatch; "
+            f"expected={expected_digest}, actual=sha256:{actual_digest}"
+        )
+
     with zipfile.ZipFile(io.BytesIO(outer_bytes)) as outer:
         members = [
             member
@@ -155,7 +176,13 @@ def download_candidate_artifacts(
     return completed
 
 
-def _fetch_artifact_page(page: int) -> dict:
+def _fetch_artifact_page(
+    page: int,
+    *,
+    opener: Callable = urllib.request.urlopen,
+    sleep: Callable[[float], None] = time.sleep,
+    max_attempts: int = 6,
+) -> dict:
     repository = os.environ["GH_REPOSITORY"]
     run_id = os.environ["GITHUB_RUN_ID"]
     token = os.environ["GH_TOKEN"]
@@ -172,11 +199,42 @@ def _fetch_artifact_page(page: int) -> dict:
             "User-Agent": "nav2015-candidate-inventory",
         },
     )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-    if not isinstance(payload, dict):
-        raise ValueError(f"Invalid artifact API response on page {page}")
-    return payload
+    last_error: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            with opener(request, timeout=60) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError(f"Invalid artifact API response on page {page}")
+            return payload
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code not in RETRYABLE_HTTP_CODES or attempt == max_attempts:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = max(1.0, float(retry_after)) if retry_after else min(30.0, 2.0 ** attempt)
+            except (TypeError, ValueError):
+                delay = min(30.0, 2.0 ** attempt)
+            print(
+                f"[current-run ZIP] API RETRY page={page} "
+                f"attempt={attempt}/{max_attempts} HTTP={exc.code} wait={delay:g}s",
+                flush=True,
+            )
+            sleep(delay)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+            last_error = exc
+            if attempt == max_attempts:
+                raise
+            delay = min(30.0, 2.0 ** attempt)
+            print(
+                f"[current-run ZIP] API RETRY page={page} "
+                f"attempt={attempt}/{max_attempts} error={type(exc).__name__} wait={delay:g}s",
+                flush=True,
+            )
+            sleep(delay)
+    assert last_error is not None
+    raise last_error
 
 
 def main() -> None:

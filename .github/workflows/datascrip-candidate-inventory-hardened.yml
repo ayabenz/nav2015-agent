@@ -539,7 +539,8 @@ jobs:
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
       ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
-      CANDIDATE_MAX_DEPTH: ${{ needs.prepare.outputs.max_depth }}\n      CANDIDATE_MAX_NODES: ${{ needs.prepare.outputs.max_nodes }}
+      CANDIDATE_MAX_DEPTH: ${{ needs.prepare.outputs.max_depth }}
+      CANDIDATE_MAX_NODES: ${{ needs.prepare.outputs.max_nodes }}
     steps:
       - uses: actions/checkout@v7
         with:

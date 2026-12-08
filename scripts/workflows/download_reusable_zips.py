@@ -20,6 +20,34 @@ except ImportError:  # direct script execution from the workflow runner
 RETRYABLE_HTTP_CODES = {403, 408, 425, 429, 500, 502, 503, 504}
 
 
+def select_reusable_records(
+    records: dict,
+    *,
+    shard_candidates: list[dict] | None = None,
+    pending_candidate_ids: set[str] | None = None,
+) -> dict:
+    """Select old ZIPs needed for checkpoint restore or zero-work aggregation."""
+    selected = records
+    if shard_candidates is not None:
+        resume_ids = {
+            str(item["candidate_id"])
+            for item in shard_candidates
+            if item.get("resume_checkpoint") is True
+        }
+        selected = {
+            candidate_id: record
+            for candidate_id, record in selected.items()
+            if candidate_id in resume_ids
+        }
+    if pending_candidate_ids:
+        selected = {
+            candidate_id: record
+            for candidate_id, record in selected.items()
+            if candidate_id not in pending_candidate_ids
+        }
+    return selected
+
+
 def download_artifact_with_retry(
     artifact_id: int,
     *,
@@ -168,19 +196,9 @@ def main() -> None:
 
     records = json.loads(index_path.read_text())
     shard_raw = os.environ.get("SHARD_CANDIDATES", "").strip()
-    if shard_raw:
-        shard_candidates = json.loads(shard_raw)
-        resume_ids = {
-            str(item["candidate_id"])
-            for item in shard_candidates
-            if item.get("resume_checkpoint") is True
-        }
-        records = {
-            candidate_id: record
-            for candidate_id, record in records.items()
-            if candidate_id in resume_ids
-        }
+    shard_candidates = json.loads(shard_raw) if shard_raw else None
     pending_raw = os.environ.get("PENDING_CANDIDATE_IDS", "").strip()
+    pending_ids = None
     if pending_raw:
         pending_values = json.loads(pending_raw)
         if not isinstance(pending_values, list) or any(
@@ -188,11 +206,11 @@ def main() -> None:
         ):
             raise SystemExit("PENDING_CANDIDATE_IDS must be a JSON array of candidate IDs")
         pending_ids = set(pending_values)
-        records = {
-            candidate_id: record
-            for candidate_id, record in records.items()
-            if candidate_id not in pending_ids
-        }
+    records = select_reusable_records(
+        records,
+        shard_candidates=shard_candidates,
+        pending_candidate_ids=pending_ids,
+    )
     root = Path("candidate-results/reused")
     root.mkdir(parents=True, exist_ok=True)
     if not records:

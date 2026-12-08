@@ -17,7 +17,11 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "workflows"))
-from inventory_utils import candidate_run_policy, compute_candidate_semantic_fingerprint
+from inventory_utils import (
+    build_candidate_dependency_snapshot,
+    candidate_run_policy,
+    compute_candidate_semantic_fingerprint,
+)
 
 candidates = json.loads(os.environ["SHARD_CANDIDATES"])
 total = int(os.environ["SHARD_CANDIDATE_COUNT"])
@@ -660,6 +664,8 @@ def trace_one(position: int, item: dict) -> dict:
             json.loads(checkpoint_path.read_text(encoding="utf-8"))
             if checkpoint_path.is_file() else None
         )
+        candidate_trace = data.get("traces", {}).get(candidate_id, {})
+        dependency_snapshot = build_candidate_dependency_snapshot(candidate_trace, candidate_id)
         manifest = {
             "schema_version": 1,
             "status": "completed",
@@ -671,6 +677,7 @@ def trace_one(position: int, item: dict) -> dict:
             "execution_fingerprint": execution_fingerprint,
             "semantic_fingerprint": semantic_fingerprint,
             "semantic_fingerprint_contract_version": 1,
+            "dependency_snapshot": dependency_snapshot,
             "run_policy": run_policy,
             "zip_artifact_name": artifact_name,
             "zip_artifact_id": int(uploaded_record["id"]),

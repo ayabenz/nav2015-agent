@@ -191,6 +191,7 @@ jobs:
           analyzer_fingerprint="${{ steps.source-fingerprint.outputs.analyzer }}"
           source_object_fingerprint="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
           validation_fingerprint="$(python scripts/verify_inventory_fingerprint.py --kind validation)"
+          echo "validation_fingerprint=$validation_fingerprint" >> "$GITHUB_OUTPUT"
           key_material="${source_fingerprint}:${analyzer_fingerprint}:${graph_hash}:${source_object_fingerprint}:${validation_fingerprint}"
           cache_hash="$(printf '%s' "$key_material" | sha256sum | cut -d' ' -f1)"
           echo "key=extended-entrypoints-v9-layered-${cache_hash}" >> "$GITHUB_OUTPUT"
@@ -270,6 +271,7 @@ jobs:
           SOURCE_FINGERPRINT: ${{ steps.source-fingerprint.outputs.value }}
           ANALYZER_FINGERPRINT: ${{ steps.source-fingerprint.outputs.analyzer }}
           VALIDATION_CACHE_KEY: ${{ steps.validation-cache-key.outputs.key }}
+          VALIDATION_FINGERPRINT: ${{ steps.validation-cache-key.outputs.validation_fingerprint }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -301,6 +303,7 @@ jobs:
               "source_fingerprint": os.environ["SOURCE_FINGERPRINT"],
               "analyzer_fingerprint": os.environ["ANALYZER_FINGERPRINT"],
               "validation_cache_key": os.environ["VALIDATION_CACHE_KEY"],
+              "validation_fingerprint": os.environ["VALIDATION_FINGERPRINT"],
               "evidence_files": evidence_files,
               "complete": True,
           }

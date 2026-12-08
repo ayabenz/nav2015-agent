@@ -582,3 +582,36 @@ def test_condition_cache_reuses_unchanged_analysis_after_json_roundtrip(tmp_path
     assert resumed["procedures"] == fresh["procedures"]
     assert resumed["business_flow"] == fresh["business_flow"]
     assert resumed["process_summary"] == fresh["process_summary"]
+
+
+def test_local_interprocedural_cache_reuses_binding_and_seed(tmp_path, monkeypatch):
+    import json
+    from nav_ai.analysis import trace_interprocedural
+
+    graph = _graph()
+    for n, name in [(1, "Main"), (2, "Run"), (3, "Execute")]:
+        (tmp_path / f"Codeunit{n}.txt").write_text(
+            f"OBJECT Codeunit {n} Test\n{{\n  CODE\n  {{\n"
+            f"    PROCEDURE {name}()\n    BEGIN\n      MESSAGE('ok');\n"
+            "    END;\n  }\n}\n", encoding="utf-8"
+        )
+    options = dict(analyze_conditions=True, checkpoint_identity="stable", max_nodes=500)
+    first = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=1, **options)
+    checkpoint = json.loads(json.dumps(first["traversal_checkpoint"]))
+    assert checkpoint["local_analysis_cache"]
+    calls = []
+    original = trace_interprocedural.analyze_direct_call_bindings
+
+    def counted(*args, **kwargs):
+        calls.append(args[2])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(trace_interprocedural, "analyze_direct_call_bindings", counted)
+    resumed = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=2,
+                               checkpoint=checkpoint, **options)
+    assert "Run" not in calls
+    assert "Execute" in calls
+    fresh = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=2, **options)
+    assert resumed["procedures"] == fresh["procedures"]
+    assert resumed["business_flow"] == fresh["business_flow"]
+    assert resumed["traversal_checkpoint"] == fresh["traversal_checkpoint"]

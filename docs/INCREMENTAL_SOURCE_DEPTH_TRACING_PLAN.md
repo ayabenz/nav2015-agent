@@ -713,3 +713,25 @@ Dependency snapshots are now persisted and validated, but the source-change impa
 - The focused CI run `48116741488` passed after dependency snapshot persistence was added (compileall, YAML parsing, and 9 focused tests).
 
 - Final focused CI run `48117008850` passed after adding regression assertions for the provenance allowlist. All steps completed successfully, including compileall, YAML parsing, and the focused pytest set.
+
+
+## 22. Pemisahan analyzer semantics dari source-bound checkpoint
+
+Perubahan terbaru:
+- 2bfe0b6: menambahkan hash per anggota source ZIP dan diff label yang mendeteksi file ditambah, dihapus, atau dimodifikasi.
+- dddeed3: menambahkan test diff archive dan evaluasi dampak snapshot; snapshot yang tidak lengkap gagal tertutup.
+- d647390: memperketat normalisasi nama anggota ZIP dan menolak path ambigu/traversal.
+- 72580d0 dan b258481: semantic fingerprint kandidat kini hanya mengikat kode/konfigurasi analyzer, bukan Global Analysis fingerprint. Kontrak semantic dinaikkan ke versi 2.
+- 8a8b1db: planner menggunakan semantic fingerprint baru.
+- 25d2522 dan ae84511: worker menulis kontrak semantic v2; pemeriksaan checkpoint tetap mengikuti identity yang dibuat oleh NAV tracer. Source revision masih dilindungi oleh exact Global Analysis fingerprint gate, jadi checkpoint tidak diterima lintas source revision.
+- 95bf0ef: test memastikan semantic identity tidak bergantung pada depth/node policy dan helper trace identity membedakan Global Analysis identity.
+
+Verifikasi:
+- CI run 48117854863 sukses: compileall, YAML parsing, dan focused tests.
+- CI run 48119542727 sukses pada HEAD ae8451165d338ba9a1731e0cfd564a0235f5d271: compileall, YAML parsing, dan focused tests.
+
+Batas yang masih berlaku:
+- Validator masih menolak manifest dengan Global Analysis fingerprint berbeda.
+- Merger masih mensyaratkan Global Analysis fingerprint dan legacy analysis fingerprint exact-match.
+- Source archive diff dan impact assessment baru tersedia sebagai primitive teruji; belum menjadi keputusan reusable-artifact acceptance.
+- Dengan demikian selective reuse lintas source revision belum aktif. Perubahan source tetap menyebabkan invalidasi konservatif sampai proof kompatibilitas lintas-revisi diintegrasikan secara konsisten ke validator, planner, downloader, merger, registry, dan summary.

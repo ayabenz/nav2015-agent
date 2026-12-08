@@ -10,6 +10,7 @@ SOURCE_PATHS = (
 )
 SOURCE_OBJECT_PATHS = (
     ".github/actions/restore-nav-source-object-cache/action.yml",
+    ".github/workflows/nav-datascrip-source-object-cache.yml",
     "scripts/tests/nav_source_object_cache.py",
     "src/nav_ai/analysis/parser.py",
     "src/nav_ai/analysis/ingest.py",
@@ -61,7 +62,7 @@ def calculate_analyzer_fingerprint() -> str:
         if path.startswith("src/nav_ai/analysis/") and path.endswith(".py")
         and path not in NON_ANALYZER_MODULES
     ]
-    paths.append("pyproject.toml")
+    paths.extend(("pyproject.toml", ".github/workflows/nav-incremental-analysis.yml"))
     entries = [f"{path}:{_blob(path)}" for path in paths]
     return hashlib.sha256(
         ("|".join(sorted(entries)) + "|" + CONFIG).encode("utf-8")

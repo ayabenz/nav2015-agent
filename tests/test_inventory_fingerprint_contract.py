@@ -340,3 +340,14 @@ def test_dispatch_inputs_are_passed_through_environment_not_javascript_interpola
     assert "expected_commit_sha: process.env.EXPECTED_COMMIT_SHA" in incremental
     assert "Number(process.env.GLOBAL_ANALYSIS_RUN_ID)" in candidate
     assert "Number('${{ inputs.global_analysis_run_id }}')" not in candidate
+
+
+def test_global_analysis_cache_restore_and_save_use_identical_runtime_key():
+    workflow = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
+    key = "nav-datascrip-global-analysis-v2-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer_fingerprint }}-${{ steps.fingerprint.outputs.source_object_fingerprint }}"
+    assert workflow.count(key) == 2
+
+
+def test_candidate_merge_rejects_legacy_directory_artifacts():
+    merge = Path("scripts/workflows/merge_candidate_results.py").read_text(encoding="utf-8")
+    assert "Missing candidate metadata required by fingerprint contract v3" in merge

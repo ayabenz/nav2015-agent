@@ -221,10 +221,7 @@ def _process_directory(
             raise SystemExit(f"Candidate artifact analysis fingerprint/contract mismatch: {artifact}")
         index = int(metadata["candidate_index"])
     else:
-        try:
-            index = int(artifact.name)
-        except ValueError:
-            raise SystemExit(f"Missing candidate metadata: {artifact}")
+        raise SystemExit(f"Missing candidate metadata required by fingerprint contract v3: {artifact}")
 
     trace = inventory.get("traces", {}).get(candidate_id, {})
     report_name = f"{slug(candidate_id)}.md"

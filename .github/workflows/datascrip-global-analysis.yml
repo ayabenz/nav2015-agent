@@ -286,7 +286,7 @@ jobs:
             global-analysis/call_graph_index.json
             global-analysis/global_analysis_summary.json
             global-analysis/candidate_catalog.json
-          key: nav-datascrip-global-analysis-${{ steps.fingerprint.outputs.fingerprint }}
+          key: nav-datascrip-global-analysis-v2-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer_fingerprint }}-${{ steps.fingerprint.outputs.source_object_fingerprint }}
 
       - name: Write immutable artifact manifest and checksums
         env:

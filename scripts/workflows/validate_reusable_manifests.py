@@ -123,6 +123,12 @@ def main() -> None:
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
     analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
     semantic_fingerprint = compute_candidate_semantic_fingerprint()
+    global_manifest = json.loads(Path("global-analysis/manifest.json").read_text())
+    current_source_sha = str(global_manifest.get("source_commit_sha") or "")
+    source_hash_cache: dict[str, dict[str, str]] = {}
+    current_source_hashes = None
+    if not re.fullmatch(r"[0-9a-f]{40}", current_source_sha):
+        raise SystemExit("Global Analysis manifest has no valid source_commit_sha")
 
     newest_manifests = []
     newest_candidate_ids = set()
@@ -197,15 +203,27 @@ def main() -> None:
                 raise ValueError("unsupported schema or incomplete manifest status")
             if str(manifest.get("candidate_id")) != candidate_id:
                 raise ValueError("candidate ID mismatch")
-            if manifest.get("global_analysis_fingerprint") != fingerprint:
-                raise ValueError("Global Analysis fingerprint mismatch")
-            # Manifest contract v2 is intentionally distinct from the embedded
-            # candidate_metadata.json result contract v3. The exact analysis
-            # fingerprint binds this manifest to the current trace implementation.
             if manifest.get("fingerprint_contract_version") != 2:
                 raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
-            if manifest.get("analysis_fingerprint") != analysis_fingerprint:
-                raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+            if manifest.get("global_analysis_fingerprint") == fingerprint:
+                if manifest.get("analysis_fingerprint") != analysis_fingerprint:
+                    raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+                source_proof = None
+                if manifest.get("source_commit_sha") and manifest.get("source_commit_sha") != current_source_sha:
+                    raise ValueError("same Global Analysis fingerprint is bound to a different source commit")
+            else:
+                if current_source_hashes is None:
+                    current_source_hashes = _source_hashes_for_commit(
+                        current_source_sha, source_hash_cache
+                    )
+                source_proof = _cross_revision_proof(
+                    manifest,
+                    candidate_id,
+                    current_source_sha,
+                    current_source_hashes,
+                    source_hash_cache,
+                    semantic_fingerprint,
+                )
             declared_semantic = manifest.get("semantic_fingerprint")
             if declared_semantic is not None and (
                 manifest.get("semantic_fingerprint_contract_version") != 2
@@ -255,9 +273,12 @@ def main() -> None:
                 "result_artifact_name": expected_zip,
                 "zip_size_bytes": manifest["zip_size_bytes"],
                 "zip_sha256": manifest["zip_sha256"],
-                "legacy_analysis_fingerprint": analysis_fingerprint,
+                "legacy_analysis_fingerprint": manifest.get("analysis_fingerprint"),
                 "semantic_fingerprint": semantic_fingerprint,
                 "legacy_completed_only": declared_semantic is None,
+                "source_commit_sha": manifest.get("source_commit_sha"),
+                "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+                "source_compatibility_proof": source_proof,
                 "completed_depth": manifest.get("completed_depth"),
                 "checkpoint_schema_version": manifest.get("checkpoint_schema_version"),
                 "checkpoint_file": manifest.get("checkpoint_file"),

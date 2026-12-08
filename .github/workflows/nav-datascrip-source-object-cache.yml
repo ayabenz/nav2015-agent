@@ -22,7 +22,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: nav-datascrip-source-object-cache
+  group: nav-datascrip-source-object-cache-v2
   cancel-in-progress: false
 
 jobs:

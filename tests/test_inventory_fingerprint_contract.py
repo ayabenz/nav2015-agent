@@ -376,3 +376,8 @@ def test_manual_source_cache_requires_nav_test_run_and_commit_sha():
     assert 'nav_test_run_id:' in dispatch
     assert 'expected_commit_sha:' in dispatch
     assert dispatch.count("required: true") >= 2
+
+
+def test_source_cache_concurrency_group_is_versioned_for_builder_migration():
+    workflow = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    assert "group: nav-datascrip-source-object-cache-v2" in workflow

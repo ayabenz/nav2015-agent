@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "company": "PT DATASCRIP",
-  "global_analysis_fingerprint": "fca4308a3295b5bce91ea7d6dfa1188c10f2a4b152eb04f7086b2be72d48ab21",
-  "source_sha": "543bd61d7da2f13afec4e8b23c34aeadbc6ff214",
-  "analysis_fingerprint": "1af2b8aa08e14a9b7cf1604227402e24ab039cb905dfaf65d799f39ca88f4971",
+  "global_analysis_fingerprint": "1c68e8f6ab4084c6a08c16314a8d9debc038a26c73008f6634e1028679950cd0",
+  "source_sha": "6d3f1431cbe55ba8592d516985baeeae05391dbe",
+  "analysis_fingerprint": "10bc1d6fa79db1ae4869a89986f42b1b719cc5fa4880809e3552b58e0e770fe4",
   "total_candidate_count": 785,
   "completed_candidate_count": 785,
   "remaining_candidate_count": 0,

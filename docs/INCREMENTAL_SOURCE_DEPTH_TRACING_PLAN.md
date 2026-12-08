@@ -381,3 +381,92 @@ Setiap pembaruan progres implementasi harus mencantumkan:
 6. **Dampak pipeline:** apakah perubahan memengaruhi fingerprint, artifact, atau perlu menjalankan workflow tertentu.
 
 Laporan harus membedakan dengan tegas antara rencana, sudah diubah, sudah dites, dan sudah terbukti di workflow.
+
+
+---
+
+## 11. Hasil audit aktual Tahap 0 (pemeriksaan branch fitur)
+
+Pemeriksaan dilakukan terhadap file pada branch fitur setelah dokumen rencana dibuat. Temuan berikut merupakan kondisi kode yang benar-benar terlihat pada snapshot audit ini.
+
+### 11.1 Kontrak fingerprint kandidat saat ini
+
+File: `scripts/workflows/inventory_utils.py`
+
+- `compute_analysis_fingerprint(global_fingerprint)` memasukkan hash banyak file analyzer dan workflow ke `candidate_analyzer_code`.
+- Konfigurasi fingerprint secara eksplisit memuat `max_depth: 2`, `max_nodes: 500`, `max_interprocedural_depth: 2`, `analyze_conditions: true`, dan `include_standard: false`.
+- Karena itu perubahan target depth atau node budget saat ini mengubah `analysis_fingerprint`, sehingga artifact kandidat lama tidak dapat dipakai ulang.
+- Fingerprint ini juga memasukkan file orchestration seperti shard runner, planner, validator, merger, summary builder, dan workflow YAML. Ini membuat perubahan mekanik workflow berpotensi menginvalidasi hasil kandidat meskipun semantik tracing tidak berubah.
+- `compute_execution_fingerprint()` sudah ada untuk konfigurasi eksekusi worker/shard, tetapi belum menggantikan konfigurasi depth/node pada analysis fingerprint.
+
+File: `scripts/verify_inventory_fingerprint.py`
+
+- `CONFIG` masih memuat `max_depth=2` dan `max_nodes=500`.
+- `calculate_analyzer_fingerprint()` dan `calculate_fingerprint()` memasukkan `CONFIG`.
+- Global Analysis artifact discovery memilih artifact berdasarkan fingerprint tersebut. Perubahan konfigurasi tidak boleh dilakukan sebelum dampak ke producer, consumer, dan compatibility anchor dipetakan.
+
+### 11.2 Perilaku worker saat ini
+
+File: `scripts/run_candidate_inventory_shard.py`
+
+- Worker menjalankan setiap kandidat sebagai proses `nav-intel inventory` terpisah.
+- Argumen tracing saat ini ditulis tetap: `--max-depth 2`, `--max-nodes 500`, `--max-interprocedural-depth 2`.
+- Setiap kandidat memulai output directory kerja baru; direktori `_work` lama dihapus saat worker memulai kandidat.
+- Worker memvalidasi satu kandidat selesai, melakukan compaction, membuat ZIP, lalu mengunggah result ZIP dan manifest.
+- Manifest yang ada mengikat kandidat ke Global Analysis fingerprint dan analysis fingerprint, tetapi belum menyimpan checkpoint BFS/frontier.
+- Debug metadata/heartbeat yang ada adalah telemetry proses, bukan traversal checkpoint dan tidak bisa dipakai untuk resume.
+
+### 11.3 Mekanisme reuse antar-run yang sudah tersedia
+
+File:
+- `.github/workflows/datascrip-candidate-inventory-hardened.yml`
+- `scripts/workflows/validate_reusable_manifests.py`
+- `scripts/workflows/plan_candidate_matrix.py`
+- `scripts/workflows/download_reusable_zips.py`
+- `scripts/workflows/merge_candidate_results.py`
+
+Yang sudah tersedia:
+- Workflow memindai run terdahulu dari workflow Candidate Inventory dan mencari artifact `candidate-manifest-*` serta `candidate-result-*` yang belum expired.
+- Validator mengunduh manifest terbaru per kandidat, memvalidasi Global Analysis fingerprint, analysis fingerprint, artifact ID, nama, ukuran, SHA-256, dan required files.
+- ZIP hasil kandidat yang valid dapat diunduh ulang dan dimasukkan ke agregasi run saat ini.
+- Planner melewati kandidat yang memiliki artifact reusable atau record completed yang cocok.
+- Merge menyimpan `candidate_manifest.json` dan laporan kandidat ke repository.
+
+Batasan reuse saat ini:
+- Yang dipulihkan adalah **hasil kandidat yang sudah selesai**, bukan state traversal yang belum selesai.
+- Validator manifest mewajibkan status `completed`; tidak ada kontrak checkpoint `partial`/frontier.
+- Manifest reuse saat ini mensyaratkan analysis fingerprint yang sama persis. Karena fingerprint memasukkan depth, perubahan depth memaksa retrace.
+- Registry kandidat yang committed adalah snapshot agregasi, bukan sumber kebenaran tunggal untuk reuse; validator artifact memeriksa setiap manifest secara independen.
+- Artifact ZIP/manifest mengikuti retention GitHub Actions dan bisa expired. Jika artifact tidak tersedia, sistem tidak dapat menganggap hasil tersebut reusable.
+- Cache `.cache/nav-artifacts` mempercepat download, tetapi key cache memuat run id/attempt dan restore prefix; ini cache download, bukan durable checkpoint traversal.
+
+### 11.4 Risiko branch safety yang harus ditangani sebelum workflow diuji
+
+Workflow yang diperiksa memiliki beberapa referensi literal ke branch `datascrip`:
+- discovery Global Analysis dibatasi ke run pada branch `datascrip`;
+- discovery Candidate Inventory dibatasi ke run pada branch `datascrip`;
+- validasi provenance mengharuskan Extended Validation berasal dari branch `datascrip`;
+- tahap commit melakukan push hasil ke `refs/heads/datascrip`.
+
+Konsekuensi: workflow fitur yang dijalankan dari branch fitur berpotensi membaca artifact branch utama dan, yang lebih berbahaya, mem-push laporan/registry ke `datascrip`. Sebelum menjalankan workflow dari branch fitur, perilaku ini harus dibuat branch-aware dan aman. Pengujian awal sebaiknya tidak menjalankan workflow tersebut sampai guard ini selesai.
+
+### 11.5 Temuan tambahan pada planner dan merger
+
+- Planner memutuskan reusable/completed berdasarkan Global Analysis fingerprint dan analysis fingerprint yang sama, tanpa membandingkan requested depth dengan completed depth.
+- Candidate registry tidak menyimpan `completed_depth`, `requested_depth`, `node_count`, atau checkpoint reference.
+- Merge melakukan upsert record kandidat dari ZIP baru, tetapi belum menerapkan aturan “hasil depth lebih rendah tidak boleh menimpa hasil lebih tinggi”.
+- Merge mempertahankan record yang cocok dari registry sebelumnya dan mengharuskan seluruh katalog kandidat terwakili sebelum publish.
+- Ini merupakan fondasi reuse hasil final, tetapi belum cukup untuk depth resume.
+
+### 11.6 Kesimpulan Tahap 0
+
+**Reuse hasil kandidat lintas-run sudah ada, tetapi resumable traversal belum ada.** Pipeline sekarang dapat melewati kandidat yang sudah selesai pada fingerprint yang sama; pipeline belum dapat melanjutkan kandidat yang sama dari frontier depth terdahulu.
+
+Desain implementasi harus memanfaatkan mekanisme artifact discovery yang sudah ada, tetapi memperluas artifact kandidat agar membawa checkpoint/state yang dapat divalidasi. Jangan membangun ulang mekanisme artifact discovery dari nol.
+
+Sebelum implementasi:
+1. Pisahkan semantic analysis identity dari run policy dan workflow implementation hash.
+2. Tambahkan depth metadata serta checkpoint schema pada artifact kandidat.
+3. Perluas validator artifact untuk mengenali checkpoint yang valid dan hasil completed pada depth tertentu.
+4. Perluas planner agar membedakan up-to-date, depth extension, source invalidation, dan analyzer invalidation.
+5. Tambahkan branch-aware guard agar workflow fitur tidak pernah menulis ke `datascrip` tanpa instruksi eksplisit.

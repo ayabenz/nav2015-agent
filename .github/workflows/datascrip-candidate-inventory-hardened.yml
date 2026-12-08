@@ -535,9 +535,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Keep local actions and worker tooling aligned with this workflow run.
+          # Workers need only the runner/cache verifier and the editable NAV package.
+          # A shallow sparse checkout avoids fetching full repository history and reports.
           ref: ${{ github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts/run_candidate_inventory_shard.py
+            scripts/nav_source_object_cache.py
+            src/nav_ai
+          sparse-checkout-cone-mode: false
 
       - uses: actions/download-artifact@v8
         with:

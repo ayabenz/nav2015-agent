@@ -185,7 +185,7 @@ def candidate_policy_requires_extension(
     ) or (
         isinstance(prior_nodes, int)
         and requested_nodes > prior_nodes
-        and (prior_truncated is True or legacy_completed_only)
+        and (prior_truncated is not False or legacy_completed_only)
     )
 
 

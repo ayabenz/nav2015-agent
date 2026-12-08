@@ -430,15 +430,13 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             break
         expanded_nodes.add(node)
 
-    completed_depth = max(
-        (depth for node, depth in depth_by_node.items() if node in expanded_nodes),
-        default=0,
-    )
-    # A depth is complete only when every discovered node at that layer was expanded.
+    # -1 means even the root layer is not fully expanded (e.g. max_depth=0
+    # or a node budget exhausted before the first root completed).
+    completed_depth = -1
     for depth in sorted({value for value in depth_by_node.values()}):
         layer_nodes = {node for node, value in depth_by_node.items() if value == depth}
         if layer_nodes and layer_nodes.issubset(expanded_nodes):
-            completed_depth = max(completed_depth, depth)
+            completed_depth = depth
         else:
             break
     traversal_checkpoint = {

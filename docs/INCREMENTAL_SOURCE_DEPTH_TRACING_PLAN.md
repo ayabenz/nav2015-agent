@@ -797,4 +797,19 @@ Status terbaru:
 Verifikasi:
 - CI run 48122831368 sukses untuk assertion metadata checkpoint di worker.
 - CI run 48122920701 dan 48123046398 sukses untuk planner policy extension.
-- CI run 48123073228 menjalankan compileall, YAML validation, dan focused pytest untuk helper depth/node policy; hasil final perlu dipastikan sebelum status implementasi ini dinyatakan terverifikasi penuh.
+- CI run 48123073228 menjalankan compileall, YAML validation, dan focused pytest untuk helper depth/node policy; run 48123073228 selesai sukses, termasuk seluruh focused pytest.
+
+
+## 26. Filter reusable ZIP pada agregasi
+
+- Planner kini mengeluarkan pending_candidate_ids sebagai output tambahan.
+- Job aggregate meneruskan daftar tersebut ke download_reusable_zips.py.
+- Aggregate hanya mengunduh ZIP reusable untuk kandidat yang tidak sedang ditrace ulang. Kandidat pending akan memakai ZIP baru dari worker.
+- Worker tetap memakai SHARD_CANDIDATES untuk mengunduh hanya checkpoint ZIP kandidat yang ditandai resume_checkpoint.
+- Ini mencegah merger menerima ZIP lama dan ZIP baru untuk candidate ID yang sama, sekaligus mengurangi download artifact yang tidak diperlukan.
+- Jika pending list kosong, aggregate tetap mengunduh seluruh ZIP tervalidasi untuk jalur zero-work aggregation.
+
+Verifikasi:
+- CI run 48123888831 sukses untuk test seleksi ZIP reusable pada kandidat pending dan checkpoint-resume.
+- CI run 48123860349, 48123812308, 48123782238, dan 48123752368 sukses untuk helper seleksi, filter downloader, workflow env, serta planner output.
+- CI run 48123997951 memverifikasi perubahan akhir pada validator exact Global Analysis identity; hasil final masih perlu dipastikan.

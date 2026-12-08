@@ -681,6 +681,15 @@ def trace_one(position: int, item: dict) -> dict:
             "semantic_fingerprint_contract_version": 2,
             "dependency_snapshot": dependency_snapshot,
             "run_policy": run_policy,
+            "completed_depth": candidate_trace.get("completed_depth"),
+            "checkpoint_schema_version": (
+                checkpoint_summary.get("schema_version")
+                if isinstance(checkpoint_summary, dict) else None
+            ),
+            "checkpoint_file": (
+                f"checkpoints/{slug}.json" if checkpoint_summary is not None else None
+            ),
+            "visited_node_count": candidate_trace.get("visited_node_count"),
             "zip_artifact_name": artifact_name,
             "zip_artifact_id": int(uploaded_record["id"]),
             "zip_file_name": zip_path.name,

@@ -24,6 +24,7 @@ TRIGGER_RE = re.compile(
     r"OnAfterDeleteRecord)\s*(?:\([^)]*\))?\s*$", re.I
 )
 PROC_RE = re.compile(r"^\s*(?:LOCAL\s+)?PROCEDURE\s+", re.I)
+PROPERTY_TRIGGER_RE = re.compile(r"^\s*(OnRun)\s*=\s*(.*)$", re.I)
 
 
 def _code_depth(line: str, depth: int) -> int:
@@ -90,6 +91,7 @@ def discover_entrypoint_bodies(source_roots: list[str] | None = None, *, source_
                         continue
                     action_start = ON_ACTION_RE.match(line) if section == "ACTIONS" else None
                     trigger = TRIGGER_RE.match(line) if section == "CODE" else None
+                    property_trigger = PROPERTY_TRIGGER_RE.match(line) if section == "PROPERTIES" else None
                     if action_start:
                         body, end_idx = _capture_body(lines, idx, property_mode=True)
                         results.append({
@@ -103,6 +105,21 @@ def discover_entrypoint_bodies(source_roots: list[str] | None = None, *, source_
                             "body": body, "body_extracted": bool(body.strip()),
                             "runtime_invoked": False,
                             "evidence": "source_action_body",
+                        })
+                        idx = max(idx + 1, end_idx + 1)
+                        continue
+                    if property_trigger:
+                        body, end_idx = _capture_body(lines, idx)
+                        results.append({
+                            "entry_id": f"{object_node}.{property_trigger.group(1)}",
+                            "object": object_node, "object_name": object_name,
+                            "entry_kind": "object_trigger_body",
+                            "trigger": property_trigger.group(1), "source": display_path,
+                            "source_label": source_label,
+                            "line_start": idx + 1 + offset, "line_end": end_idx + 1 + offset,
+                            "body": body, "body_extracted": bool(body.strip()),
+                            "runtime_invoked": False,
+                            "evidence": "source_trigger_body",
                         })
                         idx = max(idx + 1, end_idx + 1)
                         continue

@@ -118,6 +118,7 @@ jobs:
                       '.github/workflows/nav-extended-entrypoint-validation.yml',
                       '.github/workflows/datascrip-global-analysis.yml',
                       '.github/workflows/nav-incremental-analysis.yml',
+                      '.github/workflows/python-tests.yml',
                       'pyproject.toml',
                       'requirements.txt',
                       'requirements-mcp.txt'

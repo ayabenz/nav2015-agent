@@ -23,3 +23,10 @@
 - Tradeoff: checkpoint grows; full table context invalidates conservatively; interprocedural analysis and source catalog still recompute. Artifact-level verification pending.
 
 - CI 48134318994 completed successfully; persisted condition cache avoids repeated Main control-flow analysis and matches fresh results in fixture.
+
+## Local interprocedural cache
+- 77007953, 12093bc4: memoization hooks for direct CALL binding and local VAR seeds.
+- a9d49061: checkpoint-backed local memoization, deep copies isolate propagation.
+- 093f0cef: local record filter summary memoization.
+- 7b50d925: regression for JSON roundtrip, binding reuse and fresh equivalence; CI 48135564515 pending.
+- Propagation rounds and filter context construction still recompute; source catalog and artifact integration pending. No production dispatch or merge.

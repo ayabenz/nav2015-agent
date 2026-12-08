@@ -30,3 +30,6 @@
 - 093f0cef: local record filter summary memoization.
 - 7b50d925: regression for JSON roundtrip, binding reuse and fresh equivalence; CI 48135564515 pending.
 - Propagation rounds and filter context construction still recompute; source catalog and artifact integration pending. No production dispatch or merge.
+
+- CI 48135564515: success; local binding reuse regression verified.
+- 98c35500: reuse source declaration parsing keyed by raw source and path. Catalog discovery still scans current source deliberately to avoid stale source or ambiguous matches across revisions. CI pending; propagated effects and artifact integration still open.

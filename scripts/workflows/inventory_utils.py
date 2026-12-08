@@ -165,6 +165,27 @@ def candidate_run_policy(*, max_depth: int, max_nodes: int) -> dict:
 
 
 
+def candidate_policy_requires_extension(
+    prior_policy: dict,
+    *,
+    requested_depth: int,
+    requested_nodes: int,
+    legacy_completed_only: bool = False,
+) -> bool:
+    """Return whether a completed candidate needs more depth or node budget."""
+    policy = prior_policy if isinstance(prior_policy, dict) else {}
+    prior_depth = policy.get("requested_max_depth")
+    prior_nodes = policy.get("max_nodes")
+    if legacy_completed_only:
+        prior_depth = 2 if prior_depth is None else prior_depth
+        prior_nodes = 500 if prior_nodes is None else prior_nodes
+    return (
+        isinstance(prior_depth, int) and requested_depth > prior_depth
+    ) or (
+        isinstance(prior_nodes, int) and requested_nodes > prior_nodes
+    )
+
+
 def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
     """Persist a candidate footprint and explicit static-graph coverage gates."""
     procedures = trace.get("procedures", []) if isinstance(trace, dict) else []

@@ -116,7 +116,7 @@ def _process_zip(
                 candidate_proof_record = validated_artifacts.get(candidate_id, {})
                 source_proof = candidate_proof_record.get("source_compatibility_proof")
                 artifact_fingerprint = metadata.get("global_analysis_fingerprint")
-                if source_proof:
+                if source_proof and artifact_fingerprint != fingerprint:
                     if (
                         source_proof.get("schema_version") != 1
                         or source_proof.get("candidate_id") != candidate_id

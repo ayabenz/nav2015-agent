@@ -259,10 +259,10 @@ jobs:
           fi
 
           changed_files="$(git diff --name-only "$expected_sha...$current_sha")"
-          blocked_files="$(printf '%s\\n' "$changed_files" | grep -E '^(src/|tests/|scripts/|\\.github/actions/|\\.github/workflows/|pyproject\\.toml$|requirements\\.txt$|requirements-mcp\\.txt$)' | grep -Ev '^(scripts/run_candidate_inventory_shard\\.py|scripts/apply_trace_instrumentation\\.py|scripts/workflows/(inventory_utils|plan_candidate_matrix|validate_reusable_manifests|merge_candidate_results|build_candidate_inventory_summary|download_current_run_candidate_zips|download_reusable_zips)\\.py|\\.github/workflows/datascrip-candidate-inventory-hardened\\.yml)$' || true)"
+          blocked_files="$(printf '%s\n' "$changed_files" | grep -E '^(src/|tests/|scripts/|\.github/actions/|\.github/workflows/|pyproject\.toml$|requirements\.txt$|requirements-mcp\.txt$)' | grep -Ev '^(scripts/run_candidate_inventory_shard\.py|scripts/apply_trace_instrumentation\.py|scripts/workflows/(inventory_utils|plan_candidate_matrix|validate_reusable_manifests|merge_candidate_results|build_candidate_inventory_summary|download_current_run_candidate_zips|download_reusable_zips)\.py|\.github/workflows/datascrip-candidate-inventory-hardened\.yml)$' || true)"
           if [ -n "$blocked_files" ]; then
             echo "::error::Non-candidate analysis inputs changed after Extended Validation:"
-            printf '%s\\n' "$blocked_files"
+            printf '%s\n' "$blocked_files"
             exit 1
           fi
           echo "Verified Extended Validation provenance; only separately fingerprinted candidate-inventory code may have changed."

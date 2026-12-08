@@ -60,7 +60,20 @@ jobs:
             const isManual = context.eventName === 'workflow_dispatch';
             let changedFiles = [];
             let analysisInputs = [];
+            let candidateInputs = [];
             let dispatchReason = 'manual operator request';
+            const candidatePaths = new Set([
+              'scripts/run_candidate_inventory_shard.py',
+              'scripts/apply_trace_instrumentation.py',
+              'scripts/workflows/inventory_utils.py',
+              'scripts/workflows/plan_candidate_matrix.py',
+              'scripts/workflows/validate_reusable_manifests.py',
+              'scripts/workflows/merge_candidate_results.py',
+              'scripts/workflows/build_candidate_inventory_summary.py',
+              'scripts/workflows/download_current_run_candidate_zips.py',
+              'scripts/workflows/download_reusable_zips.py',
+              '.github/workflows/datascrip-candidate-inventory-hardened.yml'
+            ]);
             let diffUncertain = false;
             const sourceObjectPaths = new Set([
               'data/input/datascrip/datascrip.zip',
@@ -89,29 +102,65 @@ jobs:
                   dispatchReason = 'push diff is truncated; conservative full pipeline';
                   diffUncertain = true;
                 } else {
+                  candidateInputs = changedFiles.filter(path => candidatePaths.has(path));
                   analysisInputs = changedFiles.filter(path =>
                     path.startsWith('src/nav_ai/analysis/') ||
                     path === 'src/nav_ai/cli.py' ||
-                    path.startsWith('scripts/workflows/') ||
                     [
                       'scripts/nav_source_object_cache.py',
                       'scripts/package_nav_source_bundle.py',
                       'scripts/validate_extended_entrypoints.py',
                       'scripts/extended_entrypoint_validation_report.py',
                       'scripts/audit_codeunit_9180.py',
-                      'scripts/run_candidate_inventory_shard.py',
-                      'scripts/apply_trace_instrumentation.py',
                       'pyproject.toml',
                       'requirements.txt',
                       'requirements-mcp.txt'
                     ].includes(path)
                   );
-                  if (analysisInputs.length === 0) {
+                  if (analysisInputs.length === 0 && candidateInputs.length === 0) {
                     core.notice('NAV Test passed; no NAV analysis inputs changed. Skipping all downstream analysis workflows.');
                     return;
                   }
                 }
               }
+            }
+
+            if (!isManual && !diffUncertain && candidateInputs.length > 0 && analysisInputs.length === 0) {
+              const { execFileSync } = require('child_process');
+              const expectedFingerprint = execFileSync('python', ['scripts/verify_inventory_fingerprint.py'], { encoding: 'utf8' }).trim();
+              const expectedArtifact = 'nav-datascrip-global-' + expectedFingerprint;
+              const globalRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner: context.repo.owner, repo: context.repo.repo,
+                workflow_id: 'datascrip-global-analysis.yml',
+                branch: 'datascrip', status: 'success', per_page: 100
+              });
+              let compatibleGlobalRun = null;
+              for (const run of globalRuns) {
+                if (run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml' || run.head_branch !== 'datascrip') continue;
+                const comparison = await github.rest.repos.compareCommits({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  base: run.head_sha, head: context.sha
+                });
+                if (comparison.data.status === 'diverged' || comparison.data.status === 'behind') continue;
+                const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                  owner: context.repo.owner, repo: context.repo.repo, run_id: run.id, per_page: 100
+                });
+                if (artifacts.some(item => !item.expired && item.name === expectedArtifact)) {
+                  compatibleGlobalRun = run;
+                  break;
+                }
+              }
+              if (compatibleGlobalRun) {
+                await github.rest.actions.createWorkflowDispatch({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  workflow_id: 'datascrip-candidate-inventory-hardened.yml',
+                  ref: 'datascrip',
+                  inputs: { global_analysis_run_id: String(compatibleGlobalRun.id) }
+                });
+                core.notice('NAV Test passed; candidate-only changes dispatched Hardened directly with compatible Global Analysis run ' + compatibleGlobalRun.id + '.');
+                return;
+              }
+              core.notice('Candidate-only changes found, but no compatible Global Analysis artifact exists; falling back to the verified analysis chain.');
             }
 
             const mustRebuildSourceObjects = isManual || diffUncertain || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));

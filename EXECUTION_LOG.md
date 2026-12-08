@@ -65,3 +65,6 @@
 - CI 48176360108 success: JSON cache safety regression.
 - 1a526834: resolve missing reached objects when global source catalog is shallower than requested trace; avoid mutating caller catalog.
 - 74685430: shallow catalog depth extension equivalence regression. CI 48176595102 pending. Actual inventory-to-manifest integration remains open.
+
+- CI 48176595102 success: shallow source catalog extension regression.
+- a7cbd09d: actual inventory generation with checksummed synthetic global artifacts, depth 1 to 5 resume, local ZIP packaging, inventory/progress equality and dependency snapshot impact checks. CI 48177079401 pending. Real worker upload, planner and merger not yet exercised by this test.

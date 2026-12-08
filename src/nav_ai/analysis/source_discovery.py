@@ -197,13 +197,24 @@ def build_reverse_call_dependencies(
             "SELECT node,object_node FROM procedures"
         ).fetchall()
     }
+    object_nodes = {
+        str(row[0]) for row in graph.execute("SELECT node FROM objects").fetchall()
+    }
     reverse: dict[str, set[str]] = {}
     for src, dst in graph.execute(
         "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
     ):
-        caller_object = procedure_objects.get(str(src))
-        callee_object = procedure_objects.get(str(dst))
-        if caller_object and callee_object and caller_object != callee_object:
+        src_text, dst_text = str(src), str(dst)
+        caller_object = procedure_objects.get(src_text)
+        if caller_object is None:
+            if src_text in object_nodes:
+                caller_object = src_text
+            elif src_text.endswith(" TRIGGERS"):
+                caller_object = src_text.removesuffix(" TRIGGERS")
+        callee_object = procedure_objects.get(dst_text)
+        if callee_object is None and dst_text in object_nodes:
+            callee_object = dst_text
+        if caller_object and callee_object and caller_object.casefold() != callee_object.casefold():
             reverse.setdefault(callee_object.casefold(), set()).add(caller_object)
     return {key: sorted(values, key=str.casefold) for key, values in sorted(reverse.items())}
 

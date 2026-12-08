@@ -53,7 +53,7 @@ def main() -> None:
 
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
     analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
-    semantic_fingerprint = compute_candidate_semantic_fingerprint(fingerprint)
+    semantic_fingerprint = compute_candidate_semantic_fingerprint()
 
     newest_manifests = []
     newest_candidate_ids = set()
@@ -139,7 +139,7 @@ def main() -> None:
                 raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
             declared_semantic = manifest.get("semantic_fingerprint")
             if declared_semantic is not None and (
-                manifest.get("semantic_fingerprint_contract_version") != 1
+                manifest.get("semantic_fingerprint_contract_version") != 2
                 or declared_semantic != semantic_fingerprint
             ):
                 raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")

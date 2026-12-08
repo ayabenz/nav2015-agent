@@ -682,3 +682,15 @@ Status Tahap 3: **mekanisme BFS checkpoint, metadata artifact, planner depth-ext
 - Test dependency dan resume diperbarui pada `4aed010`; belum dieksekusi.
 
 **Catatan penting:** planner dan worker sekarang memiliki jalur kode untuk depth extension lintas-run pada Global Analysis + semantic fingerprint yang sama. Ini belum berarti seluruh Tahap 2 selesai: source-change impact belum dipakai untuk menerima artifact dari Global Analysis fingerprint yang berbeda. Tahap 2 masih membutuhkan dependency snapshot/diff dan planner gate. Workflow tetap tidak boleh dijalankan sampai branch-safety guard dan verifikasi runtime diselesaikan.
+
+
+## 18. Branch isolation and automated checks
+
+- `257c0d4` and `121cb90`: Candidate Inventory concurrency key is scoped to the dispatch ref; candidate artifact discovery now searches runs on the dispatch branch; aggregate publication rebases and pushes only to `GITHUB_REF_NAME`. Global Analysis and Extended Validation discovery intentionally remain pinned to `datascrip`, because those are the authoritative upstream producers for the Datascrip source snapshot.
+- `ccb2d32`: added a focused GitHub Actions check workflow for Python compilation, workflow YAML parsing, and incremental tracing/fingerprint tests.
+- `84590d3`: added a regression test that rejects hardcoded publication to `refs/heads/datascrip` and asserts discovery/publish use the dispatch branch.
+- The workflow was not manually dispatched. The new CI run must be observed before treating the tests as passed.
+
+## 19. Remaining Stage 2 limitation
+
+Branch isolation and automated checks are now committed, but **selective reuse across changed Global Analysis fingerprints is not yet complete**. The reusable-manifest validator still requires exact Global Analysis and legacy analysis fingerprints. The dependency-impact helpers are not yet connected to artifact acceptance/planner decisions, and artifacts do not yet carry a verified per-candidate source/dependency snapshot suitable for cross-revision impact comparison. Therefore source changes still invalidate reuse conservatively; no cross-revision selective-reuse guarantee is made.

@@ -88,20 +88,17 @@ def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
     code_hashes = {}
     for path in code_paths:
         relative = str(path.relative_to(root))
-        if relative == "scripts/workflows/inventory_utils.py":
-            try:
-                historical = subprocess.run(
-                    ["git", "show", f"{LEGACY_FINGERPRINT_BASE_COMMIT}:{relative}"],
-                    cwd=root, check=True, capture_output=True,
-                ).stdout
-            except (OSError, subprocess.CalledProcessError) as exc:
-                raise RuntimeError(
-                    "Cannot reproduce legacy candidate fingerprint: pinned base "
-                    f"revision {LEGACY_FINGERPRINT_BASE_COMMIT} is unavailable"
-                ) from exc
-            code_hashes[relative] = hashlib.sha256(historical).hexdigest()
-        elif path.is_file():
-            code_hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+        try:
+            historical = subprocess.run(
+                ["git", "show", f"{LEGACY_FINGERPRINT_BASE_COMMIT}:{relative}"],
+                cwd=root, check=True, capture_output=True,
+            ).stdout
+        except subprocess.CalledProcessError:
+            # Files introduced after the legacy baseline were not part of its hash.
+            continue
+        except OSError as exc:
+            raise RuntimeError("Git is required to reproduce the legacy candidate fingerprint") from exc
+        code_hashes[relative] = hashlib.sha256(historical).hexdigest()
     config = {
         "global_analysis_fingerprint": global_fingerprint,
         "candidate_analyzer_code": code_hashes,

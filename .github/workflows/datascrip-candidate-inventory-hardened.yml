@@ -342,8 +342,10 @@ jobs:
   bootstrap:
     needs: prepare
     if: needs.prepare.outputs.pending_count != '0'
-    runs-on: ubuntu-latest
-    steps:
+    runs-on: ubuntu-24.04
+    outputs:
+      source_sha256: ${{ steps.source_object_cache.outputs.source-sha256 }}
+    steps
       - uses: actions/checkout@v7
         with:
           # Local composite actions and workflow tooling must come from the workflow commit.
@@ -446,13 +448,58 @@ jobs:
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
-      - name: Publish cached source root for worker jobs
-        if: needs.prepare.outputs.pending_count != '0'
+      - name: Package verified source-object cache for workers
         run: |
           set -euo pipefail
-          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
-          test -d "$SOURCE_ROOT"
-          echo "Prepared source-object cache: $SOURCE_ROOT"
+          SOURCE_CACHE_DIR="${{ steps.source_object_cache.outputs.cache-dir }}"
+          test -s "$SOURCE_CACHE_DIR/manifest.json"
+          test -d "$SOURCE_CACHE_DIR/objects"
+          tar -czf candidate-source-objects.tar.gz -C "$SOURCE_CACHE_DIR" manifest.json objects
+
+      - name: Apply tracing instrumentation once in bootstrap
+        run: |
+          set -euo pipefail
+          python scripts/apply_trace_instrumentation.py
+          python -m compileall -q src/nav_ai/analysis/source_discovery.py
+          python -m ruff check --select E4,E7,E9,F scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
+          python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
+
+      - name: Prepare shared artifact uploader runtime once
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock @actions/artifact@6.3.1
+          mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
+          cp src/nav_ai/analysis/source_discovery.py candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py
+          cp -a node_modules/@actions candidate-tracing-runtime/node_modules/
+          cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
+          import path from "node:path";
+          import { DefaultArtifactClient } from "@actions/artifact";
+          const artifactName = process.argv[2];
+          const inputPaths = process.argv.slice(3).map(value => path.resolve(value));
+          if (!artifactName || inputPaths.length === 0) throw new Error("Usage: node upload_candidate_artifact.mjs <artifact-name> <file-path> [file-path ...]");
+          const rootDirectory = path.dirname(inputPaths[0]);
+          if (inputPaths.some(value => path.dirname(value) !== rootDirectory)) throw new Error("All uploaded files must share the same parent directory");
+          const client = new DefaultArtifactClient();
+          try {
+            const result = await client.uploadArtifact(artifactName, inputPaths, rootDirectory, { retentionDays: 30, compressionLevel: 6 });
+            console.log("ARTIFACT_UPLOADED", JSON.stringify({name: artifactName,id: result.id ?? result.artifactId ?? null,size: result.size ?? null}));
+          } catch (error) { console.error("ARTIFACT_UPLOAD_FAILED"); console.error(error?.stack || error); process.exitCode = 1; }
+          JS
+          tar -czf candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-source-objects-${{ github.run_id }}
+          path: candidate-source-objects.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-tracing-runtime-${{ github.run_id }}
+          path: candidate-tracing-runtime.tar.gz
+          if-no-files-found: error
+          retention-days: 1
 
       - uses: actions/upload-artifact@v7
         with:
@@ -491,26 +538,21 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Restore and verify exact immutable source archive
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-source-objects-${{ github.run_id }}
+          path: worker-source-cache
+
+      - name: Restore and verify shared source-object bundle
         env:
-          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_SOURCE_SHA256: ${{ needs.bootstrap.outputs.source_sha256 }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin "$EXPECTED_SOURCE_SHA"
-          git show "$EXPECTED_SOURCE_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
-          test -s data/input/datascrip/datascrip.zip
-
-      - name: Restore and verify source-object cache in this worker
-        id: source_object_cache
-        uses: ./.github/actions/restore-nav-source-object-cache
-
-      - name: Set worker source root to cached NAV objects
-        run: |
-          set -euo pipefail
-          SOURCE_ROOT="${{ steps.source_object_cache.outputs.cache-dir }}/objects"
-          test -d "$SOURCE_ROOT"
-          echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
-          echo "Worker will trace candidates against cached source objects: $SOURCE_ROOT"
+          mkdir -p .cache/nav-source-objects
+          tar -xzf worker-source-cache/candidate-source-objects.tar.gz -C .cache/nav-source-objects
+          python scripts/nav_source_object_cache.py verify --cache-dir .cache/nav-source-objects --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
+          echo "NAV_SOURCE_ROOT=$GITHUB_WORKSPACE/.cache/nav-source-objects/objects" >> "$GITHUB_ENV"
+          echo "Restored and verified the bootstrap source-object bundle."
 
       - uses: actions/download-artifact@v8
         with:
@@ -535,6 +577,21 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
+          name: candidate-tracing-runtime-${{ github.run_id }}
+          path: tracing-runtime
+
+      - name: Restore shared tracing runtime and instrumented source
+        run: |
+          set -euo pipefail
+          mkdir -p candidate-tracing-runtime
+          tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
+          cp candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py src/nav_ai/analysis/source_discovery.py
+          cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
+          test -d candidate-tracing-runtime/node_modules/@actions/artifact
+          cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
+
+      - uses: actions/download-artifact@v8
+        with:
           name: candidate-python-env-${{ github.run_id }}
           path: bootstrap-env
 
@@ -545,82 +602,6 @@ jobs:
           test -x .venv/bin/nav-intel
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
-
-      - name: Checkout candidate tracing fixes from this run's commit
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          path: .trace-fixes
-          fetch-depth: 1
-          sparse-checkout: |
-            src/nav_ai/analysis/assignment_flow.py
-            src/nav_ai/analysis/interprocedural.py
-            src/nav_ai/analysis/record_filters.py
-            src/nav_ai/analysis/semantic_conditions.py
-            src/nav_ai/analysis/source_discovery.py
-            src/nav_ai/analysis/trace_interprocedural.py
-            src/nav_ai/analysis/trace_filters.py
-            scripts/apply_trace_instrumentation.py
-            scripts/run_candidate_inventory_shard.py
-          sparse-checkout-cone-mode: false
-
-      - name: Apply latest semantic and interprocedural tracing fixes
-        run: |
-          set -euo pipefail
-          for module in assignment_flow interprocedural record_filters semantic_conditions source_discovery trace_interprocedural trace_filters; do
-            test -s ".trace-fixes/src/nav_ai/analysis/$module.py"
-            cp ".trace-fixes/src/nav_ai/analysis/$module.py" "src/nav_ai/analysis/$module.py"
-          done
-          test -s .trace-fixes/scripts/apply_trace_instrumentation.py
-          python -m compileall -q src/nav_ai
-          python .trace-fixes/scripts/apply_trace_instrumentation.py
-          python -m compileall -q src/nav_ai/analysis/source_discovery.py
-          echo "Applied latest TEMPORARY Record parsing, CALL binding, bounded interprocedural Record-filter propagation, and detailed trace instrumentation."
-
-      - name: Lint and syntax-check candidate tracing runner
-        run: |
-          set -euo pipefail
-          python -m pip install --disable-pip-version-check "ruff>=0.11"
-          python -m ruff check --select E4,E7,E9,F .trace-fixes/scripts/run_candidate_inventory_shard.py .trace-fixes/scripts/apply_trace_instrumentation.py
-          python -m compileall -q .trace-fixes/scripts/run_candidate_inventory_shard.py .trace-fixes/scripts/apply_trace_instrumentation.py
-
-      - name: Prepare per-candidate artifact uploader
-        run: |
-          set -euo pipefail
-          npm install --no-save --no-package-lock @actions/artifact@6.3.1
-          cat > upload_candidate_artifact.mjs <<'JS'
-          import path from "node:path";
-          import { DefaultArtifactClient } from "@actions/artifact";
-
-          const artifactName = process.argv[2];
-          const inputPaths = process.argv.slice(3).map(value => path.resolve(value));
-          if (!artifactName || inputPaths.length === 0) {
-            throw new Error("Usage: node upload_candidate_artifact.mjs <artifact-name> <file-path> [file-path ...]");
-          }
-          const rootDirectory = path.dirname(inputPaths[0]);
-          if (inputPaths.some(value => path.dirname(value) !== rootDirectory)) {
-            throw new Error("All uploaded files must share the same parent directory");
-          }
-          const client = new DefaultArtifactClient();
-
-          try {
-            const result = await client.uploadArtifact(
-              artifactName,
-              inputPaths,
-              rootDirectory,
-              { retentionDays: 30, compressionLevel: 6 }
-            );
-            console.log("ARTIFACT_UPLOADED", JSON.stringify({
-              name: artifactName,
-              id: result.id ?? result.artifactId ?? null,
-              size: result.size ?? null
-            }));
-          } catch (error) {
-            console.error("ARTIFACT_UPLOAD_FAILED");
-            console.error(error?.stack || error);
-            process.exitCode = 1;
-          }
-          JS
 
       - name: Export scoped GitHub artifact runtime credentials
         id: artifact-runtime

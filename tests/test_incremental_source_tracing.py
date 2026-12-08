@@ -736,3 +736,12 @@ def test_graph_table_usage_requires_metadata_even_without_record_declaration(tmp
     assert any(item["table_id"] == 36 and item["status"] == "missing"
                for item in trace["table_source_status"])
     assert trace["table_dependency_coverage_complete"] is False
+
+
+def test_json_cache_safety_rejects_lossy_types():
+    from nav_ai.analysis.source_discovery import _json_cache_safe
+    assert _json_cache_safe({"line": 1, "effects": [{"target": "Header.Status"}]})
+    assert not _json_cache_safe({1: ["effect"]})
+    assert not _json_cache_safe({"path": ("a", "b")})
+    assert not _json_cache_safe({"value": float("nan")})
+    assert not _json_cache_safe({"value": {"a", "b"}})

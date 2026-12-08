@@ -172,6 +172,7 @@ def test_candidate_dependency_snapshot_is_deterministic_and_complete():
             {"src": "Codeunit 1.Main", "dst": "Codeunit 2.Run"},
         ],
         "truncated": False,
+        "traversal_checkpoint": {"frontier": []},
         "unresolved_call_targets": [],
         "object_dispatch_targets": [],
     }
@@ -230,7 +231,8 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
             "Codeunit 2": ["src/leaf.txt"],
         },
         "coverage": {
-            "schema_version": 1,
+            "schema_version": 2,
+            "frontier_count": 0,
             "source_resolution_complete": True,
             "static_call_graph_complete": True,
         },
@@ -260,7 +262,8 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
     incomplete_coverage = dict(
         snapshot,
         coverage={
-            "schema_version": 1,
+            "schema_version": 2,
+            "frontier_count": 0,
             "source_resolution_complete": True,
             "static_call_graph_complete": False,
         },
@@ -311,7 +314,8 @@ def test_cross_revision_proof_accepts_only_unaffected_complete_snapshots(monkeyp
         "call_edges": [],
         "source_labels": {"Codeunit 1": ["src/root.al"]},
         "coverage": {
-            "schema_version": 1,
+            "schema_version": 2,
+            "frontier_count": 0,
             "source_resolution_complete": True,
             "static_call_graph_complete": True,
         },
@@ -418,7 +422,8 @@ def _source_revision_manifest():
             "call_edges": [],
             "source_labels": {"Codeunit 1": ["root.al"]},
             "coverage": {
-                "schema_version": 1,
+                "schema_version": 2,
+            "frontier_count": 0,
                 "source_resolution_complete": True,
                 "static_call_graph_complete": True,
             },
@@ -684,3 +689,15 @@ def test_cached_local_effects_recompose_when_deeper_edge_added():
         assert not shallow["edges"][0].get(effect_key)
         assert resumed["edges"][0].get(effect_key)
         assert resumed == fresh
+
+
+def test_depth_frontier_blocks_cross_revision_reuse(tmp_path):
+    from inventory_utils import assess_candidate_source_impact
+    trace = trace_call_graph(_graph(), "Codeunit 1", [str(tmp_path)],
+                             max_depth=1, checkpoint_identity="stable")
+    assert trace["truncated"] is False
+    assert trace["traversal_checkpoint"]["frontier"]
+    snapshot = build_candidate_dependency_snapshot(trace, "Codeunit 1")
+    assert snapshot["coverage"]["static_call_graph_complete"] is False
+    assert snapshot["coverage"]["frontier_count"] > 0
+    assert not assess_candidate_source_impact(snapshot, {"unrelated.txt"})["reusable"]

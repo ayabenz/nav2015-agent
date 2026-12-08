@@ -13,6 +13,7 @@ def test_global_fingerprint_tracks_executable_contract_and_configuration():
     assert "scripts/verify_inventory_fingerprint.py" not in analyzer
     assert "NON_ANALYZER_MODULES" in analyzer
     non_analyzer = verifier.split("NON_ANALYZER_MODULES = ")[1].split("\n")[0]
+    assert ".github/workflows/nav-incremental-analysis.yml" in verifier
     assert "src/nav_ai/analysis/incremental.py" in non_analyzer
     assert "src/nav_ai/agent.py" in non_analyzer
     assert "src/nav_ai/agent_contract.py" in non_analyzer
@@ -219,7 +220,8 @@ def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
 def test_extended_validation_cache_includes_original_archive_and_attestation():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert 'original_hash="$(sha256sum data/input/original/original.zip' in workflow
-    assert "extended-entrypoints-v7-six-worker-" in workflow
+    assert "extended-entrypoints-v8-six-worker-" in workflow
+    assert "workflow_hash=" in workflow
     assert "cache_hash=" in workflow
     assert "source_object_hash=" in workflow
     assert "validation-attestation.json" in workflow
@@ -298,6 +300,7 @@ def test_source_object_cache_key_tracks_extractor_and_parser_implementation():
     assert "nav-source-objects-v4-$SHA256-$BUILDER_FINGERPRINT" in action
     assert "calculate_source_object_fingerprint" in verifier
     assert "scripts/tests/nav_source_object_cache.py" in verifier
+    assert ".github/workflows/nav-datascrip-source-object-cache.yml" in verifier
     assert "src/nav_ai/analysis/parser.py" in verifier
     assert "src/nav_ai/analysis/ingest.py" in verifier
     assert "src/nav_ai/analysis/clean.py" in verifier

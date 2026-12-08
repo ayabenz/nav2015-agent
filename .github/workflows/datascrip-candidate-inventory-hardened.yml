@@ -45,6 +45,7 @@ jobs:
       source_sha: ${{ steps.plan.outputs.source_sha }}
       candidate_count: ${{ steps.plan.outputs.candidate_count }}
       pending_count: ${{ steps.plan.outputs.pending_count }}
+      pending_candidate_ids: ${{ steps.plan.outputs.pending_candidate_ids }}
       global_analysis_run_id: ${{ steps.discover.outputs.run_id }}
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
@@ -716,9 +717,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
+          PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
         run: |
           set -euo pipefail
           python scripts/workflows/download_reusable_zips.py
+
 
       - name: Download verified Global Analysis artifact for consolidated summary
         uses: actions/download-artifact@v8

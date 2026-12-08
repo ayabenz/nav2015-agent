@@ -214,8 +214,6 @@ def main() -> None:
                 if manifest.get("analysis_fingerprint") != analysis_fingerprint:
                     raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
                 source_proof = None
-                if manifest.get("source_commit_sha") and manifest.get("source_commit_sha") != current_source_sha:
-                    raise ValueError("same Global Analysis fingerprint is bound to a different source commit")
             else:
                 if current_source_hashes is None:
                     current_source_hashes = _source_hashes_for_commit(

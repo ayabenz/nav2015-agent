@@ -110,9 +110,11 @@ jobs:
           FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py)"
           ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
           SOURCE_OBJECT_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source-object)"
+          VALIDATION_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind validation)"
           echo "fingerprint=$FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "analyzer_fingerprint=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "source_object_fingerprint=$SOURCE_OBJECT_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "validation_fingerprint=$VALIDATION_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "Expected Global Analysis fingerprint: $FINGERPRINT"
 
       - name: Discover successful Global Analysis run matching the exact current fingerprint
@@ -181,6 +183,7 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.expected.outputs.analyzer_fingerprint }}
           EXPECTED_SOURCE_OBJECT_FINGERPRINT: ${{ steps.expected.outputs.source_object_fingerprint }}
+          EXPECTED_VALIDATION_FINGERPRINT: ${{ steps.expected.outputs.validation_fingerprint }}
         run: |
           python - <<'PY'
           import hashlib, json, os, re
@@ -194,6 +197,8 @@ jobs:
               raise SystemExit('Global Analysis analyzer fingerprint does not match the current runtime.')
           if manifest.get('source_object_builder_fingerprint') != os.environ['EXPECTED_SOURCE_OBJECT_FINGERPRINT']:
               raise SystemExit('Global Analysis source-object builder fingerprint does not match the current extractor.')
+          if manifest.get('validation_fingerprint') != os.environ['EXPECTED_VALIDATION_FINGERPRINT']:
+              raise SystemExit('Global Analysis validation fingerprint does not match the current validation contract.')
           if not re.fullmatch(r'[0-9a-f]{40}', source_commit):
               raise SystemExit('Global Analysis manifest has no valid pinned source commit SHA.')
           if not isinstance(validation_run_id, int) or validation_run_id <= 0:

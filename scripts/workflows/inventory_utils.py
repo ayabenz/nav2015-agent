@@ -157,6 +157,41 @@ def candidate_run_policy(*, max_depth: int, max_nodes: int) -> dict:
     }
 
 
+
+def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
+    """Persist the exact object/edge/source-label footprint observed by one candidate."""
+    procedures = trace.get("procedures", []) if isinstance(trace, dict) else []
+    edges = trace.get("call_edges", []) if isinstance(trace, dict) else []
+    objects = set()
+    source_labels = {}
+    for procedure in procedures:
+        if not isinstance(procedure, dict):
+            continue
+        object_node = str(procedure.get("object_node") or "").strip()
+        if object_node:
+            objects.add(object_node)
+        source = procedure.get("source") or {}
+        label = source.get("source_label") if isinstance(source, dict) else None
+        if object_node and label:
+            source_labels.setdefault(object_node, set()).add(str(label).replace("\\", "/"))
+    normalized_edges = sorted({
+        (str(edge.get("src")), str(edge.get("dst")))
+        for edge in edges
+        if isinstance(edge, dict) and edge.get("src") and edge.get("dst")
+    })
+    return {
+        "schema_version": 1,
+        "candidate_id": str(candidate_id),
+        "objects": sorted(objects, key=str.casefold),
+        "call_edges": [{"src": src, "dst": dst} for src, dst in normalized_edges],
+        "source_labels": {
+            key: sorted(values, key=str.casefold)
+            for key, values in sorted(source_labels.items(), key=lambda item: item[0].casefold())
+        },
+    }
+
+
+
 def compute_execution_fingerprint(config: dict) -> str:
     """Diagnostic identity for worker/shard settings; never gates result reuse."""
     payload = json.dumps(config, sort_keys=True, separators=(",", ":"))

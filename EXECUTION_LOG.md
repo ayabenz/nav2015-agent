@@ -33,3 +33,6 @@
 
 - CI 48135564515: success; local binding reuse regression verified.
 - 98c35500: reuse source declaration parsing keyed by raw source and path. Catalog discovery still scans current source deliberately to avoid stale source or ambiguous matches across revisions. CI pending; propagated effects and artifact integration still open.
+
+- CI 48136498266: success.
+- 64a62108: regression compares resumed and fresh trace after source body modification with unchanged graph; this tests local content-keyed caches, not cross-revision graph compatibility. CI 48136668667 pending verification.

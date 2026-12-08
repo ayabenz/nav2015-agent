@@ -219,7 +219,7 @@ def main() -> None:
     print(f"Legacy-compatible analysis fingerprint: {analysis_fingerprint}")
     print(f"Candidate semantic fingerprint: {semantic_fingerprint}")
     print(f"Requested maximum depth: {requested_depth}")
-    print(f"Depth extensions scheduled: {depth_extensions}")\n    print(f"Requested maximum depth: {requested_depth}")\n    print(f"Depth extensions scheduled: {depth_extensions}")
+    print(f"Depth extensions scheduled: {depth_extensions}")
 
 
 if __name__ == "__main__":

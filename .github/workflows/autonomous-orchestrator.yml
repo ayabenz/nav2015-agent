@@ -14,6 +14,8 @@ jobs:
     if: github.ref_name == 'feature/incremental-source-depth-tracing'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      task: ${{ steps.plan.outputs.task }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,13 +48,13 @@ jobs:
         if: always()
         run: |
           git add -N -- .
-          git diff --binary HEAD > proposed.patch
+          git diff --binary HEAD > "$RUNNER_TEMP/proposed.patch"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: autonomous-proposal
           path: |
-            proposed.patch
+            ${{ runner.temp }}/proposed.patch
             ${{ runner.temp }}/codex-result.md
       - name: Validate proposed paths
         if: steps.plan.outputs.task != 'completed'
@@ -65,3 +67,36 @@ jobs:
         run: |
           python -m unittest discover -s tests/autonomous -v
           pytest -q tests/test_incremental_source_tracing.py tests/test_candidate_fingerprint_contract.py
+      - uses: actions/upload-artifact@v4
+        if: success() && steps.plan.outputs.task != 'completed'
+        with:
+          name: validated-proposal
+          path: ${{ runner.temp }}/proposed.patch
+  publish:
+    needs: execute
+    if: needs.execute.result == 'success' && needs.execute.outputs.task == 'D'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-proposal
+          path: ${{ runner.temp }}/proposal
+      - name: Publish validated implementation only
+        env:
+          TARGET: ${{ github.ref_name }}
+        run: |
+          test "$TARGET" = feature/incremental-source-depth-tracing
+          patch="$RUNNER_TEMP/proposal/proposed.patch"
+          if test -s "$patch"; then
+            git apply --index "$patch"
+            python scripts/autonomous/validate_patch.py
+            git config user.name autonomous-engine
+            git config user.email autonomous-engine@users.noreply.github.com
+            git commit -m "autonomous: validated stage D proposal"
+            git push origin "HEAD:refs/heads/$TARGET"
+          fi

@@ -62,6 +62,10 @@ def test_candidate_extension_detects_depth_and_node_budget_increases():
         prior, requested_depth=2, requested_nodes=1000,
         prior_truncated=False,
     )
+    assert candidate_policy_requires_extension(
+        prior, requested_depth=2, requested_nodes=1000,
+        prior_truncated=None,
+    )
     assert not candidate_policy_requires_extension(
         prior, requested_depth=2, requested_nodes=500
     )

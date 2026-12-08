@@ -218,6 +218,7 @@ def _process_zip(
                 **_candidate_registry_metadata(candidate, trace),
                 "completed_run_id": run_id,
                 "source_sha": source_sha,
+                "source_compatibility_proof": source_proof,
             }
             return candidate_id
     except zipfile.BadZipFile as exc:

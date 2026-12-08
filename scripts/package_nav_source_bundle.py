@@ -89,8 +89,24 @@ def build_bundle(source_zip: Path, cache_dir: Path, output_zip: Path, source_com
                 original_members.add(info.filename)
                 bundle.writestr(info, source.read(info.filename))
 
-            if not any(PurePosixPath(name).name.casefold() == "allobjects.txt" for name in original_members):
-                raise ValueError("Original source ZIP does not contain AllObjects.txt")
+            source_txt_members = {
+                name for name in original_members
+                if PurePosixPath(name).suffix.casefold() == ".txt"
+            }
+            if not source_txt_members:
+                raise ValueError("Original source ZIP contains no TXT source-object files")
+
+            missing_source_members = {
+                str(record.get("source_member", ""))
+                for record in manifest["objects"]
+                if record.get("source_member")
+                and str(record["source_member"]) not in source_txt_members
+            }
+            if missing_source_members:
+                raise ValueError(
+                    "Object manifest references source members missing from the archive: "
+                    + ", ".join(sorted(missing_source_members))
+                )
 
             for record in manifest["objects"]:
                 relative = PurePosixPath(record["path"])
@@ -132,8 +148,19 @@ def build_bundle(source_zip: Path, cache_dir: Path, output_zip: Path, source_com
                 payload = check.read(relative)
                 if sha256_bytes(payload) != record["sha256"]:
                     raise ValueError(f"Packaged object checksum mismatch: {relative}")
-            if not any(PurePosixPath(name).name.casefold() == "allobjects.txt" for name in names):
-                raise ValueError("AllObjects.txt was not preserved in the bundle")
+            missing_original_members = original_members - names
+            if missing_original_members:
+                raise ValueError(
+                    "Original source members were not preserved in the bundle: "
+                    + ", ".join(sorted(missing_original_members))
+                )
+            bundled_txt_members = {
+                name for name in names
+                if PurePosixPath(name).suffix.casefold() == ".txt"
+                and not name.startswith("objects/")
+            }
+            if not bundled_txt_members:
+                raise ValueError("Generated bundle contains no original TXT source-object files")
             if check.testzip():
                 raise ValueError("Generated source bundle failed ZIP integrity validation")
 

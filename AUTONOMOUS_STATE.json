@@ -1,0 +1,10 @@
+{
+  "iterations": 1,
+  "attempts": {
+    "D": 1
+  },
+  "run_id": "48189070692",
+  "status": "ready",
+  "last_execution_result": "skipped",
+  "last_publication_result": "success"
+}

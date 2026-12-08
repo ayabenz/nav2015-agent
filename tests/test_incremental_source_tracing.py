@@ -638,3 +638,46 @@ def test_source_parse_cache_invalidates_changed_content(tmp_path):
     assert resumed["procedures"] == fresh["procedures"]
     assert resumed["business_flow"] == fresh["business_flow"]
     assert resumed["traversal_checkpoint"] == fresh["traversal_checkpoint"]
+
+
+def test_cached_local_effects_recompose_when_deeper_edge_added():
+    import json
+    from copy import deepcopy
+    from nav_ai.analysis.trace_interprocedural import analyze_trace_call_edges
+    from nav_ai.analysis.trace_filters import analyze_trace_filter_edges
+    from test_trace_interprocedural import A_SOURCE, B_SOURCE, C_SOURCE, _source
+
+    deep = C_SOURCE.replace("Header.Status := Header.Status::Released;",
+                            "BEGIN\n        Header.Status := Header.Status::Released;\n"
+                            "        Header.SETRANGE(\"No.\", '1000');\n      END;")
+    catalog = {
+        ("codeunit", 50010): [_source(A_SOURCE, "a.txt", "Run")],
+        ("codeunit", 50011): [_source(B_SOURCE, "b.txt", "Mutate")],
+        ("codeunit", 50012): [_source(deep, "c.txt", "Apply")],
+    }
+    edges = [
+        {"src": "Codeunit 50010.Run", "dst": "Codeunit 50011.Mutate"},
+        {"src": "Codeunit 50011.Mutate", "dst": "Codeunit 50012.Apply"},
+    ]
+    for analyzer, effect_key in [
+        (analyze_trace_call_edges, "caller_state_effect_map"),
+        (analyze_trace_filter_edges, "caller_filter_effect_map"),
+    ]:
+        cache = {}
+        hits = []
+        def memoize(kind, inputs, compute):
+            key = json.dumps([kind, inputs], default=str)
+            if key in cache:
+                hits.append(kind)
+            else:
+                cache[key] = deepcopy(compute())
+            return deepcopy(cache[key])
+
+        shallow = analyzer(edges[:1], catalog, memoize=memoize)
+        cache = json.loads(json.dumps(cache))
+        resumed = analyzer(edges, catalog, memoize=memoize)
+        fresh = analyzer(edges, catalog)
+        assert hits
+        assert not shallow["edges"][0].get(effect_key)
+        assert resumed["edges"][0].get(effect_key)
+        assert resumed == fresh

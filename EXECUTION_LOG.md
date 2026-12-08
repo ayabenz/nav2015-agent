@@ -42,3 +42,7 @@
 
 - CI 48137068965 failed: 24 passed, 1 failed due to fixture ModuleNotFoundError before propagation assertions.
 - b13e0508: load fixture via runpy with explicit file path; retry CI not yet listed.
+
+- CI 48137375841 success: VAR/filter propagation regression passed.
+- 9005ab2f: coverage schema 2 requires empty frontier; previous coverage proofs rejected across revisions.
+- cb3d34e3: regression for non-truncated depth-limited frontier. CI 48137650179 pending. Artifact integration remains open.

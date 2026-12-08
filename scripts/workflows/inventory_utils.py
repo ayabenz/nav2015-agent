@@ -196,7 +196,8 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
     objects = set()
     source_labels = {}
     source_resolution_complete = bool(procedures)
-    for procedure in procedures:
+    table_dependencies = trace.get("table_dependencies", []) if isinstance(trace, dict) else []
+    for procedure in procedures + table_dependencies:
         if not isinstance(procedure, dict):
             source_resolution_complete = False
             continue
@@ -228,6 +229,7 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
     graph_complete = (
         isinstance(frontier, list)
         and not frontier
+        and trace.get("table_dependency_coverage_complete") is True
         and isinstance(trace, dict)
         and trace.get("truncated") is False
         and isinstance(unresolved, list)
@@ -245,7 +247,7 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
             for key, values in sorted(source_labels.items(), key=lambda item: item[0].casefold())
         },
         "coverage": {
-            "schema_version": 2,
+            "schema_version": 3,
             "frontier_count": len(frontier) if isinstance(frontier, list) else None,
             "source_resolution_complete": source_resolution_complete,
             "static_call_graph_complete": graph_complete,
@@ -293,7 +295,7 @@ def assess_candidate_source_impact(snapshot: dict, changed_labels: set[str]) -> 
     coverage = snapshot.get("coverage")
     if (
         not isinstance(coverage, dict)
-        or coverage.get("schema_version") != 2
+        or coverage.get("schema_version") != 3
         or coverage.get("frontier_count") != 0
         or coverage.get("source_resolution_complete") is not True
         or coverage.get("static_call_graph_complete") is not True

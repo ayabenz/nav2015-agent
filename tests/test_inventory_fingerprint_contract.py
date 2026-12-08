@@ -134,6 +134,8 @@ def test_candidate_only_changes_dispatch_hardened_without_rebuilding_global_anal
     assert "workflow_id: 'datascrip-candidate-inventory-hardened.yml'" in tests
     assert "expectedArtifact = 'nav-datascrip-global-' + expectedFingerprint" in tests
     assert "globalInvalidators" in tests
+    assert "status: 'success', per_page: 20" in tests
+    assert "github.paginate(github.rest.actions.listWorkflowRuns" not in tests
     assert "'.github/workflows/nav-extended-entrypoint-validation.yml'" in tests
     assert "'.github/workflows/datascrip-global-analysis.yml'" in tests
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")

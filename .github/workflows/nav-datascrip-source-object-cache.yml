@@ -3,7 +3,7 @@ name: NAV Datascrip Source Object Cache
 on:
   push:
     branches:
-      - datascrip
+      - datascrip-new
     paths:
       - data/input/datascrip/datascrip.zip
       - data/input/original/original.zip
@@ -77,7 +77,7 @@ jobs:
           retention-days: 90
 
       - name: Dispatch Incremental Analysis with exact Source Cache and NAV Test attestations
-        if: success() && github.ref == 'refs/heads/datascrip'
+        if: success() && github.ref == 'refs/heads/datascrip-new'
         uses: actions/github-script@v9
         env:
           NAV_TEST_RUN_ID: ${{ inputs.nav_test_run_id }}
@@ -107,14 +107,14 @@ jobs:
                 if (run.status === 'completed') break;
                 await new Promise(resolve => setTimeout(resolve, 5000));
               }
-              if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/python-tests.yml' || run.head_branch !== 'datascrip' || run.head_sha !== expectedSha) {
+              if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/python-tests.yml' || run.head_branch !== 'datascrip-new' || run.head_sha !== expectedSha) {
                 throw new Error('NAV Agent Tests attestation is missing, unsuccessful, or for a different commit.');
               }
               core.notice('Verified NAV Agent Tests run ' + run.id + ' for ' + expectedSha + '.');
             }
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip',
+              workflow_id: 'nav-incremental-analysis.yml', ref: 'datascrip-new',
               inputs: { mode: 'incremental', source_cache_run_id: String(context.runId), expected_commit_sha: expectedSha }
             });
             core.notice('Dispatched Incremental Analysis with exact Source Cache run ' + context.runId + '.');

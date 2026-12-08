@@ -20,7 +20,7 @@ on:
         type: string
   push:
     branches:
-      - datascrip
+      - datascrip-new
     paths:
       - ".github/workflows/nav-object-extract.yml"
       - "scripts/export_nav_objects.py"

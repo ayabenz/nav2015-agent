@@ -2,7 +2,7 @@ name: NAV Selective Report Regeneration
 
 on:
   push:
-    branches: [datascrip]
+    branches: [datascrip-new]
     paths:
       - "data/input/datascrip/datascrip.zip"
       - ".github/workflows/nav-selective-report-regeneration.yml"
@@ -25,7 +25,7 @@ jobs:
       - name: Checkout latest Datascrip branch
         uses: actions/checkout@v7
         with:
-          ref: datascrip
+          ref: datascrip-new
           fetch-depth: 0
 
       - name: Set up Python
@@ -41,8 +41,8 @@ jobs:
         id: base
         run: |
           set -euo pipefail
-          git fetch origin datascrip
-          git checkout -B datascrip origin/datascrip
+          git fetch origin datadatascrip-newscrip
+          git checkout -B datascrip-new origin/datascrip-new
           BRANCH_TIP="$(git rev-parse HEAD)"
           HEAD_SOURCE_COMMIT="$(git log -n 1 --format=%H "$BRANCH_TIP" -- data/input/datascrip/datascrip.zip)"
           if [ -z "$HEAD_SOURCE_COMMIT" ]; then
@@ -249,6 +249,6 @@ jobs:
             exit 0
           fi
           git commit -m "reports(nav): selectively refresh impacted source snapshots"
-          git fetch origin datascrip
-          git rebase origin/datascrip
-          git push origin HEAD:refs/heads/datascrip
+          git fetch origin datascrip-new
+          git rebase origin/datascrip-new
+          git push origin HEAD:refs/heads/datascrip-new

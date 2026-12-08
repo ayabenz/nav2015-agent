@@ -65,10 +65,10 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml' || run.head_branch !== 'datascrip') throw new Error('Candidate Inventory requires successful Global Analysis completion on datascrip.');
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/datascrip-global-analysis.yml' || run.head_branch !== 'datascrip-new') throw new Error('Candidate Inventory requires successful Global Analysis completion on datascrip-new.');
             const globalRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'datascrip-global-analysis.yml', branch: 'datascrip', per_page: 100
+              workflow_id: 'datascrip-global-analysis.yml', branch: 'datascrip-new', per_page: 100
             });
             // A genuinely active run must block inventory. A queued run can remain
             // stranded indefinitely (for example, after runner/concurrency issues),
@@ -155,7 +155,7 @@ jobs:
                 run.status !== "completed" ||
                 run.conclusion !== "success" ||
                 run.path !== ".github/workflows/datascrip-global-analysis.yml" ||
-                run.head_branch !== "datascrip" ||
+                run.head_branch !== "datascrip-new" ||
                 String(run.id) !== requestedRunId
               ) continue;
 
@@ -165,7 +165,7 @@ jobs:
               return;
             }
 
-            core.setFailed("No successful Global Analysis run with a non-expired artifact matching the current fingerprint " + expectedFingerprint + " was found on branch datascrip.");
+            core.setFailed("No successful Global Analysis run with a non-expired artifact matching the current fingerprint " + expectedFingerprint + " was found on branch datascrip-new.");
 
       - name: Download immutable Global Analysis artifact
         uses: actions/download-artifact@v8
@@ -230,7 +230,7 @@ jobs:
             }
             const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId });
             const validated = response.data;
-            if (validated.status !== 'completed' || validated.conclusion !== 'success' || validated.head_branch !== 'datascrip' || validated.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            if (validated.status !== 'completed' || validated.conclusion !== 'success' || validated.head_branch !== 'datascrip-new' || validated.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
               throw new Error('Global Analysis references an unsuccessful or unrelated Extended Validation run.');
             }
             const validationArtifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId, per_page: 100 });
@@ -257,7 +257,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: "datascrip-candidate-inventory-hardened.yml",
-              branch: "datascrip",
+              branch: "datascrip-new",
               per_page: 100
             });
             const candidates = [];
@@ -574,7 +574,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           # Aggregate with the exact orchestration code used by prepare/workers.
-          # The final push still rebases onto the latest datascrip branch below.
+          # The final push still rebases onto the latest datascrip-new branch below.
           ref: ${{ github.sha }}
           fetch-depth: 0
 
@@ -647,11 +647,11 @@ jobs:
 
           pushed=false
           for attempt in 1 2 3 4 5 6 7 8; do
-            echo "Push attempt $attempt/8: synchronize with latest origin/datascrip."
-            git fetch --no-tags origin datascrip
-            if ! git rebase origin/datascrip; then
+            echo "Push attempt $attempt/8: synchronize with latest origin/datascrip-new."
+            git fetch --no-tags origin datascrip-new
+            if ! git rebase origin/datascrip-new; then
               git rebase --abort || true
-              echo "::error::Inventory commit conflicts with the latest datascrip branch; refusing to overwrite remote changes."
+              echo "::error::Inventory commit conflicts with the latest datascrip-new branch; refusing to overwrite remote changes."
               exit 1
             fi
             if git push origin HEAD:refs/heads/datascrip; then
@@ -665,7 +665,7 @@ jobs:
           done
 
           if [ "$pushed" != true ]; then
-            echo "::error::Could not push inventory commit after 8 concurrency-safe attempts; another workflow kept advancing datascrip."
+            echo "::error::Could not push inventory commit after 8 concurrency-safe attempts; another workflow kept advancing datascrip-new."
             exit 1
           fi
 

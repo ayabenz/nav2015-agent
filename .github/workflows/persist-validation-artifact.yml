@@ -2,14 +2,14 @@ name: NAV Persist Extended Validation Artifact
 
 on:
   push:
-    branches: [datascrip]
+    branches: [datascrip-new]
     paths:
       - "reports/datascrip/runtime_validation/EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md"
   workflow_run:
     workflows:
       - NAV Extended Entry-point Runtime Validation
     types: [completed]
-    branches: [datascrip]
+    branches: [datascrip-new]
 
 permissions:
   actions: read
@@ -37,7 +37,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: "nav-extended-entrypoint-validation.yml",
-              branch: "datascrip",
+              branch: "datascrip-new",
               status: "success",
               per_page: 20
             });
@@ -48,10 +48,10 @@ jobs:
             }
             core.setOutput("run_id", String(run.id));
 
-      - name: Checkout Datascrip branch
+      - name: Checkout datascrip-new branch
         uses: actions/checkout@v7
         with:
-          ref: datascrip
+          ref: datascrip-new
 
       - name: Download validation artifact
         uses: actions/download-artifact@v8
@@ -77,5 +77,5 @@ jobs:
             exit 0
           fi
           git commit -m "Store extended entry-point validation artifact"
-          git pull --rebase origin datascrip
-          git push origin HEAD:datascrip
+          git pull --rebase origin datascrip-new
+          git push origin HEAD:datascrip-new

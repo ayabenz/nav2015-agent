@@ -34,7 +34,7 @@ jobs:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            const branch = "datascrip";
+            const branch = "datascrip-new";
             const workflowIds = [
               "python-tests.yml",
               "nav-datascrip-source-object-cache.yml",
@@ -82,7 +82,7 @@ jobs:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            const branch = "datascrip";
+            const branch = "datascrip-new";
             const files = ["ROADMAP_TRACKER.md", "EXECUTION_STATUS.md", "HANDOFF.md"];
             const workflows = [
               { id: "python-tests.yml", label: "Python tests" },
@@ -126,7 +126,7 @@ jobs:
               "<!-- AUTO-EXECUTION-SNAPSHOT:START -->",
               "## Automated execution snapshot",
               "",
-              "- Snapshot branch: datascrip.",
+              "- Snapshot branch: datascrip-new.",
               "- Current source HEAD: " + short + " ([commit](https://github.com/" + owner + "/" + repo + "/commit/" + head + ")).",
               "- Runner execution ID: " + context.runId + ".",
               batchLine,
@@ -137,7 +137,7 @@ jobs:
               ...rows,
               "",
               "- Runtime boundary: real NAV Server/SQL/database-dependent validation remains BLOCKED until the matching isolated NAV 2015 environment and test data are available.",
-              "- Branch policy: project work remains on datascrip; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.",
+              "- Branch policy: project work remains on datascrip-new; do not merge to main until source-only completion criteria and inventory reconciliation are satisfied.",
               "<!-- AUTO-EXECUTION-SNAPSHOT:END -->"
             ].join("\n");
             for (const path of files) {
@@ -169,7 +169,7 @@ jobs:
                     sha: current.sha,
                     branch
                   });
-                  core.notice("Updated " + path + " on datascrip for HEAD " + short + ".");
+                  core.notice("Updated " + path + " on datascrip-new for HEAD " + short + ".");
                   updated = true;
                   break;
                 } catch (error) {

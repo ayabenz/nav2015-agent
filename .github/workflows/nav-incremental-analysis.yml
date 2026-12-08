@@ -36,7 +36,7 @@ jobs:
     env:
       ANALYSIS_MODE: ${{ github.event.inputs.mode || (contains(github.event.head_commit.message, '[full-recalc]') && 'full' || 'incremental') }}
     steps:
-      - name: Checkout Datascrip source
+      - name: Checkout datascrip-new source
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.expected_commit_sha }}
@@ -62,7 +62,7 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip-new') {
               throw new Error('Source Object Cache run is not successful or does not match this commit.');
             }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
@@ -223,7 +223,7 @@ jobs:
 
       - name: Rebuild symbol index when downstream cache is not reusable
         if: steps.downstream_validation.outputs.reuse != 'true'
-        run: python -m nav_ai.analysis.search index --company datascrip
+        run: python -m nav_ai.analysis.search index datascrip
 
       - name: Restore semantic diff report cache
         if: env.ANALYSIS_MODE != 'full'
@@ -294,7 +294,7 @@ jobs:
 
       - name: Rebuild source change audit when cache is not reusable
         if: steps.audit_validation.outputs.valid != 'true'
-        run: python -m nav_ai.analysis.audit --company datascrip --output NAV_Audit_Report.xlsx
+        run: python -m nav_ai.analysis.audit datascrip --output NAV_Audit_Report.xlsx
 
       - name: Publish source change audit cache manifest
         id: audit_publish
@@ -316,7 +316,7 @@ jobs:
 
       - name: Rebuild dependency graph and impact database when downstream cache is not reusable
         if: steps.downstream_validation.outputs.reuse != 'true'
-        run: python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
+        run: python -m nav_ai.analysis.depgraph datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
  
       - name: Build conservative object-level incremental impact plan
         run: |
@@ -434,12 +434,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Dispatch Extended Validation after successful Incremental Analysis
-        if: success() && github.ref == 'refs/heads/datascrip'
+        if: success() && github.ref == 'refs/heads/datascrip-new'
         uses: actions/github-script@v9
         env:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: process.env.EXPECTED_COMMIT_SHA } });
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip-new', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: process.env.EXPECTED_COMMIT_SHA } });
             core.notice('Incremental Analysis succeeded; dispatched Extended Entry-point Runtime Validation.');
 

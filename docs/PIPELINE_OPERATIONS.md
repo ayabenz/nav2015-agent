@@ -58,7 +58,7 @@ The composite action `.github/actions/restore-nav-source-object-cache/action.yml
 - a builder fingerprint from `scripts/verify_inventory_fingerprint.py --kind source-object`;
 - a canonical key with the form `nav-source-objects-v4-<source-sha256>-<builder-fingerprint>`.
 
-The restored cache is verified against the expected source SHA-256 by `scripts/tests/nav_source_object_cache.py verify`. A cache hit is not accepted as ready until verification succeeds.
+The restored cache is verified against the expected source SHA-256 by `scripts/nav_source_object_cache.py verify`. A cache hit is not accepted as ready until verification succeeds.
 
 ### Producer and consumer separation
 

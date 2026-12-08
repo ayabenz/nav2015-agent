@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
-      - name: Checkout latest datascrip source
+      - name: Checkout latest datascrip-new source
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.expected_commit_sha }}
@@ -50,7 +50,7 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip-new' || run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
               throw new Error('Extended Validation run is not successful or does not match this commit.');
             }
             if (expectedSha !== context.sha) {
@@ -244,7 +244,7 @@ jobs:
       - name: Build company-wide analysis with six workers after one source read
         if: steps.global_cache.outputs.cache-hit != 'true'
         run: |
-          nav-intel --company datascrip inventory \
+          nav-intel datascrip inventory \
             --source-root "$NAV_SOURCE_ROOT" \
             --limit 1 --offset 0 \
             --max-depth 2 --max-nodes 500 \
@@ -336,12 +336,12 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           CHECKPOINT_DIR="$RUNNER_TEMP/nav-datascrip-checkpoint"
-          git fetch origin datascrip
-          git worktree add --detach "$CHECKPOINT_DIR" origin/datascrip
+          git fetch origin datascrip-new
+          git worktree add --detach "$CHECKPOINT_DIR" origin/datascrip-new
           pushed=false
           for attempt in 1 2 3; do
-            git -C "$CHECKPOINT_DIR" fetch origin datascrip
-            git -C "$CHECKPOINT_DIR" reset --hard origin/datascrip
+            git -C "$CHECKPOINT_DIR" fetch origin datascrip-new
+            git -C "$CHECKPOINT_DIR" reset --hard origin/datascrip-new
             CHECKPOINT_DIR="$CHECKPOINT_DIR" python - <<'PY'
           import json, os
           from pathlib import Path
@@ -418,11 +418,11 @@ jobs:
               break
             fi
             git -C "$CHECKPOINT_DIR" commit -m 'Checkpoint Datascrip global analysis fingerprint'
-            if git -C "$CHECKPOINT_DIR" push origin HEAD:refs/heads/datascrip; then
+            if git -C "$CHECKPOINT_DIR" push origin HEAD:refs/heads/datascrip-new; then
               pushed=true
               break
             fi
-            echo "Branch advanced during checkpoint update; retrying against latest datascrip head."
+            echo "Branch advanced during checkpoint update; retrying against latest datascrip-new head."
           done
           if [ "$pushed" != true ]; then
             echo "::error::Could not update the global checkpoint after three concurrency-safe attempts."
@@ -443,7 +443,7 @@ jobs:
           script: |
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: 'datascrip',
+              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: 'datascrip-new',
               inputs: { global_analysis_run_id: String(context.runId) }
             });
             core.notice('Global Analysis completed; dispatched Candidate Inventory with producing run ID.');

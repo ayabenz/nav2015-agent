@@ -4,7 +4,7 @@ name: NAV Agent Tests
 on:
   workflow_dispatch:
   push:
-    branches: [datascrip]
+    branches: [datascrip-new]
     paths:
       - "src/**"
       - "tests/**"
@@ -15,7 +15,7 @@ on:
       - ".github/workflows/**"
       - ".github/actions/**"
   pull_request:
-    branches: [datascrip]
+    branches: [datascrip-new]
     paths:
       - "src/**"
       - "tests/**"
@@ -52,12 +52,12 @@ jobs:
       - name: Run test suite
         run: python -m pytest -q
       - name: Advance Candidate pipeline after NAV Test passes
-        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/datascrip'
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/datascrip-new'
         uses: actions/github-script@v9
         with:
           script: |
             // Always advance after a successful NAV Test push. This deliberately
             // recovers source changes from earlier pushes whose NAV Test failed
             // and whose later fix commit changed only tests.
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-datascrip-source-object-cache.yml', ref: 'datascrip', inputs: { nav_test_run_id: String(context.runId), expected_commit_sha: context.sha } });
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-datascrip-source-object-cache.yml', ref: 'datascrip-new', inputs: { nav_test_run_id: String(context.runId), expected_commit_sha: context.sha } });
             core.notice('NAV Test passed; dispatched Source Object Cache. Candidate pipeline recovery is not limited to the latest push diff.');

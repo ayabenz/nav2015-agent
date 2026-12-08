@@ -35,7 +35,7 @@ def test_source_object_cache_build_preserves_line_numbers_and_verifies(tmp_path:
 
 
 def test_source_object_cache_uses_incremental_line_accounting():
-    source = Path("scripts/tests/nav_source_object_cache.py").read_text(encoding="utf-8")
+    source = Path("scripts/nav_source_object_cache.py").read_text(encoding="utf-8")
     assert "last_line_offset = 0" in source
     assert "current_source_line += normalized.count" in source
     assert "normalized.count(\"\\n\", 0, match.start())" not in source

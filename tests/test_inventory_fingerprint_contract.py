@@ -47,7 +47,7 @@ def test_candidate_fingerprint_covers_result_producing_code_and_dependencies():
     for path in (
         "pyproject.toml",
         ".github/actions/restore-nav-source-object-cache/action.yml",
-        "scripts/tests/nav_source_object_cache.py",
+        "scripts/nav_source_object_cache.py",
         "scripts/run_candidate_inventory_shard.py",
         "scripts/apply_trace_instrumentation.py",
         "scripts/workflows/inventory_utils.py",
@@ -302,7 +302,7 @@ def test_source_object_cache_key_tracks_extractor_and_parser_implementation():
     verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
     assert "nav-source-objects-v4-$SHA256-$BUILDER_FINGERPRINT" in action
     assert "calculate_source_object_fingerprint" in verifier
-    assert "scripts/tests/nav_source_object_cache.py" in verifier
+    assert "scripts/nav_source_object_cache.py" in verifier
     assert ".github/workflows/nav-datascrip-source-object-cache.yml" in verifier
     assert "src/nav_ai/analysis/parser.py" in verifier
     assert "src/nav_ai/analysis/ingest.py" in verifier

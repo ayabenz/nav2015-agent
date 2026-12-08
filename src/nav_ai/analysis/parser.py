@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-PARSER_VERSION = "0.3.1"
+PARSER_VERSION = "0.2.0"
 OBJECT_RE = re.compile(r"^OBJECT\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\s+(\d+)\s+(.+?)\s*$", re.I | re.M)
 SECTION_RE = re.compile(r"^  ([A-Z][A-Z0-9 -]*)\s*$")
 PROC_RE = re.compile(r"^\s*(LOCAL\s+)?PROCEDURE\s+(.+?)\s*$", re.I)
@@ -303,8 +303,7 @@ def parse_zip(zip_path: Path) -> list[dict[str, Any]]:
             file_sha256 = _sha256(raw)
             for match, obj_text in split_objects(text):
                 parsed = parse_nav_text(obj_text, name)
-                # Preserve parse_nav_text object hash; retain member hash separately for provenance.
-                parsed["source"]["member_sha256"] = file_sha256
+                parsed["source"]["sha256"] = file_sha256
                 parsed["source"]["bytes"] = len(raw)
                 parsed["source"]["original_path"] = str(zip_path)
                 parsed["source"]["zip_member"] = name

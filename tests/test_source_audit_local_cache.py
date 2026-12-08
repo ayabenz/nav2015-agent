@@ -96,7 +96,7 @@ def test_generated_cache_matches_raw_source_for_small_archive(tmp_path: Path):
 
     cache_dir = company_dir / "source-cache"
     source_sha = hashlib.sha256(source_archive.read_bytes()).hexdigest()
-    builder = repository_root / "scripts" / "tests" / "nav_source_object_cache.py"
+    builder = repository_root / "scripts" / "nav_source_object_cache.py"
 
     subprocess.run(
         [

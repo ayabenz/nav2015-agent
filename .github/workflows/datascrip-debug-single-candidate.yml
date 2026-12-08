@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: datascrip
+          ref: datascrip-new
           fetch-depth: 0
 
       - name: Compute current Global Analysis runtime fingerprints
@@ -50,7 +50,7 @@ jobs:
             const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: "datascrip-global-analysis.yml",
-              branch: "datascrip", status: "success", per_page: 100
+              branch: "datascrip-new", status: "success", per_page: 100
             });
             for (const run of runs) {
               const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
@@ -138,10 +138,10 @@ jobs:
           ref: ${{ needs.prepare.outputs.source_sha }}
           fetch-depth: 0
 
-      - name: Checkout debug tooling from datascrip branch
+      - name: Checkout debug tooling from datascrip-new branch
         uses: actions/checkout@v7
         with:
-          ref: datascrip
+          ref: datascrip-new
           path: .debug-tools
           sparse-checkout: |
             scripts/debug_trace_candidate.py
@@ -153,7 +153,7 @@ jobs:
             src/nav_ai/analysis/trace_filters.py
           sparse-checkout-cone-mode: false
 
-      - name: Overlay latest tracing and interprocedural fixes from datascrip branch
+      - name: Overlay latest tracing and interprocedural fixes from datascrip-new branch
         run: |
           set -euo pipefail
           for module in assignment_flow interprocedural record_filters source_discovery trace_interprocedural trace_filters; do
@@ -161,7 +161,7 @@ jobs:
             cp ".debug-tools/src/nav_ai/analysis/$module.py" "src/nav_ai/analysis/$module.py"
           done
           python -m compileall -q src/nav_ai/analysis/source_discovery.py
-          echo "Applied latest source discovery, Table metadata resolution, bounded flow analysis, CALL binding, and object-entrypoint handling from datascrip branch"
+          echo "Applied latest source discovery, Table metadata resolution, bounded flow analysis, CALL binding, and object-entrypoint handling from datascrip-new branch"
 
       - name: Verify immutable source revision
         run: |

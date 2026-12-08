@@ -574,6 +574,16 @@ def trace_one(position: int, item: dict) -> dict:
             "process_inventory.json",
             "process_inventory.md",
         ]
+        checkpoint_root = output_dir / "checkpoints"
+        checkpoint_files = (
+            sorted(
+                path.relative_to(output_dir).as_posix()
+                for path in checkpoint_root.rglob("*.json")
+                if path.is_file()
+            )
+            if checkpoint_root.is_dir() else []
+        )
+        required_files.extend(checkpoint_files)
         if debug_metadata_path.is_file():
             required_files.append("debug_metadata.json")
 

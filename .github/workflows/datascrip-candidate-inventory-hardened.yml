@@ -538,6 +538,7 @@ jobs:
       SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+      SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
       ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
       CANDIDATE_MAX_DEPTH: ${{ needs.prepare.outputs.max_depth }}
       CANDIDATE_MAX_NODES: ${{ needs.prepare.outputs.max_nodes }}

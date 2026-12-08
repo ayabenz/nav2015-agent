@@ -540,8 +540,26 @@ jobs:
           sparse-checkout: |
             scripts/run_candidate_inventory_shard.py
             scripts/nav_source_object_cache.py
+            scripts/workflows/inventory_utils.py
+            scripts/workflows/download_reusable_zips.py
             src/nav_ai
           sparse-checkout-cone-mode: false
+
+      - name: Download validated reusable artifact index for this shard
+        if: needs.prepare.outputs.reuse_count != '0'
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: candidate-reuse-index
+
+      - name: Restore prior candidate checkpoints for depth extensions
+        if: needs.prepare.outputs.reuse_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/download_reusable_zips.py
 
       - uses: actions/download-artifact@v8
         with:

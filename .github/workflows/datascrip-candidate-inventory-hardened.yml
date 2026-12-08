@@ -545,6 +545,8 @@ jobs:
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
             scripts/workflows/download_reusable_zips.py
+            scripts/apply_trace_instrumentation.py
+            pyproject.toml
             src/nav_ai
           sparse-checkout-cone-mode: false
 

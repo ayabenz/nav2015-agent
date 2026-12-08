@@ -14,17 +14,16 @@ from inventory_utils import (  # noqa: E402
 
 
 def test_semantic_fingerprint_is_independent_of_depth_and_node_policy():
-    global_fingerprint = "a" * 64
-
     shallow_policy = candidate_run_policy(max_depth=2, max_nodes=500)
     deep_policy = candidate_run_policy(max_depth=5, max_nodes=5000)
 
     assert shallow_policy != deep_policy
     # Run policy is intentionally not an input to semantic identity.
-    assert list(signature(compute_candidate_semantic_fingerprint).parameters) == [
-        "global_fingerprint"
-    ]
+    assert list(signature(compute_candidate_semantic_fingerprint).parameters) == []
     assert shallow_policy["requested_max_depth"] != deep_policy["requested_max_depth"]
+
+    from inventory_utils import compute_candidate_trace_identity
+    assert compute_candidate_trace_identity("source-a") != compute_candidate_trace_identity("source-b")
 
 
 def test_legacy_fingerprint_remains_byte_for_byte_compatible():

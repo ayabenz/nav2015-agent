@@ -76,3 +76,7 @@
 - CI 48183934497 success: merger rejects inconsistent inventory/progress.
 - 58cce54b: registry cross-revision promotion requires verified ZIP, no preemptive preservation.
 - 72918b87: positive cross-revision ZIP merge and negative checksum/snapshot tests. CI not yet listed pending. Planner-worker-merger integration remains open.
+
+- CI 48184212600 success: cross-revision ZIP proof acceptance and tamper rejection.
+- 595fbc51: preserve spaces in targeted candidate IDs; registry-only reports cannot skip validated depth coverage.
+- 45b91fd1: actual planner regression with targeted ID, missing artifact fresh trace, validated checkpoint resume. CI 48184409229 pending. Worker integration remains open.

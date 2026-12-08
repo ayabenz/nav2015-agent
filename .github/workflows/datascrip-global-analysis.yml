@@ -244,7 +244,7 @@ jobs:
       - name: Build company-wide analysis with six workers after one source read
         if: steps.global_cache.outputs.cache-hit != 'true'
         run: |
-          nav-intel datascrip inventory \
+          nav-intel --company datascrip inventory \
             --source-root "$NAV_SOURCE_ROOT" \
             --limit 1 --offset 0 \
             --max-depth 2 --max-nodes 500 \

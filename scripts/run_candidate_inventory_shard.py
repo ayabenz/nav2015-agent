@@ -21,6 +21,7 @@ from inventory_utils import (
     build_candidate_dependency_snapshot,
     candidate_run_policy,
     compute_candidate_semantic_fingerprint,
+    compute_candidate_trace_identity,
 )
 
 candidates = json.loads(os.environ["SHARD_CANDIDATES"])
@@ -120,7 +121,8 @@ def trace_one(position: int, item: dict) -> dict:
         json.dumps(execution_config, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
     global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
-    semantic_fingerprint = compute_candidate_semantic_fingerprint(global_fingerprint)
+    semantic_fingerprint = compute_candidate_semantic_fingerprint()
+    checkpoint_identity = compute_candidate_trace_identity(global_fingerprint)
     if item.get("resume_checkpoint") is True:
         previous_zip = (
             Path("candidate-results/reused") / slug / f"{slug}.zip"
@@ -138,7 +140,7 @@ def trace_one(position: int, item: dict) -> dict:
             restored_checkpoint = json.loads(previous_archive.read(checkpoint_member))
         if (
             restored_checkpoint.get("schema_version") != 1
-            or restored_checkpoint.get("identity") != semantic_fingerprint
+            or restored_checkpoint.get("identity") != checkpoint_identity
             or restored_checkpoint.get("start") != candidate_id
         ):
             raise RuntimeError(

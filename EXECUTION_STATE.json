@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "6d494130d6d6532067885e3014145e201b6f3a5a",
+  "verified_code_sha": "d2260af550425bb95b30c42bcd6ea975d6fd6339",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -48,7 +48,7 @@
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "0b17642493e94a44868714c499d39d9cb694f789",
+      "pending_commit_sha": "bd4a8c2c5c1fbd6f260a9ee3a4105a89d9f1dbe9",
       "pending_run_id": 48188452502
     },
     "E": {
@@ -59,11 +59,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "6d494130d6d6532067885e3014145e201b6f3a5a",
-    "workflow_run_id": 48184933738,
+    "commit_sha": "d2260af550425bb95b30c42bcd6ea975d6fd6339",
+    "workflow_run_id": 48189803670,
     "conclusion": "success"
   },
-  "next_action": "Verify feature NAV Test and upstream dispatch chain; audit remaining hardcoded branch references",
+  "next_action": "Verify feature bootstrap dispatch and downstream exact provenance; remove temporary bootstrap before merge",
   "blockers": [
     "Direct workflow dispatch unavailable in connector; push-triggered NAV Test now enabled",
     "Branch isolation implementation pending validation"

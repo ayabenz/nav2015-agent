@@ -8,3 +8,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo Autonomous bootstrap requested
+
+# Bootstrap retry after authentication failure

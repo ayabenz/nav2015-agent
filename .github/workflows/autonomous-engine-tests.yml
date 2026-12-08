@@ -1,0 +1,21 @@
+name: Autonomous Engine Checks
+on:
+  push:
+    branches: [feature/incremental-source-depth-tracing]
+    paths:
+      - 'scripts/autonomous/**'
+      - 'tests/autonomous/**'
+      - '.github/workflows/autonomous-*.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m compileall -q scripts/autonomous
+      - run: python -m unittest discover -s tests/autonomous -v

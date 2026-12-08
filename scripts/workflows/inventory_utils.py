@@ -57,6 +57,55 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     ).hexdigest()
 
 
+def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
+    """Return the pre-split fingerprint used by completed candidate artifacts."""
+    return compute_analysis_fingerprint(global_fingerprint)
+
+
+def compute_candidate_semantic_fingerprint(global_fingerprint: str) -> str:
+    """Identify candidate trace semantics independently from execution limits.
+
+    This contract intentionally excludes max_depth, max_nodes, worker/shard
+    settings, workflow YAML, planners, validators, mergers, and artifact I/O.
+    """
+    root = Path(__file__).resolve().parents[2]
+    semantic_paths = [
+        root / "pyproject.toml",
+        root / "scripts/apply_trace_instrumentation.py",
+        *sorted((root / "src/nav_ai/analysis").glob("*.py")),
+    ]
+    code_hashes = {
+        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in semantic_paths if path.is_file()
+    }
+    config = {
+        "global_analysis_fingerprint": global_fingerprint,
+        "candidate_semantic_code": code_hashes,
+        "max_interprocedural_depth": 2,
+        "analyze_conditions": True,
+        "include_standard": False,
+        "semantic_contract_version": 1,
+    }
+    return hashlib.sha256(
+        json.dumps(config, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def candidate_run_policy(*, max_depth: int, max_nodes: int) -> dict:
+    """Normalize execution limits as metadata, not semantic identity."""
+    depth = int(max_depth)
+    nodes = int(max_nodes)
+    if depth < 0:
+        raise ValueError("max_depth must be non-negative")
+    if nodes < 1:
+        raise ValueError("max_nodes must be positive")
+    return {
+        "schema_version": 1,
+        "requested_max_depth": depth,
+        "max_nodes": nodes,
+    }
+
+
 def compute_execution_fingerprint(config: dict) -> str:
     """Diagnostic identity for worker/shard settings; never gates result reuse."""
     payload = json.dumps(config, sort_keys=True, separators=(",", ":"))

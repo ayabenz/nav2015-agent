@@ -282,6 +282,10 @@ def trace_one(position: int, item: dict) -> dict:
         os.environ["GLOBAL_FINGERPRINT"],
         "--output-dir",
         str(output_dir),
+        "--checkpoint-dir",
+        str(output_dir / "checkpoints"),
+        "--checkpoint-identity",
+        semantic_fingerprint,
     ]
     heartbeat_stop = threading.Event()
     heartbeat_thread = None
@@ -424,6 +428,18 @@ def trace_one(position: int, item: dict) -> dict:
             else []
         )
         trace = data.get("traces", {}).get(candidate_id, {})
+        if trace != progress.get("traces", {}).get(candidate_id):
+            raise RuntimeError("inventory/progress trace mismatch")
+        if trace.get("analysis_kind") == "call_graph" and trace.get("status") == "generated":
+            checkpoint_path = output_dir / "checkpoints" / f"{slug}.json"
+            if not checkpoint_path.is_file():
+                raise RuntimeError("generated CALL trace missing checkpoint")
+            saved_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            if (saved_checkpoint.get("identity") != semantic_fingerprint
+                    or saved_checkpoint.get("start") != candidate_id
+                    or saved_checkpoint.get("requested_max_depth") != requested_max_depth
+                    or saved_checkpoint.get("node_budget") != requested_max_nodes):
+                raise RuntimeError("generated checkpoint identity or policy mismatch")
         trace_failure = data.get("trace_failures", {}).get(candidate_id, {})
         trace_error = (
             str(trace.get("error") or trace_failure.get("error") or "")

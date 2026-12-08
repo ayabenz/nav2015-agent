@@ -117,7 +117,7 @@ def trace_one(position: int, item: dict) -> dict:
     ).hexdigest()
     global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
     semantic_fingerprint = compute_candidate_semantic_fingerprint(global_fingerprint)
-    run_policy = candidate_run_policy(max_depth=2, max_nodes=500)
+    requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))\n    requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))\n    run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)
     metadata = {
         "candidate_id": candidate_id,
         "candidate_index": index,
@@ -261,7 +261,7 @@ def trace_one(position: int, item: dict) -> dict:
 
         stage(
             f"TRACE COMMAND START: nav-intel inventory; offset={index} limit=1 "
-            "max_depth=2 max_nodes=500 max_interprocedural_depth=2"
+            f"max_depth={requested_max_depth} max_nodes={requested_max_nodes} max_interprocedural_depth=2"
         )
         with active_process_lock:
             if shutdown_event.is_set():

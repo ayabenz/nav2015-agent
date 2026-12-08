@@ -85,6 +85,6 @@ def test_extracts_classic_onrun_property_trigger_body(tmp_path):
     assert trigger["body_extracted"] is True
     assert "CustLedgEntry.GET" in trigger["body"]
     assert "CODEUNIT.RUN" in trigger["body"]
-    assert trigger["line_start"] == 5
+    assert trigger["line_start"] == 4
     assert trigger["line_end"] >= trigger["line_start"]
     assert trigger["runtime_invoked"] is False

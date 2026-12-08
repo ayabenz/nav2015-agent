@@ -871,6 +871,18 @@ def generate_business_process_inventory(
                         "evidence_class": "source_dependency_evidence",
                         "report": f"objects/{_slug(node)}.md",
                         "procedure_count": trace.get("procedure_count", 0),
+                        "procedures": [
+                            {"object_node": p.get("object_node"),
+                             "source": {k: p.get("source", {}).get(k)
+                                        for k in ("status", "source_label")}}
+                            for p in trace.get("procedures", [])
+                        ],
+                        "call_edges": trace.get("call_edges", []),
+                        "unresolved_call_targets": trace.get("unresolved_call_targets", []),
+                        "object_dispatch_targets": trace.get("object_dispatch_targets", []),
+                        "traversal_checkpoint": {
+                            "frontier": trace["traversal_checkpoint"]["frontier"],
+                        },
                         "truncated": trace.get("truncated", False),
                         "completed_depth": trace.get("completed_depth", 0),
                         "visited_node_count": trace.get("visited_node_count", 0),

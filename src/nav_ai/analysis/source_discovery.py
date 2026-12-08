@@ -7,6 +7,7 @@ matches remain explicit in the result.
 from __future__ import annotations
 
 import sqlite3
+import re
 import hashlib
 import json
 from copy import deepcopy
@@ -505,8 +506,21 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     table_dependencies = []
     tables: dict[int, dict[str, Any]] = {}
     table_source_status: list[dict[str, Any]] = []
+    table_dependency_coverage_complete = bool(analyze_conditions)
     if analyze_conditions:
         required_table_ids: set[int] = set()
+        reached_for_tables = sorted({node.rsplit(".", 1)[0] for node in depth_by_node})
+        if reached_for_tables:
+            placeholders = ",".join("?" for _ in reached_for_tables)
+            for row in graph.execute(
+                f"SELECT DISTINCT table_node FROM table_usage WHERE src_object IN ({placeholders})",
+                tuple(reached_for_tables),
+            ):
+                label = str(row[0] or "")
+                if re.fullmatch(r"Table [0-9]+", label, re.IGNORECASE):
+                    required_table_ids.add(int(label.split()[-1]))
+                else:
+                    table_dependency_coverage_complete = False
         for candidates in catalog.values():
             for candidate in candidates:
                 try:
@@ -515,6 +529,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                         "source_parse", [candidate["raw_block"], candidate["source_path"]], compute
                     ) if checkpoint_identity else compute()
                 except ValueError:
+                    table_dependency_coverage_complete = False
                     continue
                 declarations = "\n".join(
                     variable["raw"] for variable in parsed_source["variables"]
@@ -928,7 +943,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "condition_analysis_count": condition_analysis_count,
         "table_metadata_count": len(tables),
         "table_dependencies": table_dependencies,
-        "table_dependency_coverage_complete": not table_source_status,
+        "table_dependency_coverage_complete": table_dependency_coverage_complete and not table_source_status,
         "table_source_status": table_source_status,
         "procedures": procedures,
         "business_flow": business_flow,

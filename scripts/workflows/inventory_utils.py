@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import time
 from pathlib import Path
 import zipfile
@@ -57,9 +58,62 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
     ).hexdigest()
 
 
+LEGACY_FINGERPRINT_BASE_COMMIT = "b6801976db50092b5548ca308b5fa12d99509928"
+
+
 def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
-    """Return the pre-split fingerprint used by completed candidate artifacts."""
-    return compute_analysis_fingerprint(global_fingerprint)
+    """Reproduce the exact pre-split fingerprint from the branch base revision.
+
+    The legacy algorithm hashed inventory_utils.py itself. Reading that file
+    from the pinned base commit avoids self-referential drift as this module
+    evolves. Fail closed if the historical revision is unavailable.
+    """
+    root = Path(__file__).resolve().parents[2]
+    code_paths = [
+        root / "pyproject.toml",
+        root / ".github/actions/restore-nav-source-object-cache/action.yml",
+        root / "scripts/nav_source_object_cache.py",
+        root / "scripts/run_candidate_inventory_shard.py",
+        root / "scripts/apply_trace_instrumentation.py",
+        root / "scripts/workflows/inventory_utils.py",
+        root / "scripts/workflows/plan_candidate_matrix.py",
+        root / "scripts/workflows/validate_reusable_manifests.py",
+        root / "scripts/workflows/merge_candidate_results.py",
+        root / "scripts/workflows/build_candidate_inventory_summary.py",
+        root / "scripts/workflows/download_current_run_candidate_zips.py",
+        root / "scripts/workflows/download_reusable_zips.py",
+        root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+        *sorted((root / "src/nav_ai/analysis").glob("*.py")),
+    ]
+    code_hashes = {}
+    for path in code_paths:
+        relative = str(path.relative_to(root))
+        if relative == "scripts/workflows/inventory_utils.py":
+            try:
+                historical = subprocess.run(
+                    ["git", "show", f"{LEGACY_FINGERPRINT_BASE_COMMIT}:{relative}"],
+                    cwd=root, check=True, capture_output=True,
+                ).stdout
+            except (OSError, subprocess.CalledProcessError) as exc:
+                raise RuntimeError(
+                    "Cannot reproduce legacy candidate fingerprint: pinned base "
+                    f"revision {LEGACY_FINGERPRINT_BASE_COMMIT} is unavailable"
+                ) from exc
+            code_hashes[relative] = hashlib.sha256(historical).hexdigest()
+        elif path.is_file():
+            code_hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+    config = {
+        "global_analysis_fingerprint": global_fingerprint,
+        "candidate_analyzer_code": code_hashes,
+        "max_depth": 2,
+        "max_nodes": 500,
+        "max_interprocedural_depth": 2,
+        "analyze_conditions": True,
+        "include_standard": False,
+    }
+    return hashlib.sha256(
+        json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
 
 
 def compute_candidate_semantic_fingerprint(global_fingerprint: str) -> str:

@@ -615,3 +615,26 @@ def test_local_interprocedural_cache_reuses_binding_and_seed(tmp_path, monkeypat
     assert resumed["procedures"] == fresh["procedures"]
     assert resumed["business_flow"] == fresh["business_flow"]
     assert resumed["traversal_checkpoint"] == fresh["traversal_checkpoint"]
+
+
+def test_source_parse_cache_invalidates_changed_content(tmp_path):
+    import json
+
+    graph = _graph()
+    for n, name in [(1, "Main"), (2, "Run"), (3, "Execute")]:
+        (tmp_path / f"Codeunit{n}.txt").write_text(
+            f"OBJECT Codeunit {n} Test\n{{\n  CODE\n  {{\n"
+            f"    PROCEDURE {name}()\n    BEGIN\n      MESSAGE('old');\n"
+            "    END;\n  }\n}\n", encoding="utf-8"
+        )
+    options = dict(analyze_conditions=True, checkpoint_identity="stable", max_nodes=500)
+    first = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=1, **options)
+    checkpoint = json.loads(json.dumps(first["traversal_checkpoint"]))
+    source = tmp_path / "Codeunit1.txt"
+    source.write_text(source.read_text(encoding="utf-8").replace("MESSAGE('old')", "MESSAGE('new')"), encoding="utf-8")
+    resumed = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=2,
+                               checkpoint=checkpoint, **options)
+    fresh = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)], max_depth=2, **options)
+    assert resumed["procedures"] == fresh["procedures"]
+    assert resumed["business_flow"] == fresh["business_flow"]
+    assert resumed["traversal_checkpoint"] == fresh["traversal_checkpoint"]

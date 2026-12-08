@@ -1,10 +1,10 @@
 {
-  "iterations": 4,
+  "iterations": 5,
   "attempts": {
-    "D": 4
+    "D": 5
   },
-  "run_id": "48189332163",
-  "status": "ready",
+  "run_id": "48189400351",
+  "status": "blocked",
   "last_execution_result": "skipped",
   "last_publication_result": "success"
 }

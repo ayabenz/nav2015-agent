@@ -72,3 +72,7 @@
 - CI 48177079401 success: actual inventory resume and local ZIP dependency evidence.
 - 5479a1cd: bind cross-revision proof to actual ZIP SHA256 and reconstructed dependency snapshot; reject inconsistent inventory/progress trace.
 - 4a965375: merger trace mismatch regression. CI 48183934497 pending. Cross-revision proof positive/negative integration and actual worker upload remain open.
+
+- CI 48183934497 success: merger rejects inconsistent inventory/progress.
+- 58cce54b: registry cross-revision promotion requires verified ZIP, no preemptive preservation.
+- 72918b87: positive cross-revision ZIP merge and negative checksum/snapshot tests. CI not yet listed pending. Planner-worker-merger integration remains open.

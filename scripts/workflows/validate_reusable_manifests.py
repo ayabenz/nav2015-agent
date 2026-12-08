@@ -238,7 +238,7 @@ def main() -> None:
             dependency_snapshot = manifest.get("dependency_snapshot")
             if dependency_snapshot is not None:
                 if (
-                    dependency_snapshot.get("schema_version") != 1
+                    dependency_snapshot.get("schema_version") not in (1, 2)
                     or str(dependency_snapshot.get("candidate_id")) != candidate_id
                     or not isinstance(dependency_snapshot.get("objects"), list)
                     or not isinstance(dependency_snapshot.get("call_edges"), list)

@@ -574,9 +574,22 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     ]
     phase_started = time.monotonic()
     trace_log(f"PHASE START: interprocedural CALL effects; edges={len(trace_edges)}; depth={max_interprocedural_depth}")
+    prior_local = (checkpoint or {}).get("local_analysis_cache", {})
+    local_cache = {}
+    def memoize_local(kind, inputs, compute):
+        key = hashlib.sha256(json.dumps(
+            [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
+        ).encode("utf-8")).hexdigest()
+        if key in local_cache:
+            return deepcopy(local_cache[key])
+        result = deepcopy(prior_local[key]) if key in prior_local else compute()
+        local_cache[key] = deepcopy(result)
+        return result
+
     interprocedural_analysis = analyze_trace_call_edges(
         trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth,
         progress_callback=trace_log,
+        memoize=memoize_local if checkpoint_identity else None,
     )
     trace_log(f"PHASE COMPLETE: interprocedural CALL effects; analyzed_edges={interprocedural_analysis.get('analyzed_edge_count', 0)}; elapsed={time.monotonic()-phase_started:.1f}s")
     call_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}
@@ -595,6 +608,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     filter_interprocedural_analysis = analyze_trace_filter_edges(
         trace_edges, catalog, symbols, tables,
         max_call_depth=max_interprocedural_depth,
+        memoize=memoize_local if checkpoint_identity else None,
     )
     filter_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}
     for edge_result in filter_interprocedural_analysis.get("edges", []):
@@ -804,6 +818,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             condition_cache[node] = {"key": condition_key, "result": deepcopy(item["condition_analysis"])}
         procedures.append(item)
 
+    traversal_checkpoint["local_analysis_cache"] = local_cache
     traversal_checkpoint["condition_cache"] = condition_cache
     trace_log(f"CONDITION CACHE: hits={condition_cache_hits}; stored={len(condition_cache)}")
     business_flow: list[dict[str, Any]] = []

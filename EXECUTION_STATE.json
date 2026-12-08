@@ -48,8 +48,8 @@
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": null,
-      "pending_run_id": null
+      "pending_commit_sha": "0b17642493e94a44868714c499d39d9cb694f789",
+      "pending_run_id": 48188452502
     },
     "E": {
       "status": "pending"
@@ -63,10 +63,10 @@
     "workflow_run_id": 48184933738,
     "conclusion": "success"
   },
-  "next_action": "Controlled worker subprocess test; isolated feature branch upstream pipeline required before Hardened. Do not bypass exact fingerprint or attestation.",
+  "next_action": "Verify feature NAV Test and upstream dispatch chain; audit remaining hardcoded branch references",
   "blockers": [
-    "Direct workflow dispatch unavailable in GitHub connector",
-    "Global Analysis and Extended Validation currently restricted to datascrip; changed analyzer fingerprint requires isolated upstream artifacts"
+    "Direct workflow dispatch unavailable in connector; push-triggered NAV Test now enabled",
+    "Branch isolation implementation pending validation"
   ],
   "progress": {
     "passed": 3,

@@ -449,7 +449,6 @@ jobs:
           script: |
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: 'datascrip',
-              inputs: { global_analysis_run_id: String(context.runId) }
+              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: 'datascrip'
             });
-            core.notice('Global Analysis completed; dispatched Candidate Inventory with producing run ID.');
+            core.notice('Global Analysis completed; dispatched Candidate Inventory. Hardened will discover the latest successful fingerprint-matched run automatically.');

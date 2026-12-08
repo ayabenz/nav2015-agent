@@ -6,7 +6,7 @@ import re
 import zipfile
 from pathlib import Path
 
-from inventory_utils import compute_analysis_fingerprint, download_artifacts_parallel, slug
+from inventory_utils import (\n    compute_legacy_analysis_fingerprint,\n    compute_candidate_semantic_fingerprint,\n    download_artifacts_parallel,\n    slug,\n)
 
 
 def main() -> None:
@@ -47,7 +47,7 @@ def main() -> None:
     )
 
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
-    analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
+    analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)\n    semantic_fingerprint = compute_candidate_semantic_fingerprint(fingerprint)
 
     newest_manifests = []
     newest_candidate_ids = set()
@@ -131,6 +131,12 @@ def main() -> None:
                 raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
             if manifest.get("analysis_fingerprint") != analysis_fingerprint:
                 raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+            declared_semantic = manifest.get("semantic_fingerprint")
+            if declared_semantic is not None and (
+                manifest.get("semantic_fingerprint_contract_version") != 1
+                or declared_semantic != semantic_fingerprint
+            ):
+                raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")
             if manifest.get("zip_artifact_name") != expected_zip:
                 raise ValueError("ZIP artifact name mismatch")
 
@@ -163,7 +169,7 @@ def main() -> None:
                 "result_artifact_id": zip_artifact_id,
                 "result_artifact_name": expected_zip,
                 "zip_size_bytes": manifest["zip_size_bytes"],
-                "zip_sha256": manifest["zip_sha256"],
+                "zip_sha256": manifest["zip_sha256"],\n                "legacy_analysis_fingerprint": analysis_fingerprint,\n                "semantic_fingerprint": semantic_fingerprint,\n                "legacy_completed_only": declared_semantic is None,
             }
             print(
                 f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",

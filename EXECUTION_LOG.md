@@ -68,3 +68,7 @@
 
 - CI 48176595102 success: shallow source catalog extension regression.
 - a7cbd09d: actual inventory generation with checksummed synthetic global artifacts, depth 1 to 5 resume, local ZIP packaging, inventory/progress equality and dependency snapshot impact checks. CI 48177079401 pending. Real worker upload, planner and merger not yet exercised by this test.
+
+- CI 48177079401 success: actual inventory resume and local ZIP dependency evidence.
+- 5479a1cd: bind cross-revision proof to actual ZIP SHA256 and reconstructed dependency snapshot; reject inconsistent inventory/progress trace.
+- 4a965375: merger trace mismatch regression. CI 48183934497 pending. Cross-revision proof positive/negative integration and actual worker upload remain open.

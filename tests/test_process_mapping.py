@@ -87,7 +87,7 @@ def test_mapping_reports_depth_truncation_and_unresolved_call_targets():
     assert page["unresolved_call_targets"] == [{
         "src": "Codeunit 60001.Write",
         "dst": "Codeunit 99999",
-        "reason": "CALL target is not an indexed procedure",
+        "reason": "CALL target is neither an indexed procedure nor an indexed object",
     }]
     # The unresolved target is reported separately; it does not remove the
     # three indexed procedures already reachable through the CALL graph.

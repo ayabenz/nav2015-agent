@@ -11,11 +11,11 @@ on:
     inputs:
       nav_test_run_id:
         description: "Successful NAV Agent Tests run ID (required for manual dispatch or code changes)"
-        required: false
+        required: true
         type: string
       expected_commit_sha:
         description: "Commit SHA covered by NAV Agent Tests"
-        required: false
+        required: true
         type: string
 permissions:
   contents: read

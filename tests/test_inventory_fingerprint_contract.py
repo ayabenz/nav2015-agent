@@ -371,3 +371,23 @@ def test_source_cache_push_trigger_is_reserved_for_source_archive_changes():
     tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
     assert '".github/workflows/**"' in tests
     assert '".github/actions/**"' in tests
+
+
+def test_manual_orchestrator_restarts_only_at_nav_tests():
+    workflow = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
+    block = workflow.split("name: Advance the verified pipeline", 1)[1].split("  sync-project-docs:", 1)[0]
+    dispatch = block.split("await github.rest.actions.createWorkflowDispatch", 1)[1]
+    assert 'workflow_id: "python-tests.yml"' in dispatch
+    assert "Downstream stages are dispatched only by their successful upstream workflows" in block
+    assert "workflows.incremental" not in block
+    assert "workflows.validation" not in block
+    assert "workflows.globalAnalysis" not in block
+    assert "workflows.inventory" not in block
+
+
+def test_manual_source_cache_requires_nav_test_run_and_commit_sha():
+    workflow = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
+    dispatch = workflow.split("  workflow_dispatch:", 1)[1]
+    assert 'nav_test_run_id:' in dispatch
+    assert 'expected_commit_sha:' in dispatch
+    assert dispatch.count("required: true") >= 2

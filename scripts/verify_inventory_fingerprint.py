@@ -27,8 +27,8 @@ VALIDATION_PATHS = (
 )
 NON_ANALYZER_MODULES = {"src/nav_ai/analysis/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/agent_contract.py", "src/nav_ai/mcp_server.py", "src/nav_ai/candidate_results.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py", "src/nav_ai/grounded_response.py", "src/nav_ai/openai_compatible.py", "src/nav_ai/agent_tools.py", "src/nav_ai/agents/__init__.py", "src/nav_ai/agents/base.py", "src/nav_ai/agents/code_intelligence.py", "src/nav_ai/agents/debugging.py", "src/nav_ai/core/__init__.py", "src/nav_ai/core/registry.py", "src/nav_ai/core/multi_agent.py"}
 
-# Global Analysis identity includes its executable entrypoint and configuration.
-# A change to this contract intentionally invalidates old Global Analysis artifacts.
+# Global Analysis identity contains only result-producing inputs and configuration.
+# Workflow orchestration and this verifier implementation are not analysis semantics.
 GLOBAL_OPERATIONAL_PATHS = (
     "pyproject.toml",
 )
@@ -71,7 +71,7 @@ def calculate_analyzer_fingerprint() -> str:
     paths.append("pyproject.toml")
     entries = [f"{path}:{_blob(path)}" for path in paths]
     return hashlib.sha256(
-        ("|".join(sorted(entries)) + "|" + CONFIG).encode("utf-8")
+        ("|".join(sorted(entries)) + "|" + CONFIG + "|fingerprint-contract=" + str(FINGERPRINT_CONTRACT_VERSION)).encode("utf-8")
     ).hexdigest()
 
 

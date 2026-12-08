@@ -1,6 +1,13 @@
 from pathlib import Path
 
 
+def test_all_github_workflow_files_are_valid_yaml():
+    import yaml
+
+    for workflow in sorted(Path(".github/workflows").glob("*.yml")):
+        yaml.load(workflow.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+
+
 def test_global_fingerprint_tracks_executable_contract_and_configuration():
     verifier = Path("scripts/verify_inventory_fingerprint.py").read_text(encoding="utf-8")
     assert "GLOBAL_OPERATIONAL_PATHS" in verifier

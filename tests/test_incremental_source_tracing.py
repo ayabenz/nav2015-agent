@@ -829,6 +829,7 @@ def test_inventory_artifact_preserves_dependency_evidence(tmp_path):
         inventory = json.loads(archive.read("process_inventory.json"))
         progress = json.loads(archive.read("candidate_progress.json"))
     trace = inventory["traces"]["Codeunit 1"]
+    assert trace["resumed_from_depth"] == 0
     assert trace == progress["traces"]["Codeunit 1"]
     snapshot = build_candidate_dependency_snapshot(trace, "Codeunit 1")
     assert snapshot["objects"] == ["Codeunit 1", "Codeunit 2", "Codeunit 3"]

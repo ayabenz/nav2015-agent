@@ -85,3 +85,6 @@
 - 449136f7 and 845ba1c6: worker checkpoint CLI wiring and validation; CI 48184596637 and 48184622256 success.
 - 33464694: reject scheduled resume without observed resume provenance.
 - 6d494130: assert actual resume provenance in inventory integration; CI 48184933738 pending. Actual worker subprocess and remote artifact integration remain open; connector lacks direct workflow dispatch.
+
+- CI 48184933738 success: actual inventory resume provenance.
+- Upstream audit: Global fingerprint hashes changed analyzer modules; Hardened accepts only datascrip Global runs; Global requires datascrip Extended Validation, which requires datascrip Incremental and Python Tests. Global also pushes reports to datascrip. Feature end-to-end requires isolated upstream workflow chain, not a fingerprint bypass. No production dispatch or merge performed.

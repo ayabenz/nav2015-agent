@@ -181,6 +181,66 @@ def _resolve_source(catalog: dict[tuple[str, int], list[dict[str, Any]]],
     }
 
 
+
+def build_reverse_call_dependencies(
+    graph: sqlite3.Connection,
+) -> dict[str, list[str]]:
+    """Return object-level reverse dependencies for static CALL edges.
+
+    Keys are changed/callee object nodes; values are direct caller object nodes.
+    This index is suitable for impact propagation and deliberately does not infer
+    dynamic dispatch or non-CALL dependency kinds.
+    """
+    procedure_objects = {
+        str(node): str(object_node)
+        for node, object_node in graph.execute(
+            "SELECT node,object_node FROM procedures"
+        ).fetchall()
+    }
+    reverse: dict[str, set[str]] = {}
+    for src, dst in graph.execute(
+        "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
+    ):
+        caller_object = procedure_objects.get(str(src))
+        callee_object = procedure_objects.get(str(dst))
+        if caller_object and callee_object and caller_object != callee_object:
+            reverse.setdefault(callee_object.casefold(), set()).add(caller_object)
+    return {key: sorted(values, key=str.casefold) for key, values in sorted(reverse.items())}
+
+
+def affected_trace_roots(
+    graph: sqlite3.Connection,
+    changed_objects: set[str],
+    reverse_dependencies: dict[str, list[str]] | None = None,
+) -> list[str]:
+    """Find candidate roots that can reach any changed object through CALL edges.
+
+    The changed objects themselves are included because their own reports are
+    affected. Traversal is cycle-safe and deterministic.
+    """
+    reverse = reverse_dependencies or build_reverse_call_dependencies(graph)
+    object_names = {
+        str(row[0]).casefold(): str(row[0])
+        for row in graph.execute("SELECT node FROM objects").fetchall()
+    }
+    pending = sorted({str(item).casefold() for item in changed_objects})
+    affected: set[str] = set()
+    while pending:
+        current = pending.pop(0)
+        if current in affected:
+            continue
+        affected.add(current)
+        for caller in reverse.get(current, []):
+            normalized = caller.casefold()
+            if normalized not in affected:
+                pending.append(normalized)
+        pending.sort()
+    return sorted(
+        (object_names.get(item, item) for item in affected),
+        key=str.casefold,
+    )
+
+
 def trace_call_graph(graph: sqlite3.Connection, start: str,
                      source_roots: list[str],
                      symbols: sqlite3.Connection | None = None,

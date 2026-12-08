@@ -784,3 +784,17 @@ Verifikasi:
 Status terbaru:
 - Source-change reuse bersifat konservatif: kandidat dengan source resolution tidak lengkap, trace terpotong, unresolved CALL target, object dispatch, source member additions/deletions, atau dependency yang berubah akan ditrace ulang.
 - Belum ada dispatch Hardened. End-to-end pada artifact produksi masih menjadi tahap verifikasi berikutnya.
+
+
+## 25. Pemulihan BFS depth dan node budget
+
+- Worker sekarang menulis completed_depth, checkpoint_schema_version, checkpoint_file, dan visited_node_count ke candidate manifest. Field tersebut sebelumnya dihitung/dibaca saat packaging tetapi tidak pernah dimasukkan ke manifest, sehingga planner tidak dapat mengenali checkpoint untuk resume.
+- Planner memvalidasi checkpoint hanya jika schema/path, semantic fingerprint, completed depth, dan visited node count tersedia.
+- Ekstensi dijadwalkan jika requested max-depth atau max_nodes lebih tinggi daripada run policy artifact sebelumnya.
+- Checkpoint hanya dipulihkan jika node budget baru lebih besar daripada jumlah node yang sudah dikunjungi; jika tidak, worker tidak mengklaim resume yang tidak memiliki kapasitas node tambahan.
+- Legacy artifact menggunakan baseline kebijakan historis depth 2 dan 500 nodes, tetapi tidak dianggap memiliki checkpoint; ekstensi dilakukan fresh trace.
+
+Verifikasi:
+- CI run 48122831368 sukses untuk assertion metadata checkpoint di worker.
+- CI run 48122920701 dan 48123046398 sukses untuk planner policy extension.
+- CI run 48123073228 menjalankan compileall, YAML validation, dan focused pytest untuk helper depth/node policy; hasil final perlu dipastikan sebelum status implementasi ini dinyatakan terverifikasi penuh.

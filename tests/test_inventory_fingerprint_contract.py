@@ -91,11 +91,12 @@ def test_global_fingerprint_is_a_stable_sha256_for_the_checked_out_contract():
     import subprocess
     import sys
 
-    command = [sys.executable, "scripts/verify_inventory_fingerprint.py"]
-    first = subprocess.check_output(command, text=True).strip()
-    second = subprocess.check_output(command, text=True).strip()
-    assert re.fullmatch(r"[0-9a-f]{64}", first)
-    assert first == second
+    for kind in ("global", "source", "analyzer", "source-object", "validation"):
+        command = [sys.executable, "scripts/verify_inventory_fingerprint.py", "--kind", kind]
+        first = subprocess.check_output(command, text=True).strip()
+        second = subprocess.check_output(command, text=True).strip()
+        assert re.fullmatch(r"[0-9a-f]{64}", first), kind
+        assert first == second, kind
 
 
 def test_candidate_inventory_requires_exact_global_analysis_fingerprint():

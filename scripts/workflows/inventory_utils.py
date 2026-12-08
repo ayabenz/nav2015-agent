@@ -30,6 +30,13 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
         root / "scripts/run_candidate_inventory_shard.py",
         root / "scripts/apply_trace_instrumentation.py",
         root / "scripts/workflows/inventory_utils.py",
+        root / "scripts/workflows/plan_candidate_matrix.py",
+        root / "scripts/workflows/validate_reusable_manifests.py",
+        root / "scripts/workflows/merge_candidate_results.py",
+        root / "scripts/workflows/build_candidate_inventory_summary.py",
+        root / "scripts/workflows/download_current_run_candidate_zips.py",
+        root / "scripts/workflows/download_reusable_zips.py",
+        root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
         *[
             path for path in sorted((root / "src/nav_ai/analysis").glob("*.py"))
             if path.relative_to(root).as_posix() != "src/nav_ai/analysis/incremental.py"

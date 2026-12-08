@@ -510,3 +510,63 @@ Urutan subtask Tahap 1:
 **Peringatan implementasi:** perubahan file analyzer memang mengubah code hash yang dipakai saat ini. Jangan menghapus hash kode analyzer demi mempertahankan reuse. Desain harus memisahkan perubahan mekanisme checkpoint dari perubahan semantik hasil, dengan versi kontrak/migrasi yang eksplisit. Artifact lama hanya boleh diadopsi sebagai baseline checkpoint depth lama setelah lolos validasi; tidak boleh sekadar diberi fingerprint baru.
 
 Status keseluruhan diperbarui: **Tahap 0 selesai; Tahap 1 belum dimulai. Tidak ada source code analyzer atau workflow yang diubah dalam audit ini.**
+
+
+## 13. Audit lanjutan Tahap 1 — seluruh pemanggil dan risiko kompatibilitas
+
+### 13.1 Pemanggil fingerprint yang terkonfirmasi
+
+- `scripts/workflows/plan_candidate_matrix.py` memanggil `compute_analysis_fingerprint(global_fingerprint)` untuk memutuskan apakah candidate report dalam registry dapat dilewati.
+- `scripts/workflows/validate_reusable_manifests.py` memanggil fungsi yang sama untuk memvalidasi artifact lintas-run.
+- `scripts/run_candidate_inventory_shard.py` menerima `ANALYSIS_FINGERPRINT` dari workflow dan menuliskannya ke manifest artifact.
+- `scripts/workflows/merge_candidate_results.py` memvalidasi fingerprint pada metadata hasil kandidat dan registry sebelum publish.
+- `scripts/workflows/inventory_utils.py` juga menyediakan `compute_execution_fingerprint(config)`, yang didokumentasikan sebagai diagnostic identity worker/shard dan tidak digunakan untuk gating reuse.
+
+### 13.2 Kontrak yang berjalan saat audit
+
+`compute_analysis_fingerprint()` saat ini meng-hash:
+- `pyproject.toml`;
+- source object cache action dan script;
+- shard runner dan instrumentation;
+- utility, planner, validator, merger, summary builder, downloader;
+- seluruh `src/nav_ai/analysis/*.py`;
+- workflow Candidate Inventory;
+- Global Analysis fingerprint;
+- konfigurasi literal `max_depth=2`, `max_nodes=500`, `max_interprocedural_depth=2`, `analyze_conditions=true`, `include_standard=false`.
+
+Dampaknya:
+- perubahan depth/node budget mengubah fingerprint;
+- perubahan file orchestration, termasuk workflow YAML, juga mengubah fingerprint;
+- perubahan analyzer modules mengubah fingerprint;
+- `max_interprocedural_depth`, `analyze_conditions`, dan `include_standard` memang mengubah hasil dan harus tetap dianggap semantic config sampai ada mekanisme recompute terpisah.
+
+### 13.3 Dua lapisan fingerprint yang tidak boleh dicampur
+
+Keputusan desain untuk implementasi:
+1. **Candidate semantic fingerprint**: Global Analysis identity + hash kode yang benar-benar menghasilkan candidate trace/evidence + semantic options. Tidak memasukkan target depth, cumulative node budget, shard settings, atau workflow orchestration.
+2. **Candidate run policy**: requested depth, cumulative max_nodes, shard/worker settings, retry policy. Disimpan sebagai metadata artifact/run dan tidak digunakan untuk menyatakan semantic incompatibility.
+
+Global Analysis fingerprint dari `verify_inventory_fingerprint.py` tetap kontrak terpisah. Jangan mengubah `CONFIG` global hanya untuk membuat candidate depth incremental karena itu akan mengganti Global Analysis key yang sudah dipublikasikan.
+
+### 13.4 Keputusan kompatibilitas sebelum mengubah fungsi aktif
+
+Mengubah `compute_analysis_fingerprint()` langsung akan membuat fingerprint baru. Artifact lama dengan fingerprint lama akan ditolak oleh validator, meskipun source dan analyzer semantics tidak berubah. Itu berisiko memicu retrace seluruh kandidat dan bertentangan dengan tujuan menghindari pekerjaan ulang.
+
+Karena itu implementasi harus dilakukan sebagai transisi kompatibel:
+- Introduce explicit fingerprint contract version dan fungsi baru untuk semantic identity.
+- Pertahankan kemampuan menghitung/mengenali legacy identity selama masa migrasi.
+- Validator harus dapat mengadopsi artifact legacy hanya jika Global Analysis fingerprint, source revision/object identity, semantic options, required files, ZIP integrity, dan provenance dapat diverifikasi.
+- Migrator mengubah manifest/metadata menjadi schema baru tanpa mengubah isi trace lama, dan mencatat bahwa state lama hanya baseline hasil completed pada depth yang tercatat/terbukti.
+- Jika artifact lama tidak menyimpan depth atau provenance yang cukup, jangan menebak nilainya; artifact itu tidak boleh dipakai sebagai checkpoint resume.
+- Jangan memperbarui semua artifact hanya dengan menyalin fingerprint baru ke manifest. Itu bukan migrasi yang sah.
+- Setelah migrasi selesai dan terukur, legacy acceptance dapat dihapus pada versi kontrak berikutnya.
+
+### 13.5 Status Tahap 1
+
+- Audit pemanggil utama fingerprint selesai untuk planner, reusable manifest validator, worker producer, dan merger.
+- Keputusan pemisahan semantic identity/run policy terdokumentasi.
+- Risiko invalidasi massal akibat perubahan fingerprint langsung teridentifikasi.
+- **Belum ada perubahan kode fingerprint** karena jalur migrasi legacy belum diimplementasikan. Mengubah fungsi aktif sebelum migrator/validator siap akan membuat artifact lama tidak reusable.
+- Berikutnya: implementasikan fungsi fingerprint versi baru dan metadata run policy secara additive, kemudian migrator/validator kompatibel sebelum mengganti gating planner.
+
+Status: **Tahap 1 — audit dan desain kontrak selesai; implementasi kode belum selesai.**

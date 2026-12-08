@@ -711,3 +711,5 @@ Dependency snapshots are now persisted and validated, but the source-change impa
 
 - `e8b6a14`: the Hardened provenance gate now explicitly allows the two focused test modules and the focused CI workflow; these files do not alter Global Analysis semantics. A regression assertion checks this allowlist.
 - The focused CI run `48116741488` passed after dependency snapshot persistence was added (compileall, YAML parsing, and 9 focused tests).
+
+- Final focused CI run `48117008850` passed after adding regression assertions for the provenance allowlist. All steps completed successfully, including compileall, YAML parsing, and the focused pytest set.

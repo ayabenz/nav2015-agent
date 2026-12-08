@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "workflows"))
 
 from inventory_utils import (  # noqa: E402
     candidate_run_policy,
+    candidate_policy_requires_extension,
     compute_analysis_fingerprint,
     compute_candidate_semantic_fingerprint,
     compute_legacy_analysis_fingerprint,
@@ -45,3 +46,27 @@ def test_run_policy_rejects_invalid_limits():
 
     with pytest.raises(ValueError, match="max_nodes"):
         candidate_run_policy(max_depth=2, max_nodes=0)
+
+
+def test_candidate_extension_detects_depth_and_node_budget_increases():
+    prior = {"requested_max_depth": 2, "max_nodes": 500}
+
+    assert candidate_policy_requires_extension(
+        prior, requested_depth=5, requested_nodes=500
+    )
+    assert candidate_policy_requires_extension(
+        prior, requested_depth=2, requested_nodes=1000
+    )
+    assert not candidate_policy_requires_extension(
+        prior, requested_depth=2, requested_nodes=500
+    )
+
+    # Legacy artifacts have a known depth-2 / 500-node policy but no checkpoint.
+    assert candidate_policy_requires_extension(
+        {}, requested_depth=3, requested_nodes=500,
+        legacy_completed_only=True,
+    )
+    assert not candidate_policy_requires_extension(
+        {}, requested_depth=2, requested_nodes=500,
+        legacy_completed_only=True,
+    )

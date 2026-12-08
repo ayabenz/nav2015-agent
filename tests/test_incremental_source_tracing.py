@@ -24,6 +24,10 @@ def _graph():
             line INTEGER, is_local INTEGER, origin TEXT
         );
         CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        CREATE TABLE table_usage(
+            src TEXT, table_node TEXT, table_name TEXT, usage TEXT,
+            count INTEGER, new_vs_original INTEGER, src_object TEXT
+        );
         """
     )
     objects = [

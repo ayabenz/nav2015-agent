@@ -682,6 +682,7 @@ def trace_one(position: int, item: dict) -> dict:
             "dependency_snapshot": dependency_snapshot,
             "run_policy": run_policy,
             "completed_depth": candidate_trace.get("completed_depth"),
+            "trace_truncated": candidate_trace.get("truncated"),
             "checkpoint_schema_version": (
                 checkpoint_summary.get("schema_version")
                 if isinstance(checkpoint_summary, dict) else None

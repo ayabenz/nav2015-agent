@@ -262,7 +262,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: "datascrip-candidate-inventory-hardened.yml",
-              branch: context.ref.replace(/^refs\\/heads\\//, ""),
+              branch: context.ref.replace(/^refs\/heads\//, ""),
               per_page: 100
             });
             const candidates = [];

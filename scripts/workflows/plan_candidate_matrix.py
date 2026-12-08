@@ -9,6 +9,7 @@ from pathlib import Path
 from inventory_utils import (
     compute_legacy_analysis_fingerprint,
     compute_candidate_semantic_fingerprint,
+    candidate_policy_requires_extension,
     slug,
 )
 
@@ -135,12 +136,15 @@ def main() -> None:
             and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"
             and validated.get("semantic_fingerprint") == semantic_fingerprint
             and isinstance(validated.get("completed_depth"), int)
+            and isinstance(validated.get("visited_node_count"), int)
         )
         needs_depth_extension = (
             candidate_id in validated_artifact_ids
-            and (
-                (isinstance(prior_depth, int) and requested_depth > prior_depth)
-                or (isinstance(prior_nodes, int) and requested_nodes > prior_nodes)
+            and candidate_policy_requires_extension(
+                prior_policy,
+                requested_depth=requested_depth,
+                requested_nodes=requested_nodes,
+                legacy_completed_only=validated.get("legacy_completed_only") is True,
             )
         )
         if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
@@ -152,7 +156,10 @@ def main() -> None:
             continue
         if needs_depth_extension:
             depth_extensions += 1
-            resume_checkpoint = bool(has_checkpoint)
+            resume_checkpoint = bool(
+                has_checkpoint
+                and requested_nodes > int(validated.get("visited_node_count", 0))
+            )
             print(
                 f"Scheduling trace extension for {candidate_id}: prior_depth={prior_depth}; "
                 f"requested_depth={requested_depth}; prior_nodes={prior_nodes}; "

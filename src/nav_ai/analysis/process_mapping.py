@@ -15,6 +15,7 @@ def _reachable_call_nodes(
     graph: sqlite3.Connection, object_node: str, max_depth: int, max_nodes: int,
     *, adjacency: dict[str, list[str]] | None = None,
     known_procedures: set[str] | None = None,
+    known_objects: set[str] | None = None,
 ) -> dict[str, Any]:
     procedures = {
         str(row[0]) for row in graph.execute(
@@ -32,6 +33,10 @@ def _reachable_call_nodes(
         known_procedures = {
             str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()
         }
+    if known_objects is None:
+        known_objects = {
+            str(row[0]) for row in graph.execute("SELECT node FROM objects").fetchall()
+        }
     depths: dict[str, int] = {}
     parents: dict[str, str] = {}
     queue = deque()
@@ -39,6 +44,7 @@ def _reachable_call_nodes(
         depths[node] = 0
         queue.append(node)
     unresolved: set[tuple[str, str]] = set()
+    object_dispatch: set[tuple[str, str]] = set()
     truncated = False
     while queue:
         node = queue.popleft()
@@ -47,7 +53,10 @@ def _reachable_call_nodes(
             continue
         for target in adjacency.get(node, []):
             if target not in known_procedures:
-                unresolved.add((node, target))
+                if target in known_objects:
+                    object_dispatch.add((node, target))
+                else:
+                    unresolved.add((node, target))
                 continue
             if target in depths:
                 continue
@@ -69,8 +78,13 @@ def _reachable_call_nodes(
     return {
         "nodes": depths,
         "paths": paths,
+        "object_dispatch_targets": [
+            {"src": src, "dst": dst, "reason": "CALL target is an indexed NAV object, not a procedure",
+             "expanded": False}
+            for src, dst in sorted(object_dispatch)
+        ],
         "unresolved_call_targets": [
-            {"src": src, "dst": dst, "reason": "CALL target is not an indexed procedure"}
+            {"src": src, "dst": dst, "reason": "CALL target is neither an indexed procedure nor an indexed object"}
             for src, dst in sorted(unresolved)
         ],
         "truncated": truncated,
@@ -110,12 +124,16 @@ def map_candidate_processes(
     known_procedures = {
         str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()
     }
+    known_objects = {
+        str(row[0]) for row in graph.execute("SELECT node FROM objects").fetchall()
+    }
 
     mapped: list[dict[str, Any]] = []
     for candidate in discovery["candidates"]:
         traversal = _reachable_call_nodes(
             graph, candidate["object"], max_depth, max_nodes_per_candidate,
             adjacency=adjacency, known_procedures=known_procedures,
+            known_objects=known_objects,
         )
         reachable = sorted(traversal["nodes"])
         placeholders = ",".join("?" for _ in reachable)
@@ -155,6 +173,7 @@ def map_candidate_processes(
             ],
             "tables": sorted(table_map.values(), key=lambda item: item["table"]),
             "table_ids": sorted(table_map),
+            "object_dispatch_targets": traversal["object_dispatch_targets"],
             "unresolved_call_targets": traversal["unresolved_call_targets"],
             "truncated": traversal["truncated"],
             "traversal_limits": {
@@ -229,6 +248,7 @@ def map_candidate_processes(
             "runtime_evaluated": False,
             "limitations": [
                 "Traversal follows indexed CALL edges only; dynamic RUN targets and non-CALL relationships are not followed.",
+                "Indexed object-level CALL targets are recorded as object dispatch evidence but are not expanded into object procedures; dynamic dispatch semantics may be incomplete.",
                 "Only indexed procedures and their Table usage are included; trigger/UI/job-queue/integration semantics may be incomplete.",
                 "Depth and node limits can truncate a candidate footprint; inspect each candidate's truncated flag.",
                 "Shared master Tables can connect unrelated workflows.",

@@ -253,3 +253,81 @@ def test_worker_honors_requested_depth_and_records_source_revision():
         ".github/workflows/datascrip-candidate-inventory-hardened.yml"
     ).read_text(encoding="utf-8")
     assert "SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}" in workflow
+
+
+def test_cross_revision_proof_accepts_only_unaffected_complete_snapshots(monkeypatch):
+    import pytest
+    import validate_reusable_manifests as validator
+
+    previous_sha = "1" * 40
+    current_sha = "2" * 40
+    previous_hashes = {"src/root.al": "root", "src/unrelated.al": "old"}
+    snapshot = {
+        "schema_version": 1,
+        "candidate_id": "Codeunit 1",
+        "objects": ["Codeunit 1"],
+        "call_edges": [],
+        "source_labels": {"Codeunit 1": ["src/root.al"]},
+    }
+    manifest = {
+        "source_commit_sha": previous_sha,
+        "global_analysis_fingerprint": "old-global",
+        "semantic_fingerprint": "semantic-v2",
+        "semantic_fingerprint_contract_version": 2,
+        "dependency_snapshot": snapshot,
+    }
+    monkeypatch.setattr(
+        validator,
+        "_source_hashes_for_commit",
+        lambda commit, cache: previous_hashes,
+    )
+
+    proof = validator._cross_revision_proof(
+        manifest,
+        "Codeunit 1",
+        current_sha,
+        {"src/root.al": "root", "src/unrelated.al": "new"},
+        {},
+        "semantic-v2",
+    )
+    assert proof["proof"] == "unchanged_candidate_source_dependencies"
+    assert proof["changed_source_labels"] == ["src/unrelated.al"]
+    assert proof["previous_source_commit_sha"] == previous_sha
+
+    with pytest.raises(ValueError, match="source dependencies changed"):
+        validator._cross_revision_proof(
+            manifest,
+            "Codeunit 1",
+            current_sha,
+            {"src/root.al": "changed", "src/unrelated.al": "new"},
+            {},
+            "semantic-v2",
+        )
+
+    with pytest.raises(ValueError, match="additions/deletions"):
+        validator._cross_revision_proof(
+            manifest,
+            "Codeunit 1",
+            current_sha,
+            {
+                "src/root.al": "root",
+                "src/unrelated.al": "new",
+                "src/new.al": "added",
+            },
+            {},
+            "semantic-v2",
+        )
+
+    incomplete = dict(manifest)
+    incomplete["dependency_snapshot"] = dict(
+        snapshot, source_labels={}
+    )
+    with pytest.raises(ValueError, match="snapshot is incomplete"):
+        validator._cross_revision_proof(
+            incomplete,
+            "Codeunit 1",
+            current_sha,
+            {"src/root.al": "root", "src/unrelated.al": "new"},
+            {},
+            "semantic-v2",
+        )

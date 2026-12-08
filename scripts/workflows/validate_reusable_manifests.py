@@ -302,6 +302,7 @@ def main() -> None:
                 "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
                 "source_compatibility_proof": source_proof,
                 "completed_depth": manifest.get("completed_depth"),
+                "trace_truncated": manifest.get("trace_truncated"),
                 "checkpoint_schema_version": manifest.get("checkpoint_schema_version"),
                 "checkpoint_file": manifest.get("checkpoint_file"),
                 "visited_node_count": manifest.get("visited_node_count"),

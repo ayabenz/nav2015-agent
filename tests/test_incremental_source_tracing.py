@@ -284,7 +284,8 @@ def test_cross_revision_proof_accepts_only_unaffected_complete_snapshots(monkeyp
     }
     manifest = {
         "source_commit_sha": previous_sha,
-        "global_analysis_fingerprint": "old-global",
+        "global_analysis_fingerprint": "a" * 64,
+        "analysis_fingerprint": "b" * 64,
         "semantic_fingerprint": "semantic-v2",
         "semantic_fingerprint_contract_version": 2,
         "dependency_snapshot": snapshot,

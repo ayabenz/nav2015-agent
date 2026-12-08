@@ -20,7 +20,7 @@
 | Procedures | 1 |
 | Call edges | 1 |
 | Tables referenced | 1 |
-| Unresolved call targets | 1 |
+| Unresolved call targets | 0 |
 | Table usage SOURCE | 1 |
 | Table usage VAR | 1 |
 | Source effect exit | 1 |
@@ -74,7 +74,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 ## 6. Unresolved call targets
 
-- `Codeunit 50082.Code` → `Codeunit 80`: CALL edge targets an object/non-procedure graph node
+No unresolved object-level CALL targets were reported.
 
 ## 7. Custom/standard NAV boundaries
 
@@ -83,7 +83,8 @@ No cross-origin procedure CALL transitions were found in the traced subgraph.
 ## 8. Evidence limitations
 
 - Only CALL edges already present in the dependency graph are traversed.
-- CALL edges targeting object nodes (for example Var.RUN) are reported as unresolved targets, not expanded into guessed procedures.
+- CALL edges targeting indexed object nodes (for example Var.RUN) are reported as object_dispatch_targets and are not expanded into guessed procedures.
+- Only CALL targets absent from both the procedure and object indexes are classified as unresolved.
 - Calls absent from the graph, dynamic dispatch, triggers and implicit side effects are not discovered.
 - Missing or ambiguous source exports are reported rather than inferred.
 - Depth is measured in procedure-call edges; starting all procedures of an object begins at depth zero.

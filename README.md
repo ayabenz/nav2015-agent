@@ -260,3 +260,8 @@ python -m nav_ai.agent --company datascrip --json "Telusuri alur proses Codeunit
 ```
 
 Condition explanation reuses the C/AL control-flow and assignment-flow analyzers for a uniquely indexed procedure. Process tracing reuses the existing CALL-graph tracer with a bounded depth of 5 and node limit of 5,000. Both return static evidence only; they do not execute NAV code or evaluate business state at runtime.
+
+
+## GitHub Actions Operations
+
+For the current workflow architecture, autonomous runner controls, source-object cache identity and verification, resumable candidate inventory, artifact cleanup, queued-run recovery, and operational checklists, see [Pipeline Operations and Artifact Lifecycle](./docs/PIPELINE_OPERATIONS.md).

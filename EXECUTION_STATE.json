@@ -32,7 +32,9 @@
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
-      ]
+      ],
+      "pending_run_id": 48136498266,
+      "pending_commit_sha": "98c355002b8685e2fd26b2f7fd4c48cf826de53a"
     },
     "E": {
       "status": "pending"
@@ -46,7 +48,7 @@
     "workflow_run_id": 48135564515,
     "conclusion": "success"
   },
-  "next_action": "Validate propagated effects and source catalog reuse",
+  "next_action": "Verify source parse cache CI; add propagated effect and artifact integration regression",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

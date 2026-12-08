@@ -121,6 +121,9 @@ def main() -> None:
         validated = validated_index.get(candidate_id, {})
         prior_policy = validated.get("run_policy") or {}
         prior_depth = prior_policy.get("requested_max_depth")
+        if prior_depth is None and validated.get("legacy_completed_only") is True:
+            # The pinned legacy fingerprint contract hard-coded depth 2; no frontier exists.
+            prior_depth = 2
         has_checkpoint = (
             validated.get("checkpoint_schema_version") == 1
             and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"

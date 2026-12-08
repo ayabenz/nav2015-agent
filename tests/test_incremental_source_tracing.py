@@ -504,7 +504,7 @@ def test_cross_revision_proof_rejects_same_source_revision(monkeypatch):
         validator, "_source_hashes_for_commit",
         lambda commit_sha, cache: previous,
     )
-    with pytest.raises(ValueError, match="different source revision"):
+    with pytest.raises(ValueError, match="without a source revision change"):
         validator._cross_revision_proof(
             _source_revision_manifest(), "Codeunit 1", "a" * 40,
             previous, {}, "e" * 64,

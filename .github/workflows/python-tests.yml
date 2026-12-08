@@ -61,6 +61,7 @@ jobs:
             let changedFiles = [];
             let analysisInputs = [];
             let dispatchReason = 'manual operator request';
+            let diffUncertain = false;
             const sourceObjectPaths = new Set([
               'data/input/datascrip/datascrip.zip',
               'data/input/original/original.zip',
@@ -77,6 +78,7 @@ jobs:
               const before = context.payload.before;
               if (!before || /^0+$/.test(before)) {
                 dispatchReason = 'push has no comparable base commit; conservative full pipeline';
+                diffUncertain = true;
               } else {
                 const comparison = await github.rest.repos.compareCommits({
                   owner: context.repo.owner, repo: context.repo.repo,
@@ -85,6 +87,7 @@ jobs:
                 changedFiles = (comparison.data.files || []).map(file => file.filename);
                 if (changedFiles.length >= 300) {
                   dispatchReason = 'push diff is truncated; conservative full pipeline';
+                  diffUncertain = true;
                 } else {
                   analysisInputs = changedFiles.filter(path =>
                     path.startsWith('src/nav_ai/analysis/') ||
@@ -112,7 +115,7 @@ jobs:
               }
             }
 
-            const mustRebuildSourceObjects = isManual || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));
+            const mustRebuildSourceObjects = isManual || diffUncertain || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));
             if (mustRebuildSourceObjects) {
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner, repo: context.repo.repo,

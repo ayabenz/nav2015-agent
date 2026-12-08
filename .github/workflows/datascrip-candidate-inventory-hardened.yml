@@ -23,6 +23,11 @@ on:
         required: true
         type: number
         default: 2
+      max_nodes:
+        description: "Cumulative procedure-node budget per candidate; increase this if a prior trace hit its node cap"
+        required: true
+        type: number
+        default: 500
 
 permissions:
   actions: write
@@ -44,6 +49,7 @@ jobs:
       global_fingerprint: ${{ steps.discover.outputs.fingerprint }}
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
       max_depth: ${{ steps.plan.outputs.max_depth }}
+      max_nodes: ${{ steps.plan.outputs.max_nodes }}
       reuse_count: ${{ steps.reuse.outputs.count }}
     steps:
       - uses: actions/checkout@v7
@@ -326,7 +332,8 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
-          CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 2 }}
+          CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth }}
+          CANDIDATE_MAX_NODES: ${{ inputs.max_nodes }}
         run: |
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py
@@ -532,7 +539,7 @@ jobs:
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
       ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
-      CANDIDATE_MAX_DEPTH: ${{ needs.prepare.outputs.max_depth }}
+      CANDIDATE_MAX_DEPTH: ${{ needs.prepare.outputs.max_depth }}\n      CANDIDATE_MAX_NODES: ${{ needs.prepare.outputs.max_nodes }}
     steps:
       - uses: actions/checkout@v7
         with:

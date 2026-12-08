@@ -124,8 +124,11 @@ def main() -> None:
                 raise ValueError("candidate ID mismatch")
             if manifest.get("global_analysis_fingerprint") != fingerprint:
                 raise ValueError("Global Analysis fingerprint mismatch")
-            if manifest.get("fingerprint_contract_version") != 3:
-                raise ValueError("unsupported candidate fingerprint contract; re-tracing is required")
+            # Manifest contract v2 is intentionally distinct from the embedded
+            # candidate_metadata.json result contract v3. The exact analysis
+            # fingerprint binds this manifest to the current trace implementation.
+            if manifest.get("fingerprint_contract_version") != 2:
+                raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
             if manifest.get("analysis_fingerprint") != analysis_fingerprint:
                 raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
             if manifest.get("zip_artifact_name") != expected_zip:

@@ -381,3 +381,13 @@ def test_manual_source_cache_requires_nav_test_run_and_commit_sha():
 def test_source_cache_concurrency_group_is_versioned_for_builder_migration():
     workflow = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
     assert "group: nav-datascrip-source-object-cache-v2" in workflow
+
+
+def test_candidate_manifest_writer_and_reuse_validator_use_matching_manifest_contract():
+    runner = Path("scripts/run_candidate_inventory_shard.py").read_text(encoding="utf-8")
+    validator = Path("scripts/workflows/validate_reusable_manifests.py").read_text(encoding="utf-8")
+    merge = Path("scripts/workflows/merge_candidate_results.py").read_text(encoding="utf-8")
+    assert '"fingerprint_contract_version": 2' in runner
+    assert 'manifest.get("fingerprint_contract_version") != 2' in validator
+    assert 'metadata.get("fingerprint_contract_version") != 3' in merge
+    assert 'manifest.get("analysis_fingerprint") != analysis_fingerprint' in validator

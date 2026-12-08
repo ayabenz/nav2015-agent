@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from scripts.workflows.download_reusable_zips import download_artifact_with_retry
 from scripts.workflows.download_current_run_candidate_zips import (
     collect_candidate_artifacts,
     download_candidate_artifacts,
@@ -73,3 +74,8 @@ def test_download_candidate_artifacts_refuses_partial_download_set(tmp_path: Pat
             expected_count=2,
             downloader=lambda _: b"",
         )
+
+
+def test_current_run_downloads_use_bounded_retry_wrapper_by_default():
+    defaults = download_candidate_artifacts.__kwdefaults__
+    assert defaults["downloader"] is download_artifact_with_retry

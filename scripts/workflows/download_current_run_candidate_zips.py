@@ -17,9 +17,11 @@ from pathlib import Path
 from typing import Callable
 
 try:
-    from .inventory_utils import download_artifact, slug
+    from .inventory_utils import slug
+    from .download_reusable_zips import download_artifact_with_retry
 except ImportError:  # direct script execution from the workflow runner
-    from inventory_utils import download_artifact, slug
+    from inventory_utils import slug
+    from download_reusable_zips import download_artifact_with_retry
 
 
 def collect_candidate_artifacts(
@@ -90,7 +92,7 @@ def download_candidate_artifacts(
     destination: Path,
     *,
     expected_count: int,
-    downloader: Callable[[int], bytes] = download_artifact,
+    downloader: Callable[[int], bytes] = download_artifact_with_retry,
     max_workers: int = 10,
 ) -> int:
     if len(artifacts) != expected_count:

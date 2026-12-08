@@ -217,6 +217,11 @@ def main() -> None:
 
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
+        out.write(
+            "pending_candidate_ids="
+            + json.dumps([item["candidate_id"] for item in pending], separators=(",", ":"))
+            + "\n"
+        )
         out.write("source_sha=" + source_sha + "\n")
         out.write("candidate_count=" + str(len(candidates)) + "\n")
         out.write("pending_count=" + str(len(pending)) + "\n")

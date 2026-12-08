@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "workflows"))
 
 from inventory_utils import (  # noqa: E402
     candidate_run_policy,
+    compute_analysis_fingerprint,
     compute_candidate_semantic_fingerprint,
     compute_legacy_analysis_fingerprint,
 )

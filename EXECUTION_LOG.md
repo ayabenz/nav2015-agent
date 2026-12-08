@@ -36,3 +36,6 @@
 
 - CI 48136498266: success.
 - 64a62108: regression compares resumed and fresh trace after source body modification with unchanged graph; this tests local content-keyed caches, not cross-revision graph compatibility. CI 48136668667 pending verification.
+
+- CI 48136668667: success; source body invalidation regression passed.
+- 753aed4a: added two-hop VAR/filter propagation regression using persisted local cache and fresh-result equality. CI 48137068965 pending verification.

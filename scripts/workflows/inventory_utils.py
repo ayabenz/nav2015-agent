@@ -37,10 +37,7 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
         root / "scripts/workflows/download_current_run_candidate_zips.py",
         root / "scripts/workflows/download_reusable_zips.py",
         root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
-        *[
-            path for path in sorted((root / "src/nav_ai/analysis").glob("*.py"))
-            if path.relative_to(root).as_posix() != "src/nav_ai/analysis/incremental.py"
-        ],
+        *sorted((root / "src/nav_ai/analysis").glob("*.py")),
     ]
     code_hashes = {
         str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()

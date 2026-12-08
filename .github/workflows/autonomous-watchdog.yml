@@ -1,0 +1,39 @@
+name: Autonomous Watchdog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: autonomous-watchdog
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/incremental-source-depth-tracing
+          persist-credentials: false
+      - name: Recover interrupted continuation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f AUTONOMOUS_STATE.json || exit 0
+          status=$(python -c 'import json; print(json.load(open("AUTONOMOUS_STATE.json"))["status"])')
+          test "$status" = ready || exit 0
+          gh run list --workflow autonomous-orchestrator.yml --branch feature/incremental-source-depth-tracing --limit 20 --json status,conclusion,databaseId > "$RUNNER_TEMP/runs.json"
+          python - "$RUNNER_TEMP/runs.json" <<'PY'
+          import json, sys
+          runs = json.load(open(sys.argv[1]))
+          if not runs or any(r["status"] != "completed" for r in runs):
+              sys.exit(0)
+          # Do not retry a failed runner indefinitely without a durable budget.
+          state = json.load(open("AUTONOMOUS_STATE.json"))
+          if str(runs[0]["databaseId"]) != str(state["run_id"]):
+              sys.exit(0)
+          import subprocess
+          subprocess.run(["gh", "workflow", "run", "autonomous-orchestrator.yml", "--ref", "feature/incremental-source-depth-tracing"], check=True)
+          PY

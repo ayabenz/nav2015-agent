@@ -173,6 +173,7 @@ def test_candidate_dependency_snapshot_is_deterministic_and_complete():
         ],
         "truncated": False,
         "traversal_checkpoint": {"frontier": []},
+        "table_dependency_coverage_complete": True,
         "unresolved_call_targets": [],
         "object_dispatch_targets": [],
     }
@@ -231,7 +232,7 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
             "Codeunit 2": ["src/leaf.txt"],
         },
         "coverage": {
-            "schema_version": 2,
+            "schema_version": 3,
             "frontier_count": 0,
             "source_resolution_complete": True,
             "static_call_graph_complete": True,
@@ -262,7 +263,7 @@ def test_candidate_source_impact_is_selective_and_fails_closed():
     incomplete_coverage = dict(
         snapshot,
         coverage={
-            "schema_version": 2,
+            "schema_version": 3,
             "frontier_count": 0,
             "source_resolution_complete": True,
             "static_call_graph_complete": False,
@@ -314,7 +315,7 @@ def test_cross_revision_proof_accepts_only_unaffected_complete_snapshots(monkeyp
         "call_edges": [],
         "source_labels": {"Codeunit 1": ["src/root.al"]},
         "coverage": {
-            "schema_version": 2,
+            "schema_version": 3,
             "frontier_count": 0,
             "source_resolution_complete": True,
             "static_call_graph_complete": True,
@@ -422,7 +423,7 @@ def _source_revision_manifest():
             "call_edges": [],
             "source_labels": {"Codeunit 1": ["root.al"]},
             "coverage": {
-                "schema_version": 2,
+                "schema_version": 3,
             "frontier_count": 0,
                 "source_resolution_complete": True,
                 "static_call_graph_complete": True,
@@ -701,3 +702,25 @@ def test_depth_frontier_blocks_cross_revision_reuse(tmp_path):
     assert snapshot["coverage"]["static_call_graph_complete"] is False
     assert snapshot["coverage"]["frontier_count"] > 0
     assert not assess_candidate_source_impact(snapshot, {"unrelated.txt"})["reusable"]
+
+
+def test_table_metadata_dependency_invalidates_candidate():
+    from inventory_utils import assess_candidate_source_impact
+    trace = {
+        "procedures": [{"object_node": "Codeunit 1", "source": {
+            "status": "resolved", "source_label": "Codeunit1.txt"}}],
+        "table_dependencies": [{"object_node": "Table 36", "source": {
+            "status": "resolved", "source_label": "Table36.txt"}}],
+        "table_dependency_coverage_complete": True,
+        "truncated": False,
+        "traversal_checkpoint": {"frontier": []},
+        "unresolved_call_targets": [],
+        "object_dispatch_targets": [],
+    }
+    snapshot = build_candidate_dependency_snapshot(trace, "Codeunit 1")
+    assert not assess_candidate_source_impact(snapshot, {"table/Table36.txt"})["reusable"]
+    assert assess_candidate_source_impact(snapshot, {"table/Table37.txt"})["reusable"]
+    trace["table_dependency_coverage_complete"] = False
+    assert not assess_candidate_source_impact(
+        build_candidate_dependency_snapshot(trace, "Codeunit 1"), {"unrelated.txt"}
+    )["reusable"]

@@ -345,7 +345,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       source_sha256: ${{ steps.source_object_cache.outputs.source-sha256 }}
-    steps
+    steps:
       - uses: actions/checkout@v7
         with:
           # Local composite actions and workflow tooling must come from the workflow commit.

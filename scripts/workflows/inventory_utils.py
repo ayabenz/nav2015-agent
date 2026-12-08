@@ -113,12 +113,8 @@ def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
     ).hexdigest()
 
 
-def compute_candidate_semantic_fingerprint(global_fingerprint: str) -> str:
-    """Identify candidate trace semantics independently from execution limits.
-
-    This contract intentionally excludes max_depth, max_nodes, worker/shard
-    settings, workflow YAML, planners, validators, mergers, and artifact I/O.
-    """
+def compute_candidate_semantic_fingerprint() -> str:
+    """Identify analyzer semantics independently from source and run policy."""
     root = Path(__file__).resolve().parents[2]
     semantic_paths = [
         root / "pyproject.toml",
@@ -130,15 +126,26 @@ def compute_candidate_semantic_fingerprint(global_fingerprint: str) -> str:
         for path in semantic_paths if path.is_file()
     }
     config = {
-        "global_analysis_fingerprint": global_fingerprint,
         "candidate_semantic_code": code_hashes,
         "max_interprocedural_depth": 2,
         "analyze_conditions": True,
         "include_standard": False,
-        "semantic_contract_version": 1,
+        "semantic_contract_version": 2,
     }
     return hashlib.sha256(
         json.dumps(config, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def compute_candidate_trace_identity(global_fingerprint: str) -> str:
+    """Bind resumable traversal checkpoints to both analyzer and exact source graph."""
+    payload = {
+        "semantic_fingerprint": compute_candidate_semantic_fingerprint(),
+        "global_analysis_fingerprint": str(global_fingerprint),
+        "checkpoint_identity_contract_version": 1,
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
 
 

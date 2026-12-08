@@ -708,3 +708,6 @@ Branch isolation and automated checks are now committed, but **selective reuse a
 ## 21. Exact remaining limitation
 
 Dependency snapshots are now persisted and validated, but the source-change impact decision is **not yet wired into artifact acceptance and the candidate planner**. The planner still requires exact Global Analysis/legacy analysis fingerprints, so source changes continue to invalidate reuse conservatively. The next implementation step is to diff the old and new source archive members, intersect changed source labels with each prior candidate snapshot, verify that the analyzer semantic fingerprint and dependency footprint remain compatible, and schedule only affected candidates. Until that gate is implemented and tested, do not claim selective source-change reuse.
+
+- `e8b6a14`: the Hardened provenance gate now explicitly allows the two focused test modules and the focused CI workflow; these files do not alter Global Analysis semantics. A regression assertion checks this allowlist.
+- The focused CI run `48116741488` passed after dependency snapshot persistence was added (compileall, YAML parsing, and 9 focused tests).

@@ -166,28 +166,49 @@ def candidate_run_policy(*, max_depth: int, max_nodes: int) -> dict:
 
 
 def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
-    """Persist the exact object/edge/source-label footprint observed by one candidate."""
+    """Persist a candidate footprint and explicit static-graph coverage gates."""
     procedures = trace.get("procedures", []) if isinstance(trace, dict) else []
     edges = trace.get("call_edges", []) if isinstance(trace, dict) else []
     objects = set()
     source_labels = {}
+    source_resolution_complete = bool(procedures)
     for procedure in procedures:
         if not isinstance(procedure, dict):
+            source_resolution_complete = False
             continue
         object_node = str(procedure.get("object_node") or "").strip()
         if object_node:
             objects.add(object_node)
+        else:
+            source_resolution_complete = False
         source = procedure.get("source") or {}
         label = source.get("source_label") if isinstance(source, dict) else None
-        if object_node and label:
+        if (
+            object_node
+            and label
+            and isinstance(source, dict)
+            and source.get("status") == "resolved"
+        ):
             source_labels.setdefault(object_node, set()).add(str(label).replace("\\", "/"))
+        else:
+            source_resolution_complete = False
     normalized_edges = sorted({
         (str(edge.get("src")), str(edge.get("dst")))
         for edge in edges
         if isinstance(edge, dict) and edge.get("src") and edge.get("dst")
     })
+    unresolved = trace.get("unresolved_call_targets", []) if isinstance(trace, dict) else []
+    object_dispatch = trace.get("object_dispatch_targets", []) if isinstance(trace, dict) else []
+    graph_complete = (
+        isinstance(trace, dict)
+        and trace.get("truncated") is False
+        and isinstance(unresolved, list)
+        and not unresolved
+        and isinstance(object_dispatch, list)
+        and not object_dispatch
+    )
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "candidate_id": str(candidate_id),
         "objects": sorted(objects, key=str.casefold),
         "call_edges": [{"src": src, "dst": dst} for src, dst in normalized_edges],
@@ -195,9 +216,15 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
             key: sorted(values, key=str.casefold)
             for key, values in sorted(source_labels.items(), key=lambda item: item[0].casefold())
         },
+        "coverage": {
+            "schema_version": 1,
+            "source_resolution_complete": source_resolution_complete,
+            "static_call_graph_complete": graph_complete,
+            "unresolved_call_target_count": len(unresolved) if isinstance(unresolved, list) else None,
+            "object_dispatch_target_count": len(object_dispatch) if isinstance(object_dispatch, list) else None,
+            "scope": "resolved static CALL graph only; dynamic dispatch, triggers and implicit calls are not inferred",
+        },
     }
-
-
 
 
 def source_archive_member_hashes(archive_bytes: bytes) -> dict[str, str]:
@@ -232,8 +259,16 @@ def changed_source_labels(previous: dict[str, str], current: dict[str, str]) -> 
 
 def assess_candidate_source_impact(snapshot: dict, changed_labels: set[str]) -> dict:
     """Fail closed unless every reached object has a source-label mapping."""
-    if not isinstance(snapshot, dict) or snapshot.get("schema_version") != 1:
+    if not isinstance(snapshot, dict) or snapshot.get("schema_version") != 2:
         return {"reusable": False, "reason": "missing_or_unsupported_snapshot"}
+    coverage = snapshot.get("coverage")
+    if (
+        not isinstance(coverage, dict)
+        or coverage.get("schema_version") != 1
+        or coverage.get("source_resolution_complete") is not True
+        or coverage.get("static_call_graph_complete") is not True
+    ):
+        return {"reusable": False, "reason": "incomplete_dependency_coverage"}
     objects = snapshot.get("objects")
     labels_by_object = snapshot.get("source_labels")
     if (

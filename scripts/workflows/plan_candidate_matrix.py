@@ -92,9 +92,18 @@ def main() -> None:
         if validated_ids_path.exists()
         else set()
     )
+    validated_index_path = Path("validated_candidate_artifacts.json")
+    validated_index = (
+        json.loads(validated_index_path.read_text())
+        if validated_index_path.exists() else {}
+    )
+    requested_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
+    if requested_depth < 0:
+        raise SystemExit("CANDIDATE_MAX_DEPTH must be non-negative")
 
     pending = []
     artifact_skipped = 0
+    depth_extensions = 0
     for index, candidate in selected:
         candidate_id = str(candidate["object"])
         candidate_key = slug(candidate_id)
@@ -109,16 +118,47 @@ def main() -> None:
             and (report.is_file() or legacy_report.is_file())
         )
         artifact_name = f"candidate-result-{candidate_key}"
-        if candidate_id in validated_artifact_ids and not retry:
+        validated = validated_index.get(candidate_id, {})
+        prior_policy = validated.get("run_policy") or {}
+        prior_depth = prior_policy.get("requested_max_depth")
+        has_checkpoint = (
+            validated.get("checkpoint_schema_version") == 1
+            and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"
+            and validated.get("semantic_fingerprint") == semantic_fingerprint
+            and isinstance(validated.get("completed_depth"), int)
+        )
+        needs_depth_extension = (
+            candidate_id in validated_artifact_ids
+            and isinstance(prior_depth, int)
+            and requested_depth > prior_depth
+        )
+        if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
             artifact_skipped += 1
             print(
-                f"Skipping {candidate_id}: validated artifact {artifact_name} matches the current "
-                "Global Analysis fingerprint; it will be included in aggregation"
+                f"Skipping {candidate_id}: validated artifact {artifact_name} already covers "
+                f"requested depth {requested_depth}"
             )
             continue
-        if reusable and not retry:
+        if needs_depth_extension:
+            depth_extensions += 1
+            resume_checkpoint = bool(has_checkpoint)
+            print(
+                f"Scheduling depth extension for {candidate_id}: prior_depth={prior_depth}; "
+                f"requested_depth={requested_depth}; resume_checkpoint={resume_checkpoint}"
+            )
+            pending.append({
+                "index": index,
+                "candidate_id": candidate_id,
+                "resume_checkpoint": resume_checkpoint,
+            })
             continue
-        pending.append({"index": index, "candidate_id": candidate_id})
+        if reusable and not retry and candidate_id not in validated_artifact_ids:
+            continue
+        pending.append({
+            "index": index,
+            "candidate_id": candidate_id,
+            "resume_checkpoint": False,
+        })
 
     if not pending:
         print(
@@ -173,7 +213,7 @@ def main() -> None:
     print(f"Shard count: {shard_count}")
     print(f"Source commit: {source_sha}")
     print(f"Legacy-compatible analysis fingerprint: {analysis_fingerprint}")
-    print(f"Candidate semantic fingerprint: {semantic_fingerprint}")
+    print(f"Candidate semantic fingerprint: {semantic_fingerprint}")\n    print(f"Requested maximum depth: {requested_depth}")\n    print(f"Depth extensions scheduled: {depth_extensions}")
 
 
 if __name__ == "__main__":

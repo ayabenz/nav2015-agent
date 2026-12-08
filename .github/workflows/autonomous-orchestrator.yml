@@ -80,6 +80,7 @@ jobs:
     needs: execute
     if: needs.execute.result == 'success' && needs.execute.outputs.task == 'D'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -117,6 +118,7 @@ jobs:
     needs: [execute, validate]
     if: always() && needs.execute.outputs.task == 'D' && github.ref_name == 'feature/incremental-source-depth-tracing'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       actions: write
@@ -138,7 +140,8 @@ jobs:
           patch="$RUNNER_TEMP/proposal/proposed.patch"
           if test -s "$patch"; then
             git apply --index "$patch"
-            python -I scripts/autonomous/validate_patch.py
+            git show "$GITHUB_SHA:scripts/autonomous/validate_patch.py" > "$RUNNER_TEMP/trusted-validator.py"
+            python -I "$RUNNER_TEMP/trusted-validator.py"
             git config user.name autonomous-engine
             git config user.email autonomous-engine@users.noreply.github.com
             git commit -m "autonomous: validated stage D proposal"
@@ -168,6 +171,7 @@ jobs:
           PY
           git config user.name autonomous-engine
           git config user.email autonomous-engine@users.noreply.github.com
+          git reset --mixed HEAD
           git add AUTONOMOUS_STATE.json
           git commit -m "autonomous: persist iteration checkpoint"
           git push origin HEAD:refs/heads/feature/incremental-source-depth-tracing

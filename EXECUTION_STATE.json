@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "dc8ff743e19e45bc000174bdbf3977bfb775270a",
+  "verified_code_sha": "7b50d925dd7cb1a3359f0ffda58acd568268268e",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -25,15 +25,14 @@
         "depth 2→5 BFS equivalence",
         "node budget resume equivalence",
         "diagnostics preservation",
-        "condition cache JSON roundtrip and fresh-result equivalence"
+        "condition cache JSON roundtrip and fresh-result equivalence",
+        "local interprocedural cache roundtrip and binding reuse regression"
       ],
       "remaining": [
-        "interprocedural binding and summary reuse",
+        "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
-      ],
-      "pending_run_id": 48135564515,
-      "pending_commit_sha": "7b50d925dd7cb1a3359f0ffda58acd568268268e"
+      ]
     },
     "E": {
       "status": "pending"
@@ -43,11 +42,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "dc8ff743e19e45bc000174bdbf3977bfb775270a",
-    "workflow_run_id": 48134318994,
+    "commit_sha": "7b50d925dd7cb1a3359f0ffda58acd568268268e",
+    "workflow_run_id": 48135564515,
     "conclusion": "success"
   },
-  "next_action": "Verify CI 48135564515; fix failures; test propagated effects and source catalog reuse",
+  "next_action": "Validate propagated effects and source catalog reuse",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

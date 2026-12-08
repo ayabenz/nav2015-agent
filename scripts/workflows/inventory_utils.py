@@ -244,13 +244,28 @@ def assess_candidate_source_impact(snapshot: dict, changed_labels: set[str]) -> 
         or any(not isinstance(labels_by_object[item], list) or not labels_by_object[item] for item in objects)
     ):
         return {"reusable": False, "reason": "incomplete_source_mapping"}
-    normalized_changes = {str(label).replace("\\", "/") for label in changed_labels}
+    def normalize_label(value: str) -> str:
+        return str(value).replace("\\", "/").strip().casefold()
+
+    normalized_changes = {
+        normalize_label(label) for label in changed_labels
+    }
+    changed_basenames = {
+        label.rsplit("/", 1)[-1] for label in normalized_changes
+    }
     used = {
-        str(label).replace("\\\\", "/")
+        normalize_label(label)
         for object_labels in labels_by_object.values()
         for label in object_labels
     }
-    impacted = sorted(used & normalized_changes, key=str.casefold)
+    impacted = sorted(
+        (
+            label for label in used
+            if label in normalized_changes
+            or label.rsplit("/", 1)[-1] in changed_basenames
+        ),
+        key=str.casefold,
+    )
     return {
         "reusable": not impacted,
         "reason": "source_dependency_changed" if impacted else "source_dependencies_unchanged",

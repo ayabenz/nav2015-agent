@@ -323,7 +323,9 @@ def test_global_analysis_and_candidate_inventory_are_mutually_exclusive():
     group = "nav-datascrip-analysis-inventory-datascrip"
     assert f"group: {group}" in global_analysis
     assert f"group: {group}" in candidate
-    assert "another Global Analysis run is already in progress" in candidate
+    assert "another Global Analysis run is already in progress (active or recently queued)" in candidate
+    assert "staleQueueMs = 60 * 60 * 1000" in candidate
+    assert "Ignoring stale Global Analysis run" in candidate
     assert "GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}" in candidate
 
 

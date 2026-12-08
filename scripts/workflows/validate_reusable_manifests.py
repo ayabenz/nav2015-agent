@@ -183,6 +183,7 @@ def main() -> None:
                 "checkpoint_schema_version": manifest.get("checkpoint_schema_version"),
                 "checkpoint_file": manifest.get("checkpoint_file"),
                 "visited_node_count": manifest.get("visited_node_count"),
+                "run_policy": manifest.get("run_policy"),
             }
             print(
                 f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",

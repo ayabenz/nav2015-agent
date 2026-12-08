@@ -10,7 +10,7 @@ from scripts.workflows.inventory_utils import compute_analysis_fingerprint
 
 
 def _run_merge(
-    tmp_path: Path, *, expected_pending: int, create_report: bool = True
+    tmp_path: Path, *, expected_pending: int, create_report: bool = True, create_catalog: bool = True
 ) -> subprocess.CompletedProcess:
     repository = Path(__file__).resolve().parents[1]
     fingerprint = "b" * 64
@@ -44,6 +44,12 @@ def _run_merge(
     (candidate_dir / "candidates").mkdir(exist_ok=True)
     if create_report:
         (candidate_dir / "candidates/Page_1.md").write_text("Existing report\\n")
+    if create_catalog:
+        catalog_dir = tmp_path / "global-analysis"
+        catalog_dir.mkdir(exist_ok=True)
+        (catalog_dir / "candidate_catalog.json").write_text(
+            json.dumps({"candidates": [{"object": "Page 1"}]})
+        )
 
     env = os.environ.copy()
     env.update(
@@ -96,3 +102,11 @@ def test_merge_candidate_results_refuses_zero_work_when_registry_report_is_missi
     result = _run_merge(tmp_path, expected_pending=0, create_report=False)
     assert result.returncode != 0
     assert "Candidate aggregation is incomplete" in result.stdout + result.stderr
+
+
+
+def test_merge_candidate_results_requires_authoritative_global_catalog(tmp_path: Path):
+    result = _run_merge(tmp_path, expected_pending=0, create_catalog=False)
+
+    assert result.returncode != 0
+    assert "Missing Global Analysis candidate_catalog.json" in result.stdout + result.stderr

@@ -132,6 +132,7 @@ jobs:
           name: validated-proposal
           path: ${{ runner.temp }}/proposal
       - name: Publish validated implementation only
+        id: publication
         if: needs.validate.result == 'success'
         env:
           TARGET: ${{ github.ref_name }}
@@ -146,6 +147,7 @@ jobs:
             git config user.email autonomous-engine@users.noreply.github.com
             git commit -m "autonomous: validated stage D proposal"
             git push origin "HEAD:refs/heads/$TARGET"
+            echo "productive=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Persist bounded iteration checkpoint
         id: checkpoint
@@ -153,6 +155,7 @@ jobs:
         env:
           RESULT: ${{ needs.validate.result }}
           PUBLISH_STATUS: ${{ job.status }}
+          PRODUCTIVE: ${{ steps.publication.outputs.productive }}
         run: |
           git reset --hard HEAD
           python -I - <<'PY'
@@ -163,9 +166,8 @@ jobs:
           transition, save = control["transition"], control["save"]
           p = Path("AUTONOMOUS_STATE.json")
           state = json.loads(p.read_text()) if p.exists() else {}
-          # Focused tests alone do not establish stage D acceptance. Count each
-          # unverified iteration against the bounded retry budget.
-          transition(state, "D", False, os.environ["GITHUB_RUN_ID"])
+          # Productive validated commits reset consecutive failures, not the stage gate.
+          transition(state, "D", os.environ["RESULT"] == "success" and os.environ["PUBLISH_STATUS"] == "success" and os.environ.get("PRODUCTIVE") == "true", os.environ["GITHUB_RUN_ID"])
           state["last_execution_result"] = os.environ["RESULT"]
           state["last_publication_result"] = os.environ["PUBLISH_STATUS"]
           save(p, state)

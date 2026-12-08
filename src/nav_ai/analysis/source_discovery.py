@@ -7,6 +7,9 @@ matches remain explicit in the result.
 from __future__ import annotations
 
 import sqlite3
+import hashlib
+import json
+from copy import deepcopy
 import time
 import zipfile
 from collections import deque
@@ -607,6 +610,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             local_map.setdefault(absolute_line, []).extend(effects)
 
     procedures = []
+    # Cache only successful condition analyses, keyed by their complete inputs.
+    # The global table context is included conservatively because it can affect
+    # enrichment and published metadata even when the procedure itself is unchanged.
+    prior_conditions = (checkpoint or {}).get("condition_cache", {})
+    condition_cache = {}
+    condition_cache_hits = 0
     condition_analysis_count = 0
     object_cache: dict[str, dict[str, Any]] = {}
     parsed_object_cache: dict[str, dict[str, Any]] = {}
@@ -675,7 +684,25 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             else:
                 item["source_procedure_status"] = "not_found_in_resolved_object"
 
-        if analyze_conditions and source["status"] != "resolved":
+        condition_key = None
+        cached_condition = None
+        if analyze_conditions and proc_info and checkpoint_identity:
+            condition_key = hashlib.sha256(json.dumps(
+                [checkpoint_identity, node, source, tables, table_source_status,
+                 call_effects_by_procedure.get(node, {}),
+                 filter_effects_by_procedure.get(node, {})],
+                ensure_ascii=False, default=str,
+            ).encode("utf-8")).hexdigest()
+            previous = prior_conditions.get(node, {})
+            if previous.get("key") == condition_key:
+                result = previous.get("result")
+                if isinstance(result, dict) and result.get("status") == "analyzed":
+                    cached_condition = deepcopy(result)
+        if cached_condition is not None:
+            item["condition_analysis"] = cached_condition
+            condition_analysis_count += 1
+            condition_cache_hits += 1
+        elif analyze_conditions and source["status"] != "resolved":
             item["condition_analysis"] = {
                 "status": "source_unavailable",
                 "reason": source["status"],
@@ -773,8 +800,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                     "reason": str(exc),
                     "runtime_evaluated": False,
                 }
+        if condition_key and item.get("condition_analysis", {}).get("status") == "analyzed":
+            condition_cache[node] = {"key": condition_key, "result": deepcopy(item["condition_analysis"])}
         procedures.append(item)
 
+    traversal_checkpoint["condition_cache"] = condition_cache
+    trace_log(f"CONDITION CACHE: hits={condition_cache_hits}; stored={len(condition_cache)}")
     business_flow: list[dict[str, Any]] = []
     effect_counts: dict[str, int] = {}
     for item in procedures:

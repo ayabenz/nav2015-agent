@@ -54,6 +54,7 @@ jobs:
             Do not merge, push or claim unverified success.
             Read AUTONOMOUS_STATE.json if present. Focus on remaining stage D criteria.
             Record evidence and remaining work.
+          sandbox: workspace-write
           output-file: ${{ runner.temp }}/codex-result.md
       - name: Stop heartbeat
         if: always()
@@ -136,6 +137,8 @@ jobs:
           # Focused tests alone do not establish stage D acceptance. Count each
           # unverified iteration against the bounded retry budget.
           transition(state, "D", False, os.environ["GITHUB_RUN_ID"])
+          state["last_execution_result"] = os.environ["RESULT"]
+          state["last_publication_result"] = os.environ["PUBLISH_STATUS"]
           save(p, state)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               print("status=" + state["status"], file=f)
@@ -152,7 +155,7 @@ jobs:
             cat AUTONOMOUS_STATE.json >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Continue bounded execution
-        if: success() && steps.checkpoint.outputs.status == 'ready'
+        if: always() && steps.checkpoint.outcome == 'success' && steps.checkpoint.outputs.status == 'ready'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run autonomous-orchestrator.yml --ref feature/incremental-source-depth-tracing

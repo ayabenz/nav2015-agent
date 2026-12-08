@@ -552,7 +552,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: datascrip
+          # Aggregate with the exact orchestration code used by prepare/workers.
+          # The final push still rebases onto the latest datascrip branch below.
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Restore NAV artifact download cache

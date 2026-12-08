@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "efe7dbfdfa52717d3d1d6ef9c8662497f7a5accb",
+  "verified_code_sha": "dc8ff743e19e45bc000174bdbf3977bfb775270a",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -24,14 +24,14 @@
       "verified": [
         "depth 2→5 BFS equivalence",
         "node budget resume equivalence",
-        "diagnostics preservation"
+        "diagnostics preservation",
+        "condition cache JSON roundtrip and fresh-result equivalence"
       ],
       "remaining": [
-        "artifact pipeline integration",
-        "avoid recomputation of downstream source analysis"
-      ],
-      "pending_run_id": 48134318994,
-      "pending_commit_sha": "dc8ff743e19e45bc000174bdbf3977bfb775270a"
+        "interprocedural binding and summary reuse",
+        "source catalog recomputation",
+        "artifact pipeline integration"
+      ]
     },
     "E": {
       "status": "pending"
@@ -41,11 +41,11 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "efe7dbfdfa52717d3d1d6ef9c8662497f7a5accb",
-    "workflow_run_id": 48131962529,
+    "commit_sha": "dc8ff743e19e45bc000174bdbf3977bfb775270a",
+    "workflow_run_id": 48134318994,
     "conclusion": "success"
   },
-  "next_action": "Verify condition-cache roundtrip CI 48134318994; then optimize interprocedural binding/summary recomputation and validate artifact pipeline",
+  "next_action": "Optimize interprocedural binding and summary reuse with input-keyed cache; verify artifact pipeline",
   "blockers": [
     "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
   ],

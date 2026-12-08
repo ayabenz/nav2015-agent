@@ -9,7 +9,8 @@ from pathlib import Path
 from inventory_utils import (
     compute_legacy_analysis_fingerprint,
     compute_candidate_semantic_fingerprint,
-    slug,\n)
+    slug,
+)
 
 
 def main() -> None:

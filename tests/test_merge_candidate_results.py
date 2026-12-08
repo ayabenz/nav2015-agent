@@ -40,7 +40,8 @@ def _run_merge(tmp_path: Path, *, expected_pending: int, create_report: bool = T
         )
     )
     (candidate_dir / "candidates").mkdir()
-    if create_report:\n        (candidate_dir / "candidates/Page_1.md").write_text("Existing report\\n")
+    if create_report:
+        (candidate_dir / "candidates/Page_1.md").write_text("Existing report\\n")
 
     env = os.environ.copy()
     env.update(

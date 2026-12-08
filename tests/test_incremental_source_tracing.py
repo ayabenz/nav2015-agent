@@ -724,3 +724,15 @@ def test_table_metadata_dependency_invalidates_candidate():
     assert not assess_candidate_source_impact(
         build_candidate_dependency_snapshot(trace, "Codeunit 1"), {"unrelated.txt"}
     )["reusable"]
+
+
+def test_graph_table_usage_requires_metadata_even_without_record_declaration(tmp_path):
+    graph = _graph()
+    graph.execute("INSERT INTO table_usage VALUES(?,?,?,?,?,?,?)",
+                  ("Codeunit 1.Main", "Table 36", "Sales Header", "read", 1, 0, "Codeunit 1"))
+    trace = trace_call_graph(graph, "Codeunit 1", [str(tmp_path)],
+                             max_depth=5, analyze_conditions=True,
+                             checkpoint_identity="stable")
+    assert any(item["table_id"] == 36 and item["status"] == "missing"
+               for item in trace["table_source_status"])
+    assert trace["table_dependency_coverage_complete"] is False

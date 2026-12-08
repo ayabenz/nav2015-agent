@@ -200,9 +200,13 @@ def source_archive_member_hashes(archive_bytes: bytes) -> dict[str, str]:
         for info in archive.infolist():
             if info.is_dir():
                 continue
-            label = info.filename.replace("\\\\", "/").lstrip("./")
-            if not label or label.startswith("/") or ".." in Path(label).parts:
+            label = info.filename.replace("\\\\", "/")
+            if label.startswith("/"):
                 raise ValueError(f"unsafe source archive member: {info.filename}")
+            parts = [part for part in label.split("/") if part not in ("", ".")]
+            if not parts or ".." in parts:
+                raise ValueError(f"unsafe source archive member: {info.filename}")
+            label = "/".join(parts)
             if label in hashes:
                 raise ValueError(f"duplicate normalized source archive member: {label}")
             hashes[label] = hashlib.sha256(archive.read(info)).hexdigest()

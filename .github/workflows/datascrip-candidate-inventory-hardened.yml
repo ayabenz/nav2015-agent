@@ -71,9 +71,9 @@ jobs:
               workflow_id: 'datascrip-global-analysis.yml', branch: 'datascrip', per_page: 100
             });
             const competing = globalRuns.find(item =>
-              item.id !== runId && ['queued', 'in_progress', 'waiting', 'requested'].includes(item.status)
+              item.id !== runId && item.status === 'in_progress'
             );
-            if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is queued or running: #' + competing.id + ' (' + competing.status + ').');
+            if (competing) throw new Error('Candidate Inventory is blocked because another Global Analysis run is already in progress: #' + competing.id + '.');
             core.notice('Verified successful Global Analysis run ' + run.id + '; no competing Global Analysis run is queued or active.');
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6

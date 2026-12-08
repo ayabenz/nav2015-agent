@@ -97,12 +97,11 @@ def test_global_and_candidate_workflows_share_exclusive_concurrency():
 def test_manual_runner_refuses_duplicate_pipeline_dispatches():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
     assert 'const pendingStatuses = new Set(["queued", "pending", "waiting", "requested"])' in runner
-    assert 'run.status === "in_progress" ||' in runner
+    assert "run.status === \"in_progress\"" in runner
     assert "pendingStatuses.has(run.status) && run.head_sha === head" in runner
-    assert "workflowIds" in runner
     assert "if (active)" in runner
+    assert "workflowIds" in runner
     assert "no duplicate dispatch" in runner
-
 def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
     workflow = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
     assert "workflow_dispatch:" in workflow

@@ -96,7 +96,9 @@ def test_global_and_candidate_workflows_share_exclusive_concurrency():
 
 def test_manual_runner_refuses_duplicate_pipeline_dispatches():
     runner = Path(".github/workflows/autonomous-project-runner.yml").read_text(encoding="utf-8")
-    assert 'const activeStatuses = new Set(["queued", "pending", "in_progress", "waiting", "requested"])' in runner
+    assert 'const pendingStatuses = new Set(["queued", "pending", "waiting", "requested"])' in runner
+    assert 'run.status === "in_progress" ||' in runner
+    assert "pendingStatuses.has(run.status) && run.head_sha === head" in runner
     assert "workflowIds" in runner
     assert "if (active)" in runner
     assert "no duplicate dispatch" in runner

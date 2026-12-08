@@ -171,6 +171,7 @@ def candidate_policy_requires_extension(
     requested_depth: int,
     requested_nodes: int,
     legacy_completed_only: bool = False,
+    prior_truncated: bool | None = None,
 ) -> bool:
     """Return whether a completed candidate needs more depth or node budget."""
     policy = prior_policy if isinstance(prior_policy, dict) else {}
@@ -182,7 +183,9 @@ def candidate_policy_requires_extension(
     return (
         isinstance(prior_depth, int) and requested_depth > prior_depth
     ) or (
-        isinstance(prior_nodes, int) and requested_nodes > prior_nodes
+        isinstance(prior_nodes, int)
+        and requested_nodes > prior_nodes
+        and (prior_truncated is True or legacy_completed_only)
     )
 
 

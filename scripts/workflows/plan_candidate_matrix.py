@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from inventory_utils import compute_analysis_fingerprint, slug
+from inventory_utils import (\n    compute_legacy_analysis_fingerprint,\n    compute_candidate_semantic_fingerprint,\n    slug,\n)
 
 
 def main() -> None:
@@ -51,7 +51,7 @@ def main() -> None:
         raise SystemExit("Global Analysis manifest has no source_commit_sha")
     subprocess.run(["git", "cat-file", "-e", f"{source_sha}^{{commit}}"], check=True)
 
-    analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
+    analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)\n    semantic_fingerprint = compute_candidate_semantic_fingerprint(fingerprint)
 
     state_path = Path("reports/datascrip/business_process/candidate_manifest.json")
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
@@ -166,7 +166,7 @@ def main() -> None:
     print(f"Maximum candidates per shard: {shard_size}")
     print(f"Shard count: {shard_count}")
     print(f"Source commit: {source_sha}")
-    print(f"Analysis fingerprint: {analysis_fingerprint}")
+    print(f"Legacy-compatible analysis fingerprint: {analysis_fingerprint}")\n    print(f"Candidate semantic fingerprint: {semantic_fingerprint}")
 
 
 if __name__ == "__main__":

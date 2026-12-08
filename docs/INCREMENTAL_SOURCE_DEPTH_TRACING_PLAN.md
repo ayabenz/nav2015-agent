@@ -694,3 +694,17 @@ Status Tahap 3: **mekanisme BFS checkpoint, metadata artifact, planner depth-ext
 ## 19. Remaining Stage 2 limitation
 
 Branch isolation and automated checks are now committed, but **selective reuse across changed Global Analysis fingerprints is not yet complete**. The reusable-manifest validator still requires exact Global Analysis and legacy analysis fingerprints. The dependency-impact helpers are not yet connected to artifact acceptance/planner decisions, and artifacts do not yet carry a verified per-candidate source/dependency snapshot suitable for cross-revision impact comparison. Therefore source changes still invalidate reuse conservatively; no cross-revision selective-reuse guarantee is made.
+
+
+## 20. Follow-up hardening and verification (2026-12-09)
+
+- `179d228`: corrected JavaScript regex escaping in branch-scoped artifact discovery. The expression now parses as `/^refs\/heads\//` and strips the Git ref prefix correctly.
+- `6965084`: fixed the missing `compute_analysis_fingerprint` import in the fingerprint contract test.
+- `2770d44`: completed the in-memory SQLite graph fixture with the `table_usage` table required by the tracing path.
+- `3b79783`, `09292db`, `7562018`, `56233c1`: added deterministic candidate dependency snapshots to newly produced manifests, validates the snapshot schema/identity, and tests object/edge/source-label capture. Snapshots contain reached object nodes, CALL edges, and resolved source labels.
+- Focused CI run `48116268020` passed after the regex, import, and graph-fixture corrections: Python compilation, YAML syntax, and 8 focused tests succeeded.
+- A new focused CI run was triggered after adding dependency snapshots; its result must be checked before considering the snapshot additions validated.
+
+## 21. Exact remaining limitation
+
+Dependency snapshots are now persisted and validated, but the source-change impact decision is **not yet wired into artifact acceptance and the candidate planner**. The planner still requires exact Global Analysis/legacy analysis fingerprints, so source changes continue to invalidate reuse conservatively. The next implementation step is to diff the old and new source archive members, intersect changed source labels with each prior candidate snapshot, verify that the analyzer semantic fingerprint and dependency footprint remain compatible, and schedule only affected candidates. Until that gate is implemented and tested, do not claim selective source-change reuse.

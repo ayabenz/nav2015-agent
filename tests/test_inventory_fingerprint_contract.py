@@ -106,7 +106,9 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     assert "github.rest.actions.listArtifactsForRepo" in workflow
     assert "artifact.name === artifactName" in workflow
     assert "run.path !== \".github/workflows/datascrip-global-analysis.yml\"" in workflow
-    assert "fingerprint-matched Global Analysis run" in workflow
+    assert "Automatically selected latest successful Global Analysis run" in workflow
+    assert "No run ID is required from the operator" in workflow
+    assert "const artifactName = \"nav-datascrip-global-\" + expectedFingerprint" in workflow
     aggregate = workflow.split("  aggregate:", 1)[1].split("  finalize:", 1)[0]
     assert "ref: ${{ github.sha }}" in aggregate
     assert "rebase origin/datascrip" in aggregate
@@ -207,9 +209,10 @@ def test_pipeline_stages_require_exact_upstream_run_attestations():
     assert "validation_run_id:" in global_analysis
     assert "listWorkflowRunArtifacts" in global_analysis
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
-    assert "required: true" in candidate.split("global_analysis_run_id:", 1)[1].split("candidate_ids:", 1)[0]
-    assert "if: inputs.global_analysis_run_id != ''" not in candidate
-    assert "if (!requestedRunId" in candidate
+    dispatch_inputs = candidate.split("  workflow_dispatch:", 1)[1].split("\npermissions:", 1)[0]
+    assert "global_analysis_run_id:" not in dispatch_inputs
+    assert "inputs.global_analysis_run_id" not in candidate
+    assert "const artifactName = \"nav-datascrip-global-\" + expectedFingerprint" in candidate
     assert "global_analysis_fingerprint" in candidate
     assert "cancel-in-progress: false" in candidate
 
@@ -242,7 +245,9 @@ def test_workflow_handoffs_wait_for_completion_and_pin_the_attested_commit():
     assert "ref: ${{ inputs.expected_commit_sha }}" in global_analysis
     assert "const deadline = Date.now() + 12 * 60 * 1000" in global_analysis
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
-    assert "Number.isSafeInteger(Number(requestedRunId))" in candidate
+    assert "const deadline = Date.now() + 12 * 60 * 1000" in candidate
+    assert "run.status !== \"completed\"" in candidate
+    assert "run.conclusion !== \"success\"" in candidate
 
 
 def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
@@ -380,10 +385,11 @@ def test_global_analysis_and_candidate_inventory_are_mutually_exclusive():
     group = "nav-datascrip-analysis-inventory-datascrip"
     assert f"group: {group}" in global_analysis
     assert f"group: {group}" in candidate
-    assert "another Global Analysis run is already in progress (active or recently queued)" in candidate
+    assert "Candidate Inventory is blocked because another Global Analysis run is active or recently queued" in candidate
     assert "staleQueueMs = 60 * 60 * 1000" in candidate
-    assert "Ignoring stale Global Analysis run" in candidate
-    assert "GLOBAL_ANALYSIS_RUN_ID: ${{ inputs.global_analysis_run_id }}" in candidate
+    assert "if (item.id === runId) return false" in candidate
+    assert "GLOBAL_ANALYSIS_RUN_ID" not in candidate
+    assert "inputs.global_analysis_run_id" not in candidate
 
 
 def test_candidate_merge_rejects_wrong_analysis_fingerprint_and_old_contract():
@@ -400,8 +406,9 @@ def test_dispatch_inputs_are_passed_through_environment_not_javascript_interpola
     assert "EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}" in extended
     assert "expected_commit_sha: process.env.EXPECTED_COMMIT_SHA" in extended
     assert "expected_commit_sha: process.env.EXPECTED_COMMIT_SHA" in incremental
-    assert "Number(process.env.GLOBAL_ANALYSIS_RUN_ID)" in candidate
-    assert "Number('${{ inputs.global_analysis_run_id }}')" not in candidate
+    assert "EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.expected.outputs.fingerprint }}" in candidate
+    assert "Number(process.env.GLOBAL_ANALYSIS_RUN_ID)" not in candidate
+    assert "inputs.global_analysis_run_id" not in candidate
 
 
 def test_global_analysis_cache_restore_and_save_use_identical_runtime_key():

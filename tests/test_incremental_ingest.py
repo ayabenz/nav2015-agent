@@ -124,7 +124,7 @@ def test_zip_parser_reads_nested_per_object_source_directories(tmp_path):
     objects = parse_zip(archive)
     assert {(obj["object"]["type"], obj["object"]["id"]) for obj in objects} == {
         ("Codeunit", 60000), ("Page", 46), ("Report", 50000),
-        ("Table", 36), ("XMLport", 50000),
+        ("Table", 36), ("Xmlport", 50000),
     }
     assert {obj["source"]["zip_member"] for obj in objects} == set(members)
 

@@ -195,7 +195,9 @@ jobs:
           project_hash="$(sha256sum pyproject.toml | cut -d' ' -f1)"
           fingerprint_hash="$(sha256sum scripts/verify_inventory_fingerprint.py | cut -d' ' -f1)"
           audit_wrapper_hash="$(sha256sum scripts/audit_codeunit_9180.py | cut -d' ' -f1)"
-          echo "key=extended-entrypoints-v5-six-worker-${source_hash}-${original_hash}-${graph_hash}-${validator_hash}-${six_worker_hash}-${modules_hash}-${project_hash}-${fingerprint_hash}-${audit_wrapper_hash}" >> "$GITHUB_OUTPUT"
+          key_material="${source_hash}:${original_hash}:${graph_hash}:${validator_hash}:${six_worker_hash}:${modules_hash}:${project_hash}:${fingerprint_hash}:${audit_wrapper_hash}"
+          cache_hash="$(printf '%s' "$key_material" | sha256sum | cut -d' ' -f1)"
+          echo "key=extended-entrypoints-v6-six-worker-${cache_hash}" >> "$GITHUB_OUTPUT"
 
       - name: Restore extended validation result
         id: validation-cache
@@ -340,7 +342,7 @@ jobs:
             reports/datascrip/runtime_validation/extended_entrypoints/
             reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
 
       - name: Dispatch Global Analysis with validation attestation
         if: success()

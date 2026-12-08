@@ -218,7 +218,8 @@ def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
 def test_extended_validation_cache_includes_original_archive_and_attestation():
     workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert 'original_hash="$(sha256sum data/input/original/original.zip' in workflow
-    assert "extended-entrypoints-v5-six-worker-" in workflow
+    assert "extended-entrypoints-v6-six-worker-" in workflow
+    assert "cache_hash=" in workflow
     assert "validation-attestation.json" in workflow
     assert "source_commit_sha" in workflow
     assert "analyzer_fingerprint" in workflow
@@ -280,3 +281,8 @@ def test_global_and_candidate_artifacts_are_checksum_verified():
     assert "hashlib.sha256(artifact_file.read_bytes())" in candidate
     assert "manifest.get('schema_version') != 2" in candidate
     assert "comparison.data.status === 'diverged'" in candidate
+
+
+def test_extended_validation_evidence_retention_matches_global_analysis():
+    workflow = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
+    assert "retention-days: 90" in workflow

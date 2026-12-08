@@ -1,4 +1,5 @@
 from pathlib import Path
+from inspect import signature
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,9 +20,7 @@ def test_semantic_fingerprint_is_independent_of_depth_and_node_policy():
     deep_policy = candidate_run_policy(max_depth=5, max_nodes=5000)
 
     assert shallow_policy != deep_policy
-    assert compute_candidate_semantic_fingerprint(global_fingerprint) == (
-        compute_candidate_semantic_fingerprint(global_fingerprint)
-    )
+    # Run policy is intentionally not an input to semantic identity.\n    assert list(signature(compute_candidate_semantic_fingerprint).parameters) == [\n        "global_fingerprint"\n    ]\n    assert shallow_policy["requested_max_depth"] != deep_policy["requested_max_depth"]
 
 
 def test_legacy_fingerprint_remains_byte_for_byte_compatible():

@@ -10,3 +10,5 @@ jobs:
       - run: echo Autonomous bootstrap requested
 
 # Bootstrap retry after authentication failure
+
+# OpenCode NVIDIA bootstrap

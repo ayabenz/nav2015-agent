@@ -477,6 +477,19 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "node_budget": max_nodes,
     }
 
+    prior_local = (checkpoint or {}).get("local_analysis_cache", {})
+    local_cache = {}
+    def memoize_local(kind, inputs, compute):
+        key = hashlib.sha256(json.dumps(
+            [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
+        ).encode("utf-8")).hexdigest()
+        if key in local_cache:
+            return deepcopy(local_cache[key])
+        result = deepcopy(prior_local[key]) if key in prior_local else compute()
+        local_cache[key] = deepcopy(result)
+        return result
+
+
     wanted_objects: set[tuple[str, int]] = set()
     for node in depth_by_node:
         proc_row = graph.execute(
@@ -496,7 +509,10 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         for candidates in catalog.values():
             for candidate in candidates:
                 try:
-                    parsed_source = parse_nav_text(candidate["raw_block"], candidate["source_path"])
+                    compute = lambda: parse_nav_text(candidate["raw_block"], candidate["source_path"])
+                    parsed_source = memoize_local(
+                        "source_parse", [candidate["raw_block"], candidate["source_path"]], compute
+                    ) if checkpoint_identity else compute()
                 except ValueError:
                     continue
                 declarations = "\n".join(
@@ -574,18 +590,6 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     ]
     phase_started = time.monotonic()
     trace_log(f"PHASE START: interprocedural CALL effects; edges={len(trace_edges)}; depth={max_interprocedural_depth}")
-    prior_local = (checkpoint or {}).get("local_analysis_cache", {})
-    local_cache = {}
-    def memoize_local(kind, inputs, compute):
-        key = hashlib.sha256(json.dumps(
-            [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
-        ).encode("utf-8")).hexdigest()
-        if key in local_cache:
-            return deepcopy(local_cache[key])
-        result = deepcopy(prior_local[key]) if key in prior_local else compute()
-        local_cache[key] = deepcopy(result)
-        return result
-
     interprocedural_analysis = analyze_trace_call_edges(
         trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth,
         progress_callback=trace_log,

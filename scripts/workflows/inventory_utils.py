@@ -192,6 +192,60 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
 
 
 
+
+def source_archive_member_hashes(archive_bytes: bytes) -> dict[str, str]:
+    """Return normalized source-member SHA-256 values; reject ambiguous ZIP paths."""
+    hashes = {}
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            label = info.filename.replace("\\\\", "/").lstrip("./")
+            if not label or label.startswith("/") or ".." in Path(label).parts:
+                raise ValueError(f"unsafe source archive member: {info.filename}")
+            if label in hashes:
+                raise ValueError(f"duplicate normalized source archive member: {label}")
+            hashes[label] = hashlib.sha256(archive.read(info)).hexdigest()
+    return hashes
+
+
+def changed_source_labels(previous: dict[str, str], current: dict[str, str]) -> set[str]:
+    """Identify added, deleted, and content-modified source archive members."""
+    if not isinstance(previous, dict) or not isinstance(current, dict):
+        raise TypeError("source member hash indexes must be dictionaries")
+    return {
+        label for label in set(previous) | set(current)
+        if previous.get(label) != current.get(label)
+    }
+
+
+def assess_candidate_source_impact(snapshot: dict, changed_labels: set[str]) -> dict:
+    """Fail closed unless every reached object has a source-label mapping."""
+    if not isinstance(snapshot, dict) or snapshot.get("schema_version") != 1:
+        return {"reusable": False, "reason": "missing_or_unsupported_snapshot"}
+    objects = snapshot.get("objects")
+    labels_by_object = snapshot.get("source_labels")
+    if (
+        not isinstance(objects, list) or not objects
+        or not isinstance(labels_by_object, dict)
+        or any(not isinstance(item, str) or not item for item in objects)
+        or any(item not in labels_by_object for item in objects)
+        or any(not isinstance(labels_by_object[item], list) or not labels_by_object[item] for item in objects)
+    ):
+        return {"reusable": False, "reason": "incomplete_source_mapping"}
+    normalized_changes = {str(label).replace("\\\\", "/") for label in changed_labels}
+    used = {
+        str(label).replace("\\\\", "/")
+        for object_labels in labels_by_object.values()
+        for label in object_labels
+    }
+    impacted = sorted(used & normalized_changes, key=str.casefold)
+    return {
+        "reusable": not impacted,
+        "reason": "source_dependency_changed" if impacted else "source_dependencies_unchanged",
+        "impacted_labels": impacted,
+    }
+
 def compute_execution_fingerprint(config: dict) -> str:
     """Diagnostic identity for worker/shard settings; never gates result reuse."""
     payload = json.dumps(config, sort_keys=True, separators=(",", ":"))

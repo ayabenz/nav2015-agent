@@ -129,7 +129,7 @@ jobs:
 
       - name: Rebuild semantic diff when cache is not reusable
         if: steps.base.outputs.skip != 'true' && steps.diff_validation.outputs.valid != 'true'
-        run: python -m nav_ai.analysis.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
+        run: python -m nav_ai.analysis.semantic_diff datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
 
       - name: Publish semantic diff cache manifest
         id: diff_publish
@@ -203,7 +203,7 @@ jobs:
         if: steps.base.outputs.skip != 'true' && steps.index_validation.outputs.valid != 'true'
         run: |
           set -euo pipefail
-          python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
+          python -m nav_ai.analysis.depgraph datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
           test -s data/depgraph/datascrip/depgraph.db
 
 

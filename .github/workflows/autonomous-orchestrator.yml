@@ -35,6 +35,11 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: test -n "$OPENAI_API_KEY" || { echo "::error::OPENAI_API_KEY is missing"; exit 1; }
+      - name: Start heartbeat
+        if: steps.plan.outputs.task != 'completed'
+        run: |
+          (while sleep 30; do echo "$(date -u +%FT%TZ) autonomous runner active"; done) > "$RUNNER_TEMP/heartbeat.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/heartbeat.pid"
       - name: Execute Codex
         if: steps.plan.outputs.task != 'completed'
         uses: openai/codex-action@v1
@@ -50,6 +55,11 @@ jobs:
             Read AUTONOMOUS_STATE.json if present. Focus on remaining stage D criteria.
             Record evidence and remaining work.
           output-file: ${{ runner.temp }}/codex-result.md
+      - name: Stop heartbeat
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/heartbeat.pid"; then kill "$(cat "$RUNNER_TEMP/heartbeat.pid")" || true; fi
+          if test -f "$RUNNER_TEMP/heartbeat.log"; then cat "$RUNNER_TEMP/heartbeat.log"; fi
       - name: Capture proposed changes
         if: always()
         run: |
@@ -62,6 +72,7 @@ jobs:
           path: |
             ${{ runner.temp }}/proposed.patch
             ${{ runner.temp }}/codex-result.md
+            ${{ runner.temp }}/heartbeat.log
       - name: Validate proposed paths
         if: steps.plan.outputs.task != 'completed'
         run: python scripts/autonomous/validate_patch.py
@@ -122,7 +133,9 @@ jobs:
           from scripts.autonomous.orchestrator import transition, save
           p = Path("AUTONOMOUS_STATE.json")
           state = json.loads(p.read_text()) if p.exists() else {}
-          transition(state, "D", os.environ["RESULT"] == "success" and os.environ["PUBLISH_STATUS"] == "success", os.environ["GITHUB_RUN_ID"])
+          # Focused tests alone do not establish stage D acceptance. Count each
+          # unverified iteration against the bounded retry budget.
+          transition(state, "D", False, os.environ["GITHUB_RUN_ID"])
           save(p, state)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               print("status=" + state["status"], file=f)

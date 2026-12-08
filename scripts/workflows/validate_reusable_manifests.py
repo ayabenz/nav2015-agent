@@ -179,6 +179,10 @@ def main() -> None:
                 "legacy_analysis_fingerprint": analysis_fingerprint,
                 "semantic_fingerprint": semantic_fingerprint,
                 "legacy_completed_only": declared_semantic is None,
+                "completed_depth": manifest.get("completed_depth"),
+                "checkpoint_schema_version": manifest.get("checkpoint_schema_version"),
+                "checkpoint_file": manifest.get("checkpoint_file"),
+                "visited_node_count": manifest.get("visited_node_count"),
             }
             print(
                 f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",

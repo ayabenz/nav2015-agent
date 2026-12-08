@@ -279,7 +279,7 @@ def test_validation_and_global_analysis_are_bound_to_pinned_source_not_branch_he
     assert "source_archive_sha256" in incremental
     extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert "EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}" in extended
-    assert "original_hash" in extended
+    assert "validation_fingerprint" in extended
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "EXPECTED_SOURCE_SHA: ${{ inputs.expected_commit_sha }}" in global_analysis
     assert "Current branch is not a descendant" in global_analysis

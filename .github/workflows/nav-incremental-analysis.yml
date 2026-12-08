@@ -214,16 +214,13 @@ jobs:
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
-      - name: Incremental or full ingestion from cached NAV objects
+      - name: Incremental or full ingestion from fixed company input directory
         run: |
-          test -d "${{ steps.source_object_cache.outputs.cache-dir }}/objects"
-          python -m nav_ai.analysis.cli ingest datascrip \
-            --input-dir "${{ steps.source_object_cache.outputs.cache-dir }}/objects" \
-            --mode "$ANALYSIS_MODE"
+          python -m nav_ai.analysis.cli ingest datascrip --mode "$ANALYSIS_MODE"
 
       - name: Rebuild symbol index when downstream cache is not reusable
         if: steps.downstream_validation.outputs.reuse != 'true'
-        run: python -m nav_ai.analysis.search index datascrip
+        run: python -m nav_ai.analysis.search datascrip index
 
       - name: Restore semantic diff report cache
         if: env.ANALYSIS_MODE != 'full'
@@ -244,7 +241,7 @@ jobs:
 
       - name: Rebuild semantic diff when cache is not reusable
         if: steps.diff_validation.outputs.valid != 'true'
-        run: python -m nav_ai.analysis.semantic_diff --company datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
+        run: python -m nav_ai.analysis.semantic_diff datascrip --output NAV_Semantic_Source_Diff_Report_v3.xlsx
 
       - name: Publish semantic diff cache manifest
         id: diff_publish

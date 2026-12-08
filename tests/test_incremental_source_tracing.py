@@ -836,3 +836,28 @@ def test_inventory_artifact_preserves_dependency_evidence(tmp_path):
     assert snapshot["coverage"]["source_resolution_complete"]
     assert not assess_candidate_source_impact(snapshot, {"Codeunit3.txt"})["reusable"]
     assert assess_candidate_source_impact(snapshot, {"Codeunit99.txt"})["reusable"]
+
+
+def test_merger_rejects_mismatched_inventory_progress(tmp_path):
+    import json
+    import zipfile
+    import pytest
+    from merge_candidate_results import _process_zip
+    candidate = "Codeunit 1"
+    inventory = {"global_analysis_fingerprint": "global",
+                 "mapping": {"candidates": [{"object": candidate}]},
+                 "traces": {candidate: {"status": "generated", "completed_depth": 5}}}
+    progress = {"global_analysis_fingerprint": "global", "batch_complete": True,
+                "completed_count": 1,
+                "traces": {candidate: {"status": "generated", "completed_depth": 2}}}
+    metadata = {"candidate_id": candidate, "candidate_index": 0,
+                "global_analysis_fingerprint": "global", "analysis_fingerprint": "analysis",
+                "fingerprint_contract_version": 3}
+    path = tmp_path / "candidate.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        for name, payload in [("process_inventory.json", inventory),
+                              ("candidate_progress.json", progress),
+                              ("candidate_metadata.json", metadata)]:
+            archive.writestr(name, json.dumps(payload))
+    with pytest.raises(SystemExit, match="inventory/progress trace mismatch"):
+        _process_zip(path, tmp_path, {}, "global", "analysis", "source", "run", {})

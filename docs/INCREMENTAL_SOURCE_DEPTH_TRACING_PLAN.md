@@ -765,3 +765,22 @@ Status:
 - Summary tetap membaca registry/ZIP hasil agregasi yang sudah lolos gate merger; tidak ada jalur bypass di summary.
 - Belum dilakukan dispatch workflow Hardened atau uji end-to-end terhadap dataset produksi. Jangan menganggap perilaku lintas-revisi produksi terbukti sebelum simulasi/workflow terkontrol dijalankan.
 
+
+
+## 24. Dependency coverage gate untuk selective reuse
+
+Audit lanjutan terhadap output tracer menemukan bahwa dependency snapshot harus membedakan source mapping yang lengkap dari CALL graph yang tidak sepenuhnya dapat ditelusuri. Snapshot schema 2 sekarang menyimpan coverage metadata:
+- Semua procedure yang dicapai harus memiliki source status resolved dan source label.
+- Trace tidak boleh truncated.
+- unresolved_call_targets harus kosong.
+- object_dispatch_targets harus kosong.
+- Impact assessment menolak snapshot schema lama atau coverage yang tidak lengkap untuk cross-revision reuse. Snapshot schema 1 tetap dapat dipakai untuk reuse pada Global Analysis fingerprint yang sama.
+- Proof mencantumkan scope static CALL graph. Dynamic dispatch, triggers, dan implicit calls tetap tidak diinferensikan oleh tracer; reuse tidak memperluas klaim evidence melampaui batas tersebut.
+
+Verifikasi:
+- CI run 48122596352 sukses setelah pembaruan fixture dan coverage gate: compileall, YAML parsing, dan seluruh focused tests.
+- Kegagalan CI sementara pada run 48122464036, 48122483922, dan 48122547456 berasal dari fixture test lama yang belum memiliki metadata coverage schema 2; fixture diperbarui, lalu run 48122596352 sukses.
+
+Status terbaru:
+- Source-change reuse bersifat konservatif: kandidat dengan source resolution tidak lengkap, trace terpotong, unresolved CALL target, object dispatch, source member additions/deletions, atau dependency yang berubah akan ditrace ulang.
+- Belum ada dispatch Hardened. End-to-end pada artifact produksi masih menjadi tahap verifikasi berikutnya.

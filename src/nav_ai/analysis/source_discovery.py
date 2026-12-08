@@ -219,7 +219,7 @@ def changed_objects_for_source_labels(
     basenames. Objects absent from the symbol index require a separate source
     catalog scan and are intentionally not guessed here.
     """
-    normalized = {str(label).replace("\\\\", "/").casefold() for label in changed_source_labels}
+    normalized = {str(label).replace(chr(92), "/").casefold() for label in changed_source_labels}
     basenames = {Path(label).name for label in normalized}
     if not normalized:
         return set()
@@ -231,7 +231,7 @@ def changed_objects_for_source_labels(
         return set()
     changed = set()
     for object_type, object_id, source_file in rows:
-        label = str(source_file or "").replace("\\\\", "/").casefold()
+        label = str(source_file or "").replace(chr(92), "/").casefold()
         if label in normalized or Path(label).name in basenames:
             changed.add(f"{object_type} {int(object_id)}")
     return changed

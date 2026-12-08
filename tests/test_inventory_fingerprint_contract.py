@@ -47,7 +47,7 @@ def test_candidate_fingerprint_covers_result_producing_code_and_dependencies():
     function = fingerprint[start:end]
     assert '"candidate_analyzer_code": code_hashes' in function
     assert 'sorted((root / "src/nav_ai/analysis").glob("*.py"))' in function
-    assert '"src/nav_ai/analysis/incremental.py"' in function
+    assert "if path.relative_to(root).as_posix()" not in function
     for path in (
         "pyproject.toml",
         ".github/actions/restore-nav-source-object-cache/action.yml",

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "branch": "feature/incremental-source-depth-tracing",
-  "verified_code_sha": "845ba1c610b61211ffa4a8d6ade112b03d10024e",
+  "verified_code_sha": "6d494130d6d6532067885e3014145e201b6f3a5a",
   "updated_at": "2026-12-09T01:34:00+07:00",
   "stages": {
     "A": {
@@ -40,15 +40,16 @@
         "merger rejects inconsistent inventory/progress",
         "cross-revision ZIP proof acceptance and tamper rejection",
         "actual planner regression",
-        "worker CLI checkpoint wiring"
+        "worker CLI checkpoint wiring",
+        "actual inventory resume provenance"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "6d494130d6d6532067885e3014145e201b6f3a5a",
-      "pending_run_id": 48184933738
+      "pending_commit_sha": null,
+      "pending_run_id": null
     },
     "E": {
       "status": "pending"
@@ -58,13 +59,14 @@
     }
   },
   "checkpoint": {
-    "commit_sha": "845ba1c610b61211ffa4a8d6ade112b03d10024e",
-    "workflow_run_id": 48184622256,
+    "commit_sha": "6d494130d6d6532067885e3014145e201b6f3a5a",
+    "workflow_run_id": 48184933738,
     "conclusion": "success"
   },
-  "next_action": "Verify resume provenance regression; actual worker subprocess and artifact integration; Hardened dispatch unavailable directly",
+  "next_action": "Controlled worker subprocess test; isolated feature branch upstream pipeline required before Hardened. Do not bypass exact fingerprint or attestation.",
   "blockers": [
-    "GitHub connector does not expose workflow dispatch action; push-triggered focused CI available"
+    "Direct workflow dispatch unavailable in GitHub connector",
+    "Global Analysis and Extended Validation currently restricted to datascrip; changed analyzer fingerprint requires isolated upstream artifacts"
   ],
   "progress": {
     "passed": 3,

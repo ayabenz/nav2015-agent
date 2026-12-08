@@ -962,3 +962,23 @@ def test_planner_targeted_id_and_registry_only_depth_extension(tmp_path, monkeyp
     planner.main()
     values = dict(line.split("=", 1) for line in output.read_text().splitlines())
     assert json.loads(values["matrix"])["include"][0]["candidates"][0]["resume_checkpoint"] is True
+
+
+def test_worker_command_passes_checkpoint_arguments():
+    import ast
+    worker = ROOT / "scripts" / "run_candidate_inventory_shard.py"
+    tree = ast.parse(worker.read_text(encoding="utf-8"))
+    command = next(node.value for node in ast.walk(tree)
+                   if isinstance(node, ast.Assign)
+                   and any(isinstance(t, ast.Name) and t.id == "command" for t in node.targets)
+                   and isinstance(node.value, ast.List))
+    args = command.elts
+    for flag, expected in [
+        ("--checkpoint-dir", "str(output_dir / 'checkpoints')"),
+        ("--checkpoint-identity", "semantic_fingerprint"),
+        ("--max-depth", "str(requested_max_depth)"),
+        ("--max-nodes", "str(requested_max_nodes)"),
+    ]:
+        index = next(i for i, arg in enumerate(args)
+                     if isinstance(arg, ast.Constant) and arg.value == flag)
+        assert ast.unparse(args[index + 1]) == expected

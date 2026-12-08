@@ -1,0 +1,383 @@
+# Rencana Implementasi Incremental Source & Depth Tracing
+
+Status dokumen: baseline rencana kerja  
+Branch kerja: `feature/incremental-source-depth-tracing`  
+Repository: `ayabenz/nav2015-agent`  
+Base branch: `datascrip`  
+Base commit yang ditetapkan saat branch dibuat: `b6801976db50092b5548ca308b5fa12d99509928`
+
+Dokumen ini menjadi acuan utama agar implementasi tetap pada sasaran: **melanjutkan tracing tanpa mengulang pekerjaan yang masih valid**, baik ketika target depth dinaikkan maupun ketika source code berubah.
+
+---
+
+## 1. Tujuan akhir
+
+Membangun pipeline candidate inventory yang mendukung tiga kemampuan:
+
+1. **Depth resume** — jika kandidat sudah ditelusuri sampai depth 2 lalu target dinaikkan menjadi depth 5, proses melanjutkan dari frontier depth 2 untuk menemukan depth 3–5. Node dan evidence lama yang masih valid dipakai kembali.
+2. **Incremental source invalidation** — jika source berubah, hanya kandidat dan bagian dependency yang terdampak yang dihitung ulang. Kandidat yang tidak terdampak tetap valid.
+3. **Analyzer invalidation** — jika implementasi atau kontrak analyzer berubah sehingga hasil lama tidak kompatibel, hasil yang terdampak diinvalidasi secara terkontrol. Jangan memakai checkpoint yang tidak kompatibel.
+
+Hasil akhir harus tetap deterministik, dapat diaudit, aman dari partial write, dan tidak membutuhkan full pipeline rerun untuk perubahan lokal yang dampaknya terbatas.
+
+## 2. Prinsip arsitektur yang wajib dipertahankan
+
+### 2.1 Fingerprint dan checkpoint memiliki fungsi berbeda
+
+- **Fingerprint** menjawab: apakah data/hasil lama masih valid untuk digunakan?
+- **Checkpoint** menjawab: dari titik mana pekerjaan dapat dilanjutkan?
+- **Run policy** menjawab: seberapa jauh atau seberapa besar proses diminta berjalan pada eksekusi ini?
+
+Jangan menjadikan target kedalaman sebagai identitas source atau analyzer. Jangan pula menganggap checkpoint yang ada otomatis valid hanya karena nama kandidat sama.
+
+### 2.2 Pemisahan identitas
+
+Rancang dan dokumentasikan fingerprint/identity secara terpisah:
+
+| Identitas | Isi | Perubahan yang seharusnya memengaruhi |
+|---|---|---|
+| Source object fingerprint | Konten ternormalisasi atau hash byte source object sesuai kontrak | Perubahan object tersebut |
+| Source snapshot fingerprint | Identitas snapshot source lengkap | Perubahan snapshot source |
+| Analyzer fingerprint | Kode dan kontrak analyzer yang memengaruhi semantik hasil | Perubahan analyzer |
+| Semantic configuration fingerprint | Opsi yang mengubah arti/isi hasil, misalnya aturan kondisi atau kedalaman interprocedural | Perubahan opsi semantik |
+| Candidate dependency fingerprint | Kandidat dan himpunan dependency yang menjadi dasar hasil | Perubahan dependency kandidat |
+| Run policy | Target `max_depth`, batas node, dan target eksekusi | Tidak mengubah identitas source/analyzer |
+
+Catatan: `max_depth` harus menjadi target eksekusi, bukan bagian fingerprint identitas yang membuat hasil depth 2 dan depth 5 dianggap berasal dari input/analyzer berbeda. Batas seperti `max_nodes` perlu didefinisikan sebagai budget kumulatif dan disimpan sebagai metadata run. Opsi lain hanya boleh dikeluarkan dari fingerprint jika hasil turunannya dapat dihitung ulang secara aman.
+
+### 2.3 Tidak boleh ada invalidasi global tanpa bukti dampak
+
+Perubahan satu object tidak boleh otomatis membatalkan semua kandidat. Dampak harus dihitung melalui dependency index/graph, termasuk dependency tidak langsung dan relasi lintas kandidat.
+
+### 2.4 Data lama tidak boleh hilang
+
+- Hasil depth lebih tinggi tidak boleh ditimpa oleh hasil depth lebih rendah.
+- Kegagalan saat menulis hasil baru tidak boleh merusak hasil valid terakhir.
+- Penggabungan hasil harus atomik atau menggunakan pola staging lalu promote.
+- Status `complete`, `partial`, `truncated`, dan `invalidated` harus dibedakan dengan jelas.
+
+---
+
+## 3. Inventaris kondisi awal yang sudah diketahui
+
+Temuan berikut berasal dari pemeriksaan kode dan konteks pengerjaan sebelumnya. Semua lokasi dan asumsi harus diverifikasi kembali pada branch kerja sebelum perubahan kode dilakukan.
+
+### 3.1 Fingerprint
+
+File: `scripts/verify_inventory_fingerprint.py`
+
+Temuan awal:
+- Konstanta `CONFIG` pernah memuat `max_depth=2`, `max_nodes=500`, dan `max_interprocedural_depth=1`.
+- `calculate_analyzer_fingerprint()` dan `calculate_fingerprint()` memasukkan konfigurasi tersebut ke payload fingerprint.
+- Akibatnya perubahan target depth/node budget dapat mengubah fingerprint saat ini.
+- `FINGERPRINT_CONTRACT_VERSION` yang tercatat saat audit adalah 2.
+- Ada fingerprint Global Analysis yang memiliki compatibility anchor untuk mempertahankan key artifact yang telah dipublikasikan. Jangan mengubah kontrak ini tanpa audit consumer dan strategi kompatibilitas.
+
+### 3.2 Tracing
+
+File: `src/nav_ai/analysis/source_discovery.py`
+
+Temuan awal:
+- Fungsi `trace_call_graph(...)` membangun queue BFS baru untuk setiap pemanggilan.
+- `depth_by_node` dan `parent_by_node` dibangun ulang.
+- Tidak ditemukan mekanisme checkpoint/frontier persisten pada implementasi yang diperiksa.
+- Ketika depth tercapai, node pada depth tersebut tidak diekspansi lebih jauh.
+- Karena traversal dimulai ulang, kenaikan depth belum dapat melanjutkan dari frontier sebelumnya.
+
+### 3.3 CLI inventory
+
+File: `src/nav_ai/analysis/intelligence.py`
+
+Argumen inventory yang pernah ditemukan:
+- `--max-depth`
+- `--max-nodes`
+- `--max-interprocedural-depth`
+- `--skip-conditions`
+- parameter global analysis terkait.
+
+Handler meneruskan opsi tracing ke generator business process inventory. Audit ulang semua pemanggil agar kontrak CLI dan library konsisten.
+
+### 3.4 Merge dan workflow
+
+File yang wajib diaudit:
+- `scripts/run_candidate_inventory_shard.py`
+- `scripts/workflows/merge_candidate_results.py`
+- `.github/workflows/datascrip-candidate-inventory-hardened.yml`
+
+Temuan awal:
+- Merge memvalidasi fingerprint Global Analysis dan source.
+- Metadata kandidat yang pernah diperiksa mensyaratkan `fingerprint_contract_version == 3` dan `analysis_fingerprint` yang cocok.
+- Manifest mengelola status kandidat dan tidak memiliki konsep resume depth yang lengkap.
+- Perlu dibuktikan bagaimana checkpoint/hasil kandidat dari workflow run sebelumnya dipulihkan. GitHub Actions artifact bersifat per-run dan tidak boleh diasumsikan tersedia otomatis pada run berikutnya.
+- Implementasi resume belum boleh dianggap selesai sebelum persistence lintas-run benar-benar bekerja.
+
+### 3.5 Ukuran dataset terdahulu (referensi, bukan jaminan kondisi terkini)
+
+- Candidate inventory: 785 kandidat; laporan sebelumnya menyebut 785 completed.
+- Source Object Cache: 4.696 NAV objects / 4.696 TXT files.
+- Global invocation graph sebelumnya memiliki 29.271 roots, 52.123 static edges, 2.542 reached nodes, dan 27.271 roots belum ditelusuri.
+- Angka ini perlu diverifikasi ulang dari artifact aktif sebelum dijadikan baseline pengujian atau klaim coverage.
+
+---
+
+## 4. Lingkup implementasi
+
+### Tahap 0 — Baseline dan audit kontrak
+
+1. Pastikan branch kerja dan base commit benar.
+2. Ambil ulang versi terkini semua file yang disebut pada bagian 3.
+3. Telusuri seluruh pemanggil fingerprint dan environment variable terkait:
+   - source fingerprint
+   - analyzer fingerprint
+   - analysis fingerprint
+   - Global Analysis fingerprint
+   - validation fingerprint
+4. Petakan artifact producer/consumer, cache, manifest, dan cara restore data antar-run.
+5. Petakan output kandidat dan semua metadata yang dibutuhkan untuk merge.
+6. Catat format checkpoint/output saat ini (jika ada) dan kompatibilitasnya.
+7. Buat diagram alur data dari source snapshot sampai candidate report final.
+
+**Kriteria selesai:** tersedia peta dependensi fingerprint dan persistence lintas-run; belum ada perubahan semantik kode.
+
+### Tahap 1 — Kontrak identitas dan invalidation
+
+1. Definisikan schema/version untuk source object identity, analyzer identity, semantic config identity, candidate dependency identity, dan run policy.
+2. Pisahkan `max_depth` dari fingerprint identitas.
+3. Tentukan perlakuan `max_nodes` sebagai budget kumulatif.
+4. Pertahankan kompatibilitas Global Analysis artifact yang sudah ada jika secara semantik masih valid.
+5. Tentukan kapan perubahan analyzer mengharuskan invalidasi penuh dan kapan migrasi checkpoint aman.
+6. Pastikan perubahan source object dapat diidentifikasi secara granular.
+7. Buat fungsi perbandingan identity yang eksplisit dan memiliki alasan invalidasi yang dapat dilaporkan.
+
+**Kriteria selesai:** perubahan target depth saja tidak mengubah identity fingerprint; perubahan source/analyzer/semantic config terdeteksi dengan benar; tidak ada silent reuse atas data yang tidak kompatibel.
+
+### Tahap 2 — Dependency index dan impact analysis
+
+1. Buat/validasi index yang memetakan source object ke prosedur, call edge, kandidat, dan dependency transitif.
+2. Simpan hash per object agar perubahan dapat dideteksi secara granular.
+3. Deteksi object baru, berubah, dan terhapus.
+4. Hitung kandidat terdampak melalui reverse dependency traversal.
+5. Tangani dependency yang tidak diketahui/unresolved secara konservatif: jangan menyatakan kandidat tidak terdampak jika bukti dependency belum lengkap.
+6. Perbarui index secara deterministik dan dapat direkonstruksi.
+
+**Kriteria selesai:** perubahan object yang terisolasi hanya menandai kandidat yang terbukti terdampak; unknown dependency menghasilkan invalidasi konservatif yang terdokumentasi, bukan false negative.
+
+### Tahap 3 — Resumable depth tracing
+
+1. Rancang schema checkpoint berversi dan tervalidasi.
+2. Checkpoint minimal memuat:
+   - candidate identity
+   - source snapshot/object identity yang relevan
+   - analyzer dan semantic config identity
+   - completed depth
+   - requested depth terakhir
+   - node yang sudah dikunjungi dan depth masing-masing
+   - frontier node yang outgoing edge-nya belum diekspansi
+   - parent/path metadata jika dibutuhkan laporan
+   - edge/evidence state atau referensi ke state yang dapat direkonstruksi
+   - cumulative node count dan node budget
+   - status truncation dan alasan
+3. Implementasikan resume dari frontier, bukan dari start node.
+4. Pastikan setiap layer depth diselesaikan secara konsisten sebelum `completed_depth` dinaikkan.
+5. Simpan checkpoint secara atomik.
+6. Terapkan cumulative `max_nodes`; jangan reset budget setiap kali depth dinaikkan.
+7. Jika proses terhenti, checkpoint terakhir harus tetap dapat digunakan.
+8. Jika depth target sama atau lebih rendah dari completed depth, proses menjadi no-op dan tidak menurunkan hasil.
+9. Jika depth target dinaikkan, ekspansi dimulai dari frontier terdahulu.
+10. Node/edge duplikat dan cycle tidak boleh menyebabkan infinite traversal.
+
+**Kriteria selesai:** depth 2 → 5 hanya mengekspansi frontier depth 2 dan layer baru; hasil depth 0–2 dipertahankan; pengulangan depth 5 tidak mengerjakan ulang traversal.
+
+### Tahap 4 — Recompute downstream dan merge
+
+1. Pisahkan hasil traversal inti dari analisis turunan (interprocedural, condition analysis, evidence aggregation, ranking/summary).
+2. Tentukan komponen yang dapat memakai cache dan komponen yang wajib dihitung ulang setelah graph bertambah.
+3. Saat graph bertambah, gabungkan node/edge secara deterministik.
+4. Hitung ulang agregasi downstream yang dipengaruhi graph baru tanpa menelusuri ulang node lama.
+5. Upsert hasil kandidat berdasarkan identity, bukan append membabi buta.
+6. Jangan biarkan hasil yang lebih dangkal menimpa hasil yang lebih dalam.
+7. Terapkan staging + atomic promotion agar kegagalan merge tidak merusak data valid.
+8. Pertahankan provenance: source revision, object hashes, analyzer identity, depth, node budget, dan checkpoint schema.
+
+**Kriteria selesai:** hasil final merupakan gabungan konsisten dari state lama yang valid dan delta baru; tidak ada duplikasi atau kehilangan evidence.
+
+### Tahap 5 — Persistence lintas workflow run
+
+1. Tentukan storage yang benar-benar tersedia lintas-run.
+2. Audit artifact retention dan mekanisme download artifact dari run terdahulu.
+3. Jangan mengandalkan artifact sementara dari run yang sama untuk resume pada run berbeda.
+4. Pilih persistence yang tahan lama dan memiliki integrity validation, misalnya artifact store yang dapat diambil berdasarkan run/identity atau penyimpanan checkpoint khusus yang disepakati.
+5. Simpan pointer/manifest yang menghubungkan candidate identity ke checkpoint yang tepat.
+6. Restore checkpoint sebelum menentukan kandidat yang perlu dijalankan.
+7. Jika checkpoint hilang/rusak/tidak cocok, fallback ke invalidasi kandidat terkait saja, bukan otomatis seluruh inventory.
+8. Pastikan shard worker tidak saling menimpa checkpoint kandidat yang sama.
+
+**Kriteria selesai:** workflow run kedua dapat menemukan dan melanjutkan checkpoint run pertama secara otomatis tanpa input manual yang tidak perlu.
+
+### Tahap 6 — Workflow orchestration
+
+1. Tambahkan penentuan status kandidat:
+   - up-to-date
+   - depth-extension-needed
+   - source-invalidated
+   - analyzer-invalidated
+   - checkpoint-missing/corrupt
+   - completed
+2. Kandidat up-to-date dilewati.
+3. Kandidat depth-extension-needed hanya melanjutkan frontier.
+4. Kandidat source-invalidated diproses ulang sesuai impact set.
+5. Kandidat analyzer-invalidated diproses sesuai kompatibilitas analyzer/checkpoint.
+6. Global Analysis dan Extended Validation hanya dijalankan jika dependency/kontraknya memang berubah atau artifact yang dibutuhkan tidak valid.
+7. Pertahankan shard parallelism dan isolasi artifact.
+8. Hindari menjalankan workflow penuh untuk perubahan dokumentasi atau perubahan yang hanya membutuhkan focused tests.
+9. Workflow harus menampilkan alasan mengapa setiap kandidat dijalankan atau dilewati.
+
+**Kriteria selesai:** workflow otomatis memilih pekerjaan minimal yang benar dan tidak memaksa pengguna mengisi nilai yang dapat diturunkan dari manifest/artifact.
+
+### Tahap 7 — Migrasi data yang sudah ada
+
+1. Audit apakah hasil kandidat depth lama memiliki cukup metadata untuk menjadi checkpoint awal.
+2. Jika cocok, buat migrator dari hasil lama ke checkpoint schema baru.
+3. Validasi source/global/analyzer identity sebelum migrasi.
+4. Tandai state migrasi dengan provenance dan schema version.
+5. Jika bukti tidak cukup, jangan mengklaim hasil lama aman untuk resume; invalidasi hanya kandidat terkait.
+6. Jangan mengubah fingerprint lama secara diam-diam atau memalsukan identity baru.
+7. Uji migrasi pada subset kandidat sebelum seluruh inventory.
+
+**Kriteria selesai:** hasil terdahulu yang kompatibel dapat menjadi baseline depth yang sudah selesai, sehingga implementasi fitur tidak memaksa semua kandidat mengulang depth 0 sampai N.
+
+### Tahap 8 — Pengujian dan verifikasi
+
+Tambahkan focused unit/integration tests minimal untuk:
+
+- depth 2 → 5: hanya node frontier dan layer baru yang diekspansi;
+- depth 5 → 5: no-op;
+- depth 5 → 2: hasil depth 5 tidak turun;
+- source object berubah: kandidat terdampak diinvalidasi;
+- source object tidak terkait berubah: kandidat lain tetap valid;
+- object dihapus/ditambah: dependency index dan impact set diperbarui;
+- dependency transitif dan shared object;
+- unresolved dependency: invalidasi konservatif;
+- analyzer fingerprint berubah: checkpoint tidak kompatibel ditolak atau dimigrasikan secara eksplisit;
+- semantic config berubah: hanya hasil yang bergantung pada konfigurasi itu yang dihitung ulang;
+- max_nodes tercapai: status truncated benar dan dapat dilanjutkan bila budget dinaikkan;
+- crash saat save/merge: checkpoint dan hasil valid terakhir tetap utuh;
+- shard paralel: tidak ada race atau lost update;
+- workflow run terpisah: checkpoint berhasil direstore;
+- determinisme: urutan input/worker tidak mengubah hasil akhir.
+
+Jalankan test suite yang relevan secara terfokus. Jangan menjalankan Hardened/Global Analysis penuh hanya untuk memvalidasi perubahan kecil. Jika perubahan analyzer memang mengubah fingerprint, rencanakan validasi pipeline penuh sebagai tahap terpisah setelah unit/integration tests dan migrasi dinyatakan aman.
+
+**Kriteria selesai:** seluruh test kritis lulus, workflow YAML tervalidasi, dan simulasi dua workflow run membuktikan resume lintas-run.
+
+---
+
+## 5. Aturan keputusan untuk skenario utama
+
+| Skenario | Perilaku wajib |
+|---|---|
+| Depth 2 → 5, semua identity cocok | Lanjut dari frontier depth 2 |
+| Depth 5 → 5 | No-op |
+| Depth 5 → 2 | Pertahankan hasil depth 5 |
+| Source object berubah | Hitung kandidat terdampak; invalidasi granular |
+| Source object tidak terkait berubah | Kandidat yang tidak terdampak tetap dipakai |
+| Analyzer berubah | Validasi kompatibilitas; invalidasi/migrasi secara eksplisit |
+| Semantic config berubah | Recompute komponen yang bergantung pada konfigurasi |
+| max_nodes dinaikkan | Lanjutkan dari frontier dengan budget kumulatif baru |
+| Checkpoint rusak/hilang | Rebuild kandidat terkait saja bila memungkinkan |
+| Workflow gagal di tengah layer | Gunakan checkpoint layer terakhir yang committed |
+| Global Analysis artifact tidak cocok | Jangan memakai artifact tersebut; tentukan ulang scope dependency yang terdampak |
+
+---
+
+## 6. Batasan dan hal yang tidak boleh dilakukan
+
+- Jangan mengubah branch `datascrip`; seluruh implementasi dilakukan di branch fitur.
+- Jangan mengubah Global Analysis fingerprint/artifact key tanpa memahami seluruh consumer dan menyediakan strategi kompatibilitas.
+- Jangan menghapus cache/artifact lama sebelum migrasi dan verifikasi selesai.
+- Jangan menjalankan ulang 785 kandidat hanya karena target depth berubah.
+- Jangan menganggap perubahan satu source object selalu berdampak pada satu kandidat; shared/transitive dependency harus dihitung.
+- Jangan menggunakan checkpoint jika source/analyzer/semantic identity tidak cocok.
+- Jangan menaikkan completed depth jika seluruh node pada layer sebelumnya belum diproses.
+- Jangan menganggap artifact workflow tersedia lintas-run tanpa mekanisme restore yang telah diuji.
+- Jangan menyatakan workflow selesai hanya karena YAML valid; buktikan perilaku resume.
+- Jangan mengorbankan validitas hasil demi menghindari re-run. Recompute hanya bagian yang benar-benar tidak kompatibel.
+
+---
+
+## 7. Status pekerjaan
+
+### Sudah dilakukan
+
+1. Menetapkan kebutuhan utama: depth dapat dinaikkan secara incremental tanpa menelusuri ulang depth sebelumnya.
+2. Menetapkan kebutuhan tambahan: perubahan source harus menginvalidasi hanya kandidat/hasil yang terdampak.
+3. Menetapkan kebutuhan analyzer invalidation agar hasil dari implementasi analyzer yang tidak kompatibel tidak digunakan kembali.
+4. Menyepakati prinsip bahwa target depth tidak boleh mengubah fingerprint identitas source/analyzer.
+5. Mengidentifikasi lokasi kode awal untuk audit: fingerprint verifier, source discovery, inventory CLI, shard runner, merge script, dan workflow hardened.
+6. Membuat branch kerja `feature/incremental-source-depth-tracing` dari base `datascrip` pada commit `b6801976db50092b5548ca308b5fa12d99509928`.
+7. Menambahkan dokumen rencana ini sebagai acuan implementasi.
+
+### Belum dilakukan
+
+- Belum ada perubahan implementasi tracing/checkpoint.
+- Belum ada pemisahan fingerprint dalam kode.
+- Belum ada dependency index atau impact analysis baru.
+- Belum ada persistence checkpoint lintas workflow run yang dibuktikan.
+- Belum ada migrasi hasil kandidat lama.
+- Belum ada perubahan workflow orchestration.
+- Belum ada focused test baru atau hasil test yang dapat diklaim lulus.
+- Belum ada full pipeline run untuk fitur ini.
+
+Status keseluruhan: **branch dan rencana kerja tersedia; implementasi belum dimulai.**
+
+---
+
+## 8. Urutan kerja yang harus diikuti
+
+Urutan wajib agar tidak membangun fitur di atas asumsi yang salah:
+
+1. Audit baseline dan persistence lintas-run (Tahap 0).
+2. Finalisasi identity/fingerprint contract (Tahap 1).
+3. Implementasi dependency index dan impact analysis (Tahap 2).
+4. Implementasi checkpoint dan resume BFS (Tahap 3).
+5. Implementasi downstream recompute dan merge (Tahap 4).
+6. Implementasi persistence lintas-run (Tahap 5).
+7. Integrasikan workflow orchestration (Tahap 6).
+8. Migrasikan hasil lama yang terbukti kompatibel (Tahap 7).
+9. Jalankan seluruh focused tests dan verifikasi workflow (Tahap 8).
+
+Jangan melompat langsung mengubah workflow sebelum kontrak identity, format checkpoint, dan persistence ditetapkan.
+
+## 9. Definition of Done
+
+Fitur baru hanya boleh dinyatakan selesai jika semua poin berikut terbukti:
+
+- [ ] Depth 2 → 5 melanjutkan dari frontier, bukan start node.
+- [ ] Depth 5 → 5 tidak melakukan traversal ulang.
+- [ ] Depth yang lebih rendah tidak menurunkan/menghapus hasil yang lebih dalam.
+- [ ] Perubahan satu object hanya memproses ulang kandidat yang terdampak menurut dependency graph.
+- [ ] Kandidat yang tidak terdampak tetap menggunakan hasil sebelumnya.
+- [ ] Perubahan analyzer terdeteksi dan ditangani melalui invalidasi/migrasi eksplisit.
+- [ ] Checkpoint memiliki schema version dan identity validation.
+- [ ] Checkpoint bertahan lintas workflow run dan dapat direstore otomatis.
+- [ ] Node budget kumulatif dan status truncation benar.
+- [ ] Merge atomik, deterministik, dan tidak kehilangan evidence.
+- [ ] Workflow melaporkan alasan kandidat diproses/dilewati.
+- [ ] Focused tests lulus, termasuk skenario crash, concurrency, dan resume lintas-run.
+- [ ] Tidak ada klaim keberhasilan berdasarkan YAML validation saja.
+- [ ] Branch fitur siap direview tanpa mengubah branch `datascrip`.
+
+---
+
+## 10. Format laporan progres berikutnya
+
+Setiap pembaruan progres implementasi harus mencantumkan:
+
+1. **Tahap:** tahap dan subtask yang sedang dikerjakan.
+2. **File:** file yang diperiksa/diubah.
+3. **Perubahan nyata:** perilaku atau kontrak yang sudah berubah.
+4. **Verifikasi:** test/command yang benar-benar dijalankan dan hasil aktual.
+5. **Belum selesai:** risiko, blocker, dan pekerjaan tersisa.
+6. **Dampak pipeline:** apakah perubahan memengaruhi fingerprint, artifact, atau perlu menjalankan workflow tertentu.
+
+Laporan harus membedakan dengan tegas antara rencana, sudah diubah, sudah dites, dan sudah terbukti di workflow.

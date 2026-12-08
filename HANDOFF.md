@@ -1,3 +1,15 @@
+## 2026-12-08 — Latest pipeline verification and next engineering priority
+
+- Current source pipeline is healthy on source SHA `87521441b867f7748d1f43a23b23cadf0b75d222`: NAV Agent Tests 473 passed / 1 skipped; Source Object Cache, Incremental Source Analysis, Extended Entry-point Validation, Global Business Process Analysis, and Candidate Inventory all succeeded.
+- Candidate Inventory run [47982402505](https://github.com/ayabenz/nav2015-agent/actions/runs/47982402505) completed prepare, bootstrap, 32/32 worker shards, aggregate, and finalization. Durable summary is 785/785 generated, 0 remaining.
+- Coverage labels are not a completeness guarantee: 579 call-graph, 181 object-structure, 25 UI-navigation; 43 metadata-only. Quality gaps: 332 candidates with zero indexed procedures, 206 with zero reachable procedures, and 272 unresolved CALL targets. Conditional logic remains unevaluated static evidence.
+- Two old runs [47900308904](https://github.com/ayabenz/nav2015-agent/actions/runs/47900308904) and [47899889933](https://github.com/ayabenz/nav2015-agent/actions/runs/47899889933) remain queued on obsolete commit `bf26895`, with no jobs. Cancel manually if still queued; the available connected GitHub actions did not expose cancellation.
+- Actions artifacts total_count was 20,694 at inspection. Do not bulk-delete; current and historical candidate artifacts support reuse and diagnostics. Use dry-run selective cleanup and retention.
+- Refreshed [EXECUTION_STATUS.md](./EXECUTION_STATUS.md) and [ROADMAP_TRACKER.md](./ROADMAP_TRACKER.md) with the run evidence, branch correction, quality gaps, and next priorities. See [Pipeline Operations](./docs/PIPELINE_OPERATIONS.md) for operational procedures.
+- Next engineering work: diagnose and reduce unresolved CALL targets and no-reachable-procedure candidates; classify metadata-only candidates; then implement candidate-specific dependency fingerprints and full-vs-incremental equivalence tests. NAV runtime validation remains blocked pending a matching isolated NAV 2015 environment.
+
+---
+
 ## Documentation update — 2026-12-08
 
 - Added [Pipeline Operations and Artifact Lifecycle](./docs/PIPELINE_OPERATIONS.md) as the operator guide for the current `datascrip` GitHub Actions architecture.

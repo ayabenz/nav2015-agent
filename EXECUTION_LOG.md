@@ -221,3 +221,11 @@
 - Added zero-argument get_datascrip_context tool (src/nav_ai/datascrip_context.py) to disclose PT DATASCRIP dataset, available source/index/graph, 785 candidate summary and correct company='datascrip' usage. Railway deployment 9ecad451-bed1-47c4-8525-e103ef4b1986 SUCCESS.
 - Fixed exact tool-list assertion in tests/test_mcp_server.py (commit a1e62f4) after regression 48320240902 failed solely on newly registered tool. Extended remote smoke tool catalog to 21 tools and critical scope to Datascrip context, symbol search and recursive trace (commit 5a53125).
 - Pending: verify regression run 48320449190, NAV Agent Tests 48320477675, latest Railway deploy, and authenticated remote MCP calls. Do not mark stage 9 complete without real live tool-call verification.
+
+
+## 2026-12-09 — recursive production closure and intelligent discovery kickoff
+- Authenticated production MCP smoke 48326281075 SUCCESS: critical tools and all 21 tool calls; NAV tests 48326280933 SUCCESS; recursive regression 48320449190 SUCCESS.
+- Closed recursive cross-candidate stages 9 and 10 on datascrip; baseline 785 candidate inventory and semantic fingerprint preserved; no merge necessary.
+- Started NAV intelligent object discovery: created read-only indexed `src/nav_ai/object_resolver.py` with NAV abbreviation normalization, canonical identity compatibility, candidate ranking and ambiguity fail-closed.
+- Added `tests/test_object_resolver.py` for punctuation, standard NAV aliases, custom procedure discovery, canonical compatibility, ambiguity and invalid company.
+- Workstream remains IN PROGRESS: resolver not yet wired to MCP tool calls; business behavior discovery, production validation and regression gate pending. No claim of complete integration.

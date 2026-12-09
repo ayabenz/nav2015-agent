@@ -1,0 +1,40 @@
+"""Verify resolver against the checked-in Datascrip NAV source ZIP, not synthetic names."""
+import re
+import sqlite3
+import zipfile
+from pathlib import Path
+
+from nav_ai.object_resolver import discover, normalize, resolve_unique
+
+SOURCE = Path("data/input/datascrip/datascrip.zip")
+HEADER = re.compile(r"^OBJECT\\s+(Table|Page|Report|Codeunit|Query|XMLport|MenuSuite)\\s+(\\d+)\\s+([^\\r\\n]+)", re.M)
+
+
+def test_datascrip_source_evidence(tmp_path):
+    assert SOURCE.is_file(), "Real Datascrip ZIP is required for this integration gate"
+    with zipfile.ZipFile(SOURCE) as archive:
+        names = [name for name in archive.namelist() if name.lower().endswith(".txt")]
+        assert names, "Datascrip source ZIP contains no TXT objects"
+        records = []
+        for name in names:
+            text = archive.read(name).decode("utf-8-sig", errors="replace")
+            for match in HEADER.finditer(text):
+                typ, number, obj_name = match.groups()
+                records.append((typ, int(number), obj_name.strip(), name))
+            if len(records) >= 30:
+                break
+    assert len(records) >= 2, "Expected multiple real source objects"
+    directory = tmp_path / "search" / "datascrip"
+    directory.mkdir(parents=True)
+    with sqlite3.connect(directory / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.executemany(
+            "INSERT INTO symbols VALUES ('object',?,?,?,?,?,1)",
+            [(name, typ, number, name, file) for typ, number, name, file in records],
+        )
+    for typ, number, name, file in records[:10]:
+        result = discover("datascrip", f"{typ} {number}", str(tmp_path))
+        assert result["candidates"][0]["object_identity"] == f"{typ} {number}"
+        assert result["candidates"][0]["source_file"] == file
+        assert normalize(name)
+        assert resolve_unique("datascrip", f"{typ} {number}", str(tmp_path)) == f"{typ} {number}"

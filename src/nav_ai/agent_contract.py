@@ -92,6 +92,7 @@ def _tool(name: str, description: str, schema: dict[str, Any]) -> dict[str, Any]
 
 TOOL_DEFINITIONS = [
     _tool("search_symbols", "Search indexed NAV symbols and return source locations.", _QUERY),
+    _tool("discover_business_process", "Discover source-backed NAV business processes.", _QUERY),
     _tool("get_object_details", "Get indexed metadata and dependencies for one NAV object.", _TARGET),
     _tool("get_procedure_details", "Get indexed details and source evidence for one procedure.", _PROCEDURE),
     _tool("get_object_source", "Read original NAV object source with line numbers, source hash and bounded pagination. start_line/end_line are 1-based within the object.", _SOURCE_OBJECT),
@@ -329,6 +330,17 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
     Validation errors raise ToolContractError so transports can map them to
     protocol-level invalid-params errors. Execution errors are normalized.
     """
+    if name == "discover_business_process":
+        args = _validate(name, arguments)
+        from .business_discovery import discover_business_process
+        try:
+            result = discover_business_process(args["company"], args["query"], args["data_dir"])
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "success", "result": result, "error": None}
+        except (ValueError, OSError, sqlite3.Error) as exc:
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "error", "result": None,
+                    "error": {"code": "DISCOVERY_UNAVAILABLE", "message": str(exc), "retryable": False}}
     args = _validate(name, arguments)
     if name in {"trace_process_recursive", "get_trace_status", "search_object_source"}:
         from . import mcp_recursive

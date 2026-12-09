@@ -170,7 +170,7 @@ jobs:
                   owner: context.repo.owner, repo: context.repo.repo,
                   workflow_id: 'datascrip-candidate-inventory-hardened.yml',
                   ref: context.ref.replace(/^refs\/heads\//, ''),
-                  inputs: context.ref === 'refs/heads/feature/incremental-source-depth-tracing' ? { max_depth: '5', max_nodes: '1000', skip_completed_candidate: 'true', candidate_ids: 'Page 50165,Page 133,Report 50136,Report 50062,XMLport 50098,Codeunit 22,Codeunit 5704,Codeunit 5705,Codeunit 80,Codeunit 90,Codeunit 6620,Codeunit 12,Codeunit 7304,Codeunit 5982,Codeunit 5815,Codeunit 99000813,Codeunit 6500,Codeunit 99000832,Codeunit 99000836,Page 6510,Codeunit 50035,Codeunit 99000834,Page 42,Codeunit 7307,Page 46' } : {}
+                  inputs: context.ref === 'refs/heads/feature/incremental-source-depth-tracing' ? { max_depth: '5', max_nodes: '1000', skip_completed_candidate: 'true', candidate_ids: '' } : {}
                 });
                 core.notice('NAV Test passed; candidate-only changes dispatched Hardened directly with compatible Global Analysis run ' + compatibleGlobalRun.id + '.');
                 return;

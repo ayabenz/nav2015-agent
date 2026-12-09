@@ -21,7 +21,7 @@ def test_recursive_mcp_contract_tools_registered():
     ("get_trace_status", {"company": "../other", "target": "Codeunit 90"}),
     ("search_object_source", {"company": "datascrip", "query": "Codeunit 90.Run"}),
     ("search_object_source", {"company": "datascrip", "query": "Codeunit 90", "limit": 51}),
-]):
+])
 def test_recursive_mcp_rejects_invalid_arguments(name, args):
     with pytest.raises(ToolContractError):
         _validate(name, args)

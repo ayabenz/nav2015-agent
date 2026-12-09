@@ -1,0 +1,136 @@
+# Execution log
+
+## 2026-12-09 — baseline and tracking initialization
+- Branch: feature/incremental-source-depth-tracing
+- Verified code: 93a3c79ead8cdb524f4e418579155f429992b908
+- CI 48124833317: success (verified via GitHub Actions API).
+- CI 48124725710 failed on error-message assertion; corrected in baseline commit.
+- Earlier implementation and CI history: docs/INCREMENTAL_SOURCE_DEPTH_TRACING_PLAN.md, sections 23–26.
+- A–C focused verification complete; D controlled integration in progress; E production-like Hardened and F merge pending.
+- Decision: retain existing artifacts and avoid production dispatch until controlled integration passes.
+
+## Controlled integration
+- 6e0eb47f: restore unresolved CALL and object-dispatch diagnostics for expanded nodes during resume.
+- efe7dbfd: add depth 2→5 and node budget equivalence tests against fresh traversal.
+- CI 48131962529 started; result pending at checkpoint.
+- BFS expansion is incremental, but downstream source/condition analysis still recomputes visited procedures; full end-to-end no-reprocessing claim is not verified.
+
+- CI 48131962529: completed successfully. BFS equivalence tests passed. Stage D remains open for artifact integration and downstream recomputation.
+
+## Downstream condition cache
+- 25c4c1a5: cache successful condition analysis by identity, source, full table context and effective CALL/filter inputs; reuse only on exact key match. CI 48134257139 success.
+- dc8ff743: real NAV TXT fixture and JSON checkpoint roundtrip; count control-flow calls and compare fresh results. CI 48134318994 pending.
+- Tradeoff: checkpoint grows; full table context invalidates conservatively; interprocedural analysis and source catalog still recompute. Artifact-level verification pending.
+
+- CI 48134318994 completed successfully; persisted condition cache avoids repeated Main control-flow analysis and matches fresh results in fixture.
+
+## Local interprocedural cache
+- 77007953, 12093bc4: memoization hooks for direct CALL binding and local VAR seeds.
+- a9d49061: checkpoint-backed local memoization, deep copies isolate propagation.
+- 093f0cef: local record filter summary memoization.
+- 7b50d925: regression for JSON roundtrip, binding reuse and fresh equivalence; CI 48135564515 pending.
+- Propagation rounds and filter context construction still recompute; source catalog and artifact integration pending. No production dispatch or merge.
+
+- CI 48135564515: success; local binding reuse regression verified.
+- 98c35500: reuse source declaration parsing keyed by raw source and path. Catalog discovery still scans current source deliberately to avoid stale source or ambiguous matches across revisions. CI pending; propagated effects and artifact integration still open.
+
+- CI 48136498266: success.
+- 64a62108: regression compares resumed and fresh trace after source body modification with unchanged graph; this tests local content-keyed caches, not cross-revision graph compatibility. CI 48136668667 pending verification.
+
+- CI 48136668667: success; source body invalidation regression passed.
+- 753aed4a: added two-hop VAR/filter propagation regression using persisted local cache and fresh-result equality. CI 48137068965 pending verification.
+
+- CI 48137068965 failed: 24 passed, 1 failed due to fixture ModuleNotFoundError before propagation assertions.
+- b13e0508: load fixture via runpy with explicit file path; retry CI not yet listed.
+
+- CI 48137375841 success: VAR/filter propagation regression passed.
+- 9005ab2f: coverage schema 2 requires empty frontier; previous coverage proofs rejected across revisions.
+- cb3d34e3: regression for non-truncated depth-limited frontier. CI 48137650179 pending. Artifact integration remains open.
+
+- CI 48137650179 success: frontier coverage regression passed.
+- Audit found worker consumes summarized inventory trace without procedures, edges or frontier. This prevented complete dependency snapshots. 7d17b056 preserves minimal source evidence, edges, diagnostics and frontier in inventory summary. CI 48137961444 pending. Actual inventory-to-manifest regression and table dependencies still open.
+
+- CI 48137961444 success: inventory evidence fix focused checks.
+- 1b18ba8d, cf3cbfdd, 820a41f4: table metadata source dependencies included in trace, inventory and snapshot; coverage schema 3 rejects missing table metadata coverage.
+- 855399c4: table change invalidation regression. CI 48138225689 pending. Graph table usage coverage and real artifact integration still require validation.
+
+- CI 48138225689 success: table metadata coverage regression.
+- d6b9ff96: include table_usage dependencies; reject unknown labels, parse failures and absent metadata coverage.
+- afd0a0c2: graph-only missing table metadata regression. CI not yet listed pending. Actual artifact integration and cache JSON type safety remain open.
+
+- CI 48176112749 success: graph table usage dependency regression.
+- 38b20f7c: analysis cache version 2; persist only JSON roundtrip-safe values; old analysis caches ignored while traversal checkpoint remains compatible.
+- a37627ef: regression for integer keys, tuples, NaN and sets. CI 48176360108 pending. Actual artifact integration remains open.
+
+- CI 48176360108 success: JSON cache safety regression.
+- 1a526834: resolve missing reached objects when global source catalog is shallower than requested trace; avoid mutating caller catalog.
+- 74685430: shallow catalog depth extension equivalence regression. CI 48176595102 pending. Actual inventory-to-manifest integration remains open.
+
+- CI 48176595102 success: shallow source catalog extension regression.
+- a7cbd09d: actual inventory generation with checksummed synthetic global artifacts, depth 1 to 5 resume, local ZIP packaging, inventory/progress equality and dependency snapshot impact checks. CI 48177079401 pending. Real worker upload, planner and merger not yet exercised by this test.
+
+- CI 48177079401 success: actual inventory resume and local ZIP dependency evidence.
+- 5479a1cd: bind cross-revision proof to actual ZIP SHA256 and reconstructed dependency snapshot; reject inconsistent inventory/progress trace.
+- 4a965375: merger trace mismatch regression. CI 48183934497 pending. Cross-revision proof positive/negative integration and actual worker upload remain open.
+
+- CI 48183934497 success: merger rejects inconsistent inventory/progress.
+- 58cce54b: registry cross-revision promotion requires verified ZIP, no preemptive preservation.
+- 72918b87: positive cross-revision ZIP merge and negative checksum/snapshot tests. CI not yet listed pending. Planner-worker-merger integration remains open.
+
+- CI 48184212600 success: cross-revision ZIP proof acceptance and tamper rejection.
+- 595fbc51: preserve spaces in targeted candidate IDs; registry-only reports cannot skip validated depth coverage.
+- 45b91fd1: actual planner regression with targeted ID, missing artifact fresh trace, validated checkpoint resume. CI 48184409229 pending. Worker integration remains open.
+
+- CI 48184409229 success: planner regression.
+- 449136f7 and 845ba1c6: worker checkpoint CLI wiring and validation; CI 48184596637 and 48184622256 success.
+- 33464694: reject scheduled resume without observed resume provenance.
+- 6d494130: assert actual resume provenance in inventory integration; CI 48184933738 pending. Actual worker subprocess and remote artifact integration remain open; connector lacks direct workflow dispatch.
+
+- CI 48184933738 success: actual inventory resume provenance.
+- Upstream audit: Global fingerprint hashes changed analyzer modules; Hardened accepts only datascrip Global runs; Global requires datascrip Extended Validation, which requires datascrip Incremental and Python Tests. Global also pushes reports to datascrip. Feature end-to-end requires isolated upstream workflow chain, not a fingerprint bypass. No production dispatch or merge performed.
+
+- NAV Test 48189070710: 7 failures, corrected instrumentation, planner fixture and branch contracts. NAV Test 48189803670: 521 passed, 2 skipped. Focused CI 48189803580 success. Downstream skipped for test-only change. bd4a8c2c temporarily bootstraps feature pipeline on qualifying pushes; remove before merge. Orchestrator bot authorization failure remains separate.
+
+- NAV Test 48190305371 and focused CI 48190305381 success at 4e665528. Source Cache 48190419815 dispatched and running. Autonomous Orchestrator explicitly excluded by user. Preserve active tested revision; verify downstream before further code changes.
+
+- Upstream success: source cache 48190419815, incremental 48190479834, extended 48191095719, global 48191566531. Hardened 48192586450 prepare passed; bootstrap failed Ruff F841 unused global_fingerprint. Restored normal dispatch a743e19f; removed unused assignment 68be4087. Await candidate-only dispatch and bootstrap verification.
+
+- NAV Test 48195357824: 521 passed, 2 skipped; dispatch failed HTTP 422 obsolete global_analysis_run_id. Removed input in b3495ff3; classified dispatch workflow edits as candidate-only in 1f1653fe to trigger reuse of compatible Global artifact. Pending verification.
+
+- NAV Test 48195955518 and focused 48195955329 success; Hardened dispatch verified. Hardened 48196076135 prepare rejected python-tests.yml as non-candidate change. d3bb2030 aligns provenance allowlist with dispatch classification; exact artifact fingerprints retained. Pending verification.
+
+- Hardened depth 2 run 48196354960 SUCCESS: 785 candidates, 32/32 workers, prepare/bootstrap/aggregate/finalize passed. 7e602d8d triggers feature-only max_depth=5 extension; remove temporary override before merge. Verify actual resume and fingerprint invariance.
+
+- Depth 5 run 48201976680 SUCCESS, 785 completed, unchanged Global and legacy fingerprints, but 785 manifests rejected for semantic mismatch; zero checkpoint reuse. Root cause: worker instrumentation mutates hashed source. a0eee45d hashes committed bytes; c9589834 triggers corrected depth 2 baseline. Do not merge until actual resume verified.
+
+- Mandatory targeted validation gate added in a2015ce8. Commit 3e2ca670 dispatches depth 2 for Page 50165, Page 133, Report 50136, Report 50062, XMLport 50098 only. Full run prohibited until subset and one-shard validation pass. Existing full run not cancelled by connector.
+
+- Worker allocation: fill up to six parallel slots first, balance candidate counts across matrix jobs, retain max 25 candidates per job and 256 matrix job limit. For 12 candidates use six jobs of two; for five use five jobs of one. Implementation 67d9a4da, regression tests e400b11d; verification pending.
+
+- Targeted depth 2 Hardened 48208700517 SUCCESS: five pending, one old-layout worker, registry 785 completed. Prepare checked zero manifests; reuse remains unverified. Balanced allocation focused CI 48209470957 and NAV Test 48209471041 SUCCESS. Commit 10af5269 requests depth 5 for same five candidates; verify actual manifest acceptance and resume before expansion.
+
+- Hardened 48210119061 succeeded with five balanced workers but zero manifests checked and zero extensions. Fixed whitespace splitting (0efd0571), restricted Git fetch (156c86bf), on-demand historical source fetch (376f7819), parser regression (eee155be). Focused CI 48211145687 and NAV Test 48211145829 passed; test-only push skipped downstream. Commit 00d544b3 requests depth 6 for same five candidates to validate resume from existing depth 5 artifacts. No full run authorized.
+
+- Hardened 48211553258 SUCCESS: 5 checked, 5 reusable, 0 rejected; 5 depth extensions 5→6, resume_checkpoint=true, mandatory resume worker checks passed; registry 785 completed. Initial checkout pinned SHA depth1 no tags verified. Commit c281b0a0 repeats depth 6 with explicit skip_completed_candidate=true to verify zero-work reuse. No full run yet.
+
+- Hardened 48212626259 SUCCESS: 5 checked/reusable, 0 rejected/pending, bootstrap/workers skipped, registry 785. Semantic mismatch blocker resolved. Registry identifies Codeunit 22, 5704, 5705, 80, 90 as truncated at 500 nodes. Commit 73d2b70b requests these five at depth 5 nodes 500 to establish compatible baseline before node-budget extension to 1000.
+
+- Hardened 48213184965 SUCCESS: five old incompatible manifests rejected, five fresh depth5/node500 checkpoints produced; Codeunit 22/5704/5705/80/90 each visited500 and truncated=true, frontier114/162/178/182/145 respectively. Registry 785. Commit 0f0479a4 requests node1000 at unchanged depth5 for same five candidates. No full run.
+
+- Hardened 48214580942 SUCCESS: 5 checked/reusable, 0 rejected, 5 mandatory node-budget resumes at depth5. Final visited counts 594,563,587,1000,958; Codeunit80 remains node-truncated. Registry785. Controlled source impact and fresh equivalence tests passed in focused CI 48214491008. Commit e2f54961 starts 25-candidate mixed gate; no actual source mutation or full run.
+
+- Hardened 48216404484 SUCCESS: 25 checked, 11 reusable, 14 old incompatible, 10 skipped, Page46 resumed depth2→5, 15 pending across six balanced workers 3/3/3/2/2/2. Registry verified 785 unique records and previous depth6 retained. Stage D passed using controlled fresh equivalence/source impact fixtures and actual resume. Stage E started via 196feacd full depth5/node1000 with skip enabled; exhaustive fresh comparison of actual NAV not performed.
+
+- Full Hardened 48217841576 SUCCESS: 31 workers, aggregate/finalize passed. Registry 785 unique completed, 0 remaining, 780 requested depth5 and 5 depth6 preserved, single analysis fingerprint, 1 node-truncated. Prepare 175 compatible, 610 incompatible, 143 resume, 7 fallback, 25 skipped. Commit aa4285f8 triggers full repeat to verify all 785 reuse before final cleanup.
+
+- Pre-final-review SCC gate: independent scripts/postprocessing/recursive_cycles.py (3155436e), tests ae93c283, pinned candidate fingerprint assertion 4ce3d600, standalone existing-artifact workflow 374541cc. No analyzer or fingerprint contract changes. Full repeat 48221956143 succeeded but 778 reusable and 7 structural candidate checkpoint metadata rejections; zero-work gate remains open. SCC validation pending.
+
+- SCC actual artifact 48224082064 passed; fingerprint CI 48224082076 passed. Structural checkpoint validator b61e199a, worker cleanup 72683370, regression 4cefec0b; focused and NAV tests 48224834953/48224834966 and 48224851603/48224851608 passed. Full repeat 48225017348 started, prepare pending; no merge yet.
+
+- 48225017348 failed provenance for independent SCC paths; exact allowlist fix feeed513. 48225264140 passed, 778 reused and seven structural candidates rebuilt; fingerprint unchanged. Worker cleanup moved before ZIP creation in 3a3676a9. Zero-work repeat pending.
+
+- 48226799429 zero-work tracing gate passed (785/0/0). Summary cache/index/single-open implementation 0c9cb591,c6d5b02b,c6128b40; regression ee1fe8ce passed NAV 48227985248. Exact summary test provenance allowlist a6d86663 triggers actual benchmark. No ZIP download bypass yet; final review held.
+
+- Summary cold benchmark 48228981053: 243.35s, 785 misses, 1052948115 ZIP bytes. Digest migration 48231293255: 237.19s. No-ZIP regression NAV 48231372966 and focused 48231373071 passed. Warm gate triggered by b668f8e4; final review remains held.
+
+- Summary gate passed 48233512455: 785 skipped, zero merges, 785 cache hits, 0.03s, unchanged semantic fingerprint. Final review: feature artifact discovery regression 48234157555 passed; dispatch override removed 479fa29d; uncapped diff export bc2b8b0f pending CI.

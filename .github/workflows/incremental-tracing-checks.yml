@@ -1,0 +1,73 @@
+name: Incremental tracing checks
+
+# Validates the incremental tracing contract independently of the full inventory workflow, including dependency snapshot contracts.
+
+on:
+  pull_request:
+    branches: [datascrip]
+  push:
+    branches: [feature/incremental-source-depth-tracing]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  focused-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Export complete branch review diff
+        if: github.ref == 'refs/heads/feature/incremental-source-depth-tracing'
+        run: |
+          git fetch --no-tags origin datascrip:refs/remotes/origin/datascrip
+          git diff --name-status origin/datascrip...HEAD > branch-review-files.txt
+          git diff --stat origin/datascrip...HEAD > branch-review-stat.txt
+          wc -l branch-review-files.txt
+          grep -v '^.*reports/' branch-review-files.txt || true
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/feature/incremental-source-depth-tracing'
+        with:
+          name: branch-review-diff
+          path: branch-review-*.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install test dependencies
+        run: python -m pip install -e ".[dev]" PyYAML
+      - name: Compile Python sources
+        run: python -m compileall -q src scripts tests
+      - name: Validate workflow YAML syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          paths = [
+              Path(".github/workflows/datascrip-candidate-inventory-hardened.yml"),
+              Path(".github/workflows/incremental-tracing-checks.yml"),
+          ]
+          for path in paths:
+              with path.open(encoding="utf-8") as stream:
+                  yaml.safe_load(stream)
+              print(f"YAML syntax OK: {path}")
+          PY
+      - name: Run incremental tracing contract tests
+        run: |
+          pytest -q \
+            tests/test_incremental_source_tracing.py \
+            tests/test_candidate_fingerprint_contract.py \
+            tests/test_recursive_cycles_postprocessing.py \
+            tests/test_candidate_inventory_summary.py
+      - name: Verify existing candidate semantic identity
+        if: github.ref == 'refs/heads/feature/incremental-source-depth-tracing'
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          from inventory_utils import compute_candidate_semantic_fingerprint
+          actual = compute_candidate_semantic_fingerprint()
+          print(actual)
+          assert actual == "41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9"
+          PY

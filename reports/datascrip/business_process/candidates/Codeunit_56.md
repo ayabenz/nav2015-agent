@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 56`
-- Maximum call depth: `2`
-- Procedures discovered: `31`
-- CALL edges: `35`
-- Procedures with condition analysis: `31`
-- Table metadata loaded: `64`
+- Maximum call depth: `5`
+- Procedures discovered: `37`
+- CALL edges: `52`
+- Procedures with condition analysis: `37`
+- Table metadata loaded: `96`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 31 |
-| Call edges | 35 |
+| Procedures | 37 |
+| Call edges | 52 |
 | Tables referenced | 96 |
 | Unresolved call targets | 0 |
 | Table usage READ | 330 |
@@ -31,9 +31,10 @@
 | Source effect exit | 49 |
 | Source effect message | 1 |
 | Source effect object_run | 1 |
-| Source effect record_calculation | 2 |
-| Source effect record_filter | 37 |
-| Source effect record_lookup | 12 |
+| Source effect record_calculation | 3 |
+| Source effect record_filter | 46 |
+| Source effect record_lookup | 17 |
+| Source effect record_validation | 5 |
 | Source effect record_write | 15 |
 
 ## 3. Procedure call paths
@@ -864,6 +865,152 @@
   - Evidence: `Table50004.txt:1746` — `EXIT(TRUE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Table50004.txt:1747` — `EXIT(FALSE);`
+
+---
+
+### Table 37.GetSalesHeader
+
+- Depth: 3
+- Call path: Codeunit 56.ApplyInvDiscBasedOnAmt → Table 37.CalcVATAmountLines → Table 37.GetLineAmountToHandle → Table 37.GetSalesHeader
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 36 | READ | 1 |
+| Table 4 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (("Document Type" <> SalesHeader."Document Type") OR ("Document No." <> SalesHeader."No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table37.txt:2987` — `SalesHeader.GET("Document Type","Document No.");`
+- **record_validation** — IF (("Document Type" <> SalesHeader."Document Type") OR ("Document No." <> SalesHeader."No.")) THEN → IF (SalesHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table37.txt:2991` — `SalesHeader.TESTFIELD("Currency Factor");`
+- **record_lookup** — IF (("Document Type" <> SalesHeader."Document Type") OR ("Document No." <> SalesHeader."No.")) THEN → IF (SalesHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table37.txt:2992` — `Currency.GET(SalesHeader."Currency Code");`
+- **record_validation** — IF (("Document Type" <> SalesHeader."Document Type") OR ("Document No." <> SalesHeader."No.")) THEN → IF (SalesHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table37.txt:2993` — `Currency.TESTFIELD("Amount Rounding Precision");`
+
+---
+
+### Table 37.GetSalesSetup
+
+- Depth: 3
+- Call path: Codeunit 56.ApplyInvDiscBasedOnAmt → Table 37.CalcVATAmountLines → Table 37.GetCPGInvRoundAcc → Table 37.GetSalesSetup
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 311 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT SalesSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table37.txt:3540` — `SalesSetup.GET;`
+
+---
+
+### Table 37.InitOutstandingAmount
+
+- Depth: 3
+- Call path: Codeunit 56.ApplyInvDiscBasedOnAmt → Table 37.UpdateVATOnLines → Table 37.InitOutstanding → Table 37.InitOutstandingAmount
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 50004.GetProformaInvHeader
+
+- Depth: 3
+- Call path: Codeunit 56.ProformaApplyInvDiscBasedOnAmt → Table 50004.UpdateVATOnLines → Table 50004.CalcInvDiscToInvoice → Table 50004.GetProformaInvHeader
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 4 | READ | 1 |
+| Table 50003 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (("Document Type" <> ProformaInvHeader."Document Type") OR ("Document No." <> ProformaInvHeader."No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1116` — `ProformaInvHeader.GET("Document Type","Document No.");`
+- **record_validation** — IF (("Document Type" <> ProformaInvHeader."Document Type") OR ("Document No." <> ProformaInvHeader."No.")) THEN → IF (ProformaInvHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1120` — `ProformaInvHeader.TESTFIELD("Currency Factor");`
+- **record_lookup** — IF (("Document Type" <> ProformaInvHeader."Document Type") OR ("Document No." <> ProformaInvHeader."No.")) THEN → IF (ProformaInvHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1121` — `Currency.GET(ProformaInvHeader."Currency Code");`
+- **record_validation** — IF (("Document Type" <> ProformaInvHeader."Document Type") OR ("Document No." <> ProformaInvHeader."No.")) THEN → IF (ProformaInvHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1122` — `Currency.TESTFIELD("Amount Rounding Precision");`
+
+---
+
+### Table 50004.UpdateAmounts
+
+- Depth: 3
+- Call path: Codeunit 56.ProformaApplyInvDiscBasedOnAmt → Table 50004.UpdateVATOnLines → Table 50004.CalcInvDiscToInvoice → Table 50004.UpdateAmounts
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 50004.UpdateVATAmounts
+
+- Depth: 4
+- Call path: Codeunit 56.ProformaApplyInvDiscBasedOnAmt → Table 50004.UpdateVATOnLines → Table 50004.CalcInvDiscToInvoice → Table 50004.UpdateAmounts → Table 50004.UpdateVATAmounts
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 11
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 50004 | READ | 11 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1439` — `PerfInvLine2.SETRANGE("Document Type","Document Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1440` — `PerfInvLine2.SETRANGE("Document No.","Document No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1441` — `PerfInvLine2.SETFILTER("Line No.",'<>%1',"Line No.");`
+- **record_filter** — IF ("Line Amount" = 0) THEN → IF (xRec."Line Amount" >= 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1444` — `PerfInvLine2.SETFILTER(Amount,'>%1',0)`
+- **record_filter** — IF ("Line Amount" = 0) THEN → IF (xRec."Line Amount" >= 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1446` — `PerfInvLine2.SETFILTER(Amount,'<%1',0)`
+- **record_filter** — IF ("Line Amount" = 0) ELSE → IF ("Line Amount" > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1449` — `PerfInvLine2.SETFILTER(Amount,'>%1',0)`
+- **record_filter** — IF ("Line Amount" = 0) ELSE → IF ("Line Amount" > 0) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1451` — `PerfInvLine2.SETFILTER(Amount,'<%1',0);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1452` — `PerfInvLine2.SETRANGE("VAT Identifier","VAT Identifier");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1453` — `PerfInvLine2.SETRANGE("Tax Group Code","Tax Group Code");`
+- **record_calculation** — IF ("Line Amount" = "Inv. Discount Amount") ELSE → IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR
+           (("VAT Calculation Type" IN
+             ["VAT Calculation Type"::"Normal VAT","VAT Calculation Type"::"Reverse Charge VAT"]) AND ("VAT %" <> 0))) THEN → IF (NOT PerfInvLine2.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1473` — `PerfInvLine2.CALCSUMS("Line Amount","Inv. Discount Amount",Amount,"Amount Including VAT","Quantity (Base)");`
+- **record_validation** — IF ("Line Amount" = "Inv. Discount Amount") ELSE → IF (ProformaInvHeader."Prices Including VAT") THEN → CASE ("VAT Calculation Type") = "VAT Calculation Type"::"Sales Tax" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1509` — `ProformaInvHeader.TESTFIELD("VAT Base Discount %",0);`
 
 ---
 
@@ -2396,6 +2543,208 @@ IF condition: "Unit Price" = 0
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Table 37.GetSalesHeader
+
+IF condition: ("Document Type" <> SalesHeader."Document Type") OR ("Document No." <> SalesHeader."No.")
+- Source: Table37.txt:2986
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
+  - SalesHeader -> Table 36 (Sales Header).No. [Field 3, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesHeader."Document Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesHeader."Currency Code" = ''
+- Source: Table37.txt:2988
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Currency Code [Field 32, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (("Document Type" <> SalesHeader."Document Type") OR ("Document No." <> SalesHeader."No.")) = True
+    - Unresolved incoming values: SalesHeader."Currency Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 37.GetSalesSetup
+
+IF condition: NOT SalesSetupRead
+- Source: Table37.txt:3539
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesSetupRead
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 37.InitOutstandingAmount
+
+IF condition: Quantity = 0
+- Source: Table37.txt:2808
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Quantity
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesHeader.Status = SalesHeader.Status::Released
+- Source: Table37.txt:2817
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Status [Field 120, Option]
+- Option member: Status::Released - resolved; allowed values: Open, Released, Pending Approval, Pending Prepaymen
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Quantity = 0) = False
+    - Unresolved incoming values: SalesHeader.Status
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesHeader."Prices Including VAT"
+- Source: Table37.txt:2820
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Prices Including VAT [Field 35, Boolean]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Quantity = 0) = False -> IF (SalesHeader.Status = SalesHeader.Status::Released) = False
+    - Unresolved incoming values: SalesHeader."Prices Including VAT"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax"
+- Source: Table37.txt:2823
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Quantity = 0) = False -> IF (SalesHeader.Status = SalesHeader.Status::Released) = False -> IF (SalesHeader."Prices Including VAT") = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]
+- Source: Table37.txt:2842
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Quantity = 0) = False -> IF (SalesHeader.Status = SalesHeader.Status::Released) = True
+  - Incoming path 2: IF (Quantity = 0) = False -> IF (SalesHeader.Status = SalesHeader.Status::Released) = False -> IF (SalesHeader."Prices Including VAT") = True
+  - Incoming path 3: IF (Quantity = 0) = False -> IF (SalesHeader.Status = SalesHeader.Status::Released) = False -> IF (SalesHeader."Prices Including VAT") = False -> IF ("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") = True
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 50004.GetProformaInvHeader
+
+IF condition: ("Document Type" <> ProformaInvHeader."Document Type") OR ("Document No." <> ProformaInvHeader."No.")
+- Source: Table50004.txt:1115
+- Table field references:
+  - ProformaInvHeader -> Table 50003 (Proforma Inv. Header).Document Type [Field 1, Option]
+  - ProformaInvHeader -> Table 50003 (Proforma Inv. Header).No. [Field 3, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ProformaInvHeader."Document Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ProformaInvHeader."Currency Code" = ''
+- Source: Table50004.txt:1117
+- Table field references:
+  - ProformaInvHeader -> Table 50003 (Proforma Inv. Header).Currency Code [Field 32, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (("Document Type" <> ProformaInvHeader."Document Type") OR ("Document No." <> ProformaInvHeader."No.…) = True
+    - Unresolved incoming values: ProformaInvHeader."Currency Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 50004.UpdateAmounts
+
+IF condition: "Line Amount" <> xRec."Line Amount"
+- Source: Table50004.txt:1420
+- Table field references:
+  - xRec.Line Amount: unresolved (record_variable_not_found)
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: xRec."Line Amount"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Line Amount" <> ROUND(Quantity * "Unit Price",Currency."Amount Rounding Precision") - "Line Discount Amount"
+- Source: Table50004.txt:1422
+- Table field references:
+  - Currency -> Table 4 (Currency).Amount Rounding Precision [Field 13, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" <> xRec."Line Amount") = True
+    - Unresolved incoming values: Quantity, Currency."Amount Rounding Precision"
+  - Incoming path 2: IF ("Line Amount" <> xRec."Line Amount") = False
+    - Unresolved incoming values: Quantity, Currency."Amount Rounding Precision"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 50004.UpdateVATAmounts
+
+IF condition: "Line Amount" = 0
+- Source: Table50004.txt:1442
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: xRec."Line Amount" >= 0
+- Source: Table50004.txt:1443
+- Table field references:
+  - xRec.Line Amount: unresolved (record_variable_not_found)
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = True
+    - Unresolved incoming values: xRec."Line Amount"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Line Amount" > 0
+- Source: Table50004.txt:1448
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Line Amount" = "Inv. Discount Amount"
+- Source: Table50004.txt:1458
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = True
+  - Incoming path 2: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = False
+  - Incoming path 3: IF ("Line Amount" = 0) = False -> IF ("Line Amount" > 0) = True
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Type" IN              ["VAT Calculation Type"::"Normal VAT","VAT Calculation Type"::"Reverse Charge VAT"]) AND ("VAT %" <> 0))
+- Source: Table50004.txt:1468
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = True -> IF ("Line Amount" = "Inv. Discount Amount") = False
+  - Incoming path 2: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = False -> IF ("Line Amount" = "Inv. Discount Amount") = False
+  - Incoming path 3: IF ("Line Amount" = 0) = False -> IF ("Line Amount" > 0) = True -> IF ("Line Amount" = "Inv. Discount Amount") = False
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT PerfInvLine2.ISEMPTY
+- Source: Table50004.txt:1472
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = True -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = True
+    - Unresolved incoming values: PerfInvLine2.ISEMPTY
+  - Incoming path 2: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = False -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = True
+    - Unresolved incoming values: PerfInvLine2.ISEMPTY
+  - Incoming path 3: IF ("Line Amount" = 0) = False -> IF ("Line Amount" > 0) = True -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = True
+    - Unresolved incoming values: PerfInvLine2.ISEMPTY
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ProformaInvHeader."Prices Including VAT"
+- Source: Table50004.txt:1481
+- Table field references:
+  - ProformaInvHeader -> Table 50003 (Proforma Inv. Header).Prices Including VAT [Field 35, Boolean]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = True -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = True -> IF (NOT PerfInvLine2.ISEMPTY) = True
+    - Unresolved incoming values: ProformaInvHeader."Prices Including VAT"
+  - Incoming path 2: IF ("Line Amount" = 0) = True -> IF (xRec."Line Amount" >= 0) = False -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = True -> IF (NOT PerfInvLine2.ISEMPTY) = True
+    - Unresolved incoming values: ProformaInvHeader."Prices Including VAT"
+  - Incoming path 3: IF ("Line Amount" = 0) = False -> IF ("Line Amount" > 0) = True -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = True -> IF (NOT PerfInvLine2.ISEMPTY) = True
+    - Unresolved incoming values: ProformaInvHeader."Prices Including VAT"
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "VAT Calculation Type"
+- Source: Table50004.txt:1482
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Amount <> 0
+- Source: Table50004.txt:1516
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = False -> IF ("Line Amount" > 0) = False -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = False -> IF (ProformaInvHeader."Prices Including VAT") = True -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
+    - Amount := SalesTaxCalculate.ReverseCalculateTax(                     "Tax Area Code","Tax Group Code","Tax Liable",ProformaInvHeader."Posting Date",                     TotalAmountInclVAT + "Amount Including VAT",TotalQuantityBase + "Quantity (Base)… (source line 1510)
+      - Upstream ProformaInvHeader."Posting Date" has no tracked assignment on this path
+      - Upstream TotalAmountInclVAT has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "VAT Calculation Type"
+- Source: Table50004.txt:1526
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "VAT Base Amount" <> 0
+- Source: Table50004.txt:1558
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Line Amount" = 0) = False -> IF ("Line Amount" > 0) = False -> IF ("Line Amount" = "Inv. Discount Amount") = False -> IF (("VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax") OR            (("VAT Calculation Typ…) = False -> IF (ProformaInvHeader."Prices Including VAT") = False -> CASE "VAT Calculation Type" IN ("VAT Calculation Type"::"Sales Tax")
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -2612,8 +2961,14 @@ No unresolved object-level CALL targets were reported.
 | Table 37.CalcVATAmountLines | MODIFIED_STANDARD | Codeunit 398.ReverseCalculateTax | STANDARD_UNCHANGED |
 | Table 37.CalcVATAmountLines | MODIFIED_STANDARD | Table 4.InitRoundingPrecision | STANDARD_UNCHANGED |
 | Table 37.CalcVATAmountLines | MODIFIED_STANDARD | Table 4.VATRoundingDirection | STANDARD_UNCHANGED |
+| Table 37.GetSalesHeader | MODIFIED_STANDARD | Table 4.InitRoundingPrecision | STANDARD_UNCHANGED |
+| Table 37.InitOutstandingAmount | MODIFIED_STANDARD | Codeunit 398.CalculateTax | STANDARD_UNCHANGED |
 | Table 37.UpdateVATOnLines | MODIFIED_STANDARD | Table 4.InitRoundingPrecision | STANDARD_UNCHANGED |
 | Table 50004.CalcVATAmountLines | CUSTOM | Table 290.InsertLine | STANDARD_UNCHANGED |
+| Table 50004.GetProformaInvHeader | CUSTOM | Table 4.InitRoundingPrecision | STANDARD_UNCHANGED |
+| Table 50004.UpdateVATAmounts | CUSTOM | Codeunit 398.CalculateTax | STANDARD_UNCHANGED |
+| Table 50004.UpdateVATAmounts | CUSTOM | Codeunit 398.ReverseCalculateTax | STANDARD_UNCHANGED |
+| Table 50004.UpdateVATAmounts | CUSTOM | Table 4.VATRoundingDirection | STANDARD_UNCHANGED |
 | Table 50004.UpdateVATOnLines | CUSTOM | Table 4.InitRoundingPrecision | STANDARD_UNCHANGED |
 
 These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.

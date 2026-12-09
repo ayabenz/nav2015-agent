@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 7302`
-- Maximum call depth: `2`
-- Procedures discovered: `86`
-- CALL edges: `86`
-- Procedures with condition analysis: `86`
-- Table metadata loaded: `81`
+- Maximum call depth: `5`
+- Procedures discovered: `93`
+- CALL edges: `93`
+- Procedures with condition analysis: `93`
+- Table metadata loaded: `111`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 86 |
-| Call edges | 86 |
+| Procedures | 93 |
+| Call edges | 93 |
 | Tables referenced | 111 |
 | Unresolved call targets | 0 |
 | Table usage READ | 942 |
@@ -30,8 +30,8 @@
 | Source effect error | 20 |
 | Source effect exit | 113 |
 | Source effect object_run | 3 |
-| Source effect record_calculation | 3 |
-| Source effect record_filter | 123 |
+| Source effect record_calculation | 10 |
+| Source effect record_filter | 144 |
 | Source effect record_lookup | 24 |
 | Source effect record_validation | 15 |
 | Source effect record_write | 6 |
@@ -2366,6 +2366,199 @@
 
 - **record_lookup** — IF (Location.Code <> LocationCode) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
   - Evidence: `Table7354.txt:539` — `Location.GET(LocationCode);`
+
+---
+
+### Table 7302.SetFilterOnUnitOfMeasure
+
+- Depth: 3
+- Call path: Codeunit 7302.CheckWhseJnlLine → Table 7302.CheckDecreaseBinContent → Table 7302.CalcQtyAvailToTake → Table 7302.SetFilterOnUnitOfMeasure
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 14 | READ | 1 |
+
+---
+
+### Table 7354.CalcPostedCubageAndWeight
+
+- Depth: 3
+- Call path: Codeunit 7302.CheckWhseJnlLine → Table 7302.CheckIncreaseBinContent → Table 7354.CalcCubageAndWeight → Table 7354.CalcPostedCubageAndWeight
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 7312 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:299` — `WhseEntry.SETCURRENTKEY("Bin Code","Location Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:300` — `WhseEntry.SETRANGE("Bin Code",Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:301` — `WhseEntry.SETRANGE("Location Code","Location Code");`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:302` — `WhseEntry.CALCSUMS(Cubage,Weight);`
+
+---
+
+### Table 7354.CalcPutAwayOnWhseActivity
+
+- Depth: 3
+- Call path: Codeunit 7302.CheckWhseJnlLine → Table 7302.CheckIncreaseBinContent → Table 7354.CalcCubageAndWeight → Table 7354.CalcPutAwayOnWhseActivity
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 8
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5767 | READ | 8 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:311` — `WhseActivLine.SETCURRENTKEY("Bin Code","Location Code","Action Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:312` — `WhseActivLine.SETRANGE("Bin Code",Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:313` — `WhseActivLine.SETRANGE("Location Code","Location Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:314` — `WhseActivLine.SETRANGE("Action Type",WhseActivLine."Action Type"::Place);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:315` — `WhseActivLine.CALCSUMS(Cubage,Weight);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:319` — `WhseActivLine.SETRANGE("Action Type",WhseActivLine."Action Type"::Take);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:320` — `WhseActivLine.SETFILTER("Breakbulk No.",'<>0');`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:321` — `WhseActivLine.CALCSUMS(Cubage,Weight);`
+
+---
+
+### Table 7354.CalcPutAwayOnWhseIntPick
+
+- Depth: 3
+- Call path: Codeunit 7302.CheckWhseJnlLine → Table 7302.CheckIncreaseBinContent → Table 7354.CalcCubageAndWeight → Table 7354.CalcPutAwayOnWhseIntPick
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 7334 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:366` — `WhseIntPickLine.SETCURRENTKEY("To Bin Code","Location Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:367` — `WhseIntPickLine.SETRANGE("To Bin Code",Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:368` — `WhseIntPickLine.SETRANGE("Location Code","Location Code");`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:369` — `WhseIntPickLine.CALCSUMS(Cubage,Weight);`
+
+---
+
+### Table 7354.CalcPutAwayOnWhseJnl
+
+- Depth: 3
+- Call path: Codeunit 7302.CheckWhseJnlLine → Table 7302.CheckIncreaseBinContent → Table 7354.CalcCubageAndWeight → Table 7354.CalcPutAwayOnWhseJnl
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 7311 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:330` — `WhseJnlLine.SETCURRENTKEY("To Bin Code","Location Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:331` — `WhseJnlLine.SETRANGE("To Bin Code",Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:332` — `WhseJnlLine.SETRANGE("Location Code","Location Code");`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:333` — `WhseJnlLine.CALCSUMS(Cubage,Weight);`
+
+---
+
+### Table 7354.CalcPutAwayOnWhseRcpt
+
+- Depth: 3
+- Call path: Codeunit 7302.CheckWhseJnlLine → Table 7302.CheckIncreaseBinContent → Table 7354.CalcCubageAndWeight → Table 7354.CalcPutAwayOnWhseRcpt
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 7317 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:342` — `WhseRcptLine.SETCURRENTKEY("Bin Code","Location Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:343` — `WhseRcptLine.SETRANGE("Bin Code",Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:344` — `WhseRcptLine.SETRANGE("Location Code","Location Code");`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:345` — `WhseRcptLine.CALCSUMS(Cubage,Weight);`
+
+---
+
+### Table 7354.CalcPutAwayOnWhseShpt
+
+- Depth: 3
+- Call path: Codeunit 7302.CheckWhseJnlLine → Table 7302.CheckIncreaseBinContent → Table 7354.CalcCubageAndWeight → Table 7354.CalcPutAwayOnWhseShpt
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 7321 | READ | 4 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:354` — `WhseShptLine.SETCURRENTKEY("Bin Code","Location Code");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:355` — `WhseShptLine.SETRANGE("Bin Code",Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:356` — `WhseShptLine.SETRANGE("Location Code","Location Code");`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table7354.txt:357` — `WhseShptLine.CALCSUMS(Cubage,Weight);`
 
 ---
 
@@ -4922,6 +5115,22 @@ IF condition: Location.Code <> LocationCode
   - Location -> Table 14 (Location).Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Location.Code, LocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 7302.SetFilterOnUnitOfMeasure
+
+IF condition: Location.GET("Location Code")
+- Source: Table7302.txt:957
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Location."Directed Put-away and Pick"
+- Source: Table7302.txt:958
+- Table field references:
+  - Location -> Table 14 (Location).Directed Put-away and Pick [Field 5733, Boolean]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Location.GET("Location Code")) = True
+    - Unresolved incoming values: Location."Directed Put-away and Pick"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

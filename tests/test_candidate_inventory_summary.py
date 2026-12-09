@@ -197,6 +197,36 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert (output_dir / "candidate_inventory_summary.md").is_file()
     assert (output_dir / "candidate_inventory_summary.json").is_file()
 
+    warm = build_inventory_summary(
+        global_dir, manifest_path, tmp_path / "candidate-results", output_dir
+    )
+    assert warm == summary
+    _write_candidate_zip(results_dir / "Page_1" / "Page_1.zip", "Page 1", {
+        "status": "generated", "analysis_kind": "object_structure",
+        "evidence_class": "updated", "procedure_count": 0,
+    })
+    incremental = build_inventory_summary(
+        global_dir, manifest_path, tmp_path / "candidate-results", output_dir
+    )
+    (output_dir / "candidate_summary_cache.json").unlink()
+    fresh = build_inventory_summary(
+        global_dir, manifest_path, tmp_path / "candidate-results", output_dir
+    )
+    assert incremental == fresh
+    assert incremental["evidence_class_counts"]["updated"] == 1
+
+    for cid, record in manifest["candidates"].items():
+        zip_path = next(results_dir.rglob(cid.replace(" ", "_") + ".zip"))
+        record["zip_sha256"] = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+        zip_path.unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    without_zips = build_inventory_summary(
+        global_dir, manifest_path, results_dir, output_dir
+    )
+    assert without_zips == fresh
+
+
+
 
 def test_build_inventory_summary_reuses_verified_summary_when_candidate_zips_are_gone(tmp_path: Path):
     global_dir = tmp_path / "global-analysis"

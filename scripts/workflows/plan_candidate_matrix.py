@@ -6,7 +6,28 @@ import re
 import subprocess
 from pathlib import Path
 
-from inventory_utils import compute_analysis_fingerprint, slug
+from inventory_utils import (
+    compute_legacy_analysis_fingerprint,
+    compute_candidate_semantic_fingerprint,
+    candidate_policy_requires_extension,
+    slug,
+)
+
+
+def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
+    """Fill available worker slots first, then balance bounded matrix jobs."""
+    count = len(pending)
+    if not count:
+        return []
+    shard_count = max(min(count, parallel_workers), (count + max_per_shard - 1) // max_per_shard)
+    base, extra = divmod(count, shard_count)
+    groups = []
+    start = 0
+    for index in range(shard_count):
+        size = base + (index < extra)
+        groups.append(pending[start:start + size])
+        start += size
+    return groups
 
 
 def main() -> None:
@@ -51,7 +72,8 @@ def main() -> None:
         raise SystemExit("Global Analysis manifest has no source_commit_sha")
     subprocess.run(["git", "cat-file", "-e", f"{source_sha}^{{commit}}"], check=True)
 
-    analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
+    analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
+    semantic_fingerprint = compute_candidate_semantic_fingerprint()
 
     state_path = Path("reports/datascrip/business_process/candidate_manifest.json")
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
@@ -64,7 +86,7 @@ def main() -> None:
     requested_ids = []
     if requested_raw:
         requested_ids = list(
-            dict.fromkeys(item for item in re.split(r"[,;\s]+", requested_raw) if item)
+            dict.fromkeys(item.strip() for item in re.split(r"[,;\n]+", requested_raw) if item.strip())
         )
         catalog_by_id = {str(item["object"]): i for i, item in enumerate(candidates)}
         unknown = [item for item in requested_ids if item not in catalog_by_id]
@@ -87,9 +109,21 @@ def main() -> None:
         if validated_ids_path.exists()
         else set()
     )
+    validated_index_path = Path("validated_candidate_artifacts.json")
+    validated_index = (
+        json.loads(validated_index_path.read_text())
+        if validated_index_path.exists() else {}
+    )
+    requested_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
+    if requested_depth < 0:
+        raise SystemExit("CANDIDATE_MAX_DEPTH must be non-negative")
+    requested_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
+    if requested_nodes < 1:
+        raise SystemExit("CANDIDATE_MAX_NODES must be positive")
 
     pending = []
     artifact_skipped = 0
+    depth_extensions = 0
     for index, candidate in selected:
         candidate_id = str(candidate["object"])
         candidate_key = slug(candidate_id)
@@ -104,16 +138,63 @@ def main() -> None:
             and (report.is_file() or legacy_report.is_file())
         )
         artifact_name = f"candidate-result-{candidate_key}"
-        if candidate_id in validated_artifact_ids and not retry:
+        validated = validated_index.get(candidate_id, {})
+        prior_policy = validated.get("run_policy") or {}
+        prior_depth = prior_policy.get("requested_max_depth")
+        prior_nodes = prior_policy.get("max_nodes")
+        if validated.get("legacy_completed_only") is True:
+            # The pinned legacy fingerprint contract hard-coded depth 2 and 500 nodes;
+            # legacy artifacts have no resumable frontier.
+            prior_depth = 2 if prior_depth is None else prior_depth
+            prior_nodes = 500 if prior_nodes is None else prior_nodes
+        has_checkpoint = (
+            validated.get("checkpoint_schema_version") == 1
+            and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"
+            and validated.get("semantic_fingerprint") == semantic_fingerprint
+            and isinstance(validated.get("completed_depth"), int)
+            and isinstance(validated.get("visited_node_count"), int)
+        )
+        needs_depth_extension = (
+            candidate_id in validated_artifact_ids
+            and candidate_policy_requires_extension(
+                prior_policy,
+                requested_depth=requested_depth,
+                requested_nodes=requested_nodes,
+                legacy_completed_only=validated.get("legacy_completed_only") is True,
+                prior_truncated=validated.get("trace_truncated"),
+            )
+        )
+        if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
             artifact_skipped += 1
             print(
-                f"Skipping {candidate_id}: validated artifact {artifact_name} matches the current "
-                "Global Analysis fingerprint; it will be included in aggregation"
+                f"Skipping {candidate_id}: validated artifact {artifact_name} already covers "
+                f"requested depth {requested_depth}"
             )
             continue
-        if reusable and not retry:
+        if needs_depth_extension:
+            depth_extensions += 1
+            resume_checkpoint = bool(
+                has_checkpoint
+                and requested_nodes > int(validated.get("visited_node_count", 0))
+            )
+            print(
+                f"Scheduling trace extension for {candidate_id}: prior_depth={prior_depth}; "
+                f"requested_depth={requested_depth}; prior_nodes={prior_nodes}; "
+                f"requested_nodes={requested_nodes}; resume_checkpoint={resume_checkpoint}"
+            )
+            pending.append({
+                "index": index,
+                "candidate_id": candidate_id,
+                "resume_checkpoint": resume_checkpoint,
+            })
             continue
-        pending.append({"index": index, "candidate_id": candidate_id})
+        # Registry reports alone do not establish depth coverage or checkpoint integrity.
+        # Without a validated artifact, schedule a fresh trace.
+        pending.append({
+            "index": index,
+            "candidate_id": candidate_id,
+            "resume_checkpoint": False,
+        })
 
     if not pending:
         print(
@@ -132,7 +213,8 @@ def main() -> None:
             "max_candidate_per_shard cannot exceed 25; each worker uploads at most 50 candidate artifacts (ZIP and manifest)."
         )
 
-    shard_count = (len(pending) + shard_size - 1) // shard_size
+    groups = balanced_candidate_groups(pending, shard_size)
+    shard_count = len(groups)
     if shard_count > 256:
         raise SystemExit(
             f"max_candidate_per_shard={shard_size} creates {shard_count} shards; "
@@ -140,8 +222,7 @@ def main() -> None:
         )
 
     shards = []
-    for shard, start in enumerate(range(0, len(pending), shard_size)):
-        group = pending[start : start + shard_size]
+    for shard, group in enumerate(groups):
         shards.append(
             {
                 "shard": shard,
@@ -152,10 +233,18 @@ def main() -> None:
 
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
+        out.write(
+            "pending_candidate_ids="
+            + json.dumps([item["candidate_id"] for item in pending], separators=(",", ":"))
+            + "\n"
+        )
         out.write("source_sha=" + source_sha + "\n")
         out.write("candidate_count=" + str(len(candidates)) + "\n")
         out.write("pending_count=" + str(len(pending)) + "\n")
         out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
+        out.write("semantic_fingerprint=" + semantic_fingerprint + "\n")
+        out.write("max_depth=" + str(requested_depth) + "\n")
+        out.write("max_nodes=" + str(requested_nodes) + "\n")
 
     print(f"Candidate catalog: {len(candidates)}")
     print(
@@ -166,7 +255,11 @@ def main() -> None:
     print(f"Maximum candidates per shard: {shard_size}")
     print(f"Shard count: {shard_count}")
     print(f"Source commit: {source_sha}")
-    print(f"Analysis fingerprint: {analysis_fingerprint}")
+    print(f"Legacy-compatible analysis fingerprint: {analysis_fingerprint}")
+    print(f"Candidate semantic fingerprint: {semantic_fingerprint}")
+    print(f"Requested maximum depth: {requested_depth}")
+    print(f"Depth extensions scheduled: {depth_extensions}")
+    print(f"Requested cumulative node budget: {requested_nodes}")
 
 
 if __name__ == "__main__":

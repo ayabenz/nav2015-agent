@@ -6,35 +6,35 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 50100`
-- Maximum call depth: `2`
-- Procedures discovered: `130`
-- CALL edges: `150`
-- Procedures with condition analysis: `130`
-- Table metadata loaded: `87`
+- Maximum call depth: `5`
+- Procedures discovered: `144`
+- CALL edges: `164`
+- Procedures with condition analysis: `144`
+- Table metadata loaded: `136`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 130 |
-| Call edges | 150 |
-| Tables referenced | 119 |
+| Procedures | 144 |
+| Call edges | 164 |
+| Tables referenced | 121 |
 | Unresolved call targets | 0 |
-| Table usage READ | 646 |
+| Table usage READ | 660 |
 | Table usage REF | 73 |
-| Table usage RELATION | 120 |
+| Table usage RELATION | 124 |
 | Table usage SOURCE | 1 |
-| Table usage VAR | 244 |
-| Table usage WRITE | 43 |
+| Table usage VAR | 251 |
+| Table usage WRITE | 46 |
 | Source effect commit | 8 |
-| Source effect error | 46 |
-| Source effect exit | 123 |
-| Source effect message | 4 |
-| Source effect record_filter | 302 |
-| Source effect record_lookup | 83 |
-| Source effect record_validation | 133 |
-| Source effect record_write | 36 |
+| Source effect error | 56 |
+| Source effect exit | 135 |
+| Source effect message | 5 |
+| Source effect record_filter | 313 |
+| Source effect record_lookup | 90 |
+| Source effect record_validation | 136 |
+| Source effect record_write | 39 |
 
 ## 3. Procedure call paths
 
@@ -3852,6 +3852,363 @@
 
 ---
 
+### Codeunit 396.GetNextNo3
+
+- Depth: 3
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 16
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 308 | READ | 1 |
+| Table 309 | READ | 3 |
+| Table 309 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:247` — `NoSeries.GET(NoSeriesCode);`
+- **exit** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:251` — `EXIT('');`
+- **record_filter** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:252` — `NoSeriesLine.SETRANGE("Starting Date");`
+- **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NOT NoSeriesLine.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:254-256` — `ERROR(
+              Text004,
+              NoSeriesCode,SeriesDate);`
+- **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:257-259` — `ERROR(
+            Text005,
+            NoSeriesCode);`
+- **exit** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:266` — `EXIT('');`
+- **error** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:267-269` — `ERROR(
+          Text006,
+          NoSeries.Code,NoSeriesLine."Last Date Used");`
+- **exit** — IF (NoSeriesLine."Last No. Used" = '') THEN → IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:274` — `EXIT('');`
+- **record_validation** — IF (NoSeriesLine."Last No. Used" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:275` — `NoSeriesLine.TESTFIELD("Starting No.");`
+- **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:286` — `EXIT('');`
+- **error** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:287-289` — `ERROR(
+          Text007,
+          NoSeriesLine."Ending No.",NoSeriesCode);`
+- **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Warning No." <> '') AND
+         (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
+         (NoSeriesCode <> WarningNoSeriesCode) AND
+         (TryNoSeriesCode = '')) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:298` — `EXIT('');`
+- **message** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Warning No." <> '') AND
+         (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
+         (NoSeriesCode <> WarningNoSeriesCode) AND
+         (TryNoSeriesCode = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:300-302` — `MESSAGE(
+          Text007,
+          NoSeriesLine."Ending No.",NoSeriesCode);`
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:304` — `NoSeriesLine.VALIDATE(Open);`
+- **record_write** — IF (ModifySeries) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:307` — `NoSeriesLine.MODIFY`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:310` — `EXIT(NoSeriesLine."Last No. Used");`
+
+---
+
+### Codeunit 408.GetGLSetup
+
+- Depth: 3
+- Call path: Codeunit 50100.PostingItemJournal → Codeunit 408.ValidateShortcutDimValues → Codeunit 408.ValidateDimValueCode → Codeunit 408.GetGLSetup
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotGLSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:245` — `GLSetup.GET;`
+
+---
+
+### Codeunit 5700.GetPurchasesFilter2
+
+- Depth: 3
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 5700.GetPurchasesFilter → Codeunit 5700.GetPurchasesFilter2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 79 | READ | 1 |
+| Table 91 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotPurchUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:69` — `CompanyInfo.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:77` — `EXIT(PurchUserRespCenter);`
+
+---
+
+### Codeunit 5700.GetSalesFilter2
+
+- Depth: 3
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 5700.GetSalesFilter → Codeunit 5700.GetSalesFilter2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 79 | READ | 1 |
+| Table 91 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotSalesUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:55` — `CompanyInfo.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:63` — `EXIT(SalesUserRespCenter);`
+
+---
+
+### Codeunit 5700.GetServiceFilter
+
+- Depth: 3
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 5700.GetLocation → Codeunit 5700.GetServiceFilter
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:49` — `EXIT(GetServiceFilter2(USERID));`
+
+---
+
+### Codeunit 9520.CheckValidEmailAddresses
+
+- Depth: 3
+- Call path: Codeunit 50100.SendEmail → Codeunit 400.CreateMessage → Codeunit 400.CheckValidEmailAddresses → Codeunit 9520.CheckValidEmailAddresses
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — IF (Recipients = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:112` — `ERROR(InvalidEmailAddressErr,Recipients);`
+
+---
+
+### Table 480.GetDimensionSetID
+
+- Depth: 3
+- Call path: Codeunit 50100.PostingItemJournal → Codeunit 408.ValidateShortcutDimValues → Codeunit 408.GetDimensionSetID → Table 480.GetDimensionSetID
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 10
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 6 |
+| Table 481 | READ | 3 |
+| Table 481 | WRITE | 2 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF (DimSetEntry."Dimension Set ID" > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:90` — `DimSetEntry.SETRANGE("Dimension Set ID",DimSetEntry."Dimension Set ID");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:92` — `DimSetEntry.SETCURRENTKEY("Dimension Value ID");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:93` — `DimSetEntry.SETFILTER("Dimension Code",'<>%1','');`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:94` — `DimSetEntry.SETFILTER("Dimension Value Code",'<>%1','');`
+- **exit** — IF (NOT DimSetEntry.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:97` — `EXIT(0);`
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:101-102` — `REPEAT
+        DimSetEntry.TESTFIELD("Dimension Value ID");`
+- **record_lookup** — IF (NOT Found) THEN → IF (NOT DimSetTreeNode.INSERT(TRUE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:114` — `DimSetTreeNode.GET(DimSetTreeNode."Parent Dimension Set ID",DimSetTreeNode."Dimension Value ID");`
+- **record_lookup** — IF (NOT DimSetTreeNode."In Use") THEN → IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:120` — `DimSetTreeNode.GET(DimSetTreeNode."Parent Dimension Set ID",DimSetTreeNode."Dimension Value ID");`
+- **record_write** — IF (NOT DimSetTreeNode."In Use") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:123` — `DimSetTreeNode.MODIFY;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:129` — `EXIT(DimSetTreeNode."Dimension Set ID");`
+
+---
+
+### Codeunit 396.IncrementNoText
+
+- Depth: 4
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.IncrementNoText
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 396.SetNoSeriesLineFilter
+
+- Depth: 4
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.SetNoSeriesLineFilter
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 309 | READ | 6 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:343` — `NoSeriesLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:344` — `NoSeriesLine.SETCURRENTKEY("Series Code","Starting Date");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:345` — `NoSeriesLine.SETRANGE("Series Code",NoSeriesCode);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:346` — `NoSeriesLine.SETRANGE("Starting Date",0D,StartDate);`
+- **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:348` — `NoSeriesLine.SETRANGE("Starting Date",NoSeriesLine."Starting Date");`
+- **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:349` — `NoSeriesLine.SETRANGE(Open,TRUE);`
+
+---
+
+### Codeunit 5700.GetServiceFilter2
+
+- Depth: 4
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 5700.GetLocation → Codeunit 5700.GetServiceFilter → Codeunit 5700.GetServiceFilter2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 79 | READ | 1 |
+| Table 91 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotServUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:83` — `CompanyInfo.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:91` — `EXIT(ServUserRespCenter);`
+
+---
+
+### Codeunit 9520.CheckValidEmailAddress
+
+- Depth: 4
+- Call path: Codeunit 50100.SendEmail → Codeunit 400.CreateMessage → Codeunit 400.CheckValidEmailAddresses → Codeunit 9520.CheckValidEmailAddresses → Codeunit 9520.CheckValidEmailAddress
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **error** — IF (EmailAddress = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:130` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+- **error** — IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:133` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+- **error** — IF (EmailAddress[i] = ' ') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:140` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+- **error** — IF (NoOfAtSigns <> 1) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:144` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+
+---
+
+### Table 480.InsertDimSetEntries
+
+- Depth: 4
+- Call path: Codeunit 50100.PostingItemJournal → Codeunit 408.ValidateShortcutDimValues → Codeunit 408.GetDimensionSetID → Table 480.GetDimensionSetID → Table 480.InsertDimSetEntries
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 2 |
+| Table 480 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:141` — `DimSetEntry2.INSERT;`
+
+---
+
+### Codeunit 396.GetIntegerPos
+
+- Depth: 5
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.IncrementNoText → Codeunit 396.GetIntegerPos
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 396.ReplaceNoText
+
+- Depth: 5
+- Call path: Codeunit 50100.PostingItemJournal → Table 83.SetUpNewLine → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.IncrementNoText → Codeunit 396.ReplaceNoText
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — IF (STRLEN(StartNo) + STRLEN(ZeroNo) + STRLEN(NewNo) + STRLEN(EndNo) > 20) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:445-447` — `ERROR(
+          Text010,
+          No);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 50100.Approved
@@ -7397,6 +7754,566 @@ IF condition: AccLocation <> ''
   - 21 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 396.GetNextNo3
+
+IF condition: SeriesDate = 0D
+- Source: Codeunit396.txt:241
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SeriesDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
+- Source: Codeunit396.txt:244
+- Table field references:
+  - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True
+    - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
+  - Incoming path 2: IF (SeriesDate = 0D) = False
+    - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries
+- Source: Codeunit396.txt:245
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
+    - Unresolved incoming values: ModifySeries
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT NoSeriesLine.FINDFIRST
+- Source: Codeunit396.txt:249
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:250
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT NoSeriesLine.ISEMPTY
+- Source: Codeunit396.txt:253
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")
+- Source: Codeunit396.txt:264
+- Table field references:
+  - NoSeries -> Table 308 (No. Series).Date Order [Field 5, Boolean]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last Date Used [Field 10, Date]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - 19 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:265
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 19 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine."Last No. Used" = ''
+- Source: Codeunit396.txt:272
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - Incoming path 2: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - Incoming path 3: IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
+- Source: Codeunit396.txt:273
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Starting No. [Field 4, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - Incoming path 2: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - Incoming path 3: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine."Increment-by No." <= 1
+- Source: Codeunit396.txt:278
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Increment-by No. [Field 7, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - Incoming path 2: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - Incoming path 3: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")
+- Source: Codeunit396.txt:282
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - Incoming path 2: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - Incoming path 3: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:285
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND          (NoSeriesCode <> WarningNoSeriesCode) AND          (TryNoSeriesCode = …
+- Source: Codeunit396.txt:291
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Warning No. [Field 6, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:297
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries
+- Source: Codeunit396.txt:306
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.GetGLSetup
+
+IF condition: NOT HasGotGLSetup
+- Source: Codeunit408.txt:244
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotGLSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5700.GetPurchasesFilter2
+
+IF condition: NOT HasGotPurchUserSetup
+- Source: Codeunit5700.txt:68
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotPurchUserSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
+- Source: Codeunit5700.txt:72
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotPurchUserSetup) = True
+    - Unresolved incoming values: UserCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup."Purchase Resp. Ctr. Filter" <> ''
+- Source: Codeunit5700.txt:73
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Purchase Resp. Ctr. Filter [Field 5701, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotPurchUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
+    - Unresolved incoming values: UserSetup."Purchase Resp. Ctr. Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5700.GetSalesFilter2
+
+IF condition: NOT HasGotSalesUserSetup
+- Source: Codeunit5700.txt:54
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotSalesUserSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
+- Source: Codeunit5700.txt:58
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True
+    - Unresolved incoming values: UserCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup."Sales Resp. Ctr. Filter" <> ''
+- Source: Codeunit5700.txt:59
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Sales Resp. Ctr. Filter [Field 5700, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
+    - Unresolved incoming values: UserSetup."Sales Resp. Ctr. Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 9520.CheckValidEmailAddresses
+
+IF condition: Recipients = ''
+- Source: Codeunit9520.txt:111
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Recipients
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 480.GetDimensionSetID
+
+IF condition: DimSetEntry."Dimension Set ID" > 0
+- Source: Table480.txt:89
+- Table field references:
+  - DimSetEntry -> Table 480 (Dimension Set Entry).Dimension Set ID [Field 1, Integer]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetEntry."Dimension Set ID"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetEntry.FINDSET
+- Source: Table480.txt:96
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True
+    - Unresolved incoming values: DimSetEntry.FINDSET
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False
+    - Unresolved incoming values: DimSetEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Found
+- Source: Table480.txt:103
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True
+    - Found := TRUE (source line 99)
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True
+    - Found := TRUE (source line 99)
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False
+    - Found := TRUE (source line 99)
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")
+- Source: Table480.txt:104
+- Table field references:
+  - DimSetTreeNode -> Table 481 (Dimension Set Tree Node).Dimension Set ID [Field 3, Integer]
+  - DimSetEntry -> Table 480 (Dimension Set Entry).Dimension Value ID [Field 4, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True
+    - DimSetTreeNode."Dimension Set ID" := 0 (source line 100)
+    - Unresolved incoming values: DimSetEntry."Dimension Value ID"
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True
+    - DimSetTreeNode."Dimension Set ID" := 0 (source line 100)
+    - Unresolved incoming values: DimSetEntry."Dimension Value ID"
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True
+    - DimSetTreeNode."Dimension Set ID" := 0 (source line 100)
+    - Unresolved incoming values: DimSetEntry."Dimension Value ID"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Found
+- Source: Table480.txt:108
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True
+    - Found := FALSE (source line 105)
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True
+    - Found := FALSE (source line 105)
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True
+    - Found := FALSE (source line 105)
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetTreeNode.INSERT(TRUE)
+- Source: Table480.txt:113
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetTreeNode."In Use"
+- Source: Table480.txt:117
+- Table field references:
+  - DimSetTreeNode -> Table 481 (Dimension Set Tree Node).In Use [Field 4, Boolean]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True
+    - DimSetTreeNode."In Use" := FALSE (source line 112)
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True
+    - DimSetTreeNode."In Use" := FALSE (source line 112)
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True
+    - DimSetTreeNode."In Use" := FALSE (source line 112)
+  - 33 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Found
+- Source: Table480.txt:118
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True -> IF (NOT DimSetTreeNode."In Use") = True
+    - Found := FALSE (source line 105)
+  - Incoming path 2: IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True -> IF (NOT DimSetTreeNode."In Use") = True
+    - Found := FALSE (source line 105)
+  - Incoming path 3: IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True -> IF (NOT DimSetTreeNode."In Use") = True
+    - Found := FALSE (source line 105)
+  - 33 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.SetNoSeriesLineFilter
+
+IF condition: StartDate = 0D
+- Source: Codeunit396.txt:341
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: StartDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine.FINDLAST
+- Source: Codeunit396.txt:347
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartDate = 0D) = True
+    - Unresolved incoming values: NoSeriesLine.FINDLAST
+  - Incoming path 2: IF (StartDate = 0D) = False
+    - Unresolved incoming values: NoSeriesLine.FINDLAST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5700.GetServiceFilter2
+
+IF condition: NOT HasGotServUserSetup
+- Source: Codeunit5700.txt:82
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotServUserSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
+- Source: Codeunit5700.txt:86
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotServUserSetup) = True
+    - Unresolved incoming values: UserCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup."Service Resp. Ctr. Filter" <> ''
+- Source: Codeunit5700.txt:87
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Service Resp. Ctr. Filter [Field 5900, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotServUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
+    - Unresolved incoming values: UserSetup."Service Resp. Ctr. Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 9520.CheckValidEmailAddress
+
+IF condition: EmailAddress = ''
+- Source: Codeunit9520.txt:129
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 127)
+      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 127
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')
+- Source: Codeunit9520.txt:132
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EmailAddress = '') = True
+    - Unresolved incoming values: EmailAddress
+  - Incoming path 2: IF (EmailAddress = '') = False
+    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 127)
+      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 127
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EmailAddress[i] = ' '
+- Source: Codeunit9520.txt:139
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True
+    - Unresolved incoming values: EmailAddress, i
+  - Incoming path 2: IF (EmailAddress = '') = False -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True
+    - Unresolved incoming values: EmailAddress, i
+  - Incoming path 3: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = False
+    - Unresolved incoming values: EmailAddress, i
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoOfAtSigns <> 1
+- Source: Codeunit9520.txt:143
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True -> IF (EmailAddress[i] = ' ') = True
+    - Unresolved incoming values: NoOfAtSigns
+  - Incoming path 2: IF (EmailAddress = '') = False -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True -> IF (EmailAddress[i] = ' ') = True
+    - Unresolved incoming values: NoOfAtSigns
+  - Incoming path 3: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = False -> IF (EmailAddress[i] = ' ') = True
+    - Unresolved incoming values: NoOfAtSigns
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 480.InsertDimSetEntries
+
+IF condition: DimSetEntry.FINDSET
+- Source: Table480.txt:137
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.GetIntegerPos
+
+IF condition: No <> ''
+- Source: Codeunit396.txt:468
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: No
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: IsDigit
+- Source: Codeunit396.txt:472
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (No <> '') = True
+    - Unresolved incoming values: IsDigit
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EndPos = 0
+- Source: Codeunit396.txt:473
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (No <> '') = True -> IF (IsDigit) = True
+    - Unresolved incoming values: EndPos
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.ReplaceNoText
+
+IF condition: StartPos > 1
+- Source: Codeunit396.txt:434
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: StartPos
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EndPos < STRLEN(No)
+- Source: Codeunit396.txt:436
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True
+    - Unresolved incoming values: EndPos, No
+  - Incoming path 2: IF (StartPos > 1) = False
+    - Unresolved incoming values: EndPos, No
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FixedLength > OldLength
+- Source: Codeunit396.txt:440
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True
+    - OldLength := EndPos - StartPos + 1 (source line 439)
+      - Upstream EndPos has no tracked assignment on this path
+      - Upstream StartPos has no tracked assignment on this path
+    - Unresolved incoming values: FixedLength
+  - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True
+    - OldLength := EndPos - StartPos + 1 (source line 439)
+      - Upstream EndPos has no tracked assignment on this path
+      - Upstream StartPos has no tracked assignment on this path
+    - Unresolved incoming values: FixedLength
+  - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False
+    - OldLength := EndPos - StartPos + 1 (source line 439)
+      - Upstream EndPos has no tracked assignment on this path
+      - Upstream StartPos has no tracked assignment on this path
+    - Unresolved incoming values: FixedLength
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OldLength > NewLength
+- Source: Codeunit396.txt:442
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True
+    - OldLength := FixedLength (source line 441)
+      - Upstream FixedLength has no tracked assignment on this path
+    - NewLength := STRLEN(NewNo) (source line 438)
+      - Upstream NewNo has no tracked assignment on this path
+  - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True
+    - OldLength := FixedLength (source line 441)
+      - Upstream FixedLength has no tracked assignment on this path
+    - NewLength := STRLEN(NewNo) (source line 438)
+      - Upstream NewNo has no tracked assignment on this path
+  - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False -> IF (FixedLength > OldLength) = True
+    - OldLength := FixedLength (source line 441)
+      - Upstream FixedLength has no tracked assignment on this path
+    - NewLength := STRLEN(NewNo) (source line 438)
+      - Upstream NewNo has no tracked assignment on this path
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: STRLEN(StartNo) + STRLEN(ZeroNo) + STRLEN(NewNo) + STRLEN(EndNo) > 20
+- Source: Codeunit396.txt:444
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
+      - Upstream OldLength has no tracked assignment on this path
+      - Upstream NewLength has no tracked assignment on this path
+    - Unresolved incoming values: StartNo, NewNo, EndNo
+  - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
+      - Upstream OldLength has no tracked assignment on this path
+      - Upstream NewLength has no tracked assignment on this path
+    - Unresolved incoming values: StartNo, NewNo, EndNo
+  - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
+      - Upstream OldLength has no tracked assignment on this path
+      - Upstream NewLength has no tracked assignment on this path
+    - Unresolved incoming values: StartNo, NewNo, EndNo
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -7421,13 +8338,14 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 313 — Inventory Setup | READ | 6 | 1 |
 | Table 32 — Item Ledger Entry | READ | 21 | 1 |
 | Table 337 — Reservation Entry | READ | 6 | 1 |
-| Table 349 — Dimension Value | READ | 6 | 1 |
+| Table 349 — Dimension Value | READ | 9 | 1 |
 | Table 351 — Dimension Value Combination | READ | 1 | 0 |
 | Table 352 — Default Dimension | READ | 26 | 1 |
 | Table 37 — Sales Line | READ | 6 | 1 |
 | Table 39 — Purchase Line | READ | 6 | 1 |
 | Table 409 — SMTP Mail Setup | READ | 5 | 1 |
-| Table 480 — Dimension Set Entry | READ | 44 | 1 |
+| Table 480 — Dimension Set Entry | READ | 52 | 1 |
+| Table 481 — Dimension Set Tree Node | READ | 3 | 0 |
 | Table 50013 — P2B Header | READ | 25 | 1 |
 | Table 50014 — P2B Line | READ | 73 | 1 |
 | Table 50017 — P2B Item | READ | 1 | 1 |
@@ -7520,8 +8438,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 285 — Transaction Specification | RELATION | 1 | 0 |
 | Table 308 — No. Series | RELATION | 2 | 1 |
 | Table 32 — Item Ledger Entry | RELATION | 1 | 0 |
-| Table 348 — Dimension | RELATION | 8 | 1 |
-| Table 349 — Dimension Value | RELATION | 8 | 1 |
+| Table 348 — Dimension | RELATION | 11 | 1 |
+| Table 349 — Dimension Value | RELATION | 9 | 1 |
 | Table 4 — Currency | RELATION | 1 | 0 |
 | Table 480 — Dimension Set Entry | RELATION | 2 | 0 |
 | Table 50036 — Ownership Journal Batch | RELATION | 1 | 1 |
@@ -7570,14 +8488,15 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 32 — Item Ledger Entry | VAR | 7 | 1 |
 | Table 337 — Reservation Entry | VAR | 2 | 1 |
 | Table 339 — Item Application Entry | VAR | 1 | 0 |
-| Table 349 — Dimension Value | VAR | 2 | 1 |
+| Table 349 — Dimension Value | VAR | 3 | 1 |
 | Table 351 — Dimension Value Combination | VAR | 1 | 0 |
 | Table 352 — Default Dimension | VAR | 2 | 1 |
 | Table 37 — Sales Line | VAR | 1 | 1 |
 | Table 377 — Object Translation | VAR | 1 | 0 |
 | Table 39 — Purchase Line | VAR | 1 | 1 |
 | Table 409 — SMTP Mail Setup | VAR | 6 | 1 |
-| Table 480 — Dimension Set Entry | VAR | 4 | 0 |
+| Table 480 — Dimension Set Entry | VAR | 8 | 0 |
+| Table 481 — Dimension Set Tree Node | VAR | 1 | 0 |
 | Table 50013 — P2B Header | VAR | 24 | 1 |
 | Table 50014 — P2B Line | VAR | 14 | 1 |
 | Table 50017 — P2B Item | VAR | 1 | 1 |
@@ -7618,6 +8537,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 901 — Assembly Line | VAR | 1 | 0 |
 | Table 91 — User Setup | VAR | 18 | 1 |
 | Table 914 — Posted Assemble-to-Order Link | VAR | 1 | 0 |
+| Table 9500 — Email Item | VAR | 1 | 0 |
 | Table 97 — Comment Line | VAR | 6 | 1 |
 | Table 98 — General Ledger Setup | VAR | 2 | 1 |
 | Table 99000754 — Work Center | VAR | 1 | 0 |
@@ -7626,7 +8546,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 309 — No. Series Line | WRITE | 3 | 1 |
 | Table 337 — Reservation Entry | WRITE | 4 | 1 |
 | Table 352 — Default Dimension | WRITE | 4 | 0 |
-| Table 480 — Dimension Set Entry | WRITE | 3 | 0 |
+| Table 480 — Dimension Set Entry | WRITE | 4 | 0 |
+| Table 481 — Dimension Set Tree Node | WRITE | 2 | 0 |
 | Table 50014 — P2B Line | WRITE | 1 | 1 |
 | Table 50037 — Ownership Transfer | WRITE | 3 | 1 |
 | Table 50054 — P2B Approval Log | WRITE | 3 | 1 |
@@ -7645,11 +8566,14 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 396.GetNextNo | CHANGED | Codeunit 396.GetNextNo3 | MODIFIED_STANDARD |
 | Codeunit 396.InitSeries | MODIFIED_STANDARD | Codeunit 396.FilterSeries | CHANGED |
 | Codeunit 396.InitSeries | MODIFIED_STANDARD | Codeunit 396.GetNextNo | CHANGED |
+| Codeunit 400.CheckValidEmailAddresses | MODIFIED_STANDARD | Codeunit 9520.CheckValidEmailAddresses | STANDARD_UNCHANGED |
 | Codeunit 400.CreateMessage | CHANGED | Codeunit 397.FormatTextForHtml | STANDARD_UNCHANGED |
 | Codeunit 400.CreateMessage | CHANGED | Codeunit 400.CheckValidEmailAddresses | MODIFIED_STANDARD |
 | Codeunit 400.Send | CHANGED | Codeunit 400.TrySend | MODIFIED_STANDARD |
+| Codeunit 408.GetDimensionSetID | MODIFIED_STANDARD | Table 480.GetDimensionSetID | STANDARD_UNCHANGED |
 | Codeunit 50100.CancelTransaction | CUSTOM | Page 124.GETRECORDCOUNT | ADDED |
 | Codeunit 50100.CancelTransaction | CUSTOM | Page 124.INSERTONLY | ADDED |
 | Codeunit 50100.PostingItemJournal | CUSTOM | Codeunit 408.ValidateShortcutDimValues | MODIFIED_STANDARD |

@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Report 50372`
-- Maximum call depth: `2`
-- Procedures discovered: `3`
-- CALL edges: `3`
-- Procedures with condition analysis: `3`
-- Table metadata loaded: `12`
+- Maximum call depth: `5`
+- Procedures discovered: `4`
+- CALL edges: `4`
+- Procedures with condition analysis: `4`
+- Table metadata loaded: `14`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 3 |
-| Call edges | 3 |
+| Procedures | 4 |
+| Call edges | 4 |
 | Tables referenced | 12 |
 | Unresolved call targets | 0 |
 | Table usage READ | 101 |
@@ -26,6 +26,7 @@
 | Table usage SOURCE | 2 |
 | Table usage VAR | 17 |
 | Table usage WRITE | 4 |
+| Source effect error | 1 |
 
 ## 3. Procedure call paths
 
@@ -59,6 +60,22 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 0
+
+---
+
+### Report 1401.AddToNoText
+
+- Depth: 3
+- Call path: Report 50372 → Report 1401.CheckNoTextInd → Report 1401.FormatNoTextCent → Report 1401.AddToNoText
+- Object origin: CHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — IF (NoTextIndex > ARRAYLEN(NoText)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Report1401.txt:1073` — `ERROR(Text029,AddText);`
 
 ---
 
@@ -238,11 +255,14 @@ IF condition: PrintExponent AND (Exponent > 1)
 - Source: Report1401.txt:1417
 - Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
   - Incoming path 1: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = True -> IF (Tens >= 2) = True -> IF (Ones > 0) = True
-    - Unresolved incoming values: PrintExponent, Exponent
+    - PrintExponent := TRUE (source line 1413)
+    - Unresolved incoming values: Exponent
   - Incoming path 2: IF (No < 1) = False -> IF (Hundreds > 0) = True -> IF (CurrencyCode ='') = False -> IF (Tens >= 2) = True -> IF (Ones > 0) = True
-    - Unresolved incoming values: PrintExponent, Exponent
+    - PrintExponent := TRUE (source line 1413)
+    - Unresolved incoming values: Exponent
   - Incoming path 3: IF (No < 1) = False -> IF (Hundreds > 0) = False -> IF (Tens >= 2) = True -> IF (Ones > 0) = True
-    - Unresolved incoming values: PrintExponent, Exponent
+    - PrintExponent := TRUE (source line 1413)
+    - Unresolved incoming values: Exponent
   - 9 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
@@ -260,6 +280,27 @@ IF condition: No <> 0
       - Depends on No assigned No - (Hundreds * 100 + Tens * 10 + Ones) * POWER(1000,Exponent - 1) at line 1419
       - Upstream Hundreds has no tracked assignment on this path
   - 22 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Report 1401.AddToNoText
+
+IF condition: NoTextIndex > ARRAYLEN(NoText)
+- Source: Report1401.txt:1072
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NoTextIndex, NoText
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SE = ' SE'
+- Source: Report1401.txt:1080
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NoTextIndex > ARRAYLEN(NoText)) = True
+    - SE := COPYSTR(NoText[NoTextIndex],(STRLEN(NoText[NoTextIndex])) - 2,3) (source line 1079)
+      - Upstream NoText has no tracked assignment on this path
+      - Upstream NoTextIndex has no tracked assignment on this path
+  - Incoming path 2: IF (NoTextIndex > ARRAYLEN(NoText)) = False
+    - SE := COPYSTR(NoText[NoTextIndex],(STRLEN(NoText[NoTextIndex])) - 2,3) (source line 1079)
+      - Upstream NoText has no tracked assignment on this path
+      - Upstream NoTextIndex has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 
@@ -302,7 +343,11 @@ No unresolved object-level CALL targets were reported.
 
 ## 7. Custom/standard NAV boundaries
 
-No cross-origin procedure CALL transitions were found in the traced subgraph.
+| Caller | Origin | Callee | Origin |
+|---|---|---|---|
+| Report 1401.FormatNoTextCent | ADDED | Report 1401.AddToNoText | CHANGED |
+
+These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 
 ## 8. Evidence limitations
 

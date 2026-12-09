@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Page 22`
-- Maximum call depth: `2`
-- Procedures discovered: `9`
-- CALL edges: `7`
-- Procedures with condition analysis: `9`
-- Table metadata loaded: `76`
+- Maximum call depth: `5`
+- Procedures discovered: `10`
+- CALL edges: `8`
+- Procedures with condition analysis: `10`
+- Table metadata loaded: `95`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 9 |
-| Call edges | 7 |
+| Procedures | 10 |
+| Call edges | 8 |
 | Tables referenced | 95 |
 | Unresolved call targets | 0 |
 | Table usage READ | 499 |
@@ -26,7 +26,7 @@
 | Table usage SOURCE | 2 |
 | Table usage VAR | 239 |
 | Table usage WRITE | 42 |
-| Source effect exit | 3 |
+| Source effect exit | 4 |
 | Source effect object_run | 1 |
 | Source effect record_filter | 11 |
 | Source effect record_lookup | 4 |
@@ -216,6 +216,22 @@
   - Evidence: `Page542.txt:301` — `DefaultDim.SETRANGE("No.",No);`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Page542.txt:305` — `TempDefaultDim2.INSERT;`
+
+---
+
+### Codeunit 46.AddQuotes
+
+- Depth: 3
+- Call path: Page 22.GetSelectionFilter → Codeunit 46.GetSelectionFilterForCustomer → Codeunit 46.GetSelectionFilter → Codeunit 46.AddQuotes
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:73` — `EXIT('''' + inString + '''');`
 
 ---
 

@@ -6,26 +6,26 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 50104`
-- Maximum call depth: `2`
-- Procedures discovered: `22`
-- CALL edges: `35`
-- Procedures with condition analysis: `22`
-- Table metadata loaded: `13`
+- Maximum call depth: `5`
+- Procedures discovered: `24`
+- CALL edges: `37`
+- Procedures with condition analysis: `24`
+- Table metadata loaded: `14`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 22 |
-| Call edges | 35 |
-| Tables referenced | 12 |
+| Procedures | 24 |
+| Call edges | 37 |
+| Tables referenced | 13 |
 | Unresolved call targets | 0 |
 | Table usage READ | 67 |
 | Table usage SOURCE | 1 |
-| Table usage VAR | 29 |
+| Table usage VAR | 30 |
 | Table usage WRITE | 8 |
-| Source effect error | 7 |
+| Source effect error | 12 |
 | Source effect exit | 10 |
 | Source effect message | 4 |
 | Source effect record_filter | 30 |
@@ -583,6 +583,44 @@
 
 ---
 
+### Codeunit 9520.CheckValidEmailAddresses
+
+- Depth: 3
+- Call path: Codeunit 50104.KirimEmail → Codeunit 400.AddBCC → Codeunit 400.CheckValidEmailAddresses → Codeunit 9520.CheckValidEmailAddresses
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — IF (Recipients = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:112` — `ERROR(InvalidEmailAddressErr,Recipients);`
+
+---
+
+### Codeunit 9520.CheckValidEmailAddress
+
+- Depth: 4
+- Call path: Codeunit 50104.KirimEmail → Codeunit 400.AddBCC → Codeunit 400.CheckValidEmailAddresses → Codeunit 9520.CheckValidEmailAddresses → Codeunit 9520.CheckValidEmailAddress
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **error** — IF (EmailAddress = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:130` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+- **error** — IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:133` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+- **error** — IF (EmailAddress[i] = ' ') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:140` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+- **error** — IF (NoOfAtSigns <> 1) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9520.txt:144` — `ERROR(InvalidEmailAddressErr,EmailAddress);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 50104.ApprovePengganti
@@ -788,6 +826,57 @@ IF condition: Text <> ''
     - Unresolved incoming values: Text
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 9520.CheckValidEmailAddresses
+
+IF condition: Recipients = ''
+- Source: Codeunit9520.txt:111
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Recipients
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 9520.CheckValidEmailAddress
+
+IF condition: EmailAddress = ''
+- Source: Codeunit9520.txt:129
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 127)
+      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 127
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')
+- Source: Codeunit9520.txt:132
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EmailAddress = '') = True
+    - Unresolved incoming values: EmailAddress
+  - Incoming path 2: IF (EmailAddress = '') = False
+    - EmailAddress := DELCHR(EmailAddress,'<>') (source line 127)
+      - Depends on EmailAddress assigned DELCHR(EmailAddress,'<>') at line 127
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EmailAddress[i] = ' '
+- Source: Codeunit9520.txt:139
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True
+    - Unresolved incoming values: EmailAddress, i
+  - Incoming path 2: IF (EmailAddress = '') = False -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True
+    - Unresolved incoming values: EmailAddress, i
+  - Incoming path 3: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = False
+    - Unresolved incoming values: EmailAddress, i
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoOfAtSigns <> 1
+- Source: Codeunit9520.txt:143
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True -> IF (EmailAddress[i] = ' ') = True
+    - Unresolved incoming values: NoOfAtSigns
+  - Incoming path 2: IF (EmailAddress = '') = False -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = True -> IF (EmailAddress[i] = ' ') = True
+    - Unresolved incoming values: NoOfAtSigns
+  - Incoming path 3: IF (EmailAddress = '') = True -> IF ((EmailAddress[1] = '@') OR (EmailAddress[STRLEN(EmailAddress)] = '@')) = False -> IF (EmailAddress[i] = ' ') = True
+    - Unresolved incoming values: NoOfAtSigns
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -820,6 +909,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5100 — Communication Method | VAR | 3 | 0 |
 | Table 9 — Country/Region | VAR | 1 | 1 |
 | Table 91 — User Setup | VAR | 4 | 1 |
+| Table 9500 — Email Item | VAR | 1 | 0 |
 | Table 38 — Purchase Header | WRITE | 4 | 1 |
 | Table 43 — Purch. Comment Line | WRITE | 3 | 1 |
 | Table 5100 — Communication Method | WRITE | 1 | 0 |
@@ -832,6 +922,7 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 400.CheckValidEmailAddresses | MODIFIED_STANDARD | Codeunit 9520.CheckValidEmailAddresses | STANDARD_UNCHANGED |
 | Codeunit 400.CreateMessage | CHANGED | Codeunit 397.FormatTextForHtml | STANDARD_UNCHANGED |
 | Codeunit 400.CreateMessage | CHANGED | Codeunit 400.CheckValidEmailAddresses | MODIFIED_STANDARD |
 | Codeunit 400.Send | CHANGED | Codeunit 400.TrySend | MODIFIED_STANDARD |

@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Report 50053`
-- Maximum call depth: `2`
-- Procedures discovered: `3`
-- CALL edges: `4`
-- Procedures with condition analysis: `3`
-- Table metadata loaded: `35`
+- Maximum call depth: `5`
+- Procedures discovered: `5`
+- CALL edges: `7`
+- Procedures with condition analysis: `5`
+- Table metadata loaded: `36`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 3 |
-| Call edges | 4 |
+| Procedures | 5 |
+| Call edges | 7 |
 | Tables referenced | 35 |
 | Unresolved call targets | 0 |
 | Table usage READ | 7 |
@@ -74,6 +74,28 @@
 
 ---
 
+### Codeunit 365.Company
+
+- Depth: 3
+- Call path: Report 50053 → Codeunit 365.Customer → Codeunit 365.FormatAddr → Codeunit 365.Company
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 365.GeneratePostCodeCity
+
+- Depth: 3
+- Call path: Report 50053 → Codeunit 365.Customer → Codeunit 365.FormatAddr → Codeunit 365.GeneratePostCodeCity
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 365.FormatAddr
@@ -103,6 +125,57 @@ IF condition: ContLineNo < PostCodeCityLineNo
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (CountryCode = '') = False -> CASE Country."Contact Address Format" unmatched -> CASE Country."Address Format" IN (Country."Address Format"::"Blank Line+Post Code+City")
     - Unresolved incoming values: ContLineNo, PostCodeCityLineNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 365.GeneratePostCodeCity
+
+CASE condition: Country."Address Format"
+- Source: Codeunit365.txt:143
+- Table field references:
+  - Country -> Table 9 (Country/Region).Address Format [Field 8, Option]
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:146
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"Post Code+City")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (County <> '') AND (PostCode <> '')
+- Source: Codeunit365.txt:154
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code")
+    - Unresolved incoming values: County, PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode = ''
+- Source: Codeunit365.txt:159
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code") -> IF ((County <> '') AND (PostCode <> '')) = False
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (County = '') AND (PostCode <> '')
+- Source: Codeunit365.txt:163
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code") -> IF ((County <> '') AND (PostCode <> '')) = False -> IF (PostCode = '') = False
+    - Unresolved incoming values: County, PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:168
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+Post Code")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:176
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"Blank Line+Post Code+City")
+    - Unresolved incoming values: PostCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 
@@ -161,7 +234,10 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 365.Company | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 | Codeunit 365.Customer | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
+| Codeunit 365.FormatAddr | CHANGED | Codeunit 365.Company | MODIFIED_STANDARD |
+| Codeunit 365.FormatAddr | CHANGED | Codeunit 365.GeneratePostCodeCity | MODIFIED_STANDARD |
 | Codeunit 365.Vendor | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 
 These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.

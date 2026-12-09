@@ -6,11 +6,11 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 5707`
-- Maximum call depth: `2`
+- Maximum call depth: `5`
 - Procedures discovered: `3`
 - CALL edges: `3`
 - Procedures with condition analysis: `3`
-- Table metadata loaded: `6`
+- Table metadata loaded: `28`
 - Traversal truncated: `False`
 
 ## 2. Process summary

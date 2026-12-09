@@ -6,30 +6,30 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 7301`
-- Maximum call depth: `2`
-- Procedures discovered: `25`
-- CALL edges: `36`
-- Procedures with condition analysis: `25`
-- Table metadata loaded: `70`
+- Maximum call depth: `5`
+- Procedures discovered: `29`
+- CALL edges: `40`
+- Procedures with condition analysis: `29`
+- Table metadata loaded: `91`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 25 |
-| Call edges | 36 |
-| Tables referenced | 84 |
+| Procedures | 29 |
+| Call edges | 40 |
+| Tables referenced | 90 |
 | Unresolved call targets | 0 |
-| Table usage READ | 723 |
-| Table usage REF | 159 |
+| Table usage READ | 825 |
+| Table usage REF | 179 |
 | Table usage SOURCE | 1 |
-| Table usage VAR | 333 |
-| Table usage WRITE | 49 |
+| Table usage VAR | 419 |
+| Table usage WRITE | 57 |
 | Source effect error | 3 |
-| Source effect exit | 17 |
+| Source effect exit | 21 |
 | Source effect record_calculation | 5 |
-| Source effect record_filter | 41 |
+| Source effect record_filter | 50 |
 | Source effect record_lookup | 12 |
 | Source effect record_validation | 1 |
 | Source effect record_write | 10 |
@@ -680,6 +680,101 @@
 
 - **record_lookup** — IF (LocationCode = '') ELSE → IF (Location.Code <> LocationCode) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
   - Evidence: `Codeunit7302.txt:1028` — `Location.GET(LocationCode);`
+
+---
+
+### Codeunit 6500.GetLotSNDataSet
+
+- Depth: 3
+- Call path: Codeunit 7301.InsertWhseEntry → Codeunit 6500.GetWhseExpirationDate → Codeunit 6500.ExistingExpirationDate → Codeunit 6500.GetLotSNDataSet
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 11
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 32 | READ | 11 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2342` — `ItemLedgEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2343` — `ItemLedgEntry.SETCURRENTKEY("Item No.",Open,"Variant Code",Positive,"Lot No.","Serial No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2345` — `ItemLedgEntry.SETRANGE("Item No.",ItemNo);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2346` — `ItemLedgEntry.SETRANGE(Open,TRUE);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2347` — `ItemLedgEntry.SETRANGE("Variant Code",Variant);`
+- **record_filter** — IF (LotNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2349` — `ItemLedgEntry.SETRANGE("Lot No.",LotNo)`
+- **record_filter** — IF (LotNo <> '') ELSE → IF (SerialNo <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2352` — `ItemLedgEntry.SETRANGE("Serial No.",SerialNo);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2353` — `ItemLedgEntry.SETRANGE(Positive,TRUE);`
+- **exit** — IF (NOT ItemLedgEntry.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2356` — `EXIT(ItemLedgEntry.FINDLAST);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2358` — `ItemLedgEntry.SETRANGE(Open);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:2359` — `EXIT(ItemLedgEntry.FINDLAST);`
+
+---
+
+### Codeunit 6520.SpecificTracking
+
+- Depth: 3
+- Call path: Codeunit 7301.InsertWhseEntry → Codeunit 6500.GetWhseExpirationDate → Codeunit 6500.ExistingExpirationDate → Codeunit 6520.SpecificTracking
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (((SerialNo <> '') AND ItemTrackingCode."SN Specific Tracking") OR
+         ((LotNo <> '') AND ItemTrackingCode."Lot Specific Tracking")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6520.txt:815` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6520.txt:817` — `EXIT(FALSE);`
+
+---
+
+### Codeunit 6520.GetItemTrackingCode
+
+- Depth: 4
+- Call path: Codeunit 7301.InsertWhseEntry → Codeunit 6500.GetWhseExpirationDate → Codeunit 6500.ExistingExpirationDate → Codeunit 6520.SpecificTracking → Codeunit 6520.GetItemTrackingCode
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 6502 | READ | 1 |
+
+---
+
+### Codeunit 6520.GetItem
+
+- Depth: 5
+- Call path: Codeunit 7301.InsertWhseEntry → Codeunit 6500.GetWhseExpirationDate → Codeunit 6500.ExistingExpirationDate → Codeunit 6520.SpecificTracking → Codeunit 6520.GetItemTrackingCode → Codeunit 6520.GetItem
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 27 | READ | 1 |
 
 ---
 
@@ -1518,6 +1613,79 @@ IF condition: Location.Code <> LocationCode
     - Unresolved incoming values: Location.Code, LocationCode
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 6500.GetLotSNDataSet
+
+IF condition: LotNo <> ''
+- Source: Codeunit6500.txt:2348
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: LotNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SerialNo <> ''
+- Source: Codeunit6500.txt:2351
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (LotNo <> '') = False
+    - Unresolved incoming values: SerialNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ItemLedgEntry.ISEMPTY
+- Source: Codeunit6500.txt:2355
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (LotNo <> '') = True
+    - Unresolved incoming values: ItemLedgEntry.ISEMPTY
+  - Incoming path 2: IF (LotNo <> '') = False -> IF (SerialNo <> '') = True
+    - Unresolved incoming values: ItemLedgEntry.ISEMPTY
+  - Incoming path 3: IF (LotNo <> '') = False -> IF (SerialNo <> '') = False
+    - Unresolved incoming values: ItemLedgEntry.ISEMPTY
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6520.SpecificTracking
+
+IF condition: ((SerialNo <> '') AND ItemTrackingCode."SN Specific Tracking") OR          ((LotNo <> '') AND ItemTrackingCode."Lot Specific Tracking")
+- Source: Codeunit6520.txt:812
+- Table field references:
+  - ItemTrackingCode -> Table 6502 (Item Tracking Code).SN Specific Tracking [Field 11, Boolean]
+  - ItemTrackingCode -> Table 6502 (Item Tracking Code).Lot Specific Tracking [Field 41, Boolean]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SerialNo, ItemTrackingCode."SN Specific Tracking", LotNo, ItemTrackingCode."Lot Specific Tracking"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6520.GetItemTrackingCode
+
+IF condition: Item."Item Tracking Code" <> ''
+- Source: Codeunit6520.txt:800
+- Table field references:
+  - Item -> Table 27 (Item).Item Tracking Code [Field 6500, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Item."Item Tracking Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ItemTrackingCode.GET(Item."Item Tracking Code")
+- Source: Codeunit6520.txt:801
+- Table field references:
+  - Item -> Table 27 (Item).Item Tracking Code [Field 6500, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Item."Item Tracking Code" <> '') = True
+    - Unresolved incoming values: Item."Item Tracking Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6520.GetItem
+
+IF condition: ItemNo <> Item."No."
+- Source: Codeunit6520.txt:782
+- Table field references:
+  - Item -> Table 27 (Item).No. [Field 1, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ItemNo, Item."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Item.GET(ItemNo)
+- Source: Codeunit6520.txt:783
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemNo <> Item."No.") = True
+    - Unresolved incoming values: ItemNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -1525,48 +1693,57 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
-| Table 110 — Sales Shipment Header | READ | 1 | 0 |
+| Table 110 — Sales Shipment Header | READ | 2 | 0 |
 | Table 111 — Sales Shipment Line | READ | 4 | 0 |
+| Table 112 — Sales Invoice Header | READ | 1 | 0 |
 | Table 113 — Sales Invoice Line | READ | 4 | 0 |
-| Table 120 — Purch. Rcpt. Header | READ | 1 | 0 |
+| Table 114 — Sales Cr.Memo Header | READ | 1 | 0 |
+| Table 120 — Purch. Rcpt. Header | READ | 2 | 0 |
+| Table 122 — Purch. Inv. Header | READ | 1 | 0 |
+| Table 124 — Purch. Cr. Memo Hdr. | READ | 1 | 0 |
 | Table 14 — Location | READ | 6 | 0 |
-| Table 18 — Customer | READ | 1 | 0 |
-| Table 23 — Vendor | READ | 1 | 0 |
+| Table 167 — Job | READ | 1 | 0 |
+| Table 18 — Customer | READ | 2 | 0 |
+| Table 23 — Vendor | READ | 2 | 0 |
 | Table 242 — Source Code Setup | READ | 1 | 0 |
-| Table 27 — Item | READ | 16 | 1 |
-| Table 32 — Item Ledger Entry | READ | 55 | 0 |
+| Table 27 — Item | READ | 17 | 1 |
+| Table 32 — Item Ledger Entry | READ | 94 | 0 |
 | Table 336 — Tracking Specification | READ | 35 | 0 |
 | Table 337 — Reservation Entry | READ | 134 | 1 |
-| Table 339 — Item Application Entry | READ | 4 | 0 |
+| Table 339 — Item Application Entry | READ | 25 | 0 |
 | Table 36 — Sales Header | READ | 6 | 1 |
 | Table 37 — Sales Line | READ | 11 | 0 |
 | Table 38 — Purchase Header | READ | 4 | 0 |
 | Table 39 — Purchase Line | READ | 8 | 0 |
 | Table 5404 — Item Unit of Measure | READ | 1 | 0 |
-| Table 5405 — Production Order | READ | 2 | 0 |
+| Table 5405 — Production Order | READ | 5 | 0 |
 | Table 5406 — Prod. Order Line | READ | 3 | 0 |
 | Table 5407 — Prod. Order Component | READ | 5 | 0 |
 | Table 5409 — Prod. Order Routing Line | READ | 1 | 0 |
 | Table 5740 — Transfer Header | READ | 2 | 0 |
 | Table 5741 — Transfer Line | READ | 4 | 0 |
-| Table 5744 — Transfer Shipment Header | READ | 1 | 0 |
-| Table 5746 — Transfer Receipt Header | READ | 1 | 0 |
+| Table 5744 — Transfer Shipment Header | READ | 2 | 0 |
+| Table 5746 — Transfer Receipt Header | READ | 2 | 0 |
 | Table 5767 — Warehouse Activity Line | READ | 21 | 0 |
 | Table 5773 — Registered Whse. Activity Line | READ | 20 | 0 |
-| Table 5802 — Value Entry | READ | 1 | 0 |
+| Table 5802 — Value Entry | READ | 4 | 0 |
 | Table 5902 — Service Line | READ | 5 | 0 |
+| Table 5990 — Service Shipment Header | READ | 1 | 0 |
 | Table 5991 — Service Shipment Line | READ | 4 | 0 |
+| Table 5992 — Service Invoice Header | READ | 1 | 0 |
 | Table 5993 — Service Invoice Line | READ | 4 | 0 |
-| Table 6502 — Item Tracking Code | READ | 7 | 1 |
+| Table 5994 — Service Cr.Memo Header | READ | 1 | 0 |
+| Table 6502 — Item Tracking Code | READ | 8 | 1 |
 | Table 6504 — Serial No. Information | READ | 2 | 0 |
 | Table 6505 — Lot No. Information | READ | 2 | 0 |
 | Table 6506 — Item Tracking Comment | READ | 12 | 0 |
 | Table 6507 — Item Entry Relation | READ | 65 | 0 |
 | Table 6508 — Value Entry Relation | READ | 7 | 0 |
 | Table 6509 — Whse. Item Entry Relation | READ | 21 | 0 |
+| Table 6520 — Item Tracing Buffer | READ | 17 | 0 |
 | Table 6550 — Whse. Item Tracking Line | READ | 72 | 0 |
-| Table 6650 — Return Shipment Header | READ | 1 | 0 |
-| Table 6660 — Return Receipt Header | READ | 1 | 0 |
+| Table 6650 — Return Shipment Header | READ | 2 | 0 |
+| Table 6660 — Return Receipt Header | READ | 2 | 0 |
 | Table 7301 — Warehouse Employee | READ | 8 | 0 |
 | Table 7302 — Bin Content | READ | 67 | 0 |
 | Table 7303 — Bin Type | READ | 1 | 0 |
@@ -1584,36 +1761,46 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7354 — Bin | READ | 15 | 0 |
 | Table 900 — Assembly Header | READ | 2 | 0 |
 | Table 901 — Assembly Line | READ | 6 | 0 |
+| Table 910 — Posted Assembly Header | READ | 1 | 0 |
 | Table 911 — Posted Assembly Line | READ | 3 | 0 |
 | Table 99000754 — Work Center | READ | 7 | 0 |
 | Table 99000758 — Machine Center | READ | 4 | 0 |
 | Table 99000773 — Family | READ | 1 | 0 |
-| Table 110 — Sales Shipment Header | REF | 1 | 0 |
+| Table 110 — Sales Shipment Header | REF | 2 | 0 |
 | Table 111 — Sales Shipment Line | REF | 4 | 0 |
-| Table 112 — Sales Invoice Header | REF | 1 | 0 |
+| Table 112 — Sales Invoice Header | REF | 2 | 0 |
 | Table 113 — Sales Invoice Line | REF | 2 | 0 |
+| Table 114 — Sales Cr.Memo Header | REF | 1 | 0 |
+| Table 120 — Purch. Rcpt. Header | REF | 1 | 0 |
 | Table 121 — Purch. Rcpt. Line | REF | 2 | 0 |
+| Table 122 — Purch. Inv. Header | REF | 1 | 0 |
+| Table 124 — Purch. Cr. Memo Hdr. | REF | 1 | 0 |
 | Table 125 — Purch. Cr. Memo Line | REF | 1 | 0 |
 | Table 14 — Location | REF | 2 | 0 |
 | Table 210 — Job Journal Line | REF | 2 | 0 |
-| Table 32 — Item Ledger Entry | REF | 1 | 0 |
+| Table 32 — Item Ledger Entry | REF | 3 | 0 |
 | Table 36 — Sales Header | REF | 1 | 0 |
 | Table 37 — Sales Line | REF | 15 | 0 |
 | Table 38 — Purchase Header | REF | 1 | 0 |
 | Table 39 — Purchase Line | REF | 9 | 0 |
-| Table 5405 — Production Order | REF | 1 | 0 |
+| Table 5405 — Production Order | REF | 3 | 0 |
 | Table 5406 — Prod. Order Line | REF | 9 | 0 |
 | Table 5407 — Prod. Order Component | REF | 23 | 0 |
 | Table 5741 — Transfer Line | REF | 13 | 0 |
+| Table 5744 — Transfer Shipment Header | REF | 1 | 0 |
 | Table 5745 — Transfer Shipment Line | REF | 2 | 0 |
+| Table 5746 — Transfer Receipt Header | REF | 1 | 0 |
 | Table 5747 — Transfer Receipt Line | REF | 1 | 0 |
 | Table 5900 — Service Header | REF | 1 | 0 |
 | Table 5902 — Service Line | REF | 5 | 0 |
-| Table 5990 — Service Shipment Header | REF | 1 | 0 |
+| Table 5990 — Service Shipment Header | REF | 2 | 0 |
 | Table 5991 — Service Shipment Line | REF | 3 | 0 |
-| Table 5992 — Service Invoice Header | REF | 1 | 0 |
+| Table 5992 — Service Invoice Header | REF | 2 | 0 |
 | Table 5993 — Service Invoice Line | REF | 2 | 0 |
+| Table 5994 — Service Cr.Memo Header | REF | 1 | 0 |
+| Table 6650 — Return Shipment Header | REF | 1 | 0 |
 | Table 6651 — Return Shipment Line | REF | 2 | 0 |
+| Table 6660 — Return Receipt Header | REF | 1 | 0 |
 | Table 6661 — Return Receipt Line | REF | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | REF | 2 | 0 |
 | Table 7316 — Warehouse Receipt Header | REF | 1 | 0 |
@@ -1627,54 +1814,64 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 83 — Item Journal Line | REF | 7 | 0 |
 | Table 900 — Assembly Header | REF | 5 | 0 |
 | Table 901 — Assembly Line | REF | 10 | 0 |
-| Table 911 — Posted Assembly Line | REF | 2 | 0 |
+| Table 910 — Posted Assembly Header | REF | 2 | 0 |
+| Table 911 — Posted Assembly Line | REF | 3 | 0 |
 | Table 99000754 — Work Center | REF | 3 | 0 |
 | Table 99000758 — Machine Center | REF | 2 | 0 |
 | Table 99000829 — Planning Component | REF | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | SOURCE | 1 | 0 |
-| Table 110 — Sales Shipment Header | VAR | 1 | 0 |
+| Table 110 — Sales Shipment Header | VAR | 3 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 0 |
+| Table 112 — Sales Invoice Header | VAR | 2 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |
-| Table 120 — Purch. Rcpt. Header | VAR | 1 | 0 |
+| Table 114 — Sales Cr.Memo Header | VAR | 2 | 0 |
+| Table 120 — Purch. Rcpt. Header | VAR | 3 | 0 |
+| Table 122 — Purch. Inv. Header | VAR | 2 | 0 |
+| Table 124 — Purch. Cr. Memo Hdr. | VAR | 2 | 0 |
 | Table 14 — Location | VAR | 15 | 0 |
-| Table 18 — Customer | VAR | 2 | 0 |
-| Table 23 — Vendor | VAR | 2 | 0 |
+| Table 167 — Job | VAR | 1 | 0 |
+| Table 18 — Customer | VAR | 3 | 0 |
+| Table 23 — Vendor | VAR | 3 | 0 |
 | Table 242 — Source Code Setup | VAR | 1 | 0 |
-| Table 27 — Item | VAR | 16 | 0 |
-| Table 32 — Item Ledger Entry | VAR | 18 | 0 |
+| Table 27 — Item | VAR | 19 | 0 |
+| Table 32 — Item Ledger Entry | VAR | 28 | 0 |
 | Table 336 — Tracking Specification | VAR | 20 | 0 |
 | Table 337 — Reservation Entry | VAR | 36 | 0 |
-| Table 339 — Item Application Entry | VAR | 1 | 0 |
+| Table 339 — Item Application Entry | VAR | 3 | 0 |
 | Table 36 — Sales Header | VAR | 5 | 1 |
 | Table 37 — Sales Line | VAR | 14 | 0 |
 | Table 38 — Purchase Header | VAR | 3 | 0 |
 | Table 39 — Purchase Line | VAR | 5 | 0 |
 | Table 5404 — Item Unit of Measure | VAR | 1 | 0 |
-| Table 5405 — Production Order | VAR | 1 | 0 |
+| Table 5405 — Production Order | VAR | 4 | 0 |
 | Table 5406 — Prod. Order Line | VAR | 1 | 0 |
 | Table 5407 — Prod. Order Component | VAR | 3 | 0 |
 | Table 5409 — Prod. Order Routing Line | VAR | 2 | 0 |
 | Table 5740 — Transfer Header | VAR | 2 | 0 |
 | Table 5741 — Transfer Line | VAR | 4 | 0 |
-| Table 5744 — Transfer Shipment Header | VAR | 1 | 0 |
-| Table 5746 — Transfer Receipt Header | VAR | 1 | 0 |
+| Table 5744 — Transfer Shipment Header | VAR | 3 | 0 |
+| Table 5746 — Transfer Receipt Header | VAR | 3 | 0 |
 | Table 5766 — Warehouse Activity Header | VAR | 1 | 0 |
 | Table 5767 — Warehouse Activity Line | VAR | 9 | 0 |
 | Table 5773 — Registered Whse. Activity Line | VAR | 2 | 0 |
-| Table 5802 — Value Entry | VAR | 1 | 0 |
+| Table 5802 — Value Entry | VAR | 2 | 0 |
 | Table 5902 — Service Line | VAR | 4 | 0 |
+| Table 5990 — Service Shipment Header | VAR | 2 | 0 |
 | Table 5991 — Service Shipment Line | VAR | 1 | 0 |
+| Table 5992 — Service Invoice Header | VAR | 2 | 0 |
 | Table 5993 — Service Invoice Line | VAR | 1 | 0 |
-| Table 6502 — Item Tracking Code | VAR | 7 | 0 |
+| Table 5994 — Service Cr.Memo Header | VAR | 2 | 0 |
+| Table 6502 — Item Tracking Code | VAR | 9 | 0 |
 | Table 6504 — Serial No. Information | VAR | 3 | 0 |
 | Table 6505 — Lot No. Information | VAR | 3 | 0 |
 | Table 6506 — Item Tracking Comment | VAR | 2 | 0 |
 | Table 6507 — Item Entry Relation | VAR | 7 | 0 |
 | Table 6508 — Value Entry Relation | VAR | 2 | 0 |
 | Table 6509 — Whse. Item Entry Relation | VAR | 4 | 0 |
+| Table 6520 — Item Tracing Buffer | VAR | 34 | 0 |
 | Table 6550 — Whse. Item Tracking Line | VAR | 12 | 0 |
-| Table 6650 — Return Shipment Header | VAR | 1 | 0 |
-| Table 6660 — Return Receipt Header | VAR | 1 | 0 |
+| Table 6650 — Return Shipment Header | VAR | 3 | 0 |
+| Table 6660 — Return Receipt Header | VAR | 3 | 0 |
 | Table 7301 — Warehouse Employee | VAR | 4 | 0 |
 | Table 7302 — Bin Content | VAR | 14 | 0 |
 | Table 7303 — Bin Type | VAR | 3 | 0 |
@@ -1695,7 +1892,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 900 — Assembly Header | VAR | 2 | 0 |
 | Table 901 — Assembly Line | VAR | 2 | 0 |
 | Table 904 — Assemble-to-Order Link | VAR | 1 | 0 |
-| Table 910 — Posted Assembly Header | VAR | 1 | 0 |
+| Table 910 — Posted Assembly Header | VAR | 3 | 0 |
 | Table 911 — Posted Assembly Line | VAR | 1 | 0 |
 | Table 99000754 — Work Center | VAR | 5 | 0 |
 | Table 99000758 — Machine Center | VAR | 4 | 0 |
@@ -1711,6 +1908,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 6506 — Item Tracking Comment | WRITE | 2 | 0 |
 | Table 6507 — Item Entry Relation | WRITE | 1 | 0 |
 | Table 6508 — Value Entry Relation | WRITE | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | WRITE | 8 | 0 |
 | Table 6550 — Whse. Item Tracking Line | WRITE | 11 | 0 |
 | Table 7302 — Bin Content | WRITE | 5 | 0 |
 | Table 7313 — Warehouse Register | WRITE | 2 | 0 |
@@ -1724,6 +1922,7 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 6500.ExistingExpirationDate | MODIFIED_STANDARD | Codeunit 6520.SpecificTracking | STANDARD_UNCHANGED |
 | Codeunit 7301.Code | MODIFIED_STANDARD | Codeunit 7301.InitWhseEntry | CHANGED |
 | Codeunit 7301.InitWhseEntry | CHANGED | Codeunit 7301.Code | MODIFIED_STANDARD |
 | Codeunit 7301.InitWhseEntry | CHANGED | Codeunit 7301.DeleteFromBinContent | MODIFIED_STANDARD |

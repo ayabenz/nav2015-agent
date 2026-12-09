@@ -10,10 +10,18 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "workflows"))
+from inventory_utils import (
+    build_candidate_dependency_snapshot,
+    candidate_run_policy,
+    compute_candidate_semantic_fingerprint,
+)
 
 candidates = json.loads(os.environ["SHARD_CANDIDATES"])
 total = int(os.environ["SHARD_CANDIDATE_COUNT"])
@@ -111,13 +119,50 @@ def trace_one(position: int, item: dict) -> dict:
     execution_fingerprint = hashlib.sha256(
         json.dumps(execution_config, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
+    semantic_fingerprint = compute_candidate_semantic_fingerprint()
+    if item.get("resume_checkpoint") is True:
+        previous_zip = (
+            Path("candidate-results/reused") / slug / f"{slug}.zip"
+        )
+        if not previous_zip.is_file():
+            raise RuntimeError(
+                f"validated checkpoint ZIP is missing for depth extension: {candidate_id}"
+            )
+        checkpoint_member = f"checkpoints/{slug}.json"
+        with zipfile.ZipFile(previous_zip) as previous_archive:
+            if checkpoint_member not in previous_archive.namelist():
+                raise RuntimeError(
+                    f"checkpoint {checkpoint_member} is absent from reusable artifact"
+                )
+            restored_checkpoint = json.loads(previous_archive.read(checkpoint_member))
+        if (
+            restored_checkpoint.get("schema_version") != 1
+            or restored_checkpoint.get("identity") != semantic_fingerprint
+            or restored_checkpoint.get("start") != candidate_id
+        ):
+            raise RuntimeError(
+                f"checkpoint identity/start mismatch for {candidate_id}; refusing unsafe resume"
+            )
+        checkpoint_dir = output_dir / "checkpoints"
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        (checkpoint_dir / f"{slug}.json").write_text(
+            json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
+    requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
+    run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)
     metadata = {
         "candidate_id": candidate_id,
         "candidate_index": index,
         "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+        "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
         "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
         "fingerprint_contract_version": 3,
         "execution_fingerprint": execution_fingerprint,
+        "semantic_fingerprint": semantic_fingerprint,
+        "semantic_fingerprint_contract_version": 2,
+        "run_policy": run_policy,
     }
     (output_dir / "candidate_metadata.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
@@ -224,9 +269,9 @@ def trace_one(position: int, item: dict) -> dict:
         "--limit",
         "1",
         "--max-depth",
-        "2",
+        str(requested_max_depth),
         "--max-nodes",
-        "500",
+        str(requested_max_nodes),
         "--max-interprocedural-depth",
         "2",
         "--skip-global-analysis",
@@ -236,6 +281,10 @@ def trace_one(position: int, item: dict) -> dict:
         os.environ["GLOBAL_FINGERPRINT"],
         "--output-dir",
         str(output_dir),
+        "--checkpoint-dir",
+        str(output_dir / "checkpoints"),
+        "--checkpoint-identity",
+        semantic_fingerprint,
     ]
     heartbeat_stop = threading.Event()
     heartbeat_thread = None
@@ -251,7 +300,7 @@ def trace_one(position: int, item: dict) -> dict:
 
         stage(
             f"TRACE COMMAND START: nav-intel inventory; offset={index} limit=1 "
-            "max_depth=2 max_nodes=500 max_interprocedural_depth=2"
+            f"max_depth={requested_max_depth} max_nodes={requested_max_nodes} max_interprocedural_depth=2"
         )
         with active_process_lock:
             if shutdown_event.is_set():
@@ -378,11 +427,25 @@ def trace_one(position: int, item: dict) -> dict:
             else []
         )
         trace = data.get("traces", {}).get(candidate_id, {})
+        if trace != progress.get("traces", {}).get(candidate_id):
+            raise RuntimeError("inventory/progress trace mismatch")
+        if trace.get("analysis_kind") == "call_graph" and trace.get("status") == "generated":
+            checkpoint_path = output_dir / "checkpoints" / f"{slug}.json"
+            if not checkpoint_path.is_file():
+                raise RuntimeError("generated CALL trace missing checkpoint")
+            saved_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            if (saved_checkpoint.get("identity") != semantic_fingerprint
+                    or saved_checkpoint.get("start") != candidate_id
+                    or saved_checkpoint.get("requested_max_depth") != requested_max_depth
+                    or saved_checkpoint.get("node_budget") != requested_max_nodes):
+                raise RuntimeError("generated checkpoint identity or policy mismatch")
+        if item.get("resume_checkpoint") is True and trace.get("resumed_from_depth") is None:
+            raise RuntimeError("scheduled checkpoint resume did not occur")
         trace_failure = data.get("trace_failures", {}).get(candidate_id, {})
         trace_error = (
             str(trace.get("error") or trace_failure.get("error") or "")
             .replace("\\r", " ")
-            .replace("\\n", " ")
+            .replace("\n", " ")
             .strip()
         )
         stage(
@@ -533,6 +596,9 @@ def trace_one(position: int, item: dict) -> dict:
             debug_state["elapsed_seconds"] = round(elapsed(), 2)
         write_debug_metadata()
 
+        candidate_trace = data.get("traces", {}).get(candidate_id, {})
+        if candidate_trace.get("analysis_kind") != "call_graph":
+            (output_dir / "checkpoints" / (slug + ".json")).unlink(missing_ok=True)
         stage("PACKAGING START: creating candidate ZIP")
         zip_path = candidate_dir / f"{slug}.zip"
         if zip_path.exists():
@@ -564,6 +630,16 @@ def trace_one(position: int, item: dict) -> dict:
             "process_inventory.json",
             "process_inventory.md",
         ]
+        checkpoint_root = output_dir / "checkpoints"
+        checkpoint_files = (
+            sorted(
+                path.relative_to(output_dir).as_posix()
+                for path in checkpoint_root.rglob("*.json")
+                if path.is_file()
+            )
+            if checkpoint_root.is_dir() else []
+        )
+        required_files.extend(checkpoint_files)
         if debug_metadata_path.is_file():
             required_files.append("debug_metadata.json")
 
@@ -604,15 +680,37 @@ def trace_one(position: int, item: dict) -> dict:
         )
 
         stage(f"MANIFEST BUILD START: {manifest_name}")
+        checkpoint_path = output_dir / "checkpoints" / (slug + ".json")
+        checkpoint_summary = (
+            json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            if checkpoint_path.is_file() else None
+        )
+        candidate_trace = data.get("traces", {}).get(candidate_id, {})
+        dependency_snapshot = build_candidate_dependency_snapshot(candidate_trace, candidate_id)
         manifest = {
             "schema_version": 1,
             "status": "completed",
             "candidate_id": candidate_id,
             "candidate_index": index,
             "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+            "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
             "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
             "fingerprint_contract_version": 2,
             "execution_fingerprint": execution_fingerprint,
+            "semantic_fingerprint": semantic_fingerprint,
+            "semantic_fingerprint_contract_version": 2,
+            "dependency_snapshot": dependency_snapshot,
+            "run_policy": run_policy,
+            "completed_depth": candidate_trace.get("completed_depth"),
+            "trace_truncated": candidate_trace.get("truncated"),
+            "checkpoint_schema_version": (
+                checkpoint_summary.get("schema_version")
+                if isinstance(checkpoint_summary, dict) else None
+            ),
+            "checkpoint_file": (
+                f"checkpoints/{slug}.json" if checkpoint_summary is not None else None
+            ),
+            "visited_node_count": candidate_trace.get("visited_node_count"),
             "zip_artifact_name": artifact_name,
             "zip_artifact_id": int(uploaded_record["id"]),
             "zip_file_name": zip_path.name,

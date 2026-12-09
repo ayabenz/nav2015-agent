@@ -372,6 +372,8 @@ def main(argv: list[str] | None = None) -> int:
     inventory.add_argument("--max-depth", type=int, default=5)
     inventory.add_argument("--max-nodes", type=int, default=5000)
     inventory.add_argument("--max-interprocedural-depth", type=int, default=2)
+    inventory.add_argument("--checkpoint-dir", type=Path, help="directory for resumable per-candidate traversal checkpoints")
+    inventory.add_argument("--checkpoint-identity", help="semantic/source identity required to accept existing checkpoints")
     inventory.add_argument("--skip-conditions", action="store_true", help="skip IF/ELSE/CASE, assignment and filter analysis")
     inventory.add_argument("--skip-global-analysis", action="store_true", help="use previously generated global analysis artifacts; requires --global-analysis-dir")
     inventory.add_argument("--global-analysis-dir", type=Path, help="directory containing the immutable Global Analysis artifact files")
@@ -739,6 +741,8 @@ def main(argv: list[str] | None = None) -> int:
                             global_analysis_only=args.global_analysis_only,
                             expected_global_fingerprint=args.expected_global_fingerprint,
                             parallel_global_analysis=args.parallel_global_analysis,
+                            checkpoint_dir=args.checkpoint_dir,
+                            checkpoint_identity=args.checkpoint_identity,
                         )
                     if args.global_analysis_only:
                         print(f"Global analysis artifacts: {output_dir}")

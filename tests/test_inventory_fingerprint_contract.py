@@ -111,14 +111,14 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     assert "const artifactName = \"nav-datascrip-global-\" + expectedFingerprint" in workflow
     aggregate = workflow.split("  aggregate:", 1)[1].split("  finalize:", 1)[0]
     assert "ref: ${{ github.sha }}" in aggregate
-    assert "rebase origin/datascrip" in aggregate
+    assert 'rebase "origin/$target_branch"' in aggregate
 
 
 def test_global_and_candidate_workflows_share_exclusive_concurrency():
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
-    assert "group: nav-datascrip-analysis-inventory-datascrip" in global_analysis
-    assert "group: nav-datascrip-analysis-inventory-datascrip" in candidate
+    assert "group: nav-datascrip-analysis-inventory-${{ github.ref }}" in global_analysis
+    assert "group: nav-datascrip-analysis-inventory-${{ github.ref }}" in candidate
     assert "cancel-in-progress: false" in candidate
 
 def test_manual_runner_refuses_duplicate_pipeline_dispatches():
@@ -233,14 +233,14 @@ def test_validation_evidence_is_uploaded_before_global_analysis_dispatch():
 def test_workflow_handoffs_wait_for_completion_and_pin_the_attested_commit():
     cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
     assert "const deadline = Date.now() + 12 * 60 * 1000" in cache
-    assert "ref: 'datascrip'" in cache
+    assert "ref: context.ref.replace(" in cache
     incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in incremental
     assert "const deadline = Date.now() + 12 * 60 * 1000" in incremental
     extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in extended
     assert "const deadline = Date.now() + 12 * 60 * 1000" in extended
-    assert "ref: 'datascrip'" in extended
+    assert "ref: context.ref.replace(" in extended
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in global_analysis
     assert "const deadline = Date.now() + 12 * 60 * 1000" in global_analysis
@@ -252,15 +252,15 @@ def test_workflow_handoffs_wait_for_completion_and_pin_the_attested_commit():
 
 def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
     tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
-    assert "ref: 'datascrip'" in tests
+    assert "ref: context.ref.replace(" in tests
     cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
-    assert "ref: 'datascrip'" in cache
+    assert "ref: context.ref.replace(" in cache
     incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in incremental
-    assert "ref: 'datascrip'" in incremental
+    assert "ref: context.ref.replace(" in incremental
     extended = Path(".github/workflows/nav-extended-entrypoint-validation.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in extended
-    assert "ref: 'datascrip'" in extended
+    assert "ref: context.ref.replace(" in extended
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     assert "ref: ${{ inputs.expected_commit_sha }}" in global_analysis
 
@@ -382,7 +382,7 @@ def test_global_analysis_cache_key_tracks_analyzer_and_source_object_builder():
 def test_global_analysis_and_candidate_inventory_are_mutually_exclusive():
     global_analysis = Path(".github/workflows/datascrip-global-analysis.yml").read_text(encoding="utf-8")
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
-    group = "nav-datascrip-analysis-inventory-datascrip"
+    group = "nav-datascrip-analysis-inventory-${{ github.ref }}"
     assert f"group: {group}" in global_analysis
     assert f"group: {group}" in candidate
     assert "Candidate Inventory is blocked because another Global Analysis run is active or recently queued" in candidate

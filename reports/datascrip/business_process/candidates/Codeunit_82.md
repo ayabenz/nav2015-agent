@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 82`
-- Maximum call depth: `2`
-- Procedures discovered: `14`
-- CALL edges: `16`
-- Procedures with condition analysis: `14`
+- Maximum call depth: `5`
+- Procedures discovered: `15`
+- CALL edges: `17`
+- Procedures with condition analysis: `15`
 - Table metadata loaded: `15`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 14 |
-| Call edges | 16 |
+| Procedures | 15 |
+| Call edges | 17 |
 | Tables referenced | 14 |
 | Unresolved call targets | 0 |
 | Table usage READ | 24 |
@@ -27,7 +27,7 @@
 | Table usage WRITE | 4 |
 | Source effect commit | 1 |
 | Source effect error | 2 |
-| Source effect exit | 6 |
+| Source effect exit | 7 |
 | Source effect message | 1 |
 | Source effect object_run | 9 |
 | Source effect record_filter | 4 |
@@ -311,6 +311,28 @@
 
 ---
 
+### Codeunit 260.GetToAddressFromCustomer
+
+- Depth: 3
+- Call path: Codeunit 82.DoSendReportAsEmail → Codeunit 260.EmailFileFromSalesHeader → Codeunit 260.EmailFile → Codeunit 260.GetToAddressFromCustomer
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 18 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit260.txt:105` — `EXIT(ToAddress);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 82.Code
@@ -448,6 +470,14 @@ IF condition: Extension[1] <> '.'
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Extension <> '') = True
     - Unresolved incoming values: Extension
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 260.GetToAddressFromCustomer
+
+IF condition: Customer.GET(BillToCustomerNo)
+- Source: Codeunit260.txt:102
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: BillToCustomerNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

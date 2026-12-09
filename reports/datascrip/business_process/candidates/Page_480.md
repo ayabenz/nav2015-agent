@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Page 480`
-- Maximum call depth: `2`
-- Procedures discovered: `5`
-- CALL edges: `3`
-- Procedures with condition analysis: `5`
-- Table metadata loaded: `24`
+- Maximum call depth: `5`
+- Procedures discovered: `6`
+- CALL edges: `4`
+- Procedures with condition analysis: `6`
+- Table metadata loaded: `50`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 5 |
-| Call edges | 3 |
+| Procedures | 6 |
+| Call edges | 4 |
 | Tables referenced | 35 |
 | Unresolved call targets | 0 |
 | Table usage READ | 79 |
@@ -31,7 +31,7 @@
 | Source effect record_filter | 4 |
 | Source effect record_lookup | 2 |
 | Source effect record_validation | 1 |
-| Source effect record_write | 3 |
+| Source effect record_write | 4 |
 
 ## 3. Procedure call paths
 
@@ -139,6 +139,29 @@
 
 ---
 
+### Table 480.InsertDimSetEntries
+
+- Depth: 3
+- Call path: Page 480 → Codeunit 408.GetDimensionSetID → Table 480.GetDimensionSetID → Table 480.InsertDimSetEntries
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 2 |
+| Table 480 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:141` — `DimSetEntry2.INSERT;`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 408.GetDimensionSet
@@ -243,6 +266,14 @@ IF condition: Found
   - Incoming path 3: IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True -> IF (NOT DimSetTreeNode."In Use") = True
     - Found := FALSE (source line 105)
   - 33 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 480.InsertDimSetEntries
+
+IF condition: DimSetEntry.FINDSET
+- Source: Table480.txt:137
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetEntry.FINDSET
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

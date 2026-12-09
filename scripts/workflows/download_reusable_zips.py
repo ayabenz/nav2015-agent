@@ -20,6 +20,34 @@ except ImportError:  # direct script execution from the workflow runner
 RETRYABLE_HTTP_CODES = {403, 408, 425, 429, 500, 502, 503, 504}
 
 
+def select_reusable_records(
+    records: dict,
+    *,
+    shard_candidates: list[dict] | None = None,
+    pending_candidate_ids: set[str] | None = None,
+) -> dict:
+    """Select old ZIPs needed for checkpoint restore or zero-work aggregation."""
+    selected = records
+    if shard_candidates is not None:
+        resume_ids = {
+            str(item["candidate_id"])
+            for item in shard_candidates
+            if item.get("resume_checkpoint") is True
+        }
+        selected = {
+            candidate_id: record
+            for candidate_id, record in selected.items()
+            if candidate_id in resume_ids
+        }
+    if pending_candidate_ids:
+        selected = {
+            candidate_id: record
+            for candidate_id, record in selected.items()
+            if candidate_id not in pending_candidate_ids
+        }
+    return selected
+
+
 def download_artifact_with_retry(
     artifact_id: int,
     *,
@@ -167,6 +195,50 @@ def main() -> None:
         raise SystemExit(0)
 
     records = json.loads(index_path.read_text())
+    shard_raw = os.environ.get("SHARD_CANDIDATES", "").strip()
+    shard_candidates = json.loads(shard_raw) if shard_raw else None
+    pending_raw = os.environ.get("PENDING_CANDIDATE_IDS", "").strip()
+    pending_ids = None
+    if pending_raw:
+        pending_values = json.loads(pending_raw)
+        if not isinstance(pending_values, list) or any(
+            not isinstance(item, str) for item in pending_values
+        ):
+            raise SystemExit("PENDING_CANDIDATE_IDS must be a JSON array of candidate IDs")
+        pending_ids = set(pending_values)
+    records = select_reusable_records(
+        records,
+        shard_candidates=shard_candidates,
+        pending_candidate_ids=pending_ids,
+    )
+    if shard_candidates is None and os.environ.get("SUMMARY_CACHE_REUSE") == "true":
+        base = Path("reports/datascrip/business_process")
+        try:
+            registry = json.loads((base / "candidate_manifest.json").read_text())
+            cache = json.loads((base / "candidate_summary_cache.json").read_text())
+            identity = hashlib.sha256(Path(__file__).with_name("build_candidate_inventory_summary.py").read_bytes()).hexdigest()
+            if (cache.get("identity") == identity
+                    and registry.get("global_analysis_fingerprint") == os.environ.get("EXPECTED_GLOBAL_FINGERPRINT")
+                    and registry.get("analysis_fingerprint") == os.environ.get("ANALYSIS_FINGERPRINT")
+                    and registry.get("source_sha") == os.environ.get("SOURCE_SHA")):
+                retained = {}
+                for cid, artifact in records.items():
+                    record = registry.get("candidates", {}).get(cid, {})
+                    digest = artifact.get("zip_sha256")
+                    report = Path(str(record.get("report") or ""))
+                    if (digest and record.get("zip_sha256") == digest
+                            and cache.get("metrics", {}).get(cid, {}).get("sha256") == digest
+                            and record.get("status") == "completed"
+                            and record.get("candidate_id") == cid
+                            and not report.is_absolute() and ".." not in report.parts
+                            and (base / report).is_file()
+                            and record.get("report_sha256") == hashlib.sha256((base / report).read_bytes()).hexdigest()):
+                        continue
+                    retained[cid] = artifact
+                print(f"[reusable ZIP] Digest-bound registry/cache reuse: {len(records)-len(retained)} skipped", flush=True)
+                records = retained
+        except (OSError, ValueError, TypeError, AttributeError):
+            print("[reusable ZIP] Cache unavailable; downloading normally", flush=True)
     root = Path("candidate-results/reused")
     root.mkdir(parents=True, exist_ok=True)
     if not records:

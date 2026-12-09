@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import time
 from pathlib import Path
 import zipfile
@@ -56,6 +57,294 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
         json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
 
+
+LEGACY_FINGERPRINT_BASE_COMMIT = "b6801976db50092b5548ca308b5fa12d99509928"
+
+
+def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
+    """Reproduce the exact pre-split fingerprint from the branch base revision.
+
+    The legacy algorithm hashed inventory_utils.py itself. Reading that file
+    from the pinned base commit avoids self-referential drift as this module
+    evolves. Fail closed if the historical revision is unavailable.
+    """
+    root = Path(__file__).resolve().parents[2]
+    code_paths = [
+        root / "pyproject.toml",
+        root / ".github/actions/restore-nav-source-object-cache/action.yml",
+        root / "scripts/nav_source_object_cache.py",
+        root / "scripts/run_candidate_inventory_shard.py",
+        root / "scripts/apply_trace_instrumentation.py",
+        root / "scripts/workflows/inventory_utils.py",
+        root / "scripts/workflows/plan_candidate_matrix.py",
+        root / "scripts/workflows/validate_reusable_manifests.py",
+        root / "scripts/workflows/merge_candidate_results.py",
+        root / "scripts/workflows/build_candidate_inventory_summary.py",
+        root / "scripts/workflows/download_current_run_candidate_zips.py",
+        root / "scripts/workflows/download_reusable_zips.py",
+        root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+        *sorted((root / "src/nav_ai/analysis").glob("*.py")),
+    ]
+    code_hashes = {}
+    for path in code_paths:
+        relative = str(path.relative_to(root))
+        try:
+            historical = subprocess.run(
+                ["git", "show", f"{LEGACY_FINGERPRINT_BASE_COMMIT}:{relative}"],
+                cwd=root, check=True, capture_output=True,
+            ).stdout
+        except subprocess.CalledProcessError:
+            # Files introduced after the legacy baseline were not part of its hash.
+            continue
+        except OSError as exc:
+            raise RuntimeError("Git is required to reproduce the legacy candidate fingerprint") from exc
+        code_hashes[relative] = hashlib.sha256(historical).hexdigest()
+    config = {
+        "global_analysis_fingerprint": global_fingerprint,
+        "candidate_analyzer_code": code_hashes,
+        "max_depth": 2,
+        "max_nodes": 500,
+        "max_interprocedural_depth": 2,
+        "analyze_conditions": True,
+        "include_standard": False,
+    }
+    return hashlib.sha256(
+        json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def compute_candidate_semantic_fingerprint() -> str:
+    """Identify analyzer semantics independently from source and run policy."""
+    root = Path(__file__).resolve().parents[2]
+    semantic_paths = [
+        root / "pyproject.toml",
+        root / "scripts/apply_trace_instrumentation.py",
+        *sorted((root / "src/nav_ai/analysis").glob("*.py")),
+    ]
+    # Workers apply deterministic diagnostic instrumentation after checkout.
+    # Hash committed analyzer bytes, not the instrumented working tree.
+    code_hashes = {
+        str(path.relative_to(root)): hashlib.sha256(
+            subprocess.check_output(
+                ["git", "show", f"HEAD:{path.relative_to(root).as_posix()}"],
+                cwd=root,
+            )
+        ).hexdigest()
+        for path in semantic_paths
+    }
+    config = {
+        "candidate_semantic_code": code_hashes,
+        "max_interprocedural_depth": 2,
+        "analyze_conditions": True,
+        "include_standard": False,
+        "semantic_contract_version": 2,
+    }
+    return hashlib.sha256(
+        json.dumps(config, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def compute_candidate_trace_identity(global_fingerprint: str) -> str:
+    """Bind resumable traversal checkpoints to both analyzer and exact source graph."""
+    payload = {
+        "semantic_fingerprint": compute_candidate_semantic_fingerprint(),
+        "global_analysis_fingerprint": str(global_fingerprint),
+        "checkpoint_identity_contract_version": 1,
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
+def candidate_run_policy(*, max_depth: int, max_nodes: int) -> dict:
+    """Normalize execution limits as metadata, not semantic identity."""
+    depth = int(max_depth)
+    nodes = int(max_nodes)
+    if depth < 0:
+        raise ValueError("max_depth must be non-negative")
+    if nodes < 1:
+        raise ValueError("max_nodes must be positive")
+    return {
+        "schema_version": 1,
+        "requested_max_depth": depth,
+        "max_nodes": nodes,
+    }
+
+
+
+def candidate_policy_requires_extension(
+    prior_policy: dict,
+    *,
+    requested_depth: int,
+    requested_nodes: int,
+    legacy_completed_only: bool = False,
+    prior_truncated: bool | None = None,
+) -> bool:
+    """Return whether a completed candidate needs more depth or node budget."""
+    policy = prior_policy if isinstance(prior_policy, dict) else {}
+    prior_depth = policy.get("requested_max_depth")
+    prior_nodes = policy.get("max_nodes")
+    if legacy_completed_only:
+        prior_depth = 2 if prior_depth is None else prior_depth
+        prior_nodes = 500 if prior_nodes is None else prior_nodes
+    return (
+        isinstance(prior_depth, int) and requested_depth > prior_depth
+    ) or (
+        isinstance(prior_nodes, int)
+        and requested_nodes > prior_nodes
+        and (prior_truncated is not False or legacy_completed_only)
+    )
+
+
+def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
+    """Persist a candidate footprint and explicit static-graph coverage gates."""
+    procedures = trace.get("procedures", []) if isinstance(trace, dict) else []
+    edges = trace.get("call_edges", []) if isinstance(trace, dict) else []
+    objects = set()
+    source_labels = {}
+    source_resolution_complete = bool(procedures)
+    table_dependencies = trace.get("table_dependencies", []) if isinstance(trace, dict) else []
+    for procedure in procedures + table_dependencies:
+        if not isinstance(procedure, dict):
+            source_resolution_complete = False
+            continue
+        object_node = str(procedure.get("object_node") or "").strip()
+        if object_node:
+            objects.add(object_node)
+        else:
+            source_resolution_complete = False
+        source = procedure.get("source") or {}
+        label = source.get("source_label") if isinstance(source, dict) else None
+        if (
+            object_node
+            and label
+            and isinstance(source, dict)
+            and source.get("status") == "resolved"
+        ):
+            source_labels.setdefault(object_node, set()).add(str(label).replace("\\", "/"))
+        else:
+            source_resolution_complete = False
+    normalized_edges = sorted({
+        (str(edge.get("src")), str(edge.get("dst")))
+        for edge in edges
+        if isinstance(edge, dict) and edge.get("src") and edge.get("dst")
+    })
+    unresolved = trace.get("unresolved_call_targets", []) if isinstance(trace, dict) else []
+    object_dispatch = trace.get("object_dispatch_targets", []) if isinstance(trace, dict) else []
+    checkpoint = trace.get('traversal_checkpoint', {}) if isinstance(trace, dict) else {}
+    frontier = checkpoint.get('frontier') if isinstance(checkpoint, dict) else None
+    graph_complete = (
+        isinstance(frontier, list)
+        and not frontier
+        and trace.get("table_dependency_coverage_complete") is True
+        and isinstance(trace, dict)
+        and trace.get("truncated") is False
+        and isinstance(unresolved, list)
+        and not unresolved
+        and isinstance(object_dispatch, list)
+        and not object_dispatch
+    )
+    return {
+        "schema_version": 2,
+        "candidate_id": str(candidate_id),
+        "objects": sorted(objects, key=str.casefold),
+        "call_edges": [{"src": src, "dst": dst} for src, dst in normalized_edges],
+        "source_labels": {
+            key: sorted(values, key=str.casefold)
+            for key, values in sorted(source_labels.items(), key=lambda item: item[0].casefold())
+        },
+        "coverage": {
+            "schema_version": 3,
+            "frontier_count": len(frontier) if isinstance(frontier, list) else None,
+            "source_resolution_complete": source_resolution_complete,
+            "static_call_graph_complete": graph_complete,
+            "unresolved_call_target_count": len(unresolved) if isinstance(unresolved, list) else None,
+            "object_dispatch_target_count": len(object_dispatch) if isinstance(object_dispatch, list) else None,
+            "scope": "resolved static CALL graph only; dynamic dispatch, triggers and implicit calls are not inferred",
+        },
+    }
+
+
+def source_archive_member_hashes(archive_bytes: bytes) -> dict[str, str]:
+    """Return normalized source-member SHA-256 values; reject ambiguous ZIP paths."""
+    hashes = {}
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            label = info.filename.replace("\\", "/")
+            if label.startswith("/"):
+                raise ValueError(f"unsafe source archive member: {info.filename}")
+            parts = [part for part in label.split("/") if part not in ("", ".")]
+            if not parts or ".." in parts:
+                raise ValueError(f"unsafe source archive member: {info.filename}")
+            label = "/".join(parts)
+            if label in hashes:
+                raise ValueError(f"duplicate normalized source archive member: {label}")
+            hashes[label] = hashlib.sha256(archive.read(info)).hexdigest()
+    return hashes
+
+
+def changed_source_labels(previous: dict[str, str], current: dict[str, str]) -> set[str]:
+    """Identify added, deleted, and content-modified source archive members."""
+    if not isinstance(previous, dict) or not isinstance(current, dict):
+        raise TypeError("source member hash indexes must be dictionaries")
+    return {
+        label for label in set(previous) | set(current)
+        if previous.get(label) != current.get(label)
+    }
+
+
+def assess_candidate_source_impact(snapshot: dict, changed_labels: set[str]) -> dict:
+    """Fail closed unless every reached object has a source-label mapping."""
+    if not isinstance(snapshot, dict) or snapshot.get("schema_version") != 2:
+        return {"reusable": False, "reason": "missing_or_unsupported_snapshot"}
+    coverage = snapshot.get("coverage")
+    if (
+        not isinstance(coverage, dict)
+        or coverage.get("schema_version") != 3
+        or coverage.get("frontier_count") != 0
+        or coverage.get("source_resolution_complete") is not True
+        or coverage.get("static_call_graph_complete") is not True
+    ):
+        return {"reusable": False, "reason": "incomplete_dependency_coverage"}
+    objects = snapshot.get("objects")
+    labels_by_object = snapshot.get("source_labels")
+    if (
+        not isinstance(objects, list) or not objects
+        or not isinstance(labels_by_object, dict)
+        or any(not isinstance(item, str) or not item for item in objects)
+        or any(item not in labels_by_object for item in objects)
+        or any(not isinstance(labels_by_object[item], list) or not labels_by_object[item] for item in objects)
+    ):
+        return {"reusable": False, "reason": "incomplete_source_mapping"}
+    def normalize_label(value: str) -> str:
+        return str(value).replace("\\", "/").strip().casefold()
+
+    normalized_changes = {
+        normalize_label(label) for label in changed_labels
+    }
+    changed_basenames = {
+        label.rsplit("/", 1)[-1] for label in normalized_changes
+    }
+    used = {
+        normalize_label(label)
+        for object_labels in labels_by_object.values()
+        for label in object_labels
+    }
+    impacted = sorted(
+        (
+            label for label in used
+            if label in normalized_changes
+            or label.rsplit("/", 1)[-1] in changed_basenames
+        ),
+        key=str.casefold,
+    )
+    return {
+        "reusable": not impacted,
+        "reason": "source_dependency_changed" if impacted else "source_dependencies_unchanged",
+        "impacted_labels": impacted,
+    }
 
 def compute_execution_fingerprint(config: dict) -> str:
     """Diagnostic identity for worker/shard settings; never gates result reuse."""

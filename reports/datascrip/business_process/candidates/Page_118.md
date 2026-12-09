@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Page 118`
-- Maximum call depth: `2`
-- Procedures discovered: `3`
-- CALL edges: `3`
-- Procedures with condition analysis: `3`
+- Maximum call depth: `5`
+- Procedures discovered: `4`
+- CALL edges: `4`
+- Procedures with condition analysis: `4`
 - Table metadata loaded: `9`
 - Traversal truncated: `False`
 
@@ -17,15 +17,15 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 3 |
-| Call edges | 3 |
+| Procedures | 4 |
+| Call edges | 4 |
 | Tables referenced | 9 |
 | Unresolved call targets | 0 |
 | Table usage READ | 223 |
 | Table usage RELATION | 1 |
 | Table usage VAR | 126 |
 | Table usage WRITE | 26 |
-| Source effect exit | 1 |
+| Source effect exit | 3 |
 | Source effect record_filter | 10 |
 | Source effect record_lookup | 2 |
 | Source effect record_write | 2 |
@@ -130,6 +130,24 @@
 
 ---
 
+### Report 34.CheckApplnRounding
+
+- Depth: 3
+- Call path: Page 118 → Report 34.SetCurrency → Report 34.PageSetCurrency → Report 34.CheckApplnRounding
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (ColonPlace = 0) THEN → IF (OK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Report34.txt:234` — `EXIT(ReturnNumber);`
+- **exit** — IF (ColonPlace = 0) ELSE → IF (OK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Report34.txt:239` — `EXIT(ReturnNumber);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 426.CalcGracePeriodCVLedgEntry
@@ -172,6 +190,33 @@ IF condition: Currency.Code <> ''
   - Currency -> Table 4 (Currency).Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Currency.Code
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Report 34.CheckApplnRounding
+
+IF condition: ColonPlace = 0
+- Source: Report34.txt:231
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - ColonPlace := STRPOS(AmountDecimalPlaces,':') (source line 229)
+      - Upstream AmountDecimalPlaces has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OK
+- Source: Report34.txt:233
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ColonPlace = 0) = True
+    - OK := EVALUATE(ReturnNumber,AmountDecimalPlaces) (source line 232)
+      - Upstream ReturnNumber has no tracked assignment on this path
+      - Upstream AmountDecimalPlaces has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OK
+- Source: Report34.txt:238
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ColonPlace = 0) = False
+    - OK := EVALUATE(ReturnNumber,TempAmountDecimalPlaces) (source line 237)
+      - Upstream ReturnNumber has no tracked assignment on this path
+      - Upstream TempAmountDecimalPlaces has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

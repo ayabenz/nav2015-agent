@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Page 15`
-- Maximum call depth: `2`
-- Procedures discovered: `3`
-- CALL edges: `2`
-- Procedures with condition analysis: `3`
+- Maximum call depth: `5`
+- Procedures discovered: `4`
+- CALL edges: `3`
+- Procedures with condition analysis: `4`
 - Table metadata loaded: `24`
 - Traversal truncated: `False`
 
@@ -17,13 +17,13 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 3 |
-| Call edges | 2 |
+| Procedures | 4 |
+| Call edges | 3 |
 | Tables referenced | 24 |
 | Unresolved call targets | 0 |
 | Table usage SOURCE | 1 |
 | Table usage VAR | 25 |
-| Source effect exit | 3 |
+| Source effect exit | 4 |
 | Source effect record_lookup | 3 |
 
 ## 3. Procedure call paths
@@ -79,6 +79,22 @@
   - Evidence: `Codeunit46.txt:36` — `RecRef.FIND;`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Codeunit46.txt:67` — `EXIT(SelectionFilter);`
+
+---
+
+### Codeunit 46.AddQuotes
+
+- Depth: 3
+- Call path: Page 15.GetSelectionFilter → Codeunit 46.GetSelectionFilterForLocation → Codeunit 46.GetSelectionFilter → Codeunit 46.AddQuotes
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:73` — `EXIT('''' + inString + '''');`
 
 ---
 

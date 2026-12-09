@@ -6,32 +6,33 @@
 ## 1. Analysis scope
 
 - Start: `Page 255`
-- Maximum call depth: `2`
-- Procedures discovered: `19`
-- CALL edges: `21`
-- Procedures with condition analysis: `19`
-- Table metadata loaded: `51`
+- Maximum call depth: `5`
+- Procedures discovered: `20`
+- CALL edges: `22`
+- Procedures with condition analysis: `20`
+- Table metadata loaded: `55`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 19 |
-| Call edges | 21 |
-| Tables referenced | 51 |
+| Procedures | 20 |
+| Call edges | 22 |
+| Tables referenced | 55 |
 | Unresolved call targets | 0 |
-| Table usage READ | 230 |
+| Table usage READ | 247 |
+| Table usage RELATION | 12 |
 | Table usage SOURCE | 3 |
-| Table usage VAR | 118 |
-| Table usage WRITE | 27 |
+| Table usage VAR | 123 |
+| Table usage WRITE | 30 |
 | Source effect commit | 3 |
 | Source effect error | 1 |
 | Source effect exit | 6 |
 | Source effect object_run | 3 |
 | Source effect record_calculation | 4 |
 | Source effect record_filter | 22 |
-| Source effect record_lookup | 6 |
+| Source effect record_lookup | 7 |
 | Source effect record_validation | 11 |
 | Source effect record_write | 6 |
 
@@ -503,6 +504,28 @@
   - Evidence: `Page345.txt:92` — `GLAcc.GET(AccNo);`
 - **exit** — CASE (AccType) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
   - Evidence: `Page345.txt:97` — `EXIT;`
+
+---
+
+### Table 232.SetupNewBatch
+
+- Depth: 3
+- Call path: Page 255 → Codeunit 230.OpenJnl → Codeunit 230.CheckTemplateName → Table 232.SetupNewBatch
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 80 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table232.txt:141` — `GenJnlTemplate.GET("Journal Template Name");`
 
 ---
 
@@ -1090,13 +1113,14 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
-| Table 15 — G/L Account | READ | 8 | 0 |
+| Table 15 — G/L Account | READ | 9 | 0 |
 | Table 18 — Customer | READ | 2 | 0 |
 | Table 206 — Res. Journal Template | READ | 2 | 0 |
 | Table 207 — Res. Journal Line | READ | 2 | 0 |
 | Table 209 — Job Journal Template | READ | 2 | 0 |
 | Table 21 — Cust. Ledger Entry | READ | 6 | 1 |
 | Table 210 — Job Journal Line | READ | 2 | 0 |
+| Table 221 — Gen. Jnl. Allocation | READ | 2 | 0 |
 | Table 23 — Vendor | READ | 2 | 0 |
 | Table 232 — Gen. Journal Batch | READ | 14 | 1 |
 | Table 233 — Item Journal Batch | READ | 1 | 0 |
@@ -1134,20 +1158,30 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7310 — Warehouse Journal Batch | READ | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | READ | 2 | 0 |
 | Table 77 — Report Selections | READ | 3 | 0 |
-| Table 80 — Gen. Journal Template | READ | 20 | 0 |
-| Table 81 — Gen. Journal Line | READ | 62 | 1 |
+| Table 80 — Gen. Journal Template | READ | 24 | 0 |
+| Table 81 — Gen. Journal Line | READ | 72 | 1 |
 | Table 82 — Item Journal Template | READ | 2 | 0 |
 | Table 83 — Item Journal Line | READ | 2 | 0 |
 | Table 98 — General Ledger Setup | READ | 8 | 1 |
+| Table 1200 — Bank Export/Import Setup | RELATION | 1 | 0 |
+| Table 15 — G/L Account | RELATION | 1 | 0 |
+| Table 18 — Customer | RELATION | 2 | 0 |
+| Table 23 — Vendor | RELATION | 2 | 0 |
+| Table 231 — Reason Code | RELATION | 1 | 0 |
+| Table 270 — Bank Account | RELATION | 1 | 0 |
+| Table 308 — No. Series | RELATION | 2 | 0 |
+| Table 5600 — Fixed Asset | RELATION | 1 | 0 |
+| Table 80 — Gen. Journal Template | RELATION | 1 | 0 |
 | Table 269 — G/L Account Net Change | SOURCE | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 2 | 1 |
-| Table 15 — G/L Account | VAR | 2 | 0 |
+| Table 15 — G/L Account | VAR | 3 | 0 |
 | Table 18 — Customer | VAR | 3 | 1 |
 | Table 206 — Res. Journal Template | VAR | 1 | 0 |
 | Table 207 — Res. Journal Line | VAR | 2 | 0 |
 | Table 209 — Job Journal Template | VAR | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | VAR | 1 | 1 |
 | Table 210 — Job Journal Line | VAR | 2 | 0 |
+| Table 221 — Gen. Jnl. Allocation | VAR | 1 | 0 |
 | Table 23 — Vendor | VAR | 1 | 0 |
 | Table 232 — Gen. Journal Batch | VAR | 8 | 1 |
 | Table 233 — Item Journal Batch | VAR | 1 | 0 |
@@ -1187,19 +1221,20 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7310 — Warehouse Journal Batch | VAR | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | VAR | 2 | 0 |
 | Table 77 — Report Selections | VAR | 1 | 0 |
-| Table 80 — Gen. Journal Template | VAR | 5 | 1 |
-| Table 81 — Gen. Journal Line | VAR | 22 | 1 |
+| Table 80 — Gen. Journal Template | VAR | 6 | 1 |
+| Table 81 — Gen. Journal Line | VAR | 24 | 1 |
 | Table 82 — Item Journal Template | VAR | 1 | 0 |
 | Table 83 — Item Journal Line | VAR | 2 | 0 |
 | Table 98 — General Ledger Setup | VAR | 3 | 1 |
 | Table 21 — Cust. Ledger Entry | WRITE | 2 | 1 |
+| Table 221 — Gen. Jnl. Allocation | WRITE | 1 | 0 |
 | Table 232 — Gen. Journal Batch | WRITE | 1 | 0 |
 | Table 25 — Vendor Ledger Entry | WRITE | 2 | 1 |
 | Table 269 — G/L Account Net Change | WRITE | 1 | 0 |
 | Table 50008 — Post Dated Check Line | WRITE | 5 | 1 |
 | Table 50009 — Post Dated Check Line Archive | WRITE | 1 | 1 |
 | Table 80 — Gen. Journal Template | WRITE | 1 | 0 |
-| Table 81 — Gen. Journal Line | WRITE | 14 | 1 |
+| Table 81 — Gen. Journal Line | WRITE | 16 | 1 |
 
 ## 6. Unresolved call targets
 
@@ -1207,7 +1242,11 @@ No unresolved object-level CALL targets were reported.
 
 ## 7. Custom/standard NAV boundaries
 
-No cross-origin procedure CALL transitions were found in the traced subgraph.
+| Caller | Origin | Callee | Origin |
+|---|---|---|---|
+| Codeunit 230.CheckTemplateName | MODIFIED_STANDARD | Table 232.SetupNewBatch | STANDARD_UNCHANGED |
+
+These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 
 ## 8. Evidence limitations
 

@@ -1,23 +1,126 @@
 #!/usr/bin/env python3
+import hashlib
 import io
 import json
 import os
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 
-from inventory_utils import compute_analysis_fingerprint, download_artifacts_parallel, slug
+from inventory_utils import (
+    compute_legacy_analysis_fingerprint,
+    compute_candidate_semantic_fingerprint,
+    assess_candidate_source_impact,
+    changed_source_labels,
+    source_archive_member_hashes,
+    download_artifacts_parallel,
+    slug,
+)
+
+
+SOURCE_ARCHIVE_PATH = "data/input/datascrip/datascrip.zip"
+
+
+def _source_hashes_for_commit(commit_sha: str, cache: dict[str, dict[str, str]]) -> dict[str, str]:
+    if not re.fullmatch(r"[0-9a-f]{40}", str(commit_sha or "")):
+        raise ValueError("source commit SHA is missing or malformed")
+    if commit_sha not in cache:
+        if subprocess.run(["git", "cat-file", "-e", f"{commit_sha}^{{commit}}"], capture_output=True).returncode:
+            subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", commit_sha], check=True, capture_output=True)
+        result = subprocess.run(
+            ["git", "show", f"{commit_sha}:{SOURCE_ARCHIVE_PATH}"],
+            check=True,
+            capture_output=True,
+        )
+        cache[commit_sha] = source_archive_member_hashes(result.stdout)
+    return cache[commit_sha]
+
+
+def _cross_revision_proof(
+    manifest: dict,
+    candidate_id: str,
+    current_source_sha: str,
+    current_source_hashes: dict[str, str],
+    source_hash_cache: dict[str, dict[str, str]],
+    semantic_fingerprint: str,
+) -> dict:
+    if (
+        manifest.get("semantic_fingerprint_contract_version") != 2
+        or manifest.get("semantic_fingerprint") != semantic_fingerprint
+    ):
+        raise ValueError("candidate semantic fingerprint is incompatible")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("global_analysis_fingerprint") or "")):
+        raise ValueError("prior manifest has no valid Global Analysis fingerprint")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("analysis_fingerprint") or "")):
+        raise ValueError("prior manifest has no valid legacy analysis fingerprint")
+    previous_source_sha = manifest.get("source_commit_sha")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(previous_source_sha or "")):
+        raise ValueError("prior manifest has no trusted source commit SHA")
+    if previous_source_sha == current_source_sha:
+        raise ValueError("Global Analysis changed without a source revision change")
+    previous_hashes = _source_hashes_for_commit(previous_source_sha, source_hash_cache)
+    previous_members = set(previous_hashes)
+    current_members = set(current_source_hashes)
+    if previous_members != current_members:
+        raise ValueError("source archive member additions/deletions are not reusable")
+    changed = changed_source_labels(previous_hashes, current_source_hashes)
+    snapshot = manifest.get("dependency_snapshot")
+    impact = assess_candidate_source_impact(snapshot, changed)
+    if not impact.get("reusable"):
+        raise ValueError(
+            "candidate source dependencies changed or snapshot is incomplete: "
+            + str(impact.get("reason"))
+        )
+    if str(snapshot.get("candidate_id")) != candidate_id:
+        raise ValueError("dependency snapshot candidate identity mismatch")
+    snapshot_digest = hashlib.sha256(
+        json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return {
+        "schema_version": 1,
+        "candidate_id": candidate_id,
+        "previous_source_commit_sha": previous_source_sha,
+        "current_source_commit_sha": current_source_sha,
+        "previous_global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+        "semantic_fingerprint": semantic_fingerprint,
+        "dependency_snapshot_sha256": snapshot_digest,
+        "changed_source_labels": sorted(changed, key=str.casefold),
+        "proof": "unchanged_candidate_source_dependencies",
+    }
+
+
+def parse_requested_candidate_ids(raw: str) -> set[str] | None:
+    return {x.strip() for x in re.split(r"[,;\n]+", raw) if x.strip()} if raw.strip() else None
+
+
+def validated_checkpoint_metadata(manifest, candidate_id, declared_required_files):
+    """Separate reusable results from resumable traversal metadata."""
+    checkpoint_file = manifest.get("checkpoint_file")
+    checkpoint_schema = manifest.get("checkpoint_schema_version")
+    depth = manifest.get("completed_depth")
+    visited = manifest.get("visited_node_count")
+    if checkpoint_file is not None:
+        if (checkpoint_file != f"checkpoints/{slug(candidate_id)}.json"
+                or checkpoint_file not in declared_required_files
+                or checkpoint_schema != 1):
+            raise ValueError("candidate checkpoint metadata is incomplete or inconsistent")
+        # A restored checkpoint can survive a structural-only result. It is not
+        # evidence of a resumable traversal; retain the result, not the checkpoint.
+        if depth is None and visited is None and manifest.get("trace_truncated") is False:
+            return None, None
+        if type(depth) is not int or depth < -1 or type(visited) is not int or visited < 0:
+            raise ValueError("candidate checkpoint metadata is incomplete or inconsistent")
+    elif checkpoint_schema is not None:
+        raise ValueError("checkpoint schema is declared without a checkpoint file")
+    return checkpoint_file, checkpoint_schema
 
 
 def main() -> None:
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
-    requested = (
-        set(x for x in re.split(r"[,;\s]+", requested_raw) if x)
-        if requested_raw
-        else None
-    )
+    requested = parse_requested_candidate_ids(requested_raw)
     candidate_ids = [
         str(item["object"])
         for item in candidates
@@ -47,7 +150,14 @@ def main() -> None:
     )
 
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
-    analysis_fingerprint = compute_analysis_fingerprint(fingerprint)
+    analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
+    semantic_fingerprint = compute_candidate_semantic_fingerprint()
+    global_manifest = json.loads(Path("global-analysis/manifest.json").read_text())
+    current_source_sha = str(global_manifest.get("source_commit_sha") or "")
+    source_hash_cache: dict[str, dict[str, str]] = {}
+    current_source_hashes = None
+    if not re.fullmatch(r"[0-9a-f]{40}", current_source_sha):
+        raise SystemExit("Global Analysis manifest has no valid source_commit_sha")
 
     newest_manifests = []
     newest_candidate_ids = set()
@@ -122,15 +232,41 @@ def main() -> None:
                 raise ValueError("unsupported schema or incomplete manifest status")
             if str(manifest.get("candidate_id")) != candidate_id:
                 raise ValueError("candidate ID mismatch")
-            if manifest.get("global_analysis_fingerprint") != fingerprint:
-                raise ValueError("Global Analysis fingerprint mismatch")
-            # Manifest contract v2 is intentionally distinct from the embedded
-            # candidate_metadata.json result contract v3. The exact analysis
-            # fingerprint binds this manifest to the current trace implementation.
             if manifest.get("fingerprint_contract_version") != 2:
                 raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
-            if manifest.get("analysis_fingerprint") != analysis_fingerprint:
-                raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+            if manifest.get("global_analysis_fingerprint") == fingerprint:
+                if manifest.get("analysis_fingerprint") != analysis_fingerprint:
+                    raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+                source_proof = None
+            else:
+                if current_source_hashes is None:
+                    current_source_hashes = _source_hashes_for_commit(
+                        current_source_sha, source_hash_cache
+                    )
+                source_proof = _cross_revision_proof(
+                    manifest,
+                    candidate_id,
+                    current_source_sha,
+                    current_source_hashes,
+                    source_hash_cache,
+                    semantic_fingerprint,
+                )
+            declared_semantic = manifest.get("semantic_fingerprint")
+            if declared_semantic is not None and (
+                manifest.get("semantic_fingerprint_contract_version") != 2
+                or declared_semantic != semantic_fingerprint
+            ):
+                raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")
+            dependency_snapshot = manifest.get("dependency_snapshot")
+            if dependency_snapshot is not None:
+                if (
+                    dependency_snapshot.get("schema_version") not in (1, 2)
+                    or str(dependency_snapshot.get("candidate_id")) != candidate_id
+                    or not isinstance(dependency_snapshot.get("objects"), list)
+                    or not isinstance(dependency_snapshot.get("call_edges"), list)
+                    or not isinstance(dependency_snapshot.get("source_labels"), dict)
+                ):
+                    raise ValueError("invalid candidate dependency snapshot")
             if manifest.get("zip_artifact_name") != expected_zip:
                 raise ValueError("ZIP artifact name mismatch")
 
@@ -146,8 +282,12 @@ def main() -> None:
                 raise ValueError("invalid ZIP size")
             if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
                 raise ValueError("invalid ZIP SHA-256")
-            if not required.issubset(set(manifest.get("required_files", []))):
+            declared_required_files = set(manifest.get("required_files", []))
+            if not required.issubset(declared_required_files):
                 raise ValueError("required inventory files are not declared")
+            checkpoint_file, checkpoint_schema = validated_checkpoint_metadata(
+                manifest, candidate_id, declared_required_files
+            )
 
             reports = manifest.get("object_reports", [])
             if not reports or not all(
@@ -164,6 +304,19 @@ def main() -> None:
                 "result_artifact_name": expected_zip,
                 "zip_size_bytes": manifest["zip_size_bytes"],
                 "zip_sha256": manifest["zip_sha256"],
+                "legacy_analysis_fingerprint": manifest.get("analysis_fingerprint"),
+                "semantic_fingerprint": semantic_fingerprint,
+                "legacy_completed_only": declared_semantic is None,
+                "source_commit_sha": manifest.get("source_commit_sha"),
+                "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+                "source_compatibility_proof": source_proof,
+                "completed_depth": manifest.get("completed_depth"),
+                "trace_truncated": manifest.get("trace_truncated"),
+                "checkpoint_schema_version": checkpoint_schema,
+                "checkpoint_file": checkpoint_file,
+                "visited_node_count": manifest.get("visited_node_count"),
+                "run_policy": manifest.get("run_policy"),
+                "dependency_snapshot": dependency_snapshot,
             }
             print(
                 f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",

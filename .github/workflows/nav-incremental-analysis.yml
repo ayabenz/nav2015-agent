@@ -30,7 +30,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nav-incremental-analysis-datascrip
+  group: nav-incremental-analysis-datascrip-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -67,7 +67,7 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== 'datascrip') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.path !== '.github/workflows/nav-datascrip-source-object-cache.yml' || run.head_branch !== context.ref.replace(/^refs\/heads\//, '')) {
               throw new Error('Source Object Cache run is not successful or is not from the Datascrip branch.');
             }
             if (!/^[0-9a-f]{40}$/.test(run.head_sha || '')) throw new Error('Source Object Cache run has no valid source commit.');
@@ -94,7 +94,7 @@ jobs:
             const testRunId = process.env.NAV_TEST_RUN_ID;
             if (testRunId) {
               const testRun = (await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: Number(testRunId) })).data;
-              if (testRun.status !== 'completed' || testRun.conclusion !== 'success' || testRun.path !== '.github/workflows/python-tests.yml' || testRun.head_branch !== 'datascrip' || testRun.head_sha !== expectedSha) {
+              if (testRun.status !== 'completed' || testRun.conclusion !== 'success' || testRun.path !== '.github/workflows/python-tests.yml' || testRun.head_branch !== context.ref.replace(/^refs\/heads\//, '') || testRun.head_sha !== expectedSha) {
                 throw new Error('NAV Agent Tests attestation does not cover the exact analysis commit.');
               }
             }
@@ -468,12 +468,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Dispatch Extended Validation after successful Incremental Analysis
-        if: success() && github.ref == 'refs/heads/datascrip'
+        if: success() && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
         uses: actions/github-script@v9
         env:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: 'datascrip', inputs: { incremental_run_id: String(context.runId), expected_commit_sha: process.env.EXPECTED_COMMIT_SHA } });
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: context.ref.replace(/^refs\/heads\//, ''), inputs: { incremental_run_id: String(context.runId), expected_commit_sha: process.env.EXPECTED_COMMIT_SHA } });
             core.notice('Incremental Analysis succeeded; dispatched Extended Entry-point Runtime Validation.');
 

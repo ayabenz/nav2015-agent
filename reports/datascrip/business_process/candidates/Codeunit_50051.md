@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 50051`
-- Maximum call depth: `2`
-- Procedures discovered: `21`
-- CALL edges: `8`
-- Procedures with condition analysis: `21`
+- Maximum call depth: `5`
+- Procedures discovered: `25`
+- CALL edges: `12`
+- Procedures with condition analysis: `25`
 - Table metadata loaded: `29`
 - Traversal truncated: `False`
 
@@ -17,18 +17,18 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 21 |
-| Call edges | 8 |
+| Procedures | 25 |
+| Call edges | 12 |
 | Tables referenced | 28 |
 | Unresolved call targets | 0 |
 | Table usage READ | 142 |
 | Table usage VAR | 57 |
 | Table usage WRITE | 8 |
-| Source effect error | 16 |
+| Source effect error | 17 |
 | Source effect exit | 12 |
 | Source effect message | 1 |
 | Source effect record_calculation | 5 |
-| Source effect record_filter | 86 |
+| Source effect record_filter | 92 |
 | Source effect record_lookup | 18 |
 | Source effect record_validation | 4 |
 | Source effect record_write | 52 |
@@ -884,6 +884,78 @@
   - Evidence: `Codeunit396.txt:307` — `NoSeriesLine.MODIFY`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Codeunit396.txt:310` — `EXIT(NoSeriesLine."Last No. Used");`
+
+---
+
+### Codeunit 396.IncrementNoText
+
+- Depth: 3
+- Call path: Codeunit 50051.PostingOwnershipTransfer → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.IncrementNoText
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 396.SetNoSeriesLineFilter
+
+- Depth: 3
+- Call path: Codeunit 50051.PostingOwnershipTransfer → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.SetNoSeriesLineFilter
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 309 | READ | 6 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:343` — `NoSeriesLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:344` — `NoSeriesLine.SETCURRENTKEY("Series Code","Starting Date");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:345` — `NoSeriesLine.SETRANGE("Series Code",NoSeriesCode);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:346` — `NoSeriesLine.SETRANGE("Starting Date",0D,StartDate);`
+- **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:348` — `NoSeriesLine.SETRANGE("Starting Date",NoSeriesLine."Starting Date");`
+- **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:349` — `NoSeriesLine.SETRANGE(Open,TRUE);`
+
+---
+
+### Codeunit 396.GetIntegerPos
+
+- Depth: 4
+- Call path: Codeunit 50051.PostingOwnershipTransfer → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.IncrementNoText → Codeunit 396.GetIntegerPos
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 396.ReplaceNoText
+
+- Depth: 4
+- Call path: Codeunit 50051.PostingOwnershipTransfer → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.IncrementNoText → Codeunit 396.ReplaceNoText
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — IF (STRLEN(StartNo) + STRLEN(ZeroNo) + STRLEN(NewNo) + STRLEN(EndNo) > 20) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:445-447` — `ERROR(
+          Text010,
+          No);`
 
 ---
 
@@ -2050,6 +2122,125 @@ IF condition: ModifySeries
   - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
     - Unresolved incoming values: ModifySeries
   - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.SetNoSeriesLineFilter
+
+IF condition: StartDate = 0D
+- Source: Codeunit396.txt:341
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: StartDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine.FINDLAST
+- Source: Codeunit396.txt:347
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartDate = 0D) = True
+    - Unresolved incoming values: NoSeriesLine.FINDLAST
+  - Incoming path 2: IF (StartDate = 0D) = False
+    - Unresolved incoming values: NoSeriesLine.FINDLAST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.GetIntegerPos
+
+IF condition: No <> ''
+- Source: Codeunit396.txt:468
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: No
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: IsDigit
+- Source: Codeunit396.txt:472
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (No <> '') = True
+    - Unresolved incoming values: IsDigit
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EndPos = 0
+- Source: Codeunit396.txt:473
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (No <> '') = True -> IF (IsDigit) = True
+    - Unresolved incoming values: EndPos
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.ReplaceNoText
+
+IF condition: StartPos > 1
+- Source: Codeunit396.txt:434
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: StartPos
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EndPos < STRLEN(No)
+- Source: Codeunit396.txt:436
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True
+    - Unresolved incoming values: EndPos, No
+  - Incoming path 2: IF (StartPos > 1) = False
+    - Unresolved incoming values: EndPos, No
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FixedLength > OldLength
+- Source: Codeunit396.txt:440
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True
+    - OldLength := EndPos - StartPos + 1 (source line 439)
+      - Upstream EndPos has no tracked assignment on this path
+      - Upstream StartPos has no tracked assignment on this path
+    - Unresolved incoming values: FixedLength
+  - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True
+    - OldLength := EndPos - StartPos + 1 (source line 439)
+      - Upstream EndPos has no tracked assignment on this path
+      - Upstream StartPos has no tracked assignment on this path
+    - Unresolved incoming values: FixedLength
+  - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False
+    - OldLength := EndPos - StartPos + 1 (source line 439)
+      - Upstream EndPos has no tracked assignment on this path
+      - Upstream StartPos has no tracked assignment on this path
+    - Unresolved incoming values: FixedLength
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OldLength > NewLength
+- Source: Codeunit396.txt:442
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True
+    - OldLength := FixedLength (source line 441)
+      - Upstream FixedLength has no tracked assignment on this path
+    - NewLength := STRLEN(NewNo) (source line 438)
+      - Upstream NewNo has no tracked assignment on this path
+  - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True
+    - OldLength := FixedLength (source line 441)
+      - Upstream FixedLength has no tracked assignment on this path
+    - NewLength := STRLEN(NewNo) (source line 438)
+      - Upstream NewNo has no tracked assignment on this path
+  - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False -> IF (FixedLength > OldLength) = True
+    - OldLength := FixedLength (source line 441)
+      - Upstream FixedLength has no tracked assignment on this path
+    - NewLength := STRLEN(NewNo) (source line 438)
+      - Upstream NewNo has no tracked assignment on this path
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: STRLEN(StartNo) + STRLEN(ZeroNo) + STRLEN(NewNo) + STRLEN(EndNo) > 20
+- Source: Codeunit396.txt:444
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
+      - Upstream OldLength has no tracked assignment on this path
+      - Upstream NewLength has no tracked assignment on this path
+    - Unresolved incoming values: StartNo, NewNo, EndNo
+  - Incoming path 2: IF (StartPos > 1) = False -> IF (EndPos < STRLEN(No)) = True -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
+      - Upstream OldLength has no tracked assignment on this path
+      - Upstream NewLength has no tracked assignment on this path
+    - Unresolved incoming values: StartNo, NewNo, EndNo
+  - Incoming path 3: IF (StartPos > 1) = True -> IF (EndPos < STRLEN(No)) = False -> IF (FixedLength > OldLength) = True -> IF (OldLength > NewLength) = True
+    - ZeroNo := PADSTR('',OldLength - NewLength,'0') (source line 443)
+      - Upstream OldLength has no tracked assignment on this path
+      - Upstream NewLength has no tracked assignment on this path
+    - Unresolved incoming values: StartNo, NewNo, EndNo
+  - 13 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

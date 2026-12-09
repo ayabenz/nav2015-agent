@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Page 16`
-- Maximum call depth: `2`
-- Procedures discovered: `7`
-- CALL edges: `7`
-- Procedures with condition analysis: `7`
+- Maximum call depth: `5`
+- Procedures discovered: `26`
+- CALL edges: `41`
+- Procedures with condition analysis: `26`
 - Table metadata loaded: `56`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 7 |
-| Call edges | 7 |
+| Procedures | 26 |
+| Call edges | 41 |
 | Tables referenced | 56 |
 | Unresolved call targets | 0 |
 | Table usage READ | 19 |
@@ -26,11 +26,11 @@
 | Table usage SOURCE | 2 |
 | Table usage VAR | 84 |
 | Table usage WRITE | 5 |
-| Source effect exit | 3 |
+| Source effect exit | 5 |
 | Source effect object_run | 1 |
 | Source effect record_filter | 3 |
-| Source effect record_lookup | 1 |
-| Source effect record_write | 4 |
+| Source effect record_lookup | 4 |
+| Source effect record_write | 5 |
 
 ## 3. Procedure call paths
 
@@ -178,6 +178,339 @@
 
 ---
 
+### Codeunit 100.CheckBankAccPostingGr
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckBankAccPostingGr
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 277 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckCurrency
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckCurrency
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 4 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckCustPostingGr
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckCustPostingGr
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 92 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckFAAllocation
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckFAAllocation
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5615 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckFAPostingGr
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckFAPostingGr
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5606 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckGenJnlAlloc
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckGenJnlAlloc
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 221 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckGenJnlBatch
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckGenJnlBatch
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 232 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckGenJnlTemplate
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckGenJnlTemplate
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 80 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckGenPostingSetup
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckGenPostingSetup
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 252 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckICPartner
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckICPartner
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 413 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckInventoryPostingSetup
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckInventoryPostingSetup
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5813 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckJobPostingGr
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckJobPostingGr
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 208 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckPaymentMethod
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckPaymentMethod
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 289 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckServiceContractAccGr
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckServiceContractAccGr
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5973 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckVATPostingSetup
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckVATPostingSetup
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 325 | REF | 1 |
+
+---
+
+### Codeunit 100.CheckVendPostingGr
+
+- Depth: 3
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckVendPostingGr
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 93 | REF | 1 |
+
+---
+
+### Codeunit 46.GetSelectionFilter
+
+- Depth: 3
+- Call path: Page 16 → Page 18.GetSelectionFilter → Codeunit 46.GetSelectionFilterForGLAccount → Codeunit 46.GetSelectionFilter
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:30` — `TempRecRefCount := TempRecRef.COUNT;`
+- **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:32` — `TempRecRef.FIND('-');`
+- **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:36` — `RecRef.FIND;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:67` — `EXIT(SelectionFilter);`
+
+---
+
+### Codeunit 100.InsertGroup
+
+- Depth: 4
+- Call path: Page 16 → Codeunit 100.CheckGLAcc → Codeunit 100.CheckPostingGroups → Codeunit 100.CheckBankAccPostingGr → Codeunit 100.InsertGroup
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 180 | READ | 1 |
+| Table 180 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — IF (GLAccNo = GLAccNo2) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit100.txt:200` — `GLAccWhereUsed.INSERT;`
+
+---
+
+### Codeunit 46.AddQuotes
+
+- Depth: 4
+- Call path: Page 16 → Page 18.GetSelectionFilter → Codeunit 46.GetSelectionFilterForGLAccount → Codeunit 46.GetSelectionFilter → Codeunit 46.AddQuotes
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:73` — `EXIT('''' + inString + '''');`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Page 542.CopyDefaultDimToDefaultDim
@@ -185,6 +518,264 @@
 IF condition: DefaultDim.FIND('-')
 - Source: Page542.txt:302
 - Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckBankAccPostingGr
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:455
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckCurrency
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:241
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckCustPostingGr
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:305
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckFAAllocation
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:545
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckFAPostingGr
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:496
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckGenJnlAlloc
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:391
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckGenJnlBatch
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:286
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Bal. Account Type" = "Bal. Account Type"::"G/L Account"
+- Source: Codeunit100.txt:290
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FIND('-')) = True
+  - Incoming path 2: IF (FIND('-')) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckGenJnlTemplate
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:267
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Bal. Account Type" = "Bal. Account Type"::"G/L Account"
+- Source: Codeunit100.txt:270
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FIND('-')) = True
+  - Incoming path 2: IF (FIND('-')) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckGenPostingSetup
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:412
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckICPartner
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:611
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckInventoryPostingSetup
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:565
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckJobPostingGr
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:361
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckPaymentMethod
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:629
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckServiceContractAccGr
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:593
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckVATPostingSetup
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:473
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.CheckVendPostingGr
+
+IF condition: FIND('-')
+- Source: Codeunit100.txt:334
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 46.GetSelectionFilter
+
+IF condition: TempRecRefCount > 0
+- Source: Codeunit46.txt:31
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - TempRecRefCount := TempRecRef.COUNT (source line 30)
+      - Upstream TempRecRef.COUNT has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT TempRecRef.FIND
+- Source: Codeunit46.txt:47
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True
+    - Unresolved incoming values: TempRecRef.FIND
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempRecRefCount = 0
+- Source: Codeunit46.txt:54
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False
+    - TempRecRefCount := TempRecRefCount - 1 (source line 53)
+      - Depends on TempRecRefCount assigned TempRecRefCount - 1 at line 53
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SelectionFilter <> ''
+- Source: Codeunit46.txt:58
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True
+    - Unresolved incoming values: SelectionFilter
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True
+    - Unresolved incoming values: SelectionFilter
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False
+    - Unresolved incoming values: SelectionFilter
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FirstRecRef = LastRecRef
+- Source: Codeunit46.txt:60
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True
+    - Unresolved incoming values: FirstRecRef, LastRecRef
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
+      - Upstream FieldRef.VALUE has no tracked assignment on this path
+    - Unresolved incoming values: FirstRecRef
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
+      - Upstream FieldRef.VALUE has no tracked assignment on this path
+    - Unresolved incoming values: FirstRecRef
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempRecRefCount > 0
+- Source: Codeunit46.txt:64
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 100.InsertGroup
+
+IF condition: GLAccNo = GLAccNo2
+- Source: Codeunit100.txt:176
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GLAccNo, GLAccNo2
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NextEntryNo = 0
+- Source: Codeunit100.txt:177
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (GLAccNo = GLAccNo2) = True
+    - Unresolved incoming values: NextEntryNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GLAccWhereUsed.FINDLAST
+- Source: Codeunit100.txt:178
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True
+    - Unresolved incoming values: GLAccWhereUsed.FINDLAST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Key[1] <> ''
+- Source: Codeunit100.txt:184
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = True
+    - Unresolved incoming values: Key
+  - Incoming path 2: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = False
+    - Unresolved incoming values: Key
+  - Incoming path 3: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = False
+    - Unresolved incoming values: Key
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Key[2] <> ''
+- Source: Codeunit100.txt:188
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = True -> IF (Key[1] <> '') = True
+    - Unresolved incoming values: Key
+  - Incoming path 2: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = False -> IF (Key[1] <> '') = True
+    - Unresolved incoming values: Key
+  - Incoming path 3: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = False -> IF (Key[1] <> '') = True
+    - Unresolved incoming values: Key
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Key[3] <> ''
+- Source: Codeunit100.txt:190
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = True -> IF (Key[1] <> '') = True -> IF (Key[2] <> '') = True
+    - Unresolved incoming values: Key
+  - Incoming path 2: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = False -> IF (Key[1] <> '') = True -> IF (Key[2] <> '') = True
+    - Unresolved incoming values: Key
+  - Incoming path 3: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = False -> IF (Key[1] <> '') = True -> IF (Key[2] <> '') = True
+    - Unresolved incoming values: Key
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Key[7] <> ''
+- Source: Codeunit100.txt:192
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = True -> IF (Key[1] <> '') = True -> IF (Key[2] <> '') = True -> IF (Key[3] <> '') = True
+    - Unresolved incoming values: Key
+  - Incoming path 2: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = True -> IF (GLAccWhereUsed.FINDLAST) = False -> IF (Key[1] <> '') = True -> IF (Key[2] <> '') = True -> IF (Key[3] <> '') = True
+    - Unresolved incoming values: Key
+  - Incoming path 3: IF (GLAccNo = GLAccNo2) = True -> IF (NextEntryNo = 0) = False -> IF (Key[1] <> '') = True -> IF (Key[2] <> '') = True -> IF (Key[3] <> '') = True
+    - Unresolved incoming values: Key
+  - 21 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

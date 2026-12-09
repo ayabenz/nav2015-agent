@@ -7,6 +7,10 @@ matches remain explicit in the result.
 from __future__ import annotations
 
 import sqlite3
+import re
+import hashlib
+import json
+from copy import deepcopy
 import time
 import zipfile
 from collections import deque
@@ -24,6 +28,14 @@ from .record_filters import analyze_record_filter_paths, annotate_record_lookup_
 from .trace_interprocedural import analyze_trace_call_edges
 from .trace_filters import analyze_trace_filter_edges
 from .branch_effects import summarize_all_branch_effects
+
+
+def _json_cache_safe(value: Any) -> bool:
+    """Persist only values whose JSON roundtrip preserves Python semantics."""
+    try:
+        return json.loads(json.dumps(value, allow_nan=False)) == value
+    except (TypeError, ValueError, OverflowError):
+        return False
 
 
 def _iter_source_texts(root: str, source_labels: set[str] | None = None):
@@ -181,6 +193,116 @@ def _resolve_source(catalog: dict[tuple[str, int], list[dict[str, Any]]],
     }
 
 
+
+def build_reverse_call_dependencies(
+    graph: sqlite3.Connection,
+) -> dict[str, list[str]]:
+    """Return object-level reverse dependencies for static CALL edges.
+
+    Keys are changed/callee object nodes; values are direct caller object nodes.
+    This index is suitable for impact propagation and deliberately does not infer
+    dynamic dispatch or non-CALL dependency kinds.
+    """
+    procedure_objects = {
+        str(node): str(object_node)
+        for node, object_node in graph.execute(
+            "SELECT node,object_node FROM procedures"
+        ).fetchall()
+    }
+    object_nodes = {
+        str(row[0]) for row in graph.execute("SELECT node FROM objects").fetchall()
+    }
+    reverse: dict[str, set[str]] = {}
+    for src, dst in graph.execute(
+        "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
+    ):
+        src_text, dst_text = str(src), str(dst)
+        caller_object = procedure_objects.get(src_text)
+        if caller_object is None:
+            if src_text in object_nodes:
+                caller_object = src_text
+            elif src_text.endswith(" TRIGGERS"):
+                caller_object = src_text.removesuffix(" TRIGGERS")
+        callee_object = procedure_objects.get(dst_text)
+        if callee_object is None and dst_text in object_nodes:
+            callee_object = dst_text
+        if caller_object and callee_object and caller_object.casefold() != callee_object.casefold():
+            reverse.setdefault(callee_object.casefold(), set()).add(caller_object)
+    return {key: sorted(values, key=str.casefold) for key, values in sorted(reverse.items())}
+
+
+
+def changed_objects_for_source_labels(
+    symbols: sqlite3.Connection,
+    changed_source_labels: set[str],
+) -> set[str]:
+    """Resolve changed source filenames to indexed NAV object nodes.
+
+    Matching is case-insensitive and supports either full source labels or
+    basenames. Objects absent from the symbol index require a separate source
+    catalog scan and are intentionally not guessed here.
+    """
+    normalized = {str(label).replace(chr(92), "/").casefold() for label in changed_source_labels}
+    basenames = {Path(label).name for label in normalized}
+    if not normalized:
+        return set()
+    try:
+        rows = symbols.execute(
+            "SELECT DISTINCT object_type, object_id, source_file FROM symbols"
+        ).fetchall()
+    except sqlite3.Error:
+        return set()
+    changed = set()
+    for object_type, object_id, source_file in rows:
+        label = str(source_file or "").replace(chr(92), "/").casefold()
+        if label in normalized or Path(label).name in basenames:
+            changed.add(f"{object_type} {int(object_id)}")
+    return changed
+
+
+def affected_candidates_for_source_changes(
+    graph: sqlite3.Connection,
+    symbols: sqlite3.Connection,
+    changed_source_labels: set[str],
+) -> list[str]:
+    """Map changed source labels to changed objects and transitive CALL callers."""
+    changed_objects = changed_objects_for_source_labels(symbols, changed_source_labels)
+    return affected_trace_roots(graph, changed_objects)
+
+
+def affected_trace_roots(
+    graph: sqlite3.Connection,
+    changed_objects: set[str],
+    reverse_dependencies: dict[str, list[str]] | None = None,
+) -> list[str]:
+    """Find candidate roots that can reach any changed object through CALL edges.
+
+    The changed objects themselves are included because their own reports are
+    affected. Traversal is cycle-safe and deterministic.
+    """
+    reverse = reverse_dependencies or build_reverse_call_dependencies(graph)
+    object_names = {
+        str(row[0]).casefold(): str(row[0])
+        for row in graph.execute("SELECT node FROM objects").fetchall()
+    }
+    pending = sorted({str(item).casefold() for item in changed_objects})
+    affected: set[str] = set()
+    while pending:
+        current = pending.pop(0)
+        if current in affected:
+            continue
+        affected.add(current)
+        for caller in reverse.get(current, []):
+            normalized = caller.casefold()
+            if normalized not in affected:
+                pending.append(normalized)
+        pending.sort()
+    return sorted(
+        (object_names.get(item, item) for item in affected),
+        key=str.casefold,
+    )
+
+
 def trace_call_graph(graph: sqlite3.Connection, start: str,
                      source_roots: list[str],
                      symbols: sqlite3.Connection | None = None,
@@ -189,7 +311,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                      analyze_conditions: bool = False,
                      max_interprocedural_depth: int = 2,
                      source_catalog: dict[tuple[str, int], list[dict[str, Any]]] | None = None,
-                     call_graph_index: tuple[dict[str, list[str]], set[str]] | None = None) -> dict[str, Any]:
+                     call_graph_index: tuple[dict[str, list[str]], set[str]] | None = None,
+                     checkpoint: dict[str, Any] | None = None,
+                     checkpoint_identity: str | None = None) -> dict[str, Any]:
     """Trace reachable CALL procedure nodes and resolve each to a source export."""
     if max_depth < 0:
         raise ValueError("max_depth must be zero or greater")
@@ -264,14 +388,44 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
 
     depth_by_node: dict[str, int] = {}
     parent_by_node: dict[str, str] = {}
+    expanded_nodes: set[str] = set()
     queue = deque()
-    for node in starts:
-        if node not in depth_by_node:
-            depth_by_node[node] = 0
-            queue.append(node)
+    resumed_from_depth = 0
+    if checkpoint is not None:
+        if not checkpoint_identity or checkpoint.get("identity") != checkpoint_identity:
+            raise ValueError("Traversal checkpoint identity mismatch; a fresh trace is required")
+        if checkpoint.get("schema_version") != 1 or checkpoint.get("start") != start_label:
+            raise ValueError("Unsupported traversal checkpoint; a fresh trace is required")
+        depth_by_node = {str(k): int(v) for k, v in checkpoint.get("depth_by_node", {}).items()}
+        parent_by_node = {str(k): str(v) for k, v in checkpoint.get("parent_by_node", {}).items()}
+        expanded_nodes = set(map(str, checkpoint.get("expanded_nodes", [])))
+        queue.extend(map(str, checkpoint.get("frontier", [])))
+        resumed_from_depth = int(checkpoint.get("completed_depth", 0))
+        if not depth_by_node or any(node not in procedure_nodes and node not in starts for node in depth_by_node):
+            raise ValueError("Traversal checkpoint references nodes outside the active graph")
+        # Nodes on the prior depth boundary were deliberately not expanded.
+        if max_depth > resumed_from_depth and not queue:
+            queue.extend(
+                node for node, depth in depth_by_node.items()
+                if depth == resumed_from_depth and node not in expanded_nodes
+            )
+    else:
+        for node in starts:
+            if node not in depth_by_node:
+                depth_by_node[node] = 0
+                queue.append(node)
     truncated = False
     unresolved_call_targets: set[tuple[str, str]] = set()
     object_dispatch_targets: set[tuple[str, str]] = set()
+    # Reconstruct diagnostics for previously expanded nodes without traversing
+    # their descendants again. Otherwise resume silently loses unresolved calls.
+    for node in expanded_nodes:
+        for target in adjacency.get(node, []):
+            if target not in procedure_nodes:
+                if target in known_object_nodes:
+                    object_dispatch_targets.add((node, target))
+                else:
+                    unresolved_call_targets.add((node, target))
     trace_log(
         f"CALL GRAPH START: {start_label}; roots={len(starts)}; "
         f"max_depth={max_depth}; max_nodes={max_nodes}"
@@ -282,7 +436,9 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")
         depth = depth_by_node[node]
         if depth >= max_depth:
-            continue
+            # Preserve this boundary as the next run's resumable frontier.
+            queue.appendleft(node)
+            break
         for target in adjacency.get(node, []):
             if target not in procedure_nodes:
                 if target in known_object_nodes:
@@ -294,7 +450,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                 continue
             if len(depth_by_node) >= max_nodes:
                 truncated = True
-                queue.clear()
+                queue.appendleft(node)
                 break
             depth_by_node[target] = depth + 1
             parent_by_node[target] = node
@@ -302,6 +458,47 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             log_object_discovered(target_object, f"CALL from {node}")
             trace_log(f"PROCEDURE REACHED: {target} (depth={depth + 1}; caller={node})")
             queue.append(target)
+        if truncated:
+            break
+        expanded_nodes.add(node)
+
+    # -1 means even the root layer is not fully expanded (e.g. max_depth=0
+    # or a node budget exhausted before the first root completed).
+    completed_depth = -1
+    for depth in sorted({value for value in depth_by_node.values()}):
+        layer_nodes = {node for node, value in depth_by_node.items() if value == depth}
+        if layer_nodes and layer_nodes.issubset(expanded_nodes):
+            completed_depth = depth
+        else:
+            break
+    traversal_checkpoint = {
+        "schema_version": 1,
+        "identity": checkpoint_identity,
+        "start": start_label,
+        "completed_depth": completed_depth,
+        "depth_by_node": dict(sorted(depth_by_node.items())),
+        "parent_by_node": dict(sorted(parent_by_node.items())),
+        "expanded_nodes": sorted(expanded_nodes),
+        "frontier": list(queue),
+        "visited_count": len(depth_by_node),
+        "truncated": truncated,
+        "requested_max_depth": max_depth,
+        "node_budget": max_nodes,
+    }
+
+    cache_version_valid = (checkpoint or {}).get("analysis_cache_version") == 2
+    prior_local = (checkpoint or {}).get("local_analysis_cache", {}) if cache_version_valid else {}
+    local_cache = {}
+    def memoize_local(kind, inputs, compute):
+        key = hashlib.sha256(json.dumps(
+            [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
+        ).encode("utf-8")).hexdigest()
+        if key in local_cache:
+            return deepcopy(local_cache[key])
+        result = deepcopy(prior_local[key]) if key in prior_local else compute()
+        local_cache[key] = deepcopy(result)
+        return result
+
 
     wanted_objects: set[tuple[str, int]] = set()
     for node in depth_by_node:
@@ -311,19 +508,42 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         if proc_row:
             object_type, object_id = proc_row[0].rsplit(" ", 1)
             wanted_objects.add((object_type, int(object_id)))
-    catalog = (
-        source_catalog if source_catalog is not None
-        else build_source_catalog(source_roots, wanted_objects, symbols)
-    )
+    # Global candidate catalog reachability may have been generated at a
+    # shallower depth than this run. Resolve newly reached objects explicitly.
+    catalog = dict(source_catalog) if source_catalog is not None else {}
+    missing_objects = {
+        (kind, object_id) for kind, object_id in wanted_objects
+        if (kind.casefold(), object_id) not in catalog
+    }
+    if missing_objects:
+        catalog.update(build_source_catalog(source_roots, missing_objects, symbols))
+    table_dependencies = []
     tables: dict[int, dict[str, Any]] = {}
     table_source_status: list[dict[str, Any]] = []
+    table_dependency_coverage_complete = bool(analyze_conditions)
     if analyze_conditions:
         required_table_ids: set[int] = set()
+        reached_for_tables = sorted({node.rsplit(".", 1)[0] for node in depth_by_node})
+        if reached_for_tables:
+            placeholders = ",".join("?" for _ in reached_for_tables)
+            for row in graph.execute(
+                f"SELECT DISTINCT table_node FROM table_usage WHERE src_object IN ({placeholders})",
+                tuple(reached_for_tables),
+            ):
+                label = str(row[0] or "")
+                if re.fullmatch(r"Table [0-9]+", label, re.IGNORECASE):
+                    required_table_ids.add(int(label.split()[-1]))
+                else:
+                    table_dependency_coverage_complete = False
         for candidates in catalog.values():
             for candidate in candidates:
                 try:
-                    parsed_source = parse_nav_text(candidate["raw_block"], candidate["source_path"])
+                    compute = lambda: parse_nav_text(candidate["raw_block"], candidate["source_path"])
+                    parsed_source = memoize_local(
+                        "source_parse", [candidate["raw_block"], candidate["source_path"]], compute
+                    ) if checkpoint_identity else compute()
                 except ValueError:
+                    table_dependency_coverage_complete = False
                     continue
                 declarations = "\n".join(
                     variable["raw"] for variable in parsed_source["variables"]
@@ -357,6 +577,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             if object_type != "table":
                 continue
             resolved_table = _resolve_source(catalog, symbols, "Table", object_id)
+            table_dependencies.append({"object_node": f"Table {object_id}", "source": {k: resolved_table.get(k) for k in ("status", "source_label")}})
             if resolved_table.get("status") != "resolved":
                 table_source_status.append({
                     "table_id": object_id,
@@ -403,6 +624,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     interprocedural_analysis = analyze_trace_call_edges(
         trace_edges, catalog, symbols, max_call_depth=max_interprocedural_depth,
         progress_callback=trace_log,
+        memoize=memoize_local if checkpoint_identity else None,
     )
     trace_log(f"PHASE COMPLETE: interprocedural CALL effects; analyzed_edges={interprocedural_analysis.get('analyzed_edge_count', 0)}; elapsed={time.monotonic()-phase_started:.1f}s")
     call_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}
@@ -421,6 +643,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     filter_interprocedural_analysis = analyze_trace_filter_edges(
         trace_edges, catalog, symbols, tables,
         max_call_depth=max_interprocedural_depth,
+        memoize=memoize_local if checkpoint_identity else None,
     )
     filter_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}
     for edge_result in filter_interprocedural_analysis.get("edges", []):
@@ -436,6 +659,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             local_map.setdefault(absolute_line, []).extend(effects)
 
     procedures = []
+    # Cache only successful condition analyses, keyed by their complete inputs.
+    # The global table context is included conservatively because it can affect
+    # enrichment and published metadata even when the procedure itself is unchanged.
+    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}
+    condition_cache = {}
+    condition_cache_hits = 0
     condition_analysis_count = 0
     object_cache: dict[str, dict[str, Any]] = {}
     parsed_object_cache: dict[str, dict[str, Any]] = {}
@@ -504,7 +733,25 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             else:
                 item["source_procedure_status"] = "not_found_in_resolved_object"
 
-        if analyze_conditions and source["status"] != "resolved":
+        condition_key = None
+        cached_condition = None
+        if analyze_conditions and proc_info and checkpoint_identity:
+            condition_key = hashlib.sha256(json.dumps(
+                [checkpoint_identity, node, source, tables, table_source_status,
+                 call_effects_by_procedure.get(node, {}),
+                 filter_effects_by_procedure.get(node, {})],
+                ensure_ascii=False, default=str,
+            ).encode("utf-8")).hexdigest()
+            previous = prior_conditions.get(node, {})
+            if previous.get("key") == condition_key:
+                result = previous.get("result")
+                if isinstance(result, dict) and result.get("status") == "analyzed":
+                    cached_condition = deepcopy(result)
+        if cached_condition is not None:
+            item["condition_analysis"] = cached_condition
+            condition_analysis_count += 1
+            condition_cache_hits += 1
+        elif analyze_conditions and source["status"] != "resolved":
             item["condition_analysis"] = {
                 "status": "source_unavailable",
                 "reason": source["status"],
@@ -602,8 +849,14 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
                     "reason": str(exc),
                     "runtime_evaluated": False,
                 }
+        if condition_key and item.get("condition_analysis", {}).get("status") == "analyzed":
+            condition_cache[node] = {"key": condition_key, "result": deepcopy(item["condition_analysis"])}
         procedures.append(item)
 
+    traversal_checkpoint["analysis_cache_version"] = 2
+    traversal_checkpoint["local_analysis_cache"] = {k: v for k, v in local_cache.items() if _json_cache_safe(v)}
+    traversal_checkpoint["condition_cache"] = {k: v for k, v in condition_cache.items() if _json_cache_safe(v)}
+    trace_log(f"CONDITION CACHE: hits={condition_cache_hits}; stored={len(condition_cache)}")
     business_flow: list[dict[str, Any]] = []
     effect_counts: dict[str, int] = {}
     for item in procedures:
@@ -697,9 +950,15 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "procedure_count": len(procedures),
         "edge_count": len(trace_edges),
         "truncated": truncated,
+        "completed_depth": completed_depth,
+        "visited_node_count": len(depth_by_node),
+        "resumed_from_depth": resumed_from_depth,
+        "traversal_checkpoint": traversal_checkpoint,
         "conditions_analyzed": bool(analyze_conditions),
         "condition_analysis_count": condition_analysis_count,
         "table_metadata_count": len(tables),
+        "table_dependencies": table_dependencies,
+        "table_dependency_coverage_complete": table_dependency_coverage_complete and not table_source_status,
         "table_source_status": table_source_status,
         "procedures": procedures,
         "business_flow": business_flow,

@@ -41,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -96,15 +98,14 @@ jobs:
                 dispatchReason = 'push has no comparable base commit; conservative full pipeline';
                 diffUncertain = true;
               } else {
-                const comparison = await github.rest.repos.compareCommits({
-                  owner: context.repo.owner, repo: context.repo.repo,
-                  base: before, head: context.sha
-                });
-                changedFiles = (comparison.data.files || []).map(file => file.filename);
-                if (changedFiles.length >= 300) {
-                  dispatchReason = 'push diff is truncated; conservative full pipeline';
+                const { execFileSync } = require('child_process');
+                try {
+                  changedFiles = execFileSync('git', ['diff', '--name-only', '-z', before, context.sha], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).split('\0').filter(Boolean);
+                } catch (error) {
+                  dispatchReason = 'local Git diff unavailable; conservative full pipeline';
                   diffUncertain = true;
-                } else {
+                }
+                if (!diffUncertain) {
                   candidateInputs = changedFiles.filter(path => candidatePaths.has(path));
                   analysisInputs = changedFiles.filter(path =>
                     path.startsWith('src/nav_ai/analysis/') ||

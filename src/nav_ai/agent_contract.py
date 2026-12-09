@@ -324,6 +324,13 @@ def _question(name: str, arguments: dict[str, str]) -> str:
     return prompts[name]
 
 
+class AmbiguousTargetError(ToolContractError):
+    def __init__(self, target: str, candidates: list[dict[str, Any]]):
+        self.target = target
+        self.candidates = candidates
+        super().__init__(f"Ambiguous NAV target {target!r}; select a canonical identity.")
+
+
 _RESOLVABLE_TARGET_TOOLS = {
     "get_object_details", "get_procedure_details", "get_object_source",
     "get_procedure_source", "audit_object", "find_callers", "find_callees",
@@ -363,7 +370,7 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
         options = [{"identity": item["identity"], "name": item["name"],
                     "score": item["score"], "source_file": item["source_file"]}
                    for item in candidates[:10]]
-        raise ToolContractError(f"Ambiguous NAV target {target!r}; candidates: {options}")
+        raise AmbiguousTargetError(target, options)
     return {**arguments, "target": candidates[0]["identity"]}
 
 
@@ -373,7 +380,13 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
     Validation errors raise ToolContractError so transports can map them to
     protocol-level invalid-params errors. Execution errors are normalized.
     """
-    arguments = _resolve_named_target(name, arguments)
+    try:
+        arguments = _resolve_named_target(name, arguments)
+    except AmbiguousTargetError as exc:
+        return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                "status": "error", "result": None,
+                "error": {"code": "AMBIGUOUS_NAV_TARGET", "message": str(exc),
+                          "retryable": False, "candidates": exc.candidates}}
     if name == "discover_business_process":
         args = _validate(name, arguments)
         from .business_discovery import discover_business_process

@@ -761,7 +761,9 @@ jobs:
           python - <<'PY'
           import json, os, re
           from pathlib import Path
-          from scripts.workflows.merge_candidate_results import _process_zip
+          import sys
+          sys.path.insert(0, str(Path('scripts/workflows').resolve()))
+          from merge_candidate_results import _process_zip
           selected = {x.strip() for x in re.split(r"[,;\n]", os.environ["SMOKE_CANDIDATE_IDS"]) if x.strip()}
           catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
           assert selected and selected <= {str(x["object"]) for x in catalog["candidates"]}

@@ -118,3 +118,5 @@
 - Hardened 48213184965 SUCCESS: five old incompatible manifests rejected, five fresh depth5/node500 checkpoints produced; Codeunit 22/5704/5705/80/90 each visited500 and truncated=true, frontier114/162/178/182/145 respectively. Registry 785. Commit 0f0479a4 requests node1000 at unchanged depth5 for same five candidates. No full run.
 
 - Hardened 48214580942 SUCCESS: 5 checked/reusable, 0 rejected, 5 mandatory node-budget resumes at depth5. Final visited counts 594,563,587,1000,958; Codeunit80 remains node-truncated. Registry785. Controlled source impact and fresh equivalence tests passed in focused CI 48214491008. Commit e2f54961 starts 25-candidate mixed gate; no actual source mutation or full run.
+
+- Hardened 48216404484 SUCCESS: 25 checked, 11 reusable, 14 old incompatible, 10 skipped, Page46 resumed depth2→5, 15 pending across six balanced workers 3/3/3/2/2/2. Registry verified 785 unique records and previous depth6 retained. Stage D passed using controlled fresh equivalence/source impact fixtures and actual resume. Stage E started via 196feacd full depth5/node1000 with skip enabled; exhaustive fresh comparison of actual NAV not performed.

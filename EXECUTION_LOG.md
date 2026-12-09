@@ -106,3 +106,5 @@
 - Mandatory targeted validation gate added in a2015ce8. Commit 3e2ca670 dispatches depth 2 for Page 50165, Page 133, Report 50136, Report 50062, XMLport 50098 only. Full run prohibited until subset and one-shard validation pass. Existing full run not cancelled by connector.
 
 - Worker allocation: fill up to six parallel slots first, balance candidate counts across matrix jobs, retain max 25 candidates per job and 256 matrix job limit. For 12 candidates use six jobs of two; for five use five jobs of one. Implementation 67d9a4da, regression tests e400b11d; verification pending.
+
+- Targeted depth 2 Hardened 48208700517 SUCCESS: five pending, one old-layout worker, registry 785 completed. Prepare checked zero manifests; reuse remains unverified. Balanced allocation focused CI 48209470957 and NAV Test 48209471041 SUCCESS. Commit 10af5269 requests depth 5 for same five candidates; verify actual manifest acceptance and resume before expansion.

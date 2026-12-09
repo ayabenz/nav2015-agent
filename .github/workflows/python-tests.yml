@@ -139,7 +139,6 @@ jobs:
             const analysisWorkflows = ['nav-datascrip-source-object-cache.yml', 'nav-incremental-analysis.yml', 'nav-extended-entrypoint-validation.yml', 'datascrip-global-analysis.yml', 'datascrip-candidate-inventory-hardened.yml'];
             const branch = context.ref.replace(/^refs\/heads\//, '');
             const deadline = Date.now() + 5 * 60 * 60 * 1000;
-            let idleSince = 0;
             while (true) {
               const active = [];
               for (const workflow_id of analysisWorkflows) {
@@ -147,13 +146,13 @@ jobs:
                 active.push(...response.data.workflow_runs.filter(run => run.status !== 'completed'));
               }
               if (active.length) {
-                idleSince = 0;
                 core.notice('Waiting for active analysis runs: ' + active.map(run => run.id).join(', '));
               } else {
-                idleSince ||= Date.now();
-                if (Date.now() - idleSince >= 60000) break;
+                core.notice('No active analysis workflow; dispatching immediately.');
+                break;
               }
               if (Date.now() >= deadline) throw new Error('Timed out waiting for existing analysis pipeline; refusing overlapping dispatch.');
+              core.info('Pipeline busy; checking again in 15 seconds.');
               await new Promise(resolve => setTimeout(resolve, 15000));
             }
 

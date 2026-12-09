@@ -4,7 +4,10 @@ import sqlite3
 import pytest
 
 from nav_ai.business_process_analysis import analyze_business_process
-from test_business_discovery_stage6 import _indexed_case
+try:
+    from tests.test_business_discovery_stage6 import _indexed_case
+except ModuleNotFoundError:
+    from test_business_discovery_stage6 import _indexed_case
 
 
 def test_flow_and_table_mutations_are_static_and_source_backed(tmp_path):

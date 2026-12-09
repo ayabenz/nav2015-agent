@@ -140,3 +140,45 @@ def test_case_whitespace_punctuation_and_source_display_name(tmp_path):
     assert result["candidates"][0]["name"] == "Sales-Post"
     assert result["candidates"][0]["source_file"] == "codeunit/Codeunit80.txt"
     assert discover("datascrip", "Object Definitely Missing", str(tmp_path))["status"] == "not_found"
+
+
+def test_stage2a_source_provenance_and_curated_alias(tmp_path):
+    _index(tmp_path)
+    result = discover("datascrip", "sales posting", str(tmp_path))
+    first = result["candidates"][0]
+    assert first["identity"] == "Codeunit 80"
+    assert first["provenance"]["origin"] == "indexed_source"
+    assert first["provenance"]["scope"] == "datascrip"
+    assert first["provenance"]["validated"] is True
+    assert first["provenance"]["alias_origin"] == "curated"
+    assert first["provenance"]["source_file"] == first["source_file"]
+
+
+def test_stage2a_typo_fallback_and_short_query_guard(tmp_path):
+    _index(tmp_path)
+    result = discover("datascrip", "Slaes-Post", str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["match_reason"] == "bounded_fuzzy_name"
+    assert result["candidates"][0]["identity"] == "Codeunit 80"
+    assert discover("datascrip", "xx", str(tmp_path))["status"] == "not_found"
+
+
+def test_stage2a_general_journal_one_to_many_and_context(tmp_path):
+    _index(tmp_path)
+    with sqlite3.connect(tmp_path / "search" / "datascrip" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)",
+                   ("object", "General Journal", "Codeunit", 60015,
+                    "General Journal", "codeunit/Codeunit60015.txt", 1))
+    with pytest.raises(ValueError, match="Ambiguous"):
+        resolve_unique("datascrip", "General Journal", str(tmp_path))
+    assert resolve_unique("datascrip", "General Journal", str(tmp_path),
+                          object_type="Page") == "Page 39"
+    assert resolve_unique("datascrip", "Gen. Journal Line", str(tmp_path)) == "Table 81"
+
+
+def test_stage2a_custom_source_name_not_fabricated(tmp_path):
+    _index(tmp_path)
+    found = discover("datascrip", "DSProcess01", str(tmp_path))
+    assert found["candidates"][0]["identity"] == "Codeunit 60010"
+    assert found["candidates"][0]["provenance"]["alias_origin"] == "source_name"
+    assert discover("datascrip", "WMS Custom Hidden Posting", str(tmp_path))["status"] == "not_found"

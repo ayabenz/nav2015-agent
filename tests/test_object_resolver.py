@@ -63,3 +63,46 @@ def test_ambiguous_alias_fails_closed(tmp_path):
     db.close()
     with pytest.raises(ValueError, match="Ambiguous"):
         resolve_unique("datascrip", "Sales Post", str(tmp_path))
+
+
+def test_business_alias_is_source_backed(tmp_path):
+    _index(tmp_path)
+    result = discover("datascrip", "sales posting", str(tmp_path))
+    assert result["candidates"][0]["identity"] == "Codeunit 80"
+    assert result["candidates"][0]["match_reason"].startswith("business_alias:")
+
+
+def test_context_filter_disambiguates_name(tmp_path):
+    _index(tmp_path)
+    db = sqlite3.connect(tmp_path / "search" / "datascrip" / "search.db")
+    db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)",
+               ("object", "Sales Post", "Page", 60020, "Sales Post", "page/Page60020.txt", 1))
+    db.commit()
+    db.close()
+    assert resolve_unique("datascrip", "Sales Post", str(tmp_path), object_type="Codeunit") == "Codeunit 80"
+
+
+def test_query_token_ranking_and_provenance(tmp_path):
+    _index(tmp_path)
+    result = discover("datascrip", "general journal", str(tmp_path))
+    assert result["candidates"][0]["identity"] == "Page 39"
+    assert result["candidates"][0]["match_reason"] == "exact_normalized_name"
+    assert result["candidates"][0]["source_file"] == "page/Page39.txt"
+
+
+def test_unrelated_alias_not_fabricated(tmp_path):
+    _index(tmp_path)
+    assert discover("datascrip", "inventory replenishment", str(tmp_path))["status"] == "not_found"
+
+
+def test_canonical_kind_context_validation(tmp_path):
+    with pytest.raises(ValueError, match="Expected procedure"):
+        resolve_unique("datascrip", "Codeunit 80", str(tmp_path), kind="procedure")
+    with pytest.raises(ValueError, match="Expected Table"):
+        resolve_unique("datascrip", "Codeunit 80", str(tmp_path), object_type="Table")
+
+
+def test_context_rejects_invalid_kind(tmp_path):
+    _index(tmp_path)
+    with pytest.raises(ValueError, match="Invalid symbol kind"):
+        discover("datascrip", "Sales Post", str(tmp_path), kind="field")

@@ -118,6 +118,27 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert not trace_status.is_error
                 assert trace_status.structured_content["result"]["available"]
 
+                # Master Stage 3: name resolution is identical over real stdio
+                # for source reads, recursive checkpoints and source search.
+                import sqlite3
+                with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+                    db.execute(
+                        "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
+                        "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','AllObjects.txt',1,1)"
+                    )
+                named_source = await session.call_tool("get_object_source", {
+                    "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
+                assert not named_source.is_error
+                assert named_source.structured_content["result"] == source_payload
+                named_status = await session.call_tool("get_trace_status", {
+                    "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
+                assert not named_status.is_error
+                assert named_status.structured_content["result"]["runtime_executed"] is False
+                named_search = await session.call_tool("search_object_source", {
+                    "company": "demo", "query": "Sales Post", "data_dir": str(data_dir)})
+                assert not named_search.is_error
+                assert named_search.structured_content["result"]["matches"][0]["source_sha256"]
+
                 # Master Stage 1: real stdio transport must retain typed ambiguity
                 # in the result envelope, while invalid canonical inputs fail closed.
                 import sqlite3

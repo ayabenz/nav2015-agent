@@ -185,10 +185,12 @@ def test_named_target_ambiguity_is_fail_closed(tmp_path):
     with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
         db.execute("INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
                    "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','Page_60020.txt',1,1)")
-    with pytest.raises(agent_contract.ToolContractError, match="Ambiguous NAV target"):
-        agent_contract.call_tool("get_object_details", {
-            "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
-        })
+    result = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
+    })
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
+    assert {item["identity"] for item in result["error"]["candidates"]} == {"Codeunit 80", "Page 60020"}
 
 
 def test_named_recursive_target_resolves_before_dispatch(tmp_path, monkeypatch):

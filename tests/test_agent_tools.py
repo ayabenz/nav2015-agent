@@ -82,3 +82,43 @@ def test_registry_discovery_returns_exactly_the_two_enabled_specialists():
     assert [item["agent_id"] for item in agents] == ["code_intelligence", "debugging"]
     assert "symbol_search" in agents[0]["capabilities"]
     assert "root_cause_investigation" in agents[1]["capabilities"]
+
+
+@pytest.mark.parametrize(("tool", "intent"), [
+    ("run_code_intelligence", "object_details"),
+    ("run_code_intelligence", "callers"),
+    ("run_code_intelligence", "callees"),
+    ("run_code_intelligence", "impact"),
+    ("run_code_intelligence", "process_trace"),
+    ("investigate_nav_issue", None),
+])
+def test_stage3_specialists_resolve_source_backed_names(tmp_path, tool, intent):
+    import sqlite3
+    data_dir = _indexes(tmp_path)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",
+                    "Codeunit_80.txt", 1, 200))
+    args = {"company": "demo", "target": "Sales Post", "data_dir": str(data_dir)}
+    if intent:
+        args["intent"] = intent
+    else:
+        args["issue"] = "Unexpected posting"
+    result = execute_agent_tool(tool, args)
+    assert result["status"] == "success"
+    assert result["result"]["target"] == "Codeunit 80"
+    assert result["result"]["runtime_executed"] is False
+
+
+def test_stage3_specialist_ambiguous_name_fails_closed(tmp_path):
+    import sqlite3
+    data_dir = _indexes(tmp_path)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        for typ, num in (("Codeunit", 80), ("Page", 60020)):
+            db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                       ("object", "Sales-Post", num, typ, num, "Sales-Post", "",
+                        f"{typ}_{num}.txt", 1, 200))
+    with pytest.raises(ValueError, match="Ambiguous NAV target"):
+        execute_agent_tool("investigate_nav_issue", {
+            "company": "demo", "issue": "posting issue", "target": "Sales Post",
+            "data_dir": str(data_dir)})

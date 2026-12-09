@@ -13,6 +13,7 @@ ABBREVIATIONS = {
     "purch": "purchase", "cust": "customer", "vend": "vendor",
     "qty": "quantity", "no": "number", "inv": "invoice",
     "rcpt": "receipt", "shpt": "shipment",
+    "appln": "application", "mgt": "management", "doc": "document",
 }
 CANONICAL = re.compile(
     r"^(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s+(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?$",
@@ -26,85 +27,143 @@ def normalize(value: str) -> str:
     return " ".join(ABBREVIATIONS.get(token, token) for token in tokens)
 
 
-def discover(company: str, query: str, data_dir: str = "data", limit: int = 20) -> dict:
-    """Return ranked source-index candidates, never silently choose an ambiguous match."""
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", company):
+# Business synonyms are query-side hints only. They cannot manufacture an object.
+BUSINESS_ALIASES = {
+    "sales posting": ("sales post",),
+    "purchase posting": ("purchase post", "purch post"),
+    "general journal posting": ("general journal post", "gen jnl post"),
+    "warehouse shipment": ("whse shipment",),
+}
+STOP_WORDS = {"the", "a", "an", "for", "of", "in", "to"}
+
+
+def _query_variants(query: str) -> list[str]:
+    normalized = normalize(query)
+    variants = [normalized]
+    for alias in BUSINESS_ALIASES.get(normalized, ()):
+        expanded = normalize(alias)
+        if expanded not in variants:
+            variants.append(expanded)
+    return variants
+
+
+def _score(name: str, object_name: str, variants: list[str]) -> tuple[int, str] | None:
+    norm_name, norm_object = normalize(name), normalize(object_name or "")
+    best = None
+    for index, query in enumerate(variants):
+        tokens = [t for t in query.split() if t not in STOP_WORDS]
+        if not tokens:
+            continue
+        words = set(tokens)
+        name_tokens, object_tokens = set(norm_name.split()), set(norm_object.split())
+        if norm_name == query:
+            score, reason = 100, "exact_normalized_name"
+        elif norm_object == query:
+            score, reason = 90, "exact_normalized_object_name"
+        elif words.issubset(name_tokens):
+            score, reason = 75, "all_tokens_in_name"
+        elif words.issubset(object_tokens):
+            score, reason = 65, "all_tokens_in_object_name"
+        elif query in norm_name:
+            score, reason = 60, "name_phrase"
+        elif query in norm_object:
+            score, reason = 55, "object_name_phrase"
+        else:
+            continue
+        if index:
+            score -= 10
+            reason = "business_alias:" + reason
+        if best is None or score > best[0]:
+            best = (score, reason)
+    return best
+
+
+def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
+             object_type: str | None = None, kind: str | None = None) -> dict:
+    """Rank source-backed candidates, optionally filtered by NAV object type/kind."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", company) or company in {".", ".."}:
         raise ValueError("Invalid company identifier")
-    if not query.strip() or len(query) > 256:
+    if not isinstance(query, str) or not query.strip() or len(query) > 256:
         raise ValueError("Query must contain 1 to 256 characters")
+    if object_type is not None and not re.fullmatch(r"[A-Za-z]+", object_type):
+        raise ValueError("Invalid object type")
+    if kind is not None and kind not in {"object", "procedure", "trigger"}:
+        raise ValueError("Invalid symbol kind")
     limit = max(1, min(int(limit), 50))
     match = CANONICAL.fullmatch(query.strip())
+    variants = _query_variants(query)
     path = Path(data_dir) / "search" / company / "search.db"
     if not path.is_file():
         return {"status": "index_missing", "query": query, "candidates": []}
     uri = f"file:{path.resolve().as_posix()}?mode=ro"
     with sqlite3.connect(uri, uri=True) as db:
+        where = ["kind IN ('object','procedure','trigger')"]
+        args = []
+        if object_type:
+            where.append("object_type=? COLLATE NOCASE")
+            args.append(object_type)
+        if kind:
+            where.append("kind=?")
+            args.append(kind)
         if match:
-            rows = db.execute(
-                "SELECT kind,name,object_type,object_id,object_name,source_file,line "
-                "FROM symbols WHERE kind='object' AND object_type=? COLLATE NOCASE AND object_id=? LIMIT 2",
-                (match.group(1), int(match.group(2))),
-            ).fetchall()
+            where.extend(["kind='object'", "object_type=? COLLATE NOCASE", "object_id=?"])
+            args.extend([match.group(1), int(match.group(2))])
         else:
-            # Narrow in SQLite before Python scoring; never silently truncate.
-            first = normalize(query).split()[0]
-            variants = sorted({first} | {a for a, expanded in ABBREVIATIONS.items() if expanded == first})
+            # Every candidate must contain at least one full query token.
+            # Keep SQL prefilter broad enough for NAV abbreviations and aliases.
+            leading = {variant.split()[0] for variant in variants if variant.split()}
+            tokens = leading | {abbr for abbr, expanded in ABBREVIATIONS.items() if expanded in leading}
             predicates = " OR ".join(
                 "(instr(lower(name), ?) > 0 OR instr(lower(object_name), ?) > 0)"
-                for _ in variants
+                for _ in tokens
             )
-            args = [value for variant in variants for value in (variant, variant)]
-            rows = db.execute(
-                "SELECT kind,name,object_type,object_id,object_name,source_file,line "
-                "FROM symbols WHERE kind IN ('object','procedure','trigger') "
-                f"AND ({predicates}) ORDER BY object_type,object_id,kind,name",
-                args,
-            ).fetchall()
-    needle = normalize(query)
-    words = set(needle.split())
+            where.append("(" + predicates + ")")
+            args.extend(value for token in sorted(tokens) for value in (token, token))
+        rows = db.execute(
+            "SELECT kind,name,object_type,object_id,object_name,source_file,line "
+            "FROM symbols WHERE " + " AND ".join(where) +
+            " ORDER BY object_type,object_id,kind,name", args,
+        ).fetchall()
     candidates = []
-    for kind, name, typ, oid, object_name, source_file, line in rows:
-        norm_name = normalize(name)
-        norm_object = normalize(object_name or "")
-        tokens = set(norm_name.split()) | set(norm_object.split())
-        if match:
-            score = 100
-        elif norm_name == needle:
-            score = 100
-        elif norm_object == needle:
-            score = 90
-        elif words and words.issubset(tokens):
-            score = 75
-        elif needle in norm_name or needle in norm_object:
-            score = 60
-        else:
+    for symbol_kind, name, typ, oid, object_name, source_file, line in rows:
+        scored = (100, "canonical_id") if match else _score(name, object_name, variants)
+        if scored is None:
             continue
-        identity = f"{typ} {oid}" + (f".{name}" if kind == "procedure" else "")
+        score, reason = scored
+        identity = f"{typ} {oid}" + (f".{name}" if symbol_kind == "procedure" else "")
         candidates.append({
             "identity": identity, "object_identity": f"{typ} {oid}",
-            "name": name, "object_name": object_name, "kind": kind,
-            "score": score, "source_file": source_file, "line": line,
+            "name": name, "object_name": object_name, "kind": symbol_kind,
+            "score": score, "match_reason": reason,
+            "source_file": source_file, "line": line,
         })
-    candidates.sort(key=lambda c: (-c["score"], c["kind"] != "object", c["identity"]))
-    candidates = candidates[:limit]
+    candidates.sort(key=lambda item: (-item["score"], item["kind"] != "object", item["identity"]))
+    ambiguous = len(candidates) > 1 and candidates[0]["score"] == candidates[1]["score"]
     return {
         "status": "found" if candidates else "not_found",
-        "query": query, "normalized_query": needle,
-        "candidates": candidates,
-        "ambiguous": len(candidates) > 1 and candidates[0]["score"] == candidates[1]["score"],
+        "query": query, "normalized_query": normalize(query),
+        "candidates": candidates[:limit], "ambiguous": ambiguous,
     }
 
 
-def resolve_unique(company: str, target: str, data_dir: str = "data", kind: str | None = None) -> str:
-    """Resolve unique top-ranked identity or fail closed with evidence-based options."""
-    if CANONICAL.fullmatch(target.strip()):
+def resolve_unique(company: str, target: str, data_dir: str = "data",
+                   kind: str | None = None, object_type: str | None = None) -> str:
+    """Resolve only a unique highest-ranked identity; reject ties."""
+    match = CANONICAL.fullmatch(target.strip())
+    if match:
+        if object_type and match.group(1).casefold() != object_type.casefold():
+            raise ValueError(f"Expected {object_type} target")
+        if kind == "procedure" and not match.group(3):
+            raise ValueError("Expected procedure target")
+        if kind == "object" and match.group(3):
+            raise ValueError("Expected object target")
         return target.strip()
-    result = discover(company, target, data_dir=data_dir)
-    candidates = [c for c in result["candidates"] if kind is None or c["kind"] == kind]
+    result = discover(company, target, data_dir=data_dir, kind=kind, object_type=object_type)
+    candidates = result["candidates"]
     if not candidates:
         raise ValueError(f"NAV target {target!r} not found in indexed source ({result['status']})")
     top = candidates[0]
     if len(candidates) > 1 and candidates[1]["score"] == top["score"]:
-        options = ", ".join(f"{c['identity']} ({c['name']})" for c in candidates[:5])
+        options = ", ".join(f"{item['identity']} ({item['name']})" for item in candidates[:5])
         raise ValueError(f"Ambiguous NAV target {target!r}; candidates: {options}")
     return top["identity"]

@@ -42,14 +42,15 @@
         "actual planner regression",
         "worker CLI checkpoint wiring",
         "actual inventory resume provenance",
-        "isolated upstream chain through Global Analysis and Hardened prepare"
+        "isolated upstream chain through Global Analysis and Hardened prepare",
+        "Hardened depth 2 run 48196354960: 785 candidates, 32 workers, aggregate and finalize success"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "d3bb2030785b38043a2fd3cbaa5f3f9a9756977d",
+      "pending_commit_sha": "7e602d8da1f74d130709b1d7398012873e41b909",
       "pending_run_id": null
     },
     "E": {
@@ -64,10 +65,8 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify Hardened prepare provenance allowlist and bootstrap; reuse Global 48191566531",
-  "blockers": [
-    "Hardened prepare provenance mismatch fixed; pending verification"
-  ],
+  "next_action": "Verify depth 5 dispatch and actual checkpoint reuse; compare fingerprints and coverage; remove temporary feature depth override before merge",
+  "blockers": [],
   "progress": {
     "passed": 3,
     "total": 6

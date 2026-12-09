@@ -82,3 +82,15 @@ def test_recursive_mcp_real_fixture_source_and_checkpoint_status(tmp_path):
     assert status["status"] == "success"
     assert status["result"]["available"] is False
     assert status["result"]["runtime_executed"] is False
+    trace = call_tool("trace_process_recursive", {
+        "company": "demo", "target": "Codeunit 80.Start",
+        "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5})
+    assert trace["status"] == "success", trace["error"]
+    assert trace["result"]["runtime_executed"] is False
+    assert trace["result"]["visited_count"] >= 1
+    repeated = call_tool("trace_process_recursive", {
+        "company": "demo", "target": "Codeunit 80.Start",
+        "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5})
+    assert repeated["status"] == "success", repeated["error"]
+    assert repeated["result"]["recursive_checkpoint_reused"]
+    assert repeated["result"]["recursive_traversal_zero_work"]

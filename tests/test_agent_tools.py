@@ -122,3 +122,13 @@ def test_stage3_specialist_ambiguous_name_fails_closed(tmp_path):
         execute_agent_tool("investigate_nav_issue", {
             "company": "demo", "issue": "posting issue", "target": "Sales Post",
             "data_dir": str(data_dir)})
+
+
+def test_stage3_debugging_agent_resolves_named_procedure(tmp_path):
+    data_dir = _indexes(tmp_path)
+    result = execute_agent_tool("investigate_nav_issue", {
+        "company": "demo", "issue": "Posting procedure investigation",
+        "target": "PostItemJnlLine", "data_dir": str(data_dir)})
+    assert result["status"] == "success"
+    assert result["result"]["target"] == "Codeunit 80.PostItemJnlLine"
+    assert result["result"]["runtime_executed"] is False

@@ -100,7 +100,7 @@ def explicit_run_targets(body: str, graph: sqlite3.Connection) -> list[dict[str,
     masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
                     lambda m: re.sub(r"[^\n]", " ", m.group()), body)
     results = []
-    for match in re.finditer(r"\bCODEUNIT\s*\.\s*RUN\s*\(\s*(\d+)\s*(?=[,)])", masked, re.I):
+    for match in re.finditer(r"(?<![\w.])CODEUNIT\s*\.\s*RUN\s*\(\s*(\d+)\s*(?=[,)])", masked, re.I):
         target = f"Codeunit {int(match.group(1))}"
         if graph.execute("SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (target,)).fetchone():
             results.append({"target": target, "line": masked.count("\n", 0, match.start()) + 1,
@@ -207,6 +207,10 @@ class LazyDispatchIndex:
         self.expanded[node] = targets
         try:
             owner, name = node.split(".", 1)
+            if node in self.procedures:
+                targets.extend(dst for (dst,) in self.graph.execute(
+                    "SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,))
+                    if dst in self.procedures)
             source = self.source(owner)
             offset = source["object_line_start"] - 1
             if name == "@OnRun":
@@ -237,7 +241,15 @@ class LazyDispatchIndex:
                         self.unresolved.append({"src": node, "dst": dst, "reason": "indexed object edge requires source proof"})
             else:
                 raise ValueError("Unknown procedure")
-            for call in explicit_run_targets(body, self.graph):
+            calls = explicit_run_targets(body, self.graph)
+            masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
+                            lambda m: re.sub(r"[^\n]", " ", m.group()), body)
+            for match in re.finditer(r"(?<![\w.])CODEUNIT\s*\.\s*RUN\s*\(", masked, re.I):
+                line = masked.count("\n", 0, match.start()) + 1
+                if not re.match(r"\s*\d+\s*(?=[,)])", masked[match.end():]):
+                    self.unresolved.append({"src": node, "reason": "dynamic Codeunit.RUN",
+                        "source_file": source["source_file"], "line_start": start + line - 1})
+            for call in calls:
                 hop = call["target"] + ".@OnRun"
                 targets.append(hop)
                 self.evidence.append({"src": node, "dst": hop, "kind": "dispatch",
@@ -309,7 +321,8 @@ def trace_recursive(graph, start, source_roots, company, data_dir, *,
         raise ValueError("Recursive checkpoint budgets cannot shrink; start a fresh trace")
     provider = LazyDispatchIndex(graph, company, data_dir)
     roots = graph.execute("SELECT COUNT(*) FROM procedures WHERE object_node=? COLLATE NOCASE", (start,)).fetchone()[0]
-    if roots and roots + 2 > max_nodes:
+    is_object = graph.execute("SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (start,)).fetchone()
+    if is_object and roots + 2 > max_nodes:
         raise ValueError("Node budget smaller than object root set; use a procedure target or increase max_nodes")
     result = trace_call_graph(graph, start, source_roots, max_depth=max_depth,
         max_nodes=max_nodes, checkpoint=checkpoint, checkpoint_identity=checkpoint_identity,

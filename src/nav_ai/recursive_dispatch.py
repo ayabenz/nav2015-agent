@@ -79,7 +79,8 @@ def recursive_checkpoint_identity(source_fingerprint: str, candidate_fingerprint
         raise ValueError("Missing recursive checkpoint provenance")
     semantic_policy = {k: v for k, v in policy.items()
                        if k not in {"max_depth", "max_nodes", "reuse_checkpoint"}}
-    payload = ["recursive-dispatch-v1", source_fingerprint, candidate_fingerprint,
+    engine_digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    payload = ["recursive-dispatch-v1", engine_digest, source_fingerprint, candidate_fingerprint,
                graph_digest, semantic_policy]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 

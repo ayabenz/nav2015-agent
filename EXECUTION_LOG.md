@@ -180,3 +180,5 @@
 - Fixed second lazy cache assertion cd097ca (source target Codeunit82 is now loaded when proving OnRun). Implemented procedure-local unique Codeunit declaration RUN dispatch 9544bcd, fixture 86ae146, parameterless RUN syntax a406001. Source-backed target OnRun still required; global/ambiguous scope intentionally not promoted. CI pending, progress 2/10.
 
 - CI 48294971966 failed (4 failed, 540 passed, 2 skipped) from double-escaped regex and source fixture. Corrected scoped regex 1520653 and fixture e0db796; added parameter shadowing test f927dc8 and fail-closed guard 15850ff, normalized fixture 0a77001. Pending CI verification. No inventory analyzer changed; progress 2/10.
+
+- CI 48295353977: 542 passed, 2 failed, 2 skipped. Diagnosed two fixture issues: empty OnRun (ff20ab7) and one-space section indentation incompatible with entrypoint section parser (c9afb2a). Awaiting CI to confirm. Scoped dispatch and shadowing remain pending acceptance. Progress 2/10.

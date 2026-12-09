@@ -732,7 +732,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
-          SUMMARY_CACHE_REUSE: 'true'
+          SUMMARY_CACHE_REUSE: ${{ inputs.candidate_ids == '' && 'true' || 'false' }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
@@ -747,7 +747,47 @@ jobs:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
 
+      - name: Validate targeted smoke results without publishing full inventory
+        if: inputs.candidate_ids != ''
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+          EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
+          EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          SMOKE_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from scripts.workflows.merge_candidate_results import _process_zip
+          selected = {x.strip() for x in re.split(r"[,;\n]", os.environ["SMOKE_CANDIDATE_IDS"]) if x.strip()}
+          catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
+          assert selected and selected <= {str(x["object"]) for x in catalog["candidates"]}
+          index = Path("candidate-reuse-index/validated_candidate_artifacts.json")
+          validated = json.loads(index.read_text()) if index.exists() else {}
+          records = {}
+          dest = Path("smoke-evidence/reports")
+          dest.mkdir(parents=True, exist_ok=True)
+          for path in sorted(Path("candidate-results").rglob("*.zip")):
+              cid = _process_zip(path, dest, records, os.environ["EXPECTED_GLOBAL_FINGERPRINT"], os.environ["ANALYSIS_FINGERPRINT"], os.environ["SOURCE_SHA"], os.environ["GITHUB_RUN_ID"], validated)
+              assert cid in selected
+          assert set(records) == selected, f"Missing smoke candidates: {selected - set(records)}"
+          Path("smoke-evidence/results.json").write_text(json.dumps(records, indent=2))
+          print(f"Verified {len(records)} targeted candidates; full inventory not published.")
+          PY
+
+      - name: Upload targeted smoke evidence
+        if: inputs.candidate_ids != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: targeted-smoke-evidence
+          path: smoke-evidence/
+          if-no-files-found: error
+
       - name: Merge candidate results into durable registry
+        if: inputs.candidate_ids == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
@@ -759,11 +799,13 @@ jobs:
           python scripts/workflows/merge_candidate_results.py
 
       - name: Build consolidated candidate inventory summary (digest-bound cache)
+        if: inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Commit candidate registry and reports
+        if: inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"

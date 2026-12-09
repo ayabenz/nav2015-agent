@@ -26,6 +26,8 @@ def _source_hashes_for_commit(commit_sha: str, cache: dict[str, dict[str, str]])
     if not re.fullmatch(r"[0-9a-f]{40}", str(commit_sha or "")):
         raise ValueError("source commit SHA is missing or malformed")
     if commit_sha not in cache:
+        if subprocess.run(["git", "cat-file", "-e", f"{commit_sha}^{{commit}}"], capture_output=True).returncode:
+            subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", commit_sha], check=True, capture_output=True)
         result = subprocess.run(
             ["git", "show", f"{commit_sha}:{SOURCE_ARCHIVE_PATH}"],
             check=True,
@@ -88,15 +90,15 @@ def _cross_revision_proof(
     }
 
 
+def parse_requested_candidate_ids(raw: str) -> set[str] | None:
+    return {x.strip() for x in re.split(r"[,;\n]+", raw) if x.strip()} if raw.strip() else None
+
+
 def main() -> None:
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
-    requested = (
-        set(x.strip() for x in re.split(r"[,;\n]+", requested_raw) if x.strip())
-        if requested_raw
-        else None
-    )
+    requested = parse_requested_candidate_ids(requested_raw)
     candidate_ids = [
         str(item["object"])
         for item in candidates

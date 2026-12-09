@@ -50,7 +50,7 @@
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "3e2ca670ebb5f3125080e186bedc67f9ba323116",
+      "pending_commit_sha": "e400b11df7cfe2aeef43c6b9579a85d00d458bea",
       "pending_run_id": null
     },
     "E": {
@@ -65,7 +65,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify targeted depth 2 run for five candidates; check actual manifest identity and preservation of unrelated results before depth 5 subset",
+  "next_action": "Verify balanced allocation focused CI and five-candidate Hardened run; require five one-candidate workers and consistent manifest identity before depth 5",
   "blockers": [
     "Depth 5 run 48201976680 succeeded but reused zero checkpoints; instrumentation changes working-tree semantic hash. Fix a0eee45d pending verification."
   ],

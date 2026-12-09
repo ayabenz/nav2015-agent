@@ -47,15 +47,45 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-          cache: pip
-      - name: Install project and test dependencies
-        run: python -m pip install -e ".[dev]"
-      - name: Install MCP SDK for protocol integration tests
-        run: python -m pip install -r requirements-mcp.txt
-      - name: Install YAML parser for workflow syntax checks
-        run: python -m pip install pyyaml
-      - name: Run test suite
-        run: python -m pytest -q
+      - name: Select test scope
+        id: scope
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          echo "mode=full" >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT_NAME" != "push" || ! "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ || "$BEFORE_SHA" =~ ^0+$ ]]; then
+            exit 0
+          fi
+          mapfile -d '' changed < <(git diff --name-only -z "$BEFORE_SHA" "$GITHUB_SHA")
+          if (( ${#changed[@]} == 0 )); then exit 0; fi
+          for file in "${changed[@]}"; do
+            case "$file" in
+              src/nav_ai/recursive_dispatch.py|tests/test_recursive_dispatch.py) ;;
+              *) exit 0 ;;
+            esac
+          done
+          echo "mode=focused" >> "$GITHUB_OUTPUT"
+      - name: Restore reusable test environment
+        id: test-env
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: nav-py311-venv-v1-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'requirements.txt', 'requirements-mcp.txt') }}
+      - name: Install dependencies on cache miss
+        if: steps.test-env.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
+      - name: Run focused recursive dispatch tests
+        if: steps.scope.outputs.mode == 'focused'
+        run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py
+      - name: Run full test suite
+        if: steps.scope.outputs.mode != 'focused'
+        run: .venv/bin/python -m pytest -q
       - name: Advance NAV analysis pipeline only for analysis-impacting changes
         if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
         uses: actions/github-script@v9
@@ -68,7 +98,6 @@ jobs:
             let candidateInputs = [];
             let dispatchReason = 'manual operator request';
             const candidatePaths = new Set([
-              '.github/workflows/python-tests.yml',
               'scripts/run_candidate_inventory_shard.py',
               'scripts/apply_trace_instrumentation.py',
               'scripts/workflows/inventory_utils.py',

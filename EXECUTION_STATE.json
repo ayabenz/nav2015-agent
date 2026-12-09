@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 8: validate actual Datascrip Codeunit 90 and 80 and preserve 785-candidate inventory.",
+  "next_action": "Verify stage 8 GitHub Actions runs and real-source assertions; do not mark passed before successful CI.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -294,11 +294,11 @@
         "id": 8,
         "key": "datascrip",
         "name": "Pengujian source Datascrip aktual",
-        "status": "pending",
+        "status": "in_progress",
         "acceptance": "Codeunit 90 dan 80, verifikasi source/edge nyata, perluasan depth/node, reuse checkpoint, unresolved dispatch; 785 inventory tetap kompatibel.",
-        "commit_sha": null,
+        "commit_sha": "1133dae10002ebab46bb661d32349e0d69365c08",
         "workflow_run_id": null,
-        "verification": null
+        "verification": "Real-source Codeunit 80/90 integration tests committed; awaiting GitHub Actions regression verification. Tests isolate checkpoint storage and assert source SHA, depth extension, resume and zero-work."
       },
       {
         "id": 9,
@@ -329,7 +329,10 @@
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
-    "pending_runs": [],
-    "next_action": "Stage 8: validate actual Datascrip Codeunit 90 and 80 and preserve 785-candidate inventory."
+    "pending_runs": [
+      48308479391,
+      48308479334
+    ],
+    "next_action": "Verify stage 8 GitHub Actions runs and real-source assertions; do not mark passed before successful CI."
   }
 }

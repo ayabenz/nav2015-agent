@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 6: integrate incremental tracing into candidate worker with persisted artifacts and end-to-end depth-extension verification.",
+  "next_action": "Stage 7: comprehensive focused and full regression gates for recursive dispatch, cycles, budgets, checkpoint invalidation, evidence, pagination, missing artifacts and MCP contracts.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -209,9 +209,9 @@
     "branch": "datascrip",
     "status": "in_progress",
     "progress": {
-      "passed": 5,
+      "passed": 6,
       "total": 10,
-      "percent": 50
+      "percent": 60
     },
     "baseline": {
       "run_id": 48282600332,
@@ -274,11 +274,11 @@
         "id": 6,
         "key": "mcp",
         "name": "Integrasi MCP stdio dan HTTP",
-        "status": "pending",
+        "status": "passed",
         "acceptance": "Perluas trace_process secara backward-compatible; trace_process_recursive, search_object_source, get_trace_status; pertahankan source/audit tools; schema validation, bounded responses, transport parity.",
-        "commit_sha": null,
-        "workflow_run_id": null,
-        "verification": null
+        "commit_sha": "a32ba431a616558943962b01312005cbdc44a76b",
+        "workflow_run_id": 48306042700,
+        "verification": "MCP stdio/HTTP share create_server; new trace_process_recursive/search_object_source/get_trace_status registered with strict schemas and bounded results. Legacy trace_process and source/audit tools preserved. Fixture tests exercise real source lookup, recursive trace cold/warm zero-work and checkpoint status; stdio discovery and HTTP app tests passed. Isolated CI 48306042700 success 580 passed 3 skipped. Live deployed HTTP end-to-end remains stage 9."
       },
       {
         "id": 7,
@@ -330,6 +330,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Stage 6: integrate incremental tracing into candidate worker with persisted artifacts and end-to-end depth-extension verification."
+    "next_action": "Stage 7: comprehensive focused and full regression gates for recursive dispatch, cycles, budgets, checkpoint invalidation, evidence, pagination, missing artifacts and MCP contracts."
   }
 }

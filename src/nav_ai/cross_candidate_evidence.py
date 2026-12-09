@@ -156,3 +156,108 @@ def candidate_from_recursive_trace(trace: dict[str, Any], *, candidate_id: str,
         "global_analysis_fingerprint": global_analysis_fingerprint,
         "evidence": evidence, "evidence_sha256": _digest(evidence),
     }
+
+def candidate_from_process_evidence(process: dict[str, Any], *,
+        candidate_id: str, source_sha: str, analysis_fingerprint: str,
+        global_analysis_fingerprint: str, source_resolver) -> dict[str, Any]:
+    """Adapt process condition/effect/table evidence with exact source spans."""
+    if not isinstance(process, dict) or process.get("runtime_evaluated") is not False:
+        raise EvidenceMergeError("Process evidence must explicitly be static")
+    if process.get("scope", {}).get("truncated") or process.get("summary", {}).get("unresolved_procedures"):
+        raise EvidenceMergeError("Process evidence is incomplete")
+    ledger = process.get("procedure_ledger")
+    if not isinstance(ledger, list):
+        raise EvidenceMergeError("Missing process evidence ledger")
+    evidence = []
+    for item in ledger:
+        if not isinstance(item, dict) or item.get("runtime_executed") is not False:
+            raise EvidenceMergeError("Unverified procedure ledger")
+        node = item.get("procedure")
+        if not isinstance(node, str) or "." not in node:
+            raise EvidenceMergeError("Invalid procedure node")
+        owner, name = node.split(".", 1)
+        source = source_resolver(owner)
+        matches = [p for p in source.get("parsed", {}).get("procedures", [])
+                   if p.get("name", "").casefold() == name.casefold()]
+        if len(matches) != 1:
+            raise EvidenceMergeError(f"Ambiguous source procedure: {node}")
+        proc = matches[0]
+        offset = source["object_line_start"] - 1
+        proc_start = offset + proc["line_start"]
+        proc_end = offset + proc.get("line_end", proc["line_start"])
+        if item.get("status") not in ("static_only", "snapshot_evaluated"):
+            raise EvidenceMergeError(f"Unverified process evidence: {node}")
+        def add(kind, payload, line_start, line_end):
+            if type(line_start) is not int or type(line_end) is not int:
+                raise EvidenceMergeError(f"Missing source span: {node}")
+            if not proc_start <= line_start <= line_end <= proc_end:
+                raise EvidenceMergeError(f"Evidence span outside procedure: {node}")
+            evidence.append({
+                "kind": kind, "procedure": node,
+                "source_file": source["source_file"],
+                "source_sha256": source["source_sha256"],
+                "line_start": line_start, "line_end": line_end,
+                "details": deepcopy(payload), "runtime_executed": False,
+            })
+        for condition in item.get("conditions", []):
+            if condition.get("runtime_executed") is not False:
+                raise EvidenceMergeError("Unverified condition")
+            line = condition.get("line")
+            add("condition", condition, line, line)
+        for effect in item.get("effects", []):
+            if effect.get("runtime_executed") is not False:
+                raise EvidenceMergeError("Unverified effect")
+            action = effect.get("action")
+            kind = "assignment" if action == "assignment" else "var_effect"
+            add(kind, effect, effect.get("line_start"), effect.get("line_end"))
+        for table in item.get("table_usage", []):
+            if not isinstance(table, dict):
+                raise EvidenceMergeError("Invalid table metadata")
+            start = table.get("line_start")
+            end = table.get("line_end", start)
+            add("table_usage", table, start, end)
+    return {
+        "candidate_id": candidate_id, "status": "completed",
+        "source_sha": source_sha, "analysis_fingerprint": analysis_fingerprint,
+        "global_analysis_fingerprint": global_analysis_fingerprint,
+        "evidence": evidence, "evidence_sha256": _digest(evidence),
+    }
+
+
+def merge_persisted_candidate_evidence(results_dir, *, candidate_ids: list[str]) -> dict[str, Any]:
+    """Load candidate_manifest.json and digest-verified JSON evidence sidecars.
+
+    Legacy Markdown-only reports are not accepted as structured evidence.
+    """
+    from pathlib import Path
+    from .candidate_results import _load_manifest, _report_path
+    root, manifest = _load_manifest(Path(results_dir))
+    records = manifest["candidates"]
+    if not candidate_ids or len(set(candidate_ids)) != len(candidate_ids):
+        raise EvidenceMergeError("Invalid requested coverage")
+    candidates = []
+    for cid in candidate_ids:
+        record = records.get(cid)
+        if not isinstance(record, dict) or record.get("status") not in ("completed", "completed_with_gaps"):
+            raise EvidenceMergeError(f"Candidate missing or incomplete: {cid}")
+        path = _report_path(root, record.get("evidence_file"))
+        if path is None or path.suffix.lower() != ".json":
+            raise EvidenceMergeError(f"Structured evidence sidecar unavailable: {cid}")
+        try:
+            raw = path.read_bytes()
+            if len(raw) > 20_000_000 or sha256(raw).hexdigest() != record.get("evidence_file_sha256"):
+                raise EvidenceMergeError(f"Evidence sidecar digest mismatch: {cid}")
+            payload = json.loads(raw)
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise EvidenceMergeError(f"Invalid evidence sidecar: {cid}") from exc
+        if not isinstance(payload, dict) or payload.get("candidate_id") != cid:
+            raise EvidenceMergeError(f"Evidence candidate identity mismatch: {cid}")
+        for field in ("source_sha", "analysis_fingerprint", "global_analysis_fingerprint"):
+            if payload.get(field) != record.get(field, manifest.get(field)):
+                raise EvidenceMergeError(f"Sidecar {field} mismatch: {cid}")
+        candidates.append(payload)
+    return merge_candidate_evidence(candidates,
+        expected_source_sha=manifest["source_sha"],
+        expected_analysis_fingerprint=manifest["analysis_fingerprint"],
+        expected_global_fingerprint=manifest["global_analysis_fingerprint"],
+        required_candidate_ids=candidate_ids)

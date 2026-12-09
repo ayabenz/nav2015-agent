@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 2,
-    "percent": 3,
+    "verified_tasks": 5,
+    "percent": 7,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -873,34 +873,39 @@
       {
         "id": "M1.3",
         "title": "Audit canonical validation, ToolContractError and MCP JSON-RPC propagation.",
-        "status": "gap_pending",
-        "verified": false,
+        "status": "verified",
+        "verified": true,
         "evidence": [
-          "src/nav_ai/agent_contract.py _validate, ToolContractError, _resolve_named_target, AMBIGUOUS_NAV_TARGET",
-          "src/nav_ai/mcp_server.py maps ToolContractError to ValueError",
-          "Missing explicit cross-transport JSON-RPC error-code mapping verification for named/unresolved targets"
+          "src/nav_ai/agent_contract.py _validate/_resolve_named_target and ToolContractError",
+          "tests/test_agent_contract.py test_master_stage1_sales_post_regression_and_error_envelopes",
+          "tests/test_mcp_server.py authenticated stdio ambiguity and invalid-target test",
+          "tests/test_mcp_http.py authenticated HTTP JSON-RPC ambiguity and invalid-target test",
+          "NAV Agent Tests 48425512360 SUCCESS 626 passed 2 skipped"
         ]
       },
       {
         "id": "M1.4",
         "title": "Document compatibility, envelopes, error codes, auth and deployment contracts.",
-        "status": "gap_pending",
-        "verified": false,
+        "status": "verified",
+        "verified": true,
         "evidence": [
-          "src/nav_ai/agent_contract.py CONTRACT_VERSION=1.1.0 and result envelope",
-          "tests/test_remote_mcp.py HTTP bearer/JSON-RPC checks",
-          "Missing consolidated explicit contract matrix for errors/auth/deploy compatibility and tested mapping"
+          "docs/datascrip-mcp-stage1-contract.md observed contract/auth/deployment matrix",
+          "src/nav_ai/mcp_http.py bearer fail-closed middleware",
+          "tests/test_mcp_http.py HTTP 401/503/405 and JSON-RPC tests",
+          "tests/test_mcp_server.py stdio compatibility",
+          "NAV Agent Tests 48425512360 SUCCESS"
         ]
       },
       {
         "id": "M1.5",
         "title": "Reproduce Sales-Post failures and capture 785-candidate fingerprints/checkpoint baseline.",
-        "status": "gap_pending",
-        "verified": false,
+        "status": "verified",
+        "verified": true,
         "evidence": [
-          "tests/test_object_resolver.py test_sales_post_resolves and ambiguity cases",
-          "EXECUTION_PLAN.md historical 785 reusable fingerprint/checkpoint",
-          "Missing archived failing reproduction or explicitly captured before/after regression evidence and fresh read-only fingerprint manifest check"
+          "tests/test_agent_contract.py controlled Sales Post missing-symbol reproduction then indexed resolution parity",
+          "tests/test_agent_contract.py test_master_stage1_inventory_baseline_read_only",
+          "reports/datascrip/business_process/candidate_manifest.json and candidate_inventory_summary.json 785/785 completed and matching source/global/analysis fingerprints",
+          "NAV Agent Tests 48425512360 SUCCESS"
         ]
       },
       {
@@ -1378,7 +1383,7 @@
       "M9.6"
     ],
     "current_workstream": "nav_business_process_analysis",
-    "next_action": "Continue Stage 7.5 MCP integration; map historical test/workflow evidence to master tasks, then implement outstanding behavior-first discovery, typed errors, index invalidation and WMS end-to-end scenario.",
+    "next_action": "Proceed to master Stage 2 audit and outstanding gaps without resetting active Stage 7 checkpoint or fingerprints.",
     "invariants": [
       "785 candidates preserved",
       "fingerprints isolated and unchanged unless result-affecting inputs change",
@@ -1387,20 +1392,16 @@
       "static graph evidence is not runtime proof"
     ],
     "stage1_audit": {
-      "verified": 2,
+      "status": "verified",
+      "verified": 5,
       "total": 5,
-      "percent": 40,
-      "open": [
-        "M1.3",
-        "M1.4",
-        "M1.5"
-      ],
-      "implementation": "M1.3–M1.5 tests and documentation committed; final CI verification pending",
-      "latest_full_run_id": 48425512360,
-      "latest_full_run_status": "in_progress",
-      "focused_previous_run_id": 48425496367,
-      "focused_previous_run_status": "failure_pre_fix",
-      "next_action": "Check 48425512360 result. If failure, inspect job logs and fix; if success, mark M1.3–M1.5 verified, update plan/log, then proceed to master M2."
+      "percent": 100,
+      "open": [],
+      "full_run_id": 48425512360,
+      "full_run_conclusion": "success",
+      "full_test_result": "626 passed, 2 skipped in 334.13s",
+      "last_checkpoint_commit": "d2ffbd69ceb7590761735eb35d1870c98e79bc9b",
+      "next_action": "Master Stage 2 evidence audit; active independent Stage 7 remains 4/8 verified."
     }
   }
 }

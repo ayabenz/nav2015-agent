@@ -280,3 +280,27 @@ def test_lazy_dispatch_requires_unique_onrun_and_reports_dynamic(tmp_path):
         assert any(item.get("dst") == "Codeunit 81" for item in provider.unresolved)
         assert any(item.get("reason") == "dynamic Codeunit.RUN" for item in provider.unresolved)
         assert len(provider.evidence) == 1
+
+
+def test_procedure_local_typed_codeunit_run_and_ambiguous_binding(tmp_path):
+    from nav_ai.recursive_dispatch import LazyDispatchIndex
+    root = tmp_path / "input" / "demo" / "codeunit"
+    root.mkdir(parents=True)
+    (root / "Codeunit80.txt").write_text(
+        "OBJECT Codeunit 80 Caller\\n{\\n CODE\\n {\\n PROCEDURE Start@1();\\n VAR\\n"
+        " LocalRunner@2 : Codeunit 81;\\n BEGIN\\n LocalRunner.RUN;\\n END;\\n }\\n}\\n"
+    )
+    (root / "Codeunit81.txt").write_text(
+        "OBJECT Codeunit 81 Target\\n{\\n PROPERTIES\\n {\\n OnRun=BEGIN\\n END;\\n }\\n}\\n"
+    )
+    with sqlite3.connect(":memory:") as graph:
+        graph.executescript("""
+        CREATE TABLE objects(node TEXT);
+        CREATE TABLE procedures(node TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        INSERT INTO objects VALUES ('Codeunit 80'),('Codeunit 81');
+        INSERT INTO procedures VALUES ('Codeunit 80.Start');
+        """)
+        provider = LazyDispatchIndex(graph, "demo", tmp_path)
+        assert provider.neighbors("Codeunit 80.Start") == ["Codeunit 81.@OnRun"]
+        assert provider.evidence[0]["kind"] == "scoped_codeunit_variable_run"

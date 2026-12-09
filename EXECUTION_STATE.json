@@ -114,14 +114,14 @@
   "production_rebuild": {
     "status": "in_progress",
     "branch": "datascrip",
-    "commit_sha": "4e92f94dd72c917764c8fc2990f78e9cba045b6b",
+    "commit_sha": "e27a8135c9ef98098f71b5a5c5113c00c6b53a35",
     "previous_failed_run": 48237353810,
     "previous_cancelled_global": 48236829975,
     "baseline": {
       "max_depth": 5,
       "max_nodes": 1000
     },
-    "next": "Dispatch targeted 25 candidates including the five verified candidates; expect 5 reuse and 20 pending, then full 785, full zero-work and incremental extension.",
+    "next": "Verify NAV Test and full 785 Hardened dispatched by e27a8135; then full zero-work and incremental extension.",
     "verified_runs": {
       "source_cache": 48238397000,
       "incremental": 48240728032,
@@ -129,7 +129,9 @@
       "global": 48240969843,
       "nav_tests": 48244593791,
       "hardened_5": 48243680850,
-      "zero_work_5": 48244706335
+      "zero_work_5": 48244706335,
+      "hardened_25": 48245700459,
+      "nav_tests_25": 48245590194
     },
     "zero_work_5": {
       "reusable": 5,
@@ -137,8 +139,12 @@
       "rejected": 0,
       "aggregate": "success"
     },
-    "blockers": [
-      "GitHub connector does not expose workflow dispatch"
-    ]
+    "blockers": [],
+    "hardened_25": {
+      "reusable": 5,
+      "pending": 20,
+      "workers": 6,
+      "aggregate": "success"
+    }
   }
 }

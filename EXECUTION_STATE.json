@@ -1492,17 +1492,23 @@
         "c6c01843",
         "76e609f5",
         "476758de",
-        "0cf8ccd9"
+        "0cf8ccd9",
+        "b0e6d741",
+        "46fd6deb",
+        "e2f35ec5"
       ],
+      "matrix": "docs/datascrip-mcp-stage3-resolver-integration.md",
       "scope": [
-        "object/procedure/source/audit/callers/callees/impact/trace/recursive/trace-status/table/condition",
-        "search_object_source query-name resolution",
-        "Code Intelligence and Debugging specialist target resolution",
-        "cross-tool canonical/named parity and fail-closed ambiguity"
+        "shared indexed resolver for target and search_object_source query",
+        "Code Intelligence and Debugging indexed targets",
+        "canonical/name parity and fail-closed ambiguity",
+        "stdio and HTTP JSON-RPC parity"
       ],
-      "full_run_id": 48434806763,
-      "full_status": "queued",
-      "next_action": "Wait for NAV Agent Tests run 48434806763. Fix failures and rerun. Verify real stdio/HTTP MCP parity and mark M3.1–M3.5 only after green."
+      "focused_previous_run_id": 48434941396,
+      "focused_previous_result": "failed on pre-fix test expectations and fixture collision",
+      "full_run_id": 48435101602,
+      "full_status": "in_progress",
+      "next_action": "Verify full run 48435101602, repair any remaining failures, then independently mark M3.1–M3.5 verified and update plan/log."
     }
   }
 }

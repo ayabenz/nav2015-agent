@@ -145,3 +145,5 @@
 
 - Source evidence tests ad2ceed: run 48284498360 failed two assertions (parser inclusive end line 14 vs expected 13); 528 passed, 2 skipped. Test expectation corrected in 73e600a; run 48284886037 passed 530, 2 skipped. Source pagination/output bounds remain open, so stage 2 not yet fully accepted.
 - Dispatch audit identified call_graph_index injection and existing entrypoint body/mapping modules. Prototype recursive_dispatch.py 2e448e8 builds source-backed Codeunit OnRun adjacency overlay and unresolved diagnostics; not yet integrated or tested. Limitations: nested dispatch, caller source proof, global dispatch hop accounting, avoiding false direct interprocedural bindings, and efficient lookup remain open. No existing analyzer modifications.
+
+- Prototype regression 48285224463 succeeded. Added pagination test 1332936 (absolute offset, bounded pages, hash and reconstruction) and dispatch fixture 803ebe7 (OnRun reaches Execute, excludes Unused, source provenance). Dedicated tests not yet verified. Existing analyzer unchanged. Next: verify CI, explicit dispatch hop semantics and caller evidence; stage 2 and 3 remain open.

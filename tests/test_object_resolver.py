@@ -106,3 +106,37 @@ def test_context_rejects_invalid_kind(tmp_path):
     _index(tmp_path)
     with pytest.raises(ValueError, match="Invalid symbol kind"):
         discover("datascrip", "Sales Post", str(tmp_path), kind="field")
+
+
+def test_qualified_procedure_is_not_parent_object(tmp_path):
+    _index(tmp_path)
+    result = discover("datascrip", "Codeunit 60010.PostWarehouse", str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == "Codeunit 60010.PostWarehouse"
+    assert result["candidates"][0]["kind"] == "procedure"
+    assert result["candidates"][0]["source_file"] == "codeunit/Codeunit60010.txt"
+    assert discover("datascrip", "Codeunit 60010.PostWarehouse", str(tmp_path),
+                    kind="object")["status"] == "not_found"
+    assert discover("datascrip", "Codeunit 60010.Missing", str(tmp_path))["status"] == "not_found"
+
+
+def test_duplicate_index_symbol_does_not_cause_false_ambiguity(tmp_path):
+    _index(tmp_path)
+    with sqlite3.connect(tmp_path / "search" / "datascrip" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", "Codeunit", 80, "Sales-Post",
+                    "codeunit/Codeunit80.txt", 1))
+    result = discover("datascrip", "Sales Post", str(tmp_path))
+    assert result["ambiguous"] is False
+    assert len(result["candidates"]) == 1
+    assert resolve_unique("datascrip", "Sales Post", str(tmp_path)) == "Codeunit 80"
+
+
+def test_case_whitespace_punctuation_and_source_display_name(tmp_path):
+    _index(tmp_path)
+    assert resolve_unique("datascrip", "  SALES POST  ", str(tmp_path)) == "Codeunit 80"
+    assert resolve_unique("datascrip", "sAlEs-pOsT", str(tmp_path)) == "Codeunit 80"
+    result = discover("datascrip", "Sales.Post", str(tmp_path))
+    assert result["candidates"][0]["name"] == "Sales-Post"
+    assert result["candidates"][0]["source_file"] == "codeunit/Codeunit80.txt"
+    assert discover("datascrip", "Object Definitely Missing", str(tmp_path))["status"] == "not_found"

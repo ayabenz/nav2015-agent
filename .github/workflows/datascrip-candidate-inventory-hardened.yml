@@ -366,6 +366,15 @@ jobs:
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py
 
+      - name: Refresh published inventory snapshot after waiting for concurrency
+        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "refs/heads/$GITHUB_REF_NAME"
+          # Keep the pinned analyzer and workflow code. Only refresh publication data.
+          git restore --source=FETCH_HEAD --worktree -- reports/datascrip/business_process
+          echo "Refreshed published inventory from $(git rev-parse FETCH_HEAD); digest and fingerprint validation follows."
+
       - name: Verify published inventory for zero-work fast path
         id: zero_work
         if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''

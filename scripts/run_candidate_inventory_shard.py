@@ -302,6 +302,10 @@ def trace_one(position: int, item: dict) -> dict:
             f"TRACE COMMAND START: nav-intel inventory; offset={index} limit=1 "
             f"max_depth={requested_max_depth} max_nodes={requested_max_nodes} max_interprocedural_depth=2"
         )
+        idle_timeout = int(os.environ.get("NAV_CANDIDATE_IDLE_TIMEOUT", "900"))
+        hard_timeout = int(os.environ.get("NAV_CANDIDATE_TIMEOUT", "3600"))
+        if idle_timeout <= 0 or hard_timeout <= 0:
+            raise ValueError("candidate timeouts must be positive")
         with active_process_lock:
             if shutdown_event.is_set():
                 raise RuntimeError("shutdown requested before candidate process start")
@@ -337,14 +341,10 @@ def trace_one(position: int, item: dict) -> dict:
 
         last_output = time.monotonic()
         process_started = last_output
-        idle_timeout = max(60, int(os.environ.get("NAV_CANDIDATE_IDLE_TIMEOUT", "900")))
-        hard_timeout = max(idle_timeout, int(os.environ.get("NAV_CANDIDATE_TIMEOUT", "3600")))
         watchdog_reason = []
 
         def heartbeat() -> None:
-            while not heartbeat_stop.wait(30):
-                if process.poll() is not None:
-                    return
+            while not heartbeat_stop.wait(min(30, idle_timeout, hard_timeout)):
                 now = time.monotonic()
                 idle = now - last_output
                 runtime = now - process_started
@@ -355,11 +355,11 @@ def trace_one(position: int, item: dict) -> dict:
                         os.killpg(process.pid, signal.SIGTERM)
                     except ProcessLookupError:
                         return
-                    if not heartbeat_stop.wait(8):
-                        try:
-                            os.killpg(process.pid, signal.SIGKILL)
-                        except ProcessLookupError:
-                            pass
+                    time.sleep(8)
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
                     return
                 log(f"[{position}/{total} {candidate_id}] HEARTBEAT: runtime={runtime:.0f}s idle={idle:.0f}s")
 
@@ -409,7 +409,7 @@ def trace_one(position: int, item: dict) -> dict:
         finally:
             heartbeat_stop.set()
             if heartbeat_thread:
-                heartbeat_thread.join(timeout=2)
+                heartbeat_thread.join(timeout=10)
             if process.stdout is not None:
                 process.stdout.close()
             with active_process_lock:

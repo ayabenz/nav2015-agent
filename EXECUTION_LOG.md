@@ -150,3 +150,5 @@
 
 - Run 48285605830 passed 532 tests, 2 skipped, 36.70s; pagination and OnRun fixture passed. Stage 2 remains open for ambiguity and oversized single-line pagination edge cases. Stage 3 remains open for caller evidence, explicit hops and traversal integration.
 - Recursive checkpoint identity helper ffec393 and tests 9693939: source/candidate/graph digest and semantic policy, excludes depth/node/reuse controls. Prototype version tag only; actual engine code fingerprint and persistence still pending. No existing analyzer or inventory fingerprint changes.
+
+- Identity tests run 48285918832 succeeded. Fixed nonadvancing source pagination by rejecting a line exceeding the output limit (11a625b); added ambiguity and oversized line tests (02fef20), pending CI. Added dispatch module byte digest to recursive identity; full dependency closure still pending. Existing analysis modules unchanged. Explicit dispatch hop/caller proof remains open.

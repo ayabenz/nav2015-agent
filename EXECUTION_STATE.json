@@ -296,9 +296,9 @@
         "name": "Pengujian source Datascrip aktual",
         "status": "in_progress",
         "acceptance": "Codeunit 90 dan 80, verifikasi source/edge nyata, perluasan depth/node, reuse checkpoint, unresolved dispatch; 785 inventory tetap kompatibel.",
-        "commit_sha": "1133dae10002ebab46bb661d32349e0d69365c08",
-        "workflow_run_id": null,
-        "verification": "Real-source Codeunit 80/90 integration tests committed; awaiting GitHub Actions regression verification. Tests isolate checkpoint storage and assert source SHA, depth extension, resume and zero-work."
+        "commit_sha": "10f2e20833a084f7fa1e14d5a5acaea69b778b69",
+        "workflow_run_id": 48308735642,
+        "verification": "Real-source integration tests: initial fixed node budgets failed for Codeunit 80/90; corrected budgets using actual graph procedure counts. Awaiting regression 48308735642 and NAV tests 48308735934."
       },
       {
         "id": 9,
@@ -330,8 +330,8 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [
-      48308479391,
-      48308479334
+      48308735642,
+      48308735934
     ],
     "next_action": "Verify stage 8 GitHub Actions runs and real-source assertions; do not mark passed before successful CI."
   }

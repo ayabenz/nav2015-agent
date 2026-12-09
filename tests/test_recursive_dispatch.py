@@ -338,3 +338,10 @@ def test_scoped_codeunit_run_rejects_ambiguous_local_bindings(tmp_path):
         provider = LazyDispatchIndex(graph, "demo", tmp_path)
         assert provider.neighbors("Codeunit 80.Start") == []
         assert not provider.evidence
+        source = provider.source("Codeunit 80")
+        # A declaration outside a VAR block is not a provable local binding.
+        unscoped = {"raw": "PROCEDURE Start@1();\\n"
+                            " Runner@2 : Codeunit 81;\\n"
+                            "BEGIN\\n Runner.RUN;\\nEND;",
+                    "line_start": 5}
+        assert provider.scoped_codeunit_runs("Codeunit 80", unscoped, source) == []

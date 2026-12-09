@@ -265,13 +265,21 @@ jobs:
             // repository-wide artifact collection: it grows without bound and can
             // require hundreds of pages, making discovery vulnerable to transient
             // GitHub API failures unrelated to this inventory.
-            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: "datascrip-candidate-inventory-hardened.yml",
-              branch: context.ref.replace(/^refs\/heads\//, ""),
-              per_page: 100
-            });
+            const currentBranch = context.ref.replace(/^refs\/heads\//, "");
+            const reuseBranches = currentBranch === "datascrip"
+              ? [currentBranch, "feature/incremental-source-depth-tracing"]
+              : [currentBranch];
+            const runs = [];
+            for (const branch of reuseBranches) {
+              runs.push(...await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: "datascrip-candidate-inventory-hardened.yml",
+                branch,
+                status: "success",
+                per_page: 100
+              }));
+            }
             const candidates = [];
             const retryable = new Set([408, 425, 429, 500, 502, 503, 504]);
             for (const run of runs) {

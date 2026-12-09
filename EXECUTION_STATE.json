@@ -83,7 +83,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify benchmark workflow triggered by a6d86663; preserve merge integrity",
+  "next_action": "Check NAV and Hardened runs triggered by b668f8e4; verify 785 skips, zero merges and 785 hits",
   "blockers": [],
   "progress": {
     "passed": 4,
@@ -92,11 +92,13 @@
   "summary_optimization": {
     "status": "in_progress",
     "verified": [
-      "NAV tests 48227985248 and focused checks 48227985305 passed"
+      "48228981053 cold 243.35s, 785 misses, 1052948115 bytes",
+      "48231293255 digest migration 237.19s, 785 misses",
+      "48231372966 NAV tests and 48231373071 focused passed including absent ZIP test"
     ],
     "remaining": [
-      "Cold and warm actual 785 candidate benchmark",
-      "Digest-bound no-ZIP fast path with registry integrity"
+      "Warm-cache actual zero-download gate",
+      "Review digest-bound report integrity and partial update behavior"
     ]
   }
 }

@@ -287,11 +287,11 @@ def test_procedure_local_typed_codeunit_run_and_ambiguous_binding(tmp_path):
     root = tmp_path / "input" / "demo" / "codeunit"
     root.mkdir(parents=True)
     (root / "Codeunit80.txt").write_text(
-        "OBJECT Codeunit 80 Caller\\n{\\n CODE\\n {\\n PROCEDURE Start@1();\\n VAR\\n"
-        " LocalRunner@2 : Codeunit 81;\\n BEGIN\\n LocalRunner.RUN;\\n END;\\n }\\n}\\n"
+        "OBJECT Codeunit 80 Caller\n{\n CODE\n {\n PROCEDURE Start@1();\n VAR\n"
+        " LocalRunner@2 : Codeunit 81;\n BEGIN\n LocalRunner.RUN;\n END;\n }\n}\n"
     )
     (root / "Codeunit81.txt").write_text(
-        "OBJECT Codeunit 81 Target\\n{\\n PROPERTIES\\n {\\n OnRun=BEGIN\\n END;\\n }\\n}\\n"
+        "OBJECT Codeunit 81 Target\n{\n PROPERTIES\n {\n OnRun=BEGIN\n END;\n }\n}\n"
     )
     with sqlite3.connect(":memory:") as graph:
         graph.executescript("""

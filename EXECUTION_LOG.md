@@ -132,3 +132,5 @@
 - 48226799429 zero-work tracing gate passed (785/0/0). Summary cache/index/single-open implementation 0c9cb591,c6d5b02b,c6128b40; regression ee1fe8ce passed NAV 48227985248. Exact summary test provenance allowlist a6d86663 triggers actual benchmark. No ZIP download bypass yet; final review held.
 
 - Summary cold benchmark 48228981053: 243.35s, 785 misses, 1052948115 ZIP bytes. Digest migration 48231293255: 237.19s. No-ZIP regression NAV 48231372966 and focused 48231373071 passed. Warm gate triggered by b668f8e4; final review remains held.
+
+- Summary gate passed 48233512455: 785 skipped, zero merges, 785 cache hits, 0.03s, unchanged semantic fingerprint. Final review: feature artifact discovery regression 48234157555 passed; dispatch override removed 479fa29d; uncapped diff export bc2b8b0f pending CI.

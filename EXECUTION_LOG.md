@@ -270,3 +270,5 @@
 - Reuses existing index artifacts; no new mutable discovery cache, no fingerprint changes, no candidate retracing.
 
 - Full NAV Agent Tests 48335168860 FAILED: 603 passed, 3 skipped, 1 failed. Root cause: strict tool catalog test still expected 17 tools after adding discover_business_process (18). Updated count and exact tool-name set in commits 5a25900d and 53335d26; rerun 48337107869 started. Stage 3 remains open pending green run.
+
+- Full NAV Agent Tests rerun 48337107869 SUCCESS: 604 passed, 3 skipped in 269.30s; GitHub Actions confirms no analyzer inputs changed and skipped downstream analysis. Stage 3 CLOSED (8/8), total 21/31 (68%); Stage 4 MCP integration active.

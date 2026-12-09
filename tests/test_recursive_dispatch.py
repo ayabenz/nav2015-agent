@@ -314,3 +314,27 @@ def test_procedure_local_typed_codeunit_run_and_ambiguous_binding(tmp_path):
         source = provider.source("Codeunit 80")
         assert provider.scoped_codeunit_runs("Codeunit 80", procedure, source) == []
 
+
+
+def test_scoped_codeunit_run_rejects_ambiguous_local_bindings(tmp_path):
+    from nav_ai.recursive_dispatch import LazyDispatchIndex
+    root = tmp_path / "input" / "demo" / "codeunit"
+    root.mkdir(parents=True)
+    (root / "Codeunit80.txt").write_text(
+        "OBJECT Codeunit 80 Caller\n{\n  CODE\n  {\n"
+        "    PROCEDURE Start@1();\n    VAR\n"
+        "      Runner@2 : Codeunit 81;\n"
+        "      Runner@3 : Codeunit 82;\n"
+        "    BEGIN\n      Runner.RUN;\n    END;\n  }\n}\n"
+    )
+    with sqlite3.connect(":memory:") as graph:
+        graph.executescript("""
+        CREATE TABLE objects(node TEXT);
+        CREATE TABLE procedures(node TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        INSERT INTO objects VALUES ('Codeunit 80'),('Codeunit 81'),('Codeunit 82');
+        INSERT INTO procedures VALUES ('Codeunit 80.Start');
+        """)
+        provider = LazyDispatchIndex(graph, "demo", tmp_path)
+        assert provider.neighbors("Codeunit 80.Start") == []
+        assert not provider.evidence

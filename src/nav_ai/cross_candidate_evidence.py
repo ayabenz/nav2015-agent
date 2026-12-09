@@ -123,6 +123,10 @@ def candidate_from_recursive_trace(trace: dict[str, Any], *, candidate_id: str,
         raise EvidenceMergeError("Incomplete recursive trace coverage")
     if not isinstance(trace.get("call_edges"), list) or not isinstance(trace.get("dispatch_evidence"), list):
         raise EvidenceMergeError("Missing structured edge evidence")
+    if not all(isinstance(value, str) and value for value in (
+        candidate_id, source_sha, analysis_fingerprint, global_analysis_fingerprint
+    )):
+        raise EvidenceMergeError("Missing candidate or provenance identity")
     evidence = []
     for edge in trace["call_edges"]:
         src, dst = edge.get("src"), edge.get("dst")

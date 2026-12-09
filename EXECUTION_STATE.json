@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Implement universal object resolver, terminology aliases, and evidence-grounded discovery on datascrip; focused tests then production.",
+  "next_action": "Run focused resolver tests; fix failures; wire name resolution into MCP tool contracts; add source-behavior discovery and production smoke.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -341,12 +341,16 @@
       {
         "id": 1,
         "name": "Universal Object Resolver",
-        "status": "in_progress"
+        "status": "in_progress",
+        "commit_sha": "b8200fe0e8f2d013f23440dadf6299d128977f7b",
+        "verification": "Read-only indexed resolver implemented; MCP integration and focused CI still pending."
       },
       {
         "id": 2,
         "name": "NAV Terminology Resolver",
-        "status": "pending"
+        "status": "in_progress",
+        "commit_sha": "6ec95257d21d90724454c16db7951159112ca8d9",
+        "verification": "NAV abbreviation and punctuation normalization implemented; contextual alias ranking and tests still pending."
       },
       {
         "id": 3,
@@ -369,6 +373,16 @@
       "Fail closed on ambiguous object identities",
       "Index-first search, no ZIP full scan per query",
       "Backward compatible canonical targets"
-    ]
+    ],
+    "progress": {
+      "passed": 0,
+      "total": 5,
+      "percent": 0
+    },
+    "last_checkpoint": {
+      "commit_sha": "f30f1eea2cc2aae9f970f4fa6a8077906ce7b97b",
+      "verified": false
+    },
+    "next_action": "Run focused resolver tests; fix failures; wire name resolution into MCP tool contracts; add source-behavior discovery and production smoke."
   }
 }

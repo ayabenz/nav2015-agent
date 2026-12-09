@@ -44,6 +44,13 @@ jobs:
         with:
           fetch-depth: 2
           filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            tests
+            scripts
+            data
+          sparse-checkout-cone-mode: true
       - name: Set up Python
         uses: actions/setup-python@v7
         with:

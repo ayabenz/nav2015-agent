@@ -179,7 +179,7 @@ def test_remote_mcp_recursive_tools_end_to_end_with_auth_and_bounded_evidence(mo
         listed = client.post("/", headers=headers,
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         names = {item["name"] for item in listed.json()["result"]["tools"]}
-        assert {"trace_process_recursive", "search_object_source", "get_trace_status"} <= names
+        assert {"trace_process_recursive", "search_object_source", "get_trace_status", "discover_business_process"} <= names
         args = {"company": "demo", "data_dir": str(data_dir)}
         found = invoke(client, "search_object_source", {**args, "query": "Codeunit 80"}, 2)
         assert found["status"] == "success", found

@@ -451,16 +451,20 @@ def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     def run(depth, nodes):
         return trace_process_recursive("datascrip", target, isolated,
             max_depth=depth, max_nodes=nodes, include_source=True)
-    initial = run(1, 50)
+    with sqlite3.connect(graph) as conn:
+        root_count = conn.execute("SELECT COUNT(*) FROM procedures WHERE object_node=? COLLATE NOCASE", (target,)).fetchone()[0]
+    initial_budget = root_count + 50
+    extended_budget = root_count + 100
+    initial = run(1, initial_budget)
     assert initial["runtime_executed"] is False
     assert initial["visited_count"] >= 1
     assert initial["recursive_checkpoint_reused"] is False
-    extended = run(2, 100)
+    extended = run(2, extended_budget)
     assert extended["recursive_checkpoint_reused"] is True
     assert extended["recursive_checkpoint_identity"] == initial["recursive_checkpoint_identity"]
     assert extended["visited_count"] >= initial["visited_count"]
     assert extended["completed_depth"] >= initial["completed_depth"]
-    repeated = run(2, 100)
+    repeated = run(2, extended_budget)
     assert repeated["recursive_checkpoint_reused"] is True
     assert repeated["recursive_traversal_zero_work"] is True
     assert repeated["recursive_newly_expanded_nodes"] == 0

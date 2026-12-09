@@ -130,3 +130,5 @@
 - 48225017348 failed provenance for independent SCC paths; exact allowlist fix feeed513. 48225264140 passed, 778 reused and seven structural candidates rebuilt; fingerprint unchanged. Worker cleanup moved before ZIP creation in 3a3676a9. Zero-work repeat pending.
 
 - 48226799429 zero-work tracing gate passed (785/0/0). Summary cache/index/single-open implementation 0c9cb591,c6d5b02b,c6128b40; regression ee1fe8ce passed NAV 48227985248. Exact summary test provenance allowlist a6d86663 triggers actual benchmark. No ZIP download bypass yet; final review held.
+
+- Summary cold benchmark 48228981053: 243.35s, 785 misses, 1052948115 ZIP bytes. Digest migration 48231293255: 237.19s. No-ZIP regression NAV 48231372966 and focused 48231373071 passed. Warm gate triggered by b668f8e4; final review remains held.

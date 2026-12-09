@@ -118,6 +118,32 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert not trace_status.is_error
                 assert trace_status.structured_content["result"]["available"]
 
+                # Master Stage 1: real stdio transport must retain typed ambiguity
+                # in the result envelope, while invalid canonical inputs fail closed.
+                import sqlite3
+                with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+                    db.execute(
+                        "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
+                        "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','AllObjects.txt',1,1)"
+                    )
+                    db.execute(
+                        "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
+                        "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','AllObjects.txt',1,1)"
+                    )
+                ambiguous_result = await session.call_tool(
+                    "get_object_details",
+                    {"company": "demo", "target": "Sales Post", "data_dir": str(data_dir)},
+                )
+                assert not ambiguous_result.is_error
+                assert ambiguous_result.structured_content["status"] == "error"
+                assert ambiguous_result.structured_content["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
+                assert len(ambiguous_result.structured_content["error"]["candidates"]) == 2
+                invalid_result = await session.call_tool(
+                    "get_object_details",
+                    {"company": "demo", "target": "not a real object", "data_dir": str(data_dir)},
+                )
+                assert invalid_result.is_error
+
                 registry = await session.call_tool("list_specialized_agents", {})
                 assert not registry.is_error
                 registered = registry.structured_content["agents"]

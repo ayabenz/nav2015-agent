@@ -55,3 +55,15 @@ def test_recursive_checkpoint_identity_excludes_budgets():
     assert baseline != identity("changed", "candidate", "graph", {"resolve_object_dispatch": True})
     assert baseline != identity("source", "candidate", "changed", {"resolve_object_dispatch": True})
     assert baseline != identity("source", "candidate", "graph", {"resolve_object_dispatch": False})
+
+
+def test_explicit_run_targets_excludes_dynamic_and_comments():
+    from nav_ai.recursive_dispatch import explicit_run_targets
+    with sqlite3.connect(":memory:") as graph:
+        graph.execute("CREATE TABLE objects(node TEXT)")
+        graph.execute("INSERT INTO objects VALUES ('Codeunit 81')")
+        body = "BEGIN\n// CODEUNIT.RUN(81);\nMESSAGE('CODEUNIT.RUN(81)');\nCODEUNIT.RUN(Id);\nCODEUNIT.RUN(81 + Id);\nCODEUNIT.RUN(81, Rec);\nEND;"
+        result = explicit_run_targets(body, graph)
+    assert len(result) == 1
+    assert result[0]["target"] == "Codeunit 81"
+    assert result[0]["line"] == 6

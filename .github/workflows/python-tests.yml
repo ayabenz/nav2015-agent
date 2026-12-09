@@ -38,7 +38,6 @@ concurrency:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -134,16 +133,6 @@ jobs:
                 }
               }
             }
-
-            // Query only active states; completed history is irrelevant.
-            const branch = context.ref.replace(/^refs\/heads\//, '');
-            const active = [];
-            for (const status of ['queued', 'in_progress', 'waiting', 'requested', 'pending']) {
-              const response = await github.rest.actions.listWorkflowRunsForRepo({owner: context.repo.owner, repo: context.repo.repo, branch, status, per_page: 100});
-              active.push(...response.data.workflow_runs.filter(run => ['.github/workflows/nav-datascrip-source-object-cache.yml', '.github/workflows/nav-incremental-analysis.yml', '.github/workflows/nav-extended-entrypoint-validation.yml', '.github/workflows/datascrip-global-analysis.yml', '.github/workflows/datascrip-candidate-inventory-hardened.yml'].includes(run.path)));
-            }
-            if (active.length) throw new Error('Analysis pipeline active; refusing overlapping dispatch: ' + active.map(run => run.id).join(', '));
-            core.notice('No active analysis workflow; dispatching immediately.');
 
             if (!isManual && !productionBootstrap && !diffUncertain && candidateInputs.length > 0 && analysisInputs.length === 0) {
               const { execFileSync } = require('child_process');

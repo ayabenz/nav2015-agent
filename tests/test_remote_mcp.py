@@ -22,6 +22,7 @@ OUTPUT = Path(os.environ.get("MCP_REPORT_PATH", "hasil_curl.txt"))
 TOOLS = [
     ("get_datascrip_context", {}),
     ("search_symbols", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
+    ("discover_business_process", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
     ("get_object_details", {"company": "datascrip", "target": "Codeunit 12"}),
     ("get_procedure_details", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
     ("get_object_source", {"company": "datascrip", "target": "Codeunit 12", "start_line": 1, "end_line": 35, "max_chars": 1000}),

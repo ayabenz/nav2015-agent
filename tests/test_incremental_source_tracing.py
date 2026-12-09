@@ -1000,3 +1000,12 @@ def test_balanced_candidate_groups_fill_parallel_workers():
         assert [len(group) for group in groups] == expected
         assert [item for group in groups for item in group] == pending
         assert all(len(group) <= cap for group in groups)
+
+
+def test_manifest_selection_preserves_object_id_spaces():
+    from validate_reusable_manifests import parse_requested_candidate_ids
+
+    assert parse_requested_candidate_ids("Page 50165, Page 133;Report 50136\nXMLport 50098") == {
+        "Page 50165", "Page 133", "Report 50136", "XMLport 50098"
+    }
+    assert parse_requested_candidate_ids("") is None

@@ -203,3 +203,64 @@ def test_named_recursive_target_resolves_before_dispatch(tmp_path, monkeypatch):
     })
     assert result["status"] == "success"
     assert result["result"]["target"] == "Codeunit 80"
+
+
+def test_master_stage1_sales_post_regression_and_error_envelopes(tmp_path):
+    """Reproduce historical name rejection vs canonical path, then verify indexed repair."""
+    data_dir = _indexes(tmp_path)
+    canonical = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
+    })
+    assert canonical["status"] == "answered"
+    # Before a matching symbol is indexed, name-only lookup must fail closed.
+    with pytest.raises(agent_contract.ToolContractError, match="canonical NAV identity"):
+        agent_contract.call_tool("get_object_details", {
+            "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
+        })
+    _add_named_object_symbol(data_dir)
+    repaired = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
+    })
+    assert repaired["status"] == canonical["status"]
+    assert repaired["result"] == canonical["result"]
+    with pytest.raises(agent_contract.ToolContractError, match="not found"):
+        agent_contract.call_tool("get_object_details", {
+            "company": "demo", "target": "Unknown Datascrip Object",
+            "data_dir": str(data_dir),
+        })
+    import sqlite3
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute(
+            "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
+            "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','Page_60020.txt',1,1)"
+        )
+    ambiguous = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
+    })
+    assert ambiguous["status"] == "error"
+    assert ambiguous["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
+    assert ambiguous["error"]["retryable"] is False
+    assert len(ambiguous["error"]["candidates"]) == 2
+
+
+def test_master_stage1_inventory_baseline_read_only():
+    """Protect persisted candidate counts and fingerprint identities without retracing."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "reports/datascrip/business_process"
+    summary_path = root / "candidate_inventory_summary.json"
+    manifest_path = root / "candidate_manifest.json"
+    summary_before = summary_path.read_bytes()
+    manifest_before = manifest_path.read_bytes()
+    summary = json.loads(summary_before)
+    manifest = json.loads(manifest_before)
+    assert summary["total_candidate_count"] == 785
+    assert summary["completed_candidate_count"] == 785
+    assert summary["remaining_candidate_count"] == 0
+    assert manifest["total_candidate_count"] == 785
+    assert len(manifest["candidates"]) == 785
+    for key in ("global_analysis_fingerprint", "analysis_fingerprint", "source_sha"):
+        assert summary[key] and summary[key] == manifest[key]
+    assert all(candidate["status"] == "completed" for candidate in manifest["candidates"].values())
+    assert summary_path.read_bytes() == summary_before
+    assert manifest_path.read_bytes() == manifest_before

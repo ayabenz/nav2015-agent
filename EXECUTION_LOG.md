@@ -331,3 +331,11 @@
 - M1.4 GAP: versioned result envelopes, auth and deployment mechanisms exist, but consolidated compatibility/error/auth/deployment contract matrix and verified protocol mappings are missing.
 - M1.5 GAP: Sales Post positive regression exists and historical 785 baseline is recorded, but the exact historical failure reproduction and fresh read-only fingerprint/checkpoint evidence have not been assembled as an auditable before/after acceptance artifact.
 - Stage 1 status: 2/5 verified (40%); M1.3–M1.5 remain open. This is an evidence-based audit, not proof of a currently broken production endpoint.
+
+
+## 2026-12-10 — Master Stage 1 remediation in progress
+- Added regression test for Sales Post missing-index failure, source-backed Sales-Post resolution, ambiguous candidates and missing name; added read-only 785 candidate manifest/summary fingerprint checks (test_agent_contract.py, 464c3ac5; expected failure text corrected d2ffbd69).
+- Added stdio and authenticated HTTP JSON-RPC tests for ambiguity and invalid target (test_mcp_server.py 0dc23cac; test_mcp_http.py 8a305ef6). Auth middleware remains unchanged.
+- Created docs/datascrip-mcp-stage1-contract.md (2562bb7a) documenting 22 MCP tool entry points, source/index/graph paths, observed tool envelopes vs protocol errors, bearer auth and deployment contract, and exact baseline fingerprints.
+- Full CI uncovered unrelated Stage 7 fixture import mismatch in package pytest collection; fixed tests/test_business_process_analysis.py (61672d27) without changing runtime engine. Full and recursive workflows sparse checkout now includes read-only reports/datascrip/business_process to run fingerprint assertions (8f290928, 57cf7779).
+- Focused CI 48425496367 failed on pre-fix commit 57cf7779 due expected test error message; latest commit d2ffbd69 corrects the assertion. NAV Agent Tests 48425512360 running. Do not mark M1.3–M1.5 verified until passing CI.

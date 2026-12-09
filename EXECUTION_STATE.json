@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 2: implement context-sensitive NAV aliases, controlled token matching, ranking, and focused tests; keep resolver separate from analyzer fingerprints.",
+  "next_action": "Stage 3: audit source and dependency graph; implement source-driven business discovery with grounded evidence, incremental indexing and tests.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -399,64 +399,73 @@
       {
         "id": 2,
         "name": "NAV Terminology Resolver",
-        "status": "in_progress",
+        "status": "passed",
         "commit_sha": "6ec95257d21d90724454c16db7951159112ca8d9",
-        "verification": "NAV abbreviation and punctuation normalization implemented; contextual alias ranking and tests still pending.",
+        "verification": "NAV abbreviations, contextual aliases, token matching, evidence ranking, ambiguity and real Datascrip source fixture passed focused CI 48333770570.",
         "subtasks": [
           {
             "id": "2.1",
             "title": "Normalisasi case, spasi, tanda baca",
             "status": "verified",
             "verified": true,
-            "workflow_run_id": 48332124719,
-            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
+            "workflow_run_id": 48333770570,
+            "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf"
           },
           {
             "id": "2.2",
             "title": "Ekspansi singkatan NAV",
             "status": "verified",
             "verified": true,
-            "workflow_run_id": 48332124719,
-            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
+            "workflow_run_id": 48333770570,
+            "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf"
           },
           {
             "id": "2.3",
             "title": "Alias bisnis dan istilah custom",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48333770570,
+            "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf"
           },
           {
             "id": "2.4",
             "title": "Token/fuzzy matching terkendali",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48333770570,
+            "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf"
           },
           {
             "id": "2.5",
             "title": "Ranking berdasarkan konteks object/intent",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48333770570,
+            "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf"
           },
           {
             "id": "2.6",
             "title": "Deteksi ambiguitas alias",
             "status": "verified",
             "verified": true,
-            "workflow_run_id": 48332124719,
-            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
+            "workflow_run_id": 48333770570,
+            "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf"
           },
           {
             "id": "2.7",
             "title": "Regression standard dan custom",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48333770570,
+            "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf"
           }
-        ]
+        ],
+        "workflow_run_id": 48333770570
       },
       {
         "id": 3,
         "name": "Source-Driven Business Discovery Engine",
-        "status": "pending",
+        "status": "in_progress",
         "subtasks": [
           {
             "id": "3.1",
@@ -590,19 +599,19 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "verified_subtasks": 9,
+      "verified_subtasks": 13,
       "total_subtasks": 31,
       "implemented_unverified_subtasks": 0,
-      "percent": 29,
-      "passed_stages": 1,
+      "percent": 42,
+      "passed_stages": 2,
       "total_stages": 5
     },
     "last_checkpoint": {
-      "commit_sha": "2fcceee6dd817caecd7f7894adb2a1c085256411",
-      "workflow_run_id": 48333450178,
+      "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf",
+      "workflow_run_id": 48333770570,
       "verified": true
     },
-    "next_action": "Stage 2: implement context-sensitive NAV aliases, controlled token matching, ranking, and focused tests; keep resolver separate from analyzer fingerprints.",
+    "next_action": "Stage 3: audit source and dependency graph; implement source-driven business discovery with grounded evidence, incremental indexing and tests.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

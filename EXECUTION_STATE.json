@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 9: verify MCP stdio and HTTP end-to-end, auth, bounded source evidence, deployment readiness.",
+  "next_action": "Verify stage 9 CI for stdio/HTTP recursive end-to-end, correct failures, inspect deployment readiness and only then mark passed.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -304,11 +304,11 @@
         "id": 9,
         "key": "e2e",
         "name": "Validasi MCP end-to-end",
-        "status": "pending",
+        "status": "in_progress",
         "acceptance": "Panggilan stdio dan HTTP pada source store nyata, autentikasi existing, status checkpoint, bukti source, bounded response, deployment readiness.",
-        "commit_sha": null,
+        "commit_sha": "13e17ff0f6fa1faa0ffb87183d5505bcec44bd77",
         "workflow_run_id": null,
-        "verification": null
+        "verification": "Added actual MCP stdio subprocess recursive/source/status round-trips and authenticated HTTP JSON-RPC tool calls, invalid token rejection, bounded response and checkpoint reuse. Awaiting CI at latest commit; deployment readiness still requires verification."
       },
       {
         "id": 10,
@@ -330,6 +330,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Stage 9: verify MCP stdio and HTTP end-to-end, auth, bounded source evidence, deployment readiness."
+    "next_action": "Verify stage 9 CI for stdio/HTTP recursive end-to-end, correct failures, inspect deployment readiness and only then mark passed."
   }
 }

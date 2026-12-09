@@ -70,7 +70,7 @@ def test_explicit_run_targets_excludes_dynamic_and_comments():
 
 
 def test_explicit_dispatch_index_preserves_nested_hops(tmp_path):
-    from nav_ai.recursive_dispatch import build_explicit_dispatch_index
+    from nav_ai.recursive_dispatch import build_explicit_dispatch_index, LazyDispatchIndex
     root = tmp_path / "input" / "demo" / "codeunit"
     root.mkdir(parents=True)
     (root / "Codeunit80.txt").write_text("OBJECT Codeunit 80 Caller\n{\n  CODE\n  {\n    PROCEDURE Start@1();\n    BEGIN\n      CODEUNIT.RUN(81);\n    END;\n  }\n}\n")
@@ -86,6 +86,17 @@ def test_explicit_dispatch_index_preserves_nested_hops(tmp_path):
         INSERT INTO procedures VALUES ('Codeunit 80.Start','Codeunit 80','Start'),
             ('Codeunit 82.Execute','Codeunit 82','Execute');
         """)
+        lazy = LazyDispatchIndex(graph, "demo", tmp_path)
+        assert not lazy.sources
+        assert lazy.neighbors("Codeunit 80.Start") == ["Codeunit 81.@OnRun"]
+        assert set(lazy.sources) == {"Codeunit 80"}
+        assert lazy.neighbors("Codeunit 81.@OnRun") == ["Codeunit 82.@OnRun"]
+        assert set(lazy.sources) == {"Codeunit 80", "Codeunit 81"}
+        assert set(lazy.neighbors("Codeunit 82.@OnRun")) == {"Codeunit 81.@OnRun", "Codeunit 82.Execute"}
+        count = len(lazy.evidence)
+        lazy.neighbors("Codeunit 81.@OnRun")
+        assert len(lazy.evidence) == count == 4
+        assert not lazy.unresolved
         (adjacency, nodes), evidence, unresolved = build_explicit_dispatch_index(graph, "demo", tmp_path)
     assert adjacency["Codeunit 80.Start"] == ["Codeunit 81.@OnRun"]
     assert adjacency["Codeunit 81.@OnRun"] == ["Codeunit 82.@OnRun"]

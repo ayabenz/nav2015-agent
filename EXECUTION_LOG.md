@@ -170,3 +170,5 @@
 - Run 48290115100 passed 541 tests, 2 skipped, 33.70s. Added concurrent thread locking test (mock traversal) and real persistent resume fixture 82f62ff; root Codeunit OnRun adapter 8e4a2d7 and integration assertion. Pending CI. Trigger-only object roots may still be rejected by existing engine; typed variable dispatch remains pending. Progress 2/10.
 
 - Run 48291034109: 542 passed, 2 skipped, 36.16s. Hardening regression passed, targeted missing-source/dynamic diagnostics tests still required. Trigger-only Codeunit root support 0ea6c86 uses read-only eligibility SQL adapter, no analyzer changes; integration fixture pending CI. User requests progress reports expand active stages only. Progress 2/10.
+
+- CI 48291674635 successful (542 passed, 2 skipped, 36.25s) validates trigger-only root integration. Commit 85718a3 requires unique source-backed OnRun before promoting literal Codeunit.RUN dispatch; missing/ambiguous target remains unresolved. Commit 929d431 adds negative fixture (CI pending). Next: typed scoped variable dispatch, cross-candidate evidence; active stages 3 and 5, progress 2/10.

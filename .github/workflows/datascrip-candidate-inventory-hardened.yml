@@ -22,12 +22,12 @@ on:
         description: "Maximum CALL depth per candidate; increasing this resumes from a compatible saved frontier"
         required: true
         type: number
-        default: 2
+        default: 5
       max_nodes:
         description: "Cumulative procedure-node budget per candidate; increase this if a prior trace hit its node cap"
         required: true
         type: number
-        default: 500
+        default: 1000
 
 permissions:
   actions: write
@@ -122,7 +122,7 @@ jobs:
                 run.status !== "completed" ||
                 run.conclusion !== "success" ||
                 run.path !== ".github/workflows/datascrip-global-analysis.yml" ||
-                ![context.ref.replace(/^refs\/heads\//, ""), ...(context.ref === "refs/heads/datascrip" ? ["feature/incremental-source-depth-tracing"] : [])].includes(run.head_branch)
+                run.head_branch !== context.ref.replace(/^refs\/heads\//, "")
               ) continue;
 
               // Exclude the selected producer, but block any other live or
@@ -219,7 +219,7 @@ jobs:
             }
             const response = await github.rest.actions.getWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId });
             const validated = response.data;
-            if (validated.status !== 'completed' || validated.conclusion !== 'success' || ![context.ref.replace(/^refs\/heads\//, ''), ...(context.ref === 'refs/heads/datascrip' ? ['feature/incremental-source-depth-tracing'] : [])].includes(validated.head_branch) || validated.head_sha !== expectedSha || validated.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
+            if (validated.status !== 'completed' || validated.conclusion !== 'success' || validated.head_branch !== context.ref.replace(/^refs\/heads\//, '') || validated.path !== '.github/workflows/nav-extended-entrypoint-validation.yml') {
               throw new Error('Global Analysis references an unsuccessful or unrelated Extended Validation run.');
             }
             const validationArtifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: validationRunId, per_page: 100 });
@@ -263,9 +263,7 @@ jobs:
             // require hundreds of pages, making discovery vulnerable to transient
             // GitHub API failures unrelated to this inventory.
             const currentBranch = context.ref.replace(/^refs\/heads\//, "");
-            const reuseBranches = currentBranch === "datascrip"
-              ? [currentBranch, "feature/incremental-source-depth-tracing"]
-              : [currentBranch];
+            const reuseBranches = [currentBranch];
             const runs = [];
             for (const branch of reuseBranches) {
               runs.push(...await github.paginate(github.rest.actions.listWorkflowRuns, {

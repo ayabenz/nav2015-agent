@@ -301,3 +301,6 @@
 - Added tests/test_business_discovery_stage6.py: business alias queries, custom procedure provenance, caller/callee and table usage, negative false-positive query, 30x deterministic read-only repeatability with index mtimes.
 - Focused CI 48419692383 SUCCESS; verified gates 6.1, 6.4, 6.6, 6.7 (4/8, 50%).
 - Added real Datascrip ZIP custom-object discovery acceptance (commit 019a1d79), no hardcoded object name; focused CI 48419815539 and full NAV Agent Tests 48419815592 pending. Remaining 6.2, 6.3, 6.5, 6.8 not yet verified.
+
+- Stage 6 continuation: full NAV Agent Tests 48419815592 SUCCESS (612 passed, 4 skipped). Recursive Tracing Regression 48339945063 SUCCESS, including bounded cross-object checkpoint and dispatch evidence, reused as unchanged-runtime regression gate 6.3. Stage 6 verified 7/8 (88%).
+- Added authenticated production business-discovery source-citation assertions to tests/test_remote_mcp.py in commit 4d78d3ce. New smoke 48421129705 and full regression 48421129625 started; final acceptance 6.8 remains pending until green. No analyzer or candidate artifact changes.

@@ -350,3 +350,5 @@
 - Added real Datascrip ZIP source-backed name lookup and absent-name test (b50dfedd).
 - Focused resolver workflow 48428315441 SUCCESS, 37 passed in 0.40s. Full NAV Agent Tests 48428315415 running; M2.1–M2.6 remain pending full CI acceptance.
 - No source archive, analyzer fingerprint, candidate inventory, or recursive checkpoint changes.
+
+- Master Stage 2 acceptance FINAL: NAV Object Resolver Focused Tests 48428315441 SUCCESS (37 passed in 0.40s); NAV Agent Tests 48428315415 SUCCESS (630 passed, 2 skipped in 224.55s). M2.1–M2.6 VERIFIED (6/6, 100%). Added source-backed qualified procedure identity lookup, duplicate symbol deduplication, and real Datascrip name/missing tests. Baseline 785/785 and fingerprints preserved; no retracing. Master plan now 11/69 independently verified; next Stage 2A.

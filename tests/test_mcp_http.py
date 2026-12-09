@@ -238,3 +238,34 @@ def test_master_stage1_http_named_target_ambiguity_and_invalid_target(monkeypatc
         assert invalid.status_code == 200
         result = invalid.json()["result"]
         assert result["isError"] is True
+
+
+def test_stage3_http_named_object_and_source_search_parity(monkeypatch, tmp_path):
+    import sqlite3
+    from .test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",
+                    "Codeunit_80.txt", 1, 200))
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "stage3-secret")
+    headers = {"Authorization": "Bearer stage3-secret",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        assert _initialize(client, "stage3-secret").status_code == 200
+        def call(tool, field, value, rid):
+            response = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": rid, "method": "tools/call",
+                "params": {"name": tool, "arguments": {
+                    "company": "demo", "data_dir": str(data_dir), field: value,
+                }},
+            })
+            assert response.status_code == 200
+            assert not response.json()["result"].get("isError", False)
+            return response.json()["result"]["structuredContent"]
+        for tool, field in (("get_object_details", "target"),
+                            ("search_object_source", "query"),
+                            ("get_trace_status", "target")):
+            canonical = call(tool, field, "Codeunit 80", 21)
+            named = call(tool, field, "Sales Post", 22)
+            assert named == canonical

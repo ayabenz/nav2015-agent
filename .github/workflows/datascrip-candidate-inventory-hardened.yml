@@ -721,7 +721,7 @@ jobs:
           path: candidate-reuse-index
           merge-multiple: true
 
-      - name: Download reusable ZIPs referenced by validated manifests
+      - name: Download reusable ZIPs not covered by verified registry and report digests
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}

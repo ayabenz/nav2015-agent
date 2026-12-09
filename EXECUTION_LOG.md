@@ -96,3 +96,5 @@
 - Upstream success: source cache 48190419815, incremental 48190479834, extended 48191095719, global 48191566531. Hardened 48192586450 prepare passed; bootstrap failed Ruff F841 unused global_fingerprint. Restored normal dispatch a743e19f; removed unused assignment 68be4087. Await candidate-only dispatch and bootstrap verification.
 
 - NAV Test 48195357824: 521 passed, 2 skipped; dispatch failed HTTP 422 obsolete global_analysis_run_id. Removed input in b3495ff3; classified dispatch workflow edits as candidate-only in 1f1653fe to trigger reuse of compatible Global artifact. Pending verification.
+
+- NAV Test 48195955518 and focused 48195955329 success; Hardened dispatch verified. Hardened 48196076135 prepare rejected python-tests.yml as non-candidate change. d3bb2030 aligns provenance allowlist with dispatch classification; exact artifact fingerprints retained. Pending verification.

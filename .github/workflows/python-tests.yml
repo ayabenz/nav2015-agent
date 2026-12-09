@@ -42,7 +42,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 2
+          filter: blob:none
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -57,6 +58,12 @@ jobs:
           echo "mode=full" >> "$GITHUB_OUTPUT"
           if [[ "$EVENT_NAME" != "push" || ! "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ || "$BEFORE_SHA" =~ ^0+$ ]]; then
             exit 0
+          fi
+          if ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$BEFORE_SHA"; then
+              echo "Push base unavailable; retaining full test scope"
+              exit 0
+            fi
           fi
           mapfile -d '' changed < <(git diff --name-only -z "$BEFORE_SHA" "$GITHUB_SHA")
           if (( ${#changed[@]} == 0 )); then exit 0; fi
@@ -130,6 +137,11 @@ jobs:
               } else {
                 const { execFileSync } = require('child_process');
                 try {
+                  try {
+                    execFileSync('git', ['cat-file', '-e', before + '^{commit}']);
+                  } catch (_) {
+                    execFileSync('git', ['-c', 'protocol.version=2', 'fetch', '--no-tags', '--depth=1', 'origin', before]);
+                  }
                   changedFiles = execFileSync('git', ['diff', '--name-only', '-z', before, context.sha], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).split('\0').filter(Boolean);
                 } catch (error) {
                   dispatchReason = 'local Git diff unavailable; conservative full pipeline';

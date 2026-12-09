@@ -124,3 +124,84 @@ def test_recursive_adapter_rejects_incomplete_traces(field, value):
         candidate_from_recursive_trace(trace, candidate_id="a", source_sha="source",
             analysis_fingerprint="analysis", global_analysis_fingerprint="global",
             source_resolver=lambda _: {})
+
+
+def test_process_evidence_condition_effect_table_and_assignment():
+    from nav_ai.cross_candidate_evidence import candidate_from_process_evidence
+    source = {"object_line_start": 1, "source_file": "codeunit/Codeunit80.txt",
+              "source_sha256": "a" * 64,
+              "parsed": {"procedures": [{"name": "Start", "line_start": 4, "line_end": 25}]}}
+    process = {
+        "runtime_evaluated": False, "scope": {"truncated": False},
+        "summary": {"unresolved_procedures": []},
+        "procedure_ledger": [{
+            "procedure": "Codeunit 80.Start", "status": "static_only",
+            "runtime_executed": False,
+            "conditions": [{"line": 6, "expression": "TRUE", "runtime_executed": False}],
+            "effects": [
+                {"action": "assignment", "line_start": 7, "line_end": 7, "runtime_executed": False},
+                {"action": "record_write", "line_start": 8, "line_end": 8, "runtime_executed": False},
+            ],
+            "table_usage": [{"table_id": 18, "line_start": 9, "line_end": 9}],
+        }],
+    }
+    from nav_ai.cross_candidate_evidence import merge_candidate_evidence
+    a = candidate_from_process_evidence(process, candidate_id="a", source_sha="source",
+        analysis_fingerprint="analysis", global_analysis_fingerprint="global",
+        source_resolver=lambda _: source)
+    merged = merge_candidate_evidence([a], expected_source_sha="source",
+        expected_analysis_fingerprint="analysis", expected_global_fingerprint="global",
+        required_candidate_ids=["a"])
+    assert set(merged["evidence"]) == {"condition", "assignment", "var_effect", "table_usage"}
+    assert all(entry["candidate_id"] == "a" and entry["runtime_executed"] is False
+               for entries in merged["evidence"].values() for entry in entries)
+
+
+def test_persisted_manifest_sidecar_integration(tmp_path):
+    from nav_ai.cross_candidate_evidence import merge_persisted_candidate_evidence
+    import hashlib
+    a = candidate("a")
+    b = candidate("b", "condition")
+    records = {}
+    for payload in (a, b):
+        cid = payload["candidate_id"]
+        raw = json.dumps(payload).encode()
+        (tmp_path / (cid + ".json")).write_bytes(raw)
+        records[cid] = {
+            "candidate_id": cid, "status": "completed",
+            "source_sha": "source", "analysis_fingerprint": "analysis",
+            "global_analysis_fingerprint": "global",
+            "evidence_file": cid + ".json",
+            "evidence_file_sha256": hashlib.sha256(raw).hexdigest(),
+        }
+    manifest = {
+        "total_candidate_count": 2, "completed_candidate_count": 2,
+        "remaining_candidate_count": 0, "candidates": records,
+        "source_sha": "source", "analysis_fingerprint": "analysis",
+        "global_analysis_fingerprint": "global",
+    }
+    (tmp_path / "candidate_manifest.json").write_text(json.dumps(manifest))
+    merged = merge_persisted_candidate_evidence(tmp_path, candidate_ids=["a", "b"])
+    assert merged["coverage_complete"] and merged["candidate_count"] == 2
+    (tmp_path / "b.json").write_text("{}")
+    with pytest.raises(EvidenceMergeError):
+        merge_persisted_candidate_evidence(tmp_path, candidate_ids=["a", "b"])
+
+
+def test_legacy_markdown_only_manifest_fails_closed(tmp_path):
+    from nav_ai.cross_candidate_evidence import merge_persisted_candidate_evidence
+    manifest = {
+        "total_candidate_count": 1, "completed_candidate_count": 1,
+        "remaining_candidate_count": 0,
+        "source_sha": "source", "analysis_fingerprint": "analysis",
+        "global_analysis_fingerprint": "global",
+        "candidates": {"a": {
+            "candidate_id": "a", "status": "completed", "report": "a.md",
+            "source_sha": "source", "analysis_fingerprint": "analysis",
+            "global_analysis_fingerprint": "global",
+        }},
+    }
+    (tmp_path / "candidate_manifest.json").write_text(json.dumps(manifest))
+    (tmp_path / "a.md").write_text("not structured proof")
+    with pytest.raises(EvidenceMergeError, match="sidecar unavailable"):
+        merge_persisted_candidate_evidence(tmp_path, candidate_ids=["a"])

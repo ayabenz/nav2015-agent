@@ -114,3 +114,5 @@
 - Hardened 48211553258 SUCCESS: 5 checked, 5 reusable, 0 rejected; 5 depth extensions 5→6, resume_checkpoint=true, mandatory resume worker checks passed; registry 785 completed. Initial checkout pinned SHA depth1 no tags verified. Commit c281b0a0 repeats depth 6 with explicit skip_completed_candidate=true to verify zero-work reuse. No full run yet.
 
 - Hardened 48212626259 SUCCESS: 5 checked/reusable, 0 rejected/pending, bootstrap/workers skipped, registry 785. Semantic mismatch blocker resolved. Registry identifies Codeunit 22, 5704, 5705, 80, 90 as truncated at 500 nodes. Commit 73d2b70b requests these five at depth 5 nodes 500 to establish compatible baseline before node-budget extension to 1000.
+
+- Hardened 48213184965 SUCCESS: five old incompatible manifests rejected, five fresh depth5/node500 checkpoints produced; Codeunit 22/5704/5705/80/90 each visited500 and truncated=true, frontier114/162/178/182/145 respectively. Registry 785. Commit 0f0479a4 requests node1000 at unchanged depth5 for same five candidates. No full run.

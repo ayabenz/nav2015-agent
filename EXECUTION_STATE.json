@@ -49,7 +49,7 @@
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "1f1653fe5c5b9a4e302ae5324c7743127e99fc0f",
+      "pending_commit_sha": "d3bb2030785b38043a2fd3cbaa5f3f9a9756977d",
       "pending_run_id": null
     },
     "E": {
@@ -64,9 +64,9 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify candidate-only dispatch without obsolete global_analysis_run_id; verify Hardened bootstrap and workers",
+  "next_action": "Verify Hardened prepare provenance allowlist and bootstrap; reuse Global 48191566531",
   "blockers": [
-    "NAV Test dispatch HTTP 422 fixed; pending verification"
+    "Hardened prepare provenance mismatch fixed; pending verification"
   ],
   "progress": {
     "passed": 3,

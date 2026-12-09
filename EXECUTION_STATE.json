@@ -114,14 +114,14 @@
   "production_rebuild": {
     "status": "in_progress",
     "branch": "datascrip",
-    "commit_sha": "ae296a6574bb1913b1830c6fd438d4e83f101700",
+    "commit_sha": "afd6be127db50ce851ee61d9ba25b6e99bd912c4",
     "previous_failed_run": 48237353810,
     "previous_cancelled_global": 48236829975,
     "baseline": {
       "max_depth": 5,
       "max_nodes": 1000
     },
-    "next": "Verify full zero-work run 48258826976, then dispatch depth 5 to 6 extension through NAV tests.",
+    "next": "Verify targeted depth 6 run dispatched by NAV tests; inspect actual checkpoint resume and unchanged semantic fingerprint; restore normal dispatch policy after acceptance.",
     "verified_runs": {
       "source_cache": 48238397000,
       "incremental": 48240728032,
@@ -134,7 +134,9 @@
       "nav_tests_25": 48245590194,
       "nav_tests_optimization": 48247912094,
       "hardened_full": 48258639385,
-      "nav_tests_watchdog": 48258688195
+      "nav_tests_watchdog": 48258688195,
+      "zero_work_full": 48262461932,
+      "zero_work_fast_path": 48263116408
     },
     "zero_work_5": {
       "reusable": 5,
@@ -161,6 +163,12 @@
       "traced": 2,
       "total": 785,
       "semantic_fingerprint": "41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9"
+    },
+    "zero_work_fast_path": {
+      "reusable": 785,
+      "pending": 0,
+      "aggregate": "skipped",
+      "verified": true
     }
   }
 }

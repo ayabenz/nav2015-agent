@@ -51,7 +51,7 @@
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "10af526919651d365b7451312e67e497658a2165",
+      "pending_commit_sha": "00d544b364b673ad10da02ce6f4f384ec142eff2",
       "pending_run_id": null
     },
     "E": {
@@ -66,7 +66,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify targeted depth 5 manifest acceptance, five balanced worker jobs if five pending, actual checkpoint resume and registry preservation; do not expand until verified",
+  "next_action": "Verify five candidate depth 5 to 6 resume, manifest selection and restricted Git fetch; repeat same depth to verify reuse; no expansion until verified",
   "blockers": [
     "Depth 5 run 48201976680 succeeded but reused zero checkpoints; instrumentation changes working-tree semantic hash. Fix a0eee45d pending verification."
   ],

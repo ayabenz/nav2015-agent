@@ -264,3 +264,99 @@ def test_master_stage1_inventory_baseline_read_only():
     assert all(candidate["status"] == "completed" for candidate in manifest["candidates"].values())
     assert summary_path.read_bytes() == summary_before
     assert manifest_path.read_bytes() == manifest_before
+
+
+@pytest.mark.parametrize(("tool", "canonical", "named"), [
+    ("get_object_details", "Codeunit 80", "Sales Post"),
+    ("find_callers", "Codeunit 80", "Sales Post"),
+    ("find_callees", "Codeunit 80", "Sales Post"),
+    ("analyze_impact", "Codeunit 80", "Sales Post"),
+    ("trace_process", "Codeunit 80", "Sales Post"),
+    ("get_procedure_details", "Codeunit 80.PostItemJnlLine", "PostItemJnlLine"),
+    ("explain_condition", "Codeunit 80.PostItemJnlLine", "PostItemJnlLine"),
+    ("get_table_usage", "Table 36", "Sales Header"),
+])
+def test_stage3_indexed_name_parity_across_agent_tools(tmp_path, tool, canonical, named):
+    import sqlite3
+    data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales Header", 36, "Table", 36, "Sales Header", "",
+                    "Table_36.txt", 1, 100))
+    canonical_result = agent_contract.call_tool(tool, {
+        "company": "demo", "target": canonical, "data_dir": str(data_dir)})
+    named_result = agent_contract.call_tool(tool, {
+        "company": "demo", "target": named, "data_dir": str(data_dir)})
+    assert named_result == canonical_result
+
+
+@pytest.mark.parametrize("tool", [
+    "get_object_details", "get_object_source", "audit_object", "find_callers",
+    "find_callees", "analyze_impact", "trace_process", "trace_process_recursive",
+    "get_trace_status", "search_object_source",
+])
+def test_stage3_ambiguity_consistent_across_object_tools(tmp_path, tool):
+    import sqlite3
+    data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", 60020, "Page", 60020, "Sales-Post", "",
+                    "Page_60020.txt", 1, 1))
+    args = {"company": "demo", "data_dir": str(data_dir)}
+    args["query" if tool == "search_object_source" else "target"] = "Sales Post"
+    result = agent_contract.call_tool(tool, args)
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
+    assert {c["identity"] for c in result["error"]["candidates"]} == {"Codeunit 80", "Page 60020"}
+
+
+def test_stage3_search_object_source_name_resolves_before_dispatch(tmp_path, monkeypatch):
+    from nav_ai import mcp_recursive
+    data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
+    monkeypatch.setattr(mcp_recursive, "search_object_source", lambda **kwargs: kwargs)
+    named = agent_contract.call_tool("search_object_source", {
+        "company": "demo", "query": "Sales Post", "data_dir": str(data_dir)})
+    canonical = agent_contract.call_tool("search_object_source", {
+        "company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)})
+    assert named == canonical
+    assert named["result"]["query"] == "Codeunit 80"
+
+
+def test_stage3_named_recursive_trace_and_checkpoint_reuse(tmp_path, monkeypatch):
+    from nav_ai import mcp_recursive
+    data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
+    captured = []
+    def fake(**kwargs):
+        captured.append(kwargs)
+        return {"target": kwargs["target"], "runtime_executed": False}
+    monkeypatch.setattr(mcp_recursive, "trace_process_recursive", fake)
+    for target in ("Sales Post", "Codeunit 80"):
+        result = agent_contract.call_tool("trace_process_recursive", {
+            "company": "demo", "target": target, "data_dir": str(data_dir),
+            "reuse_checkpoint": True, "max_depth": 2})
+        assert result["status"] == "success"
+        assert result["result"]["target"] == "Codeunit 80"
+    assert captured[0] == captured[1]
+
+
+def test_stage3_named_procedure_source_and_object_audit_parity(tmp_path):
+    import sqlite3
+    from .test_source_audit import _data
+    data_dir = _data(tmp_path)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",
+                    "Codeunit_80.txt", 1, 200))
+    for tool, named, canonical in (
+        ("get_object_source", "Sales Post", "Codeunit 80"),
+        ("audit_object", "Sales Post", "Codeunit 80"),
+        ("get_procedure_source", "PostItemJnlLine", "Codeunit 80.PostItemJnlLine"),
+    ):
+        args = {"company": "demo", "data_dir": str(data_dir)}
+        actual = agent_contract.call_tool(tool, {**args, "target": named})
+        expected = agent_contract.call_tool(tool, {**args, "target": canonical})
+        assert actual == expected

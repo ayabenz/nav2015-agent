@@ -1,21 +1,13 @@
 name: Recursive cycle postprocessing
 on:
-  push:
-    branches: [feature/incremental-source-depth-tracing]
-    paths:
-      - 'scripts/postprocessing/recursive_cycles.py'
-      - 'tests/test_recursive_cycles_postprocessing.py'
-      - '.github/workflows/recursive-cycle-postprocessing.yml'
   workflow_dispatch:
     inputs:
       candidate_run_id:
         description: Existing candidate artifact run ID
         required: true
-        default: '48216404484'
       artifact_name:
         description: Existing candidate-result artifact name
         required: true
-        default: candidate-result-Page_46
 permissions:
   contents: read
   actions: read
@@ -30,8 +22,8 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.candidate_run_id || '48216404484' }}
-          name: ${{ inputs.artifact_name || 'candidate-result-Page_46' }}
+          run-id: ${{ inputs.candidate_run_id }}
+          name: ${{ inputs.artifact_name }}
           path: existing-candidate
       - name: Analyze existing candidate without tracing
         run: |

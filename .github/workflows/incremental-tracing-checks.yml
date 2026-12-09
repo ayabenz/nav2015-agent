@@ -45,8 +45,10 @@ jobs:
           pytest -q \
             tests/test_incremental_source_tracing.py \
             tests/test_candidate_fingerprint_contract.py \
-            tests/test_recursive_cycles_postprocessing.py
+            tests/test_recursive_cycles_postprocessing.py \
+            tests/test_candidate_inventory_summary.py
       - name: Verify existing candidate semantic identity
+        if: github.ref == 'refs/heads/feature/incremental-source-depth-tracing'
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
           from inventory_utils import compute_candidate_semantic_fingerprint

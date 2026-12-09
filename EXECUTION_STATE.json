@@ -656,7 +656,7 @@
   "nav_real_world_validation": {
     "stage": 6,
     "name": "Real-World Business Analysis Validation",
-    "status": "in_progress",
+    "status": "passed",
     "branch": "datascrip",
     "subtasks": [
       {
@@ -718,8 +718,10 @@
       {
         "id": "6.8",
         "title": "Auditable production acceptance",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48421129705,
+        "commit_sha": "4d78d3ce22226cb9ed5f5e6bf1cdbf943f15c389"
       }
     ],
     "constraints": [
@@ -729,15 +731,16 @@
       "Verify focused tests before marking subtask complete"
     ],
     "progress": {
-      "verified_subtasks": 7,
+      "verified_subtasks": 8,
       "total_subtasks": 8,
-      "percent": 88
+      "percent": 100
     },
-    "next_action": "Wait for authenticated Stage 6 production source-evidence smoke 48421129705 and full regression 48421129625; inspect failures and close 6.8 only if successful.",
+    "next_action": "Stage 6 accepted. Observe additional full regression 48421129625; investigate if it fails. Stage 7 not started.",
     "last_checkpoint": {
       "commit_sha": "4d78d3ce22226cb9ed5f5e6bf1cdbf943f15c389",
-      "workflow_run_id": 48419815592,
+      "workflow_run_id": 48421129705,
       "verified": true
-    }
+    },
+    "verification": "Focused 48419815539 SUCCESS; full 48419815592 SUCCESS 612 passed 4 skipped; recursive regression 48339945063 SUCCESS; authenticated production 48421129705 attempt 2 SUCCESS 22 tools 23 checks 0 failed, including Codeunit 12 source citation. New full 48421129625 in progress (no runtime source changes)."
   }
 }

@@ -169,7 +169,7 @@ Source: user-provided `EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt` v1.0 (2026-12-
 Acceptance: documented call graph and reproducible focused tests, without data/fingerprint mutation.
 Evidence: docs/datascrip-mcp-stage1-contract.md; tests/test_agent_contract.py, tests/test_mcp_server.py, tests/test_mcp_http.py; NAV Agent Tests 48425512360 SUCCESS (626 passed, 2 skipped, 334.13s); candidate manifest/summary 785/785, fingerprint identity preserved. All M1.1–M1.5 VERIFIED.
 
-### Master stage 2 — Universal Object Resolver (6)
+### Master stage 2 — Universal Object Resolver (6/6 VERIFIED)
 - M2.1 Resolve existing canonical object IDs.
 - M2.2 Resolve exact standard/custom names using source index.
 - M2.3 Distinguish object and object.procedure targets.
@@ -177,6 +177,7 @@ Evidence: docs/datascrip-mcp-stage1-contract.md; tests/test_agent_contract.py, t
 - M2.5 Return ranked source-backed candidates and explicit ambiguity.
 - M2.6 Test real Datascrip canonical, custom, absent and name fixtures.
 Acceptance: shared deterministic source-backed resolver, no per-request ZIP scan.
+Evidence: src/nav_ai/object_resolver.py; tests/test_object_resolver.py and tests/test_object_resolver_datascrip.py; focused CI 48428315441 SUCCESS (37 passed); NAV Agent Tests 48428315415 SUCCESS (630 passed, 2 skipped). Qualified procedure lookup and duplicate-symbol ambiguity safeguards verified. M2.1–M2.6 VERIFIED.
 
 ### Master stage 2A — NAV Terminology & Alias Resolution (7)
 - M2A.1 Normalize punctuation, separators and token boundaries.

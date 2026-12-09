@@ -46,3 +46,12 @@ def test_dispatch_overlay_only_reaches_onrun_calls(tmp_path):
     assert len(evidence[0]["source_sha256"]) == 64
     assert evidence[0]["runtime_executed"] is False
     assert not unresolved
+
+
+def test_recursive_checkpoint_identity_excludes_budgets():
+    from nav_ai.recursive_dispatch import recursive_checkpoint_identity as identity
+    baseline = identity("source", "candidate", "graph", {"max_depth": 2, "max_nodes": 500, "resolve_object_dispatch": True})
+    assert baseline == identity("source", "candidate", "graph", {"max_depth": 5, "max_nodes": 1000, "resolve_object_dispatch": True})
+    assert baseline != identity("changed", "candidate", "graph", {"resolve_object_dispatch": True})
+    assert baseline != identity("source", "candidate", "changed", {"resolve_object_dispatch": True})
+    assert baseline != identity("source", "candidate", "graph", {"resolve_object_dispatch": False})

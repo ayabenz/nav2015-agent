@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify stage 8 GitHub Actions runs and real-source assertions; do not mark passed before successful CI.",
+  "next_action": "Await latest optimized CI conclusions, fix any failures, verify Codeunit 80/90 and 785 inventory baseline before closing stage 8.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -296,9 +296,9 @@
         "name": "Pengujian source Datascrip aktual",
         "status": "in_progress",
         "acceptance": "Codeunit 90 dan 80, verifikasi source/edge nyata, perluasan depth/node, reuse checkpoint, unresolved dispatch; 785 inventory tetap kompatibel.",
-        "commit_sha": "10f2e20833a084f7fa1e14d5a5acaea69b778b69",
-        "workflow_run_id": 48308735642,
-        "verification": "Real-source integration tests: initial fixed node budgets failed for Codeunit 80/90; corrected budgets using actual graph procedure counts. Awaiting regression 48308735642 and NAV tests 48308735934."
+        "commit_sha": "12f77ffff9795b66b280f9ebc12b8279bfd40364",
+        "workflow_run_id": 48310241791,
+        "verification": "NAV Agent Tests 48308735934 passed on prior test fix. Optimized regression 48310241791 and NAV Agent Tests 48310241758 in progress on commit 12f77ffff; awaiting successful completion and 785 inventory baseline compatibility check."
       },
       {
         "id": 9,
@@ -330,9 +330,9 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [
-      48308735642,
-      48308735934
+      48310241791,
+      48310241758
     ],
-    "next_action": "Verify stage 8 GitHub Actions runs and real-source assertions; do not mark passed before successful CI."
+    "next_action": "Await latest optimized CI conclusions, fix any failures, verify Codeunit 80/90 and 785 inventory baseline before closing stage 8."
   }
 }

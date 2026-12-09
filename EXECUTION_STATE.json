@@ -662,8 +662,10 @@
       {
         "id": "6.1",
         "title": "Natural-language business queries",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48419692383,
+        "commit_sha": "0d50ccf4bf7e0c4296f6d5f7cfc3d7b244149823"
       },
       {
         "id": "6.2",
@@ -680,8 +682,10 @@
       {
         "id": "6.4",
         "title": "Dependency graph/table usage",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48419692383,
+        "commit_sha": "0d50ccf4bf7e0c4296f6d5f7cfc3d7b244149823"
       },
       {
         "id": "6.5",
@@ -692,14 +696,18 @@
       {
         "id": "6.6",
         "title": "Ranking and false positives",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48419692383,
+        "commit_sha": "0d50ccf4bf7e0c4296f6d5f7cfc3d7b244149823"
       },
       {
         "id": "6.7",
         "title": "Performance/cache/incremental reuse",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48419692383,
+        "commit_sha": "0d50ccf4bf7e0c4296f6d5f7cfc3d7b244149823"
       },
       {
         "id": "6.8",
@@ -715,10 +723,15 @@
       "Verify focused tests before marking subtask complete"
     ],
     "progress": {
-      "verified_subtasks": 0,
+      "verified_subtasks": 4,
       "total_subtasks": 8,
-      "percent": 0
+      "percent": 50
     },
-    "next_action": "Add deterministic source-backed business analysis acceptance tests, run focused CI, validate real Datascrip fixtures and production smoke."
+    "next_action": "Verify real Datascrip source lines and custom object evidence, recursive tracing, full NAV Agent Tests 48419692519, and authenticated production MCP analysis.",
+    "last_checkpoint": {
+      "commit_sha": "1d4239646a82428770f19ebf325b564fc752fed0",
+      "workflow_run_id": 48419692383,
+      "verified": true
+    }
   }
 }

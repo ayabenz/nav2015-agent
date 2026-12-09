@@ -282,3 +282,11 @@
 - Full regression and transport checks pending; do not mark Stage 4 passed until successful runs.
 
 - Stage 4 final verification: Recursive Tracing Regression 48339945063 SUCCESS (stdio MCP, recursive checkpoint/evidence tests); NAV Agent Tests 48339940688 SUCCESS, 607 passed and 3 skipped in 227.97s. Downstream analyzer workflows explicitly skipped because no analysis inputs changed. Stage 4 CLOSED 5/5; overall 26/31 (84%). Stage 5 active.
+
+
+## 2026-12-10 — Stage 5 production smoke and final audit
+- Real Datascrip ZIP and read-only discovery focused regression 48415667283 SUCCESS: 19 passed in 0.17s.
+- Candidate registry verified by tests/test_discovery_stage5.py: 785/785 distinct completed candidates; each candidate's global and analysis fingerprints equal manifest-level values. SHA-256 global/analysis fingerprints are 64 hex characters; source_sha is a 40-character Git SHA-1. First focused CI 48415547098 failed because test mistakenly assumed source SHA-256; fixed in 9e07cba0 and rerun passed. No candidate retracing or fingerprint recomputation.
+- Authenticated production MCP smoke 48415390434 attempt 1 failed due transient HTTP 502 during concurrent Railway deploys; report showed critical tests passed, full list/calls interrupted. Retried same workflow after deployment stabilized; attempt 2 SUCCESS: critical 4 checks passed, full 23 checks passed, 0 failed; 22 MCP tools registered including discover_business_process. No code changes to analyzer.
+- Railway production nav2015-agent deployment from datascrip confirmed successful for 9e07cba0; subsequent documentation-only commits may trigger new deployments. Final full NAV Agent Tests 48415667337 and final Railway deployment health are pending at checkpoint.
+- EXECUTION_PLAN.md synchronized 31 acceptance rows to verified; EXECUTION_STATE.json retains 5.5 pending until final gates confirmed.

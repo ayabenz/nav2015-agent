@@ -302,7 +302,7 @@ def test_procedure_local_typed_codeunit_run_and_ambiguous_binding(tmp_path):
         INSERT INTO procedures VALUES ('Codeunit 80.Start');
         """)
         provider = LazyDispatchIndex(graph, "demo", tmp_path)
-        assert provider.neighbors("Codeunit 80.Start") == ["Codeunit 81.@OnRun"]
+        assert provider.neighbors("Codeunit 80.Start") == ["Codeunit 81.@OnRun"], (provider.unresolved, provider.source("Codeunit 80")["parsed"]["procedures"])
         assert provider.evidence[0]["kind"] == "scoped_codeunit_variable_run"
         # A parameter with the same name must not be silently interpreted
         # as the local declaration.

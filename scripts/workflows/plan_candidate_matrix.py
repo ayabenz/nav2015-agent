@@ -14,6 +14,22 @@ from inventory_utils import (
 )
 
 
+def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
+    """Fill available worker slots first, then balance bounded matrix jobs."""
+    count = len(pending)
+    if not count:
+        return []
+    shard_count = max(min(count, parallel_workers), (count + max_per_shard - 1) // max_per_shard)
+    base, extra = divmod(count, shard_count)
+    groups = []
+    start = 0
+    for index in range(shard_count):
+        size = base + (index < extra)
+        groups.append(pending[start:start + size])
+        start += size
+    return groups
+
+
 def main() -> None:
     root = Path("global-analysis")
     manifest = json.loads((root / "manifest.json").read_text())
@@ -197,7 +213,8 @@ def main() -> None:
             "max_candidate_per_shard cannot exceed 25; each worker uploads at most 50 candidate artifacts (ZIP and manifest)."
         )
 
-    shard_count = (len(pending) + shard_size - 1) // shard_size
+    groups = balanced_candidate_groups(pending, shard_size)
+    shard_count = len(groups)
     if shard_count > 256:
         raise SystemExit(
             f"max_candidate_per_shard={shard_size} creates {shard_count} shards; "
@@ -205,8 +222,7 @@ def main() -> None:
         )
 
     shards = []
-    for shard, start in enumerate(range(0, len(pending), shard_size)):
-        group = pending[start : start + shard_size]
+    for shard, group in enumerate(groups):
         shards.append(
             {
                 "shard": shard,

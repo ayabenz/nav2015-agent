@@ -125,7 +125,7 @@ def test_traversal_adapter_excludes_synthetic_effect_edges():
 
 
 def test_recursive_trace_resumes_real_engine(tmp_path):
-    from nav_ai.recursive_dispatch import trace_recursive
+    from nav_ai.recursive_dispatch import trace_recursive, trace_recursive_persistent
     root = tmp_path / "input" / "demo" / "codeunit"
     root.mkdir(parents=True)
     (root / "Codeunit80.txt").write_text("OBJECT Codeunit 80 Caller\n{\n  CODE\n  {\n    PROCEDURE Start@1();\n    BEGIN\n      CODEUNIT.RUN(81);\n    END;\n  }\n}\n")
@@ -147,6 +147,15 @@ def test_recursive_trace_resumes_real_engine(tmp_path):
         first = run(1, 2)
         resumed = run(3, 3, first["traversal_checkpoint"])
         cold = run(3, 3)
+        def persistent(depth, nodes):
+            return trace_recursive_persistent(graph, "Codeunit 80.Start", [str(root)], "demo", tmp_path,
+                checkpoint_dir=tmp_path / "checkpoints", source_fingerprint="source",
+                candidate_fingerprint="candidate", graph_digest="graph", max_depth=depth, max_nodes=nodes)
+        assert not persistent(1, 2)["recursive_checkpoint_reused"]
+        persisted = persistent(3, 3)
+        assert persisted["recursive_checkpoint_reused"]
+        assert persisted["traversal_checkpoint"]["depth_by_node"] == cold["traversal_checkpoint"]["depth_by_node"]
+        assert persisted["dispatch_evidence"] == cold["dispatch_evidence"]
     assert first["traversal_checkpoint"]["depth_by_node"] == {"Codeunit 80.Start": 0, "Codeunit 81.@OnRun": 1}
     expected = {"Codeunit 80.Start": 0, "Codeunit 81.@OnRun": 1, "Codeunit 81.Execute": 2}
     assert resumed["traversal_checkpoint"]["depth_by_node"] == cold["traversal_checkpoint"]["depth_by_node"] == expected
@@ -191,3 +200,40 @@ def test_persistent_wrapper_preserves_larger_checkpoint(tmp_path, monkeypatch):
     run(6, 30)
     assert calls[-1]["requested_max_depth"] == 5
     assert calls[-1]["node_budget"] == 20
+
+
+def test_persistent_concurrent_requests_are_serialized(tmp_path, monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    import nav_ai.recursive_dispatch as dispatch
+    entered = threading.Event()
+    release = threading.Event()
+    second_started = threading.Event()
+    calls = []
+    def fake_trace(graph, start, roots, company, data_dir, **kwargs):
+        calls.append(kwargs["checkpoint"])
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(5)
+        return {"traversal_checkpoint": {"identity": kwargs["checkpoint_identity"],
+            "requested_max_depth": kwargs["max_depth"], "node_budget": kwargs["max_nodes"]}}
+    monkeypatch.setattr(dispatch, "trace_recursive", fake_trace)
+    def run(depth):
+        if depth == 5:
+            second_started.set()
+        return dispatch.trace_recursive_persistent(None, "Codeunit 80", [], "demo", tmp_path,
+            checkpoint_dir=tmp_path, source_fingerprint="source", candidate_fingerprint="candidate",
+            graph_digest="graph", max_depth=depth, max_nodes=20)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(run, 2)
+        try:
+            assert entered.wait(5)
+            second = pool.submit(run, 5)
+            assert second_started.wait(5)
+            assert not second.done()
+        finally:
+            release.set()
+        first.result(timeout=5)
+        assert second.result(timeout=5)["recursive_checkpoint_reused"]
+    assert calls[0] is None
+    assert calls[1]["requested_max_depth"] == 2

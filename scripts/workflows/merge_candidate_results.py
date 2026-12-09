@@ -242,6 +242,7 @@ def _process_zip(
                 "visited_node_count": trace.get("visited_node_count"),
                 **_candidate_registry_metadata(candidate, trace),
                 "zip_sha256": zip_digest,
+                "report_sha256": hashlib.sha256(report_target.read_bytes()).hexdigest(),
                 "completed_run_id": run_id,
                 "source_sha": source_sha,
                 "source_compatibility_proof": source_proof,

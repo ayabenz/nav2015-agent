@@ -1402,6 +1402,15 @@
       "full_test_result": "626 passed, 2 skipped in 334.13s",
       "last_checkpoint_commit": "d2ffbd69ceb7590761735eb35d1870c98e79bc9b",
       "next_action": "Master Stage 2 evidence audit; active independent Stage 7 remains 4/8 verified."
+    },
+    "stage2_audit": {
+      "status": "focused_passed_full_pending",
+      "verified": 0,
+      "total": 6,
+      "focused_run_id": 48428315441,
+      "focused_result": "37 passed in 0.40s",
+      "full_run_id": 48428315415,
+      "next_action": "Verify full regression 48428315415, then mark M2.1–M2.6 verified; do not reset candidate checkpoints."
     }
   }
 }

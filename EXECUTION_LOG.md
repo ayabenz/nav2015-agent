@@ -190,3 +190,5 @@
 - NAV Agent Tests checkout optimized at 6cec968: fetch-depth 2 and filter blob:none instead of full-history clone. Push base is fetched by exact SHA only when absent, both for focused scope and downstream dispatch diff. No analyzer/source/candidate fingerprint inputs changed, and no Hardened dispatch path modified. CI pending.
 
 - CI 48297252096 SUCCESS for shallow blobless checkout at 6cec968. Applied sparse checkout at b683a61 for NAV Agent Tests: only .github, src, tests, scripts, data and root config files; excludes large generated reports while retaining input archives and test data. No fingerprint inputs, candidate workflow, or analyzer semantics changed. Sparse checkout CI pending.
+
+- Recursive tracing Stage 3 acceptance verified: focused CI 48298601137 passed after procedure-boundary regex correction fe559a7; isolated full regression 48298822419 passed (545 passed, 3 skipped, 36.39s) on workflow commit 7aa6b54. Added no-dispatch regression workflow 3ea2c76; no Global Analysis/Hardened fingerprints or source inputs modified. Stage 3 marked passed in EXECUTION_STATE.json at 9995847; next stage 4 cross-candidate evidence merging.

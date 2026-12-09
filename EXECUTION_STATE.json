@@ -41,15 +41,16 @@
         "cross-revision ZIP proof acceptance and tamper rejection",
         "actual planner regression",
         "worker CLI checkpoint wiring",
-        "actual inventory resume provenance"
+        "actual inventory resume provenance",
+        "isolated upstream chain through Global Analysis and Hardened prepare"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "4e66552809de9eb87728c7b515078d3ab098e545",
-      "pending_run_id": 48190419815
+      "pending_commit_sha": "68be4087c3cf6c39151354b4ef38c6f1e7210f9f",
+      "pending_run_id": null
     },
     "E": {
       "status": "pending"
@@ -63,8 +64,10 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify Source Object Cache and downstream exact provenance; ignore Autonomous Orchestrator per user; avoid code changes during active pipeline",
-  "blockers": [],
+  "next_action": "Verify candidate-only NAV Test dispatch and Hardened bootstrap after F841 fix",
+  "blockers": [
+    "Hardened bootstrap failed F841; fix committed, CI pending"
+  ],
   "progress": {
     "passed": 3,
     "total": 6

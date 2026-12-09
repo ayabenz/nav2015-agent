@@ -121,7 +121,7 @@
       "max_depth": 5,
       "max_nodes": 1000
     },
-    "next": "Verify normal dispatch restoration run; targeted depth-6 artifacts are available for full inventory consolidation.",
+    "next": "Pipeline acceptance and consolidation complete. Optional follow-up: focused forced-timeout watchdog tests and post-consolidation fast-path verification.",
     "verified_runs": {
       "source_cache": 48238397000,
       "incremental": 48240728032,
@@ -138,7 +138,9 @@
       "zero_work_full": 48262461932,
       "zero_work_fast_path": 48263116408,
       "incremental_extension": 48274755835,
-      "nav_tests_extension": 48274619215
+      "nav_tests_extension": 48274619215,
+      "normal_dispatch": 48275973732,
+      "incremental_consolidation": 48276148214
     },
     "zero_work_5": {
       "reusable": 5,
@@ -180,6 +182,14 @@
       "mandatory_resume": true,
       "aggregate": "success",
       "full_inventory_published": false
+    },
+    "incremental_consolidation": {
+      "reusable": 785,
+      "traced": 0,
+      "registry_cache_reused": 780,
+      "updated": 5,
+      "requested_depth": 6,
+      "verified": true
     }
   }
 }

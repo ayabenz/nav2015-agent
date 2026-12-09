@@ -152,3 +152,5 @@
 - Recursive checkpoint identity helper ffec393 and tests 9693939: source/candidate/graph digest and semantic policy, excludes depth/node/reuse controls. Prototype version tag only; actual engine code fingerprint and persistence still pending. No existing analyzer or inventory fingerprint changes.
 
 - Identity tests run 48285918832 succeeded. Fixed nonadvancing source pagination by rejecting a line exceeding the output limit (11a625b); added ambiguity and oversized line tests (02fef20), pending CI. Added dispatch module byte digest to recursive identity; full dependency closure still pending. Existing analysis modules unchanged. Explicit dispatch hop/caller proof remains open.
+
+- Run 48286453231 passed 535 tests, 2 skipped in 36.05s. Source resolver stage accepted. Depgraph audit found object-level variable mapping is insufficient for unique scope-aware RUN proof. Added literal numeric Codeunit.RUN evidence extractor 02e98f5 and focused test 336ff4e; pending CI. Typed variable and nested dispatch, explicit hops, integration remain pending. Progress 2/10.

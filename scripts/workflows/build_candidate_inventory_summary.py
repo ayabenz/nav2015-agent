@@ -114,8 +114,9 @@ def similarity_clusters(
     )
 
 
-def _read_trace(candidate_zip: Path, candidate_id: str) -> dict[str, Any]:
-    with zipfile.ZipFile(candidate_zip) as archive:
+def _read_trace(candidate_zip: Path, candidate_id: str, *, opened=None) -> dict[str, Any]:
+    from contextlib import nullcontext
+    with (nullcontext(opened) if opened is not None else zipfile.ZipFile(candidate_zip)) as archive:
         matches = [
             name for name in archive.namelist()
             if not name.endswith("/") and name.endswith("process_inventory.json")
@@ -151,10 +152,11 @@ def _read_trace(candidate_zip: Path, candidate_id: str) -> dict[str, Any]:
 
 
 
-def _read_candidate_detail(candidate_zip: Path, candidate_id: str) -> dict[str, Any]:
+def _read_candidate_detail(candidate_zip: Path, candidate_id: str, *, opened=None) -> dict[str, Any]:
     """Read the detailed per-object trace JSON from a candidate ZIP."""
     expected = f"objects/{_slug(candidate_id)}.json"
-    with zipfile.ZipFile(candidate_zip) as archive:
+    from contextlib import nullcontext
+    with (nullcontext(opened) if opened is not None else zipfile.ZipFile(candidate_zip)) as archive:
         if expected not in archive.namelist():
             raise ValueError(f"{candidate_id}: detailed trace JSON is missing ({expected})")
         detail = json.loads(archive.read(expected))
@@ -291,7 +293,91 @@ def build_inventory_summary(
     next_metrics = {}
     hits = 0
     if len(available_zips) < total:
-        raise ValueError("Candidate ZIP coverage is incomplete; cannot verify summary cache identity")
+        json_path = output_dir / "candidate_inventory_summary.json"
+        markdown_path = output_dir / "candidate_inventory_summary.md"
+        if not json_path.is_file() or not markdown_path.is_file():
+            raise ValueError(
+                "Candidate ZIP coverage is incomplete and no prior consolidated "
+                "summary exists for safe reuse"
+            )
+        previous = json.loads(json_path.read_text(encoding="utf-8"))
+        if (
+            previous.get("schema_version") != 2
+            or previous.get("global_analysis_fingerprint") != fingerprint
+            or previous.get("analysis_fingerprint") != manifest.get("analysis_fingerprint")
+            or int(previous.get("total_candidate_count", -1)) != total
+            or int(previous.get("completed_candidate_count", -1)) != total
+            or int(previous.get("remaining_candidate_count", -1)) != 0
+        ):
+            raise ValueError(
+                "Candidate ZIP coverage is incomplete and the prior summary "
+                "does not match the complete current fingerprints/coverage"
+            )
+        previous_rows = previous.get("candidates", [])
+        previous_by_id = {
+            str(item.get("object")): item
+            for item in previous_rows
+            if isinstance(item, dict) and item.get("object") is not None
+        }
+        if len(previous_by_id) != len(previous_rows) or set(previous_by_id) != set(catalog_by_id):
+            raise ValueError(
+                "Prior consolidated summary candidate coverage does not match "
+                "the current Global Analysis catalog"
+            )
+        for candidate_id, record in manifest_candidates.items():
+            row = previous_by_id[candidate_id]
+            if record.get("status") != "completed":
+                raise ValueError(
+                    f"{candidate_id}: candidate registry is not completed; "
+                    "cannot reuse the prior summary"
+                )
+            if (
+                str(row.get("trace_status") or "unknown")
+                != str(record.get("trace_status") or "unknown")
+                or row.get("report") != record.get("report")
+            ):
+                raise ValueError(
+                    f"{candidate_id}: prior summary does not match the candidate registry"
+                )
+            report = Path(str(row.get("report") or ""))
+            if report.is_absolute() or ".." in report.parts or not (output_dir / report).is_file():
+                raise ValueError(
+                    f"{candidate_id}: prior summary report is missing or unsafe"
+                )
+
+            # ZIPs may be absent for registry-backed candidates, but any ZIP
+            # that is present must be unique and agree with the same registry.
+            candidate_matches = zip_index.get(f"{_slug(candidate_id)}.zip", [])
+            if len(candidate_matches) > 1:
+                raise ValueError(
+                    f"{candidate_id}: expected at most one reusable/current candidate ZIP; "
+                    f"found {len(candidate_matches)}"
+                )
+            if candidate_matches:
+                trace = _read_trace(candidate_matches[0], candidate_id)
+                zip_status = str(trace.get("status") or "unknown")
+                registry_status = str(record.get("trace_status") or "unknown")
+                if zip_status != registry_status:
+                    raise ValueError(
+                        f"{candidate_id}: ZIP trace status {zip_status} does not match "
+                        f"candidate registry status {registry_status}"
+                    )
+        # Legacy compatibility is limited to registries without per-result provenance.
+        # Modern registries must supply all ZIPs until digest-backed reuse is available.
+        if any(record.get("completed_run_id") for record in manifest_candidates.values()):
+            raise ValueError("Candidate ZIP coverage is incomplete for provenance-aware registry")
+        previous["source_sha"] = manifest.get("source_sha")
+        json_path.write_text(
+            json.dumps(previous, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(
+            "Reused the existing consolidated summary because candidate ZIP coverage "
+            "is incomplete; fingerprints, 100% candidate coverage, registry statuses, "
+            "report files, and every ZIP that was present were verified.",
+            flush=True,
+        )
+        return previous
 
     rows: list[dict[str, Any]] = []
     trace_statuses: Counter[str] = Counter()
@@ -334,15 +420,16 @@ def build_inventory_summary(
             local_metrics = cached["metrics"]
             hits += 1
         else:
-            trace = _read_trace(zip_matches[0], candidate_id)
             local_metrics = {
                 name: Counter() if isinstance(value, Counter) else 0
                 for name, value in condition_metrics.items()
             }
-            if trace.get("analysis_kind") == "call_graph":
-                _accumulate_condition_metrics(
-                    _read_candidate_detail(zip_matches[0], candidate_id), local_metrics
-                )
+            with zipfile.ZipFile(zip_matches[0]) as archive:
+                trace = _read_trace(zip_matches[0], candidate_id, opened=archive)
+                if trace.get("analysis_kind") == "call_graph":
+                    _accumulate_condition_metrics(
+                        _read_candidate_detail(zip_matches[0], candidate_id, opened=archive), local_metrics
+                    )
             local_metrics = {
                 name: list(value.items()) if isinstance(value, Counter) else value
                 for name, value in local_metrics.items()

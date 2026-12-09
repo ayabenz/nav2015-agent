@@ -45,8 +45,7 @@ def _provenance(company: str, data_dir: Path):
 def _identity(company, target, data_dir, *, analyze_conditions, resolve_object_dispatch):
     root, graph_path, source_fingerprint, graph_digest = _provenance(company, data_dir)
     candidate_fingerprint = hashlib.sha256(target.casefold().encode()).hexdigest()
-    options = {"company": company, "analyze_conditions": analyze_conditions,
-               "resolve_object_dispatch": resolve_object_dispatch}
+    options = {"company": company, "analyze_conditions": analyze_conditions}
     identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
                                               graph_digest, options)
     return root, graph_path, source_fingerprint, graph_digest, candidate_fingerprint, identity
@@ -107,6 +106,8 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
 
 def get_trace_status(company: str, target: str, data_dir: Path, *,
                      analyze_conditions=False, resolve_object_dispatch=True):
+    if not resolve_object_dispatch:
+        return {"target": target, "available": False, "runtime_executed": False}
     _, _, source_fp, graph_fp, candidate_fp, identity = _identity(
         company, target, data_dir, analyze_conditions=analyze_conditions,
         resolve_object_dispatch=resolve_object_dispatch)

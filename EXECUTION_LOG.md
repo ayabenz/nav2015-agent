@@ -124,3 +124,5 @@
 - Full Hardened 48217841576 SUCCESS: 31 workers, aggregate/finalize passed. Registry 785 unique completed, 0 remaining, 780 requested depth5 and 5 depth6 preserved, single analysis fingerprint, 1 node-truncated. Prepare 175 compatible, 610 incompatible, 143 resume, 7 fallback, 25 skipped. Commit aa4285f8 triggers full repeat to verify all 785 reuse before final cleanup.
 
 - Pre-final-review SCC gate: independent scripts/postprocessing/recursive_cycles.py (3155436e), tests ae93c283, pinned candidate fingerprint assertion 4ce3d600, standalone existing-artifact workflow 374541cc. No analyzer or fingerprint contract changes. Full repeat 48221956143 succeeded but 778 reusable and 7 structural candidate checkpoint metadata rejections; zero-work gate remains open. SCC validation pending.
+
+- SCC actual artifact 48224082064 passed; fingerprint CI 48224082076 passed. Structural checkpoint validator b61e199a, worker cleanup 72683370, regression 4cefec0b; focused and NAV tests 48224834953/48224834966 and 48224851603/48224851608 passed. Full repeat 48225017348 started, prepare pending; no merge yet.

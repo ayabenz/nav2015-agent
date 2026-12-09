@@ -160,7 +160,7 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
             )
             if len(variants[0]) < 5:
                 where.append("(" + predicates + ")")
-            args.extend(value for token in sorted(tokens) for value in (token, token))
+                args.extend(value for token in sorted(tokens) for value in (token, token))
         rows = db.execute(
             "SELECT kind,name,object_type,object_id,object_name,source_file,line "
             "FROM symbols WHERE " + " AND ".join(where) +

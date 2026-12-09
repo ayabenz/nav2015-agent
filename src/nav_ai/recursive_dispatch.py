@@ -281,6 +281,9 @@ def trace_recursive(graph, start, source_roots, company, data_dir, *,
                     checkpoint_identity=None, **analysis_options):
     """Reuse the existing traversal and analysis, isolating synthetic dispatch effects."""
     from .analysis.source_discovery import trace_call_graph
+    if checkpoint is not None and (max_depth < checkpoint.get("requested_max_depth", 0)
+                                   or max_nodes < checkpoint.get("node_budget", 0)):
+        raise ValueError("Recursive checkpoint budgets cannot shrink; start a fresh trace")
     provider = LazyDispatchIndex(graph, company, data_dir)
     roots = graph.execute("SELECT COUNT(*) FROM procedures WHERE object_node=? COLLATE NOCASE", (start,)).fetchone()[0]
     if roots and roots + 2 > max_nodes:
@@ -289,7 +292,11 @@ def trace_recursive(graph, start, source_roots, company, data_dir, *,
         max_nodes=max_nodes, checkpoint=checkpoint, checkpoint_identity=checkpoint_identity,
         call_graph_index=(_TraversalAdjacency(provider), _TraversalNodes(provider)),
         **analysis_options)
-    result["dispatch_evidence"] = provider.evidence
-    result["dispatch_unresolved"] = provider.unresolved
+    reached = result["traversal_checkpoint"]["depth_by_node"]
+    result["dispatch_evidence"] = sorted(
+        ({**edge, "runtime_executed": False} for edge in provider.evidence
+         if edge["src"] in reached and edge["dst"] in reached),
+        key=lambda edge: (reached[edge["src"]], edge["src"], edge["dst"], edge["line_start"]))
+    result["dispatch_unresolved"] = sorted(provider.unresolved, key=lambda item: json.dumps(item, sort_keys=True))
     result["recursive_runtime_executed"] = False
     return result

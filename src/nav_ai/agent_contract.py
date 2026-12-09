@@ -324,12 +324,54 @@ def _question(name: str, arguments: dict[str, str]) -> str:
     return prompts[name]
 
 
+_RESOLVABLE_TARGET_TOOLS = {
+    "get_object_details", "get_procedure_details", "get_object_source",
+    "get_procedure_source", "audit_object", "find_callers", "find_callees",
+    "analyze_impact", "get_table_usage", "explain_condition", "trace_process",
+    "trace_process_recursive", "get_trace_status",
+}
+
+
+def _resolve_named_target(name: str, arguments: Any) -> Any:
+    """Resolve noncanonical names only with indexed evidence; retain strict legacy validation."""
+    if name not in _RESOLVABLE_TARGET_TOOLS or not isinstance(arguments, dict):
+        return arguments
+    target = arguments.get("target")
+    company = arguments.get("company")
+    if not isinstance(target, str) or _CANONICAL_TARGET.fullmatch(target.strip()):
+        return arguments
+    if not isinstance(company, str) or not _COMPANY.fullmatch(company) or company in {".", ".."}:
+        return arguments
+    from .object_resolver import discover
+    from pathlib import Path
+    data_dir = arguments.get("data_dir", "data")
+    if not isinstance(data_dir, str) or not data_dir.strip():
+        return arguments
+    index = Path(data_dir) / "search" / company / "search.db"
+    if not index.is_file():
+        return arguments
+    kind = "procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"} else None
+    object_type = "Table" if name == "get_table_usage" else None
+    result = discover(company, target, data_dir=data_dir, limit=50,
+                      kind=kind, object_type=object_type)
+    candidates = result.get("candidates", [])
+    if not candidates:
+        raise ToolContractError(f"NAV target {target!r} not found in indexed source.")
+    if result.get("ambiguous"):
+        options = [{"identity": item["identity"], "name": item["name"],
+                    "score": item["score"], "source_file": item["source_file"]}
+                   for item in candidates[:10]]
+        raise ToolContractError(f"Ambiguous NAV target {target!r}; candidates: {options}")
+    return {**arguments, "target": candidates[0]["identity"]}
+
+
 def call_tool(name: str, arguments: Any) -> dict[str, Any]:
     """Execute one declared tool and return a stable, JSON-serializable envelope.
 
     Validation errors raise ToolContractError so transports can map them to
     protocol-level invalid-params errors. Execution errors are normalized.
     """
+    arguments = _resolve_named_target(name, arguments)
     if name == "discover_business_process":
         args = _validate(name, arguments)
         from .business_discovery import discover_business_process

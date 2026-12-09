@@ -28,8 +28,32 @@ Before any full Hardened run, execute a fixed subset of five catalog candidates:
 Require cold/warm equivalence, digest-bound registry/cache reuse, actual 785-candidate zero-download benchmark, no candidate semantic fingerprint change, and fail-closed missing or mismatched artifacts. Cold and digest migration passed; warm gate pending.
 
 
-## Deep analysis and MCP source evidence
-- Phase 1: source-backed procedure control/assignment analysis using existing analyzers; no index required; absolute source citations and SHA-256; bounded output and explicit limitations.
-- Phase 2: MCP contract and transport integration, split ZIP fixtures, regression tests.
-- Phase 3: bounded interprocedural graph traversal, VAR effects, unresolved edges and candidate evidence provenance; verify against real Datascrip objects.
-- Phase 4: deployment source availability and MCP end-to-end validation. Preserve existing inventory fingerprints and do not rebuild candidate results for adapter-only changes.
+## Recursive Cross-Candidate Tracing Engine and MCP Source Access
+
+Active workstream — 2026-12-09. Target branch: datascrip. Supersedes the earlier four-phase deep-analysis proposal, not the completed incremental pipeline history.
+
+### Architecture and invariants
+- MCP → recursive orchestration → existing incremental traversal; reuse existing source resolver, dependency graph, condition/assignment/interprocedural analyzers, candidate store, checkpoint and table metadata. deep_analysis.py is a procedure evidence adapter, not a second traversal engine.
+- Resolve static object dispatch with source evidence; retain unresolved dynamic/implicit dispatch explicitly. Global depth/node budget across all candidates, deterministic deduplication and cycle handling. Preserve call context and source citations.
+- Separate source, existing candidate semantic, recursive engine and checkpoint identities. Budget changes must not invalidate source identity. Bind checkpoint to semantic policy and dependencies; invalidate safely when semantics/source change. Never force old fingerprints for incompatible results.
+- Existing baseline: 785/785 reusable, final zero-work 48282600332, regression 48282373264 (528 passed, 2 skipped), semantic 41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9. No full retrace for adapter-only changes.
+- MCP target contract: trace_process_recursive(company,target,max_depth,max_nodes,analyze_conditions,include_source,resolve_object_dispatch,reuse_checkpoint); preserve existing defaults and tools. Example Codeunit 90, depth10, nodes5000, all flags true. search_object_source and get_trace_status are new proposed tools, not yet available.
+- Do not treat candidate summary reports as complete graph/checkpoint evidence; validate actual artifact coverage and digests. Static analysis is not runtime execution proof.
+- Focused tests before integration; record actual results and run IDs. No unnecessary cache deletion or dispatch. Stop only at verified completion or genuine blocker; persist checkpoints.
+
+### Stages and acceptance criteria
+
+| ID | Stage | Acceptance criteria | Dependencies |
+|---|---|---|---|
+| 1 | Audit implementasi aktif | Inventaris entrypoint tracing, dispatch, checkpoint, source resolver, candidate store dan MCP; dokumentasikan gap dan kontrak existing. | Existing baseline |
+| 2 | Integrasi source object resolver | Gunakan resolver existing untuk split ZIP, cache dan source bundle; bukti SHA-256 dan baris absolut; pagination, batas output, ambiguity fail closed; fixture tanpa SQLite. | 1 |
+| 3 | Recursive traversal dan object dispatch | Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat. | 2 |
+| 4 | Cross-candidate evidence merging | Validasi kompatibilitas source/semantic fingerprint, digest dan coverage candidate; gabungkan CALL/dispatch, kondisi, assignment, VAR effects, table metadata dengan provenance per edge; jangan klaim runtime. | 3 |
+| 5 | Incremental checkpoint dan invalidation | Persist frontier, visited, edges, policy, dependency proof; depth/node bukan identitas; resume wajib jika kompatibel, selective invalidation atau fallback aman; cold/warm equivalence dan zero-work. | 4 |
+| 6 | Integrasi MCP stdio dan HTTP | Perluas trace_process secara backward-compatible; trace_process_recursive, search_object_source, get_trace_status; pertahankan source/audit tools; schema validation, bounded responses, transport parity. | 5 |
+| 7 | Pengujian unit dan regresi | Focused tests untuk dispatch, siklus, budget global, resume, invalidation, evidence, pagination, missing artifacts dan contract; seluruh regression suite lulus. | 2–6 |
+| 8 | Pengujian source Datascrip aktual | Codeunit 90 dan 80, verifikasi source/edge nyata, perluasan depth/node, reuse checkpoint, unresolved dispatch; 785 inventory tetap kompatibel. | 7 |
+| 9 | Validasi MCP end-to-end | Panggilan stdio dan HTTP pada source store nyata, autentikasi existing, status checkpoint, bukti source, bounded response, deployment readiness. | 8 |
+| 10 | Final review dan merge | Semua gate lulus, audit fingerprint, tidak ada critical blocker, dokumentasi dan checkpoint lengkap; review perubahan pada datascrip (merge hanya jika branch terpisah diperlukan). | 1–9 |
+
+Progress is counted only for verified stages. Initial state: 1/10 audit complete; source adapter partial, untested. Remaining stages pending. Existing audit must be expanded as implementation reveals gaps.

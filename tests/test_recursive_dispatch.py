@@ -265,7 +265,7 @@ def test_lazy_dispatch_requires_unique_onrun_and_reports_dynamic(tmp_path):
     )
     (root / "Codeunit81.txt").write_text("OBJECT Codeunit 81 NoRun\n{\n}\n")
     (root / "Codeunit82.txt").write_text(
-        "OBJECT Codeunit 82 HasRun\n{\n PROPERTIES\n {\n OnRun=BEGIN\n END;\n }\n}\n"
+        "OBJECT Codeunit 82 HasRun\n{\n PROPERTIES\n {\n OnRun=BEGIN\n MESSAGE('ready');\n END;\n }\n}\n"
     )
     with sqlite3.connect(":memory:") as graph:
         graph.executescript("""
@@ -291,7 +291,7 @@ def test_procedure_local_typed_codeunit_run_and_ambiguous_binding(tmp_path):
         " LocalRunner@2 : Codeunit 81;\n BEGIN\n LocalRunner.RUN;\n END;\n }\n}\n"
     )
     (root / "Codeunit81.txt").write_text(
-        "OBJECT Codeunit 81 Target\n{\n PROPERTIES\n {\n OnRun=BEGIN\n END;\n }\n}\n"
+        "OBJECT Codeunit 81 Target\n{\n PROPERTIES\n {\n OnRun=BEGIN\n MESSAGE('ready');\n END;\n }\n}\n"
     )
     with sqlite3.connect(":memory:") as graph:
         graph.executescript("""

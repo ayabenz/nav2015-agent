@@ -93,6 +93,8 @@ def resolve_unique(company: str, target: str, data_dir: str = "data", kind: str 
         return target.strip()
     result = discover(company, target, data_dir=data_dir)
     candidates = [c for c in result["candidates"] if kind is None or c["kind"] == kind]
+    if kind == "object":
+        candidates = [c for c in candidates if c["kind"] == "object"]
     if not candidates:
         raise ValueError(f"NAV target {target!r} not found in indexed source ({result['status']})")
     top = candidates[0]

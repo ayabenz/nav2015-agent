@@ -155,3 +155,38 @@ def test_mcp_contract_discovery_tool(tmp_path):
     })
     assert result["status"] == "success"
     assert result["result"]["status"] == "index_missing"
+
+
+def test_named_object_routes_through_existing_agent(tmp_path):
+    data_dir = _indexes(tmp_path)
+    canonical = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
+    })
+    named = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
+    })
+    assert named["status"] == canonical["status"]
+    assert named["result"] == canonical["result"]
+
+
+def test_named_target_ambiguity_is_fail_closed(tmp_path):
+    import sqlite3
+    data_dir = _indexes(tmp_path)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols(kind,name,object_type,object_id,object_name,source_file,line,line_end) "
+                   "VALUES ('object','Sales-Post','Page',60020,'Sales-Post','Page_60020.txt',1,1)")
+    with pytest.raises(agent_contract.ToolContractError, match="Ambiguous NAV target"):
+        agent_contract.call_tool("get_object_details", {
+            "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
+        })
+
+
+def test_named_recursive_target_resolves_before_dispatch(tmp_path, monkeypatch):
+    data_dir = _indexes(tmp_path)
+    from nav_ai import mcp_recursive
+    monkeypatch.setattr(mcp_recursive, "get_trace_status", lambda **kwargs: kwargs)
+    result = agent_contract.call_tool("get_trace_status", {
+        "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
+    })
+    assert result["status"] == "success"
+    assert result["result"]["target"] == "Codeunit 80"

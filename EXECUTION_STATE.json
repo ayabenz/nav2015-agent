@@ -44,14 +44,15 @@
         "actual inventory resume provenance",
         "isolated upstream chain through Global Analysis and Hardened prepare",
         "Hardened depth 2 run 48196354960: 785 candidates, 32 workers, aggregate and finalize success",
-        "Targeted depth 2 run 48208700517 success, five pending, registry 785 completed; balanced allocation CI 48209470957 and NAV Test 48209471041 success"
+        "Targeted depth 2 run 48208700517 success, five pending, registry 785 completed; balanced allocation CI 48209470957 and NAV Test 48209471041 success",
+        "Hardened 48211553258 success: five manifests checked/reusable, zero rejected, five depth 5 to 6 extensions with mandatory worker resume, five balanced jobs, registry 785, pinned shallow checkout"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "00d544b364b673ad10da02ce6f4f384ec142eff2",
+      "pending_commit_sha": "c281b0a095f3c09890d57c295438fc2d003f4767",
       "pending_run_id": null
     },
     "E": {
@@ -66,7 +67,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify five candidate depth 5 to 6 resume, manifest selection and restricted Git fetch; repeat same depth to verify reuse; no expansion until verified",
+  "next_action": "Verify repeated depth 6 zero pending and no worker tracing, then controlled node-budget/source invalidation gates and 25-candidate validation",
   "blockers": [
     "Depth 5 run 48201976680 succeeded but reused zero checkpoints; instrumentation changes working-tree semantic hash. Fix a0eee45d pending verification."
   ],

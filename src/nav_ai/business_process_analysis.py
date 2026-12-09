@@ -1,0 +1,87 @@
+"""Bounded, read-only NAV business process flow analysis from indexed evidence.
+
+Edges and table operations are static references, never runtime observations.
+"""
+from __future__ import annotations
+
+from collections import deque
+from pathlib import Path
+import sqlite3
+
+from .business_discovery import discover_business_process
+
+
+def analyze_business_process(company: str, query: str, data_dir: str = "data",
+                             max_depth: int = 3, max_nodes: int = 100,
+                             limit: int = 5) -> dict:
+    """Resolve business intent and traverse only indexed CALL edges, with bounds."""
+    if isinstance(max_depth, bool) or not isinstance(max_depth, int) or not 0 <= max_depth <= 10:
+        raise ValueError("max_depth must be an integer between 0 and 10")
+    if isinstance(max_nodes, bool) or not isinstance(max_nodes, int) or not 1 <= max_nodes <= 1000:
+        raise ValueError("max_nodes must be an integer between 1 and 1000")
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
+        raise ValueError("limit must be an integer between 1 and 20")
+    discovery = discover_business_process(company, query, data_dir, limit=limit)
+    result = {
+        "status": discovery["status"], "query": query,
+        "evidence_policy": "indexed_source_only",
+        "runtime_executed": False,
+        "limitations": "Static indexed CALL references only; not proof of runtime order, execution or mutation.",
+        "processes": [],
+    }
+    if discovery["status"] != "found":
+        return result
+    graph_path = Path(data_dir) / "depgraph" / company / "depgraph.db"
+    if not graph_path.is_file():
+        result["status"] = "partial"
+        result["reason"] = "dependency_graph_missing"
+        result["processes"] = [{"root": x["identity"], "source_evidence": x["source_evidence"],
+                                "steps": [], "table_usage": [], "truncated": False}
+                               for x in discovery["candidates"]]
+        return result
+
+    with sqlite3.connect(f"file:{graph_path.resolve().as_posix()}?mode=ro", uri=True) as graph:
+        for candidate in discovery["candidates"]:
+            root = candidate["identity"]
+            queue = deque([(root, 0)])
+            visited = set()
+            steps = []
+            tables = {}
+            truncated = False
+            while queue:
+                node, depth = queue.popleft()
+                if node in visited:
+                    continue
+                if len(visited) >= max_nodes:
+                    truncated = True
+                    break
+                visited.add(node)
+                steps.append({"node": node, "depth": depth})
+                obj = node.split(".", 1)[0]
+                rows = graph.execute(
+                    "SELECT table_node,usage,SUM(count) FROM table_usage "
+                    "WHERE src=? OR (src_object=? AND src=?) "
+                    "GROUP BY table_node,usage ORDER BY table_node,usage",
+                    (node, obj, node),
+                ).fetchall()
+                for table, operation, count in rows:
+                    key = (table, operation)
+                    tables[key] = tables.get(key, 0) + count
+                if depth >= max_depth:
+                    if graph.execute("SELECT 1 FROM edges WHERE src=? AND kind='CALL' LIMIT 1", (node,)).fetchone():
+                        truncated = True
+                    continue
+                for (dest,) in graph.execute(
+                    "SELECT DISTINCT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst",
+                    (node,),
+                ):
+                    if dest not in visited:
+                        queue.append((dest, depth + 1))
+            result["processes"].append({
+                "root": root, "source_evidence": candidate["source_evidence"],
+                "steps": steps,
+                "table_usage": [{"table": t, "operation": op, "count": count}
+                                for (t, op), count in sorted(tables.items())],
+                "visited_count": len(visited), "truncated": truncated,
+            })
+    return result

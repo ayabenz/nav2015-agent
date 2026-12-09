@@ -93,8 +93,10 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify stage 9 CI for stdio/HTTP recursive end-to-end, correct failures, inspect deployment readiness and only then mark passed.",
-  "blockers": [],
+  "next_action": "Configure Railway NAV_MCP_BEARER_TOKEN secret, apply staged Railway patch e61ac03b, deploy, verify authenticated live MCP smoke and deployed commit SHA.",
+  "blockers": [
+    "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
+  ],
   "progress": {
     "passed": 5,
     "total": 6
@@ -304,11 +306,11 @@
         "id": 9,
         "key": "e2e",
         "name": "Validasi MCP end-to-end",
-        "status": "in_progress",
+        "status": "blocked",
         "acceptance": "Panggilan stdio dan HTTP pada source store nyata, autentikasi existing, status checkpoint, bukti source, bounded response, deployment readiness.",
         "commit_sha": "13e17ff0f6fa1faa0ffb87183d5505bcec44bd77",
-        "workflow_run_id": null,
-        "verification": "Added actual MCP stdio subprocess recursive/source/status round-trips and authenticated HTTP JSON-RPC tool calls, invalid token rejection, bounded response and checkpoint reuse. Awaiting CI at latest commit; deployment readiness still requires verification."
+        "workflow_run_id": 48311969796,
+        "verification": "Recursive Tracing Regression 48311969796 SUCCESS; NAV Agent Tests 48311969797 SUCCESS at 13e17ff. Railway production deployment ae868e73 failed BUILD_IMAGE: Railpack no start command. Staged Railway build/start commands patch e61ac03b-2e73-4e11-9413-a7d0542d716c, not applied. Railway service has no NAV_MCP_BEARER_TOKEN; live authenticated deployment smoke cannot pass until secret is configured and staged config deployed."
       },
       {
         "id": 10,
@@ -330,6 +332,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Verify stage 9 CI for stdio/HTTP recursive end-to-end, correct failures, inspect deployment readiness and only then mark passed."
+    "next_action": "Configure Railway NAV_MCP_BEARER_TOKEN secret, apply staged Railway patch e61ac03b, deploy, verify authenticated live MCP smoke and deployed commit SHA."
   }
 }

@@ -62,6 +62,7 @@ jobs:
         with:
           script: |
             const isManual = context.eventName === 'workflow_dispatch';
+            const productionBootstrap = context.ref === 'refs/heads/datascrip' && context.payload.head_commit?.message?.startsWith('Bootstrap independent datascrip production pipeline');
             let changedFiles = [];
             let analysisInputs = [];
             let candidateInputs = [];
@@ -92,7 +93,7 @@ jobs:
               'src/nav_ai/analysis/clean.py'
             ]);
 
-            if (!isManual) {
+            if (!isManual && !productionBootstrap) {
               const before = context.payload.before;
               if (!before || /^0+$/.test(before)) {
                 dispatchReason = 'push has no comparable base commit; conservative full pipeline';
@@ -133,7 +134,7 @@ jobs:
               }
             }
 
-            if (!isManual && !diffUncertain && candidateInputs.length > 0 && analysisInputs.length === 0) {
+            if (!isManual && !productionBootstrap && !diffUncertain && candidateInputs.length > 0 && analysisInputs.length === 0) {
               const { execFileSync } = require('child_process');
               const expectedFingerprint = execFileSync('python', ['scripts/verify_inventory_fingerprint.py'], { encoding: 'utf8' }).trim();
               const expectedArtifact = 'nav-datascrip-global-' + expectedFingerprint;
@@ -179,7 +180,7 @@ jobs:
               core.notice('Candidate-only changes found, but no compatible Global Analysis artifact exists; falling back to the verified analysis chain.');
             }
 
-            const mustRebuildSourceObjects = isManual || diffUncertain || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));
+            const mustRebuildSourceObjects = productionBootstrap || isManual || diffUncertain || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));
             if (mustRebuildSourceObjects) {
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner, repo: context.repo.repo,

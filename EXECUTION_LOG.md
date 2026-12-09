@@ -98,3 +98,5 @@
 - NAV Test 48195357824: 521 passed, 2 skipped; dispatch failed HTTP 422 obsolete global_analysis_run_id. Removed input in b3495ff3; classified dispatch workflow edits as candidate-only in 1f1653fe to trigger reuse of compatible Global artifact. Pending verification.
 
 - NAV Test 48195955518 and focused 48195955329 success; Hardened dispatch verified. Hardened 48196076135 prepare rejected python-tests.yml as non-candidate change. d3bb2030 aligns provenance allowlist with dispatch classification; exact artifact fingerprints retained. Pending verification.
+
+- Hardened depth 2 run 48196354960 SUCCESS: 785 candidates, 32/32 workers, prepare/bootstrap/aggregate/finalize passed. 7e602d8d triggers feature-only max_depth=5 extension; remove temporary override before merge. Verify actual resume and fingerprint invariance.

@@ -168,3 +168,26 @@ def test_persistent_recursive_checkpoint_integrity(tmp_path):
     path.write_text(json.dumps(envelope))
     with pytest.raises(ValueError, match="integrity mismatch"):
         load_recursive_checkpoint(tmp_path, "abc", "Codeunit 80")
+
+
+def test_persistent_wrapper_preserves_larger_checkpoint(tmp_path, monkeypatch):
+    import nav_ai.recursive_dispatch as dispatch
+    calls = []
+    def fake_trace(graph, start, roots, company, data_dir, **kwargs):
+        calls.append(kwargs["checkpoint"])
+        return {"traversal_checkpoint": {"identity": kwargs["checkpoint_identity"],
+            "requested_max_depth": kwargs["max_depth"], "node_budget": kwargs["max_nodes"]}}
+    monkeypatch.setattr(dispatch, "trace_recursive", fake_trace)
+    def run(depth, nodes, reuse=True):
+        return dispatch.trace_recursive_persistent(None, "Codeunit 80", [], "demo", tmp_path,
+            checkpoint_dir=tmp_path, source_fingerprint="source", candidate_fingerprint="candidate",
+            graph_digest="graph", max_depth=depth, max_nodes=nodes, reuse_checkpoint=reuse)
+    first = run(2, 10)
+    second = run(5, 20)
+    assert first["recursive_checkpoint_identity"] == second["recursive_checkpoint_identity"]
+    assert second["recursive_checkpoint_reused"]
+    assert calls[1]["requested_max_depth"] == 2
+    run(1, 5, False)
+    run(6, 30)
+    assert calls[-1]["requested_max_depth"] == 5
+    assert calls[-1]["node_budget"] == 20

@@ -200,6 +200,47 @@ class LazyDispatchIndex:
             self.sources[owner] = _resolve_object(self.data_dir, self.company, owner)
         return self.sources[owner]
 
+    def scoped_codeunit_runs(self, owner, procedure, source):
+        """Resolve only unique local Codeunit declarations inside a procedure."""
+        raw = procedure["raw"]
+        lines = raw.splitlines()
+        begin = next((i for i, line in enumerate(lines) if line.strip().upper() == "BEGIN"), None)
+        if begin is None:
+            return []
+        declaration = "\\n".join(lines[:begin])
+        bindings = {}
+        for match in re.finditer(
+            r"(?im)^\\s*([A-Za-z_][A-Za-z0-9_]*)(?:@\\d+)?\\s*:\\s*Codeunit\\s+(\\d+)\\s*;",
+            declaration,
+        ):
+            bindings.setdefault(match.group(1).casefold(), set()).add(int(match.group(2)))
+        # A global declaration or parameter with the same name makes binding
+        # ambiguous; fail closed rather than inventing a dispatch edge.
+        prefix = source["object_text"].splitlines()
+        code_start = source["parsed"]["sections"].get("CODE", {}).get("line_start", 0)
+        global_lines = prefix[code_start:procedure["line_start"] - 1] if code_start else []
+        global_text = "\\n".join(global_lines)
+        results = []
+        masked = re.sub(r"'(?:[^']|'')*'|//[^\\n]*|\\{[^{}]*\\}",
+                        lambda m: re.sub(r"[^\\n]", " ", m.group()), raw)
+        for match in re.finditer(
+            r"(?<![\\w.])([A-Za-z_][A-Za-z0-9_]*)\\s*\\.\\s*RUN\\s*\\(", masked, re.I
+        ):
+            name = match.group(1).casefold()
+            if name == "codeunit" or name not in bindings:
+                continue
+            if len(bindings[name]) != 1 or re.search(
+                rf"(?im)^\\s*{re.escape(name)}(?:@\\d+)?\\s*:", global_text
+            ):
+                continue
+            target = f"Codeunit {next(iter(bindings[name]))}"
+            if target not in self.objects:
+                continue
+            results.append({"target": target,
+                            "line": masked.count("\\n", 0, match.start()) + 1,
+                            "kind": "scoped_codeunit_variable_run"})
+        return results
+
     def onrun(self, owner):
         source = self.source(owner)
         entries = discover_entrypoint_bodies(source_items=[
@@ -238,6 +279,7 @@ class LazyDispatchIndex:
                 if len(matches) != 1:
                     raise ValueError("Procedure source missing or ambiguous")
                 body, start = matches[0]["raw"], offset + matches[0]["line_start"]
+                scoped_calls = self.scoped_codeunit_runs(owner, matches[0], source)
                 for (dst,) in self.graph.execute("SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,)):
                     if dst in self.procedures:
                         targets.append(dst)
@@ -245,7 +287,7 @@ class LazyDispatchIndex:
                         self.unresolved.append({"src": node, "dst": dst, "reason": "indexed object edge requires source proof"})
             else:
                 raise ValueError("Unknown procedure")
-            calls = explicit_run_targets(body, self.graph)
+            calls = explicit_run_targets(body, self.graph) + (scoped_calls if node in self.procedures else [])
             masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
                             lambda m: re.sub(r"[^\n]", " ", m.group()), body)
             for match in re.finditer(r"(?<![\w.])CODEUNIT\s*\.\s*RUN\s*\(", masked, re.I):
@@ -263,7 +305,7 @@ class LazyDispatchIndex:
                     continue
                 hop = call["target"] + ".@OnRun"
                 targets.append(hop)
-                self.evidence.append({"src": node, "dst": hop, "kind": "dispatch",
+                self.evidence.append({"src": node, "dst": hop, "kind": call.get("kind", "dispatch"),
                     "source_file": source["source_file"], "source_sha256": source["source_sha256"],
                     "line_start": start + call["line"] - 1, "line_end": start + call["line"] - 1})
         except (ValueError, OSError) as exc:

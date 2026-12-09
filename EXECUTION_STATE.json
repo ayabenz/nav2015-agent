@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify unique OnRun precondition CI, add missing-entrypoint targeted test, implement scoped variable dispatch without false positives.",
+  "next_action": "Verify regression after cache assertion fix; implement scope-backed typed variable resolution, not generic .RUN heuristic.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -246,9 +246,9 @@
         "name": "Recursive traversal dan object dispatch",
         "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
-        "commit_sha": "85718a3a7ee9dec9bbd2a441fc96c9ee784ac224",
+        "commit_sha": "93d1df9db94439e03eeab31e585119c9f488d643",
         "workflow_run_id": 48291674635,
-        "verification": "542 passed, 2 skipped; trigger-only fixture passed. Unique OnRun precondition and negative fixture pending CI."
+        "verification": "CI 48293757309: 541 passed, 1 failed, 2 skipped; failed stale lazy source-cache assertion, fixed ba6864d; rerun pending. Unscoped typed RUN heuristic rejected and reverted."
       },
       {
         "id": 4,
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify unique OnRun precondition CI, add missing-entrypoint targeted test, implement scoped variable dispatch without false positives.",
+    "next": "Verify regression after cache assertion fix; implement scope-backed typed variable resolution, not generic .RUN heuristic.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

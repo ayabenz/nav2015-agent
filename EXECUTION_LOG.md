@@ -341,3 +341,12 @@
 - Focused CI 48425496367 failed on pre-fix commit 57cf7779 due expected test error message; latest commit d2ffbd69 corrects the assertion. NAV Agent Tests 48425512360 running. Do not mark M1.3–M1.5 verified until passing CI.
 
 - Master Stage 1 acceptance FINAL: NAV Agent Tests 48425512360 SUCCESS, 626 passed, 2 skipped in 334.13 seconds. Includes Sales Post controlled regression, 785/785 immutable manifest and fingerprint comparison, stdio ambiguity/invalid-target, HTTP JSON-RPC ambiguity/invalid-target, and pre-existing auth tests. M1.1–M1.5 VERIFIED (5/5, 100%). Stage 1 evidence doc docs/datascrip-mcp-stage1-contract.md. The earlier focused recursive workflow 48425496367 failed on pre-fix expected error text; fixed d2ffbd69, and all affected tests passed in subsequent full CI 48425512360. No candidate rerun, source modification, or fingerprint invalidation. Master plan now 5/69 independently verified; next master Stage 2.
+
+
+## 2026-12-10 — Master Stage 2 Universal Object Resolver
+- Audited M2.1–M2.6 against src/nav_ai/object_resolver.py, tests/test_object_resolver.py and real Datascrip ZIP tests/test_object_resolver_datascrip.py. Existing resolver supports canonical identity, indexed source names, object/procedure kinds, normalization, ranking and ambiguity.
+- Fixed qualified canonical procedure discovery: Codeunit 60010.PostWarehouse now returns indexed procedure evidence rather than parent object; explicit kind=object refuses procedure. Deduplicated duplicate symbol identities before ambiguity scoring (b10ffc74).
+- Added regressions for qualified procedures, missing procedures, duplicate symbols, case/whitespace/dash/dot normalization, original display names and missing targets (a0a212f3).
+- Added real Datascrip ZIP source-backed name lookup and absent-name test (b50dfedd).
+- Focused resolver workflow 48428315441 SUCCESS, 37 passed in 0.40s. Full NAV Agent Tests 48428315415 running; M2.1–M2.6 remain pending full CI acceptance.
+- No source archive, analyzer fingerprint, candidate inventory, or recursive checkpoint changes.

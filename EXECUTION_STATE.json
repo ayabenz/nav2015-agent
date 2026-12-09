@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify edge case tests and dispatch digest regression; implement explicit dispatch hop and caller source proof.",
+  "next_action": "Verify literal RUN tests, integrate caller proof and explicit entrypoint nodes with existing traversal; typed variable dispatch requires scope-aware proof.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -209,9 +209,9 @@
     "branch": "datascrip",
     "status": "in_progress",
     "progress": {
-      "passed": 1,
+      "passed": 2,
       "total": 10,
-      "percent": 10
+      "percent": 20
     },
     "baseline": {
       "run_id": 48282600332,
@@ -234,11 +234,11 @@
         "id": 2,
         "key": "source",
         "name": "Integrasi source object resolver",
-        "status": "in_progress",
+        "status": "passed",
         "acceptance": "Gunakan resolver existing untuk split ZIP, cache dan source bundle; bukti SHA-256 dan baris absolut; pagination, batas output, ambiguity fail closed; fixture tanpa SQLite.",
         "commit_sha": "02fef20c37c2000c77de02b7e9594ec87525da4a",
-        "workflow_run_id": 48285605830,
-        "verification": "Pagination normal case passed; oversized line fail-closed fix and ambiguous export tests committed, pending CI."
+        "workflow_run_id": 48286453231,
+        "verification": "535 passed, 2 skipped; split ZIP, pagination, ambiguity and oversized line fail-closed verified."
       },
       {
         "id": 3,
@@ -246,7 +246,7 @@
         "name": "Recursive traversal dan object dispatch",
         "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
-        "commit_sha": "803ebe736299c5d56d351661ac255e2f40ed866b",
+        "commit_sha": "336ff4ed7571af80e47e3cc39e54aa5889b04932",
         "workflow_run_id": 48285605830,
         "verification": "OnRun fixture passed in 48285605830; dispatch hop and caller evidence still pending."
       },
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify edge case tests and dispatch digest regression; implement explicit dispatch hop and caller source proof.",
+    "next": "Verify literal RUN tests, integrate caller proof and explicit entrypoint nodes with existing traversal; typed variable dispatch requires scope-aware proof.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

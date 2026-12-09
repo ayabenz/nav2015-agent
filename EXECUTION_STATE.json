@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify persistence CI; test persistent wrapper end-to-end; complete dependency identity, concurrency and typed/root-scope dispatch.",
+  "next_action": "Verify wrapper CI; add actual concurrent writer and persistent real-engine tests; complete typed/root-scope dispatch and candidate evidence integration.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -266,9 +266,9 @@
         "name": "Incremental checkpoint dan invalidation",
         "status": "in_progress",
         "acceptance": "Persist frontier, visited, edges, policy, dependency proof; depth/node bukan identitas; resume wajib jika kompatibel, selective invalidation atau fallback aman; cold/warm equivalence dan zero-work.",
-        "commit_sha": "d9e3cfea604dbe5d2109a4229770ea45b8843943",
-        "workflow_run_id": 48285918832,
-        "verification": "Atomic checkpoint storage and integrity test committed; pending CI. Concurrent writers and full dependency identity not yet addressed."
+        "commit_sha": "de18ecc19c7d86b9b053aee3fff814bc34a7ef25",
+        "workflow_run_id": 48289775321,
+        "verification": "540 passed, 2 skipped; atomic storage integrity verified. POSIX lock and conservative analysis dependency digest added, wrapper test pending CI."
       },
       {
         "id": 6,
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify persistence CI; test persistent wrapper end-to-end; complete dependency identity, concurrency and typed/root-scope dispatch.",
+    "next": "Verify wrapper CI; add actual concurrent writer and persistent real-engine tests; complete typed/root-scope dispatch and candidate evidence integration.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

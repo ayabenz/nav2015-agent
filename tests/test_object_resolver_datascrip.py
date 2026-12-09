@@ -80,3 +80,34 @@ def test_real_datascrip_custom_object_discovery(tmp_path):
     assert result["candidates"][0]["object_identity"] == f"{typ} {int(oid)}"
     assert result["candidates"][0]["source_evidence"]["file"] == filename
     assert result["candidates"][0]["graph_status"] == "missing"
+
+
+def test_real_datascrip_source_name_lookup_and_missing_name(tmp_path):
+    """Source-backed real object names resolve without hardcoded IDs or full ZIP rescans."""
+    assert SOURCE.is_file()
+    selected = None
+    with zipfile.ZipFile(SOURCE) as archive:
+        for filename in archive.namelist():
+            if not filename.lower().endswith(".txt"):
+                continue
+            with archive.open(filename) as stream:
+                header = stream.read(1024).decode("utf-8-sig", errors="replace")
+            match = HEADER.search(header)
+            if match and normalize(match.group(3)) and len(normalize(match.group(3)).split()) > 1:
+                selected = (match.group(1), int(match.group(2)), match.group(3).strip(), filename)
+                break
+    assert selected is not None, "Expected a multi-token real Datascrip NAV object name"
+    typ, oid, name, filename = selected
+    folder = tmp_path / "search" / "datascrip"
+    folder.mkdir(parents=True)
+    with sqlite3.connect(folder / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.execute("INSERT INTO symbols VALUES ('object',?,?,?,?,?,1)",
+                   (name, typ, oid, name, filename))
+    result = discover("datascrip", name.upper(), str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == f"{typ} {oid}"
+    assert result["candidates"][0]["name"] == name
+    assert result["candidates"][0]["source_file"] == filename
+    assert resolve_unique("datascrip", name, str(tmp_path)) == f"{typ} {oid}"
+    assert discover("datascrip", "ZzMissingDatascripObject999", str(tmp_path))["status"] == "not_found"

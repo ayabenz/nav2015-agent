@@ -120,3 +120,20 @@ Stage gates: 1→2→3→4→5 (overlapping implementation allowed; completion r
 - MCP stdio/HTTP and recursive compatibility: 48339945063 SUCCESS; NAV Agent Tests 48339940688 SUCCESS (607 passed, 3 skipped).
 - Authenticated Railway MCP: smoke workflow 48415390434 attempt 2 SUCCESS (critical 4 passed, full 23 checks passed, 0 failed; 22 tools registered).
 - Analyzer/source fingerprint inputs and candidate artifacts untouched; this workstream uses existing read-only search and dependency graph indexes.
+
+
+## Stage 6 — Real-World Business Analysis Validation (active)
+Scope: read-only, source-backed validation of real NAV 2015 Datascrip business analysis; preserve all 785 candidates and existing fingerprints.
+
+| ID | Acceptance criterion | Verification |
+|---|---|---|
+| 6.1 | Natural-language queries return evidence-backed matches | Deterministic aliases + real Datascrip sample queries |
+| 6.2 | Object/procedure/trigger and source evidence are correct | Indexed source paths and line checks |
+| 6.3 | Recursive tracing resolves cross-object paths | Bounded graph traversal and checkpoint tests |
+| 6.4 | Graph edges and table operations agree with source evidence | Read-only depgraph assertions |
+| 6.5 | Unknown custom Datascrip object can be discovered without hardcoding | Real custom source index queries |
+| 6.6 | Ranking is relevant and false positives are rejected | Ambiguity/negative query acceptance |
+| 6.7 | Repeated queries reuse indexes and do not mutate caches | Determinism, mtime and performance guards |
+| 6.8 | Authenticated production analysis is auditable | MCP smoke, trace provenance and CI final audit |
+
+Acceptance: 8/8 verified; focused tests first, full/production gates afterward. No analyzer fingerprint changes, no candidate retracing.

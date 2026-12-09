@@ -178,3 +178,5 @@
 - CI 48294547571 still running when checked. Added focused negative test 8d44682 for missing OnRun, literal dispatch success, dynamic Codeunit.RUN unresolved. No typed-variable dispatch promoted without scope proof. Progress 2/10; active stages 3 and 5.
 
 - Fixed second lazy cache assertion cd097ca (source target Codeunit82 is now loaded when proving OnRun). Implemented procedure-local unique Codeunit declaration RUN dispatch 9544bcd, fixture 86ae146, parameterless RUN syntax a406001. Source-backed target OnRun still required; global/ambiguous scope intentionally not promoted. CI pending, progress 2/10.
+
+- CI 48294971966 failed (4 failed, 540 passed, 2 skipped) from double-escaped regex and source fixture. Corrected scoped regex 1520653 and fixture e0db796; added parameter shadowing test f927dc8 and fail-closed guard 15850ff, normalized fixture 0a77001. Pending CI verification. No inventory analyzer changed; progress 2/10.

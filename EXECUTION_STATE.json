@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify production NAV 48235135286 and downstream pipeline; check 785 candidate reuse",
+  "next_action": "Validate existing source resolver and procedure evidence adapter; audit traversal and dispatch contracts before recursive integration.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -203,5 +203,131 @@
       "aggregate_skipped": true,
       "semantic_fingerprint": "41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9"
     }
+  },
+  "active_workstream": "recursive_cross_candidate_tracing",
+  "recursive_cross_candidate_tracing": {
+    "branch": "datascrip",
+    "status": "in_progress",
+    "progress": {
+      "passed": 1,
+      "total": 10,
+      "percent": 10
+    },
+    "baseline": {
+      "run_id": 48282600332,
+      "reusable": 785,
+      "pending": 0,
+      "semantic_fingerprint": "41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9"
+    },
+    "stages": [
+      {
+        "id": 1,
+        "key": "audit",
+        "name": "Audit implementasi aktif",
+        "status": "passed",
+        "acceptance": "Inventaris entrypoint tracing, dispatch, checkpoint, source resolver, candidate store dan MCP; dokumentasikan gap dan kontrak existing.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": "Repository source audit; existing tools and analyzers identified; detailed dispatch/checkpoint audit continues in stage 3."
+      },
+      {
+        "id": 2,
+        "key": "source",
+        "name": "Integrasi source object resolver",
+        "status": "in_progress",
+        "acceptance": "Gunakan resolver existing untuk split ZIP, cache dan source bundle; bukti SHA-256 dan baris absolut; pagination, batas output, ambiguity fail closed; fixture tanpa SQLite.",
+        "commit_sha": "c6b8db528d4c9f384b20ac2251924934c485b10a",
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 3,
+        "key": "recursive",
+        "name": "Recursive traversal dan object dispatch",
+        "status": "pending",
+        "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 4,
+        "key": "evidence",
+        "name": "Cross-candidate evidence merging",
+        "status": "pending",
+        "acceptance": "Validasi kompatibilitas source/semantic fingerprint, digest dan coverage candidate; gabungkan CALL/dispatch, kondisi, assignment, VAR effects, table metadata dengan provenance per edge; jangan klaim runtime.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 5,
+        "key": "checkpoint",
+        "name": "Incremental checkpoint dan invalidation",
+        "status": "pending",
+        "acceptance": "Persist frontier, visited, edges, policy, dependency proof; depth/node bukan identitas; resume wajib jika kompatibel, selective invalidation atau fallback aman; cold/warm equivalence dan zero-work.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 6,
+        "key": "mcp",
+        "name": "Integrasi MCP stdio dan HTTP",
+        "status": "pending",
+        "acceptance": "Perluas trace_process secara backward-compatible; trace_process_recursive, search_object_source, get_trace_status; pertahankan source/audit tools; schema validation, bounded responses, transport parity.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 7,
+        "key": "tests",
+        "name": "Pengujian unit dan regresi",
+        "status": "pending",
+        "acceptance": "Focused tests untuk dispatch, siklus, budget global, resume, invalidation, evidence, pagination, missing artifacts dan contract; seluruh regression suite lulus.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 8,
+        "key": "datascrip",
+        "name": "Pengujian source Datascrip aktual",
+        "status": "pending",
+        "acceptance": "Codeunit 90 dan 80, verifikasi source/edge nyata, perluasan depth/node, reuse checkpoint, unresolved dispatch; 785 inventory tetap kompatibel.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 9,
+        "key": "e2e",
+        "name": "Validasi MCP end-to-end",
+        "status": "pending",
+        "acceptance": "Panggilan stdio dan HTTP pada source store nyata, autentikasi existing, status checkpoint, bukti source, bounded response, deployment readiness.",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      },
+      {
+        "id": 10,
+        "key": "review",
+        "name": "Final review dan merge",
+        "status": "pending",
+        "acceptance": "Semua gate lulus, audit fingerprint, tidak ada critical blocker, dokumentasi dan checkpoint lengkap; review perubahan pada datascrip (merge hanya jika branch terpisah diperlukan).",
+        "commit_sha": null,
+        "workflow_run_id": null,
+        "verification": null
+      }
+    ],
+    "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
+    "blockers": [],
+    "next": "Validate existing source resolver and procedure evidence adapter; audit traversal and dispatch contracts before recursive integration.",
+    "limitations": [
+      "Procedure evidence adapter not tested or exposed via MCP.",
+      "Recursive dispatch, checkpoint integration and evidence merging not implemented.",
+      "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
+    ]
   }
 }

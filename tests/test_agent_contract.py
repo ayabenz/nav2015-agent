@@ -213,7 +213,7 @@ def test_master_stage1_sales_post_regression_and_error_envelopes(tmp_path):
     })
     assert canonical["status"] == "answered"
     # Before a matching symbol is indexed, name-only lookup must fail closed.
-    with pytest.raises(agent_contract.ToolContractError, match="canonical NAV identity"):
+    with pytest.raises(agent_contract.ToolContractError, match="not found in indexed source"):
         agent_contract.call_tool("get_object_details", {
             "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
         })

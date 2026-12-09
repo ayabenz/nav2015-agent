@@ -160,13 +160,14 @@ Do not change analyzer fingerprints, candidate registry, or run candidate tracin
 
 Source: user-provided `EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt` v1.0 (2026-12-10). This is an **additive acceptance overlay**, not a renumbering or invalidation of previously verified workstreams. Original Stage 7 Intelligent Business Process Analysis Engine remains active (4/8 verified). All 69 master tasks are initially `needs_evidence_review` or `gap_pending` until independently mapped to code, tests and production evidence. Do not interpret prior stage numbers as matching this document.
 
-### Master stage 1 — Contract, source and baseline audit (5)
+### Master stage 1 — Contract, source and baseline audit (5/5 VERIFIED)
 - M1.1 Inventory every MCP target/object/procedure/business query tool, schemas and entry points.
 - M1.2 Verify source ZIP layout, search/symbol index, dependency graph, inventory and production readiness.
 - M1.3 Audit canonical validation, ToolContractError and MCP JSON-RPC propagation.
 - M1.4 Document compatibility, envelopes, error codes, auth and deployment contracts.
 - M1.5 Reproduce Sales-Post failures and capture 785-candidate fingerprints/checkpoint baseline.
 Acceptance: documented call graph and reproducible focused tests, without data/fingerprint mutation.
+Evidence: docs/datascrip-mcp-stage1-contract.md; tests/test_agent_contract.py, tests/test_mcp_server.py, tests/test_mcp_http.py; NAV Agent Tests 48425512360 SUCCESS (626 passed, 2 skipped, 334.13s); candidate manifest/summary 785/785, fingerprint identity preserved. All M1.1–M1.5 VERIFIED.
 
 ### Master stage 2 — Universal Object Resolver (6)
 - M2.1 Resolve existing canonical object IDs.

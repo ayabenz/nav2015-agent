@@ -55,7 +55,5 @@ jobs:
         run: .venv/bin/python -m pytest -q tests/test_mcp_recursive.py tests/test_mcp_server.py tests/test_mcp_http.py tests/test_agent_contract.py
       - name: Focused checkpoint and evidence regression
         run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py tests/test_cross_candidate_evidence.py
-      - name: Focused evidence merger regression
-        run: .venv/bin/python -m pytest -q tests/test_cross_candidate_evidence.py tests/test_recursive_dispatch.py
-      - name: Full regression suite (no downstream pipeline dispatch)
-        run: .venv/bin/python -m pytest -q
+      - name: Remaining regression suite (focused tests already passed)
+        run: .venv/bin/python -m pytest -q --ignore=tests/test_mcp_recursive.py --ignore=tests/test_mcp_server.py --ignore=tests/test_mcp_http.py --ignore=tests/test_agent_contract.py --ignore=tests/test_recursive_dispatch.py --ignore=tests/test_cross_candidate_evidence.py

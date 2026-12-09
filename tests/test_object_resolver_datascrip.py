@@ -38,3 +38,14 @@ def test_datascrip_source_evidence(tmp_path):
         assert result["candidates"][0]["source_file"] == file
         assert normalize(name)
         assert resolve_unique("datascrip", f"{typ} {number}", str(tmp_path)) == f"{typ} {number}"
+
+
+def test_discovery_real_source_provenance(tmp_path):
+    test_datascrip_source_evidence(tmp_path)
+    from nav_ai.business_discovery import discover_business_process
+    with sqlite3.connect(tmp_path / "search" / "datascrip" / "search.db") as db:
+        typ, number, name, file = db.execute("SELECT object_type,object_id,name,source_file FROM symbols LIMIT 1").fetchone()
+    result = discover_business_process("datascrip", f"{typ} {number}", str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["source_evidence"]["file"] == file
+    assert result["graph_status"] == "missing"

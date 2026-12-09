@@ -174,3 +174,69 @@ def build_explicit_dispatch_index(graph: sqlite3.Connection, company: str, data_
         except (ValueError, OSError) as exc:
             unresolved.append({"src": caller, "dst": target, "reason": str(exc)})
     return (adjacency, procedures | entrypoints), evidence, unresolved
+
+
+class LazyDispatchIndex:
+    """Resolve only requested nodes; retain typed edges and source provenance."""
+
+    def __init__(self, graph: sqlite3.Connection, company: str, data_dir: Path):
+        self.graph, self.company, self.data_dir = graph, company, data_dir
+        self.procedures = {row[0] for row in graph.execute("SELECT node FROM procedures")}
+        self.objects = {row[0] for row in graph.execute("SELECT node FROM objects")}
+        self.sources = {}
+        self.expanded = {}
+        self.evidence = []
+        self.unresolved = []
+
+    def source(self, owner):
+        if owner not in self.sources:
+            self.sources[owner] = _resolve_object(self.data_dir, self.company, owner)
+        return self.sources[owner]
+
+    def neighbors(self, node):
+        if node in self.expanded:
+            return self.expanded[node]
+        targets = []
+        self.expanded[node] = targets
+        try:
+            owner, name = node.split(".", 1)
+            source = self.source(owner)
+            offset = source["object_line_start"] - 1
+            if name == "@OnRun":
+                entries = discover_entrypoint_bodies(source_items=[
+                    (source["source_file"], source["source_file"], source["object_text"])
+                ])["entries"]
+                runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
+                if len(runs) != 1:
+                    raise ValueError("OnRun missing or ambiguous")
+                entry = runs[0]
+                mapped = map_entrypoint_calls(self.graph, {"entries": [entry]}, max_depth=0, max_nodes=1)["entries"][0]
+                body, start = entry["body"], offset + entry["line_start"]
+                for call in mapped["direct_targets"]:
+                    if call["target"] in self.procedures:
+                        targets.append(call["target"])
+                        self.evidence.append({"src": node, "dst": call["target"], "kind": "entrypoint_call",
+                            "source_file": source["source_file"], "source_sha256": source["source_sha256"],
+                            "line_start": start, "line_end": offset + entry["line_end"]})
+            elif node in self.procedures:
+                matches = [p for p in source["parsed"]["procedures"] if p["name"].casefold() == name.casefold()]
+                if len(matches) != 1:
+                    raise ValueError("Procedure source missing or ambiguous")
+                body, start = matches[0]["raw"], offset + matches[0]["line_start"]
+                for (dst,) in self.graph.execute("SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,)):
+                    if dst in self.procedures:
+                        targets.append(dst)
+                    else:
+                        self.unresolved.append({"src": node, "dst": dst, "reason": "indexed object edge requires source proof"})
+            else:
+                raise ValueError("Unknown procedure")
+            for call in explicit_run_targets(body, self.graph):
+                hop = call["target"] + ".@OnRun"
+                targets.append(hop)
+                self.evidence.append({"src": node, "dst": hop, "kind": "dispatch",
+                    "source_file": source["source_file"], "source_sha256": source["source_sha256"],
+                    "line_start": start + call["line"] - 1, "line_end": start + call["line"] - 1})
+        except (ValueError, OSError) as exc:
+            self.unresolved.append({"src": node, "reason": str(exc)})
+        targets[:] = sorted(set(targets))
+        return targets

@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Begin stage 4: cross-candidate evidence merging with semantic provenance, coverage validation and no runtime-execution claims.",
+  "next_action": "Verify focused/full CI for evidence merger, then wire actual candidate artifact evidence extraction with digest and complete coverage proof; test cross-candidate CALL/dispatch/effect provenance.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -254,11 +254,11 @@
         "id": 4,
         "key": "evidence",
         "name": "Cross-candidate evidence merging",
-        "status": "pending",
+        "status": "in_progress",
         "acceptance": "Validasi kompatibilitas source/semantic fingerprint, digest dan coverage candidate; gabungkan CALL/dispatch, kondisi, assignment, VAR effects, table metadata dengan provenance per edge; jangan klaim runtime.",
-        "commit_sha": null,
-        "workflow_run_id": null,
-        "verification": null
+        "commit_sha": "7a8c177357f144581bd4780b476935d6f6cb4974",
+        "workflow_run_id": 48299318799,
+        "verification": "Digest-bound structured evidence merger and fail-closed unit tests added. Focused/full isolated CI pending; integration with actual candidate artifact schema and source evidence adapters remains."
       },
       {
         "id": 5,
@@ -330,6 +330,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Begin stage 4: cross-candidate evidence merging with semantic provenance, coverage validation and no runtime-execution claims."
+    "next_action": "Verify focused/full CI for evidence merger, then wire actual candidate artifact evidence extraction with digest and complete coverage proof; test cross-candidate CALL/dispatch/effect provenance."
   }
 }

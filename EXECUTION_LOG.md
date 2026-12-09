@@ -251,3 +251,6 @@
 - Corrected object_resolver candidate retrieval: SQLite narrows by query-leading token and NAV abbreviation variants; removed arbitrary 100000-row cutoff that could silently omit valid objects. Focused CI 48333276671 SUCCESS for this optimization.
 - Added real-source fixture `tests/test_object_resolver_datascrip.py` reading actual ZIP object headers and verifying canonical identities and source provenance. Updated focused workflow for sparse ZIP checkout and real-source test; CI 48333332220 started; result must be verified before closing Stage 1.
 - Fingerprint and candidate tracing pipeline untouched.
+
+- Real-source CI 48333332220 initially FAILED: integration fixture used incorrectly double-escaped regex, so zero NAV headers matched. Corrected regex in commit 2fcceee6.
+- Retest CI 48333450178 SUCCESS: all focused synthetic and real Datascrip ZIP evidence tests passed. Stage 1 fully VERIFIED (6/6); Stage 2 now active. Total 9/31 verified (29%).

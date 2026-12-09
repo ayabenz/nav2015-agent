@@ -335,15 +335,40 @@ def trace_one(position: int, item: dict) -> dict:
             )
         write_debug_metadata()
 
+        last_output = time.monotonic()
+        process_started = last_output
+        idle_timeout = max(60, int(os.environ.get("NAV_CANDIDATE_IDLE_TIMEOUT", "900")))
+        hard_timeout = max(idle_timeout, int(os.environ.get("NAV_CANDIDATE_TIMEOUT", "3600")))
+        watchdog_reason = []
+
         def heartbeat() -> None:
             while not heartbeat_stop.wait(30):
-                stage("TRACE STILL RUNNING: nav-intel has not emitted a new line")
+                if process.poll() is not None:
+                    return
+                now = time.monotonic()
+                idle = now - last_output
+                runtime = now - process_started
+                if idle >= idle_timeout or runtime >= hard_timeout:
+                    reason = f"candidate watchdog: idle={idle:.0f}s runtime={runtime:.0f}s"
+                    watchdog_reason.append(reason)
+                    try:
+                        os.killpg(process.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        return
+                    if not heartbeat_stop.wait(8):
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    return
+                log(f"[{position}/{total} {candidate_id}] HEARTBEAT: runtime={runtime:.0f}s idle={idle:.0f}s")
 
         heartbeat_thread = threading.Thread(target=heartbeat, daemon=True)
         heartbeat_thread.start()
         try:
             if process.stdout is not None:
                 for line in process.stdout:
+                    last_output = time.monotonic()
                     with debug_lock:
                         debug_state["last_output_at_utc"] = datetime.datetime.now(
                             datetime.timezone.utc
@@ -391,6 +416,8 @@ def trace_one(position: int, item: dict) -> dict:
                 active_processes.discard(process)
                 active_debug_writers.pop(process.pid, None)
 
+        if watchdog_reason:
+            raise TimeoutError(watchdog_reason[0])
         if return_code != 0:
             stage(f"TRACE COMMAND FAILED: nav-intel exit_code={return_code}")
             raise subprocess.CalledProcessError(return_code, command)
@@ -656,6 +683,7 @@ def trace_one(position: int, item: dict) -> dict:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             env=os.environ.copy(),
+            timeout=600,
         )
         for upload_line in zip_upload.stdout.splitlines():
             log(f"[{position}/{total} {candidate_id}] {upload_line}")
@@ -746,6 +774,7 @@ def trace_one(position: int, item: dict) -> dict:
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             env=os.environ.copy(),
+            timeout=600,
         )
         for upload_line in manifest_upload.stdout.splitlines():
             log(f"[{position}/{total} {candidate_id}] {upload_line}")

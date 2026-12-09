@@ -65,14 +65,15 @@
         "780 requested depth5 and five depth6 preserved",
         "single legacy analysis fingerprint",
         "one node-truncated candidate",
-        "Full repeat 48221956143 success but 778 reusable, seven structural checkpoint metadata rejections; zero-work gate not passed"
+        "Full repeat 48221956143 success but 778 reusable, seven structural checkpoint metadata rejections; zero-work gate not passed",
+        "SCC actual artifact 48224082064 and pinned fingerprint CI 48224082076 passed; structural checkpoint regression 48224834953 and NAV tests 48224834966 passed"
       ],
-      "pending_commit_sha": "aa4285f8eaf2624807456c9710d5636ecab6e5cf",
+      "pending_commit_sha": "4cefec0b597c42c9194375c7eb452bd69dbfebce",
       "remaining": [
-        "Investigate seven structural checkpoint metadata rejections",
-        "Verify SCC CI and existing artifact run without candidate fingerprint change",
-        "Repeat zero-work validation after fix"
-      ]
+        "Verify full zero-work run 48225017348",
+        "Final cleanup and review"
+      ],
+      "pending_run_id": 48225017348
     },
     "F": {
       "status": "pending"
@@ -83,7 +84,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify SCC independent workflow and pinned fingerprint; investigate structural manifest metadata before final review",
+  "next_action": "Check prepare reuse counts and final aggregate, then remove temporary dispatch override and review merge",
   "blockers": [],
   "progress": {
     "passed": 4,

@@ -198,3 +198,43 @@ def test_remote_mcp_recursive_tools_end_to_end_with_auth_and_bounded_evidence(mo
             "target": "Codeunit 80.PostItemJnlLine"}, 5)
         assert status["status"] == "success", status
         assert status["result"]["available"] is True
+
+
+def test_master_stage1_http_named_target_ambiguity_and_invalid_target(monkeypatch, tmp_path):
+    """Authenticated HTTP JSON-RPC preserves typed ambiguity and invalid target failure."""
+    import sqlite3
+    from .test_agent import _indexes
+
+    data_dir = _indexes(tmp_path)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        for object_type, number in (("Codeunit", 80), ("Page", 60020)):
+            db.execute(
+                "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
+                "VALUES ('object','Sales-Post',?,?,?,?,?,?,1,1)",
+                (number, object_type, number, "Sales-Post", "", "AllObjects.txt"),
+            )
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "stage1-secret")
+    headers = {
+        "Authorization": "Bearer stage1-secret",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    with TestClient(create_http_app()) as client:
+        assert _initialize(client, "stage1-secret").status_code == 200
+        def call(target, request_id):
+            return client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+                "params": {"name": "get_object_details", "arguments": {
+                    "company": "demo", "target": target, "data_dir": str(data_dir),
+                }},
+            })
+        ambiguous = call("Sales Post", 11)
+        assert ambiguous.status_code == 200
+        envelope = ambiguous.json()["result"]["structuredContent"]
+        assert envelope["status"] == "error"
+        assert envelope["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
+        assert len(envelope["error"]["candidates"]) == 2
+        invalid = call("Unknown Datascrip Object", 12)
+        assert invalid.status_code == 200
+        result = invalid.json()["result"]
+        assert result["isError"] is True

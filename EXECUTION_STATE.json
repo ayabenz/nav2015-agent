@@ -46,14 +46,15 @@
         "Hardened depth 2 run 48196354960: 785 candidates, 32 workers, aggregate and finalize success",
         "Targeted depth 2 run 48208700517 success, five pending, registry 785 completed; balanced allocation CI 48209470957 and NAV Test 48209471041 success",
         "Hardened 48211553258 success: five manifests checked/reusable, zero rejected, five depth 5 to 6 extensions with mandatory worker resume, five balanced jobs, registry 785, pinned shallow checkout",
-        "Hardened 48212626259 success: five reusable, zero rejected/pending, bootstrap/workers skipped, registry 785; stable semantic fingerprint"
+        "Hardened 48212626259 success: five reusable, zero rejected/pending, bootstrap/workers skipped, registry 785; stable semantic fingerprint",
+        "Hardened 48213184965 success: five old incompatible manifests rejected as expected; five fresh compatible checkpoints each 500 visited nodes, truncated true; frontier counts 114,162,178,182,145; registry 785"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "73d2b70b9fd8d011ba57625c242e761eac58f899",
+      "pending_commit_sha": "0f0479a4613b7b212e81ef0efeb2ae2e805ad4fb",
       "pending_run_id": null
     },
     "E": {
@@ -68,7 +69,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify five truncated candidate baseline at depth 5 nodes 500, then extend nodes to 1000 with mandatory checkpoint resume; controlled source impact tests already passed; no full run",
+  "next_action": "Verify actual node budget 500 to 1000 at fixed depth 5 with five accepted manifests and mandatory resume; then source impact integration and 25 candidate gate",
   "blockers": [],
   "progress": {
     "passed": 3,

@@ -76,3 +76,51 @@ def test_merger_does_not_mutate_source_evidence():
     original = json.dumps([a, b], sort_keys=True)
     merge([a, b])
     assert json.dumps([a, b], sort_keys=True) == original
+
+
+def test_actual_recursive_trace_adapter_merges_call_and_dispatch():
+    from nav_ai.cross_candidate_evidence import candidate_from_recursive_trace
+    source = {
+        "object_line_start": 1, "source_file": "codeunit/Codeunit80.txt",
+        "source_sha256": "a" * 64,
+        "parsed": {"procedures": [{"name": "Start", "line_start": 4, "line_end": 8}]},
+    }
+    trace = {
+        "recursive_runtime_executed": False, "truncated": False,
+        "dispatch_unresolved": [],
+        "call_edges": [{"src": "Codeunit 80.Start", "dst": "Codeunit 80.Next"}],
+        "dispatch_evidence": [{
+            "src": "Codeunit 80.Start", "dst": "Codeunit 81.@OnRun",
+            "source_file": source["source_file"], "source_sha256": source["source_sha256"],
+            "line_start": 6, "line_end": 6, "runtime_executed": False,
+        }],
+    }
+    def resolver(owner):
+        assert owner == "Codeunit 80"
+        return source
+    a = candidate_from_recursive_trace(trace, candidate_id="a", source_sha="source",
+        analysis_fingerprint="analysis", global_analysis_fingerprint="global",
+        source_resolver=resolver)
+    b = candidate("b", "condition")
+    merged = merge([a, b])
+    assert len(merged["evidence"]["CALL"]) == 1
+    assert len(merged["evidence"]["dispatch"]) == 1
+    assert merged["evidence"]["CALL"][0]["line_start"] == 4
+    assert merged["evidence"]["CALL"][0]["line_end"] == 8
+    assert merged["evidence"]["dispatch"][0]["candidate_id"] == "a"
+
+
+@pytest.mark.parametrize("field,value", [
+    ("truncated", True),
+    ("dispatch_unresolved", [{"reason": "dynamic"}]),
+    ("recursive_runtime_executed", True),
+])
+def test_recursive_adapter_rejects_incomplete_traces(field, value):
+    from nav_ai.cross_candidate_evidence import candidate_from_recursive_trace
+    trace = {"recursive_runtime_executed": False, "truncated": False,
+             "dispatch_unresolved": [], "call_edges": [], "dispatch_evidence": []}
+    trace[field] = value
+    with pytest.raises(EvidenceMergeError):
+        candidate_from_recursive_trace(trace, candidate_id="a", source_sha="source",
+            analysis_fingerprint="analysis", global_analysis_fingerprint="global",
+            source_resolver=lambda _: {})

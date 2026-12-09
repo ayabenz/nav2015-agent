@@ -170,7 +170,7 @@ jobs:
                   owner: context.repo.owner, repo: context.repo.repo,
                   workflow_id: 'datascrip-candidate-inventory-hardened.yml',
                   ref: context.ref.replace(/^refs\/heads\//, ''),
-                  inputs: context.ref === 'refs/heads/feature/incremental-source-depth-tracing' ? { max_depth: '2' } : {}
+                  inputs: context.ref === 'refs/heads/feature/incremental-source-depth-tracing' ? { max_depth: '2', candidate_ids: 'Page 50165,Page 133,Report 50136,Report 50062,XMLport 50098' } : {}
                 });
                 core.notice('NAV Test passed; candidate-only changes dispatched Hardened directly with compatible Global Analysis run ' + compatibleGlobalRun.id + '.');
                 return;

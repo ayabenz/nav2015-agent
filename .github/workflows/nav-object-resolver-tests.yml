@@ -1,0 +1,32 @@
+name: NAV Object Resolver Focused Tests
+
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - 'src/nav_ai/object_resolver.py'
+      - 'tests/test_object_resolver.py'
+      - '.github/workflows/nav-object-resolver-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resolver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            src/nav_ai/object_resolver.py
+            src/nav_ai/__init__.py
+            tests/test_object_resolver.py
+          sparse-checkout-cone-mode: false
+      - name: Focused resolver tests
+        shell: bash
+        run: |
+          python -m pip install --quiet pytest
+          PYTHONPATH=src python -m pytest -q tests/test_object_resolver.py

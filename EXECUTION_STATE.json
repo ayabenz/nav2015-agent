@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Validate existing source resolver and procedure evidence adapter; audit traversal and dispatch contracts before recursive integration.",
+  "next_action": "Verify focused tests; design dispatch adjacency overlay using existing trace_call_graph and separate recursive checkpoint identity.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -236,9 +236,9 @@
         "name": "Integrasi source object resolver",
         "status": "in_progress",
         "acceptance": "Gunakan resolver existing untuk split ZIP, cache dan source bundle; bukti SHA-256 dan baris absolut; pagination, batas output, ambiguity fail closed; fixture tanpa SQLite.",
-        "commit_sha": "c6b8db528d4c9f384b20ac2251924934c485b10a",
+        "commit_sha": "ad2ceed4fa52ab0f7dab1fedd35fd37001720f12",
         "workflow_run_id": null,
-        "verification": null
+        "verification": "Initial regression 48283374965 passed; split ZIP and source evidence focused tests committed, pending CI."
       },
       {
         "id": 3,
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Validate existing source resolver and procedure evidence adapter; audit traversal and dispatch contracts before recursive integration.",
+    "next": "Verify focused tests; design dispatch adjacency overlay using existing trace_call_graph and separate recursive checkpoint identity.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

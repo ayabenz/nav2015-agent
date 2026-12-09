@@ -43,14 +43,23 @@ def test_custom_procedure_discovery(tmp_path):
     assert result["candidates"][0]["identity"] == "Codeunit 60010.PostWarehouse"
 
 
-def test_general_journal_fails_closed_on_ambiguity(tmp_path):
+def test_general_journal_prefers_exact_page_name(tmp_path):
     _index(tmp_path)
     result = discover("datascrip", "General Journal", str(tmp_path))
     assert len(result["candidates"]) >= 2
-    with pytest.raises(ValueError, match="Ambiguous"):
-        resolve_unique("datascrip", "General Journal", str(tmp_path))
+    assert resolve_unique("datascrip", "General Journal", str(tmp_path)) == "Page 39"
 
 
 def test_invalid_company_rejected(tmp_path):
     with pytest.raises(ValueError, match="Invalid company"):
         discover("../secret", "Sales Post", str(tmp_path))
+
+
+def test_ambiguous_alias_fails_closed(tmp_path):
+    _index(tmp_path)
+    db = sqlite3.connect(tmp_path / "search" / "datascrip" / "search.db")
+    db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", ("object", "Sales Post", "Page", 60020, "Sales Post", "page/Page60020.txt", 1))
+    db.commit()
+    db.close()
+    with pytest.raises(ValueError, match="Ambiguous"):
+        resolve_unique("datascrip", "Sales Post", str(tmp_path))

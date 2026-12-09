@@ -65,6 +65,8 @@ def _bounded_trace(trace, *, include_source, max_chars):
         "frontier_count": len(checkpoint.get("frontier", [])),
         "dispatch_unresolved_count": len(trace.get("dispatch_unresolved", [])),
         "dispatch_evidence_count": len(trace.get("dispatch_evidence", [])),
+        "call_edges_count": len(trace.get("call_edges", [])),
+        "call_edges": trace.get("call_edges", [])[:24],
     }
     if include_source:
         result["source_evidence"] = trace.get("dispatch_evidence", [])[:12]
@@ -72,6 +74,9 @@ def _bounded_trace(trace, *, include_source, max_chars):
     if len(serialized) > max_chars:
         result.pop("source_evidence", None)
         result["source_evidence_omitted"] = True
+    if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
+        result.pop("call_edges", None)
+        result["call_edges_omitted"] = True
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
         raise ValueError("Trace summary exceeds response budget")
     return result

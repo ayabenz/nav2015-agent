@@ -343,29 +343,225 @@
         "name": "Universal Object Resolver",
         "status": "in_progress",
         "commit_sha": "b8200fe0e8f2d013f23440dadf6299d128977f7b",
-        "verification": "Read-only indexed resolver implemented; MCP integration and focused CI still pending."
+        "verification": "Read-only indexed resolver implemented; MCP integration and focused CI still pending.",
+        "subtasks": [
+          {
+            "id": "1.1",
+            "title": "Audit kontrak target dan indeks aktif",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "1.2",
+            "title": "Canonical ID tetap kompatibel",
+            "status": "implemented_unverified",
+            "verified": false
+          },
+          {
+            "id": "1.3",
+            "title": "Pencarian nama object dari SQLite",
+            "status": "implemented_unverified",
+            "verified": false
+          },
+          {
+            "id": "1.4",
+            "title": "Pencarian procedure custom",
+            "status": "implemented_unverified",
+            "verified": false
+          },
+          {
+            "id": "1.5",
+            "title": "Penanganan ambiguity fail-closed",
+            "status": "implemented_unverified",
+            "verified": false
+          },
+          {
+            "id": "1.6",
+            "title": "Focused tests pada source nyata",
+            "status": "pending",
+            "verified": false
+          }
+        ]
       },
       {
         "id": 2,
         "name": "NAV Terminology Resolver",
         "status": "in_progress",
         "commit_sha": "6ec95257d21d90724454c16db7951159112ca8d9",
-        "verification": "NAV abbreviation and punctuation normalization implemented; contextual alias ranking and tests still pending."
+        "verification": "NAV abbreviation and punctuation normalization implemented; contextual alias ranking and tests still pending.",
+        "subtasks": [
+          {
+            "id": "2.1",
+            "title": "Normalisasi case, spasi, tanda baca",
+            "status": "implemented_unverified",
+            "verified": false
+          },
+          {
+            "id": "2.2",
+            "title": "Ekspansi singkatan NAV",
+            "status": "implemented_unverified",
+            "verified": false
+          },
+          {
+            "id": "2.3",
+            "title": "Alias bisnis dan istilah custom",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "2.4",
+            "title": "Token/fuzzy matching terkendali",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "2.5",
+            "title": "Ranking berdasarkan konteks object/intent",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "2.6",
+            "title": "Deteksi ambiguitas alias",
+            "status": "implemented_unverified",
+            "verified": false
+          },
+          {
+            "id": "2.7",
+            "title": "Regression standard dan custom",
+            "status": "pending",
+            "verified": false
+          }
+        ]
       },
       {
         "id": 3,
         "name": "Source-Driven Business Discovery Engine",
-        "status": "pending"
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": "3.1",
+            "title": "Audit symbol, graph dan source evidence",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "3.2",
+            "title": "Indeks perilaku procedure/trigger",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "3.3",
+            "title": "Pencarian entry point proses bisnis",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "3.4",
+            "title": "Relasi antar-object berbasis graph",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "3.5",
+            "title": "Peringkat kandidat dan provenance",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "3.6",
+            "title": "Recovery nama object custom tak dikenal",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "3.7",
+            "title": "Incremental discovery index dan invalidation",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "3.8",
+            "title": "Tool discover_business_process",
+            "status": "pending",
+            "verified": false
+          }
+        ]
       },
       {
         "id": 4,
         "name": "MCP integration and compatibility tests",
-        "status": "pending"
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": "4.1",
+            "title": "Integrasi resolver ke target tools",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "4.2",
+            "title": "Schema dan structured ambiguity errors",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "4.3",
+            "title": "Integrasi recursive tracing",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "4.4",
+            "title": "Unit dan integration tests",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "4.5",
+            "title": "Regression stdio/HTTP dan backward compatibility",
+            "status": "pending",
+            "verified": false
+          }
+        ]
       },
       {
         "id": 5,
         "name": "Production smoke and final audit",
-        "status": "pending"
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": "5.1",
+            "title": "Uji Datascrip real source",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "5.2",
+            "title": "Validasi fingerprint dan 785 kandidat",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "5.3",
+            "title": "Authenticated production smoke",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "5.4",
+            "title": "Audit log, plan, state, dokumentasi",
+            "status": "pending",
+            "verified": false
+          },
+          {
+            "id": "5.5",
+            "title": "Final acceptance dan penutupan",
+            "status": "pending",
+            "verified": false
+          }
+        ]
       }
     ],
     "constraints": [
@@ -375,14 +571,22 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "passed": 0,
-      "total": 5,
-      "percent": 0
+      "verified_subtasks": 0,
+      "total_subtasks": 31,
+      "implemented_unverified_subtasks": 7,
+      "percent": 0,
+      "passed_stages": 0,
+      "total_stages": 5
     },
     "last_checkpoint": {
       "commit_sha": "f30f1eea2cc2aae9f970f4fa6a8077906ce7b97b",
       "verified": false
     },
-    "next_action": "Run focused resolver tests; fix failures; wire name resolution into MCP tool contracts; add source-behavior discovery and production smoke."
+    "next_action": "Run focused resolver tests; fix failures; wire name resolution into MCP tool contracts; add source-behavior discovery and production smoke.",
+    "reporting": {
+      "format": "show active stage subtasks; other stages headings only",
+      "update_policy": "on verified checkpoint and requested reports",
+      "completion_rule": "count only verified acceptance criteria"
+    }
   }
 }

@@ -752,7 +752,7 @@ jobs:
           set -euo pipefail
           python scripts/workflows/merge_candidate_results.py
 
-      - name: Build consolidated 785-candidate inventory summary
+      - name: Build consolidated candidate inventory summary (digest-bound cache)
         run: |
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py

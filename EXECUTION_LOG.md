@@ -104,3 +104,5 @@
 - Depth 5 run 48201976680 SUCCESS, 785 completed, unchanged Global and legacy fingerprints, but 785 manifests rejected for semantic mismatch; zero checkpoint reuse. Root cause: worker instrumentation mutates hashed source. a0eee45d hashes committed bytes; c9589834 triggers corrected depth 2 baseline. Do not merge until actual resume verified.
 
 - Mandatory targeted validation gate added in a2015ce8. Commit 3e2ca670 dispatches depth 2 for Page 50165, Page 133, Report 50136, Report 50062, XMLport 50098 only. Full run prohibited until subset and one-shard validation pass. Existing full run not cancelled by connector.
+
+- Worker allocation: fill up to six parallel slots first, balance candidate counts across matrix jobs, retain max 25 candidates per job and 256 matrix job limit. For 12 candidates use six jobs of two; for five use five jobs of one. Implementation 67d9a4da, regression tests e400b11d; verification pending.

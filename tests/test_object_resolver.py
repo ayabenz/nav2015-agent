@@ -182,3 +182,35 @@ def test_stage2a_custom_source_name_not_fabricated(tmp_path):
     assert found["candidates"][0]["identity"] == "Codeunit 60010"
     assert found["candidates"][0]["provenance"]["alias_origin"] == "source_name"
     assert discover("datascrip", "WMS Custom Hidden Posting", str(tmp_path))["status"] == "not_found"
+
+
+def test_stage2a_graph_intent_evidence_is_static_and_read_only(tmp_path):
+    _index(tmp_path)
+    folder = tmp_path / "depgraph" / "datascrip"
+    folder.mkdir(parents=True)
+    graph_path = folder / "depgraph.db"
+    with sqlite3.connect(graph_path) as db:
+        db.execute("CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT, count INT)")
+        db.execute("INSERT INTO edges VALUES ('Codeunit 80', 'Table 36', 'CALL', 2)")
+    before = graph_path.read_bytes()
+    result = discover("datascrip", "sales posting", str(tmp_path))
+    item = result["candidates"][0]
+    assert item["identity"] == "Codeunit 80"
+    assert item["graph_evidence"]["relations"] == [{"kind": "CALL", "count": 2}]
+    assert item["graph_evidence"]["score_boost"] == 2
+    assert item["graph_evidence"]["runtime_executed"] is False
+    assert item["graph_evidence"]["policy"] == "static_index_only"
+    assert graph_path.read_bytes() == before
+
+
+def test_stage2a_missing_or_legacy_graph_does_not_break_resolver(tmp_path):
+    _index(tmp_path)
+    without = discover("datascrip", "sales posting", str(tmp_path))
+    assert without["candidates"][0]["identity"] == "Codeunit 80"
+    folder = tmp_path / "depgraph" / "datascrip"
+    folder.mkdir(parents=True)
+    with sqlite3.connect(folder / "depgraph.db") as db:
+        db.execute("CREATE TABLE legacy_table(id INT)")
+    with_legacy = discover("datascrip", "sales posting", str(tmp_path))
+    assert with_legacy["candidates"][0]["identity"] == "Codeunit 80"
+    assert "graph_evidence" not in with_legacy["candidates"][0]

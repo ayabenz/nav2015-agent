@@ -108,3 +108,5 @@
 - Worker allocation: fill up to six parallel slots first, balance candidate counts across matrix jobs, retain max 25 candidates per job and 256 matrix job limit. For 12 candidates use six jobs of two; for five use five jobs of one. Implementation 67d9a4da, regression tests e400b11d; verification pending.
 
 - Targeted depth 2 Hardened 48208700517 SUCCESS: five pending, one old-layout worker, registry 785 completed. Prepare checked zero manifests; reuse remains unverified. Balanced allocation focused CI 48209470957 and NAV Test 48209471041 SUCCESS. Commit 10af5269 requests depth 5 for same five candidates; verify actual manifest acceptance and resume before expansion.
+
+- Hardened 48210119061 succeeded with five balanced workers but zero manifests checked and zero extensions. Fixed whitespace splitting (0efd0571), restricted Git fetch (156c86bf), on-demand historical source fetch (376f7819), parser regression (eee155be). Focused CI 48211145687 and NAV Test 48211145829 passed; test-only push skipped downstream. Commit 00d544b3 requests depth 6 for same five candidates to validate resume from existing depth 5 artifacts. No full run authorized.

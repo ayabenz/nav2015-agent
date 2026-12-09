@@ -145,3 +145,56 @@ def test_remote_mcp_accepts_reverse_proxy_api_prefix(monkeypatch):
         )
     assert response.status_code == 200
     assert response.json()["result"]["serverInfo"]["name"] == "nav2015-agent"
+
+
+def test_remote_mcp_recursive_tools_end_to_end_with_auth_and_bounded_evidence(monkeypatch, tmp_path):
+    """Stage 9: real JSON-RPC HTTP tool invocation through auth and shared contract."""
+    from tests.test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    source = data_dir / "input" / "demo" / "Codeunit80.txt"
+    source.write_text(
+        "OBJECT Codeunit 80 Demo\\n{\\n CODE\\n {\\n PROCEDURE PostItemJnlLine();\\n BEGIN\\n END;\\n }\\n}\\n",
+        encoding="utf-8")
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "stage9-secret")
+    headers = {"Authorization": "Bearer stage9-secret",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    def invoke(client, name, args, request_id):
+        response = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+            "params": {"name": name, "arguments": args}})
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert "error" not in payload, payload
+        result = payload["result"]
+        assert not result.get("isError", False), result
+        if result.get("structuredContent"):
+            return result["structuredContent"]
+        import json
+        return json.loads(result["content"][0]["text"])
+    with TestClient(create_http_app()) as client:
+        assert _initialize(client, "stage9-secret").status_code == 200
+        denied = client.post("/", headers={**headers, "Authorization": "Bearer invalid"},
+            json={"jsonrpc": "2.0", "id": 0, "method": "tools/list"})
+        assert denied.status_code == 401
+        listed = client.post("/", headers=headers,
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
+        names = {item["name"] for item in listed.json()["result"]["tools"]}
+        assert {"trace_process_recursive", "search_object_source", "get_trace_status"} <= names
+        args = {"company": "demo", "data_dir": str(data_dir)}
+        found = invoke(client, "search_object_source", {**args, "query": "Codeunit 80"}, 2)
+        assert found["status"] == "success", found
+        assert found["result"]["matches"][0]["source_sha256"]
+        trace_args = {**args, "target": "Codeunit 80.PostItemJnlLine",
+                      "max_depth": 1, "max_nodes": 5, "include_source": True, "max_chars": 1000}
+        first = invoke(client, "trace_process_recursive", trace_args, 3)
+        assert first["status"] == "success", first
+        assert first["result"]["runtime_executed"] is False
+        assert len(__import__("json").dumps(first["result"])) <= 1000
+        second = invoke(client, "trace_process_recursive", trace_args, 4)
+        assert second["status"] == "success", second
+        assert second["result"]["recursive_checkpoint_reused"]
+        assert second["result"]["recursive_traversal_zero_work"]
+        status = invoke(client, "get_trace_status", {**args,
+            "target": "Codeunit 80.PostItemJnlLine"}, 5)
+        assert status["status"] == "success", status
+        assert status["result"]["available"] is True

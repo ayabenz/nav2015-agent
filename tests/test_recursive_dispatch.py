@@ -176,6 +176,12 @@ def test_recursive_trace_resumes_real_engine(tmp_path):
         assert same["recursive_checkpoint_reused"]
         assert same["recursive_traversal_zero_work"]
         assert same["recursive_newly_expanded_nodes"] == 0
+        changed_source = trace_recursive_persistent(
+            graph, "Codeunit 80.Start", [str(root)], "demo", tmp_path,
+            checkpoint_dir=tmp_path / "checkpoints", source_fingerprint="changed-source",
+            candidate_fingerprint="candidate", graph_digest="graph", max_depth=3, max_nodes=3)
+        assert not changed_source["recursive_checkpoint_reused"]
+        assert changed_source["traversal_checkpoint"]["depth_by_node"] == cold["traversal_checkpoint"]["depth_by_node"]
     assert first["traversal_checkpoint"]["depth_by_node"] == {"Codeunit 80.Start": 0, "Codeunit 81.@OnRun": 1}
     expected = {"Codeunit 80.Start": 0, "Codeunit 81.@OnRun": 1, "Codeunit 81.Execute": 2}
     assert resumed["traversal_checkpoint"]["depth_by_node"] == cold["traversal_checkpoint"]["depth_by_node"] == expected

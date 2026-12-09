@@ -240,3 +240,56 @@ class LazyDispatchIndex:
             self.unresolved.append({"src": node, "reason": str(exc)})
         targets[:] = sorted(set(targets))
         return targets
+
+
+class _TraversalNodes(set):
+    def __init__(self, provider):
+        super().__init__(provider.procedures)
+        self.provider = provider
+
+    def __contains__(self, node):
+        return super().__contains__(node) or (
+            isinstance(node, str) and node.endswith(".@OnRun")
+            and node[:-7] in self.provider.objects
+        )
+
+
+class _TraversalAdjacency(dict):
+    """Expose lazy traversal edges, but only real CALL edges to effect analysis."""
+    def __init__(self, provider):
+        super().__init__()
+        self.provider = provider
+
+    def get(self, node, default=None):
+        if node not in self:
+            if node in self.provider.procedures or node.endswith(".@OnRun"):
+                self[node] = self.provider.neighbors(node)
+            else:
+                self[node] = [row[0] for row in self.provider.graph.execute(
+                    "SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,))]
+        return super().get(node, default)
+
+    def items(self):
+        for src, targets in super().items():
+            if src.endswith(".@OnRun"):
+                continue
+            yield src, [dst for dst in targets if not dst.endswith(".@OnRun")]
+
+
+def trace_recursive(graph, start, source_roots, company, data_dir, *,
+                    max_depth=5, max_nodes=5000, checkpoint=None,
+                    checkpoint_identity=None, **analysis_options):
+    """Reuse the existing traversal and analysis, isolating synthetic dispatch effects."""
+    from .analysis.source_discovery import trace_call_graph
+    provider = LazyDispatchIndex(graph, company, data_dir)
+    roots = graph.execute("SELECT COUNT(*) FROM procedures WHERE object_node=? COLLATE NOCASE", (start,)).fetchone()[0]
+    if roots and roots + 2 > max_nodes:
+        raise ValueError("Node budget smaller than object root set; use a procedure target or increase max_nodes")
+    result = trace_call_graph(graph, start, source_roots, max_depth=max_depth,
+        max_nodes=max_nodes, checkpoint=checkpoint, checkpoint_identity=checkpoint_identity,
+        call_graph_index=(_TraversalAdjacency(provider), _TraversalNodes(provider)),
+        **analysis_options)
+    result["dispatch_evidence"] = provider.evidence
+    result["dispatch_unresolved"] = provider.unresolved
+    result["recursive_runtime_executed"] = False
+    return result

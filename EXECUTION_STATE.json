@@ -110,5 +110,17 @@
       "48233512455: 785 skips, 0 merges, 785 hits, 0.03s"
     ],
     "remaining": []
+  },
+  "production_rebuild": {
+    "status": "in_progress",
+    "branch": "datascrip",
+    "commit_sha": "0de5a03e9978c2d63aad34d041d686a3b8778466",
+    "previous_failed_run": 48237353810,
+    "previous_cancelled_global": 48236829975,
+    "baseline": {
+      "max_depth": 5,
+      "max_nodes": 1000
+    },
+    "next": "Verify latest NAV Test for bootstrap commit, then Source Cache, Incremental, Extended, Global, Hardened; verify zero-work repeat and incremental extension. Do not delete feature branch."
   }
 }

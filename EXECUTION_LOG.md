@@ -182,3 +182,5 @@
 - CI 48294971966 failed (4 failed, 540 passed, 2 skipped) from double-escaped regex and source fixture. Corrected scoped regex 1520653 and fixture e0db796; added parameter shadowing test f927dc8 and fail-closed guard 15850ff, normalized fixture 0a77001. Pending CI verification. No inventory analyzer changed; progress 2/10.
 
 - CI 48295353977: 542 passed, 2 failed, 2 skipped. Diagnosed two fixture issues: empty OnRun (ff20ab7) and one-space section indentation incompatible with entrypoint section parser (c9afb2a). Awaiting CI to confirm. Scoped dispatch and shadowing remain pending acceptance. Progress 2/10.
+
+- NAV Tests CI 48295798440 SUCCESS at c9afb2a: 544 passed, 2 skipped in 33.44s. Added ambiguous duplicate local Codeunit declaration regression fb59590, unique explicit VAR block guard bd9ce5c, and unscoped declaration regression f9786b3. Subsequent CI pending. No inventory fingerprint change.

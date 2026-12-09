@@ -1009,3 +1009,21 @@ def test_manifest_selection_preserves_object_id_spaces():
         "Page 50165", "Page 133", "Report 50136", "XMLport 50098"
     }
     assert parse_requested_candidate_ids("") is None
+
+
+def test_structural_result_reuse_does_not_advertise_stale_checkpoint():
+    import pytest
+    from validate_reusable_manifests import validated_checkpoint_metadata
+
+    path = "checkpoints/Page_668.json"
+    manifest = {"checkpoint_file": path, "checkpoint_schema_version": 1,
+                "completed_depth": None, "visited_node_count": None,
+                "trace_truncated": False}
+    assert validated_checkpoint_metadata(manifest, "Page 668", {path}) == (None, None)
+    with pytest.raises(ValueError):
+        validated_checkpoint_metadata(manifest, "Page 668", set())
+    with pytest.raises(ValueError):
+        validated_checkpoint_metadata(dict(manifest, visited_node_count=5), "Page 668", {path})
+    assert validated_checkpoint_metadata(
+        dict(manifest, completed_depth=-1, visited_node_count=5),
+        "Page 668", {path}) == (path, 1)

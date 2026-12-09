@@ -236,3 +236,10 @@
 - Current verified: 0/31; seven implemented but unverified; remaining 24 pending. Implemented is not considered passed until tests verify acceptance.
 - Active stages 1 and 2; next: focused resolver tests and integration, then source-driven discovery and production validation.
 - Reporting convention: show subtasks only for active stage(s), headings only for completed/pending stages, unless user explicitly requests all.
+
+
+## 2026-12-09 — Stage 1 focused resolver verification
+- Added `.github/workflows/nav-object-resolver-tests.yml`: sparse checkout, Python pytest only, no NAV source rebuild or candidate retracing.
+- Focused workflow 48332124719: focused resolver tests SUCCESS; canonical identity, object-name lookup, custom procedure discovery, ambiguity fail-closed, terminology normalization/abbreviations verified on synthetic indexed fixtures.
+- Verified subtasks: 1.2–1.5, 2.1–2.2, 2.6 (7/31). Pending: 1.1 contract/index audit and 1.6 actual Datascrip source fixture; no claim of full Stage 1 completion.
+- Implementation risk to address: discovery currently loads up to 100000 symbol rows per query; improve query selectivity and source-grounded indexing before production integration.

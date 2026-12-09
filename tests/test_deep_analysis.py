@@ -47,3 +47,25 @@ def test_source_backed_analysis_without_indexes(tmp_path: Path, zipped: bool):
     assert result["source"]["line_end"] == 14
     with pytest.raises(ValueError):
         analyze_procedure_source("demo", "Codeunit 80.Missing", tmp_path)
+
+
+def test_object_source_pagination(tmp_path):
+    from nav_ai.source_audit import get_object_source
+    root = tmp_path / "input" / "demo"
+    root.mkdir(parents=True)
+    prefix = "OBJECT Codeunit 79 Other\n{\n}\n"
+    (root / "AllObjects.txt").write_text(prefix + SOURCE)
+    full = get_object_source("demo", "Codeunit 80", tmp_path)
+    page = get_object_source("demo", "Codeunit 80", tmp_path, max_chars=100)
+    assert page["truncated"]
+    assert len(page["source"]) <= 100
+    assert page["line_start"] == 4
+    pages = [page["source"]]
+    while page["truncated"]:
+        next_relative = page["next_line"] - page["object_line_start"] + 1
+        assert next_relative > page["object_relative_line_start"]
+        page = get_object_source("demo", "Codeunit 80", tmp_path,
+                                 start_line=next_relative, max_chars=100)
+        assert page["source_sha256"] == full["source_sha256"]
+        pages.append(page["source"])
+    assert "\n".join(pages) == full["source"]

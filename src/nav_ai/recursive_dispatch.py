@@ -100,3 +100,77 @@ def explicit_run_targets(body: str, graph: sqlite3.Connection) -> list[dict[str,
                             "expression": body[match.start():match.end()],
                             "kind": "literal_codeunit_run"})
     return results
+
+
+def build_explicit_dispatch_index(graph: sqlite3.Connection, company: str, data_dir: Path):
+    """Build a typed adjacency index with distinct OnRun hops.
+
+    Only literal source-confirmed dispatch is promoted. Indexed object edges
+    remain unresolved diagnostics, not executable procedure edges.
+    """
+    adjacency = {}
+    procedures = {row[0] for row in graph.execute("SELECT node FROM procedures")}
+    for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
+        adjacency.setdefault(src, []).append(dst)
+    evidence, unresolved = [], []
+    sources = {}
+    def resolve(owner):
+        if owner not in sources:
+            sources[owner] = _resolve_object(data_dir, company, owner)
+        return sources[owner]
+
+    def add(src, dst, kind, source, start, end):
+        targets = adjacency.setdefault(src, [])
+        if dst not in targets:
+            targets.append(dst)
+        evidence.append({"src": src, "dst": dst, "kind": kind,
+                         "source_file": source["source_file"],
+                         "source_sha256": source["source_sha256"],
+                         "line_start": start, "line_end": end,
+                         "runtime_executed": False})
+
+    pending = []
+    for node in sorted(procedures):
+        owner, name = node.split(".", 1)
+        try:
+            source = resolve(owner)
+            matches = [p for p in source["parsed"]["procedures"]
+                       if p["name"].casefold() == name.casefold()]
+            if len(matches) != 1:
+                raise ValueError("Procedure source missing or ambiguous")
+            proc = matches[0]
+            offset = source["object_line_start"] + proc["line_start"] - 2
+            for call in explicit_run_targets(proc["raw"], graph):
+                pending.append((node, call["target"], source, offset + call["line"]))
+        except (ValueError, OSError) as exc:
+            unresolved.append({"src": node, "reason": str(exc)})
+    expanded = set()
+    entrypoints = set()
+    for caller, target, caller_source, line in pending:
+        try:
+            source = resolve(target)
+            entries = discover_entrypoint_bodies(source_items=[
+                (source["source_file"], source["source_file"], source["object_text"])
+            ])["entries"]
+            runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
+            if len(runs) != 1:
+                raise ValueError("OnRun missing or ambiguous")
+            entry = runs[0]
+            hop = target + ".@OnRun"
+            entrypoints.add(hop)
+            add(caller, hop, "dispatch", caller_source, line, line)
+            if hop in expanded:
+                continue
+            expanded.add(hop)
+            offset = source["object_line_start"] - 1
+            mapped = map_entrypoint_calls(graph, {"entries": [entry]}, max_depth=0, max_nodes=1)["entries"][0]
+            for call in mapped["direct_targets"]:
+                if call["target"] in procedures:
+                    add(hop, call["target"], "entrypoint_call", source,
+                        offset + entry["line_start"], offset + entry["line_end"])
+            for call in explicit_run_targets(entry["body"], graph):
+                pending.append((hop, call["target"], source,
+                                offset + entry["line_start"] + call["line"] - 1))
+        except (ValueError, OSError) as exc:
+            unresolved.append({"src": caller, "dst": target, "reason": str(exc)})
+    return (adjacency, procedures | entrypoints), evidence, unresolved

@@ -6,34 +6,34 @@
 ## 1. Analysis scope
 
 - Start: `Report 50310`
-- Maximum call depth: `2`
-- Procedures discovered: `17`
-- CALL edges: `20`
-- Procedures with condition analysis: `17`
-- Table metadata loaded: `111`
+- Maximum call depth: `5`
+- Procedures discovered: `28`
+- CALL edges: `31`
+- Procedures with condition analysis: `28`
+- Table metadata loaded: `160`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 17 |
-| Call edges | 20 |
-| Tables referenced | 151 |
+| Procedures | 28 |
+| Call edges | 31 |
+| Tables referenced | 159 |
 | Unresolved call targets | 0 |
-| Table usage READ | 695 |
-| Table usage REF | 26 |
-| Table usage RELATION | 144 |
-| Table usage VAR | 582 |
-| Table usage WRITE | 88 |
+| Table usage READ | 835 |
+| Table usage REF | 33 |
+| Table usage RELATION | 229 |
+| Table usage VAR | 747 |
+| Table usage WRITE | 109 |
 | Source effect commit | 1 |
-| Source effect error | 3 |
-| Source effect exit | 12 |
+| Source effect error | 4 |
+| Source effect exit | 18 |
 | Source effect message | 3 |
 | Source effect record_calculation | 1 |
 | Source effect record_filter | 12 |
-| Source effect record_lookup | 5 |
-| Source effect record_validation | 11 |
+| Source effect record_lookup | 10 |
+| Source effect record_validation | 34 |
 | Source effect record_write | 9 |
 
 ## 3. Procedure call paths
@@ -441,6 +441,271 @@
   - Evidence: `Table37.txt:4903` — `EXIT(AsmHeader.GET(ATOLink."Assembly Document Type",ATOLink."Assembly Document No."));`
 - **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Table37.txt:4903` — `EXIT(AsmHeader.GET(ATOLink."Assembly Document Type",ATOLink."Assembly Document No."));`
+
+---
+
+### Codeunit 6620.UpdateProformaInvLine
+
+- Depth: 3
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Codeunit 6620.UpdateProformaInvLine
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 20
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 15 | READ | 1 |
+| Table 325 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5619` — `ToProformaInvLine.VALIDATE(Type,FromSalesLine.Type);`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5620` — `ToProformaInvLine.VALIDATE(Description,FromSalesLine.Description);`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5621` — `ToProformaInvLine.VALIDATE("Description 2",FromSalesLine."Description 2");`
+- **record_lookup** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN → IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") THEN → IF (GLAcc."No." <> FromSalesLine."No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5626` — `GLAcc.GET(FromSalesLine."No.");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN → IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") THEN → IF (CopyThisLine) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5629` — `ToProformaInvLine.VALIDATE("No.",FromSalesLine."No.");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN → IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5631` — `ToProformaInvLine.VALIDATE("No.",FromSalesLine."No.");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5632` — `ToProformaInvLine.VALIDATE("Variant Code",FromSalesLine."Variant Code");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5633` — `ToProformaInvLine.VALIDATE("Location Code",FromSalesLine."Location Code");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5634` — `ToProformaInvLine.VALIDATE("Unit of Measure",FromSalesLine."Unit of Measure");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5635` — `ToProformaInvLine.VALIDATE("Unit of Measure Code",FromSalesLine."Unit of Measure Code");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5636` — `ToProformaInvLine.VALIDATE(Quantity,FromSalesLine.Quantity);`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN → IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) THEN → IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR
+               (FromSalesHeader."Prices Including VAT" <> ToProformaInvHeader."Prices Including VAT")) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5645` — `ToProformaInvLine.VALIDATE("Unit Price",FromSalesLine."Unit Price");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN → IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) THEN → IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR
+               (FromSalesHeader."Prices Including VAT" <> ToProformaInvHeader."Prices Including VAT")) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5646` — `ToProformaInvLine.VALIDATE("Line Discount %",FromSalesLine."Line Discount %");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN → IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) THEN → IF (ToProformaInvLine.Quantity <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5649` — `ToProformaInvLine.VALIDATE("Line Discount Amount",FromSalesLine."Line Discount Amount");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5651` — `ToProformaInvLine.VALIDATE("Work Type Code",FromSalesLine."Work Type Code");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) THEN → IF ((ToProformaInvLine."Document Type" = ToProformaInvLine."Document Type"::Order) AND
+             (FromSalesLine."Purchasing Code" <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5655` — `ToProformaInvLine.VALIDATE("Purchasing Code",FromSalesLine."Purchasing Code");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") THEN → IF ((FromSalesLine.Type = FromSalesLine.Type::" ") AND (FromSalesLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5658` — `ToProformaInvLine.VALIDATE("No.",FromSalesLine."No.");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") ELSE → IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) THEN → IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5667` — `ToProformaInvLine.VALIDATE("Line Discount %",FromSalesLine."Line Discount %");`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") ELSE → IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) THEN → IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5668-5669` — `ToProformaInvLine.VALIDATE(
+              "Inv. Discount Amount",ROUND(FromSalesLine."Inv. Discount Amount",Currency."Amount Rounding Precision"));`
+- **record_validation** — IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") ELSE → IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6620.txt:5671` — `ToProformaInvLine.VALIDATE("Unit Cost (LCY)",FromSalesLine."Unit Cost (LCY)");`
+
+---
+
+### Table 18.CustBlockedErrorMessage
+
+- Depth: 3
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Table 18.CheckBlockedCustOnDocs → Table 18.CustBlockedErrorMessage
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table18.txt:1489` — `ERROR(Text006,Action,Cust2."No.",Cust2.Blocked);`
+
+---
+
+### Table 50004.SetProformaInvHeader
+
+- Depth: 3
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Table 50004.SetProformaInvHeader
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 4 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_validation** — IF (ProformaInvHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1106` — `ProformaInvHeader.TESTFIELD("Currency Factor");`
+- **record_lookup** — IF (ProformaInvHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1107` — `Currency.GET(ProformaInvHeader."Currency Code");`
+- **record_validation** — IF (ProformaInvHeader."Currency Code" = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1108` — `Currency.TESTFIELD("Amount Rounding Precision");`
+
+---
+
+### Table 904.AsmExistsForSalesLine
+
+- Depth: 3
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Table 37.AsmToOrderExists → Table 904.AsmExistsForSalesLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table904.txt:958` — `EXIT(FINDFIRST);`
+
+---
+
+### Codeunit 6620.GetItem
+
+- Depth: 4
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Codeunit 6620.UpdateProformaInvLine → Codeunit 6620.GetItem
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 27 | READ | 1 |
+
+---
+
+### Codeunit 6620.SetDefaultValuesToProformaInvLine
+
+- Depth: 4
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Codeunit 6620.UpdateProformaInvLine → Codeunit 6620.SetDefaultValuesToProformaInvLine
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 4.InitRoundingPrecision
+
+- Depth: 4
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Table 50004.SetProformaInvHeader → Table 4.InitRoundingPrecision
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 98 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table4.txt:324` — `GLSetup.GET;`
+
+---
+
+### Table 50004.GetUnitCost
+
+- Depth: 4
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Codeunit 6620.UpdateProformaInvLine → Table 50004.GetUnitCost
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 5402.GetQtyPerUnitOfMeasure
+
+- Depth: 5
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Codeunit 6620.UpdateProformaInvLine → Table 50004.GetUnitCost → Codeunit 5402.GetQtyPerUnitOfMeasure
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5404 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5402.txt:24` — `Item.TESTFIELD("No.");`
+- **exit** — IF (UnitOfMeasureCode IN [Item."Base Unit of Measure",'']) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5402.txt:26` — `EXIT(1);`
+- **record_lookup** — IF ((Item."No." <> ItemUnitOfMeasure."Item No.") OR
+         (UnitOfMeasureCode <> ItemUnitOfMeasure.Code)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5402.txt:30` — `ItemUnitOfMeasure.GET(Item."No.",UnitOfMeasureCode);`
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5402.txt:31` — `ItemUnitOfMeasure.TESTFIELD("Qty. per Unit of Measure");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5402.txt:32` — `EXIT(ItemUnitOfMeasure."Qty. per Unit of Measure");`
+
+---
+
+### Table 50004.GetItem
+
+- Depth: 5
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Codeunit 6620.UpdateProformaInvLine → Table 50004.GetUnitCost → Table 50004.GetItem
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 27 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF ("No." <> Item."No.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1174` — `Item.GET("No.");`
+
+---
+
+### Table 50004.GetSKU
+
+- Depth: 5
+- Call path: Report 50310 → Codeunit 6620.CopySalesDocToProforma → Codeunit 6620.CopyProformaInvLine → Codeunit 6620.UpdateProformaInvLine → Table 50004.GetUnitCost → Table 50004.GetSKU
+- Object origin: CUSTOM
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5700 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF ((SKU."Location Code" = "Location Code") AND
+         (SKU."Item No." = "No.") AND
+         (SKU."Variant Code" = "Variant Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1195` — `EXIT(TRUE);`
+- **exit** — IF (SKU.GET("Location Code","No.","Variant Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1197` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table50004.txt:1199` — `EXIT(FALSE);`
 
 ---
 
@@ -1038,6 +1303,358 @@ IF condition: NOT ATOLink.AsmExistsForSalesLine(Rec)
     - Unresolved incoming values: Rec
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 6620.UpdateProformaInvLine
+
+IF condition: RecalculateLines AND NOT FromSalesLine."System-Created Entry"
+- Source: Codeunit6620.txt:5618
+- Table field references:
+  - FromSalesLine -> Table 37 (Sales Line).System-Created Entry [Field 101, Boolean]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: RecalculateLines, FromSalesLine."System-Created Entry"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')
+- Source: Codeunit6620.txt:5622
+- Table field references:
+  - FromSalesLine -> Table 37 (Sales Line).Type [Field 5, Option]
+  - FromSalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True
+    - Unresolved incoming values: FromSalesLine.Type, FromSalesLine."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account"
+- Source: Codeunit6620.txt:5623
+- Table field references:
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).Type [Field 5, Option]
+- Option member: Type::G/L Account - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True
+    - Unresolved incoming values: ToProformaInvLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GLAcc."No." <> FromSalesLine."No."
+- Source: Codeunit6620.txt:5625
+- Table field references:
+  - GLAcc -> Table 15 (G/L Account).No. [Field 1, Code20]
+  - FromSalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True
+    - Unresolved incoming values: GLAcc."No.", FromSalesLine."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CopyThisLine
+- Source: Codeunit6620.txt:5628
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True
+    - CopyThisLine := GLAcc."Direct Posting" (source line 5627)
+      - Upstream GLAcc."Direct Posting" has no tracked assignment on this path
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = False
+    - CopyThisLine := GLAcc."Direct Posting" (source line 5627)
+      - Upstream GLAcc."Direct Posting" has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])
+- Source: Codeunit6620.txt:5638
+- Table field references:
+  - FromSalesLine.Type IN: unresolved (field_not_found)
+  - FromSalesLine -> Table 37 (Sales Line).Type [Field 5, Option]
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
+- Option member: Type::Resource - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = True
+    - Unresolved incoming values: FromSalesLine.Type IN, FromSalesLine.Type
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = False -> IF (CopyThisLine) = True
+    - Unresolved incoming values: FromSalesLine.Type IN, FromSalesLine.Type
+  - Incoming path 3: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = False
+    - Unresolved incoming values: FromSalesLine.Type IN, FromSalesLine.Type
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSalesHeader."Prices Including VAT" <> ToProformaInvHeader."Prices Including VAT")
+- Source: Codeunit6620.txt:5639
+- Table field references:
+  - FromSalesHeader -> Table 36 (Sales Header).Currency Code [Field 32, Code10]
+  - ToProformaInvHeader -> Table 50003 (Proforma Inv. Header).Currency Code [Field 32, Code10]
+  - FromSalesHeader -> Table 36 (Sales Header).Prices Including VAT [Field 35, Boolean]
+  - ToProformaInvHeader -> Table 50003 (Proforma Inv. Header).Prices Including VAT [Field 35, Boolean]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True
+    - Unresolved incoming values: FromSalesHeader."Currency Code", ToProformaInvHeader."Currency Code", FromSalesHeader."Prices Including VAT", ToProformaInvHeader."Prices Including VAT"
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = False -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True
+    - Unresolved incoming values: FromSalesHeader."Currency Code", ToProformaInvHeader."Currency Code", FromSalesHeader."Prices Including VAT", ToProformaInvHeader."Prices Including VAT"
+  - Incoming path 3: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = True -> IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = False -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True
+    - Unresolved incoming values: FromSalesHeader."Currency Code", ToProformaInvHeader."Currency Code", FromSalesHeader."Prices Including VAT", ToProformaInvHeader."Prices Including VAT"
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ToProformaInvLine.Quantity <> 0
+- Source: Codeunit6620.txt:5648
+- Table field references:
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).Quantity [Field 15, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True
+    - Unresolved incoming values: ToProformaInvLine.Quantity
+  - Incoming path 2: IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = False -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True
+    - Unresolved incoming values: ToProformaInvLine.Quantity
+  - Incoming path 3: IF ((FromSalesLine.Type <> 0) AND (FromSalesLine."No." <> '')) = True -> IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = False -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True
+    - Unresolved incoming values: ToProformaInvLine.Quantity
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (ToProformaInvLine."Document Type" = ToProformaInvLine."Document Type"::Order) AND              (FromSalesLine."Purchasing Code" <> '')
+- Source: Codeunit6620.txt:5652
+- Table field references:
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).Document Type [Field 1, Option]
+  - FromSalesLine -> Table 37 (Sales Line).Purchasing Code [Field 5711, Code10]
+- Option member: Document Type::Order - resolved; allowed values: Order, Invoice, Credit Memo, Blanket Order, Return Order
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True -> IF (ToProformaInvLine.Quantity <> 0) = True
+    - Unresolved incoming values: ToProformaInvLine."Document Type", FromSalesLine."Purchasing Code"
+  - Incoming path 2: IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = False -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True -> IF (ToProformaInvLine.Quantity <> 0) = True
+    - Unresolved incoming values: ToProformaInvLine."Document Type", FromSalesLine."Purchasing Code"
+  - Incoming path 3: IF (ToProformaInvLine.Type = ToProformaInvLine.Type::"G/L Account") = True -> IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = False -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True -> IF (ToProformaInvLine.Quantity <> 0) = True
+    - Unresolved incoming values: ToProformaInvLine."Document Type", FromSalesLine."Purchasing Code"
+  - 22 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (FromSalesLine.Type = FromSalesLine.Type::" ") AND (FromSalesLine."No." <> '')
+- Source: Codeunit6620.txt:5657
+- Table field references:
+  - FromSalesLine -> Table 37 (Sales Line).Type [Field 5, Option]
+  - FromSalesLine -> Table 37 (Sales Line).No. [Field 6, Code20]
+- Option member: Type:: - unverified; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True -> IF (ToProformaInvLine.Quantity <> 0) = True -> IF ((ToProformaInvLine."Document Type" = ToProformaInvLine."Document Type"::Order) AND              (Fr…) = True
+    - Unresolved incoming values: FromSalesLine.Type, FromSalesLine."No."
+  - Incoming path 2: IF (GLAcc."No." <> FromSalesLine."No.") = False -> IF (CopyThisLine) = True -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True -> IF (ToProformaInvLine.Quantity <> 0) = True -> IF ((ToProformaInvLine."Document Type" = ToProformaInvLine."Document Type"::Order) AND              (Fr…) = True
+    - Unresolved incoming values: FromSalesLine.Type, FromSalesLine."No."
+  - Incoming path 3: IF (GLAcc."No." <> FromSalesLine."No.") = True -> IF (CopyThisLine) = False -> IF (NOT (FromSalesLine.Type IN [FromSalesLine.Type::Item,FromSalesLine.Type::Resource])) = True -> IF ((FromSalesHeader."Currency Code" <> ToProformaInvHeader."Currency Code") OR                (FromSal…) = True -> IF (ToProformaInvLine.Quantity <> 0) = True -> IF ((ToProformaInvLine."Document Type" = ToProformaInvLine."Document Type"::Order) AND              (Fr…) = True
+    - Unresolved incoming values: FromSalesLine.Type, FromSalesLine."No."
+  - 48 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order
+- Source: Codeunit6620.txt:5661
+- Table field references:
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).Document Type [Field 1, Option]
+- Option member: Document Type::Order - resolved; allowed values: Order, Invoice, Credit Memo, Blanket Order, Return Order
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False
+    - Unresolved incoming values: ToProformaInvLine."Document Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)
+- Source: Codeunit6620.txt:5665
+- Table field references:
+  - FromSalesLine -> Table 37 (Sales Line).Appl.-from Item Entry [Field 5811, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True
+    - Unresolved incoming values: RecalculateAmount, FromSalesLine."Appl.-from Item Entry"
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = False
+    - Unresolved incoming values: RecalculateAmount, FromSalesLine."Appl.-from Item Entry"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')
+- Source: Codeunit6620.txt:5666
+- Table field references:
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).Type [Field 5, Option]
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).No. [Field 6, Code20]
+- Option member: Type:: - unverified; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True
+    - Unresolved incoming values: ToProformaInvLine.Type, ToProformaInvLine."No."
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = False -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True
+    - Unresolved incoming values: ToProformaInvLine.Type, ToProformaInvLine."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: VATPostingSetup.GET(ToProformaInvLine."VAT Bus. Posting Group",ToProformaInvLine."VAT Prod. Posting Group")
+- Source: Codeunit6620.txt:5673
+- Table field references:
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).VAT Bus. Posting Group [Field 89, Code10]
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).VAT Prod. Posting Group [Field 90, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = True
+    - Unresolved incoming values: ToProformaInvLine."VAT Bus. Posting Group", ToProformaInvLine."VAT Prod. Posting Group"
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = False -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = True
+    - Unresolved incoming values: ToProformaInvLine."VAT Bus. Posting Group", ToProformaInvLine."VAT Prod. Posting Group"
+  - Incoming path 3: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = False
+    - Unresolved incoming values: ToProformaInvLine."VAT Bus. Posting Group", ToProformaInvLine."VAT Prod. Posting Group"
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (ToProformaInvLine.Type = ToProformaInvLine.Type::Item) AND (ToProformaInvLine."No." <> '')
+- Source: Codeunit6620.txt:5677
+- Table field references:
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).Type [Field 5, Option]
+  - ToProformaInvLine -> Table 50004 (Proforma Inv. Line).No. [Field 6, Code20]
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = True -> IF (VATPostingSetup.GET(ToProformaInvLine."VAT Bus. Posting Group",ToProformaInvLine."VAT Prod. Posting…) = True
+    - Unresolved incoming values: ToProformaInvLine.Type, ToProformaInvLine."No."
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = False -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = True -> IF (VATPostingSetup.GET(ToProformaInvLine."VAT Bus. Posting Group",ToProformaInvLine."VAT Prod. Posting…) = True
+    - Unresolved incoming values: ToProformaInvLine.Type, ToProformaInvLine."No."
+  - Incoming path 3: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = False -> IF (VATPostingSetup.GET(ToProformaInvLine."VAT Bus. Posting Group",ToProformaInvLine."VAT Prod. Posting…) = True
+    - Unresolved incoming values: ToProformaInvLine.Type, ToProformaInvLine."No."
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (Item."Costing Method" = Item."Costing Method"::Standard)
+- Source: Codeunit6620.txt:5679
+- Table field references:
+  - Item -> Table 27 (Item).Costing Method [Field 21, Option]
+- Option member: Costing Method::Standard - resolved; allowed values: FIFO, LIFO, Specific, Average, Standard
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = True -> IF (VATPostingSetup.GET(ToProformaInvLine."VAT Bus. Posting Group",ToProformaInvLine."VAT Prod. Posting…) = True -> IF ((ToProformaInvLine.Type = ToProformaInvLine.Type::Item) AND (ToProformaInvLine."No." <> '')) = True
+    - Unresolved incoming values: Item."Costing Method"
+  - Incoming path 2: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = False -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = True -> IF (VATPostingSetup.GET(ToProformaInvLine."VAT Bus. Posting Group",ToProformaInvLine."VAT Prod. Posting…) = True -> IF ((ToProformaInvLine.Type = ToProformaInvLine.Type::Item) AND (ToProformaInvLine."No." <> '')) = True
+    - Unresolved incoming values: Item."Costing Method"
+  - Incoming path 3: IF (RecalculateLines AND NOT FromSalesLine."System-Created Entry") = False -> IF (ToProformaInvLine."Document Type" <> ToProformaInvLine."Document Type"::Order) = True -> IF (RecalculateAmount AND (FromSalesLine."Appl.-from Item Entry" = 0)) = True -> IF ((ToProformaInvLine.Type <> ToProformaInvLine.Type::" ") AND (ToProformaInvLine."No." <> '')) = False -> IF (VATPostingSetup.GET(ToProformaInvLine."VAT Bus. Posting Group",ToProformaInvLine."VAT Prod. Posting…) = True -> IF ((ToProformaInvLine.Type = ToProformaInvLine.Type::Item) AND (ToProformaInvLine."No." <> '')) = True
+    - Unresolved incoming values: Item."Costing Method"
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 18.CustBlockedErrorMessage
+
+IF condition: Transaction
+- Source: Table18.txt:1485
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Transaction
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 50004.SetProformaInvHeader
+
+IF condition: ProformaInvHeader."Currency Code" = ''
+- Source: Table50004.txt:1103
+- Table field references:
+  - ProformaInvHeader -> Table 50003 (Proforma Inv. Header).Currency Code [Field 32, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ProformaInvHeader."Currency Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6620.GetItem
+
+IF condition: ItemNo <> Item."No."
+- Source: Codeunit6620.txt:3900
+- Table field references:
+  - Item -> Table 27 (Item).No. [Field 1, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ItemNo, Item."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Item.GET(ItemNo)
+- Source: Codeunit6620.txt:3901
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemNo <> Item."No.") = True
+    - Unresolved incoming values: ItemNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6620.SetDefaultValuesToProformaInvLine
+
+IF condition: "Document Type" = "Document Type"::"Blanket Order"
+- Source: Codeunit6620.txt:5735
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Document Type" IN            ["Document Type"::"Return Order","Document Type"::"Credit Memo"]
+- Source: Codeunit6620.txt:5740
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Document Type" = "Document Type"::"Blanket Order") = True
+  - Incoming path 2: IF ("Document Type" = "Document Type"::"Blanket Order") = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT CreateToHeader AND RecalculateLines
+- Source: Codeunit6620.txt:5747
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Document Type" = "Document Type"::"Blanket Order") = True -> IF ("Document Type" IN            ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) = True
+    - Unresolved incoming values: CreateToHeader, RecalculateLines
+  - Incoming path 2: IF ("Document Type" = "Document Type"::"Blanket Order") = False -> IF ("Document Type" IN            ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) = True
+    - Unresolved incoming values: CreateToHeader, RecalculateLines
+  - Incoming path 3: IF ("Document Type" = "Document Type"::"Blanket Order") = True -> IF ("Document Type" IN            ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) = False
+    - Unresolved incoming values: CreateToHeader, RecalculateLines
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 4.InitRoundingPrecision
+
+IF condition: GLSetup."Amount Rounding Precision" <> 0
+- Source: Table4.txt:325
+- Table field references:
+  - GLSetup -> Table 98 (General Ledger Setup).Amount Rounding Precision [Field 73, Decimal]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GLSetup."Amount Rounding Precision"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GLSetup."Unit-Amount Rounding Precision" <> 0
+- Source: Table4.txt:329
+- Table field references:
+  - GLSetup -> Table 98 (General Ledger Setup).Unit-Amount Rounding Precision [Field 74, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLSetup."Amount Rounding Precision" <> 0) = True
+    - Unresolved incoming values: GLSetup."Unit-Amount Rounding Precision"
+  - Incoming path 2: IF (GLSetup."Amount Rounding Precision" <> 0) = False
+    - Unresolved incoming values: GLSetup."Unit-Amount Rounding Precision"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 50004.GetUnitCost
+
+IF condition: GetSKU
+- Source: Table50004.txt:1183
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GetSKU
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5402.GetQtyPerUnitOfMeasure
+
+IF condition: UnitOfMeasureCode IN [Item."Base Unit of Measure",'']
+- Source: Codeunit5402.txt:25
+- Table field references:
+  - Item -> Table 27 (Item).Base Unit of Measure [Field 8, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: UnitOfMeasureCode, Item."Base Unit of Measure"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (Item."No." <> ItemUnitOfMeasure."Item No.") OR          (UnitOfMeasureCode <> ItemUnitOfMeasure.Code)
+- Source: Codeunit5402.txt:27
+- Table field references:
+  - Item -> Table 27 (Item).No. [Field 1, Code20]
+  - ItemUnitOfMeasure -> Table 5404 (Item Unit of Measure).Item No. [Field 1, Code20]
+  - ItemUnitOfMeasure -> Table 5404 (Item Unit of Measure).Code [Field 2, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (UnitOfMeasureCode IN [Item."Base Unit of Measure",'']) = True
+    - Unresolved incoming values: Item."No.", ItemUnitOfMeasure."Item No.", UnitOfMeasureCode, ItemUnitOfMeasure.Code
+  - Incoming path 2: IF (UnitOfMeasureCode IN [Item."Base Unit of Measure",'']) = False
+    - Unresolved incoming values: Item."No.", ItemUnitOfMeasure."Item No.", UnitOfMeasureCode, ItemUnitOfMeasure.Code
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 50004.GetItem
+
+IF condition: "No." <> Item."No."
+- Source: Table50004.txt:1173
+- Table field references:
+  - Item -> Table 27 (Item).No. [Field 1, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 50004.GetSKU
+
+IF condition: (SKU."Location Code" = "Location Code") AND          (SKU."Item No." = "No.") AND          (SKU."Variant Code" = "Variant Code")
+- Source: Table50004.txt:1191
+- Table field references:
+  - SKU -> Table 5700 (Stockkeeping Unit).Location Code [Field 3, Code10]
+  - SKU -> Table 5700 (Stockkeeping Unit).Item No. [Field 1, Code20]
+  - SKU -> Table 5700 (Stockkeeping Unit).Variant Code [Field 2, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SKU."Location Code", SKU."Item No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SKU.GET("Location Code","No.","Variant Code")
+- Source: Table50004.txt:1196
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((SKU."Location Code" = "Location Code") AND          (SKU."Item No." = "No.") AND          (SKU."Va…) = True
+  - Incoming path 2: IF ((SKU."Location Code" = "Location Code") AND          (SKU."Item No." = "No.") AND          (SKU."Va…) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -1047,7 +1664,7 @@ This section connects source predicates to declared Table fields and visible pri
 |---|---|---:|---:|
 | Table 1003 — Job Planning Line | READ | 6 | 0 |
 | Table 110 — Sales Shipment Header | READ | 2 | 0 |
-| Table 111 — Sales Shipment Line | READ | 10 | 0 |
+| Table 111 — Sales Shipment Line | READ | 11 | 1 |
 | Table 112 — Sales Invoice Header | READ | 3 | 0 |
 | Table 113 — Sales Invoice Line | READ | 9 | 0 |
 | Table 114 — Sales Cr.Memo Header | READ | 3 | 0 |
@@ -1058,57 +1675,61 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 123 — Purch. Inv. Line | READ | 3 | 0 |
 | Table 124 — Purch. Cr. Memo Hdr. | READ | 2 | 0 |
 | Table 125 — Purch. Cr. Memo Line | READ | 3 | 0 |
-| Table 14 — Location | READ | 7 | 0 |
-| Table 15 — G/L Account | READ | 6 | 1 |
-| Table 156 — Resource | READ | 3 | 0 |
+| Table 14 — Location | READ | 9 | 1 |
+| Table 15 — G/L Account | READ | 9 | 1 |
+| Table 156 — Resource | READ | 5 | 1 |
 | Table 167 — Job | READ | 2 | 0 |
 | Table 172 — Standard Customer Sales Code | READ | 1 | 0 |
 | Table 18 — Customer | READ | 42 | 1 |
 | Table 200 — Work Type | READ | 1 | 0 |
 | Table 204 — Unit of Measure | READ | 1 | 0 |
-| Table 205 — Resource Unit of Measure | READ | 1 | 0 |
-| Table 21 — Cust. Ledger Entry | READ | 25 | 0 |
+| Table 205 — Resource Unit of Measure | READ | 2 | 0 |
+| Table 21 — Cust. Ledger Entry | READ | 28 | 0 |
 | Table 222 — Ship-to Address | READ | 1 | 0 |
 | Table 225 — Post Code | READ | 3 | 1 |
 | Table 23 — Vendor | READ | 3 | 0 |
 | Table 242 — Source Code Setup | READ | 1 | 0 |
-| Table 25 — Vendor Ledger Entry | READ | 16 | 0 |
+| Table 25 — Vendor Ledger Entry | READ | 19 | 0 |
 | Table 252 — General Posting Setup | READ | 1 | 0 |
-| Table 27 — Item | READ | 9 | 1 |
+| Table 27 — Item | READ | 13 | 1 |
 | Table 287 — Customer Bank Account | READ | 4 | 0 |
 | Table 289 — Payment Method | READ | 1 | 0 |
-| Table 290 — VAT Amount Line | READ | 3 | 0 |
+| Table 290 — VAT Amount Line | READ | 4 | 1 |
 | Table 3 — Payment Terms | READ | 2 | 0 |
-| Table 30 — Item Translation | READ | 1 | 0 |
-| Table 311 — Sales & Receivables Setup | READ | 7 | 1 |
+| Table 30 — Item Translation | READ | 2 | 1 |
+| Table 311 — Sales & Receivables Setup | READ | 11 | 1 |
 | Table 312 — Purchases & Payables Setup | READ | 1 | 0 |
 | Table 313 — Inventory Setup | READ | 2 | 0 |
-| Table 32 — Item Ledger Entry | READ | 45 | 1 |
-| Table 325 — VAT Posting Setup | READ | 5 | 1 |
-| Table 337 — Reservation Entry | READ | 31 | 0 |
+| Table 32 — Item Ledger Entry | READ | 47 | 1 |
+| Table 325 — VAT Posting Setup | READ | 9 | 1 |
+| Table 330 — Currency Exchange Rate | READ | 1 | 0 |
+| Table 336 — Tracking Specification | READ | 2 | 0 |
+| Table 337 — Reservation Entry | READ | 35 | 0 |
 | Table 339 — Item Application Entry | READ | 4 | 0 |
 | Table 349 — Dimension Value | READ | 1 | 1 |
-| Table 36 — Sales Header | READ | 27 | 1 |
-| Table 37 — Sales Line | READ | 108 | 1 |
+| Table 36 — Sales Header | READ | 29 | 1 |
+| Table 37 — Sales Line | READ | 113 | 1 |
 | Table 38 — Purchase Header | READ | 1 | 0 |
 | Table 39 — Purchase Line | READ | 30 | 0 |
-| Table 4 — Currency | READ | 6 | 0 |
+| Table 4 — Currency | READ | 10 | 1 |
 | Table 410 — IC G/L Account | READ | 1 | 0 |
 | Table 413 — IC Partner | READ | 4 | 0 |
-| Table 44 — Sales Comment Line | READ | 7 | 0 |
+| Table 44 — Sales Comment Line | READ | 11 | 1 |
 | Table 459 — Sales Prepayment % | READ | 3 | 0 |
 | Table 50 — Accounting Period | READ | 2 | 0 |
-| Table 50004 — Proforma Inv. Line | READ | 6 | 1 |
+| Table 50003 — Proforma Inv. Header | READ | 9 | 1 |
+| Table 50004 — Proforma Inv. Line | READ | 17 | 1 |
 | Table 5050 — Contact | READ | 6 | 0 |
 | Table 5054 — Contact Business Relation | READ | 16 | 0 |
 | Table 5079 — Marketing Setup | READ | 1 | 0 |
 | Table 5105 — Customer Template | READ | 1 | 0 |
 | Table 5402 — Unit of Measure Translation | READ | 3 | 0 |
-| Table 5600 — Fixed Asset | READ | 1 | 0 |
-| Table 5603 — FA Setup | READ | 1 | 0 |
-| Table 5606 — FA Posting Group | READ | 1 | 0 |
-| Table 5612 — FA Depreciation Book | READ | 2 | 0 |
-| Table 5700 — Stockkeeping Unit | READ | 1 | 0 |
+| Table 5404 — Item Unit of Measure | READ | 2 | 0 |
+| Table 5600 — Fixed Asset | READ | 2 | 1 |
+| Table 5603 — FA Setup | READ | 2 | 1 |
+| Table 5606 — FA Posting Group | READ | 2 | 1 |
+| Table 5612 — FA Depreciation Book | READ | 4 | 1 |
+| Table 5700 — Stockkeeping Unit | READ | 2 | 1 |
 | Table 5717 — Item Cross Reference | READ | 15 | 0 |
 | Table 5721 — Purchasing | READ | 1 | 0 |
 | Table 5722 — Item Category | READ | 1 | 0 |
@@ -1116,10 +1737,11 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5741 — Transfer Line | READ | 7 | 1 |
 | Table 5746 — Transfer Receipt Header | READ | 1 | 1 |
 | Table 5747 — Transfer Receipt Line | READ | 7 | 1 |
+| Table 5767 — Warehouse Activity Line | READ | 8 | 0 |
 | Table 5769 — Warehouse Setup | READ | 1 | 0 |
 | Table 5790 — Shipping Agent Services | READ | 3 | 0 |
-| Table 5800 — Item Charge | READ | 1 | 0 |
-| Table 5802 — Value Entry | READ | 8 | 0 |
+| Table 5800 — Item Charge | READ | 2 | 1 |
+| Table 5802 — Value Entry | READ | 13 | 1 |
 | Table 5805 — Item Charge Assignment (Purch) | READ | 6 | 0 |
 | Table 5809 — Item Charge Assignment (Sales) | READ | 37 | 0 |
 | Table 5900 — Service Header | READ | 5 | 0 |
@@ -1127,12 +1749,13 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5940 — Service Item | READ | 3 | 0 |
 | Table 5964 — Service Contract Line | READ | 12 | 0 |
 | Table 5965 — Service Contract Header | READ | 8 | 0 |
+| Table 6502 — Item Tracking Code | READ | 1 | 0 |
 | Table 6635 — Return Reason | READ | 1 | 0 |
 | Table 6650 — Return Shipment Header | READ | 2 | 0 |
 | Table 6651 — Return Shipment Line | READ | 2 | 0 |
 | Table 6660 — Return Receipt Header | READ | 2 | 0 |
 | Table 6661 — Return Receipt Line | READ | 8 | 0 |
-| Table 7 — Standard Text | READ | 1 | 0 |
+| Table 7 — Standard Text | READ | 2 | 1 |
 | Table 7002 — Sales Price | READ | 2 | 0 |
 | Table 7004 — Sales Line Discount | READ | 2 | 0 |
 | Table 7030 — Campaign Target Group | READ | 4 | 0 |
@@ -1140,42 +1763,47 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 800 — Online Map Setup | READ | 1 | 0 |
 | Table 827 — DO Payment Credit Card | READ | 1 | 0 |
 | Table 871 — Social Listening Search Topic | READ | 1 | 0 |
-| Table 900 — Assembly Header | READ | 3 | 0 |
-| Table 901 — Assembly Line | READ | 8 | 0 |
-| Table 911 — Posted Assembly Line | READ | 3 | 0 |
+| Table 90 — BOM Component | READ | 4 | 0 |
+| Table 900 — Assembly Header | READ | 7 | 0 |
+| Table 901 — Assembly Line | READ | 34 | 0 |
+| Table 906 — Assembly Comment Line | READ | 4 | 0 |
+| Table 911 — Posted Assembly Line | READ | 7 | 0 |
 | Table 914 — Posted Assemble-to-Order Link | READ | 1 | 0 |
 | Table 92 — Customer Posting Group | READ | 4 | 1 |
 | Table 93 — Vendor Posting Group | READ | 1 | 0 |
 | Table 97 — Comment Line | READ | 9 | 0 |
-| Table 98 — General Ledger Setup | READ | 2 | 0 |
+| Table 98 — General Ledger Setup | READ | 3 | 0 |
 | Table 13 — Salesperson/Purchaser | REF | 2 | 0 |
 | Table 167 — Job | REF | 3 | 0 |
 | Table 18 — Customer | REF | 7 | 0 |
 | Table 23 — Vendor | REF | 1 | 0 |
-| Table 37 — Sales Line | REF | 5 | 0 |
+| Table 37 — Sales Line | REF | 9 | 0 |
+| Table 50004 — Proforma Inv. Line | REF | 2 | 1 |
 | Table 5071 — Campaign | REF | 2 | 0 |
 | Table 5105 — Customer Template | REF | 1 | 0 |
 | Table 5714 — Responsibility Center | REF | 5 | 0 |
+| Table 900 — Assembly Header | REF | 1 | 0 |
 | Table 10 — Shipment Method | RELATION | 1 | 0 |
-| Table 1001 — Job Task | RELATION | 1 | 0 |
-| Table 14 — Location | RELATION | 8 | 0 |
-| Table 15 — G/L Account | RELATION | 2 | 0 |
-| Table 156 — Resource | RELATION | 4 | 0 |
-| Table 167 — Job | RELATION | 5 | 1 |
-| Table 18 — Customer | RELATION | 7 | 0 |
-| Table 200 — Work Type | RELATION | 1 | 0 |
+| Table 1001 — Job Task | RELATION | 2 | 1 |
+| Table 14 — Location | RELATION | 11 | 1 |
+| Table 15 — G/L Account | RELATION | 14 | 1 |
+| Table 156 — Resource | RELATION | 6 | 1 |
+| Table 167 — Job | RELATION | 8 | 1 |
+| Table 18 — Customer | RELATION | 10 | 1 |
+| Table 200 — Work Type | RELATION | 2 | 1 |
 | Table 204 — Unit of Measure | RELATION | 1 | 0 |
 | Table 205 — Resource Unit of Measure | RELATION | 1 | 0 |
 | Table 222 — Ship-to Address | RELATION | 1 | 0 |
 | Table 225 — Post Code | RELATION | 5 | 0 |
-| Table 250 — Gen. Business Posting Group | RELATION | 2 | 0 |
-| Table 251 — Gen. Product Posting Group | RELATION | 1 | 0 |
-| Table 258 — Transaction Type | RELATION | 1 | 0 |
-| Table 259 — Transport Method | RELATION | 1 | 0 |
-| Table 27 — Item | RELATION | 20 | 0 |
-| Table 282 — Entry/Exit Point | RELATION | 1 | 0 |
-| Table 284 — Area | RELATION | 1 | 0 |
-| Table 285 — Transaction Specification | RELATION | 1 | 0 |
+| Table 23 — Vendor | RELATION | 1 | 0 |
+| Table 250 — Gen. Business Posting Group | RELATION | 3 | 1 |
+| Table 251 — Gen. Product Posting Group | RELATION | 2 | 1 |
+| Table 258 — Transaction Type | RELATION | 2 | 1 |
+| Table 259 — Transport Method | RELATION | 2 | 1 |
+| Table 27 — Item | RELATION | 31 | 1 |
+| Table 282 — Entry/Exit Point | RELATION | 2 | 1 |
+| Table 284 — Area | RELATION | 2 | 1 |
+| Table 285 — Transaction Specification | RELATION | 2 | 1 |
 | Table 286 — Territory | RELATION | 1 | 0 |
 | Table 287 — Customer Bank Account | RELATION | 1 | 0 |
 | Table 289 — Payment Method | RELATION | 1 | 0 |
@@ -1183,48 +1811,51 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 292 — Reminder Terms | RELATION | 1 | 0 |
 | Table 3 — Payment Terms | RELATION | 2 | 0 |
 | Table 308 — No. Series | RELATION | 1 | 0 |
-| Table 318 — Tax Area | RELATION | 3 | 0 |
-| Table 321 — Tax Group | RELATION | 2 | 0 |
-| Table 323 — VAT Business Posting Group | RELATION | 2 | 0 |
-| Table 324 — VAT Product Posting Group | RELATION | 1 | 0 |
-| Table 340 — Customer Discount Group | RELATION | 2 | 0 |
-| Table 348 — Dimension | RELATION | 7 | 0 |
-| Table 349 — Dimension Value | RELATION | 7 | 0 |
-| Table 36 — Sales Header | RELATION | 2 | 0 |
-| Table 37 — Sales Line | RELATION | 2 | 0 |
+| Table 318 — Tax Area | RELATION | 4 | 1 |
+| Table 321 — Tax Group | RELATION | 3 | 1 |
+| Table 323 — VAT Business Posting Group | RELATION | 3 | 1 |
+| Table 324 — VAT Product Posting Group | RELATION | 2 | 1 |
+| Table 340 — Customer Discount Group | RELATION | 3 | 1 |
+| Table 348 — Dimension | RELATION | 12 | 1 |
+| Table 349 — Dimension Value | RELATION | 12 | 1 |
+| Table 36 — Sales Header | RELATION | 3 | 1 |
+| Table 37 — Sales Line | RELATION | 4 | 1 |
 | Table 38 — Purchase Header | RELATION | 2 | 0 |
 | Table 39 — Purchase Line | RELATION | 2 | 0 |
-| Table 4 — Currency | RELATION | 3 | 0 |
-| Table 413 — IC Partner | RELATION | 2 | 0 |
-| Table 480 — Dimension Set Entry | RELATION | 1 | 0 |
+| Table 4 — Currency | RELATION | 4 | 1 |
+| Table 413 — IC Partner | RELATION | 3 | 1 |
+| Table 480 — Dimension Set Entry | RELATION | 2 | 1 |
 | Table 5 — Finance Charge Terms | RELATION | 1 | 0 |
+| Table 50003 — Proforma Inv. Header | RELATION | 1 | 1 |
+| Table 50044 — Bayangan Sales Invoice Line | RELATION | 1 | 1 |
 | Table 5050 — Contact | RELATION | 1 | 0 |
-| Table 5401 — Item Variant | RELATION | 2 | 0 |
-| Table 5404 — Item Unit of Measure | RELATION | 2 | 0 |
-| Table 560 — VAT Clause | RELATION | 1 | 0 |
-| Table 5600 — Fixed Asset | RELATION | 1 | 0 |
-| Table 5606 — FA Posting Group | RELATION | 1 | 0 |
-| Table 5611 — Depreciation Book | RELATION | 2 | 0 |
-| Table 5714 — Responsibility Center | RELATION | 2 | 0 |
-| Table 5721 — Purchasing | RELATION | 1 | 0 |
-| Table 5722 — Item Category | RELATION | 1 | 0 |
-| Table 5723 — Product Group | RELATION | 2 | 0 |
+| Table 5401 — Item Variant | RELATION | 3 | 1 |
+| Table 5404 — Item Unit of Measure | RELATION | 3 | 1 |
+| Table 560 — VAT Clause | RELATION | 2 | 1 |
+| Table 5600 — Fixed Asset | RELATION | 2 | 1 |
+| Table 5606 — FA Posting Group | RELATION | 2 | 1 |
+| Table 5611 — Depreciation Book | RELATION | 4 | 1 |
+| Table 5714 — Responsibility Center | RELATION | 3 | 1 |
+| Table 5721 — Purchasing | RELATION | 2 | 1 |
+| Table 5722 — Item Category | RELATION | 2 | 1 |
+| Table 5723 — Product Group | RELATION | 3 | 1 |
 | Table 5790 — Shipping Agent Services | RELATION | 2 | 0 |
-| Table 5800 — Item Charge | RELATION | 1 | 0 |
+| Table 5800 — Item Charge | RELATION | 2 | 1 |
 | Table 5957 — Service Zone | RELATION | 1 | 0 |
-| Table 6 — Customer Price Group | RELATION | 2 | 0 |
-| Table 6635 — Return Reason | RELATION | 1 | 0 |
-| Table 7 — Standard Text | RELATION | 1 | 0 |
+| Table 6 — Customer Price Group | RELATION | 3 | 1 |
+| Table 6635 — Return Reason | RELATION | 2 | 1 |
+| Table 7 — Standard Text | RELATION | 2 | 1 |
 | Table 7302 — Bin Content | RELATION | 2 | 0 |
-| Table 7354 — Bin | RELATION | 1 | 0 |
+| Table 7354 — Bin | RELATION | 2 | 1 |
 | Table 7600 — Base Calendar | RELATION | 1 | 0 |
 | Table 8 — Language | RELATION | 1 | 0 |
+| Table 900 — Assembly Header | RELATION | 1 | 0 |
 | Table 92 — Customer Posting Group | RELATION | 1 | 0 |
-| Table 94 — Inventory Posting Group | RELATION | 1 | 0 |
+| Table 94 — Inventory Posting Group | RELATION | 2 | 1 |
 | Table 1003 — Job Planning Line | VAR | 2 | 0 |
 | Table 1022 — Job Planning Line Invoice | VAR | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 4 | 0 |
-| Table 111 — Sales Shipment Line | VAR | 8 | 0 |
+| Table 111 — Sales Shipment Line | VAR | 9 | 1 |
 | Table 112 — Sales Invoice Header | VAR | 4 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 4 | 0 |
 | Table 114 — Sales Cr.Memo Header | VAR | 4 | 0 |
@@ -1236,65 +1867,68 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 1230 — SEPA Direct Debit Mandate | VAR | 1 | 0 |
 | Table 124 — Purch. Cr. Memo Hdr. | VAR | 3 | 0 |
 | Table 125 — Purch. Cr. Memo Line | VAR | 2 | 0 |
-| Table 14 — Location | VAR | 5 | 0 |
-| Table 15 — G/L Account | VAR | 6 | 0 |
-| Table 156 — Resource | VAR | 2 | 0 |
+| Table 14 — Location | VAR | 8 | 1 |
+| Table 15 — G/L Account | VAR | 9 | 1 |
+| Table 156 — Resource | VAR | 5 | 1 |
 | Table 167 — Job | VAR | 2 | 0 |
 | Table 172 — Standard Customer Sales Code | VAR | 1 | 0 |
 | Table 18 — Customer | VAR | 16 | 0 |
 | Table 200 — Work Type | VAR | 1 | 0 |
-| Table 202 — Resource Cost | VAR | 1 | 0 |
+| Table 202 — Resource Cost | VAR | 2 | 1 |
 | Table 204 — Unit of Measure | VAR | 1 | 0 |
-| Table 205 — Resource Unit of Measure | VAR | 1 | 0 |
-| Table 21 — Cust. Ledger Entry | VAR | 4 | 0 |
+| Table 205 — Resource Unit of Measure | VAR | 2 | 0 |
+| Table 21 — Cust. Ledger Entry | VAR | 5 | 0 |
 | Table 222 — Ship-to Address | VAR | 1 | 0 |
 | Table 225 — Post Code | VAR | 1 | 0 |
 | Table 23 — Vendor | VAR | 2 | 0 |
 | Table 242 — Source Code Setup | VAR | 1 | 0 |
-| Table 25 — Vendor Ledger Entry | VAR | 2 | 0 |
+| Table 25 — Vendor Ledger Entry | VAR | 3 | 0 |
 | Table 250 — Gen. Business Posting Group | VAR | 2 | 0 |
 | Table 251 — Gen. Product Posting Group | VAR | 1 | 0 |
 | Table 252 — General Posting Setup | VAR | 1 | 0 |
-| Table 27 — Item | VAR | 9 | 0 |
+| Table 27 — Item | VAR | 14 | 1 |
 | Table 287 — Customer Bank Account | VAR | 2 | 0 |
 | Table 289 — Payment Method | VAR | 1 | 0 |
-| Table 290 — VAT Amount Line | VAR | 3 | 0 |
+| Table 290 — VAT Amount Line | VAR | 5 | 1 |
 | Table 3 — Payment Terms | VAR | 3 | 0 |
-| Table 30 — Item Translation | VAR | 1 | 0 |
-| Table 311 — Sales & Receivables Setup | VAR | 6 | 1 |
+| Table 30 — Item Translation | VAR | 2 | 1 |
+| Table 311 — Sales & Receivables Setup | VAR | 10 | 1 |
 | Table 312 — Purchases & Payables Setup | VAR | 1 | 0 |
 | Table 313 — Inventory Setup | VAR | 1 | 0 |
-| Table 32 — Item Ledger Entry | VAR | 29 | 0 |
-| Table 325 — VAT Posting Setup | VAR | 4 | 0 |
-| Table 330 — Currency Exchange Rate | VAR | 3 | 0 |
-| Table 336 — Tracking Specification | VAR | 2 | 0 |
-| Table 337 — Reservation Entry | VAR | 2 | 0 |
+| Table 32 — Item Ledger Entry | VAR | 31 | 1 |
+| Table 325 — VAT Posting Setup | VAR | 5 | 1 |
+| Table 330 — Currency Exchange Rate | VAR | 4 | 0 |
+| Table 336 — Tracking Specification | VAR | 6 | 0 |
+| Table 337 — Reservation Entry | VAR | 7 | 0 |
 | Table 339 — Item Application Entry | VAR | 3 | 0 |
 | Table 349 — Dimension Value | VAR | 1 | 1 |
-| Table 36 — Sales Header | VAR | 71 | 1 |
-| Table 37 — Sales Line | VAR | 84 | 0 |
+| Table 36 — Sales Header | VAR | 75 | 1 |
+| Table 37 — Sales Line | VAR | 115 | 0 |
 | Table 38 — Purchase Header | VAR | 43 | 0 |
 | Table 381 — VAT Registration No. Format | VAR | 1 | 0 |
+| Table 383 — Detailed CV Ledg. Entry Buffer | VAR | 1 | 0 |
 | Table 39 — Purchase Line | VAR | 46 | 0 |
-| Table 4 — Currency | VAR | 7 | 0 |
+| Table 4 — Currency | VAR | 10 | 1 |
 | Table 410 — IC G/L Account | VAR | 2 | 0 |
 | Table 413 — IC Partner | VAR | 2 | 0 |
-| Table 44 — Sales Comment Line | VAR | 2 | 0 |
+| Table 44 — Sales Comment Line | VAR | 4 | 1 |
 | Table 459 — Sales Prepayment % | VAR | 1 | 0 |
 | Table 480 — Dimension Set Entry | VAR | 2 | 1 |
 | Table 50 — Accounting Period | VAR | 2 | 0 |
-| Table 50003 — Proforma Inv. Header | VAR | 9 | 1 |
-| Table 50004 — Proforma Inv. Line | VAR | 4 | 1 |
+| Table 50003 — Proforma Inv. Header | VAR | 17 | 1 |
+| Table 50004 — Proforma Inv. Line | VAR | 9 | 1 |
+| Table 50043 — Bayangan Sales Invoice Header | VAR | 1 | 1 |
 | Table 5050 — Contact | VAR | 3 | 0 |
 | Table 5054 — Contact Business Relation | VAR | 4 | 0 |
 | Table 5079 — Marketing Setup | VAR | 1 | 0 |
 | Table 5105 — Customer Template | VAR | 1 | 0 |
 | Table 5402 — Unit of Measure Translation | VAR | 1 | 0 |
-| Table 5600 — Fixed Asset | VAR | 1 | 0 |
-| Table 5603 — FA Setup | VAR | 1 | 0 |
-| Table 5606 — FA Posting Group | VAR | 1 | 0 |
-| Table 5612 — FA Depreciation Book | VAR | 1 | 0 |
-| Table 5700 — Stockkeeping Unit | VAR | 1 | 0 |
+| Table 5404 — Item Unit of Measure | VAR | 2 | 0 |
+| Table 5600 — Fixed Asset | VAR | 2 | 1 |
+| Table 5603 — FA Setup | VAR | 2 | 1 |
+| Table 5606 — FA Posting Group | VAR | 2 | 1 |
+| Table 5612 — FA Depreciation Book | VAR | 2 | 1 |
+| Table 5700 — Stockkeeping Unit | VAR | 2 | 1 |
 | Table 5717 — Item Cross Reference | VAR | 5 | 0 |
 | Table 5718 — Nonstock Item | VAR | 1 | 0 |
 | Table 5721 — Purchasing | VAR | 1 | 0 |
@@ -1304,10 +1938,11 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5741 — Transfer Line | VAR | 3 | 1 |
 | Table 5746 — Transfer Receipt Header | VAR | 2 | 1 |
 | Table 5747 — Transfer Receipt Line | VAR | 1 | 1 |
+| Table 5767 — Warehouse Activity Line | VAR | 7 | 0 |
 | Table 5769 — Warehouse Setup | VAR | 1 | 0 |
 | Table 5790 — Shipping Agent Services | VAR | 2 | 0 |
-| Table 5800 — Item Charge | VAR | 1 | 0 |
-| Table 5802 — Value Entry | VAR | 3 | 0 |
+| Table 5800 — Item Charge | VAR | 2 | 1 |
+| Table 5802 — Value Entry | VAR | 6 | 1 |
 | Table 5805 — Item Charge Assignment (Purch) | VAR | 2 | 0 |
 | Table 5809 — Item Charge Assignment (Sales) | VAR | 4 | 0 |
 | Table 5900 — Service Header | VAR | 1 | 0 |
@@ -1316,44 +1951,50 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5940 — Service Item | VAR | 2 | 0 |
 | Table 5964 — Service Contract Line | VAR | 5 | 0 |
 | Table 5965 — Service Contract Header | VAR | 4 | 0 |
+| Table 6502 — Item Tracking Code | VAR | 1 | 0 |
 | Table 6635 — Return Reason | VAR | 1 | 0 |
 | Table 6650 — Return Shipment Header | VAR | 3 | 0 |
 | Table 6651 — Return Shipment Line | VAR | 3 | 0 |
 | Table 6660 — Return Receipt Header | VAR | 4 | 0 |
 | Table 6661 — Return Receipt Line | VAR | 5 | 0 |
-| Table 7 — Standard Text | VAR | 1 | 0 |
+| Table 7 — Standard Text | VAR | 2 | 1 |
 | Table 7002 — Sales Price | VAR | 1 | 0 |
 | Table 7004 — Sales Line Discount | VAR | 1 | 0 |
 | Table 7030 — Campaign Target Group | VAR | 1 | 0 |
 | Table 7317 — Warehouse Receipt Line | VAR | 1 | 1 |
+| Table 7321 — Warehouse Shipment Line | VAR | 6 | 0 |
 | Table 7602 — Customized Calendar Change | VAR | 1 | 0 |
 | Table 800 — Online Map Setup | VAR | 1 | 0 |
 | Table 827 — DO Payment Credit Card | VAR | 1 | 0 |
 | Table 871 — Social Listening Search Topic | VAR | 1 | 0 |
-| Table 900 — Assembly Header | VAR | 19 | 0 |
-| Table 901 — Assembly Line | VAR | 6 | 0 |
-| Table 904 — Assemble-to-Order Link | VAR | 7 | 0 |
-| Table 910 — Posted Assembly Header | VAR | 5 | 0 |
-| Table 911 — Posted Assembly Line | VAR | 1 | 0 |
+| Table 90 — BOM Component | VAR | 2 | 0 |
+| Table 900 — Assembly Header | VAR | 41 | 1 |
+| Table 901 — Assembly Line | VAR | 20 | 0 |
+| Table 904 — Assemble-to-Order Link | VAR | 8 | 0 |
+| Table 906 — Assembly Comment Line | VAR | 2 | 0 |
+| Table 910 — Posted Assembly Header | VAR | 7 | 0 |
+| Table 911 — Posted Assembly Line | VAR | 2 | 0 |
 | Table 914 — Posted Assemble-to-Order Link | VAR | 1 | 0 |
 | Table 92 — Customer Posting Group | VAR | 3 | 0 |
 | Table 93 — Vendor Posting Group | VAR | 1 | 0 |
 | Table 97 — Comment Line | VAR | 2 | 0 |
-| Table 98 — General Ledger Setup | VAR | 3 | 0 |
+| Table 98 — General Ledger Setup | VAR | 4 | 0 |
 | Table 1003 — Job Planning Line | WRITE | 1 | 0 |
 | Table 1022 — Job Planning Line Invoice | WRITE | 1 | 0 |
 | Table 172 — Standard Customer Sales Code | WRITE | 1 | 0 |
 | Table 18 — Customer | WRITE | 5 | 1 |
 | Table 222 — Ship-to Address | WRITE | 1 | 0 |
 | Table 287 — Customer Bank Account | WRITE | 1 | 0 |
-| Table 290 — VAT Amount Line | WRITE | 6 | 0 |
+| Table 290 — VAT Amount Line | WRITE | 7 | 1 |
+| Table 330 — Currency Exchange Rate | WRITE | 1 | 0 |
+| Table 336 — Tracking Specification | WRITE | 3 | 0 |
 | Table 337 — Reservation Entry | WRITE | 7 | 0 |
 | Table 36 — Sales Header | WRITE | 3 | 0 |
-| Table 37 — Sales Line | WRITE | 18 | 0 |
+| Table 37 — Sales Line | WRITE | 20 | 0 |
 | Table 38 — Purchase Header | WRITE | 2 | 0 |
 | Table 39 — Purchase Line | WRITE | 13 | 0 |
 | Table 413 — IC Partner | WRITE | 2 | 0 |
-| Table 44 — Sales Comment Line | WRITE | 1 | 0 |
+| Table 44 — Sales Comment Line | WRITE | 2 | 1 |
 | Table 459 — Sales Prepayment % | WRITE | 1 | 0 |
 | Table 50003 — Proforma Inv. Header | WRITE | 2 | 1 |
 | Table 50004 — Proforma Inv. Line | WRITE | 2 | 1 |
@@ -1367,7 +2008,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7002 — Sales Price | WRITE | 1 | 0 |
 | Table 7004 — Sales Line Discount | WRITE | 1 | 0 |
 | Table 871 — Social Listening Search Topic | WRITE | 1 | 0 |
-| Table 901 — Assembly Line | WRITE | 2 | 0 |
+| Table 900 — Assembly Header | WRITE | 8 | 0 |
+| Table 901 — Assembly Line | WRITE | 6 | 0 |
+| Table 906 — Assembly Comment Line | WRITE | 1 | 0 |
 | Table 97 — Comment Line | WRITE | 2 | 0 |
 
 ## 6. Unresolved call targets
@@ -1378,6 +2021,7 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 6620.CopyProformaInvLine | ADDED | Table 50004.SetProformaInvHeader | CUSTOM |
 | Codeunit 6620.CopySalesDocToProforma | ADDED | Codeunit 379.ClearLineNumbers | STANDARD_UNCHANGED |
 | Codeunit 6620.CopySalesDocToProforma | ADDED | Codeunit 6620.DeleteSalesLinesWithNegQty | MODIFIED_STANDARD |
 | Codeunit 6620.CopySalesDocToProforma | ADDED | Codeunit 6620.GenerateAsmDataFromNonPosted | MODIFIED_STANDARD |
@@ -1385,8 +2029,13 @@ No unresolved object-level CALL targets were reported.
 | Codeunit 6620.CopySalesDocToProforma | ADDED | Codeunit 6620.SalesHeaderDocType | MODIFIED_STANDARD |
 | Codeunit 6620.CopySalesDocToProforma | ADDED | Table 18.CheckBlockedCustOnDocs | MODIFIED_STANDARD |
 | Codeunit 6620.CopySalesDocToProforma | ADDED | Table 37.AsmToOrderExists | MODIFIED_STANDARD |
+| Codeunit 6620.UpdateProformaInvLine | ADDED | Codeunit 6620.GetItem | MODIFIED_STANDARD |
+| Codeunit 6620.UpdateProformaInvLine | ADDED | Table 50004.GetUnitCost | CUSTOM |
 | Report 50310.LookupDocNo | CUSTOM | Codeunit 6620.SalesHeaderDocType | MODIFIED_STANDARD |
 | Report 50310.ValidateDocNo | CUSTOM | Codeunit 6620.SalesHeaderDocType | MODIFIED_STANDARD |
+| Table 37.AsmToOrderExists | MODIFIED_STANDARD | Table 904.AsmExistsForSalesLine | STANDARD_UNCHANGED |
+| Table 50004.GetUnitCost | CUSTOM | Codeunit 5402.GetQtyPerUnitOfMeasure | STANDARD_UNCHANGED |
+| Table 50004.SetProformaInvHeader | CUSTOM | Table 4.InitRoundingPrecision | STANDARD_UNCHANGED |
 
 These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 

@@ -6,7 +6,7 @@
 ## 1. Analysis scope
 
 - Start: `Page 511`
-- Maximum call depth: `2`
+- Maximum call depth: `5`
 - Procedures discovered: `8`
 - CALL edges: `4`
 - Procedures with condition analysis: `8`

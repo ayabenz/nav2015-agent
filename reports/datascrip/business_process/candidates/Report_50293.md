@@ -6,30 +6,32 @@
 ## 1. Analysis scope
 
 - Start: `Report 50293`
-- Maximum call depth: `2`
-- Procedures discovered: `10`
-- CALL edges: `13`
-- Procedures with condition analysis: `10`
-- Table metadata loaded: `23`
+- Maximum call depth: `5`
+- Procedures discovered: `12`
+- CALL edges: `15`
+- Procedures with condition analysis: `12`
+- Table metadata loaded: `50`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 10 |
-| Call edges | 13 |
-| Tables referenced | 32 |
+| Procedures | 12 |
+| Call edges | 15 |
+| Tables referenced | 35 |
 | Unresolved call targets | 0 |
-| Table usage READ | 65 |
+| Table usage READ | 79 |
 | Table usage REF | 54 |
-| Table usage VAR | 6 |
-| Table usage WRITE | 7 |
+| Table usage RELATION | 4 |
+| Table usage VAR | 12 |
+| Table usage WRITE | 10 |
 | Source effect error | 4 |
-| Source effect exit | 16 |
-| Source effect record_filter | 8 |
-| Source effect record_lookup | 3 |
-| Source effect record_write | 11 |
+| Source effect exit | 18 |
+| Source effect record_filter | 12 |
+| Source effect record_lookup | 5 |
+| Source effect record_validation | 1 |
+| Source effect record_write | 13 |
 
 ## 3. Procedure call paths
 
@@ -281,6 +283,72 @@
   - Evidence: `Codeunit408.txt:777-779` — `ERROR(
               STRSUBSTNO(Text003,
                 ShortcutDimCode,DimVal.FIELDCAPTION(Code)));`
+
+---
+
+### Table 480.GetDimensionSetID
+
+- Depth: 3
+- Call path: Report 50293 → Codeunit 408.GetDefaultDimID → Codeunit 408.GetDimensionSetID → Table 480.GetDimensionSetID
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 10
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 6 |
+| Table 481 | READ | 3 |
+| Table 481 | WRITE | 2 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF (DimSetEntry."Dimension Set ID" > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:90` — `DimSetEntry.SETRANGE("Dimension Set ID",DimSetEntry."Dimension Set ID");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:92` — `DimSetEntry.SETCURRENTKEY("Dimension Value ID");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:93` — `DimSetEntry.SETFILTER("Dimension Code",'<>%1','');`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:94` — `DimSetEntry.SETFILTER("Dimension Value Code",'<>%1','');`
+- **exit** — IF (NOT DimSetEntry.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:97` — `EXIT(0);`
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:101-102` — `REPEAT
+        DimSetEntry.TESTFIELD("Dimension Value ID");`
+- **record_lookup** — IF (NOT Found) THEN → IF (NOT DimSetTreeNode.INSERT(TRUE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:114` — `DimSetTreeNode.GET(DimSetTreeNode."Parent Dimension Set ID",DimSetTreeNode."Dimension Value ID");`
+- **record_lookup** — IF (NOT DimSetTreeNode."In Use") THEN → IF (Found) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:120` — `DimSetTreeNode.GET(DimSetTreeNode."Parent Dimension Set ID",DimSetTreeNode."Dimension Value ID");`
+- **record_write** — IF (NOT DimSetTreeNode."In Use") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table480.txt:123` — `DimSetTreeNode.MODIFY;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:129` — `EXIT(DimSetTreeNode."Dimension Set ID");`
+
+---
+
+### Table 480.InsertDimSetEntries
+
+- Depth: 4
+- Call path: Report 50293 → Codeunit 408.GetDefaultDimID → Codeunit 408.GetDimensionSetID → Table 480.GetDimensionSetID → Table 480.InsertDimSetEntries
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 2 |
+| Table 480 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table480.txt:141` — `DimSetEntry2.INSERT;`
 
 ---
 
@@ -628,6 +696,110 @@ IF condition: DimVal.FINDFIRST
     - Unresolved incoming values: DimVal.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Table 480.GetDimensionSetID
+
+IF condition: DimSetEntry."Dimension Set ID" > 0
+- Source: Table480.txt:89
+- Table field references:
+  - DimSetEntry -> Table 480 (Dimension Set Entry).Dimension Set ID [Field 1, Integer]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetEntry."Dimension Set ID"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetEntry.FINDSET
+- Source: Table480.txt:96
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True
+    - Unresolved incoming values: DimSetEntry.FINDSET
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False
+    - Unresolved incoming values: DimSetEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Found
+- Source: Table480.txt:103
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True
+    - Found := TRUE (source line 99)
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True
+    - Found := TRUE (source line 99)
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False
+    - Found := TRUE (source line 99)
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")
+- Source: Table480.txt:104
+- Table field references:
+  - DimSetTreeNode -> Table 481 (Dimension Set Tree Node).Dimension Set ID [Field 3, Integer]
+  - DimSetEntry -> Table 480 (Dimension Set Entry).Dimension Value ID [Field 4, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True
+    - DimSetTreeNode."Dimension Set ID" := 0 (source line 100)
+    - Unresolved incoming values: DimSetEntry."Dimension Value ID"
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True
+    - DimSetTreeNode."Dimension Set ID" := 0 (source line 100)
+    - Unresolved incoming values: DimSetEntry."Dimension Value ID"
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True
+    - DimSetTreeNode."Dimension Set ID" := 0 (source line 100)
+    - Unresolved incoming values: DimSetEntry."Dimension Value ID"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Found
+- Source: Table480.txt:108
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True
+    - Found := FALSE (source line 105)
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True
+    - Found := FALSE (source line 105)
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True
+    - Found := FALSE (source line 105)
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetTreeNode.INSERT(TRUE)
+- Source: Table480.txt:113
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetTreeNode."In Use"
+- Source: Table480.txt:117
+- Table field references:
+  - DimSetTreeNode -> Table 481 (Dimension Set Tree Node).In Use [Field 4, Boolean]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True
+    - DimSetTreeNode."In Use" := FALSE (source line 112)
+  - Incoming path 2: IF (DimSetEntry."Dimension Set ID" > 0) = False -> IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True
+    - DimSetTreeNode."In Use" := FALSE (source line 112)
+  - Incoming path 3: IF (DimSetEntry."Dimension Set ID" > 0) = True -> IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True
+    - DimSetTreeNode."In Use" := FALSE (source line 112)
+  - 33 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Found
+- Source: Table480.txt:118
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True -> IF (NOT DimSetTreeNode."In Use") = True
+    - Found := FALSE (source line 105)
+  - Incoming path 2: IF (NOT DimSetEntry.FINDSET) = True -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True -> IF (NOT DimSetTreeNode."In Use") = True
+    - Found := FALSE (source line 105)
+  - Incoming path 3: IF (NOT DimSetEntry.FINDSET) = False -> IF (Found) = True -> IF (NOT DimSetTreeNode.GET(DimSetTreeNode."Dimension Set ID",DimSetEntry."Dimension Value ID")) = True -> IF (NOT Found) = True -> IF (NOT DimSetTreeNode.INSERT(TRUE)) = True -> IF (NOT DimSetTreeNode."In Use") = True
+    - Found := FALSE (source line 105)
+  - 33 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 480.InsertDimSetEntries
+
+IF condition: DimSetEntry.FINDSET
+- Source: Table480.txt:137
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -635,9 +807,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 349 — Dimension Value | READ | 3 | 0 |
 | Table 351 — Dimension Value Combination | READ | 1 | 0 |
 | Table 352 — Default Dimension | READ | 25 | 0 |
-| Table 480 — Dimension Set Entry | READ | 39 | 1 |
+| Table 480 — Dimension Set Entry | READ | 47 | 1 |
+| Table 481 — Dimension Set Tree Node | READ | 3 | 0 |
 | Table 13 — Salesperson/Purchaser | REF | 1 | 0 |
 | Table 15 — G/L Account | REF | 6 | 0 |
 | Table 152 — Resource Group | REF | 1 | 0 |
@@ -666,12 +840,17 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 849 — Cash Flow Manual Revenue | REF | 1 | 0 |
 | Table 850 — Cash Flow Manual Expense | REF | 1 | 0 |
 | Table 99000754 — Work Center | REF | 1 | 0 |
+| Table 348 — Dimension | RELATION | 3 | 0 |
+| Table 349 — Dimension Value | RELATION | 1 | 0 |
+| Table 349 — Dimension Value | VAR | 1 | 0 |
 | Table 351 — Dimension Value Combination | VAR | 1 | 0 |
 | Table 352 — Default Dimension | VAR | 1 | 0 |
 | Table 377 — Object Translation | VAR | 1 | 0 |
-| Table 480 — Dimension Set Entry | VAR | 3 | 0 |
+| Table 480 — Dimension Set Entry | VAR | 7 | 0 |
+| Table 481 — Dimension Set Tree Node | VAR | 1 | 0 |
 | Table 352 — Default Dimension | WRITE | 4 | 0 |
-| Table 480 — Dimension Set Entry | WRITE | 3 | 0 |
+| Table 480 — Dimension Set Entry | WRITE | 4 | 0 |
+| Table 481 — Dimension Set Tree Node | WRITE | 2 | 0 |
 
 ## 6. Unresolved call targets
 
@@ -679,7 +858,11 @@ No unresolved object-level CALL targets were reported.
 
 ## 7. Custom/standard NAV boundaries
 
-No cross-origin procedure CALL transitions were found in the traced subgraph.
+| Caller | Origin | Callee | Origin |
+|---|---|---|---|
+| Codeunit 408.GetDimensionSetID | MODIFIED_STANDARD | Table 480.GetDimensionSetID | STANDARD_UNCHANGED |
+
+These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 
 ## 8. Evidence limitations
 

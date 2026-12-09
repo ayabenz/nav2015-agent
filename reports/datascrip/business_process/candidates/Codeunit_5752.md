@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 5752`
-- Maximum call depth: `2`
-- Procedures discovered: `30`
-- CALL edges: `32`
-- Procedures with condition analysis: `30`
-- Table metadata loaded: `57`
+- Maximum call depth: `5`
+- Procedures discovered: `33`
+- CALL edges: `35`
+- Procedures with condition analysis: `33`
+- Table metadata loaded: `79`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 30 |
-| Call edges | 32 |
+| Procedures | 33 |
+| Call edges | 35 |
 | Tables referenced | 79 |
 | Unresolved call targets | 0 |
 | Table usage READ | 479 |
@@ -29,10 +29,10 @@
 | Table usage WRITE | 52 |
 | Source effect commit | 1 |
 | Source effect error | 7 |
-| Source effect exit | 28 |
+| Source effect exit | 32 |
 | Source effect message | 1 |
 | Source effect record_filter | 113 |
-| Source effect record_lookup | 9 |
+| Source effect record_lookup | 10 |
 | Source effect record_validation | 8 |
 | Source effect record_write | 6 |
 
@@ -953,6 +953,65 @@
 
 ---
 
+### Table 14.RequirePicking
+
+- Depth: 3
+- Call path: Codeunit 5752.OpenWarehouseShipmentPage → Codeunit 7310.Release → Codeunit 7310.CreateWhsePickRqst → Table 14.RequirePicking
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 14 | READ | 1 |
+| Table 5769 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (Location.GET(LocationCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table14.txt:496` — `EXIT(Location."Require Pick");`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table14.txt:497` — `WhseSetup.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table14.txt:498` — `EXIT(WhseSetup."Require Pick");`
+
+---
+
+### Table 901.CalcQtyPickedNotConsumedBase
+
+- Depth: 3
+- Call path: Codeunit 5752.OpenWarehouseShipmentPage → Codeunit 7310.Release → Table 901.CalcQtyToPickBase → Table 901.CalcQtyPickedNotConsumedBase
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table901.txt:1325` — `EXIT("Qty. Picked (Base)" - "Consumed Quantity (Base)");`
+
+---
+
+### Table 904.AsmExistsForSalesLine
+
+- Depth: 3
+- Call path: Codeunit 5752.OpenWarehouseShipmentPage → Codeunit 7310.Release → Table 904.AsmExistsForWhseShptLine → Table 904.AsmExistsForSalesLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table904.txt:958` — `EXIT(FINDFIRST);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 5752.CheckAvailability
@@ -1846,6 +1905,14 @@ IF condition: NOT WhsePickRqst.INSERT
     - Unresolved incoming values: WhsePickRqst.INSERT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Table 14.RequirePicking
+
+IF condition: Location.GET(LocationCode)
+- Source: Table14.txt:495
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: LocationCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -2069,6 +2136,7 @@ No unresolved object-level CALL targets were reported.
 | Codeunit 5752.GetSingleWhsePickDoc | CHANGED | Report 7304.SetPickWkshName | STANDARD_UNCHANGED |
 | Codeunit 5752.OpenWarehouseShipmentPage | CHANGED | Codeunit 7310.Release | MODIFIED_STANDARD |
 | Codeunit 5752.OpenWarehouseShipmentPage | CHANGED | Report 5753.GetLastShptHeader | MODIFIED_STANDARD |
+| Codeunit 7310.CreateWhsePickRqst | CHANGED | Table 14.RequirePicking | MODIFIED_STANDARD |
 | Codeunit 7310.Release | MODIFIED_STANDARD | Codeunit 7310.CreateWhsePickRqst | CHANGED |
 | Codeunit 7310.Release | MODIFIED_STANDARD | Table 901.CalcQtyToPickBase | STANDARD_UNCHANGED |
 | Codeunit 7310.Release | MODIFIED_STANDARD | Table 904.AsmExistsForWhseShptLine | STANDARD_UNCHANGED |

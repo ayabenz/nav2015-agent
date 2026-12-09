@@ -6,7 +6,7 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 7010`
-- Maximum call depth: `2`
+- Maximum call depth: `5`
 - Procedures discovered: `31`
 - CALL edges: `71`
 - Procedures with condition analysis: `31`

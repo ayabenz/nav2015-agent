@@ -6,11 +6,11 @@
 ## 1. Analysis scope
 
 - Start: `Report 114`
-- Maximum call depth: `2`
+- Maximum call depth: `5`
 - Procedures discovered: `2`
 - CALL edges: `2`
 - Procedures with condition analysis: `2`
-- Table metadata loaded: `30`
+- Table metadata loaded: `42`
 - Traversal truncated: `False`
 
 ## 2. Process summary

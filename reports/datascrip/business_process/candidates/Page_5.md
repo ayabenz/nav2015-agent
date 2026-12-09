@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Page 5`
-- Maximum call depth: `2`
-- Procedures discovered: `8`
-- CALL edges: `6`
-- Procedures with condition analysis: `8`
-- Table metadata loaded: `27`
+- Maximum call depth: `5`
+- Procedures discovered: `10`
+- CALL edges: `8`
+- Procedures with condition analysis: `10`
+- Table metadata loaded: `28`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 8 |
-| Call edges | 6 |
+| Procedures | 10 |
+| Call edges | 8 |
 | Tables referenced | 28 |
 | Unresolved call targets | 0 |
 | Table usage READ | 39 |
@@ -26,7 +26,7 @@
 | Table usage SOURCE | 1 |
 | Table usage VAR | 36 |
 | Table usage WRITE | 6 |
-| Source effect exit | 5 |
+| Source effect exit | 8 |
 | Source effect record_lookup | 5 |
 
 ## 3. Procedure call paths
@@ -164,6 +164,40 @@
 
 ---
 
+### Codeunit 46.AddQuotes
+
+- Depth: 3
+- Call path: Page 5.GetSelectionFilter → Codeunit 46.GetSelectionFilterForCurrency → Codeunit 46.GetSelectionFilter → Codeunit 46.AddQuotes
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:73` — `EXIT('''' + inString + '''');`
+
+---
+
+### Report 34.CheckApplnRounding
+
+- Depth: 3
+- Call path: Page 5 → Report 34.SetCurrency → Report 34.PageSetCurrency → Report 34.CheckApplnRounding
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (ColonPlace = 0) THEN → IF (OK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Report34.txt:234` — `EXIT(ReturnNumber);`
+- **exit** — IF (ColonPlace = 0) ELSE → IF (OK) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Report34.txt:239` — `EXIT(ReturnNumber);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Table 330.GetCurrentCurrencyFactor
@@ -261,6 +295,33 @@ IF condition: Currency.Code <> ''
   - Currency -> Table 4 (Currency).Code [Field 1, Code10]
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: Currency.Code
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Report 34.CheckApplnRounding
+
+IF condition: ColonPlace = 0
+- Source: Report34.txt:231
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - ColonPlace := STRPOS(AmountDecimalPlaces,':') (source line 229)
+      - Upstream AmountDecimalPlaces has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OK
+- Source: Report34.txt:233
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ColonPlace = 0) = True
+    - OK := EVALUATE(ReturnNumber,AmountDecimalPlaces) (source line 232)
+      - Upstream ReturnNumber has no tracked assignment on this path
+      - Upstream AmountDecimalPlaces has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OK
+- Source: Report34.txt:238
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ColonPlace = 0) = False
+    - OK := EVALUATE(ReturnNumber,TempAmountDecimalPlaces) (source line 237)
+      - Upstream ReturnNumber has no tracked assignment on this path
+      - Upstream TempAmountDecimalPlaces has no tracked assignment on this path
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

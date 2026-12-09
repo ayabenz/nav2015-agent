@@ -20,6 +20,7 @@ def analyze_trace_filter_edges(
     symbols: Any = None,
     tables: dict[int, dict[str, Any]] | None = None,
     max_call_depth: int = 2,
+    memoize: Any = None,
 ) -> dict[str, Any]:
     """Compose Record-filter effects across a bounded chain of traced CALL edges."""
     from copy import deepcopy
@@ -89,11 +90,16 @@ def analyze_trace_filter_edges(
                 "callee_object": callee["object_node"], "callee_procedure": callee["procedure"],
             })
             if caller.get("tree") and callee.get("tree"):
-                binding = analyze_direct_call_bindings(
+                binding = (memoize("direct_binding", [caller["source"], callee["source"], callee["procedure"]], lambda: analyze_direct_call_bindings(
                     caller["source"]["raw_block"], callee["source"]["raw_block"],
                     callee["procedure"], caller["source"]["source_path"],
                     callee["source"]["source_path"],
-                )
+                ))
+                    if memoize else analyze_direct_call_bindings(
+                    caller["source"]["raw_block"], callee["source"]["raw_block"],
+                    callee["procedure"], caller["source"]["source_path"],
+                    callee["source"]["source_path"],
+                ))
                 item["binding"] = binding
                 item["status"] = "analyzed" if binding.get("call_sites") else "no_matching_direct_call"
             else:
@@ -106,10 +112,14 @@ def analyze_trace_filter_edges(
     summaries: dict[str, dict[str, Any]] = {}
     for node, context in contexts.items():
         if context.get("tree"):
-            summaries[node] = analyze_record_filter_paths(
+            compute = lambda: analyze_record_filter_paths(
                 context["tree"]["nodes"], context["variables"], tables,
                 context["source"]["source_path"],
             )
+            summaries[node] = memoize(
+                "filter_local", [context["tree"], context["variables"], tables,
+                                 context["source"]["source_path"]], compute
+            ) if memoize else compute()
             from .record_lookup_lineage import annotate_record_lookup_lineage
             annotate_record_lookup_lineage(summaries[node], context["variables"])
 

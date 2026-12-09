@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Page 554`
-- Maximum call depth: `2`
-- Procedures discovered: `39`
-- CALL edges: `54`
-- Procedures with condition analysis: `39`
-- Table metadata loaded: `48`
+- Maximum call depth: `5`
+- Procedures discovered: `51`
+- CALL edges: `75`
+- Procedures with condition analysis: `51`
+- Table metadata loaded: `52`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 39 |
-| Call edges | 54 |
+| Procedures | 51 |
+| Call edges | 75 |
 | Tables referenced | 50 |
 | Unresolved call targets | 0 |
 | Table usage READ | 228 |
@@ -27,11 +27,12 @@
 | Table usage SOURCE | 7 |
 | Table usage VAR | 152 |
 | Table usage WRITE | 19 |
-| Source effect error | 2 |
-| Source effect exit | 49 |
+| Source effect error | 3 |
+| Source effect exit | 64 |
 | Source effect message | 2 |
-| Source effect record_filter | 38 |
-| Source effect record_lookup | 11 |
+| Source effect record_filter | 42 |
+| Source effect record_lookup | 19 |
+| Source effect record_validation | 1 |
 
 ## 3. Procedure call paths
 
@@ -840,6 +841,246 @@
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Table348.txt:397` — `EXIT(DimTrans.Name);`
+
+---
+
+### Codeunit 41.MakeDateFilter2
+
+- Depth: 3
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.MakeDateFilter2
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:404` — `EXIT(Position);`
+
+---
+
+### Codeunit 41.ReadCharacter
+
+- Depth: 3
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.ReadCharacter
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 46.GetSelectionFilter
+
+- Depth: 3
+- Call path: Page 554.LookUpDimFilter → Page 560.GetSelectionFilter → Codeunit 46.GetSelectionFilterForDimensionValue → Codeunit 46.GetSelectionFilter
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:30` — `TempRecRefCount := TempRecRef.COUNT;`
+- **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:32` — `TempRecRef.FIND('-');`
+- **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:36` — `RecRef.FIND;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:67` — `EXIT(SelectionFilter);`
+
+---
+
+### Codeunit 9200.ReadNormalDecimalFormat
+
+- Depth: 3
+- Call path: Page 554 → Page 9249.Load2 → Codeunit 9200.GetFormatString → Codeunit 9200.ReadNormalDecimalFormat
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 4 | READ | 1 |
+| Table 98 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:592` — `GeneralLedgerSetup.GET;`
+- **record_validation** — IF (NOT GLSetupRead) THEN → IF (AddCurrency) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:595` — `GeneralLedgerSetup.TESTFIELD("Additional Reporting Currency");`
+- **exit** — IF (AddCurrency AND
+         Currency.GET(GeneralLedgerSetup."Additional Reporting Currency")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:601` — `EXIT(Currency."Amount Decimal Places");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:603` — `EXIT(GeneralLedgerSetup."Amount Decimal Places");`
+
+---
+
+### Table 348.GetDimTrans
+
+- Depth: 3
+- Call path: Page 554.GetDimSelection → Page 568.InsertDimSelBuf → Table 348.GetMLName → Table 348.GetDimTrans
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 388 | READ | 1 |
+
+---
+
+### Codeunit 41.FindDate
+
+- Depth: 4
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.MakeDateFilter2 → Codeunit 41.FindDate
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:543` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 41.FindDates
+
+- Depth: 4
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.MakeDateFilter2 → Codeunit 41.FindDates
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:559` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 41.FindPeriod
+
+- Depth: 4
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.MakeDateFilter2 → Codeunit 41.FindPeriod
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 10
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 50 | READ | 11 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF (FindYear) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:491` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE)`
+- **record_filter** — IF (FindYear) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:493` — `AccountingPeriod.SETRANGE("New Fiscal Year");`
+- **record_lookup** — IF (Sign = '') THEN → IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) THEN → IF (FindYear) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:503` — `AccountingPeriod.FINDFIRST`
+- **record_filter** — IF (Sign = '') THEN → IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) THEN → IF (FindYear) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:505` — `AccountingPeriod.SETRANGE("New Fiscal Year",TRUE);`
+- **record_lookup** — IF (Sign = '') THEN → IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) THEN → IF (FindYear) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:507` — `AccountingPeriod.FIND('=<');`
+- **record_filter** — IF (Sign = '') THEN → IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) THEN → IF (FindYear) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:508` — `AccountingPeriod.SETRANGE("New Fiscal Year");`
+- **record_lookup** — IF (Sign = '') THEN → IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:513` — `AccountingPeriod.FIND('=<');`
+- **exit** — IF (Sign = '') ELSE → IF (NOT ReadNumeral(Numeral,DateFilterText,Position,Length)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:517` — `EXIT(TRUE);`
+- **record_lookup** — IF (Sign = '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:521` — `AccountingPeriod.FIND('=<');`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:532` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 41.FindText
+
+- Depth: 4
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.MakeDateFilter2 → Codeunit 41.FindText
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (Position = Position2) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:569` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:571` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 46.AddQuotes
+
+- Depth: 4
+- Call path: Page 554.LookUpDimFilter → Page 560.GetSelectionFilter → Codeunit 46.GetSelectionFilterForDimensionValue → Codeunit 46.GetSelectionFilter → Codeunit 46.AddQuotes
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:73` — `EXIT('''' + inString + '''');`
+
+---
+
+### Codeunit 41.ReadNumeral
+
+- Depth: 5
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.MakeDateFilter2 → Codeunit 41.FindPeriod → Codeunit 41.ReadNumeral
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (Position2 = Position) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:591` — `EXIT(FALSE);`
+- **error** — IF ((Numeral < 1) OR (Numeral > 999)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:597` — `ERROR(NumeralOutOfRangeError);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:598` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 41.ReadSymbol
+
+- Depth: 5
+- Call path: Page 554 → Codeunit 1.MakeDateFilter → Codeunit 41.MakeDateFilter → Codeunit 41.MakeDateFilter2 → Codeunit 41.FindPeriod → Codeunit 41.ReadSymbol
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (Token <> COPYSTR(Text,Position,STRLEN(Token))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:577` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:580` — `EXIT(TRUE);`
 
 ---
 
@@ -1999,6 +2240,371 @@ IF condition: OK
 CASE condition: RoundingFactor
 - Source: Codeunit9200.txt:610
 - Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.MakeDateFilter2
+
+IF condition: EVALUATE(DateFormula,DateFilterText)
+- Source: Codeunit41.txt:342
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DateFormula, DateFilterText
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Position = 0
+- Source: Codeunit41.txt:347
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (EVALUATE(DateFormula,DateFilterText)) = False
+    - Position := STRPOS(DateFilterText,'+') (source line 346)
+      - Upstream DateFilterText has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Position > 0
+- Source: Codeunit41.txt:350
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = True
+    - Position := STRPOS(DateFilterText,'-') (source line 348)
+      - Upstream DateFilterText has no tracked assignment on this path
+  - Incoming path 2: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = False
+    - Position := STRPOS(DateFilterText,'+') (source line 346)
+      - Upstream DateFilterText has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EVALUATE(DateFormula,RemainderOfText)
+- Source: Codeunit41.txt:352
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = True -> IF (Position > 0) = True
+    - RemainderOfText := DELCHR(COPYSTR(DateFilterText,Position)) (source line 351)
+      - Upstream DateFilterText has no tracked assignment on this path
+      - Upstream Position has no tracked assignment on this path
+    - Unresolved incoming values: DateFormula
+  - Incoming path 2: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = False -> IF (Position > 0) = True
+    - RemainderOfText := DELCHR(COPYSTR(DateFilterText,Position)) (source line 351)
+      - Upstream DateFilterText has no tracked assignment on this path
+      - Upstream Position has no tracked assignment on this path
+    - Unresolved incoming values: DateFormula
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PartOfText <> ''
+- Source: Codeunit41.txt:363
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EVALUATE(DateFormula,DateFilterText)) = True
+    - Unresolved incoming values: PartOfText
+  - Incoming path 2: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = True -> IF (Position > 0) = True -> IF (EVALUATE(DateFormula,RemainderOfText)) = True
+    - Unresolved incoming values: PartOfText
+  - Incoming path 3: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = False -> IF (Position > 0) = True -> IF (EVALUATE(DateFormula,RemainderOfText)) = True
+    - Unresolved incoming values: PartOfText
+  - 4 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: PartOfText
+- Source: Codeunit41.txt:364
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (DateFilterText <> '') AND EVALUATE(Date1,DateFilterText)
+- Source: Codeunit41.txt:387
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EVALUATE(DateFormula,DateFilterText)) = True -> IF (PartOfText <> '') = False
+    - Unresolved incoming values: DateFilterText, Date1
+  - Incoming path 2: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = True -> IF (Position > 0) = True -> IF (EVALUATE(DateFormula,RemainderOfText)) = True -> IF (PartOfText <> '') = False
+    - Unresolved incoming values: DateFilterText, Date1
+  - Incoming path 3: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = False -> IF (Position > 0) = True -> IF (EVALUATE(DateFormula,RemainderOfText)) = True -> IF (PartOfText <> '') = False
+    - Unresolved incoming values: DateFilterText, Date1
+  - 4 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: RemainderOfText <> ''
+- Source: Codeunit41.txt:392
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EVALUATE(DateFormula,DateFilterText)) = True -> IF (PartOfText <> '') = False -> IF ((DateFilterText <> '') AND EVALUATE(Date1,DateFilterText)) = False
+    - Unresolved incoming values: RemainderOfText
+  - Incoming path 2: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = True -> IF (Position > 0) = True -> IF (EVALUATE(DateFormula,RemainderOfText)) = True -> IF (PartOfText <> '') = False -> IF ((DateFilterText <> '') AND EVALUATE(Date1,DateFilterText)) = False
+    - Unresolved incoming values: RemainderOfText
+  - Incoming path 3: IF (EVALUATE(DateFormula,DateFilterText)) = False -> IF (Position = 0) = False -> IF (Position > 0) = True -> IF (EVALUATE(DateFormula,RemainderOfText)) = True -> IF (PartOfText <> '') = False -> IF ((DateFilterText <> '') AND EVALUATE(Date1,DateFilterText)) = False
+    - Unresolved incoming values: RemainderOfText
+  - 4 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OK AND (RemainderOfText <> '')
+- Source: Codeunit41.txt:400
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (EVALUATE(DateFormula,DateFilterText)) = True -> IF (PartOfText <> '') = True -> CASE PartOfText IN (COPYSTR('PERIOD',1,STRLEN(PartOfText)),COPYSTR(PeriodText,1,STRLEN(PartOfText)))
+    - Unresolved incoming values: OK, RemainderOfText
+  - Incoming path 2: IF (EVALUATE(DateFormula,DateFilterText)) = True -> IF (PartOfText <> '') = True -> CASE PartOfText IN (COPYSTR('YEAR',1,STRLEN(PartOfText)),COPYSTR(YearText,1,STRLEN(PartOfText)))
+    - Unresolved incoming values: OK, RemainderOfText
+  - Incoming path 3: IF (EVALUATE(DateFormula,DateFilterText)) = True -> IF (PartOfText <> '') = True -> CASE PartOfText IN (COPYSTR('TODAY',1,STRLEN(PartOfText)),COPYSTR(TodayText,1,STRLEN(PartOfText)))
+    - Unresolved incoming values: OK, RemainderOfText
+  - 95 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 46.GetSelectionFilter
+
+IF condition: TempRecRefCount > 0
+- Source: Codeunit46.txt:31
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - TempRecRefCount := TempRecRef.COUNT (source line 30)
+      - Upstream TempRecRef.COUNT has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT TempRecRef.FIND
+- Source: Codeunit46.txt:47
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True
+    - Unresolved incoming values: TempRecRef.FIND
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempRecRefCount = 0
+- Source: Codeunit46.txt:54
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False
+    - TempRecRefCount := TempRecRefCount - 1 (source line 53)
+      - Depends on TempRecRefCount assigned TempRecRefCount - 1 at line 53
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SelectionFilter <> ''
+- Source: Codeunit46.txt:58
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True
+    - Unresolved incoming values: SelectionFilter
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True
+    - Unresolved incoming values: SelectionFilter
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False
+    - Unresolved incoming values: SelectionFilter
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FirstRecRef = LastRecRef
+- Source: Codeunit46.txt:60
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True
+    - Unresolved incoming values: FirstRecRef, LastRecRef
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
+      - Upstream FieldRef.VALUE has no tracked assignment on this path
+    - Unresolved incoming values: FirstRecRef
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
+      - Upstream FieldRef.VALUE has no tracked assignment on this path
+    - Unresolved incoming values: FirstRecRef
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempRecRefCount > 0
+- Source: Codeunit46.txt:64
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 9200.ReadNormalDecimalFormat
+
+IF condition: NOT GLSetupRead
+- Source: Codeunit9200.txt:591
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GLSetupRead
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AddCurrency
+- Source: Codeunit9200.txt:594
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT GLSetupRead) = True
+    - Unresolved incoming values: AddCurrency
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AddCurrency AND          Currency.GET(GeneralLedgerSetup."Additional Reporting Currency")
+- Source: Codeunit9200.txt:598
+- Table field references:
+  - GeneralLedgerSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT GLSetupRead) = True -> IF (AddCurrency) = True
+    - Unresolved incoming values: AddCurrency, GeneralLedgerSetup."Additional Reporting Currency"
+  - Incoming path 2: IF (NOT GLSetupRead) = True -> IF (AddCurrency) = False
+    - Unresolved incoming values: AddCurrency, GeneralLedgerSetup."Additional Reporting Currency"
+  - Incoming path 3: IF (NOT GLSetupRead) = False
+    - Unresolved incoming values: AddCurrency, GeneralLedgerSetup."Additional Reporting Currency"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 348.GetDimTrans
+
+IF condition: (DimTrans.Code <> Code) OR (DimTrans."Language ID" <> LanguageID)
+- Source: Table348.txt:480
+- Table field references:
+  - DimTrans -> Table 388 (Dimension Translation).Code [Field 1, Code20]
+  - DimTrans -> Table 388 (Dimension Translation).Language ID [Field 2, Integer]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimTrans.Code, Code, DimTrans."Language ID", LanguageID
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimTrans.GET(Code,LanguageID)
+- Source: Table348.txt:481
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((DimTrans.Code <> Code) OR (DimTrans."Language ID" <> LanguageID)) = True
+    - Unresolved incoming values: Code, LanguageID
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.FindDate
+
+IF condition: Position > Length
+- Source: Codeunit41.txt:541
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Position, Length
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.FindDates
+
+IF condition: Position > Length
+- Source: Codeunit41.txt:557
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Position, Length
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.FindPeriod
+
+IF condition: FindYear
+- Source: Codeunit41.txt:490
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FindYear
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ReadSymbol('+',DateFilterText,Position,Length)
+- Source: Codeunit41.txt:495
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True
+    - Unresolved incoming values: DateFilterText, Position, Length
+  - Incoming path 2: IF (FindYear) = False
+    - Unresolved incoming values: DateFilterText, Position, Length
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ReadSymbol('-',DateFilterText,Position,Length)
+- Source: Codeunit41.txt:498
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False
+    - Unresolved incoming values: DateFilterText, Position, Length
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False
+    - Unresolved incoming values: DateFilterText, Position, Length
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Sign = ''
+- Source: Codeunit41.txt:500
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True
+    - Sign := '+' (source line 496)
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True
+    - Sign := '+' (source line 496)
+  - Incoming path 3: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False -> IF (ReadSymbol('-',DateFilterText,Position,Length)) = True
+    - Sign := '-' (source line 499)
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ReadNumeral(Numeral,DateFilterText,Position,Length)
+- Source: Codeunit41.txt:501
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True
+    - Unresolved incoming values: Numeral, DateFilterText, Position, Length
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True
+    - Unresolved incoming values: Numeral, DateFilterText, Position, Length
+  - Incoming path 3: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False -> IF (ReadSymbol('-',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True
+    - Unresolved incoming values: Numeral, DateFilterText, Position, Length
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FindYear
+- Source: Codeunit41.txt:502
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True
+    - Unresolved incoming values: FindYear
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True
+    - Unresolved incoming values: FindYear
+  - Incoming path 3: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False -> IF (ReadSymbol('-',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True
+    - Unresolved incoming values: FindYear
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ReadNumeral(Numeral,DateFilterText,Position,Length)
+- Source: Codeunit41.txt:516
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = False
+    - Unresolved incoming values: Numeral, DateFilterText, Position, Length
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = False
+    - Unresolved incoming values: Numeral, DateFilterText, Position, Length
+  - Incoming path 3: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False -> IF (ReadSymbol('-',DateFilterText,Position,Length)) = True -> IF (Sign = '') = False
+    - Unresolved incoming values: Numeral, DateFilterText, Position, Length
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Sign = '-'
+- Source: Codeunit41.txt:518
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = False -> IF (NOT ReadNumeral(Numeral,DateFilterText,Position,Length)) = True
+    - Unresolved incoming values: Sign
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = False -> IF (NOT ReadNumeral(Numeral,DateFilterText,Position,Length)) = True
+    - Unresolved incoming values: Sign
+  - Incoming path 3: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False -> IF (ReadSymbol('-',DateFilterText,Position,Length)) = True -> IF (Sign = '') = False -> IF (NOT ReadNumeral(Numeral,DateFilterText,Position,Length)) = True
+    - Unresolved incoming values: Sign
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AccountingPeriod.NEXT = 0
+- Source: Codeunit41.txt:525
+- Table field references:
+  - AccountingPeriod.NEXT: unresolved (field_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True -> IF (FindYear) = True
+    - Unresolved incoming values: AccountingPeriod.NEXT
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True -> IF (FindYear) = True
+    - Unresolved incoming values: AccountingPeriod.NEXT
+  - Incoming path 3: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = False -> IF (ReadSymbol('-',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True -> IF (FindYear) = True
+    - Unresolved incoming values: AccountingPeriod.NEXT
+  - 39 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Position > Length
+- Source: Codeunit41.txt:530
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FindYear) = True -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True -> IF (FindYear) = True -> IF (AccountingPeriod.NEXT = 0) = True
+    - Unresolved incoming values: Position, Length
+  - Incoming path 2: IF (FindYear) = False -> IF (ReadSymbol('+',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True -> IF (FindYear) = True -> IF (AccountingPeriod.NEXT = 0) = True
+    - Unresolved incoming values: Position, Length
+  - Incoming path 3: IF (ReadSymbol('+',DateFilterText,Position,Length)) = False -> IF (ReadSymbol('-',DateFilterText,Position,Length)) = True -> IF (Sign = '') = True -> IF (ReadNumeral(Numeral,DateFilterText,Position,Length)) = True -> IF (FindYear) = True -> IF (AccountingPeriod.NEXT = 0) = True
+    - Unresolved incoming values: Position, Length
+  - 81 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.FindText
+
+IF condition: Position = Position2
+- Source: Codeunit41.txt:568
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Position, Position2
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.ReadNumeral
+
+IF condition: Position2 = Position
+- Source: Codeunit41.txt:590
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Position2, Position
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (Numeral < 1) OR (Numeral > 999)
+- Source: Codeunit41.txt:596
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Position2 = Position) = True
+    - Unresolved incoming values: Numeral
+  - Incoming path 2: IF (Position2 = Position) = False
+    - Unresolved incoming values: Numeral
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.ReadSymbol
+
+IF condition: Token <> COPYSTR(Text,Position,STRLEN(Token))
+- Source: Codeunit41.txt:576
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Token, Text, Position
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

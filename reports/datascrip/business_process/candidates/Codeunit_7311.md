@@ -6,19 +6,19 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 7311`
-- Maximum call depth: `2`
-- Procedures discovered: `23`
-- CALL edges: `38`
-- Procedures with condition analysis: `23`
-- Table metadata loaded: `89`
+- Maximum call depth: `5`
+- Procedures discovered: `27`
+- CALL edges: `43`
+- Procedures with condition analysis: `27`
+- Table metadata loaded: `136`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 23 |
-| Call edges | 38 |
+| Procedures | 27 |
+| Call edges | 43 |
 | Tables referenced | 136 |
 | Unresolved call targets | 0 |
 | Table usage READ | 860 |
@@ -27,12 +27,12 @@
 | Table usage VAR | 354 |
 | Table usage WRITE | 85 |
 | Source effect error | 2 |
-| Source effect exit | 37 |
-| Source effect record_calculation | 1 |
-| Source effect record_filter | 90 |
-| Source effect record_lookup | 9 |
+| Source effect exit | 46 |
+| Source effect record_calculation | 2 |
+| Source effect record_filter | 100 |
+| Source effect record_lookup | 11 |
 | Source effect record_validation | 15 |
-| Source effect record_write | 9 |
+| Source effect record_write | 10 |
 
 ## 3. Procedure call paths
 
@@ -868,6 +868,152 @@
 
 ---
 
+### Codeunit 6500.CreateWhseItemTrkgForResEntry
+
+- Depth: 3
+- Call path: Codeunit 7311.CreateWhseWkshLine → Codeunit 6500.InitTrackingSpecification → Codeunit 6500.CreateWhseItemTrkgBatch → Codeunit 6500.CreateWhseItemTrkgForResEntry
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 6550 | READ | 1 |
+| Table 5407 | REF | 1 |
+| Table 7319 | REF | 2 |
+| Table 7321 | REF | 2 |
+| Table 901 | REF | 2 |
+| Table 6550 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::Reservation) OR
+              IsResEntryReservedAgainstInventory(SourceItemTrackingLine))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1541` — `EXIT;`
+- **exit** — IF ((SourceItemTrackingLine."Serial No." = '') AND
+         (SourceItemTrackingLine."Lot No." = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1546` — `EXIT;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1601` — `WhseItemTrackingLine.INSERT;`
+
+---
+
+### Codeunit 6500.RegisteredPutAwayQtyBase
+
+- Depth: 3
+- Call path: Codeunit 7311.CreateWhseWkshLine → Codeunit 6500.InitTrackingSpecification → Codeunit 6500.InsertWhseItemTrkgLines → Codeunit 6500.RegisteredPutAwayQtyBase
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 12
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5773 | READ | 10 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1761-1762` — `WITH PostedWhseReceiptLine DO BEGIN
+        RegisteredWhseActivityLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1763-1765` — `RegisteredWhseActivityLine.SETCURRENTKEY(
+          "Source Type","Source Subtype","Source No.","Source Line No.","Source Subline No.",
+          "Whse. Document No.","Serial No.","Lot No.","Action Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1766` — `RegisteredWhseActivityLine.SETRANGE("Source Type","Source Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1767` — `RegisteredWhseActivityLine.SETRANGE("Source Subtype","Source Subtype");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1768` — `RegisteredWhseActivityLine.SETRANGE("Source No.","Source No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1769` — `RegisteredWhseActivityLine.SETRANGE("Source Line No.","Source Line No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1770` — `RegisteredWhseActivityLine.SETRANGE("Whse. Document No.","No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1771` — `RegisteredWhseActivityLine.SETRANGE("Serial No.",WhseItemEntryRelation."Serial No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1772` — `RegisteredWhseActivityLine.SETRANGE("Lot No.",WhseItemEntryRelation."Lot No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1773` — `RegisteredWhseActivityLine.SETRANGE("Action Type",RegisteredWhseActivityLine."Action Type"::Take);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1774` — `RegisteredWhseActivityLine.CALCSUMS("Qty. (Base)");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:1777` — `EXIT(RegisteredWhseActivityLine."Qty. (Base)");`
+
+---
+
+### Codeunit 6500.IsResEntryReservedAgainstInventory
+
+- Depth: 4
+- Call path: Codeunit 7311.CreateWhseWkshLine → Codeunit 6500.InitTrackingSpecification → Codeunit 6500.CreateWhseItemTrkgBatch → Codeunit 6500.CreateWhseItemTrkgForResEntry → Codeunit 6500.IsResEntryReservedAgainstInventory
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 337 | READ | 1 |
+| Table 32 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF ((ReservationEntry."Reservation Status" <> ReservationEntry."Reservation Status"::Reservation) OR
+         ReservationEntry.Positive) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:450` — `EXIT(FALSE);`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:452` — `ReservationEntry2.GET(ReservationEntry."Entry No.",NOT ReservationEntry.Positive);`
+- **exit** — IF (ReservationEntry2."Source Type" = DATABASE::"Item Ledger Entry") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:454` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:456` — `EXIT(IsResEntryReservedAgainstATO(ReservationEntry));`
+
+---
+
+### Codeunit 6500.IsResEntryReservedAgainstATO
+
+- Depth: 5
+- Call path: Codeunit 7311.CreateWhseWkshLine → Codeunit 6500.InitTrackingSpecification → Codeunit 6500.CreateWhseItemTrkgBatch → Codeunit 6500.CreateWhseItemTrkgForResEntry → Codeunit 6500.IsResEntryReservedAgainstInventory → Codeunit 6500.IsResEntryReservedAgainstATO
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 337 | READ | 1 |
+| Table 37 | READ | 1 |
+| Table 37 | REF | 1 |
+| Table 900 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF ((ReservationEntry."Source Type" <> DATABASE::"Sales Line") OR
+         (ReservationEntry."Source Subtype" <> SalesLine."Document Type"::Order) OR
+         (NOT SalesLine.GET(ReservationEntry."Source Subtype",ReservationEntry."Source ID",ReservationEntry."Source Ref. No.")) OR
+         (NOT AssembleToOrderLink.AsmExistsForSalesLine(SalesLine))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:470` — `EXIT(FALSE);`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:472` — `ReservationEntry2.GET(ReservationEntry."Entry No.",NOT ReservationEntry.Positive);`
+- **exit** — IF ((ReservationEntry2."Source Type" <> DATABASE::"Assembly Header") OR
+         (ReservationEntry2."Source Subtype" <> AssembleToOrderLink."Assembly Document Type") OR
+         (ReservationEntry2."Source ID" <> AssembleToOrderLink."Assembly Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:477` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit6500.txt:479` — `EXIT(TRUE);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 7311.CreateWhseWkshLine
@@ -1407,6 +1553,108 @@ IF condition: NOT WhseItemTrkgLine.FINDFIRST
     - Unresolved incoming values: WhseItemTrkgLine.FINDFIRST
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 6500.CreateWhseItemTrkgForResEntry
+
+IF condition: NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::Reservation) OR               IsResEntryReservedAgainstInventory(SourceItemTrackingLine))
+- Source: Codeunit6500.txt:1538
+- Table field references:
+  - SourceItemTrackingLine -> Table 337 (Reservation Entry).Reservation Status [Field 5, Option]
+- Option member: Reservation Status::Reservation - resolved; allowed values: Reservation, Tracking, Surplus, Prospec
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SourceItemTrackingLine."Reservation Status", SourceItemTrackingLine
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (SourceItemTrackingLine."Serial No." = '') AND          (SourceItemTrackingLine."Lot No." = '')
+- Source: Codeunit6500.txt:1543
+- Table field references:
+  - SourceItemTrackingLine -> Table 337 (Reservation Entry).Serial No. [Field 24, Code20]
+  - SourceItemTrackingLine -> Table 337 (Reservation Entry).Lot No. [Field 5400, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = True
+    - Unresolved incoming values: SourceItemTrackingLine."Serial No.", SourceItemTrackingLine."Lot No."
+  - Incoming path 2: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = False
+    - Unresolved incoming values: SourceItemTrackingLine."Serial No.", SourceItemTrackingLine."Lot No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WhseItemTrackingLine.FINDLAST
+- Source: Codeunit6500.txt:1550
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = True -> IF ((SourceItemTrackingLine."Serial No." = '') AND          (SourceItemTrackingLine."Lot No." = '')) = True
+    - Unresolved incoming values: WhseItemTrackingLine.FINDLAST
+  - Incoming path 2: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = False -> IF ((SourceItemTrackingLine."Serial No." = '') AND          (SourceItemTrackingLine."Lot No." = '')) = True
+    - Unresolved incoming values: WhseItemTrackingLine.FINDLAST
+  - Incoming path 3: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = True -> IF ((SourceItemTrackingLine."Serial No." = '') AND          (SourceItemTrackingLine."Lot No." = '')) = False
+    - Unresolved incoming values: WhseItemTrackingLine.FINDLAST
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WhseWkshLine."Qty. (Base)" = WhseWkshLine."Qty. to Handle (Base)"
+- Source: Codeunit6500.txt:1597
+- Table field references:
+  - WhseWkshLine.Qty. (Base) Qty. to Handle (Base): unresolved (field_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = True -> IF ((SourceItemTrackingLine."Serial No." = '') AND          (SourceItemTrackingLine."Lot No." = '')) = True -> IF (WhseItemTrackingLine.FINDLAST) = True
+    - Unresolved incoming values: WhseWkshLine."Qty. (Base)", WhseWkshLine."Qty. to Handle (Base)"
+  - Incoming path 2: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = False -> IF ((SourceItemTrackingLine."Serial No." = '') AND          (SourceItemTrackingLine."Lot No." = '')) = True -> IF (WhseItemTrackingLine.FINDLAST) = True
+    - Unresolved incoming values: WhseWkshLine."Qty. (Base)", WhseWkshLine."Qty. to Handle (Base)"
+  - Incoming path 3: IF (NOT ((SourceItemTrackingLine."Reservation Status" <> SourceItemTrackingLine."Reservation Status"::R…) = True -> IF ((SourceItemTrackingLine."Serial No." = '') AND          (SourceItemTrackingLine."Lot No." = '')) = False -> IF (WhseItemTrackingLine.FINDLAST) = True
+    - Unresolved incoming values: WhseWkshLine."Qty. (Base)", WhseWkshLine."Qty. to Handle (Base)"
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6500.IsResEntryReservedAgainstInventory
+
+IF condition: (ReservationEntry."Reservation Status" <> ReservationEntry."Reservation Status"::Reservation) OR          ReservationEntry.Positive
+- Source: Codeunit6500.txt:447
+- Table field references:
+  - ReservationEntry -> Table 337 (Reservation Entry).Reservation Status [Field 5, Option]
+  - ReservationEntry -> Table 337 (Reservation Entry).Positive [Field 28, Boolean]
+- Option member: Reservation Status::Reservation - resolved; allowed values: Reservation, Tracking, Surplus, Prospec
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ReservationEntry."Reservation Status", ReservationEntry.Positive
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ReservationEntry2."Source Type" = DATABASE::"Item Ledger Entry"
+- Source: Codeunit6500.txt:453
+- Table field references:
+  - ReservationEntry2 -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((ReservationEntry."Reservation Status" <> ReservationEntry."Reservation Status"::Reservation) OR   …) = True
+    - Unresolved incoming values: ReservationEntry2."Source Type", DATABASE
+  - Incoming path 2: IF ((ReservationEntry."Reservation Status" <> ReservationEntry."Reservation Status"::Reservation) OR   …) = False
+    - Unresolved incoming values: ReservationEntry2."Source Type", DATABASE
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6500.IsResEntryReservedAgainstATO
+
+IF condition: (ReservationEntry."Source Type" <> DATABASE::"Sales Line") OR          (ReservationEntry."Source Subtype" <> SalesLine."Document Type"::Order) OR          (NOT SalesLine.GET(ReservationEntry."Source Subtype",ReservationEntry."Source ID",Re…
+- Source: Codeunit6500.txt:465
+- Table field references:
+  - ReservationEntry -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+  - ReservationEntry -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
+  - SalesLine -> Table 37 (Sales Line).Document Type [Field 1, Option]
+  - ReservationEntry -> Table 337 (Reservation Entry).Source ID [Field 12, Code20]
+  - ReservationEntry -> Table 337 (Reservation Entry).Source Ref. No. [Field 15, Integer]
+- Option member: Document Type::Order - resolved; allowed values: Quote, Order, Invoice, Credit Memo, Blanket Order, Return Order
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ReservationEntry."Source Type", DATABASE, ReservationEntry."Source Subtype", SalesLine."Document Type", ReservationEntry."Source ID", ReservationEntry."Source Ref. No.", SalesLine
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (ReservationEntry2."Source Type" <> DATABASE::"Assembly Header") OR          (ReservationEntry2."Source Subtype" <> AssembleToOrderLink."Assembly Document Type") OR          (ReservationEntry2."Source ID" <> AssembleToOrderLink."Assembly D…
+- Source: Codeunit6500.txt:473
+- Table field references:
+  - ReservationEntry2 -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+  - ReservationEntry2 -> Table 337 (Reservation Entry).Source Subtype [Field 11, Option]
+  - AssembleToOrderLink -> Table 904 (Assemble-to-Order Link).Assembly Document Type [Field 1, Option]
+  - ReservationEntry2 -> Table 337 (Reservation Entry).Source ID [Field 12, Code20]
+  - AssembleToOrderLink -> Table 904 (Assemble-to-Order Link).Assembly Document No. [Field 2, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((ReservationEntry."Source Type" <> DATABASE::"Sales Line") OR          (ReservationEntry."Source Su…) = True
+    - Unresolved incoming values: ReservationEntry2."Source Type", DATABASE, ReservationEntry2."Source Subtype", AssembleToOrderLink."Assembly Document Type", ReservationEntry2."Source ID", AssembleToOrderLink."Assembly Document No."
+  - Incoming path 2: IF ((ReservationEntry."Source Type" <> DATABASE::"Sales Line") OR          (ReservationEntry."Source Su…) = False
+    - Unresolved incoming values: ReservationEntry2."Source Type", DATABASE, ReservationEntry2."Source Subtype", AssembleToOrderLink."Assembly Document Type", ReservationEntry2."Source ID", AssembleToOrderLink."Assembly Document No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -1745,6 +1993,7 @@ No unresolved object-level CALL targets were reported.
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
 | Codeunit 6500.CreateWhseItemTrkgBatch | MODIFIED_STANDARD | Codeunit 5775.GetSourceType | STANDARD_UNCHANGED |
+| Codeunit 6500.CreateWhseItemTrkgForResEntry | MODIFIED_STANDARD | Codeunit 5775.GetSourceType | STANDARD_UNCHANGED |
 | Codeunit 6500.InitTrackingSpecification | MODIFIED_STANDARD | Codeunit 5775.GetSourceType | STANDARD_UNCHANGED |
 | Codeunit 7311.FromAssemblyLineInATOWhseShpt | MODIFIED_STANDARD | Codeunit 7311.TransferFromWhseShptLine | CHANGED |
 | Codeunit 7311.FromProdOrderCompLine | MODIFIED_STANDARD | Codeunit 5775.GetSourceDocument | STANDARD_UNCHANGED |

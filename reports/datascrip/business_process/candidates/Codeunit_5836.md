@@ -6,31 +6,31 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 5836`
-- Maximum call depth: `2`
-- Procedures discovered: `62`
-- CALL edges: `39`
-- Procedures with condition analysis: `62`
-- Table metadata loaded: `45`
+- Maximum call depth: `5`
+- Procedures discovered: `75`
+- CALL edges: `55`
+- Procedures with condition analysis: `75`
+- Table metadata loaded: `62`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 62 |
-| Call edges | 39 |
-| Tables referenced | 56 |
+| Procedures | 75 |
+| Call edges | 55 |
+| Tables referenced | 62 |
 | Unresolved call targets | 0 |
-| Table usage READ | 128 |
+| Table usage READ | 138 |
 | Table usage REF | 11 |
-| Table usage RELATION | 2 |
-| Table usage VAR | 154 |
-| Table usage WRITE | 3 |
-| Source effect exit | 61 |
+| Table usage RELATION | 20 |
+| Table usage VAR | 161 |
+| Table usage WRITE | 4 |
+| Source effect exit | 66 |
 | Source effect object_run | 3 |
 | Source effect record_calculation | 1 |
-| Source effect record_filter | 46 |
-| Source effect record_lookup | 16 |
+| Source effect record_filter | 51 |
+| Source effect record_lookup | 18 |
 | Source effect record_validation | 7 |
 | Source effect record_write | 3 |
 
@@ -1373,6 +1373,201 @@
 
 ---
 
+### Codeunit 5896.AdjustForRevNegCon
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Codeunit 5896.CalcActualMaterialCosts → Codeunit 5896.AdjustForRevNegCon
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 5896.CalcShareOfCapCost
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Codeunit 5896.CalcActualCapacityCosts → Codeunit 5896.CalcShareOfCapCost
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Assembly) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5896.txt:327` — `EXIT(1);`
+
+---
+
+### Table 5896.AddSingleLvlCapacityCost
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Codeunit 5896.CalcActualCapacityCosts → Table 5896.AddSingleLvlCapacityCost
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 5896.AddSingleLvlCapOvhdCost
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Codeunit 5896.CalcActualCapacityCosts → Table 5896.AddSingleLvlCapOvhdCost
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 5896.AddSingleLvlMaterialCost
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Codeunit 5896.CalcActualMaterialCosts → Table 5896.AddSingleLvlMaterialCost
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 5896.AddSingleLvlSubcontrdCost
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Codeunit 5896.CalcActualCapacityCosts → Table 5896.AddSingleLvlSubcontrdCost
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 5896.CalcCurrencyFactor
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Table 5896.CalcOvhdCost → Table 5896.CalcCurrencyFactor
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 32 | READ | 6 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF (GLSetup."Additional Reporting Currency" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:197` — `OutputItemLedgEntry.SETCURRENTKEY("Order Type","Order No.","Order Line No.","Entry Type");`
+- **record_filter** — IF (GLSetup."Additional Reporting Currency" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:198` — `OutputItemLedgEntry.SETRANGE("Order Type","Order Type");`
+- **record_filter** — IF (GLSetup."Additional Reporting Currency" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:199` — `OutputItemLedgEntry.SETRANGE("Order No.","Order No.");`
+- **record_filter** — IF (GLSetup."Additional Reporting Currency" <> '') THEN → IF ("Order Type" = "Order Type"::Production) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:201` — `OutputItemLedgEntry.SETRANGE("Order Line No.","Order Line No.");`
+- **record_filter** — IF (GLSetup."Additional Reporting Currency" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:202` — `OutputItemLedgEntry.SETRANGE("Entry Type",OutputItemLedgEntry."Entry Type"::Output);`
+- **exit** — IF (GLSetup."Additional Reporting Currency" <> '') THEN → IF (OutputItemLedgEntry.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:204` — `EXIT(CurrExchRate.ExchangeRate(OutputItemLedgEntry."Posting Date",GLSetup."Additional Reporting Currency"));`
+
+---
+
+### Table 5896.GetRoundingPrecision
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Table 5896.CalcOvhdCost → Table 5896.GetRoundingPrecision
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 4 | READ | 1 |
+| Table 98 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:340` — `GLSetup.GET;`
+- **record_lookup** — IF (GLSetup."Additional Reporting Currency" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:344` — `Currency.GET(GLSetup."Additional Reporting Currency");`
+
+---
+
+### Table 5896.RoundAmounts
+
+- Depth: 3
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Table 5896.RoundCosts → Table 5896.RoundAmounts
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 330.ExchangeRate
+
+- Depth: 4
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Table 5896.CalcOvhdCost → Table 5896.CalcCurrencyFactor → Table 330.ExchangeRate
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table330.txt:251` — `EXIT(1);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table330.txt:280` — `EXIT(CurrencyFactor);`
+
+---
+
+### Table 4.CheckAmountRoundingPrecision
+
+- Depth: 4
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Table 5896.CalcOvhdCost → Table 5896.GetRoundingPrecision → Table 4.CheckAmountRoundingPrecision
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 5896.RoundCost
+
+- Depth: 4
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Table 5896.RoundCosts → Table 5896.RoundAmounts → Table 5896.RoundCost
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (Cost <> 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5896.txt:375` — `EXIT(Cost);`
+
+---
+
+### Table 330.FindCurrency
+
+- Depth: 5
+- Call path: Codeunit 5836.CalcProdOrderLineActCost → Codeunit 5896.CalcActualUsageCosts → Table 5896.CalcOvhdCost → Table 5896.CalcCurrencyFactor → Table 330.ExchangeRate → Table 330.FindCurrency
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 5836.AdjustForRevNegCon
@@ -2180,6 +2375,151 @@ IF condition: Positive
   - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 5896.AdjustForRevNegCon
+
+IF condition: FINDSET
+- Source: Codeunit5896.txt:265
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5896.CalcShareOfCapCost
+
+IF condition: InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Assembly
+- Source: Codeunit5896.txt:326
+- Table field references:
+  - InvtAdjmtEntryOrder -> Table 5896 (Inventory Adjmt. Entry (Order)).Order Type [Field 1, Option]
+- Option member: Order Type::Assembly - unverified; allowed values: [, Production, Transfer, Service, Assembly]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: InvtAdjmtEntryOrder."Order Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Production
+- Source: Codeunit5896.txt:339
+- Table field references:
+  - InvtAdjmtEntryOrder -> Table 5896 (Inventory Adjmt. Entry (Order)).Order Type [Field 1, Option]
+- Option member: Order Type::Production - resolved; allowed values: [, Production, Transfer, Service, Assembly]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Assembly) = True
+    - Unresolved incoming values: InvtAdjmtEntryOrder."Order Type"
+  - Incoming path 2: IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Assembly) = False
+    - Unresolved incoming values: InvtAdjmtEntryOrder."Order Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Output Quantity" <> 0
+- Source: Codeunit5896.txt:342
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Assembly) = True -> IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Production) = True
+  - Incoming path 2: IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Assembly) = False -> IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Production) = True
+  - Incoming path 3: IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Assembly) = True -> IF (InvtAdjmtEntryOrder."Order Type" = InvtAdjmtEntryOrder."Order Type"::Production) = False
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 5896.CalcCurrencyFactor
+
+IF condition: GLSetup."Additional Reporting Currency" <> ''
+- Source: Table5896.txt:196
+- Table field references:
+  - GLSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GLSetup."Additional Reporting Currency"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Order Type" = "Order Type"::Production
+- Source: Table5896.txt:200
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (GLSetup."Additional Reporting Currency" <> '') = True
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OutputItemLedgEntry.FINDLAST
+- Source: Table5896.txt:203
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GLSetup."Additional Reporting Currency" <> '') = True -> IF ("Order Type" = "Order Type"::Production) = True
+    - Unresolved incoming values: OutputItemLedgEntry.FINDLAST
+  - Incoming path 2: IF (GLSetup."Additional Reporting Currency" <> '') = True -> IF ("Order Type" = "Order Type"::Production) = False
+    - Unresolved incoming values: OutputItemLedgEntry.FINDLAST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 5896.GetRoundingPrecision
+
+IF condition: NOT GLSetupRead
+- Source: Table5896.txt:339
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GLSetupRead
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GLSetup."Additional Reporting Currency" <> ''
+- Source: Table5896.txt:343
+- Table field references:
+  - GLSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT GLSetupRead) = True
+    - Unresolved incoming values: GLSetup."Additional Reporting Currency"
+  - Incoming path 2: IF (NOT GLSetupRead) = False
+    - Unresolved incoming values: GLSetup."Additional Reporting Currency"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 330.ExchangeRate
+
+IF condition: CurrencyCode = ''
+- Source: Table330.txt:250
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrencyCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT UseAdjmtAmounts
+- Source: Table330.txt:253
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrencyCode = '') = True
+    - Unresolved incoming values: UseAdjmtAmounts
+  - Incoming path 2: IF (CurrencyCode = '') = False
+    - Unresolved incoming values: UseAdjmtAmounts
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Relational Currency Code" = ''
+- Source: Table330.txt:265
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True
+  - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True
+  - Incoming path 3: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = False
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT UseAdjmtAmounts
+- Source: Table330.txt:269
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = False
+    - Unresolved incoming values: UseAdjmtAmounts
+  - Incoming path 2: IF (CurrencyCode = '') = False -> IF (NOT UseAdjmtAmounts) = True -> IF ("Relational Currency Code" = '') = False
+    - Unresolved incoming values: UseAdjmtAmounts
+  - Incoming path 3: IF (CurrencyCode = '') = True -> IF (NOT UseAdjmtAmounts) = False -> IF ("Relational Currency Code" = '') = False
+    - Unresolved incoming values: UseAdjmtAmounts
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 5896.RoundCost
+
+IF condition: Cost <> 0
+- Source: Table5896.txt:371
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Cost
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 330.FindCurrency
+
+IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
+- Source: Table330.txt:323
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Date = 0D
+- Source: Table330.txt:326
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
+    - Unresolved incoming values: Date
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -2187,18 +2527,22 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 15 — G/L Account | READ | 1 | 0 |
 | Table 156 — Resource | READ | 1 | 0 |
 | Table 205 — Resource Unit of Measure | READ | 1 | 0 |
+| Table 21 — Cust. Ledger Entry | READ | 3 | 0 |
+| Table 25 — Vendor Ledger Entry | READ | 3 | 0 |
 | Table 27 — Item | READ | 4 | 0 |
 | Table 32 — Item Ledger Entry | READ | 18 | 0 |
-| Table 4 — Currency | READ | 3 | 0 |
+| Table 330 — Currency Exchange Rate | READ | 1 | 0 |
+| Table 4 — Currency | READ | 4 | 0 |
 | Table 5404 — Item Unit of Measure | READ | 1 | 0 |
 | Table 5407 — Prod. Order Component | READ | 6 | 0 |
 | Table 5409 — Prod. Order Routing Line | READ | 10 | 0 |
 | Table 5410 — Prod. Order Capacity Need | READ | 9 | 0 |
 | Table 5802 — Value Entry | READ | 23 | 0 |
 | Table 5896 — Inventory Adjmt. Entry (Order) | READ | 2 | 0 |
-| Table 98 — General Ledger Setup | READ | 3 | 0 |
+| Table 98 — General Ledger Setup | READ | 4 | 0 |
 | Table 99000752 — Shop Calendar Working Days | READ | 4 | 0 |
 | Table 99000753 — Shop Calendar Holiday | READ | 1 | 0 |
 | Table 99000754 — Work Center | READ | 8 | 0 |
@@ -2221,22 +2565,31 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 6650 — Return Shipment Header | REF | 1 | 0 |
 | Table 6660 — Return Receipt Header | REF | 1 | 0 |
 | Table 910 — Posted Assembly Header | REF | 1 | 0 |
+| Table 15 — G/L Account | RELATION | 10 | 0 |
+| Table 18 — Customer | RELATION | 1 | 0 |
+| Table 23 — Vendor | RELATION | 1 | 0 |
 | Table 27 — Item | RELATION | 1 | 0 |
+| Table 348 — Dimension | RELATION | 2 | 0 |
+| Table 349 — Dimension Value | RELATION | 2 | 0 |
+| Table 4 — Currency | RELATION | 2 | 0 |
 | Table 99000763 — Routing Header | RELATION | 1 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 2 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |
 | Table 115 — Sales Cr.Memo Line | VAR | 1 | 0 |
+| Table 15 — G/L Account | VAR | 1 | 0 |
 | Table 156 — Resource | VAR | 2 | 0 |
 | Table 18 — Customer | VAR | 3 | 0 |
 | Table 205 — Resource Unit of Measure | VAR | 1 | 0 |
-| Table 21 — Cust. Ledger Entry | VAR | 2 | 0 |
+| Table 21 — Cust. Ledger Entry | VAR | 3 | 0 |
+| Table 25 — Vendor Ledger Entry | VAR | 1 | 0 |
 | Table 27 — Item | VAR | 5 | 0 |
 | Table 32 — Item Ledger Entry | VAR | 20 | 0 |
-| Table 330 — Currency Exchange Rate | VAR | 1 | 0 |
+| Table 330 — Currency Exchange Rate | VAR | 2 | 0 |
 | Table 339 — Item Application Entry | VAR | 1 | 0 |
 | Table 37 — Sales Line | VAR | 3 | 0 |
+| Table 383 — Detailed CV Ledg. Entry Buffer | VAR | 1 | 0 |
 | Table 39 — Purchase Line | VAR | 1 | 0 |
-| Table 4 — Currency | VAR | 3 | 0 |
+| Table 4 — Currency | VAR | 4 | 0 |
 | Table 50044 — Bayangan Sales Invoice Line | VAR | 1 | 1 |
 | Table 5404 — Item Unit of Measure | VAR | 1 | 0 |
 | Table 5405 — Production Order | VAR | 2 | 0 |
@@ -2255,7 +2608,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 6661 — Return Receipt Line | VAR | 2 | 0 |
 | Table 900 — Assembly Header | VAR | 1 | 0 |
 | Table 910 — Posted Assembly Header | VAR | 1 | 0 |
-| Table 98 — General Ledger Setup | VAR | 2 | 0 |
+| Table 98 — General Ledger Setup | VAR | 3 | 0 |
 | Table 99000752 — Shop Calendar Working Days | VAR | 1 | 0 |
 | Table 99000753 — Shop Calendar Holiday | VAR | 1 | 0 |
 | Table 99000754 — Work Center | VAR | 8 | 0 |
@@ -2268,6 +2621,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000779 — Production BOM Version | VAR | 2 | 0 |
 | Table 99000780 — Capacity Unit of Measure | VAR | 1 | 0 |
 | Table 99000786 — Routing Version | VAR | 1 | 0 |
+| Table 330 — Currency Exchange Rate | WRITE | 1 | 0 |
 | Table 99000757 — Calendar Entry | WRITE | 2 | 0 |
 | Table 99000760 — Calendar Absence Entry | WRITE | 1 | 0 |
 
@@ -2286,6 +2640,7 @@ No unresolved object-level CALL targets were reported.
 | Codeunit 5836.CalcProdOrderActTimeUsed | MODIFIED_STANDARD | Codeunit 99000755.TimeFactor | STANDARD_UNCHANGED |
 | Codeunit 5836.CalcProdOrderLineActCost | MODIFIED_STANDARD | Codeunit 5896.CalcActualUsageCosts | STANDARD_UNCHANGED |
 | Codeunit 5836.CalcProdOrderLineActCost | MODIFIED_STANDARD | Codeunit 5896.CalcOutputQty | STANDARD_UNCHANGED |
+| Table 5896.CalcCurrencyFactor | STANDARD_UNCHANGED | Table 330.ExchangeRate | MODIFIED_STANDARD |
 
 These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 

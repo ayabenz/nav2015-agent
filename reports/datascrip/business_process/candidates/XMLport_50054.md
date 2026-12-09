@@ -6,11 +6,11 @@
 ## 1. Analysis scope
 
 - Start: `XMLport 50054`
-- Maximum call depth: `2`
+- Maximum call depth: `5`
 - Procedures discovered: `7`
 - CALL edges: `7`
 - Procedures with condition analysis: `7`
-- Table metadata loaded: `12`
+- Table metadata loaded: `13`
 - Traversal truncated: `False`
 
 ## 2. Process summary

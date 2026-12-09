@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
+import hashlib
 import json
 import os
 import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from inventory_utils import slug
+from inventory_utils import build_candidate_dependency_snapshot, compute_candidate_semantic_fingerprint, slug
 
 
 def _safe_member_name(name: str) -> str:
@@ -75,6 +76,7 @@ def _process_zip(
     analysis_fp: str,
     source_sha: str,
     run_id: str,
+    validated_artifacts: dict,
 ) -> str:
     try:
         with zipfile.ZipFile(zip_path) as archive:
@@ -90,7 +92,6 @@ def _process_zip(
             progress = _read_zip_json(
                 archive, names, "candidate_progress.json", zip_path
             )
-            _validate_candidate_fingerprints(inventory, progress, fingerprint, zip_path)
             candidates = inventory.get("mapping", {}).get("candidates", [])
             if (
                 len(candidates) != 1
@@ -113,14 +114,60 @@ def _process_zip(
                     raise SystemExit(
                         f"Candidate metadata identity mismatch: {zip_path}"
                     )
-                if metadata.get("global_analysis_fingerprint") != fingerprint:
-                    raise SystemExit(
-                        "Candidate artifact Global Analysis fingerprint mismatch: "
-                        f"{zip_path}"
+                candidate_proof_record = validated_artifacts.get(candidate_id, {})
+                source_proof = candidate_proof_record.get("source_compatibility_proof")
+                artifact_fingerprint = metadata.get("global_analysis_fingerprint")
+                if source_proof and artifact_fingerprint != fingerprint:
+                    digest = hashlib.sha256()
+                    with zip_path.open("rb") as stream:
+                        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                            digest.update(chunk)
+                    embedded_snapshot = build_candidate_dependency_snapshot(
+                        inventory.get("traces", {}).get(candidate_id, {}), candidate_id
                     )
-                if metadata.get("fingerprint_contract_version") != 3 or metadata.get("analysis_fingerprint") != analysis_fp:
+                    if (
+                        digest.hexdigest() != candidate_proof_record.get("zip_sha256")
+                        or embedded_snapshot != candidate_proof_record.get("dependency_snapshot")
+                        or inventory.get("traces", {}).get(candidate_id) != progress.get("traces", {}).get(candidate_id)
+                        or
+                        source_proof.get("schema_version") != 1
+                        or source_proof.get("candidate_id") != candidate_id
+                        or source_proof.get("current_source_commit_sha") != source_sha
+                        or source_proof.get("previous_source_commit_sha") != metadata.get("source_commit_sha")
+                        or source_proof.get("previous_global_analysis_fingerprint") != artifact_fingerprint
+                        or candidate_proof_record.get("global_analysis_fingerprint") != artifact_fingerprint
+                        or candidate_proof_record.get("source_commit_sha") != metadata.get("source_commit_sha")
+                        or source_proof.get("semantic_fingerprint") != compute_candidate_semantic_fingerprint()
+                        or metadata.get("semantic_fingerprint") != source_proof.get("semantic_fingerprint")
+                        or metadata.get("semantic_fingerprint_contract_version") != 2
+                        or metadata.get("analysis_fingerprint") != candidate_proof_record.get("legacy_analysis_fingerprint")
+                        or source_proof.get("dependency_snapshot_sha256") != hashlib.sha256(
+                            json.dumps(
+                                candidate_proof_record.get("dependency_snapshot"),
+                                sort_keys=True,
+                                separators=(",", ":"),
+                            ).encode("utf-8")
+                        ).hexdigest()
+                    ):
+                        raise SystemExit(f"Invalid cross-revision compatibility proof for {candidate_id}: {zip_path}")
+                    _validate_candidate_fingerprints(
+                        inventory, progress, artifact_fingerprint, zip_path
+                    )
+                else:
+                    if artifact_fingerprint != fingerprint:
+                        raise SystemExit(
+                            "Candidate artifact Global Analysis fingerprint mismatch: "
+                            f"{zip_path}"
+                        )
+                    if metadata.get("analysis_fingerprint") != analysis_fp:
+                        raise SystemExit(
+                            "Candidate artifact analysis fingerprint mismatch: "
+                            f"{zip_path}"
+                        )
+                    _validate_candidate_fingerprints(inventory, progress, fingerprint, zip_path)
+                if metadata.get("fingerprint_contract_version") != 3:
                     raise SystemExit(
-                        "Candidate artifact analysis fingerprint/contract mismatch: "
+                        "Candidate artifact fingerprint contract mismatch: "
                         f"{zip_path}"
                     )
                 index = int(metadata["candidate_index"])
@@ -128,6 +175,22 @@ def _process_zip(
                 raise SystemExit(f"Missing candidate metadata required by fingerprint contract v3: {zip_path}")
 
             trace = inventory.get("traces", {}).get(candidate_id, {})
+            if trace != progress.get("traces", {}).get(candidate_id):
+                raise SystemExit(f"Candidate inventory/progress trace mismatch: {zip_path}")
+            incoming_depth = trace.get("completed_depth")
+            existing_record = records.get(candidate_id, {})
+            existing_depth = existing_record.get("completed_depth")
+            if (
+                isinstance(incoming_depth, int)
+                and isinstance(existing_depth, int)
+                and incoming_depth < existing_depth
+            ):
+                print(
+                    f"[merge] PRESERVE deeper result candidate={candidate_id}; "
+                    f"incoming_completed_depth={incoming_depth}; existing_completed_depth={existing_depth}",
+                    flush=True,
+                )
+                return candidate_id
             report_name = f"{slug(candidate_id)}.md"
             expected_report = f"objects/{report_name}"
             report_matches = _matching_members(names, expected_report)
@@ -158,6 +221,8 @@ def _process_zip(
             with archive.open(report_member) as source, report_target.open("wb") as target:
                 shutil.copyfileobj(source, target)
 
+            with zip_path.open("rb") as digest_stream:
+                zip_digest = hashlib.file_digest(digest_stream, "sha256").hexdigest()
             records[candidate_id] = {
                 "candidate_id": candidate_id,
                 "candidate_index": index,
@@ -172,9 +237,15 @@ def _process_zip(
                 "trace_status": trace.get("status", "unknown"),
                 "procedure_count": trace.get("procedure_count", 0),
                 "truncated": trace.get("truncated", False),
+                "completed_depth": incoming_depth,
+                "requested_max_depth": (metadata.get("run_policy") or {}).get("requested_max_depth"),
+                "visited_node_count": trace.get("visited_node_count"),
                 **_candidate_registry_metadata(candidate, trace),
+                "zip_sha256": zip_digest,
+                "report_sha256": hashlib.sha256(report_target.read_bytes()).hexdigest(),
                 "completed_run_id": run_id,
                 "source_sha": source_sha,
+                "source_compatibility_proof": source_proof,
             }
             return candidate_id
     except zipfile.BadZipFile as exc:
@@ -264,6 +335,11 @@ def main() -> None:
     expected_count = int(os.environ["EXPECTED_CANDIDATE_COUNT"])
     source_sha = os.environ["SOURCE_SHA"]
     run_id = os.environ["GITHUB_RUN_ID"]
+    validated_index_path = Path("candidate-reuse-index/validated_candidate_artifacts.json")
+    validated_artifacts = (
+        json.loads(validated_index_path.read_text())
+        if validated_index_path.is_file() else {}
+    )
 
     state = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     if (
@@ -271,13 +347,17 @@ def main() -> None:
         or state.get("analysis_fingerprint") != analysis_fp
         or state.get("source_sha") != source_sha
     ):
+        # A manifest proof alone does not establish that the existing report
+        # matches the validated ZIP. Rebuild cross-revision registry entries
+        # only after _process_zip verifies the actual artifact.
+        preserved = {}
         state = {
             "schema_version": 1,
             "global_analysis_fingerprint": fingerprint,
             "analysis_fingerprint": analysis_fp,
             "source_sha": source_sha,
             "total_candidate_count": expected_count,
-            "candidates": {},
+            "candidates": preserved,
         }
 
     records = state.setdefault("candidates", {})
@@ -344,6 +424,7 @@ def main() -> None:
             analysis_fp,
             source_sha,
             run_id,
+            validated_artifacts,
         )
         if candidate_id in seen_this_run:
             raise SystemExit(f"Duplicate candidate result in current run: {candidate_id}")

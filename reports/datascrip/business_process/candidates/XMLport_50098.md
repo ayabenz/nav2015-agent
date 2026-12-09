@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `XMLport 50098`
-- Maximum call depth: `5`
-- Procedures discovered: `93`
-- CALL edges: `130`
-- Procedures with condition analysis: `93`
+- Maximum call depth: `6`
+- Procedures discovered: `111`
+- CALL edges: `187`
+- Procedures with condition analysis: `111`
 - Table metadata loaded: `97`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 93 |
-| Call edges | 130 |
+| Procedures | 111 |
+| Call edges | 187 |
 | Tables referenced | 97 |
 | Unresolved call targets | 0 |
 | Table usage READ | 1147 |
@@ -27,13 +27,13 @@
 | Table usage VAR | 557 |
 | Table usage WRITE | 129 |
 | Source effect error | 15 |
-| Source effect exit | 148 |
+| Source effect exit | 154 |
 | Source effect message | 1 |
 | Source effect record_calculation | 3 |
-| Source effect record_filter | 114 |
-| Source effect record_lookup | 30 |
+| Source effect record_filter | 115 |
+| Source effect record_lookup | 33 |
 | Source effect record_validation | 39 |
-| Source effect record_write | 47 |
+| Source effect record_write | 60 |
 
 ## 3. Procedure call paths
 
@@ -2560,6 +2560,407 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 0
+
+---
+
+### Codeunit 99000845.SetAssemblyHeader
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceAsmHeaderValue → Codeunit 99000845.SetAssemblyHeader
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 900 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:333` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetAssemblyLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceAsmLineValue → Codeunit 99000845.SetAssemblyLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 901 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:366` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetItemJnlLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceItemJnlLineValue → Codeunit 99000845.SetItemJnlLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 83 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:230` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetItemLedgEntry
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceItemLedgEntryValue → Codeunit 99000845.SetItemLedgEntry
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 32 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:435` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetJobJnlLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceJobJnlLineValue → Codeunit 99000845.SetJobJnlLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 210 | REF | 1 |
+
+---
+
+### Codeunit 99000845.SetJobPlanningLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceJobPlanningLineValue → Codeunit 99000845.SetJobPlanningLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 1003 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:584` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetPlanningComponent
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourcePlanningCompValue → Codeunit 99000845.SetPlanningComponent
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 99000829 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:401` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetProdOrderComponent
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceProdOrderCompValue → Codeunit 99000845.SetProdOrderComponent
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5407 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:299` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetProdOrderLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceProdOrderLineValue → Codeunit 99000845.SetProdOrderLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5406 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:265` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetPurchLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourcePurchLineValue → Codeunit 99000845.SetPurchLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 39 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:194` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetReqLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceReqLineValue → Codeunit 99000845.SetReqLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 246 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:159` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetSalesLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceSalesLineValue → Codeunit 99000845.SetSalesLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:125` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetServLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceServLineValue → Codeunit 99000845.SetServLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5902 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:516` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.SetTransferLine
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.SourceQuantity → Codeunit 99000845.GetSourceRecordValue → Codeunit 99000845.GetSourceTransLineValue → Codeunit 99000845.SetTransferLine
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5741 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:471` — `TempTrackingSpecification.DELETEALL;`
+
+---
+
+### Codeunit 99000845.UpdateDating
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.DeleteReservEntries2 → Codeunit 99000831.CloseReservEntry → Codeunit 99000845.AutoTrack → Codeunit 99000845.UpdateDating
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 8
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 337 | READ | 5 |
+| Table 246 | REF | 1 |
+| Table 39 | REF | 1 |
+| Table 5406 | REF | 1 |
+| Table 99000829 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3319` — `EXIT;`
+- **exit** — IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3322` — `EXIT;`
+- **exit** — IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") THEN → IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3326` — `EXIT;`
+- **exit** — IF (NOT FilterReservEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3332` — `EXIT;`
+- **exit** — IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) ELSE → IF (FilterReservEntry.Positive) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3339` — `EXIT;`
+- **record_filter** — IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3340-3341` — `FilterReservEntry.SETRANGE("Reservation Status",FilterReservEntry."Reservation Status"::Reservation,
+          FilterReservEntry."Reservation Status"::Tracking);`
+- **exit** — IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) ELSE → IF (NOT FilterReservEntry.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3343` — `EXIT;`
+- **record_lookup** — IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000845.txt:3344-3346` — `REPEAT
+          IF ReservEntry2.GET(FilterReservEntry."Entry No.",NOT FilterReservEntry.Positive) THEN
+            ReservEngineMgt.ModifyActionMessageDating(ReservEntry2);`
+
+---
+
+### Codeunit 99000855.AdjustInvalidSettings
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.DeleteReservEntries2 → Codeunit 99000845.GetItemSetup → Codeunit 99000855.AtSKU → Codeunit 99000855.AdjustInvalidSettings
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 99000855.GetItem
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.DeleteReservEntries2 → Codeunit 99000845.GetItemSetup → Codeunit 99000855.AtSKU → Codeunit 99000855.GetItem
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 27 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (Item."No." <> ItemNo) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000855.txt:85` — `Item.GET(ItemNo);`
+
+---
+
+### Codeunit 99000855.GetMfgSetUp
+
+- Depth: 6
+- Call path: XMLport 50098.addItemTracking → Codeunit 99000830.CreateEntry → Codeunit 99000845.MakeRoomForReservation → Codeunit 99000845.DeleteReservEntries2 → Codeunit 99000845.GetItemSetup → Codeunit 99000855.AtSKU → Codeunit 99000855.GetMfgSetUp
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 99000765 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotMfgSetUp) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000855.txt:91` — `HasGotMfgSetUp := MfgSetup.GET;`
 
 ---
 
@@ -5694,6 +6095,370 @@ IF condition: FORMAT(MfgSetup."Default Safety Lead Time") <> ''
 CASE condition: "Source Type"
 - Source: Table337.txt:179
 - Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetAssemblyLine
+
+IF condition: NewAssemblyLine.Type = NewAssemblyLine.Type::Item
+- Source: Codeunit99000845.txt:375
+- Table field references:
+  - NewAssemblyLine -> Table 901 (Assembly Line).Type [Field 10, Option]
+- Option member: Type::Item - resolved; allowed values: [, Item, Resource]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewAssemblyLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetItemLedgEntry
+
+IF condition: Positive
+- Source: Codeunit99000845.txt:451
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Positive := ForItemLedgEntry."Remaining Quantity" <= 0 (source line 449)
+      - Upstream ForItemLedgEntry."Remaining Quantity" has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetJobPlanningLine
+
+IF condition: NewJobPlanningLine.Type = NewJobPlanningLine.Type::Item
+- Source: Codeunit99000845.txt:593
+- Table field references:
+  - NewJobPlanningLine -> Table 1003 (Job Planning Line).Type [Field 5, Option]
+- Option member: Type::Item - resolved; allowed values: Resource, Item, G/L Account, Tex
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewJobPlanningLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetPurchLine
+
+IF condition: NewPurchLine.Type = NewPurchLine.Type::Item
+- Source: Codeunit99000845.txt:203
+- Table field references:
+  - NewPurchLine -> Table 39 (Purchase Line).Type [Field 5, Option]
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, , Fixed Asset, Charge (Item)]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewPurchLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetReqLine
+
+IF condition: NewReqLine.Type = NewReqLine.Type::Item
+- Source: Codeunit99000845.txt:168
+- Table field references:
+  - NewReqLine -> Table 246 (Requisition Line).Type [Field 4, Option]
+- Option member: Type::Item - unverified; allowed values: [, G/L Account, Item]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewReqLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetSalesLine
+
+IF condition: NewSalesLine.Type = NewSalesLine.Type::Item
+- Source: Codeunit99000845.txt:134
+- Table field references:
+  - NewSalesLine -> Table 37 (Sales Line).Type [Field 5, Option]
+- Option member: Type::Item - resolved; allowed values: [, G/L Account, Item, Resource, Fixed Asset, Charge (Item)]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewSalesLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetServLine
+
+IF condition: NewServiceLine.Type = NewServiceLine.Type::Item
+- Source: Codeunit99000845.txt:525
+- Table field references:
+  - NewServiceLine -> Table 5902 (Service Line).Type [Field 5, Option]
+- Option member: Type::Item - resolved; allowed values: [, Item, Resource, Cost, G/L Account]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewServiceLine.Type
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.SetTransferLine
+
+CASE condition: Direction
+- Source: Codeunit99000845.txt:483
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000845.UpdateDating
+
+IF condition: CalcReservEntry2."Source Type" = DATABASE::"Planning Component"
+- Source: Codeunit99000845.txt:3318
+- Table field references:
+  - CalcReservEntry2 -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CalcReservEntry2."Source Type", DATABASE
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg."
+- Source: Codeunit99000845.txt:3321
+- Table field references:
+  - Item -> Table 27 (Item).Order Tracking Policy [Field 99000773, Option]
+- Option member: Order Tracking Policy::Tracking & Action Msg. - resolved; allowed values: None, Tracking Only, Tracking & Action Msg.
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True
+    - Unresolved incoming values: Item."Order Tracking Policy"
+  - Incoming path 2: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = False
+    - Unresolved incoming values: Item."Order Tracking Policy"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CalcReservEntry2."Source Type" = DATABASE::"Requisition Line"
+- Source: Codeunit99000845.txt:3324
+- Table field references:
+  - CalcReservEntry2 -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True
+    - Unresolved incoming values: CalcReservEntry2."Source Type", DATABASE
+  - Incoming path 2: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = False -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True
+    - Unresolved incoming values: CalcReservEntry2."Source Type", DATABASE
+  - Incoming path 3: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = False
+    - Unresolved incoming values: CalcReservEntry2."Source Type", DATABASE
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" "
+- Source: Codeunit99000845.txt:3325
+- Table field references:
+  - ForReqLine -> Table 246 (Requisition Line).Planning Line Origin [Field 99000915, Option]
+- Option member: Planning Line Origin:: - unverified; allowed values: [, Action Message, Planning, Order Planning]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True
+    - Unresolved incoming values: ForReqLine."Planning Line Origin"
+  - Incoming path 2: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = False -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True
+    - Unresolved incoming values: ForReqLine."Planning Line Origin"
+  - Incoming path 3: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = False -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True
+    - Unresolved incoming values: ForReqLine."Planning Line Origin"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT FilterReservEntry.FINDFIRST
+- Source: Codeunit99000845.txt:3331
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True
+    - Unresolved incoming values: FilterReservEntry.FINDFIRST
+  - Incoming path 2: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = False -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True
+    - Unresolved incoming values: FilterReservEntry.FINDFIRST
+  - Incoming path 3: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = False -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True
+    - Unresolved incoming values: FilterReservEntry.FINDFIRST
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]
+- Source: Codeunit99000845.txt:3334
+- Table field references:
+  - CalcReservEntry2 -> Table 337 (Reservation Entry).Source Type [Field 10, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True
+    - Unresolved incoming values: CalcReservEntry2."Source Type", DATABASE
+  - Incoming path 2: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = False -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True
+    - Unresolved incoming values: CalcReservEntry2."Source Type", DATABASE
+  - Incoming path 3: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = False -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True
+    - Unresolved incoming values: CalcReservEntry2."Source Type", DATABASE
+  - 21 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FilterReservEntry.Positive
+- Source: Codeunit99000845.txt:3338
+- Table field references:
+  - FilterReservEntry -> Table 337 (Reservation Entry).Positive [Field 28, Boolean]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True -> IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) = False
+    - Unresolved incoming values: FilterReservEntry.Positive
+  - Incoming path 2: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = False -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True -> IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) = False
+    - Unresolved incoming values: FilterReservEntry.Positive
+  - Incoming path 3: IF (CalcReservEntry2."Source Type" = DATABASE::"Planning Component") = True -> IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = False -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True -> IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) = False
+    - Unresolved incoming values: FilterReservEntry.Positive
+  - 21 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT FilterReservEntry.FINDSET
+- Source: Codeunit99000845.txt:3342
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True -> IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) = False -> IF (FilterReservEntry.Positive) = True
+    - Unresolved incoming values: FilterReservEntry.FINDSET
+  - Incoming path 2: IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = True -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True -> IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) = False -> IF (FilterReservEntry.Positive) = True
+    - Unresolved incoming values: FilterReservEntry.FINDSET
+  - Incoming path 3: IF (Item."Order Tracking Policy" <> Item."Order Tracking Policy"::"Tracking & Action Msg.") = False -> IF (CalcReservEntry2."Source Type" = DATABASE::"Requisition Line") = True -> IF (ForReqLine."Planning Line Origin" <> ForReqLine."Planning Line Origin"::" ") = True -> IF (NOT FilterReservEntry.FINDFIRST) = True -> IF (CalcReservEntry2."Source Type" IN [DATABASE::"Prod. Order Line",DATABASE::"Purchase Line"]) = False -> IF (FilterReservEntry.Positive) = True
+    - Unresolved incoming values: FilterReservEntry.FINDSET
+  - 45 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000855.AdjustInvalidSettings
+
+IF condition: NOT TimebucketEnabled
+- Source: Codeunit99000855.txt:172
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TimebucketEnabled
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT SafetyLeadTimeEnabled
+- Source: Codeunit99000855.txt:174
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TimebucketEnabled) = True
+    - Unresolved incoming values: SafetyLeadTimeEnabled
+  - Incoming path 2: IF (NOT TimebucketEnabled) = False
+    - Unresolved incoming values: SafetyLeadTimeEnabled
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT SafetyStockQtyEnabled
+- Source: Codeunit99000855.txt:176
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = True
+    - Unresolved incoming values: SafetyStockQtyEnabled
+  - Incoming path 2: IF (NOT TimebucketEnabled) = False -> IF (NOT SafetyLeadTimeEnabled) = True
+    - Unresolved incoming values: SafetyStockQtyEnabled
+  - Incoming path 3: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = False
+    - Unresolved incoming values: SafetyStockQtyEnabled
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ReorderPointEnabled
+- Source: Codeunit99000855.txt:178
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True
+    - Unresolved incoming values: ReorderPointEnabled
+  - Incoming path 2: IF (NOT TimebucketEnabled) = False -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True
+    - Unresolved incoming values: ReorderPointEnabled
+  - Incoming path 3: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = False -> IF (NOT SafetyStockQtyEnabled) = True
+    - Unresolved incoming values: ReorderPointEnabled
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ReorderQuantityEnabled
+- Source: Codeunit99000855.txt:180
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True
+    - Unresolved incoming values: ReorderQuantityEnabled
+  - Incoming path 2: IF (NOT TimebucketEnabled) = False -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True
+    - Unresolved incoming values: ReorderQuantityEnabled
+  - Incoming path 3: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = False -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True
+    - Unresolved incoming values: ReorderQuantityEnabled
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT MaximumInventoryEnabled
+- Source: Codeunit99000855.txt:182
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True
+    - Unresolved incoming values: MaximumInventoryEnabled
+  - Incoming path 2: IF (NOT TimebucketEnabled) = False -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True
+    - Unresolved incoming values: MaximumInventoryEnabled
+  - Incoming path 3: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = False -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True
+    - Unresolved incoming values: MaximumInventoryEnabled
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT MinimumOrderQtyEnabled
+- Source: Codeunit99000855.txt:184
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True -> IF (NOT MaximumInventoryEnabled) = True
+    - Unresolved incoming values: MinimumOrderQtyEnabled
+  - Incoming path 2: IF (NOT TimebucketEnabled) = False -> IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True -> IF (NOT MaximumInventoryEnabled) = True
+    - Unresolved incoming values: MinimumOrderQtyEnabled
+  - Incoming path 3: IF (NOT TimebucketEnabled) = True -> IF (NOT SafetyLeadTimeEnabled) = False -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True -> IF (NOT MaximumInventoryEnabled) = True
+    - Unresolved incoming values: MinimumOrderQtyEnabled
+  - 61 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT MaximumOrderQtyEnabled
+- Source: Codeunit99000855.txt:186
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True -> IF (NOT MaximumInventoryEnabled) = True -> IF (NOT MinimumOrderQtyEnabled) = True
+    - Unresolved incoming values: MaximumOrderQtyEnabled
+  - Incoming path 2: IF (NOT SafetyLeadTimeEnabled) = True -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True -> IF (NOT MaximumInventoryEnabled) = True -> IF (NOT MinimumOrderQtyEnabled) = True
+    - Unresolved incoming values: MaximumOrderQtyEnabled
+  - Incoming path 3: IF (NOT SafetyLeadTimeEnabled) = False -> IF (NOT SafetyStockQtyEnabled) = True -> IF (NOT ReorderPointEnabled) = True -> IF (NOT ReorderQuantityEnabled) = True -> IF (NOT MaximumInventoryEnabled) = True -> IF (NOT MinimumOrderQtyEnabled) = True
+    - Unresolved incoming values: MaximumOrderQtyEnabled
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT OrderMultipleEnabled
+- Source: Codeunit99000855.txt:188
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE 
+    - Unresolved incoming values: OrderMultipleEnabled
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: OrderMultipleEnabled
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: OrderMultipleEnabled
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ReschedulingPeriodEnabled
+- Source: Codeunit99000855.txt:190
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (NOT OrderMultipleEnabled) = True -> CASE 
+    - Unresolved incoming values: ReschedulingPeriodEnabled
+  - Incoming path 2: CASE  -> IF (NOT OrderMultipleEnabled) = True -> CASE 
+    - Unresolved incoming values: ReschedulingPeriodEnabled
+  - Incoming path 3: CASE  -> IF (NOT OrderMultipleEnabled) = True -> CASE 
+    - Unresolved incoming values: ReschedulingPeriodEnabled
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT LotAccumulationPeriodEnabled
+- Source: Codeunit99000855.txt:192
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (NOT OrderMultipleEnabled) = True -> CASE  -> IF (NOT ReschedulingPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: LotAccumulationPeriodEnabled
+  - Incoming path 2: CASE  -> IF (NOT OrderMultipleEnabled) = True -> CASE  -> IF (NOT ReschedulingPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: LotAccumulationPeriodEnabled
+  - Incoming path 3: CASE  -> IF (NOT OrderMultipleEnabled) = True -> CASE  -> IF (NOT ReschedulingPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: LotAccumulationPeriodEnabled
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DampenerPeriodEnabled
+- Source: Codeunit99000855.txt:194
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT OrderMultipleEnabled) = True -> CASE  -> IF (NOT ReschedulingPeriodEnabled) = True -> CASE  -> IF (NOT LotAccumulationPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: DampenerPeriodEnabled
+  - Incoming path 2: IF (NOT OrderMultipleEnabled) = True -> CASE  -> IF (NOT ReschedulingPeriodEnabled) = True -> CASE  -> IF (NOT LotAccumulationPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: DampenerPeriodEnabled
+  - Incoming path 3: IF (NOT OrderMultipleEnabled) = True -> CASE  -> IF (NOT ReschedulingPeriodEnabled) = True -> CASE  -> IF (NOT LotAccumulationPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: DampenerPeriodEnabled
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DampenerQuantityEnabled
+- Source: Codeunit99000855.txt:196
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT ReschedulingPeriodEnabled) = True -> CASE  -> IF (NOT LotAccumulationPeriodEnabled) = True -> CASE  -> IF (NOT DampenerPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: DampenerQuantityEnabled
+  - Incoming path 2: IF (NOT ReschedulingPeriodEnabled) = True -> CASE  -> IF (NOT LotAccumulationPeriodEnabled) = True -> CASE  -> IF (NOT DampenerPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: DampenerQuantityEnabled
+  - Incoming path 3: IF (NOT ReschedulingPeriodEnabled) = True -> CASE  -> IF (NOT LotAccumulationPeriodEnabled) = True -> CASE  -> IF (NOT DampenerPeriodEnabled) = True -> CASE 
+    - Unresolved incoming values: DampenerQuantityEnabled
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT OverflowLevelEnabled
+- Source: Codeunit99000855.txt:198
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT LotAccumulationPeriodEnabled) = True -> CASE  -> IF (NOT DampenerPeriodEnabled) = True -> CASE  -> IF (NOT DampenerQuantityEnabled) = True -> CASE 
+    - Unresolved incoming values: OverflowLevelEnabled
+  - Incoming path 2: IF (NOT LotAccumulationPeriodEnabled) = True -> CASE  -> IF (NOT DampenerPeriodEnabled) = True -> CASE  -> IF (NOT DampenerQuantityEnabled) = True -> CASE 
+    - Unresolved incoming values: OverflowLevelEnabled
+  - Incoming path 3: IF (NOT LotAccumulationPeriodEnabled) = True -> CASE  -> IF (NOT DampenerPeriodEnabled) = True -> CASE  -> IF (NOT DampenerQuantityEnabled) = True -> CASE 
+    - Unresolved incoming values: OverflowLevelEnabled
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000855.GetItem
+
+IF condition: Item."No." <> ItemNo
+- Source: Codeunit99000855.txt:84
+- Table field references:
+  - Item -> Table 27 (Item).No. [Field 1, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Item."No.", ItemNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 99000855.GetMfgSetUp
+
+IF condition: NOT HasGotMfgSetUp
+- Source: Codeunit99000855.txt:90
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotMfgSetUp
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

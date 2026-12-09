@@ -434,6 +434,48 @@ def trace_recursive(graph, start, source_roots, company, data_dir, *,
     return result
 
 
+def validate_recursive_checkpoint(checkpoint, *, target=None):
+    """Reject malformed or internally inconsistent persisted traversal state."""
+    if not isinstance(checkpoint, dict):
+        raise ValueError("Invalid recursive checkpoint payload")
+    if checkpoint.get("schema_version") != 1:
+        raise ValueError("Unsupported recursive checkpoint schema")
+    if not isinstance(checkpoint.get("identity"), str) or not checkpoint["identity"]:
+        raise ValueError("Missing recursive checkpoint identity")
+    if target is not None and checkpoint.get("start", "").casefold() != target.casefold():
+        raise ValueError("Recursive checkpoint start mismatch")
+    depths = checkpoint.get("depth_by_node")
+    parents = checkpoint.get("parent_by_node")
+    expanded = checkpoint.get("expanded_nodes")
+    frontier = checkpoint.get("frontier")
+    if not isinstance(depths, dict) or not depths or not isinstance(parents, dict):
+        raise ValueError("Missing checkpoint traversal graph")
+    if not isinstance(expanded, list) or not isinstance(frontier, list):
+        raise ValueError("Missing checkpoint frontier or expanded nodes")
+    if any(not isinstance(k, str) or not k or type(v) is not int or v < 0
+           for k, v in depths.items()):
+        raise ValueError("Invalid checkpoint node depths")
+    if any(not isinstance(k, str) or not isinstance(v, str) or
+           k not in depths or v not in depths or depths[v] + 1 != depths[k]
+           for k, v in parents.items()):
+        raise ValueError("Invalid checkpoint parent dependencies")
+    if any(node not in depths for node in expanded + frontier):
+        raise ValueError("Checkpoint frontier references unknown nodes")
+    if len(set(expanded)) != len(expanded) or len(set(frontier)) != len(frontier):
+        raise ValueError("Duplicate checkpoint frontier or expanded node")
+    if set(expanded).intersection(frontier):
+        raise ValueError("Expanded nodes must not remain on frontier")
+    if checkpoint.get("visited_count") != len(depths):
+        raise ValueError("Checkpoint visited count mismatch")
+    if type(checkpoint.get("requested_max_depth")) is not int or checkpoint["requested_max_depth"] < 0:
+        raise ValueError("Invalid checkpoint depth policy")
+    if type(checkpoint.get("node_budget")) is not int or checkpoint["node_budget"] < len(depths):
+        raise ValueError("Invalid checkpoint node budget")
+    if type(checkpoint.get("completed_depth")) is not int:
+        raise ValueError("Invalid checkpoint completed depth")
+    return checkpoint
+
+
 def load_recursive_checkpoint(directory: Path, identity: str, target: str):
     path = recursive_checkpoint_path(directory, identity, target)
     if not path.exists():
@@ -443,7 +485,7 @@ def load_recursive_checkpoint(directory: Path, identity: str, target: str):
     digest = hashlib.sha256(json.dumps(checkpoint, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     if envelope.get("sha256") != digest or checkpoint.get("identity") != identity:
         raise ValueError("Recursive checkpoint integrity mismatch")
-    return checkpoint
+    return validate_recursive_checkpoint(checkpoint, target=target)
 
 
 def recursive_checkpoint_path(directory: Path, identity: str, target: str):

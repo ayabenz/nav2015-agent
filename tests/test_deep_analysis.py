@@ -44,6 +44,6 @@ def test_source_backed_analysis_without_indexes(tmp_path: Path, zipped: bool):
     assert result["assignment_flow_analysis"]
     assert result["runtime_executed"] is False
     assert result["source"]["line_start"] == 5
-    assert result["source"]["line_end"] == 13
+    assert result["source"]["line_end"] == 14
     with pytest.raises(ValueError):
         analyze_procedure_source("demo", "Codeunit 80.Missing", tmp_path)

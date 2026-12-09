@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify regression after cache assertion fix; implement scope-backed typed variable resolution, not generic .RUN heuristic.",
+  "next_action": "Verify CI after cache assertion fix and negative dispatch fixture; implement scoped typed variable binding from NAV declaration blocks.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -246,9 +246,9 @@
         "name": "Recursive traversal dan object dispatch",
         "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
-        "commit_sha": "93d1df9db94439e03eeab31e585119c9f488d643",
+        "commit_sha": "8d4468259d7122c1045413a72a179c40f861ba07",
         "workflow_run_id": 48291674635,
-        "verification": "CI 48293757309: 541 passed, 1 failed, 2 skipped; failed stale lazy source-cache assertion, fixed ba6864d; rerun pending. Unscoped typed RUN heuristic rejected and reverted."
+        "verification": "Previous CI 48293757309 failed 1 stale assertion; fix ba6864d; current CI 48294547571 in progress; missing-OnRun/dynamic diagnostics fixture 8d44682 pending CI."
       },
       {
         "id": 4,
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify regression after cache assertion fix; implement scope-backed typed variable resolution, not generic .RUN heuristic.",
+    "next": "Verify CI after cache assertion fix and negative dispatch fixture; implement scoped typed variable binding from NAV declaration blocks.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

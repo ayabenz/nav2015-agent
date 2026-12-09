@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Finish Stage 1 contract/index audit and real Datascrip source fixture; improve bounded index lookup before Stage 1 closure.",
+  "next_action": "Stage 2: implement context-sensitive NAV aliases, controlled token matching, ranking, and focused tests; keep resolver separate from analyzer fingerprints.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -341,15 +341,17 @@
       {
         "id": 1,
         "name": "Universal Object Resolver",
-        "status": "in_progress",
+        "status": "passed",
         "commit_sha": "b8200fe0e8f2d013f23440dadf6299d128977f7b",
-        "verification": "Read-only indexed resolver implemented; MCP integration and focused CI still pending.",
+        "verification": "Source contract/index audit complete; real Datascrip ZIP source evidence and focused resolver tests passed in CI 48333450178.",
         "subtasks": [
           {
             "id": "1.1",
             "title": "Audit kontrak target dan indeks aktif",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48333450178,
+            "commit_sha": "2fcceee6dd817caecd7f7894adb2a1c085256411"
           },
           {
             "id": "1.2",
@@ -386,10 +388,13 @@
           {
             "id": "1.6",
             "title": "Focused tests pada source nyata",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48333450178,
+            "commit_sha": "2fcceee6dd817caecd7f7894adb2a1c085256411"
           }
-        ]
+        ],
+        "workflow_run_id": 48333450178
       },
       {
         "id": 2,
@@ -585,19 +590,19 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "verified_subtasks": 7,
+      "verified_subtasks": 9,
       "total_subtasks": 31,
       "implemented_unverified_subtasks": 0,
-      "percent": 23,
-      "passed_stages": 0,
+      "percent": 29,
+      "passed_stages": 1,
       "total_stages": 5
     },
     "last_checkpoint": {
-      "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc",
-      "workflow_run_id": 48332124719,
+      "commit_sha": "2fcceee6dd817caecd7f7894adb2a1c085256411",
+      "workflow_run_id": 48333450178,
       "verified": true
     },
-    "next_action": "Finish Stage 1 contract/index audit and real Datascrip source fixture; improve bounded index lookup before Stage 1 closure.",
+    "next_action": "Stage 2: implement context-sensitive NAV aliases, controlled token matching, ranking, and focused tests; keep resolver separate from analyzer fingerprints.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

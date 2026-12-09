@@ -176,3 +176,5 @@
 - CI 48293757309 failed 1 assertion (541 passed, 2 skipped): source target now eagerly checked for unique OnRun, invalidating prior lazy cache expectation. Fixed assertion ba6864d. Broad variable .RUN heuristic introduced bc3603c and immediately reverted 93d1df9 because unscoped matching can misclassify arbitrary methods. Typed variable dispatch remains pending; no false evidence should be promoted. Awaiting CI.
 
 - CI 48294547571 still running when checked. Added focused negative test 8d44682 for missing OnRun, literal dispatch success, dynamic Codeunit.RUN unresolved. No typed-variable dispatch promoted without scope proof. Progress 2/10; active stages 3 and 5.
+
+- Fixed second lazy cache assertion cd097ca (source target Codeunit82 is now loaded when proving OnRun). Implemented procedure-local unique Codeunit declaration RUN dispatch 9544bcd, fixture 86ae146, parameterless RUN syntax a406001. Source-backed target OnRun still required; global/ambiguous scope intentionally not promoted. CI pending, progress 2/10.

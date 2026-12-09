@@ -126,3 +126,5 @@
 - Pre-final-review SCC gate: independent scripts/postprocessing/recursive_cycles.py (3155436e), tests ae93c283, pinned candidate fingerprint assertion 4ce3d600, standalone existing-artifact workflow 374541cc. No analyzer or fingerprint contract changes. Full repeat 48221956143 succeeded but 778 reusable and 7 structural candidate checkpoint metadata rejections; zero-work gate remains open. SCC validation pending.
 
 - SCC actual artifact 48224082064 passed; fingerprint CI 48224082076 passed. Structural checkpoint validator b61e199a, worker cleanup 72683370, regression 4cefec0b; focused and NAV tests 48224834953/48224834966 and 48224851603/48224851608 passed. Full repeat 48225017348 started, prepare pending; no merge yet.
+
+- 48225017348 failed provenance for independent SCC paths; exact allowlist fix feeed513. 48225264140 passed, 778 reused and seven structural candidates rebuilt; fingerprint unchanged. Worker cleanup moved before ZIP creation in 3a3676a9. Zero-work repeat pending.

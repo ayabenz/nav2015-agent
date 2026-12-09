@@ -107,6 +107,31 @@ TOOL_DEFINITIONS = [
     _tool("explain_condition", "Statically explain IF/ELSE/CASE structure for one procedure.", _PROCEDURE),
     _tool("trace_process", "Trace bounded static CALL paths from an object or procedure.", _TARGET),
 ]
+_RECURSIVE_PROPERTIES = {
+    **_COMMON,
+    "target": _string("Canonical NAV object or procedure identity."),
+    "max_depth": {"type": "integer", "minimum": 0, "maximum": 20, "default": 5},
+    "max_nodes": {"type": "integer", "minimum": 1, "maximum": 10000, "default": 5000},
+    "max_chars": {"type": "integer", "minimum": 1000, "maximum": 16000, "default": 16000},
+    "analyze_conditions": {"type": "boolean", "default": False},
+    "include_source": {"type": "boolean", "default": False},
+    "resolve_object_dispatch": {"type": "boolean", "default": True},
+    "reuse_checkpoint": {"type": "boolean", "default": True},
+}
+TOOL_DEFINITIONS.extend([
+    _tool("trace_process_recursive", "Bounded incremental static recursive tracing with source dispatch.", _schema(_RECURSIVE_PROPERTIES, ["company", "target"])),
+    _tool("get_trace_status", "Inspect compatible persisted recursive traversal checkpoint.", _schema({
+        **_COMMON, "target": _string("Canonical NAV target."),
+        "analyze_conditions": {"type": "boolean", "default": False},
+        "resolve_object_dispatch": {"type": "boolean", "default": True},
+    }, ["company", "target"])),
+    _tool("search_object_source", "Find original NAV object source by canonical identity with bounded preview.", _schema({
+        **_COMMON, "query": _string("Canonical NAV object identity."),
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
+        "offset": {"type": "integer", "minimum": 0, "default": 0},
+        "max_chars": {"type": "integer", "minimum": 1000, "maximum": 16000, "default": 16000},
+    }, ["company", "query"])),
+])
 _RESULTS_DIR = {
     "results_dir": {
         "type": "string",
@@ -178,6 +203,35 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
         raise ToolContractError("Missing required argument(s): " + ", ".join(sorted(missing)))
 
     normalized: dict[str, Any] = {}
+    recursive_tools = {"trace_process_recursive", "get_trace_status", "search_object_source"}
+    if name in recursive_tools:
+        defaults = {"data_dir": "data", "max_depth": 5, "max_nodes": 5000,
+                    "max_chars": 16000, "analyze_conditions": False,
+                    "include_source": False, "resolve_object_dispatch": True,
+                    "reuse_checkpoint": True, "limit": 10, "offset": 0}
+        normalized = {}
+        for key, value in arguments.items():
+            prop = schema["properties"][key]
+            if prop["type"] == "boolean":
+                if type(value) is not bool:
+                    raise ToolContractError(f"Argument '{key}' must be boolean.")
+            elif prop["type"] == "integer":
+                if type(value) is not int or not prop.get("minimum", 0) <= value <= prop.get("maximum", 2**31-1):
+                    raise ToolContractError(f"Argument '{key}' is outside allowed integer range.")
+            elif not isinstance(value, str) or not value.strip():
+                raise ToolContractError(f"Argument '{key}' must be a non-empty string.")
+            normalized[key] = value.strip() if isinstance(value, str) else value
+        if not _COMPANY.fullmatch(normalized["company"]):
+            raise ToolContractError("Invalid company identifier.")
+        identity = normalized.get("target", normalized.get("query"))
+        if not _CANONICAL_TARGET.fullmatch(identity):
+            raise ToolContractError("Canonical NAV identity required.")
+        if name == "search_object_source" and "." in identity:
+            raise ToolContractError("Object source search requires an object, not procedure.")
+        for key in schema["properties"]:
+            if key not in normalized and key in defaults:
+                normalized[key] = defaults[key]
+        return normalized
     candidate_tools = {"list_candidate_results", "get_candidate_result"}
     source_tools = {"get_object_source", "get_procedure_source", "audit_object"}
     for key, value in arguments.items():
@@ -276,6 +330,20 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
     protocol-level invalid-params errors. Execution errors are normalized.
     """
     args = _validate(name, arguments)
+    if name in {"trace_process_recursive", "get_trace_status", "search_object_source"}:
+        from . import mcp_recursive
+        try:
+            params = dict(args)
+            params["data_dir"] = Path(params["data_dir"])
+            result = getattr(mcp_recursive, name)(**params)
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "success", "result": result, "error": None}
+        except (FileNotFoundError, ValueError, OSError, sqlite3.Error, KeyError) as exc:
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "error", "result": None,
+                    "error": {"code": "RECURSIVE_TRACE_UNAVAILABLE", "message": str(exc),
+                              "retryable": False}}
+
     if name in {"list_candidate_results", "get_candidate_result"}:
         try:
             result = (

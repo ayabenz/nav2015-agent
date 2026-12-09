@@ -69,3 +69,18 @@ def test_object_source_pagination(tmp_path):
         assert page["source_sha256"] == full["source_sha256"]
         pages.append(page["source"])
     assert "\n".join(pages) == full["source"]
+
+
+def test_ambiguous_source_rejected(tmp_path):
+    root = tmp_path / "input" / "demo"
+    root.mkdir(parents=True)
+    (root / "first.txt").write_text(SOURCE)
+    (root / "second.txt").write_text(SOURCE.replace("Amount := 10", "Amount := 11"))
+    with pytest.raises(ValueError, match="ambiguous"):
+        analyze_procedure_source("demo", "Codeunit 80.PostLine", tmp_path)
+
+
+def test_oversized_source_line_fails_closed():
+    from nav_ai.source_audit import _bounded_lines
+    with pytest.raises(ValueError, match="exceeds max_chars"):
+        _bounded_lines("X" * 200, 1, 1, 100)

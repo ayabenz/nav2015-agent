@@ -49,3 +49,34 @@ def test_discovery_real_source_provenance(tmp_path):
     assert result["status"] == "found"
     assert result["candidates"][0]["source_evidence"]["file"] == file
     assert result["graph_status"] == "missing"
+
+
+def test_real_datascrip_custom_object_discovery(tmp_path):
+    """Find a custom object from real ZIP headers, without hardcoding its name."""
+    from nav_ai.business_discovery import discover_business_process
+    assert SOURCE.is_file()
+    custom = None
+    with zipfile.ZipFile(SOURCE) as archive:
+        for filename in archive.namelist():
+            if not filename.lower().endswith(".txt"):
+                continue
+            # Object headers are at the start; no need to scan full source bodies.
+            with archive.open(filename) as stream:
+                header = stream.read(1024).decode("utf-8-sig", errors="replace")
+            match = HEADER.search(header)
+            if match and int(match.group(2)) >= 50000:
+                custom = (*match.groups(), filename)
+                break
+    assert custom is not None, "Expected at least one custom NAV object in real Datascrip ZIP"
+    typ, oid, name, filename = custom
+    index = tmp_path / "search" / "datascrip"
+    index.mkdir(parents=True)
+    with sqlite3.connect(index / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.execute("INSERT INTO symbols VALUES ('object',?,?,?,?,?,1)",
+                   (name.strip(), typ, int(oid), name.strip(), filename))
+    result = discover_business_process("datascrip", name.strip(), str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["object_identity"] == f"{typ} {int(oid)}"
+    assert result["candidates"][0]["source_evidence"]["file"] == filename
+    assert result["candidates"][0]["graph_status"] == "missing"

@@ -338,6 +338,8 @@ def test_scoped_codeunit_run_rejects_ambiguous_local_bindings(tmp_path):
         provider = LazyDispatchIndex(graph, "demo", tmp_path)
         assert provider.neighbors("Codeunit 80.Start") == []
         assert not provider.evidence
+        assert any(item["reason"] == "unresolved variable RUN"
+                   for item in provider.unresolved)
         source = provider.source("Codeunit 80")
         # A declaration outside a VAR block is not a provable local binding.
         unscoped = {"raw": "PROCEDURE Start@1();\\n"

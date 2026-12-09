@@ -158,3 +158,5 @@
 - Literal dispatch test run 48286796849 succeeded. Added explicit synthetic OnRun hop index 033ad05 and nested/cycle fixture. Not yet integrated with traversal; eager whole-graph source scanning must be optimized, typed variable resolution and unresolved diagnostics incomplete. No existing analyzer changes. Progress remains 2/10.
 
 - Run 48287191473 passed 537 tests, 2 skipped, 35.22s. Added LazyDispatchIndex 7e3ef32 and lazy fixture assertions; pending CI. Provider reads source per requested node and memoizes expansion. Still not integrated with traversal; typed variable dispatch, source-proof completeness and persistent checkpoint pending. Progress 2/10.
+
+- Run 48287512378 passed 537 tests, 2 skipped, 33.46s. Integrated LazyDispatchIndex through trace_call_graph call_graph_index adapter 5d6f23f; synthetic hops are included in traversal membership but excluded from direct effect edge enumeration. Adapter test committed; full trace integration not verified. Root scope dispatch, typed variable resolution, persistent checkpoint and diagnostic completeness remain open. Progress 2/10.

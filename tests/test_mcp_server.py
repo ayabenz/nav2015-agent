@@ -94,6 +94,29 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert not audit_result.is_error
                 assert audit_result.structured_content["result"]["counts"]["procedures"] == 1
 
+                # Stage 9: real stdio protocol round-trip for recursive tools.
+                source_search = await session.call_tool(
+                    "search_object_source",
+                    {"company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)},
+                )
+                assert not source_search.is_error
+                assert source_search.structured_content["result"]["matches"][0]["source_sha256"]
+                trace_args = {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
+                              "data_dir": str(data_dir), "max_depth": 1,
+                              "max_nodes": 5, "include_source": True, "max_chars": 1000}
+                first_trace = await session.call_tool("trace_process_recursive", trace_args)
+                assert not first_trace.is_error
+                assert first_trace.structured_content["result"]["runtime_executed"] is False
+                second_trace = await session.call_tool("trace_process_recursive", trace_args)
+                assert not second_trace.is_error
+                assert second_trace.structured_content["result"]["recursive_checkpoint_reused"]
+                assert second_trace.structured_content["result"]["recursive_traversal_zero_work"]
+                trace_status = await session.call_tool("get_trace_status", {
+                    "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
+                    "data_dir": str(data_dir)})
+                assert not trace_status.is_error
+                assert trace_status.structured_content["result"]["available"]
+
                 registry = await session.call_tool("list_specialized_agents", {})
                 assert not registry.is_error
                 registered = registry.structured_content["agents"]

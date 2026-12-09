@@ -200,6 +200,16 @@ class LazyDispatchIndex:
             self.sources[owner] = _resolve_object(self.data_dir, self.company, owner)
         return self.sources[owner]
 
+    def onrun(self, owner):
+        source = self.source(owner)
+        entries = discover_entrypoint_bodies(source_items=[
+            (source["source_file"], source["source_file"], source["object_text"])
+        ])["entries"]
+        runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
+        if len(runs) != 1:
+            raise ValueError("OnRun missing or ambiguous")
+        return runs[0]
+
     def neighbors(self, node):
         if node in self.expanded:
             return self.expanded[node]
@@ -214,13 +224,7 @@ class LazyDispatchIndex:
             source = self.source(owner)
             offset = source["object_line_start"] - 1
             if name == "@OnRun":
-                entries = discover_entrypoint_bodies(source_items=[
-                    (source["source_file"], source["source_file"], source["object_text"])
-                ])["entries"]
-                runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
-                if len(runs) != 1:
-                    raise ValueError("OnRun missing or ambiguous")
-                entry = runs[0]
+                entry = self.onrun(owner)
                 mapped = map_entrypoint_calls(self.graph, {"entries": [entry]}, max_depth=0, max_nodes=1)["entries"][0]
                 body, start = entry["body"], offset + entry["line_start"]
                 for call in mapped["direct_targets"]:
@@ -250,6 +254,13 @@ class LazyDispatchIndex:
                     self.unresolved.append({"src": node, "reason": "dynamic Codeunit.RUN",
                         "source_file": source["source_file"], "line_start": start + line - 1})
             for call in calls:
+                try:
+                    self.onrun(call["target"])
+                except (ValueError, OSError) as exc:
+                    self.unresolved.append({"src": node, "dst": call["target"],
+                        "reason": str(exc), "source_file": source["source_file"],
+                        "line_start": start + call["line"] - 1})
+                    continue
                 hop = call["target"] + ".@OnRun"
                 targets.append(hop)
                 self.evidence.append({"src": node, "dst": hop, "kind": "dispatch",
@@ -288,15 +299,17 @@ class _TraversalAdjacency(dict):
                     "SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,))]
                 try:
                     source = self.provider.source(node)
-                    entries = discover_entrypoint_bodies(source_items=[(source["source_file"], source["source_file"], source["object_text"])])["entries"]
-                    runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
-                    if len(runs) == 1:
+                    try:
+                        entry = self.provider.onrun(node)
+                    except ValueError:
+                        entry = None
+                    if entry is not None:
                         hop = node + ".@OnRun"
                         self[node].append(hop)
                         self.provider.evidence.append({"src": node, "dst": hop, "kind": "root_entrypoint",
                             "source_file": source["source_file"], "source_sha256": source["source_sha256"],
-                            "line_start": source["object_line_start"] + runs[0]["line_start"] - 1,
-                            "line_end": source["object_line_start"] + runs[0]["line_end"] - 1})
+                            "line_start": source["object_line_start"] + entry["line_start"] - 1,
+                            "line_end": source["object_line_start"] + entry["line_end"] - 1})
                 except (ValueError, OSError) as exc:
                     self.provider.unresolved.append({"src": node, "reason": str(exc)})
             else:

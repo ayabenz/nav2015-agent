@@ -67,28 +67,28 @@ A generated structural inventory is not equivalent to a procedure trace. Check t
 | Measure | Count |
 |---|---:|
 | Candidate traces with CALL-graph analysis | 579 |
-| Procedures in those traces | 23115 |
-| Procedures with condition analysis | 23112 |
-| IF nodes | 60400 |
-| CASE nodes | 3390 |
-| Resolved Table-field references | 26277 |
+| Procedures in those traces | 23056 |
+| Procedures with condition analysis | 23053 |
+| IF nodes | 60247 |
+| CASE nodes | 3382 |
+| Resolved Table-field references | 26232 |
 | Unresolved Table-field references | 1567 |
-| Resolved option members | 4231 |
-| Unverified option members | 687 |
-| Allowed option values extracted | 24154 |
+| Resolved option members | 4219 |
+| Unverified option members | 685 |
+| Allowed option values extracted | 24072 |
 
 ### Most referenced condition fields
 
 | Table | Table name | Field | References |
 |---|---|---|---:|
-| 337 | Reservation Entry | Source Type | 703 |
+| 337 | Reservation Entry | Source Type | 700 |
 | 14 | Location | Directed Put-away and Pick | 490 |
 | 337 | Reservation Entry | Quantity (Base) | 450 |
 | 337 | Reservation Entry | Reservation Status | 411 |
-| 27 | Item | Order Tracking Policy | 410 |
+| 27 | Item | Order Tracking Policy | 409 |
 | 337 | Reservation Entry | Source Subtype | 393 |
-| 337 | Reservation Entry | Positive | 330 |
-| 27 | Item | No. | 303 |
+| 337 | Reservation Entry | Positive | 329 |
+| 27 | Item | No. | 302 |
 | 36 | Sales Header | Document Type | 261 |
 | 14 | Location | Bin Mandatory | 247 |
 | 27 | Item | Item Tracking Code | 245 |
@@ -108,15 +108,15 @@ A generated structural inventory is not equivalent to a procedure trace. Check t
 |---|---:|
 | commit | 449 |
 | confirmation | 29 |
-| error | 3760 |
-| exit | 20630 |
+| error | 3747 |
+| exit | 20591 |
 | message | 475 |
-| object_run | 704 |
-| record_calculation | 1493 |
-| record_filter | 31214 |
-| record_lookup | 8186 |
-| record_validation | 6145 |
-| record_write | 8806 |
+| object_run | 703 |
+| record_calculation | 1492 |
+| record_filter | 31190 |
+| record_lookup | 8171 |
+| record_validation | 6140 |
+| record_write | 8784 |
 
 Condition expressions and field references are static source evidence. The analyzer does not choose IF/ELSE or CASE outcomes; actual field values remain unknown without a matching runtime snapshot.
 

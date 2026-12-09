@@ -96,6 +96,28 @@ def _validate_agent_arguments(name: str, arguments: Any) -> dict[str, str]:
     if not _COMPANY.fullmatch(company) or company in {".", ".."}:
         raise ValueError("Argument 'company' must be a simple company identifier.")
     normalized.setdefault("data_dir", "data")
+    if "target" in normalized and not _TARGET.fullmatch(normalized["target"]):
+        # Specialists use the same source-backed resolver as public MCP tools.
+        # Never guess an identity or scan the ZIP on a tool request.
+        from .agent_contract import AmbiguousTargetError, _resolve_named_target
+        intent = normalized.get("intent")
+        contract_tool = {
+            "object_details": "get_object_details",
+            "procedure_details": "get_procedure_details",
+            "callers": "find_callers",
+            "callees": "find_callees",
+            "impact": "analyze_impact",
+            "table_usage": "get_table_usage",
+            "condition_explanation": "explain_condition",
+            "process_trace": "trace_process",
+        }.get(intent, "get_object_details" if name == "investigate_nav_issue" else "")
+        if contract_tool:
+            try:
+                normalized = _resolve_named_target(contract_tool, normalized)
+            except AmbiguousTargetError as exc:
+                raise ValueError(str(exc)) from exc
+            except ValueError as exc:
+                raise ValueError(str(exc)) from exc
     if name == "run_code_intelligence":
         intent = normalized["intent"]
         if intent not in CODE_INTENTS:

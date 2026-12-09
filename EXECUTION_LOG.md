@@ -294,3 +294,10 @@
 - Full NAV Agent Tests 48415667337 FAILED: the new manifest acceptance test required a file excluded by the full-suite sparse checkout. Attempt to materialize only the manifest in python-tests.yml caused a different pre-existing production-report test to run against incomplete reports; full run 48416664846 FAILED (608 passed, 2 skipped, 1 failed). Resolved by retaining existing sparse checkout and making the manifest acceptance test explicitly skip when the registry is absent; the focused acceptance workflow checks out and verifies the real manifest. Fix commits 50095ec9 and 68b09d88.
 - Focused 48417585755 SUCCESS (19 tests). Final full NAV Agent Tests 48417609085 SUCCESS: 607 passed, 4 skipped in 336.67s. No downstream analyzer workflow dispatch (no analyzer inputs changed).
 - Production smoke 48415390434 attempt 2 SUCCESS: 22 tools registered, 23 full checks passed, 0 failed. Railway production deployment 68b09d88 SUCCESS. All Stage 5 subtasks 5.1–5.5 VERIFIED; total 31/31 (100%). Fingerprint and 785 completed candidate registry unchanged.
+
+
+## 2026-12-10 — Stage 6 initiated
+- Created Stage 6 eight-gate acceptance plan/state without touching analyzer, source fingerprint, or 785-candidate registry.
+- Added tests/test_business_discovery_stage6.py: business alias queries, custom procedure provenance, caller/callee and table usage, negative false-positive query, 30x deterministic read-only repeatability with index mtimes.
+- Focused CI 48419692383 SUCCESS; verified gates 6.1, 6.4, 6.6, 6.7 (4/8, 50%).
+- Added real Datascrip ZIP custom-object discovery acceptance (commit 019a1d79), no hardcoded object name; focused CI 48419815539 and full NAV Agent Tests 48419815592 pending. Remaining 6.2, 6.3, 6.5, 6.8 not yet verified.

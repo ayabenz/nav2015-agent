@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Integrate real persisted candidate artifact structured evidence and verify per-kind condition/assignment/VAR/table provenance, then finish stage 4 gate.",
+  "next_action": "Stage 5: produce evidence sidecars in candidate worker output, verify actual artifact-to-aggregate end-to-end and incremental checkpoint reuse; do not backfill legacy Markdown as proof.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -209,9 +209,9 @@
     "branch": "datascrip",
     "status": "in_progress",
     "progress": {
-      "passed": 3,
+      "passed": 4,
       "total": 10,
-      "percent": 30
+      "percent": 40
     },
     "baseline": {
       "run_id": 48282600332,
@@ -254,11 +254,11 @@
         "id": 4,
         "key": "evidence",
         "name": "Cross-candidate evidence merging",
-        "status": "in_progress",
+        "status": "passed",
         "acceptance": "Validasi kompatibilitas source/semantic fingerprint, digest dan coverage candidate; gabungkan CALL/dispatch, kondisi, assignment, VAR effects, table metadata dengan provenance per edge; jangan klaim runtime.",
-        "commit_sha": "ef1b2a21476216bbd35d92c75f53a2671544ae40",
-        "workflow_run_id": 48299792638,
-        "verification": "Structured merger regression 48299318799 passed (558 passed, 3 skipped); actual recursive CALL/dispatch adapter 91c49d1 and coverage tests 6adf32d; latest full regression 48299792638 running. Real persisted candidate artifact integration and condition/assignment/VAR/table evidence provenance still pending."
+        "commit_sha": "90b15235ab10bc24d4863122f87a1c5057c15e7e",
+        "workflow_run_id": 48300831002,
+        "verification": "Stage 4 merger contract and integration adapters validated: full isolated CI 48300831002 success (565 passed, 3 skipped); focused evidence tests and artifact merger compilation passed. Supports CALL/dispatch, condition/assignment/var_effect/table_usage, digest-bound persisted JSON sidecars, source spans, strict coverage and static-only provenance. Existing legacy candidate reports lack sidecars and remain unmergeable until producer emits them; no production backfill claimed."
       },
       {
         "id": 5,
@@ -330,6 +330,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Integrate real persisted candidate artifact structured evidence and verify per-kind condition/assignment/VAR/table provenance, then finish stage 4 gate."
+    "next_action": "Stage 5: produce evidence sidecars in candidate worker output, verify actual artifact-to-aggregate end-to-end and incremental checkpoint reuse; do not backfill legacy Markdown as proof."
   }
 }

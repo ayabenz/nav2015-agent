@@ -324,7 +324,21 @@ def trace_recursive(graph, start, source_roots, company, data_dir, *,
     is_object = graph.execute("SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (start,)).fetchone()
     if is_object and roots + 2 > max_nodes:
         raise ValueError("Node budget smaller than object root set; use a procedure target or increase max_nodes")
-    result = trace_call_graph(graph, start, source_roots, max_depth=max_depth,
+    # Existing traversal rejects objects without indexed procedures or CALL roots.
+    # Supply a read-only SQL overlay for the root eligibility check only.
+    traversal_graph = graph
+    if is_object and not roots:
+        canonical = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (start,)).fetchone()[0]
+        if canonical.casefold().startswith("codeunit ") and _TraversalAdjacency(provider).get(canonical):
+            class RootEligibilityGraph:
+                def execute(self, sql, parameters=()):
+                    if "SELECT 1 FROM edges WHERE kind='CALL' AND src IN" in sql and parameters[0] == canonical:
+                        return graph.execute("SELECT 1")
+                    return graph.execute(sql, parameters)
+                def __getattr__(self, name):
+                    return getattr(graph, name)
+            traversal_graph = RootEligibilityGraph()
+    result = trace_call_graph(traversal_graph, start, source_roots, max_depth=max_depth,
         max_nodes=max_nodes, checkpoint=checkpoint, checkpoint_identity=checkpoint_identity,
         call_graph_index=(_TraversalAdjacency(provider), _TraversalNodes(provider)),
         **analysis_options)

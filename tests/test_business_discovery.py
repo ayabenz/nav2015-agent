@@ -44,3 +44,13 @@ def test_graph_missing_is_explicit(tmp_path):
 
 def test_unknown_process_fails_closed(tmp_path):
     assert discover_business_process("datascrip", "unknown", str(tmp_path))["status"] == "index_missing"
+
+
+def test_mcp_contract_discovery_tool(tmp_path):
+    from nav_ai.agent_contract import call_tool, list_tools
+    assert "discover_business_process" in {item["name"] for item in list_tools()}
+    result = call_tool("discover_business_process", {
+        "company": "datascrip", "query": "unknown", "data_dir": str(tmp_path),
+    })
+    assert result["status"] == "success"
+    assert result["result"]["status"] == "index_missing"

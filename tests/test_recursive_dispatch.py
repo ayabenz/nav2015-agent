@@ -67,3 +67,29 @@ def test_explicit_run_targets_excludes_dynamic_and_comments():
     assert len(result) == 1
     assert result[0]["target"] == "Codeunit 81"
     assert result[0]["line"] == 6
+
+
+def test_explicit_dispatch_index_preserves_nested_hops(tmp_path):
+    from nav_ai.recursive_dispatch import build_explicit_dispatch_index
+    root = tmp_path / "input" / "demo" / "codeunit"
+    root.mkdir(parents=True)
+    (root / "Codeunit80.txt").write_text("OBJECT Codeunit 80 Caller\n{\n  CODE\n  {\n    PROCEDURE Start@1();\n    BEGIN\n      CODEUNIT.RUN(81);\n    END;\n  }\n}\n")
+    (root / "Codeunit81.txt").write_text("OBJECT Codeunit 81 Target\n{\n  PROPERTIES\n  {\n    OnRun=BEGIN\n      CODEUNIT.RUN(82);\n    END;\n  }\n}\n")
+    (root / "Codeunit82.txt").write_text("OBJECT Codeunit 82 Nested\n{\n  PROPERTIES\n  {\n    OnRun=BEGIN\n      CODEUNIT.RUN(81);\n      Execute;\n    END;\n  }\n  CODE\n  {\n    PROCEDURE Execute@1();\n    BEGIN\n    END;\n  }\n}\n")
+    with sqlite3.connect(":memory:") as graph:
+        graph.executescript("""
+        CREATE TABLE objects(node TEXT, type TEXT, name TEXT);
+        CREATE TABLE procedures(node TEXT, object_node TEXT, name TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        INSERT INTO objects VALUES ('Codeunit 80','Codeunit','Caller'),
+            ('Codeunit 81','Codeunit','Target'), ('Codeunit 82','Codeunit','Nested');
+        INSERT INTO procedures VALUES ('Codeunit 80.Start','Codeunit 80','Start'),
+            ('Codeunit 82.Execute','Codeunit 82','Execute');
+        """)
+        (adjacency, nodes), evidence, unresolved = build_explicit_dispatch_index(graph, "demo", tmp_path)
+    assert adjacency["Codeunit 80.Start"] == ["Codeunit 81.@OnRun"]
+    assert adjacency["Codeunit 81.@OnRun"] == ["Codeunit 82.@OnRun"]
+    assert set(adjacency["Codeunit 82.@OnRun"]) == {"Codeunit 81.@OnRun", "Codeunit 82.Execute"}
+    assert "Codeunit 81.@OnRun" in nodes
+    assert len(evidence) == 4
+    assert not unresolved

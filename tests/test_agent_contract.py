@@ -157,8 +157,17 @@ def test_mcp_contract_discovery_tool(tmp_path):
     assert result["result"]["status"] == "index_missing"
 
 
+def _add_named_object_symbol(data_dir):
+    import sqlite3
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",
+                    "Codeunit_80.txt", 1, 200))
+
+
 def test_named_object_routes_through_existing_agent(tmp_path):
     data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
     canonical = agent_contract.call_tool("get_object_details", {
         "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
     })
@@ -172,9 +181,10 @@ def test_named_object_routes_through_existing_agent(tmp_path):
 def test_named_target_ambiguity_is_fail_closed(tmp_path):
     import sqlite3
     data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
     with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
-        db.execute("INSERT INTO symbols(kind,name,object_type,object_id,object_name,source_file,line,line_end) "
-                   "VALUES ('object','Sales-Post','Page',60020,'Sales-Post','Page_60020.txt',1,1)")
+        db.execute("INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
+                   "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','Page_60020.txt',1,1)")
     with pytest.raises(agent_contract.ToolContractError, match="Ambiguous NAV target"):
         agent_contract.call_tool("get_object_details", {
             "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
@@ -183,6 +193,7 @@ def test_named_target_ambiguity_is_fail_closed(tmp_path):
 
 def test_named_recursive_target_resolves_before_dispatch(tmp_path, monkeypatch):
     data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
     from nav_ai import mcp_recursive
     monkeypatch.setattr(mcp_recursive, "get_trace_status", lambda **kwargs: kwargs)
     result = agent_contract.call_tool("get_trace_status", {

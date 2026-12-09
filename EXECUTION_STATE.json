@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify focused/full CI for evidence merger, then wire actual candidate artifact evidence extraction with digest and complete coverage proof; test cross-candidate CALL/dispatch/effect provenance.",
+  "next_action": "Integrate real persisted candidate artifact structured evidence and verify per-kind condition/assignment/VAR/table provenance, then finish stage 4 gate.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -256,9 +256,9 @@
         "name": "Cross-candidate evidence merging",
         "status": "in_progress",
         "acceptance": "Validasi kompatibilitas source/semantic fingerprint, digest dan coverage candidate; gabungkan CALL/dispatch, kondisi, assignment, VAR effects, table metadata dengan provenance per edge; jangan klaim runtime.",
-        "commit_sha": "7a8c177357f144581bd4780b476935d6f6cb4974",
-        "workflow_run_id": 48299318799,
-        "verification": "Digest-bound structured evidence merger and fail-closed unit tests added. Focused/full isolated CI pending; integration with actual candidate artifact schema and source evidence adapters remains."
+        "commit_sha": "ef1b2a21476216bbd35d92c75f53a2671544ae40",
+        "workflow_run_id": 48299792638,
+        "verification": "Structured merger regression 48299318799 passed (558 passed, 3 skipped); actual recursive CALL/dispatch adapter 91c49d1 and coverage tests 6adf32d; latest full regression 48299792638 running. Real persisted candidate artifact integration and condition/assignment/VAR/table evidence provenance still pending."
       },
       {
         "id": 5,
@@ -330,6 +330,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Verify focused/full CI for evidence merger, then wire actual candidate artifact evidence extraction with digest and complete coverage proof; test cross-candidate CALL/dispatch/effect provenance."
+    "next_action": "Integrate real persisted candidate artifact structured evidence and verify per-kind condition/assignment/VAR/table provenance, then finish stage 4 gate."
   }
 }

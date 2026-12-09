@@ -361,3 +361,5 @@
 - Added Whse. Shipment / Warehouse Shipment source-backed alias regression: 085acada.
 - Latest focused CI 48433154637 SUCCESS (44 passed in 0.40s). Full regression 48433154551 running; do not mark M2A.1–M2A.7 complete before full CI success.
 - No candidate inventory, source ZIP, analyzer fingerprint, or incremental tracing checkpoint changes.
+
+- Master Stage 2A acceptance FINAL: focused resolver CI 48433154637 SUCCESS (44 passed in 0.40s); full NAV Agent Tests 48433154551 SUCCESS (637 passed, 2 skipped in 274.93s), tested SHA 085acada90dadf028956e5b2983900811f3d9a48. M2A.1–M2A.7 VERIFIED (7/7, 100%). Source-index-backed aliases, bounded fuzzy matching, General Journal ambiguity, Whse. Shipment, custom names, static-only CALL/READ/WRITE intent graph evidence, missing/legacy graph fallback, and immutable graph verified. Execution plan/state updated. Master plan 18/69 verified (26%); next Master Stage 3 MCP tool integration. No candidate retracing or fingerprint changes.

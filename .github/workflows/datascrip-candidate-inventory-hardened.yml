@@ -52,6 +52,7 @@ jobs:
       max_depth: ${{ steps.plan.outputs.max_depth }}
       max_nodes: ${{ steps.plan.outputs.max_nodes }}
       reuse_count: ${{ steps.reuse.outputs.count }}
+      zero_work_verified: ${{ steps.zero_work.outputs.verified }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -365,7 +366,64 @@ jobs:
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py
 
+      - name: Verify published inventory for zero-work fast path
+        id: zero_work
+        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ steps.plan.outputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ steps.plan.outputs.source_sha }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          base = Path("reports/datascrip/business_process")
+          def digest(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          def read(path):
+              return json.loads(path.read_text())
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+          verified = False
+          try:
+              registry = read(base / "candidate_manifest.json")
+              summary = read(base / "candidate_inventory_summary.json")
+              cache = read(base / "candidate_summary_cache.json")
+              receipt = read(base / "candidate_zero_work_receipt.json")
+              artifacts = read(Path("validated_candidate_artifacts.json"))
+              catalog = read(Path("global-analysis/candidate_catalog.json"))
+              ids = {str(item["object"]) for item in catalog["candidates"]}
+              records = registry["candidates"]
+              require(len(ids) == len(catalog["candidates"]) and ids == set(records) == set(artifacts), "coverage mismatch")
+              for payload in (registry, summary):
+                  require(payload["global_analysis_fingerprint"] == os.environ["EXPECTED_GLOBAL_FINGERPRINT"], "global mismatch")
+                  require(payload["analysis_fingerprint"] == os.environ["ANALYSIS_FINGERPRINT"], "analysis mismatch")
+                  require(payload["source_sha"] == os.environ["SOURCE_SHA"], "source mismatch")
+                  require(payload["total_candidate_count"] == payload["completed_candidate_count"] == len(ids) and payload["remaining_candidate_count"] == 0, "incomplete inventory")
+              require(cache["identity"] == digest(Path("scripts/workflows/build_candidate_inventory_summary.py")), "builder changed")
+              require(cache["clusters"]["catalog_sha256"] == digest(Path("global-analysis/candidate_catalog.json")), "catalog changed")
+              names = ("candidate_manifest.json", "candidate_inventory_summary.json", "candidate_inventory_summary.md", "candidate_summary_cache.json")
+              require(receipt == {name: digest(base / name) for name in names}, "publication digest mismatch")
+              rows = {row["object"]: row for row in summary["candidates"]}
+              require(set(rows) == ids and len(summary["candidates"]) == len(ids), "summary coverage mismatch")
+              for cid, record in records.items():
+                  report = Path(record["report"])
+                  require(not report.is_absolute() and ".." not in report.parts, "unsafe report")
+                  require(record["status"] == "completed" and record["candidate_id"] == cid, "incomplete candidate")
+                  require(record["zip_sha256"] == artifacts[cid]["zip_sha256"] == cache["metrics"][cid]["sha256"], "candidate digest mismatch")
+                  require(record["report_sha256"] == digest(base / report), "report digest mismatch")
+                  require(rows[cid]["report"] == record["report"] and rows[cid]["trace_status"] == record["trace_status"], "summary row mismatch")
+              verified = True
+          except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+              print(f"Zero-work fast path unavailable; aggregate required: {exc}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"verified={str(verified).lower()}\n")
+          print(f"Verified zero-work fast path: {verified}")
+          PY
+
       - name: Upload verified Global Analysis files for workers
+        if: steps.zero_work.outputs.verified != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: candidate-global-analysis-${{ github.run_id }}
@@ -705,7 +763,7 @@ jobs:
 
   aggregate:
     needs: [prepare, workers]
-    if: always() && needs.prepare.result == 'success' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result != 'skipped')
+    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.zero_work_verified != 'true' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result != 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -820,6 +878,18 @@ jobs:
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py
 
+      - name: Record verified publication digests
+        if: inputs.candidate_ids == ''
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          base = Path("reports/datascrip/business_process")
+          names = ("candidate_manifest.json", "candidate_inventory_summary.json", "candidate_inventory_summary.md", "candidate_summary_cache.json")
+          receipt = {name: hashlib.sha256((base / name).read_bytes()).hexdigest() for name in names}
+          (base / "candidate_zero_work_receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+          PY
+
       - name: Commit candidate registry and reports
         if: inputs.candidate_ids == ''
         run: |
@@ -830,6 +900,7 @@ jobs:
           if [ -f reports/datascrip/business_process/candidate_summary_cache.json ]; then
             git add -f reports/datascrip/business_process/candidate_summary_cache.json
           fi
+          git add -f reports/datascrip/business_process/candidate_zero_work_receipt.json
           if git diff --cached --quiet; then
             echo "No candidate changes to commit."
             exit 0

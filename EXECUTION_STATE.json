@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Execute authenticated live MCP initialize/tools/list/trace_process_recursive/search_object_source/get_trace_status against https://nav2015-agent-production.up.railway.app/ using GitHub workflow_dispatch with configured secret, then record report and mark stage 9 passed.",
+  "next_action": "Await authenticated smoke 48325067492; inspect failure report, fix focused issues, rerun until success. Then final audit stage 10 before starting object resolution workstream.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -309,8 +309,8 @@
         "status": "in_progress",
         "acceptance": "Panggilan stdio dan HTTP pada source store nyata, autentikasi existing, status checkpoint, bukti source, bounded response, deployment readiness.",
         "commit_sha": "13e17ff0f6fa1faa0ffb87183d5505bcec44bd77",
-        "workflow_run_id": 48311969796,
-        "verification": "CI SUCCESS: Recursive Tracing Regression 48311969796 and NAV Agent Tests 48311969797. Railway deployment 3df46e2a-01b9-40f1-9578-4f9d8a08aa5f SUCCESS (commit 14b33b1); runtime logs confirm Uvicorn listening 0.0.0.0:8080 and MCP session manager started. NAV_MCP_BEARER_TOKEN configured. Live authenticated tools/call not independently verified: no authenticated external request capability or readable bearer token."
+        "workflow_run_id": 48325067492,
+        "verification": "CI SUCCESS: Recursive Tracing Regression 48311969796 and NAV Agent Tests 48311969797. Railway deployment 3df46e2a-01b9-40f1-9578-4f9d8a08aa5f SUCCESS (commit 14b33b1); runtime logs confirm Uvicorn listening 0.0.0.0:8080 and MCP session manager started. NAV_MCP_BEARER_TOKEN configured. Live authenticated tools/call not independently verified: no authenticated external request capability or readable bearer token. Authenticated remote smoke 48324948454 confirmed live initialize, tool discovery, source search; critical recursive test failed because max_nodes=10 smaller than object root set. Corrected smoke to procedure Codeunit 12.ABSMax max_nodes=50; rerun 48325067492 pending. Regression 48320449190 and NAV tests 48320477675 passed."
       },
       {
         "id": 10,
@@ -332,6 +332,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Execute authenticated live MCP initialize/tools/list/trace_process_recursive/search_object_source/get_trace_status against https://nav2015-agent-production.up.railway.app/ using GitHub workflow_dispatch with configured secret, then record report and mark stage 9 passed."
+    "next_action": "Await authenticated smoke 48325067492; inspect failure report, fix focused issues, rerun until success. Then final audit stage 10 before starting object resolution workstream."
   }
 }

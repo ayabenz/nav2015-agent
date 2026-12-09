@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify focused tests; design dispatch adjacency overlay using existing trace_call_graph and separate recursive checkpoint identity.",
+  "next_action": "Validate source pagination and output bounds; test dispatch overlay, preserve dispatch hop semantics and avoid false direct VAR bindings before integrating existing traversal.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -236,17 +236,17 @@
         "name": "Integrasi source object resolver",
         "status": "in_progress",
         "acceptance": "Gunakan resolver existing untuk split ZIP, cache dan source bundle; bukti SHA-256 dan baris absolut; pagination, batas output, ambiguity fail closed; fixture tanpa SQLite.",
-        "commit_sha": "ad2ceed4fa52ab0f7dab1fedd35fd37001720f12",
-        "workflow_run_id": null,
-        "verification": "Initial regression 48283374965 passed; split ZIP and source evidence focused tests committed, pending CI."
+        "commit_sha": "73e600afe64a220e1806ee0a7073867feffbfec3",
+        "workflow_run_id": 48284886037,
+        "verification": "530 passed, 2 skipped; split source and ZIP evidence tests passed in 48284886037. Pagination/output bounds still need validation."
       },
       {
         "id": 3,
         "key": "recursive",
         "name": "Recursive traversal dan object dispatch",
-        "status": "pending",
+        "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
-        "commit_sha": null,
+        "commit_sha": "2e448e8490ae40e57d4a30785cf71efed9b714f6",
         "workflow_run_id": null,
         "verification": null
       },
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify focused tests; design dispatch adjacency overlay using existing trace_call_graph and separate recursive checkpoint identity.",
+    "next": "Validate source pagination and output bounds; test dispatch overlay, preserve dispatch hop semantics and avoid false direct VAR bindings before integrating existing traversal.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

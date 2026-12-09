@@ -33,6 +33,11 @@ def create_server() -> MCPServer:
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def discover_business_process(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
+        """Discover source-backed NAV business process entrypoints and graph evidence."""
+        return invoke("discover_business_process", {"company": company, "query": query, "data_dir": data_dir})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get indexed metadata and dependencies for one NAV object."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})

@@ -59,13 +59,13 @@
   },
   "conditional_logic": {
     "call_graph_candidate_count": 579,
-    "procedure_count": 23056,
-    "condition_analysis_count": 23053,
-    "procedures_with_condition_analysis": 23053,
-    "if_node_count": 60247,
-    "case_node_count": 3382,
+    "procedure_count": 23115,
+    "condition_analysis_count": 23112,
+    "procedures_with_condition_analysis": 23112,
+    "if_node_count": 60400,
+    "case_node_count": 3390,
     "field_reference_resolution_counts": {
-      "resolved": 26232,
+      "resolved": 26277,
       "unresolved": 1567
     },
     "field_references": [
@@ -73,7 +73,7 @@
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Source Type",
-        "reference_count": 700
+        "reference_count": 703
       },
       {
         "table_id": "14",
@@ -97,7 +97,7 @@
         "table_id": "27",
         "table_name": "Item",
         "field": "Order Tracking Policy",
-        "reference_count": 409
+        "reference_count": 410
       },
       {
         "table_id": "337",
@@ -109,13 +109,13 @@
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Positive",
-        "reference_count": 329
+        "reference_count": 330
       },
       {
         "table_id": "27",
         "table_name": "Item",
         "field": "No.",
-        "reference_count": 302
+        "reference_count": 303
       },
       {
         "table_id": "36",
@@ -251,23 +251,23 @@
       }
     ],
     "option_member_resolution_counts": {
-      "resolved": 4219,
+      "resolved": 4231,
       "unresolved": 21,
-      "unverified": 685
+      "unverified": 687
     },
-    "option_allowed_value_count": 24072,
+    "option_allowed_value_count": 24154,
     "branch_effect_counts": {
       "commit": 449,
       "confirmation": 29,
-      "error": 3747,
-      "exit": 20591,
+      "error": 3760,
+      "exit": 20630,
       "message": 475,
-      "object_run": 703,
-      "record_calculation": 1492,
-      "record_filter": 31190,
-      "record_lookup": 8171,
-      "record_validation": 6140,
-      "record_write": 8784
+      "object_run": 704,
+      "record_calculation": 1493,
+      "record_filter": 31214,
+      "record_lookup": 8186,
+      "record_validation": 6145,
+      "record_write": 8806
     },
     "runtime_evaluated": false
   },
@@ -11486,7 +11486,7 @@
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 2,
       "reachable_procedure_count": 33,
-      "trace_procedure_count": 137,
+      "trace_procedure_count": 178,
       "table_count": 32,
       "truncated": false,
       "unresolved_call_target_count": 0,
@@ -16266,7 +16266,7 @@
       "role_hint": "data_exchange_candidate",
       "indexed_procedure_count": 13,
       "reachable_procedure_count": 32,
-      "trace_procedure_count": 93,
+      "trace_procedure_count": 111,
       "table_count": 27,
       "truncated": false,
       "unresolved_call_target_count": 0,

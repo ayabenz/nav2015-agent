@@ -534,4 +534,13 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
             save_recursive_checkpoint(checkpoint_dir, identity, start, result["traversal_checkpoint"])
     result["recursive_checkpoint_identity"] = identity
     result["recursive_checkpoint_reused"] = checkpoint is not None
+    current = result["traversal_checkpoint"]
+    previous_expanded = set(checkpoint.get("expanded_nodes", [])) if checkpoint else set()
+    current_expanded = set(current.get("expanded_nodes", []))
+    result["recursive_newly_expanded_nodes"] = len(current_expanded - previous_expanded)
+    result["recursive_traversal_zero_work"] = bool(
+        checkpoint is not None
+        and current.get("depth_by_node") == checkpoint.get("depth_by_node")
+        and not (current_expanded - previous_expanded)
+    )
     return result

@@ -137,3 +137,20 @@ Scope: read-only, source-backed validation of real NAV 2015 Datascrip business a
 | 6.8 | Authenticated production analysis is auditable | MCP smoke, trace provenance and CI final audit |
 
 Acceptance: VERIFIED 8/8. Focused 48419815539 SUCCESS; full 48419815592 SUCCESS (612 passed, 4 skipped); recursive 48339945063 SUCCESS; authenticated production 48421129705 attempt 2 SUCCESS (22 tools, 23 checks, 0 failed, source evidence for Codeunit 12). No analyzer fingerprint changes, no candidate retracing.
+
+
+## Stage 7 — Intelligent Business Process Analysis Engine (active)
+Goal: analyze bounded, source-backed NAV process paths and indexed table operations without pretending static CALL references represent runtime execution.
+
+| Gate | Acceptance criterion |
+|---|---|
+| 7.1 | Explicit static-evidence contract, bounded parameters, runtime_executed=false |
+| 7.2 | Deterministic multi-hop CALL traversal with depth/node budgets |
+| 7.3 | Table READ/WRITE attribution and source file/line provenance |
+| 7.4 | Cycle safety, missing graph partial status, negative query handling |
+| 7.5 | MCP tool registration, schema validation, transport parity |
+| 7.6 | Focused synthetic and real Datascrip source validation |
+| 7.7 | Full regression and authenticated production smoke |
+| 7.8 | Integrity audit of fingerprints and 785 candidates; close state/log |
+
+Do not change analyzer fingerprints, candidate registry, or run candidate tracing for this workstream.

@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 5,
-    "percent": 7,
+    "verified_tasks": 11,
+    "percent": 16,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -911,44 +911,70 @@
       {
         "id": "M2.1",
         "title": "Resolve existing canonical object IDs.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/object_resolver.py CANONICAL and resolve_unique",
+          "tests/test_object_resolver.py test_canonical_remains_backward_compatible",
+          "NAV Agent Tests 48428315415 SUCCESS"
+        ]
       },
       {
         "id": "M2.2",
         "title": "Resolve exact standard/custom names using source index.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/object_resolver.py discover read-only indexed symbol resolution",
+          "tests/test_object_resolver.py test_sales_post_resolves and test_custom_procedure_discovery",
+          "tests/test_object_resolver_datascrip.py test_real_datascrip_source_name_lookup_and_missing_name",
+          "Focused resolver CI 48428315441 SUCCESS"
+        ]
       },
       {
         "id": "M2.3",
         "title": "Distinguish object and object.procedure targets.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/object_resolver.py qualified_procedure indexed lookup and kind validation",
+          "tests/test_object_resolver.py test_qualified_procedure_is_not_parent_object",
+          "NAV Agent Tests 48428315415 SUCCESS"
+        ]
       },
       {
         "id": "M2.4",
         "title": "Normalize case, whitespace, punctuation, dash and dot, retaining display identity.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/object_resolver.py normalize preserves indexed display name",
+          "tests/test_object_resolver.py test_case_whitespace_punctuation_and_source_display_name",
+          "Focused resolver CI 48428315441 SUCCESS"
+        ]
       },
       {
         "id": "M2.5",
         "title": "Return ranked source-backed candidates and explicit ambiguity.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/object_resolver.py ranked score, provenance, deduplicated identities and fail-closed ties",
+          "tests/test_object_resolver.py test_ambiguous_alias_fails_closed, test_duplicate_index_symbol_does_not_cause_false_ambiguity, test_query_token_ranking_and_provenance",
+          "NAV Agent Tests 48428315415 SUCCESS"
+        ]
       },
       {
         "id": "M2.6",
         "title": "Test real Datascrip canonical, custom, absent and name fixtures.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_object_resolver_datascrip.py real Datascrip ZIP canonical, custom, source name and missing cases",
+          "tests/test_object_resolver.py missing and canonical cases",
+          "Focused resolver CI 48428315441 SUCCESS 37 passed",
+          "NAV Agent Tests 48428315415 SUCCESS 630 passed, 2 skipped"
+        ]
       },
       {
         "id": "M2A.1",
@@ -1383,7 +1409,7 @@
       "M9.6"
     ],
     "current_workstream": "nav_business_process_analysis",
-    "next_action": "Proceed to master Stage 2 audit and outstanding gaps without resetting active Stage 7 checkpoint or fingerprints.",
+    "next_action": "Audit and close master Stage 2A NAV Terminology & Alias Resolution without touching 785 candidate baseline.",
     "invariants": [
       "785 candidates preserved",
       "fingerprints isolated and unchanged unless result-affecting inputs change",
@@ -1404,13 +1430,15 @@
       "next_action": "Master Stage 2 evidence audit; active independent Stage 7 remains 4/8 verified."
     },
     "stage2_audit": {
-      "status": "focused_passed_full_pending",
-      "verified": 0,
+      "status": "verified",
+      "verified": 6,
       "total": 6,
+      "percent": 100,
       "focused_run_id": 48428315441,
       "focused_result": "37 passed in 0.40s",
       "full_run_id": 48428315415,
-      "next_action": "Verify full regression 48428315415, then mark M2.1–M2.6 verified; do not reset candidate checkpoints."
+      "full_result": "630 passed, 2 skipped in 224.55s",
+      "next_action": "Master Stage 2A terminology and alias provenance audit."
     }
   }
 }

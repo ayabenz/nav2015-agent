@@ -114,14 +114,14 @@
   "production_rebuild": {
     "status": "in_progress",
     "branch": "datascrip",
-    "commit_sha": "e27a8135c9ef98098f71b5a5c5113c00c6b53a35",
+    "commit_sha": "ae296a6574bb1913b1830c6fd438d4e83f101700",
     "previous_failed_run": 48237353810,
     "previous_cancelled_global": 48236829975,
     "baseline": {
       "max_depth": 5,
       "max_nodes": 1000
     },
-    "next": "Verify NAV Test and full 785 Hardened dispatched by e27a8135; then full zero-work and incremental extension.",
+    "next": "Verify remaining shard 26, aggregate and finalize of 48248028141 before dispatching full zero-work validation; then depth 5 to 6 extension.",
     "verified_runs": {
       "source_cache": 48238397000,
       "incremental": 48240728032,
@@ -131,7 +131,8 @@
       "hardened_5": 48243680850,
       "zero_work_5": 48244706335,
       "hardened_25": 48245700459,
-      "nav_tests_25": 48245590194
+      "nav_tests_25": 48245590194,
+      "nav_tests_optimization": 48247912094
     },
     "zero_work_5": {
       "reusable": 5,
@@ -145,6 +146,13 @@
       "pending": 20,
       "workers": 6,
       "aggregate": "success"
+    },
+    "active_run_id": 48248028141,
+    "prepare_optimization": {
+      "discovery_seconds": 15.8,
+      "previous_seconds": 94,
+      "reusable": 25,
+      "pending": 760
     }
   }
 }

@@ -1441,21 +1441,15 @@
       "next_action": "Master Stage 2A terminology and alias provenance audit."
     },
     "stage2a_audit": {
-      "status": "implementation_pending_verification",
+      "status": "focused_verified_full_pending",
       "verified": 0,
       "total": 7,
-      "changes": [
-        "indexed-source provenance with curated alias origin and scope/version",
-        "bounded fuzzy fallback",
-        "intent-aware deterministic rank boost",
-        "General Journal fail-closed regression tests"
-      ],
-      "last_fix_commit": "fe67a070ad98e6b5a9b19f630fd30dd4e70e3ba3",
-      "failed_pre_fix_runs": [
-        48429363641,
-        48429388298
-      ],
-      "next_action": "Wait for new focused workflow for fe67a070; fix any failure; verify full regression; audit M2A.5 graph evidence separately, then mark only substantiated gates verified."
+      "focused_run_id": 48431696772,
+      "focused_conclusion": "success",
+      "full_run_id": 48431696883,
+      "full_status": "in_progress",
+      "fix_commit": "80367eac24b9ad4c8e7c35b56ba41e0df157c204",
+      "next_action": "Inspect full run 48431696883; fix any regression; independently verify 2A.5 graph-backed intent and source-derived alias provenance before marking seven tasks done."
     }
   }
 }

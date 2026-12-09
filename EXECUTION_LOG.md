@@ -314,3 +314,10 @@
 - Implemented read-only bounded process analysis src/nav_ai/business_process_analysis.py (CALL traversal, table operation aggregation, source evidence, cycle and missing graph handling), tests/test_business_process_analysis.py, and Stage 7 execution plan/state.
 - Focused CI 48423691410 failed due sparse checkout excluding new module; fixed checkout commit c27fc363. CI 48423788236 failed because standalone pytest cannot use a relative sibling test import; fixed commit d5ea486f.
 - Focused CI 48423888941 SUCCESS. Verified 7.1–7.4 (4/8, 50%). MCP integration and production acceptance still pending. Fingerprints and 785 candidates untouched.
+
+
+## 2026-12-10 — Consolidated 69-task master resolver plan
+- Merged the user-supplied EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 into EXECUTION_PLAN.md as an additive 69-task, 11-stage acceptance overlay. Commit fd9623da.
+- Added datascrip_mcp_master_plan to EXECUTION_STATE.json with all 69 explicit task IDs and independent evidence statuses. Commit f0275904. No existing workstream progress or previously verified checkpoints were reset.
+- Flagged 23 specific coverage gaps for implementation/evidence review, including source-derived custom alias provenance, resolver integration across target-taking MCP tools, behavior-first C/AL discovery, incremental isolated discovery-index invalidation, structured errors, source hashes and real WMS end-to-end scenarios. Others remain needs_evidence_review; no unsupported claims of master-plan completion.
+- Preserved active Stage 7 Intelligent Business Process Analysis Engine checkpoint at 4/8 verified. Next: complete Stage 7 MCP integration, focused tests, real Datascrip and production acceptance, then close remaining master gaps. No analyzer changes, fingerprint modifications or candidate retracing were performed in this plan-only merge.

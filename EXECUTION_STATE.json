@@ -1480,6 +1480,29 @@
       "full_result": "637 passed, 2 skipped in 274.93s",
       "tested_sha": "085acada90dadf028956e5b2983900811f3d9a48",
       "next_action": "Master Stage 3 MCP-wide resolver integration audit and implementation; preserve fingerprints and 785 candidate baseline."
+    },
+    "stage3_audit": {
+      "status": "implementation_pending_verification",
+      "verified": 0,
+      "total": 5,
+      "implementation_commits": [
+        "87f69fe2",
+        "870ef0a0",
+        "63c12fd1",
+        "c6c01843",
+        "76e609f5",
+        "476758de",
+        "0cf8ccd9"
+      ],
+      "scope": [
+        "object/procedure/source/audit/callers/callees/impact/trace/recursive/trace-status/table/condition",
+        "search_object_source query-name resolution",
+        "Code Intelligence and Debugging specialist target resolution",
+        "cross-tool canonical/named parity and fail-closed ambiguity"
+      ],
+      "full_run_id": 48434806763,
+      "full_status": "queued",
+      "next_action": "Wait for NAV Agent Tests run 48434806763. Fix failures and rerun. Verify real stdio/HTTP MCP parity and mark M3.1–M3.5 only after green."
     }
   }
 }

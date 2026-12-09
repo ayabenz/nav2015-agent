@@ -50,7 +50,7 @@
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "7e602d8da1f74d130709b1d7398012873e41b909",
+      "pending_commit_sha": "c9589834c88757dec9f6bfe520b4eca2c7355720",
       "pending_run_id": null
     },
     "E": {
@@ -65,8 +65,10 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify depth 5 dispatch and actual checkpoint reuse; compare fingerprints and coverage; remove temporary feature depth override before merge",
-  "blockers": [],
+  "next_action": "Verify corrected depth 2 baseline; then dispatch depth 5 and require actual checkpoint reuse",
+  "blockers": [
+    "Depth 5 run 48201976680 succeeded but reused zero checkpoints; instrumentation changes working-tree semantic hash. Fix a0eee45d pending verification."
+  ],
   "progress": {
     "passed": 3,
     "total": 6

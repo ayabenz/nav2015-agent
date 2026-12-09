@@ -280,3 +280,5 @@
 - Added contract tests for named targets, ambiguity and recursive tracing; corrected fixture schema in 14c01c3c and object/procedure filter in 9b1b6612.
 - Recursive regression 48339737102 exposed missing stdio registration of discover_business_process (contract-only registration was insufficient); fixed in b5f8e932. HTTP transport catalog regression added in d8a956de.
 - Full regression and transport checks pending; do not mark Stage 4 passed until successful runs.
+
+- Stage 4 final verification: Recursive Tracing Regression 48339945063 SUCCESS (stdio MCP, recursive checkpoint/evidence tests); NAV Agent Tests 48339940688 SUCCESS, 607 passed and 3 skipped in 227.97s. Downstream analyzer workflows explicitly skipped because no analysis inputs changed. Stage 4 CLOSED 5/5; overall 26/31 (84%). Stage 5 active.

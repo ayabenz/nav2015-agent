@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from difflib import SequenceMatcher
 from pathlib import Path
 
 ABBREVIATIONS = {
@@ -35,6 +36,33 @@ BUSINESS_ALIASES = {
     "warehouse shipment": ("whse shipment",),
 }
 STOP_WORDS = {"the", "a", "an", "for", "of", "in", "to"}
+ALIAS_CONTRACT_VERSION = "1"
+CURATED_ALIAS_PROVENANCE = {
+    key: {"origin": "curated", "scope": "NAV", "version": ALIAS_CONTRACT_VERSION, "validated": True}
+    for key in BUSINESS_ALIASES
+}
+
+
+def _fuzzy_score(name: str, query: str) -> tuple[int, str] | None:
+    """Conservative typo fallback; never outrank normalized exact evidence."""
+    candidate = normalize(name)
+    if len(query) < 5 or abs(len(candidate) - len(query)) > 3:
+        return None
+    ratio = SequenceMatcher(None, candidate, query, autojunk=False).ratio()
+    if ratio < 0.86:
+        return None
+    return (int(40 * ratio), "bounded_fuzzy_name")
+
+
+def _intent_boost(kind: str, name: str, object_type: str, query: str) -> int:
+    """Small intent boost; do not claim graph evidence."""
+    words = set(query.split())
+    if "posting" in words or "post" in words:
+        return 4 if "post" in normalize(name).split() and kind == "procedure" else 0
+    if "journal" in words and "page" in words:
+        return 4 if object_type.casefold() == "page" else 0
+    return 0
+
 
 
 def _query_variants(query: str) -> list[str]:
@@ -130,7 +158,8 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
                 "(instr(lower(name), ?) > 0 OR instr(lower(object_name), ?) > 0)"
                 for _ in tokens
             )
-            where.append("(" + predicates + ")")
+            if len(variants[0]) < 5:
+                where.append("(" + predicates + ")")
             args.extend(value for token in sorted(tokens) for value in (token, token))
         rows = db.execute(
             "SELECT kind,name,object_type,object_id,object_name,source_file,line "
@@ -140,15 +169,22 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
     candidates = []
     for symbol_kind, name, typ, oid, object_name, source_file, line in rows:
         scored = (100, "canonical_id") if match else _score(name, object_name, variants)
+        if scored is None and not match:
+            scored = _fuzzy_score(name, variants[0])
         if scored is None:
             continue
         score, reason = scored
+        score += _intent_boost(symbol_kind, name, typ, variants[0])
         identity = f"{typ} {oid}" + (f".{name}" if symbol_kind == "procedure" else "")
         candidates.append({
             "identity": identity, "object_identity": f"{typ} {oid}",
             "name": name, "object_name": object_name, "kind": symbol_kind,
             "score": score, "match_reason": reason,
             "source_file": source_file, "line": line,
+            "provenance": {"origin": "indexed_source", "scope": company,
+                           "version": ALIAS_CONTRACT_VERSION, "validated": True,
+                           "source_file": source_file, "line": line,
+                           "alias_origin": "curated" if reason.startswith("business_alias:") else "source_name"},
         })
     # SQL symbol indexes may contain duplicate declarations of the same
     # object/procedure. Deduplicate identity before ambiguity assessment.

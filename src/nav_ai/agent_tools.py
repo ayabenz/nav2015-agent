@@ -110,7 +110,7 @@ def _validate_agent_arguments(name: str, arguments: Any) -> dict[str, str]:
             "table_usage": "get_table_usage",
             "condition_explanation": "explain_condition",
             "process_trace": "trace_process",
-        }.get(intent, "get_object_details" if name == "investigate_nav_issue" else "")
+        }.get(intent, "find_callers" if name == "investigate_nav_issue" else "")
         if contract_tool:
             try:
                 normalized = _resolve_named_target(contract_tool, normalized)

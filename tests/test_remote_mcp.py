@@ -203,8 +203,11 @@ def main() -> int:
     if parsed and isinstance(parsed.get("result"), dict):
         listed_tools = parsed["result"].get("tools", [])
     log(f"REGISTERED TOOL COUNT: {len(listed_tools)}")
-    if status < 200 or status >= 300 or len(listed_tools) != len(TOOLS):
-        log(f"TOOLS LIST: FAIL (expected {len(TOOLS)}, received {len(listed_tools)})")
+    expected_names = {name for name, _ in TOOLS}
+    actual_names = {tool.get("name") for tool in listed_tools if isinstance(tool, dict)}
+    missing_names = sorted(expected_names - actual_names)
+    if status < 200 or status >= 300 or missing_names:
+        log(f"TOOLS LIST: FAIL (missing required tools: {missing_names}; registered {len(listed_tools)})")
         failed += 1
     else:
         log("TOOLS LIST: PASS")

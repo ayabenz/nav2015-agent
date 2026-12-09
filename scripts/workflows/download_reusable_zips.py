@@ -211,6 +211,33 @@ def main() -> None:
         shard_candidates=shard_candidates,
         pending_candidate_ids=pending_ids,
     )
+    if shard_candidates is None and os.environ.get("SUMMARY_CACHE_REUSE") == "true":
+        base = Path("reports/datascrip/business_process")
+        try:
+            registry = json.loads((base / "candidate_manifest.json").read_text())
+            cache = json.loads((base / "candidate_summary_cache.json").read_text())
+            identity = hashlib.sha256(Path(__file__).with_name("build_candidate_inventory_summary.py").read_bytes()).hexdigest()
+            if (cache.get("identity") == identity
+                    and registry.get("global_analysis_fingerprint") == os.environ.get("EXPECTED_GLOBAL_FINGERPRINT")
+                    and registry.get("analysis_fingerprint") == os.environ.get("ANALYSIS_FINGERPRINT")
+                    and registry.get("source_sha") == os.environ.get("SOURCE_SHA")):
+                retained = {}
+                for cid, artifact in records.items():
+                    record = registry.get("candidates", {}).get(cid, {})
+                    digest = artifact.get("zip_sha256")
+                    report = Path(str(record.get("report") or ""))
+                    if (digest and record.get("zip_sha256") == digest
+                            and cache.get("metrics", {}).get(cid, {}).get("sha256") == digest
+                            and record.get("status") == "completed"
+                            and record.get("candidate_id") == cid
+                            and not report.is_absolute() and ".." not in report.parts
+                            and (base / report).is_file()):
+                        continue
+                    retained[cid] = artifact
+                print(f"[reusable ZIP] Digest-bound registry/cache reuse: {len(records)-len(retained)} skipped", flush=True)
+                records = retained
+        except (OSError, ValueError, TypeError):
+            print("[reusable ZIP] Cache unavailable; downloading normally", flush=True)
     root = Path("candidate-results/reused")
     root.mkdir(parents=True, exist_ok=True)
     if not records:

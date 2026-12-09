@@ -65,6 +65,42 @@ def _intent_boost(kind: str, name: str, object_type: str, query: str) -> int:
 
 
 
+def _graph_evidence(company: str, data_dir: str, candidates: list[dict], query: str) -> None:
+    """Read-only static graph hints for business intent; never imply execution."""
+    intent = set(query.split()) & {"post", "posting", "journal", "warehouse", "shipment"}
+    if not intent or not candidates:
+        return
+    path = Path(data_dir) / "depgraph" / company / "depgraph.db"
+    if not path.is_file():
+        return
+    uri = f"file:{path.resolve().as_posix()}?mode=ro"
+    try:
+        with sqlite3.connect(uri, uri=True) as db:
+            for candidate in candidates[:50]:
+                node = candidate["identity"]
+                obj = candidate["object_identity"]
+                rows = db.execute(
+                    "SELECT kind, SUM(count) FROM edges "
+                    "WHERE src IN (?,?) OR dst IN (?,?) "
+                    "GROUP BY kind ORDER BY kind LIMIT 8",
+                    (node, obj, node, obj),
+                ).fetchall()
+                relevant = [(kind, int(total)) for kind, total in rows
+                            if kind in {"CALL", "READ", "WRITE"} and total and total > 0]
+                if not relevant:
+                    continue
+                boost = min(3, sum(1 for kind, _ in relevant if kind == "CALL") * 2
+                            + sum(1 for kind, _ in relevant if kind in {"READ", "WRITE"}))
+                candidate["score"] += boost
+                candidate["graph_evidence"] = {
+                    "policy": "static_index_only", "graph": "depgraph.db",
+                    "relations": [{"kind": kind, "count": total} for kind, total in relevant],
+                    "score_boost": boost, "runtime_executed": False,
+                }
+    except sqlite3.DatabaseError:
+        return
+
+
 def _query_variants(query: str) -> list[str]:
     normalized = normalize(query)
     variants = [normalized]
@@ -192,6 +228,7 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
     for candidate in candidates:
         unique.setdefault(candidate["identity"], candidate)
     candidates = list(unique.values())
+    _graph_evidence(company, data_dir, candidates, variants[0])
     candidates.sort(key=lambda item: (-item["score"], item["kind"] != "object", item["identity"]))
     ambiguous = len(candidates) > 1 and candidates[0]["score"] == candidates[1]["score"]
     return {

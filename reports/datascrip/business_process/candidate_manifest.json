@@ -7241,7 +7241,7 @@
       "procedure_count": 7,
       "truncated": false,
       "completed_depth": 1,
-      "requested_max_depth": 5,
+      "requested_max_depth": 2,
       "visited_node_count": 9,
       "candidate_type": "Page",
       "candidate_name": "Warehouse Pick - Handheld",
@@ -7251,7 +7251,7 @@
       "role_hint": "posting_or_transaction_candidate",
       "analysis_kind": "call_graph",
       "evidence_class": "source_dependency_evidence",
-      "completed_run_id": "48201976680",
+      "completed_run_id": "48208700517",
       "source_sha": "4e66552809de9eb87728c7b515078d3ab098e545",
       "source_compatibility_proof": null
     },
@@ -14691,7 +14691,7 @@
       "procedure_count": 2,
       "truncated": false,
       "completed_depth": 0,
-      "requested_max_depth": 5,
+      "requested_max_depth": 2,
       "visited_node_count": 4,
       "candidate_type": "Report",
       "candidate_name": "Item Purch. Price History Test",
@@ -14701,7 +14701,7 @@
       "role_hint": "read_or_inquiry_candidate",
       "analysis_kind": "call_graph",
       "evidence_class": "source_dependency_evidence",
-      "completed_run_id": "48201976680",
+      "completed_run_id": "48208700517",
       "source_sha": "4e66552809de9eb87728c7b515078d3ab098e545",
       "source_compatibility_proof": null
     },
@@ -19633,6 +19633,6 @@
   },
   "completed_candidate_count": 785,
   "remaining_candidate_count": 0,
-  "last_updated_run_id": "48201976680",
+  "last_updated_run_id": "48208700517",
   "last_run_newly_completed_count": 0
 }

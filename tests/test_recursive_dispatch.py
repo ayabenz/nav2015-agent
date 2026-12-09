@@ -421,3 +421,49 @@ def test_recursive_checkpoint_rejects_valid_digest_but_invalid_dependency(tmp_pa
     path.write_text(json.dumps(envelope))
     with pytest.raises(ValueError, match="parent dependencies"):
         load_recursive_checkpoint(tmp_path, "proof", "Codeunit 80")
+
+
+
+@pytest.mark.parametrize("target", ["Codeunit 80", "Codeunit 90"])
+def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
+    """Stage 8: exercise committed NAV source ZIP and graph, not synthetic fixtures."""
+    from pathlib import Path
+    from nav_ai.mcp_recursive import search_object_source, trace_process_recursive, get_trace_status
+    data_dir = Path(__file__).resolve().parents[1] / "data"
+    source_zip = data_dir / "input" / "datascrip" / "datascrip.zip"
+    graph = data_dir / "depgraph" / "datascrip" / "depgraph.db"
+    if not source_zip.is_file() or not graph.is_file():
+        pytest.skip("Committed Datascrip source ZIP or graph unavailable")
+    source = search_object_source("datascrip", target, data_dir)
+    assert source["total"] == 1
+    match = source["matches"][0]
+    assert len(match["source_sha256"]) == 64
+    assert match["object_line_start"] <= match["object_line_end"]
+    assert target.casefold() in match["preview"].casefold()
+    # Preserve real production checkpoints by isolating this test's writable data.
+    import shutil
+    isolated = tmp_path / "data"
+    (isolated / "input" / "datascrip").mkdir(parents=True)
+    (isolated / "depgraph" / "datascrip").mkdir(parents=True)
+    shutil.copyfile(source_zip, isolated / "input" / "datascrip" / "datascrip.zip")
+    shutil.copyfile(graph, isolated / "depgraph" / "datascrip" / "depgraph.db")
+    def run(depth, nodes):
+        return trace_process_recursive("datascrip", target, isolated,
+            max_depth=depth, max_nodes=nodes, include_source=True)
+    initial = run(1, 50)
+    assert initial["runtime_executed"] is False
+    assert initial["visited_count"] >= 1
+    assert initial["recursive_checkpoint_reused"] is False
+    extended = run(2, 100)
+    assert extended["recursive_checkpoint_reused"] is True
+    assert extended["recursive_checkpoint_identity"] == initial["recursive_checkpoint_identity"]
+    assert extended["visited_count"] >= initial["visited_count"]
+    assert extended["completed_depth"] >= initial["completed_depth"]
+    repeated = run(2, 100)
+    assert repeated["recursive_checkpoint_reused"] is True
+    assert repeated["recursive_traversal_zero_work"] is True
+    assert repeated["recursive_newly_expanded_nodes"] == 0
+    assert repeated["visited_count"] == extended["visited_count"]
+    status = get_trace_status("datascrip", target, isolated)
+    assert status["available"] is True
+    assert status["visited_count"] == extended["visited_count"]

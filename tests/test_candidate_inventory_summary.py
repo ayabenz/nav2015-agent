@@ -215,6 +215,17 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert incremental == fresh
     assert incremental["evidence_class_counts"]["updated"] == 1
 
+    for cid, record in manifest["candidates"].items():
+        zip_path = next(results_dir.rglob(cid.replace(" ", "_") + ".zip"))
+        record["zip_sha256"] = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+        zip_path.unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    without_zips = build_inventory_summary(
+        global_dir, manifest_path, results_dir, output_dir
+    )
+    assert without_zips == fresh
+
+
 
 
 def test_build_inventory_summary_reuses_verified_summary_when_candidate_zips_are_gone(tmp_path: Path):

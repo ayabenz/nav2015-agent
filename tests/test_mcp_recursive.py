@@ -94,3 +94,9 @@ def test_recursive_mcp_real_fixture_source_and_checkpoint_status(tmp_path):
     assert repeated["status"] == "success", repeated["error"]
     assert repeated["result"]["recursive_checkpoint_reused"]
     assert repeated["result"]["recursive_traversal_zero_work"]
+    checkpoint_status = call_tool("get_trace_status", {
+        "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
+        "data_dir": str(data_dir)})
+    assert checkpoint_status["status"] == "success", checkpoint_status["error"]
+    assert checkpoint_status["result"]["available"] is True
+    assert checkpoint_status["result"]["visited_count"] >= 1

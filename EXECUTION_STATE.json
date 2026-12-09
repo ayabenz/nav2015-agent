@@ -536,31 +536,31 @@
           {
             "id": "4.1",
             "title": "Integrasi resolver ke target tools",
-            "status": "pending",
+            "status": "implemented_unverified",
             "verified": false
           },
           {
             "id": "4.2",
             "title": "Schema dan structured ambiguity errors",
-            "status": "pending",
+            "status": "implemented_unverified",
             "verified": false
           },
           {
             "id": "4.3",
             "title": "Integrasi recursive tracing",
-            "status": "pending",
+            "status": "implemented_unverified",
             "verified": false
           },
           {
             "id": "4.4",
             "title": "Unit dan integration tests",
-            "status": "pending",
+            "status": "implemented_unverified",
             "verified": false
           },
           {
             "id": "4.5",
             "title": "Regression stdio/HTTP dan backward compatibility",
-            "status": "pending",
+            "status": "implemented_unverified",
             "verified": false
           }
         ]
@@ -612,17 +612,17 @@
     "progress": {
       "verified_subtasks": 21,
       "total_subtasks": 31,
-      "implemented_unverified_subtasks": 0,
+      "implemented_unverified_subtasks": 5,
       "percent": 68,
       "passed_stages": 3,
       "total_stages": 5
     },
     "last_checkpoint": {
-      "commit_sha": "53335d2640761d5f861315b43ab7a10e75a10d1d",
-      "workflow_run_id": 48337107869,
-      "verified": true
+      "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93",
+      "workflow_run_id": 48339945063,
+      "verified": false
     },
-    "next_action": "Stage 4 MCP integration: route resolver into target tools without breaking canonical inputs, add structured ambiguity and recursive tracing integration, verify stdio/HTTP regression.",
+    "next_action": "Await Recursive Tracing Regression 48339945063 and NAV Agent Tests 48339940688; inspect failures, fix, rerun, then mark Stage 4 verified.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

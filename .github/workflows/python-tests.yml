@@ -172,7 +172,7 @@ jobs:
                   owner: context.repo.owner, repo: context.repo.repo,
                   workflow_id: 'datascrip-candidate-inventory-hardened.yml',
                   ref: context.ref.replace(/^refs\/heads\//, ''),
-                  inputs: { skip_completed_candidate: 'true', candidate_ids: '', max_depth: '5', max_nodes: '1000' }
+                  inputs: { skip_completed_candidate: 'true', candidate_ids: '', // Verify published zero-work receipt without aggregate. max_depth: '5', max_nodes: '1000' }
                 });
                 core.notice('NAV Test passed; candidate-only changes dispatched Hardened directly with compatible Global Analysis run ' + compatibleGlobalRun.id + '.');
                 return;

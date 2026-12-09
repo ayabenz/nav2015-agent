@@ -71,7 +71,7 @@ def test_recursive_mcp_real_fixture_source_and_checkpoint_status(tmp_path):
     data_dir = _indexes(tmp_path)
     source = data_dir / "input" / "demo" / "Codeunit80.txt"
     source.write_text(
-        "OBJECT Codeunit 80 Demo\n{\n CODE\n {\n PROCEDURE Start();\n BEGIN\n END;\n }\n}\n",
+        "OBJECT Codeunit 80 Demo\n{\n CODE\n {\n PROCEDURE PostItemJnlLine();\n BEGIN\n END;\n }\n}\n",
         encoding="utf-8")
     lookup = call_tool("search_object_source", {
         "company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)})
@@ -83,13 +83,13 @@ def test_recursive_mcp_real_fixture_source_and_checkpoint_status(tmp_path):
     assert status["result"]["available"] is False
     assert status["result"]["runtime_executed"] is False
     trace = call_tool("trace_process_recursive", {
-        "company": "demo", "target": "Codeunit 80.Start",
+        "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
         "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5})
     assert trace["status"] == "success", trace["error"]
     assert trace["result"]["runtime_executed"] is False
     assert trace["result"]["visited_count"] >= 1
     repeated = call_tool("trace_process_recursive", {
-        "company": "demo", "target": "Codeunit 80.Start",
+        "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
         "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5})
     assert repeated["status"] == "success", repeated["error"]
     assert repeated["result"]["recursive_checkpoint_reused"]

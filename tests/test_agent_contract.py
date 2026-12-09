@@ -346,6 +346,7 @@ def test_stage3_named_recursive_trace_and_checkpoint_reuse(tmp_path, monkeypatch
 def test_stage3_named_procedure_source_and_object_audit_parity(tmp_path):
     import sqlite3
     from .test_source_audit import _data
+    _indexes(tmp_path)
     data_dir = _data(tmp_path)
     with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
         db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",

@@ -156,6 +156,8 @@ def test_recursive_trace_resumes_real_engine(tmp_path):
         from nav_ai.recursive_dispatch import LazyDispatchIndex
         provider = LazyDispatchIndex(graph, "demo", tmp_path)
         assert provider.onrun("Codeunit 81")
+        assert "Codeunit 83.@OnRun" not in provider.neighbors("Codeunit 80.Start")
+        assert "Codeunit 83.@OnRun" not in provider.neighbors("Codeunit 82.@OnRun")
         assert "Codeunit 83.@OnRun" not in provider.neighbors("Codeunit 82.@OnRun")
 
         object_trace = trace_recursive(graph, "Codeunit 81", [str(root)], "demo", tmp_path, max_depth=2, max_nodes=10)
@@ -251,3 +253,30 @@ def test_persistent_concurrent_requests_are_serialized(tmp_path, monkeypatch):
         assert second.result(timeout=5)["recursive_checkpoint_reused"]
     assert calls[0] is None
     assert calls[1]["requested_max_depth"] == 2
+
+
+def test_lazy_dispatch_requires_unique_onrun_and_reports_dynamic(tmp_path):
+    from nav_ai.recursive_dispatch import LazyDispatchIndex
+    root = tmp_path / "input" / "demo" / "codeunit"
+    root.mkdir(parents=True)
+    (root / "Codeunit80.txt").write_text(
+        "OBJECT Codeunit 80 Caller\n{\n CODE\n {\n PROCEDURE Start@1();\n BEGIN\n"
+        " CODEUNIT.RUN(81);\n CODEUNIT.RUN(82);\n CODEUNIT.RUN(Id);\n END;\n }\n}\n"
+    )
+    (root / "Codeunit81.txt").write_text("OBJECT Codeunit 81 NoRun\n{\n}\n")
+    (root / "Codeunit82.txt").write_text(
+        "OBJECT Codeunit 82 HasRun\n{\n PROPERTIES\n {\n OnRun=BEGIN\n END;\n }\n}\n"
+    )
+    with sqlite3.connect(":memory:") as graph:
+        graph.executescript("""
+        CREATE TABLE objects(node TEXT);
+        CREATE TABLE procedures(node TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        INSERT INTO objects VALUES ('Codeunit 80'),('Codeunit 81'),('Codeunit 82');
+        INSERT INTO procedures VALUES ('Codeunit 80.Start');
+        """)
+        provider = LazyDispatchIndex(graph, "demo", tmp_path)
+        assert provider.neighbors("Codeunit 80.Start") == ["Codeunit 82.@OnRun"]
+        assert any(item.get("dst") == "Codeunit 81" for item in provider.unresolved)
+        assert any(item.get("reason") == "dynamic Codeunit.RUN" for item in provider.unresolved)
+        assert len(provider.evidence) == 1

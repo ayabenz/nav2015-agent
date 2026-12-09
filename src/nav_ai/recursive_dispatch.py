@@ -307,12 +307,12 @@ class LazyDispatchIndex:
             # is diagnostic-only. Never promote it to an executable edge.
             proven_lines = {call["line"] for call in scoped_calls} if node in self.procedures else set()
             for match in re.finditer(
-                r"(?<![\\w.])([A-Za-z_][A-Za-z0-9_]*)\\s*\\.\\s*RUN\\s*(?:\\(|;)",
+                r"(?<![\w.])([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*RUN\s*(?:\(|;)",
                 masked, re.I
             ):
                 if match.group(1).casefold() == "codeunit":
                     continue
-                line = masked.count("\\n", 0, match.start()) + 1
+                line = masked.count("\n", 0, match.start()) + 1
                 if line not in proven_lines:
                     self.unresolved.append({"src": node, "reason": "unresolved variable RUN",
                         "source_file": source["source_file"], "line_start": start + line - 1})

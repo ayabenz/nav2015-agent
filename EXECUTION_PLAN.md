@@ -57,3 +57,16 @@ Active workstream — 2026-12-09. Target branch: datascrip. Supersedes the earli
 | 10 | Final review dan merge | Semua gate lulus, audit fingerprint, tidak ada critical blocker, dokumentasi dan checkpoint lengkap; review perubahan pada datascrip (merge hanya jika branch terpisah diperlukan). | 1–9 |
 
 Progress is counted only for verified stages. Initial state: 1/10 audit complete; source adapter partial, untested. Remaining stages pending. Existing audit must be expanded as implementation reveals gaps.
+
+
+## NAV intelligent object discovery — active workstream (datascrip)
+
+Prerequisite: recursive tracing stages 9 and 10 passed; authenticated MCP smoke 48326281075 and NAV tests 48326280933 succeeded. Preserve existing candidate fingerprint and 785-candidate inventory.
+
+1. Universal Object Resolver: canonical identities, exact names, object/procedure lookup, ambiguity fail-closed; indexed queries only.
+2. NAV Terminology Resolver: punctuation/case normalization, NAV abbreviations (Gen., Jnl., Whse., Purch.), contextual business aliases, deterministic scoring.
+3. Source-Driven Business Discovery Engine: discover unknown custom objects through symbol index, source behavior and dependency graph; return ranked candidates with source provenance and avoid unsupported conclusions.
+4. MCP integration: accept natural names in existing target tools without breaking canonical callers; provide structured ambiguity/not-found diagnostics; focused and regression tests.
+5. Production validation: authenticated remote smoke and real Datascrip source evidence; final fingerprint/inventory audit.
+
+Acceptance: `Sales Post` resolves `Sales-Post`; `General Journal` yields context-sensitive candidates rather than arbitrary `Gen. Journal Line`; unknown custom names are discoverable through indexed evidence; no candidate retracing caused by search-only changes.

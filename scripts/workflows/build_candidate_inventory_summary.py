@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import zipfile
+import time
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -267,11 +268,28 @@ def build_inventory_summary(
             f"Candidate total mismatch: manifest={total}, catalog={len(catalog_candidates)}"
         )
 
+    started = time.monotonic()
     available_zips = (
         list(candidate_results_dir.rglob("*.zip"))
         if candidate_results_dir.is_dir()
         else []
     )
+    zip_index: dict[str, list[Path]] = {}
+    for path in available_zips:
+        zip_index.setdefault(path.name, []).append(path)
+    cache_path = output_dir / "candidate_summary_cache.json"
+    cache_identity = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    cache = {}
+    if cache_path.is_file():
+        try:
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            pass
+    if cache.get("identity") != cache_identity:
+        cache = {}
+    previous_metrics = cache.get("metrics", {})
+    next_metrics = {}
+    hits = 0
     if len(available_zips) < total:
         json_path = output_dir / "candidate_inventory_summary.json"
         markdown_path = output_dir / "candidate_inventory_summary.md"
@@ -327,9 +345,7 @@ def build_inventory_summary(
 
             # ZIPs may be absent for registry-backed candidates, but any ZIP
             # that is present must be unique and agree with the same registry.
-            candidate_matches = list(
-                candidate_results_dir.rglob(f"{_slug(candidate_id)}.zip")
-            ) if candidate_results_dir.is_dir() else []
+            candidate_matches = zip_index.get(f"{_slug(candidate_id)}.zip", [])
             if len(candidate_matches) > 1:
                 raise ValueError(
                     f"{candidate_id}: expected at most one reusable/current candidate ZIP; "
@@ -381,13 +397,38 @@ def build_inventory_summary(
         if record.get("status") != "completed":
             raise ValueError(f"{candidate_id}: candidate registry status is not completed")
         candidate_slug = _slug(candidate_id)
-        zip_matches = list(candidate_results_dir.rglob(f"{candidate_slug}.zip"))
+        zip_matches = zip_index.get(f"{candidate_slug}.zip", [])
         if len(zip_matches) != 1:
             raise ValueError(
                 f"{candidate_id}: expected one reusable/current candidate ZIP; "
                 f"found {len(zip_matches)}"
             )
-        trace = _read_trace(zip_matches[0], candidate_id)
+        digest = hashlib.sha256()
+        with zip_matches[0].open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        key = digest.hexdigest()
+        cached = previous_metrics.get(candidate_id, {})
+        if cached.get("sha256") == key:
+            trace = cached["trace"]
+            local_metrics = cached["metrics"]
+            hits += 1
+        else:
+            trace = _read_trace(zip_matches[0], candidate_id)
+            local_metrics = {
+                name: Counter() if isinstance(value, Counter) else 0
+                for name, value in condition_metrics.items()
+            }
+            if trace.get("analysis_kind") == "call_graph":
+                _accumulate_condition_metrics(
+                    _read_candidate_detail(zip_matches[0], candidate_id), local_metrics
+                )
+            local_metrics = {
+                name: list(value.items()) if isinstance(value, Counter) else value
+                for name, value in local_metrics.items()
+            }
+            trace = {name: trace.get(name) for name in ("status", "analysis_kind", "evidence_class")}
+        next_metrics[candidate_id] = {"sha256": key, "trace": trace, "metrics": local_metrics}
         trace_status = str(trace.get("status") or "unknown")
         manifest_trace_status = str(record.get("trace_status") or "unknown")
         if trace_status != manifest_trace_status:
@@ -399,11 +440,12 @@ def build_inventory_summary(
         trace_statuses[trace_status] += 1
         analysis_kinds[analysis_kind] += 1
         evidence_classes[evidence_class] += 1
-        if analysis_kind == "call_graph":
-            _accumulate_condition_metrics(
-                _read_candidate_detail(zip_matches[0], candidate_id),
-                condition_metrics,
-            )
+        for name, value in local_metrics.items():
+            if isinstance(condition_metrics[name], Counter):
+                for field, count in value:
+                    condition_metrics[name][tuple(field) if isinstance(field, list) else field] += count
+            else:
+                condition_metrics[name] += value
 
         classification = candidate.get("domain_classification") or {}
         operational = classification.get("operational_profile") or {}
@@ -444,11 +486,16 @@ def build_inventory_summary(
 
     candidate_nodes = [str(item["object"]) for item in catalog_candidates]
     similarities = catalog.get("similarities", [])
-    sensitivity = similarity_components(candidate_nodes, similarities)
     default_threshold = 0.50
-    stored_clusters = similarity_clusters(
-        candidate_nodes, similarities, default_threshold
-    )
+    cluster_cache = cache.get("clusters", {})
+    if cluster_cache.get("catalog_sha256") == catalog_digest:
+        sensitivity = cluster_cache["sensitivity"]
+        stored_clusters = cluster_cache["stored_clusters"]
+    else:
+        sensitivity = similarity_components(candidate_nodes, similarities)
+        stored_clusters = similarity_clusters(candidate_nodes, similarities, default_threshold)
+    cluster_cache = {"catalog_sha256": catalog_digest, "sensitivity": sensitivity,
+                     "stored_clusters": stored_clusters}
     largest_cluster = max(stored_clusters, key=lambda item: len(item.get("members", [])), default={})
     largest_members = [str(item) for item in largest_cluster.get("members", [])]
     shared_tables = _top_tables(catalog_candidates, largest_members)
@@ -671,6 +718,11 @@ def build_inventory_summary(
         f"largest component={len(largest_members)}.",
         flush=True,
     )
+    temporary_cache = cache_path.with_suffix(".tmp")
+    temporary_cache.write_text(json.dumps({"identity": cache_identity, "metrics": next_metrics,
+                                          "clusters": cluster_cache}, ensure_ascii=False), encoding="utf-8")
+    temporary_cache.replace(cache_path)
+    print(f"Summary metrics cache: {hits} hits, {total - hits} misses; elapsed={time.monotonic()-started:.2f}s", flush=True)
     return summary
 
 

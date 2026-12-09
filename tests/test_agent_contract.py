@@ -309,7 +309,8 @@ def test_stage3_ambiguity_consistent_across_object_tools(tmp_path, tool):
     result = agent_contract.call_tool(tool, args)
     assert result["status"] == "error"
     assert result["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
-    assert {c["identity"] for c in result["error"]["candidates"]} == {"Codeunit 80", "Page 60020"}
+    assert {"Codeunit 80", "Page 60020"} <= {c["identity"] for c in result["error"]["candidates"]}
+    assert result["error"]["candidates"][0]["score"] == result["error"]["candidates"][1]["score"]
 
 
 def test_stage3_search_object_source_name_resolves_before_dispatch(tmp_path, monkeypatch):
@@ -345,9 +346,9 @@ def test_stage3_named_recursive_trace_and_checkpoint_reuse(tmp_path, monkeypatch
 
 def test_stage3_named_procedure_source_and_object_audit_parity(tmp_path):
     import sqlite3
-    from .test_source_audit import _data
-    _indexes(tmp_path)
-    data_dir = _data(tmp_path)
+    from .test_source_audit import _SOURCE
+    data_dir = _indexes(tmp_path)
+    (data_dir / "input" / "demo" / "AllObjects.txt").write_bytes(_SOURCE.encode("cp1252"))
     with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
         db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
                    ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",

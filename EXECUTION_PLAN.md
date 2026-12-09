@@ -179,7 +179,7 @@ Evidence: docs/datascrip-mcp-stage1-contract.md; tests/test_agent_contract.py, t
 Acceptance: shared deterministic source-backed resolver, no per-request ZIP scan.
 Evidence: src/nav_ai/object_resolver.py; tests/test_object_resolver.py and tests/test_object_resolver_datascrip.py; focused CI 48428315441 SUCCESS (37 passed); NAV Agent Tests 48428315415 SUCCESS (630 passed, 2 skipped). Qualified procedure lookup and duplicate-symbol ambiguity safeguards verified. M2.1–M2.6 VERIFIED.
 
-### Master stage 2A — NAV Terminology & Alias Resolution (7)
+### Master stage 2A — NAV Terminology & Alias Resolution (7/7 VERIFIED)
 - M2A.1 Normalize punctuation, separators and token boundaries.
 - M2A.2 Expand curated NAV abbreviations (Gen., Jnl., Whse., Purch., etc.).
 - M2A.3 Track provenance, scope, version and validation for custom/source-derived/curated aliases.
@@ -188,6 +188,7 @@ Evidence: src/nav_ai/object_resolver.py; tests/test_object_resolver.py and tests
 - M2A.6 Disambiguate one-to-many General Journal aliases without silent mapping.
 - M2A.7 Regress Sales Post, General Journal, Whse. Shipment and custom aliases.
 Acceptance: source-backed normalized results or explicit ambiguity.
+Evidence: src/nav_ai/object_resolver.py normalization, source-backed alias provenance, bounded fuzzy/intent and read-only graph evidence; tests/test_object_resolver.py; focused CI 48433154637 SUCCESS (44 passed); full NAV Agent Tests 48433154551 SUCCESS (637 passed, 2 skipped). M2A.1–M2A.7 VERIFIED. Graph evidence is static-only, never runtime execution; candidate inventory/fingerprints unchanged.
 
 ### Master stage 3 — Resolver Integration Across MCP Tools (5)
 - M3.1 Integrate get_object_source, get_procedure_source, audit_object.

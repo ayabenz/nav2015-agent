@@ -77,24 +77,23 @@
     "F": {
       "status": "in_progress",
       "verified": [
-        "48234157555 feature artifact discovery regression passed",
-        "48234084093 NAV and 48234084102 focused passed"
+        "PR 53 selective integration 616 files, nine excluded",
+        "PR NAV 48235021254 and focused 48235021054 success",
+        "Merge 88480a6fb98c8bccb2695f5ea9d246f882241e7c"
       ],
       "remaining": [
-        "Complete git diff audit",
-        "Verify cleanup CI",
-        "Cross-branch artifact validation after merge",
-        "Merge and production validation"
+        "Production NAV and upstream chain",
+        "Production Hardened reuse and fingerprint verification"
       ],
-      "pending_commit_sha": "bc2b8b0ff2bb0b3e9d6407a875f5ad62b368c2f9"
+      "pending_run_id": 48235135286
     }
   },
   "checkpoint": {
-    "commit_sha": "bc2b8b0ff2bb0b3e9d6407a875f5ad62b368c2f9",
-    "workflow_run_id": 48234157555,
-    "conclusion": "success"
+    "commit_sha": "88480a6fb98c8bccb2695f5ea9d246f882241e7c",
+    "workflow_run_id": 48235135286,
+    "conclusion": null
   },
-  "next_action": "Inspect complete branch diff export and cleanup CI; verify merge scope before merging",
+  "next_action": "Verify production NAV 48235135286 and downstream pipeline; check 785 candidate reuse",
   "blockers": [],
   "progress": {
     "passed": 5,

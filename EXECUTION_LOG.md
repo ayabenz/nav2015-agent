@@ -352,3 +352,12 @@
 - No source archive, analyzer fingerprint, candidate inventory, or recursive checkpoint changes.
 
 - Master Stage 2 acceptance FINAL: NAV Object Resolver Focused Tests 48428315441 SUCCESS (37 passed in 0.40s); NAV Agent Tests 48428315415 SUCCESS (630 passed, 2 skipped in 224.55s). M2.1–M2.6 VERIFIED (6/6, 100%). Added source-backed qualified procedure identity lookup, duplicate symbol deduplication, and real Datascrip name/missing tests. Baseline 785/785 and fingerprints preserved; no retracing. Master plan now 11/69 independently verified; next Stage 2A.
+
+
+## 2026-12-10 — Master Stage 2A continuation
+- Previous Stage 2A full CI 48431696883 SUCCESS (634 passed, 2 skipped) on SQL bind fix 80367eac. Focused CI 48431696772 SUCCESS.
+- Implemented bounded read-only depgraph CALL/READ/WRITE evidence as a deterministic intent tie-breaker (max +3), returning static-only graph provenance, no runtime claims, no mutation, and graceful fallback on missing/legacy graph: 2ab2139a.
+- Added graph immutability, source evidence and legacy fallback regression: 99b92036.
+- Added Whse. Shipment / Warehouse Shipment source-backed alias regression: 085acada.
+- Latest focused CI 48433154637 SUCCESS (44 passed in 0.40s). Full regression 48433154551 running; do not mark M2A.1–M2A.7 complete before full CI success.
+- No candidate inventory, source ZIP, analyzer fingerprint, or incremental tracing checkpoint changes.

@@ -91,7 +91,14 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
         raise ValueError("Invalid symbol kind")
     limit = max(1, min(int(limit), 50))
     match = CANONICAL.fullmatch(query.strip())
-    variants = _query_variants(query)
+    # A qualified canonical procedure must not be silently resolved to its
+    # parent object. Its symbol is an independent indexed identity.
+    qualified_procedure = match.group(3) if match else None
+    if qualified_procedure and kind == "object":
+        return {"status": "not_found", "query": query,
+                "normalized_query": normalize(query), "candidates": [],
+                "ambiguous": False}
+    variants = _query_variants(qualified_procedure if qualified_procedure else query)
     path = Path(data_dir) / "search" / company / "search.db"
     if not path.is_file():
         return {"status": "index_missing", "query": query, "candidates": []}
@@ -106,8 +113,14 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
             where.append("kind=?")
             args.append(kind)
         if match:
-            where.extend(["kind='object'", "object_type=? COLLATE NOCASE", "object_id=?"])
-            args.extend([match.group(1), int(match.group(2))])
+            where.extend(["kind=?" if qualified_procedure else "kind='object'",
+                          "object_type=? COLLATE NOCASE", "object_id=?"])
+            if qualified_procedure:
+                args.append("procedure")
+                where.append("lower(name)=lower(?)")
+                args.extend([match.group(1), int(match.group(2)), qualified_procedure])
+            else:
+                args.extend([match.group(1), int(match.group(2))])
         else:
             # Every candidate must contain at least one full query token.
             # Keep SQL prefilter broad enough for NAV abbreviations and aliases.
@@ -137,6 +150,12 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
             "score": score, "match_reason": reason,
             "source_file": source_file, "line": line,
         })
+    # SQL symbol indexes may contain duplicate declarations of the same
+    # object/procedure. Deduplicate identity before ambiguity assessment.
+    unique = {}
+    for candidate in candidates:
+        unique.setdefault(candidate["identity"], candidate)
+    candidates = list(unique.values())
     candidates.sort(key=lambda item: (-item["score"], item["kind"] != "object", item["identity"]))
     ambiguous = len(candidates) > 1 and candidates[0]["score"] == candidates[1]["score"]
     return {

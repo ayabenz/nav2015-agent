@@ -15,7 +15,8 @@ def test_candidate_registry_complete_and_fingerprints_consistent():
     global_fp = manifest["global_analysis_fingerprint"]
     analysis_fp = manifest["analysis_fingerprint"]
     source_sha = manifest["source_sha"]
-    assert len(global_fp) == len(analysis_fp) == len(source_sha) == 64
+    assert len(global_fp) == len(analysis_fp) == 64
+    assert len(source_sha) == 40  # source revision is a Git SHA-1, not a SHA-256 digest
     for identity, candidate in candidates.items():
         assert candidate["candidate_id"] == identity
         assert candidate["status"] == "completed"

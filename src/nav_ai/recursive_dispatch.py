@@ -200,6 +200,29 @@ class LazyDispatchIndex:
             self.sources[owner] = _resolve_object(self.data_dir, self.company, owner)
         return self.sources[owner]
 
+    def typed_run_targets(self, body, owner):
+        """Conservatively identify Codeunit variables with a single declared ID.
+
+        Scope and shadowing must be proven before promoting variable calls;
+        unproven candidates remain diagnostics, not graph edges.
+        """
+        source = self.source(owner)
+        parsed = source["parsed"]
+        declarations = parsed.get("variables", [])
+        if not isinstance(declarations, list):
+            return []
+        # Variable declarations may span global and local scopes; without a
+        # verified binding to this procedure we cannot infer the target.
+        masked = re.sub(r"'(?:[^']|'')*'|//[^\\n]*|\\{[^{}]*\\}",
+                        lambda m: re.sub(r"[^\\n]", " ", m.group()), body)
+        for match in re.finditer(r"\\b([A-Za-z_][A-Za-z0-9_]*)\\s*\\.\\s*RUN\\s*\\(", masked, re.I):
+            variable = match.group(1)
+            if variable.casefold() == "codeunit":
+                continue
+            self.unresolved.append({"src": owner, "reason": "unproven typed variable RUN",
+                "variable": variable, "source_file": source["source_file"]})
+        return []
+
     def onrun(self, owner):
         source = self.source(owner)
         entries = discover_entrypoint_bodies(source_items=[
@@ -245,6 +268,7 @@ class LazyDispatchIndex:
                         self.unresolved.append({"src": node, "dst": dst, "reason": "indexed object edge requires source proof"})
             else:
                 raise ValueError("Unknown procedure")
+            self.typed_run_targets(body, owner)
             calls = explicit_run_targets(body, self.graph)
             masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
                             lambda m: re.sub(r"[^\n]", " ", m.group()), body)

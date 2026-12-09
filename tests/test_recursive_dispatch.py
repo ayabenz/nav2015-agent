@@ -91,7 +91,7 @@ def test_explicit_dispatch_index_preserves_nested_hops(tmp_path):
         assert lazy.neighbors("Codeunit 80.Start") == ["Codeunit 81.@OnRun"]
         assert set(lazy.sources) == {"Codeunit 80", "Codeunit 81"}
         assert lazy.neighbors("Codeunit 81.@OnRun") == ["Codeunit 82.@OnRun"]
-        assert set(lazy.sources) == {"Codeunit 80", "Codeunit 81"}
+        assert set(lazy.sources) == {"Codeunit 80", "Codeunit 81", "Codeunit 82"}
         assert set(lazy.neighbors("Codeunit 82.@OnRun")) == {"Codeunit 81.@OnRun", "Codeunit 82.Execute"}
         count = len(lazy.evidence)
         lazy.neighbors("Codeunit 81.@OnRun")

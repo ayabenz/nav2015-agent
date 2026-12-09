@@ -152,3 +152,19 @@ def test_recursive_trace_resumes_real_engine(tmp_path):
     assert resumed["traversal_checkpoint"]["depth_by_node"] == cold["traversal_checkpoint"]["depth_by_node"] == expected
     assert resumed["dispatch_evidence"] == cold["dispatch_evidence"]
     assert not resumed["call_edges"]
+
+
+def test_persistent_recursive_checkpoint_integrity(tmp_path):
+    import json
+    import pytest
+    from nav_ai.recursive_dispatch import load_recursive_checkpoint, save_recursive_checkpoint
+    checkpoint = {"identity": "abc", "frontier": ["Codeunit 81.@OnRun"]}
+    assert load_recursive_checkpoint(tmp_path, "abc", "Codeunit 80") is None
+    path = save_recursive_checkpoint(tmp_path, "abc", "Codeunit 80", checkpoint)
+    assert load_recursive_checkpoint(tmp_path, "abc", "codeunit 80") == checkpoint
+    assert load_recursive_checkpoint(tmp_path, "changed", "Codeunit 80") is None
+    envelope = json.loads(path.read_text())
+    envelope["checkpoint"]["frontier"] = []
+    path.write_text(json.dumps(envelope))
+    with pytest.raises(ValueError, match="integrity mismatch"):
+        load_recursive_checkpoint(tmp_path, "abc", "Codeunit 80")

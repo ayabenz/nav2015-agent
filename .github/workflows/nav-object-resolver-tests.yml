@@ -29,7 +29,7 @@ jobs:
             src/nav_ai/business_discovery.py
             src/nav_ai/__init__.py
             tests/test_object_resolver.py
-            tests/test_business_discovery.py tests/test_discovery_stage5.py
+            tests/test_business_discovery.py
             tests/test_discovery_stage5.py
             reports/datascrip/business_process/candidate_manifest.json
             tests/test_object_resolver_datascrip.py
@@ -39,4 +39,4 @@ jobs:
         shell: bash
         run: |
           python -m pip install --quiet pytest
-          PYTHONPATH=src python -m pytest -q tests/test_object_resolver.py tests/test_object_resolver_datascrip.py tests/test_business_discovery.py tests/test_discovery_stage5.py tests/test_discovery_stage5.py
+          PYTHONPATH=src python -m pytest -q tests/test_object_resolver.py tests/test_object_resolver_datascrip.py tests/test_business_discovery.py tests/test_discovery_stage5.py

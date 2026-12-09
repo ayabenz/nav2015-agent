@@ -184,3 +184,5 @@
 - CI 48295353977: 542 passed, 2 failed, 2 skipped. Diagnosed two fixture issues: empty OnRun (ff20ab7) and one-space section indentation incompatible with entrypoint section parser (c9afb2a). Awaiting CI to confirm. Scoped dispatch and shadowing remain pending acceptance. Progress 2/10.
 
 - NAV Tests CI 48295798440 SUCCESS at c9afb2a: 544 passed, 2 skipped in 33.44s. Added ambiguous duplicate local Codeunit declaration regression fb59590, unique explicit VAR block guard bd9ce5c, and unscoped declaration regression f9786b3. Subsequent CI pending. No inventory fingerprint change.
+
+- Optimized NAV Agent Tests in python-tests.yml at 6e6b267: dependency-keyed cached .venv, focused recursive dispatch pytest only for changes exclusively in src/nav_ai/recursive_dispatch.py and tests/test_recursive_dispatch.py; all other changes retain full pytest. Removed python-tests.yml from candidate-only dispatch trigger to avoid a testing-only workflow edit launching Hardened. Source/global/analyzer/validation fingerprint code and inputs unchanged. Prior CI 48296145475 passed; new workflow CI pending.

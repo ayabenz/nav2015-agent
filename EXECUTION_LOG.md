@@ -307,3 +307,10 @@
 
 - Stage 6 final authenticated smoke 48421129705 attempt 1 FAILED (10 HTTP 502 during concurrent Railway redeploys; report artifact 16342746273). Latest Railway deployment 0c6aefa7 SUCCESS; retried failed job only, attempt 2 SUCCESS. Report artifact 16343016105: 22 registered MCP tools, 23 passed checks, 0 failed. discover_business_process returned found Codeunit 12 Gen. Jnl.-Post Line, source_file codeunit/Codeunit12.txt, line 1, graph evidence, with HTTP 200.
 - Recursive tracing acceptance 6.3 verified against unchanged-runtime recursive regression 48339945063 SUCCESS. Full NAV Agent Tests 48419815592 SUCCESS (612 passed, 4 skipped). All eight Stage 6 acceptance gates VERIFIED (8/8, 100%). New additional full run 48421129625 was in progress at final acceptance checkpoint; follow up if it fails.
+
+
+## 2026-12-10 — Stage 7 started
+- Confirmed additional Stage 6 full regression 48421129625 SUCCESS.
+- Implemented read-only bounded process analysis src/nav_ai/business_process_analysis.py (CALL traversal, table operation aggregation, source evidence, cycle and missing graph handling), tests/test_business_process_analysis.py, and Stage 7 execution plan/state.
+- Focused CI 48423691410 failed due sparse checkout excluding new module; fixed checkout commit c27fc363. CI 48423788236 failed because standalone pytest cannot use a relative sibling test import; fixed commit d5ea486f.
+- Focused CI 48423888941 SUCCESS. Verified 7.1–7.4 (4/8, 50%). MCP integration and production acceptance still pending. Fingerprints and 785 candidates untouched.

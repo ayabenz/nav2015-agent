@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Run focused resolver tests; fix failures; wire name resolution into MCP tool contracts; add source-behavior discovery and production smoke.",
+  "next_action": "Finish Stage 1 contract/index audit and real Datascrip source fixture; improve bounded index lookup before Stage 1 closure.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -354,26 +354,34 @@
           {
             "id": "1.2",
             "title": "Canonical ID tetap kompatibel",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48332124719,
+            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
           },
           {
             "id": "1.3",
             "title": "Pencarian nama object dari SQLite",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48332124719,
+            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
           },
           {
             "id": "1.4",
             "title": "Pencarian procedure custom",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48332124719,
+            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
           },
           {
             "id": "1.5",
             "title": "Penanganan ambiguity fail-closed",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48332124719,
+            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
           },
           {
             "id": "1.6",
@@ -393,14 +401,18 @@
           {
             "id": "2.1",
             "title": "Normalisasi case, spasi, tanda baca",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48332124719,
+            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
           },
           {
             "id": "2.2",
             "title": "Ekspansi singkatan NAV",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48332124719,
+            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
           },
           {
             "id": "2.3",
@@ -423,8 +435,10 @@
           {
             "id": "2.6",
             "title": "Deteksi ambiguitas alias",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48332124719,
+            "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc"
           },
           {
             "id": "2.7",
@@ -571,18 +585,19 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "verified_subtasks": 0,
+      "verified_subtasks": 7,
       "total_subtasks": 31,
-      "implemented_unverified_subtasks": 7,
-      "percent": 0,
+      "implemented_unverified_subtasks": 0,
+      "percent": 23,
       "passed_stages": 0,
       "total_stages": 5
     },
     "last_checkpoint": {
-      "commit_sha": "f30f1eea2cc2aae9f970f4fa6a8077906ce7b97b",
-      "verified": false
+      "commit_sha": "1385cdaf48341401d8a850cf5284196642a02efc",
+      "workflow_run_id": 48332124719,
+      "verified": true
     },
-    "next_action": "Run focused resolver tests; fix failures; wire name resolution into MCP tool contracts; add source-behavior discovery and production smoke.",
+    "next_action": "Finish Stage 1 contract/index audit and real Datascrip source fixture; improve bounded index lookup before Stage 1 closure.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

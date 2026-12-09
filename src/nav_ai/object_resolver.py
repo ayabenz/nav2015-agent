@@ -46,11 +46,19 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20) 
                 (match.group(1), int(match.group(2))),
             ).fetchall()
         else:
-            # Bounded retrieval over the prebuilt index; no source ZIP extraction.
+            # Narrow in SQLite before Python scoring; never silently truncate.
+            first = normalize(query).split()[0]
+            variants = sorted({first} | {a for a, expanded in ABBREVIATIONS.items() if expanded == first})
+            predicates = " OR ".join(
+                "(instr(lower(name), ?) > 0 OR instr(lower(object_name), ?) > 0)"
+                for _ in variants
+            )
+            args = [value for variant in variants for value in (variant, variant)]
             rows = db.execute(
                 "SELECT kind,name,object_type,object_id,object_name,source_file,line "
                 "FROM symbols WHERE kind IN ('object','procedure','trigger') "
-                "ORDER BY CASE kind WHEN 'object' THEN 0 ELSE 1 END, object_type,object_id LIMIT 100000"
+                f"AND ({predicates}) ORDER BY object_type,object_id,kind,name",
+                args,
             ).fetchall()
     needle = normalize(query)
     words = set(needle.split())
@@ -93,8 +101,6 @@ def resolve_unique(company: str, target: str, data_dir: str = "data", kind: str 
         return target.strip()
     result = discover(company, target, data_dir=data_dir)
     candidates = [c for c in result["candidates"] if kind is None or c["kind"] == kind]
-    if kind == "object":
-        candidates = [c for c in candidates if c["kind"] == "object"]
     if not candidates:
         raise ValueError(f"NAV target {target!r} not found in indexed source ({result['status']})")
     top = candidates[0]

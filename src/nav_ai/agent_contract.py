@@ -335,7 +335,7 @@ _RESOLVABLE_TARGET_TOOLS = {
     "get_object_details", "get_procedure_details", "get_object_source",
     "get_procedure_source", "audit_object", "find_callers", "find_callees",
     "analyze_impact", "get_table_usage", "explain_condition", "trace_process",
-    "trace_process_recursive", "get_trace_status",
+    "trace_process_recursive", "get_trace_status", "search_object_source",
 }
 
 
@@ -343,7 +343,8 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     """Resolve noncanonical names only with indexed evidence; retain strict legacy validation."""
     if name not in _RESOLVABLE_TARGET_TOOLS or not isinstance(arguments, dict):
         return arguments
-    target = arguments.get("target")
+    field = "query" if name == "search_object_source" else "target"
+    target = arguments.get(field)
     company = arguments.get("company")
     if not isinstance(target, str) or _CANONICAL_TARGET.fullmatch(target.strip()):
         return arguments
@@ -358,7 +359,7 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     if not index.is_file():
         return arguments
     kind = ("procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"}
-            else "object" if name in {"get_object_details", "get_object_source", "audit_object", "get_table_usage"}
+            else "object" if name in {"get_object_details", "get_object_source", "audit_object", "get_table_usage", "search_object_source"}
             else None)
     object_type = "Table" if name == "get_table_usage" else None
     result = discover(company, target, data_dir=data_dir, limit=50,
@@ -371,7 +372,7 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
                     "score": item["score"], "source_file": item["source_file"]}
                    for item in candidates[:10]]
         raise AmbiguousTargetError(target, options)
-    return {**arguments, "target": candidates[0]["identity"]}
+    return {**arguments, field: candidates[0]["identity"]}
 
 
 def call_tool(name: str, arguments: Any) -> dict[str, Any]:

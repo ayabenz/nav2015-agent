@@ -149,8 +149,15 @@ def test_recursive_trace_resumes_real_engine(tmp_path):
         cold = run(3, 3)
         graph.execute("INSERT INTO objects VALUES ('Codeunit 82','Codeunit',82,'TriggerOnly')")
         (root / "Codeunit82.txt").write_text("OBJECT Codeunit 82 TriggerOnly\n{\n  PROPERTIES\n  {\n    OnRun=BEGIN\n      CODEUNIT.RUN(81);\n    END;\n  }\n}\n")
+        graph.execute("INSERT INTO objects VALUES (\'Codeunit 83\',\'Codeunit\',83,\'NoRun\')")
+        (root / "Codeunit83.txt").write_text("OBJECT Codeunit 83 NoRun\\n{\\n}\\n")
         trigger_trace = trace_recursive(graph, "Codeunit 82", [str(root)], "demo", tmp_path, max_depth=4, max_nodes=10)
         assert "Codeunit 81.Execute" in trigger_trace["traversal_checkpoint"]["depth_by_node"]
+        from nav_ai.recursive_dispatch import LazyDispatchIndex
+        provider = LazyDispatchIndex(graph, "demo", tmp_path)
+        assert provider.onrun("Codeunit 81")
+        assert "Codeunit 83.@OnRun" not in provider.neighbors("Codeunit 82.@OnRun")
+
         object_trace = trace_recursive(graph, "Codeunit 81", [str(root)], "demo", tmp_path, max_depth=2, max_nodes=10)
         assert "Codeunit 81.@OnRun" in object_trace["traversal_checkpoint"]["depth_by_node"]
         assert any(e["kind"] == "root_entrypoint" for e in object_trace["dispatch_evidence"])

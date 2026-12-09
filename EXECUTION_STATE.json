@@ -66,11 +66,12 @@
         "single legacy analysis fingerprint",
         "one node-truncated candidate",
         "Full repeat 48221956143 success but 778 reusable, seven structural checkpoint metadata rejections; zero-work gate not passed",
-        "SCC actual artifact 48224082064 and pinned fingerprint CI 48224082076 passed; structural checkpoint regression 48224834953 and NAV tests 48224834966 passed"
+        "SCC actual artifact 48224082064 and pinned fingerprint CI 48224082076 passed; structural checkpoint regression 48224834953 and NAV tests 48224834966 passed",
+        "48225264140 success, SCC provenance accepted, 778 reused, seven structural results rebuilt; fingerprint unchanged"
       ],
-      "pending_commit_sha": "4cefec0b597c42c9194375c7eb452bd69dbfebce",
+      "pending_commit_sha": "3a3676a9a642e36f9bbf72bc32e5be1c6d4d6ca0",
       "remaining": [
-        "Verify full zero-work run 48225017348",
+        "Verify regenerated structural manifests and full zero-work repeat",
         "Final cleanup and review"
       ],
       "pending_run_id": 48225017348
@@ -84,7 +85,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Check prepare reuse counts and final aggregate, then remove temporary dispatch override and review merge",
+  "next_action": "Check automatic NAV Test and Hardened repeat after pre-packaging cleanup",
   "blockers": [],
   "progress": {
     "passed": 4,

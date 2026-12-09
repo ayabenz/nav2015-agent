@@ -94,3 +94,5 @@
 - NAV Test 48190305371 and focused CI 48190305381 success at 4e665528. Source Cache 48190419815 dispatched and running. Autonomous Orchestrator explicitly excluded by user. Preserve active tested revision; verify downstream before further code changes.
 
 - Upstream success: source cache 48190419815, incremental 48190479834, extended 48191095719, global 48191566531. Hardened 48192586450 prepare passed; bootstrap failed Ruff F841 unused global_fingerprint. Restored normal dispatch a743e19f; removed unused assignment 68be4087. Await candidate-only dispatch and bootstrap verification.
+
+- NAV Test 48195357824: 521 passed, 2 skipped; dispatch failed HTTP 422 obsolete global_analysis_run_id. Removed input in b3495ff3; classified dispatch workflow edits as candidate-only in 1f1653fe to trigger reuse of compatible Global artifact. Pending verification.

@@ -17,7 +17,7 @@
       "run_id": 48124065750
     },
     "D": {
-      "status": "in_progress",
+      "status": "passed",
       "commit_sha": "efe7dbfdfa52717d3d1d6ef9c8662497f7a5accb",
       "run_id": 48131962529,
       "conclusion": "success",
@@ -48,17 +48,17 @@
         "Hardened 48211553258 success: five manifests checked/reusable, zero rejected, five depth 5 to 6 extensions with mandatory worker resume, five balanced jobs, registry 785, pinned shallow checkout",
         "Hardened 48212626259 success: five reusable, zero rejected/pending, bootstrap/workers skipped, registry 785; stable semantic fingerprint",
         "Hardened 48213184965 success: five old incompatible manifests rejected as expected; five fresh compatible checkpoints each 500 visited nodes, truncated true; frontier counts 114,162,178,182,145; registry 785",
-        "Hardened 48214580942 success: 5 accepted, 0 rejected, five mandatory node-budget resumes 500→1000 at depth5; 3702 total visited, registry785; controlled source proof tests passed in focused CI 48214491008"
+        "Hardened 48214580942 success: 5 accepted, 0 rejected, five mandatory node-budget resumes 500→1000 at depth5; 3702 total visited, registry785; controlled source proof tests passed in focused CI 48214491008",
+        "Hardened 48216404484 success: 25 checked, 11 reusable, 14 incompatible old manifests, 10 skipped, Page46 depth2→5 resume, 15 pending across six jobs 3/3/3/2/2/2; registry 785 unique, depth6 preserved"
       ],
-      "remaining": [
-        "25-candidate mixed reuse/fresh integration",
-        "actual NAV fresh-result equivalence review"
-      ],
-      "pending_commit_sha": "e2f54961543d718f1315bbcbb0a8cf273d946911",
+      "remaining": [],
+      "pending_commit_sha": null,
       "pending_run_id": null
     },
     "E": {
-      "status": "pending"
+      "status": "in_progress",
+      "pending_commit_sha": "196feacda9f1bb3af4241aa000fa7550319f9786",
+      "pending_run_id": null
     },
     "F": {
       "status": "pending"
@@ -69,10 +69,10 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify 25 candidate gate, preserve deeper results and unrelated registry, then review remaining integration evidence before full run",
+  "next_action": "Verify full 785 candidate run depth5/node1000, registry and artifact provenance, then final review; actual NAV fresh equivalence not exhaustive",
   "blockers": [],
   "progress": {
-    "passed": 3,
+    "passed": 4,
     "total": 6
   }
 }

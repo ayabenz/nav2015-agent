@@ -1439,6 +1439,23 @@
       "full_run_id": 48428315415,
       "full_result": "630 passed, 2 skipped in 224.55s",
       "next_action": "Master Stage 2A terminology and alias provenance audit."
+    },
+    "stage2a_audit": {
+      "status": "implementation_pending_verification",
+      "verified": 0,
+      "total": 7,
+      "changes": [
+        "indexed-source provenance with curated alias origin and scope/version",
+        "bounded fuzzy fallback",
+        "intent-aware deterministic rank boost",
+        "General Journal fail-closed regression tests"
+      ],
+      "last_fix_commit": "fe67a070ad98e6b5a9b19f630fd30dd4e70e3ba3",
+      "failed_pre_fix_runs": [
+        48429363641,
+        48429388298
+      ],
+      "next_action": "Wait for new focused workflow for fe67a070; fix any failure; verify full regression; audit M2A.5 graph evidence separately, then mark only substantiated gates verified."
     }
   }
 }

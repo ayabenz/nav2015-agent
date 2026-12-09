@@ -82,7 +82,12 @@ def recursive_checkpoint_identity(source_fingerprint: str, candidate_fingerprint
         raise ValueError("Missing recursive checkpoint provenance")
     semantic_policy = {k: v for k, v in policy.items()
                        if k not in {"max_depth", "max_nodes", "reuse_checkpoint"}}
-    engine_digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    root = Path(__file__).parent
+    dependencies = [Path(__file__), root / "source_audit.py", root / "deep_analysis.py"]
+    dependencies.extend(sorted((root / "analysis").rglob("*.py")))
+    engine_digest = hashlib.sha256(json.dumps([
+        (str(path.relative_to(root)), hashlib.sha256(path.read_bytes()).hexdigest())
+        for path in dependencies], separators=(",", ":")).encode()).hexdigest()
     payload = ["recursive-dispatch-v1", engine_digest, source_fingerprint, candidate_fingerprint,
                graph_digest, semantic_policy]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -347,11 +352,19 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
                                reuse_checkpoint=True, **analysis_options):
     identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
         graph_digest, {"company": company, **analysis_options})
-    checkpoint = load_recursive_checkpoint(checkpoint_dir, identity, start) if reuse_checkpoint else None
-    result = trace_recursive(graph, start, source_roots, company, data_dir,
-        max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
-        checkpoint_identity=identity, **analysis_options)
-    save_recursive_checkpoint(checkpoint_dir, identity, start, result["traversal_checkpoint"])
+    import fcntl
+    path = recursive_checkpoint_path(checkpoint_dir, identity, start)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        checkpoint = load_recursive_checkpoint(checkpoint_dir, identity, start) if reuse_checkpoint else None
+        result = trace_recursive(graph, start, source_roots, company, data_dir,
+            max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
+            checkpoint_identity=identity, **analysis_options)
+        previous = load_recursive_checkpoint(checkpoint_dir, identity, start)
+        if previous is None or (max_depth >= previous.get("requested_max_depth", 0)
+                                and max_nodes >= previous.get("node_budget", 0)):
+            save_recursive_checkpoint(checkpoint_dir, identity, start, result["traversal_checkpoint"])
     result["recursive_checkpoint_identity"] = identity
     result["recursive_checkpoint_reused"] = checkpoint is not None
     return result

@@ -1,0 +1,60 @@
+name: Recursive cycle postprocessing
+on:
+  push:
+    branches: [feature/incremental-source-depth-tracing]
+    paths:
+      - 'scripts/postprocessing/recursive_cycles.py'
+      - 'tests/test_recursive_cycles_postprocessing.py'
+      - '.github/workflows/recursive-cycle-postprocessing.yml'
+  workflow_dispatch:
+    inputs:
+      candidate_run_id:
+        description: Existing candidate artifact run ID
+        required: true
+        default: '48217841576'
+      artifact_name:
+        description: Existing candidate-result artifact name
+        required: true
+        default: candidate-result-Codeunit_314
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.candidate_run_id || '48217841576' }}
+          name: ${{ inputs.artifact_name || 'candidate-result-Codeunit_314' }}
+          path: existing-candidate
+      - name: Analyze existing candidate without tracing
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+          archives = list(Path("existing-candidate").rglob("*.zip"))
+          assert len(archives) == 1, archives
+          archive = archives[0]
+          before = hashlib.sha256(archive.read_bytes()).hexdigest()
+          subprocess.run([sys.executable, "scripts/postprocessing/recursive_cycles.py",
+                          str(archive), "--output", "recursive-cycles.json"], check=True)
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == before
+          result = json.loads(Path("recursive-cycles.json").read_text())
+          assert result, "No candidate call graph evidence"
+          for candidate, evidence in result.items():
+              print(candidate, evidence["node_count"], evidence["edge_count"],
+                    evidence["cycle_count"], evidence["scc_fingerprint"])
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: recursive-cycle-evidence
+          path: recursive-cycles.json

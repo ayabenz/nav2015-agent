@@ -160,3 +160,5 @@
 - Run 48287191473 passed 537 tests, 2 skipped, 35.22s. Added LazyDispatchIndex 7e3ef32 and lazy fixture assertions; pending CI. Provider reads source per requested node and memoizes expansion. Still not integrated with traversal; typed variable dispatch, source-proof completeness and persistent checkpoint pending. Progress 2/10.
 
 - Run 48287512378 passed 537 tests, 2 skipped, 33.46s. Integrated LazyDispatchIndex through trace_call_graph call_graph_index adapter 5d6f23f; synthetic hops are included in traversal membership but excluded from direct effect edge enumeration. Adapter test committed; full trace integration not verified. Root scope dispatch, typed variable resolution, persistent checkpoint and diagnostic completeness remain open. Progress 2/10.
+
+- Adapter isolation CI 48287878869 succeeded. Added real trace_recursive cold/resume fixture fb9ba4f, deterministic reached-edge evidence and monotonic budget guard. Pending CI. Persistent storage and typed/root-scope dispatch remain incomplete. Progress 2/10.

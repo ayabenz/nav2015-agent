@@ -1,4 +1,5 @@
 import sqlite3
+import pytest
 
 from nav_ai.recursive_dispatch import build_dispatch_overlay
 

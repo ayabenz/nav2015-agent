@@ -254,3 +254,10 @@
 
 - Real-source CI 48333332220 initially FAILED: integration fixture used incorrectly double-escaped regex, so zero NAV headers matched. Corrected regex in commit 2fcceee6.
 - Retest CI 48333450178 SUCCESS: all focused synthetic and real Datascrip ZIP evidence tests passed. Stage 1 fully VERIFIED (6/6); Stage 2 now active. Total 9/31 verified (29%).
+
+
+## 2026-12-09 — Stage 2 NAV Terminology Resolver closure
+- Commit 3f1f0491: added source-grounded business alias hints, abbreviation expansions, controlled normalized-token matching, context filters for NAV object type/kind, ranked match reasons and source provenance; no fabricated object identities.
+- Commit 099ecc57: focused regressions for business aliases, contextual disambiguation, source evidence, missing aliases, canonical kind validation and invalid context.
+- Focused CI 48333770570 SUCCESS, including actual Datascrip ZIP source fixture; all Stage 2 subtasks 2.1–2.7 verified. Overall 13/31 (42%).
+- Stage 3 Source-Driven Business Discovery Engine active. Analyzer/candidate fingerprints untouched; MCP integration deferred to Stage 4.

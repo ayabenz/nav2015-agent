@@ -166,3 +166,5 @@
 - Run 48289418171 succeeded: 539 passed, 2 skipped, 36.19s; actual recursive cold/resume fixture passed. Added atomic checkpoint persistence d9e3cfe and integrity test. Pending CI; concurrent writers, complete semantic dependency digest and persistent wrapper integration remain unverified. Progress 2/10.
 
 - Run 48289775321 passed 540 tests, 2 skipped, 36.04s. Added POSIX per-identity/target lock and conservative digest of analysis Python modules plus source_audit/deep_analysis (de18ecc). Wrapper test uses mocked traversal to verify reuse and smaller fresh trace does not overwrite larger checkpoint. Pending CI; real concurrency and Windows support unverified. Progress 2/10.
+
+- Run 48290115100 passed 541 tests, 2 skipped, 33.70s. Added concurrent thread locking test (mock traversal) and real persistent resume fixture 82f62ff; root Codeunit OnRun adapter 8e4a2d7 and integration assertion. Pending CI. Trigger-only object roots may still be rejected by existing engine; typed variable dispatch remains pending. Progress 2/10.

@@ -121,7 +121,7 @@
       "max_depth": 5,
       "max_nodes": 1000
     },
-    "next": "Verify remaining shard 26, aggregate and finalize of 48248028141 before dispatching full zero-work validation; then depth 5 to 6 extension.",
+    "next": "Verify full zero-work run 48258826976, then dispatch depth 5 to 6 extension through NAV tests.",
     "verified_runs": {
       "source_cache": 48238397000,
       "incremental": 48240728032,
@@ -132,7 +132,9 @@
       "zero_work_5": 48244706335,
       "hardened_25": 48245700459,
       "nav_tests_25": 48245590194,
-      "nav_tests_optimization": 48247912094
+      "nav_tests_optimization": 48247912094,
+      "hardened_full": 48258639385,
+      "nav_tests_watchdog": 48258688195
     },
     "zero_work_5": {
       "reusable": 5,
@@ -147,12 +149,18 @@
       "workers": 6,
       "aggregate": "success"
     },
-    "active_run_id": 48248028141,
+    "active_run_id": 48258826976,
     "prepare_optimization": {
       "discovery_seconds": 15.8,
       "previous_seconds": 94,
       "reusable": 25,
       "pending": 760
+    },
+    "hardened_full": {
+      "reusable": 783,
+      "traced": 2,
+      "total": 785,
+      "semantic_fingerprint": "41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9"
     }
   }
 }

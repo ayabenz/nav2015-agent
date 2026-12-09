@@ -275,6 +275,21 @@ def main() -> int:
             ):
                 error_reason = "Object audit is missing source provenance or procedure inventory"
 
+        if not error_reason and name == "discover_business_process":
+            envelope = parsed["result"].get("structuredContent", {})
+            evidence = envelope.get("result", {}) if isinstance(envelope, dict) else {}
+            candidates = evidence.get("candidates", []) if isinstance(evidence, dict) else []
+            if envelope.get("status") != "success" or evidence.get("status") != "found":
+                error_reason = "Business discovery did not find a source-indexed NAV process"
+            elif not candidates or not all(
+                isinstance(item.get("source_evidence"), dict)
+                and item["source_evidence"].get("file")
+                and isinstance(item["source_evidence"].get("line"), int)
+                and item["source_evidence"]["line"] > 0
+                for item in candidates
+            ):
+                error_reason = "Business discovery candidates lack source-file and line provenance"
+
         if error_reason:
             log(f"STATUS: FAIL - {error_reason}")
             failed += 1

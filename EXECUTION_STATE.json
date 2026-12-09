@@ -114,13 +114,31 @@
   "production_rebuild": {
     "status": "in_progress",
     "branch": "datascrip",
-    "commit_sha": "0de5a03e9978c2d63aad34d041d686a3b8778466",
+    "commit_sha": "4e92f94dd72c917764c8fc2990f78e9cba045b6b",
     "previous_failed_run": 48237353810,
     "previous_cancelled_global": 48236829975,
     "baseline": {
       "max_depth": 5,
       "max_nodes": 1000
     },
-    "next": "Verify latest NAV Test for bootstrap commit, then Source Cache, Incremental, Extended, Global, Hardened; verify zero-work repeat and incremental extension. Do not delete feature branch."
+    "next": "Dispatch targeted 25 candidates including the five verified candidates; expect 5 reuse and 20 pending, then full 785, full zero-work and incremental extension.",
+    "verified_runs": {
+      "source_cache": 48238397000,
+      "incremental": 48240728032,
+      "extended": 48240837246,
+      "global": 48240969843,
+      "nav_tests": 48244593791,
+      "hardened_5": 48243680850,
+      "zero_work_5": 48244706335
+    },
+    "zero_work_5": {
+      "reusable": 5,
+      "pending": 0,
+      "rejected": 0,
+      "aggregate": "success"
+    },
+    "blockers": [
+      "GitHub connector does not expose workflow dispatch"
+    ]
   }
 }

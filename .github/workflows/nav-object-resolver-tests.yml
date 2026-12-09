@@ -5,7 +5,9 @@ on:
     branches: [datascrip]
     paths:
       - 'src/nav_ai/object_resolver.py'
+      - 'src/nav_ai/business_discovery.py'
       - 'tests/test_object_resolver.py'
+      - 'tests/test_business_discovery.py'
       - 'tests/test_object_resolver_datascrip.py'
       - '.github/workflows/nav-object-resolver-tests.yml'
   workflow_dispatch:
@@ -23,8 +25,10 @@ jobs:
           fetch-depth: 1
           sparse-checkout: |
             src/nav_ai/object_resolver.py
+            src/nav_ai/business_discovery.py
             src/nav_ai/__init__.py
             tests/test_object_resolver.py
+            tests/test_business_discovery.py
             tests/test_object_resolver_datascrip.py
             data/input/datascrip/datascrip.zip
           sparse-checkout-cone-mode: false
@@ -32,4 +36,4 @@ jobs:
         shell: bash
         run: |
           python -m pip install --quiet pytest
-          PYTHONPATH=src python -m pytest -q tests/test_object_resolver.py tests/test_object_resolver_datascrip.py
+          PYTHONPATH=src python -m pytest -q tests/test_object_resolver.py tests/test_object_resolver_datascrip.py tests/test_business_discovery.py

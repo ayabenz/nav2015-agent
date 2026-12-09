@@ -227,6 +227,12 @@ class LazyDispatchIndex:
         prefix = source["object_text"].splitlines()
         code_start = source["parsed"]["sections"].get("CODE", {}).get("line_start", 0)
         global_lines = prefix[code_start:procedure["line_start"] - 1] if code_start else []
+        # Only declarations preceding the first procedure can be global.
+        # Previous procedures may contain locals with the same name.
+        first_procedure = next((i for i, line in enumerate(global_lines)
+                                if re.match(r"\\s*(?:LOCAL\\s+)?PROCEDURE\\s+", line, re.I)), None)
+        if first_procedure is not None:
+            global_lines = global_lines[:first_procedure]
         global_text = "\n".join(global_lines)
         results = []
         masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",

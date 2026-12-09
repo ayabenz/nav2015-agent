@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 5: real Datascrip source smoke, fingerprint and 785-candidate integrity, authenticated production smoke, documentation and final acceptance.",
+  "next_action": "Verify final full NAV Agent Tests 48415667337 and latest Railway deployment success, then mark 5.5 final acceptance and close all 31 subtasks.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -585,26 +585,34 @@
           {
             "id": "5.1",
             "title": "Uji Datascrip real source",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48415667283,
+            "commit_sha": "9e07cba0219872cefbcf789e7b75a0cd8559c8fb"
           },
           {
             "id": "5.2",
             "title": "Validasi fingerprint dan 785 kandidat",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48415667283,
+            "commit_sha": "9e07cba0219872cefbcf789e7b75a0cd8559c8fb"
           },
           {
             "id": "5.3",
             "title": "Authenticated production smoke",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48415390434,
+            "commit_sha": "9e07cba0219872cefbcf789e7b75a0cd8559c8fb"
           },
           {
             "id": "5.4",
             "title": "Audit log, plan, state, dokumentasi",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48415667283,
+            "commit_sha": "9e07cba0219872cefbcf789e7b75a0cd8559c8fb"
           },
           {
             "id": "5.5",
@@ -622,19 +630,19 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "verified_subtasks": 26,
+      "verified_subtasks": 30,
       "total_subtasks": 31,
       "implemented_unverified_subtasks": 0,
-      "percent": 84,
+      "percent": 97,
       "passed_stages": 4,
       "total_stages": 5
     },
     "last_checkpoint": {
-      "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93",
-      "workflow_run_id": 48339940688,
+      "commit_sha": "d8c16c16336f8c21bd11660a4521504359218b13",
+      "workflow_run_id": 48415390434,
       "verified": true
     },
-    "next_action": "Stage 5: real Datascrip source smoke, fingerprint and 785-candidate integrity, authenticated production smoke, documentation and final acceptance.",
+    "next_action": "Verify final full NAV Agent Tests 48415667337 and latest Railway deployment success, then mark 5.5 final acceptance and close all 31 subtasks.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

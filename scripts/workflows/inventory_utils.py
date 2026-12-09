@@ -121,9 +121,16 @@ def compute_candidate_semantic_fingerprint() -> str:
         root / "scripts/apply_trace_instrumentation.py",
         *sorted((root / "src/nav_ai/analysis").glob("*.py")),
     ]
+    # Workers apply deterministic diagnostic instrumentation after checkout.
+    # Hash committed analyzer bytes, not the instrumented working tree.
     code_hashes = {
-        str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in semantic_paths if path.is_file()
+        str(path.relative_to(root)): hashlib.sha256(
+            subprocess.check_output(
+                ["git", "show", f"HEAD:{path.relative_to(root).as_posix()}"],
+                cwd=root,
+            )
+        ).hexdigest()
+        for path in semantic_paths
     }
     config = {
         "candidate_semantic_code": code_hashes,

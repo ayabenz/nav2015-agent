@@ -272,3 +272,11 @@
 - Full NAV Agent Tests 48335168860 FAILED: 603 passed, 3 skipped, 1 failed. Root cause: strict tool catalog test still expected 17 tools after adding discover_business_process (18). Updated count and exact tool-name set in commits 5a25900d and 53335d26; rerun 48337107869 started. Stage 3 remains open pending green run.
 
 - Full NAV Agent Tests rerun 48337107869 SUCCESS: 604 passed, 3 skipped in 269.30s; GitHub Actions confirms no analyzer inputs changed and skipped downstream analysis. Stage 3 CLOSED (8/8), total 21/31 (68%); Stage 4 MCP integration active.
+
+
+## 2026-12-09 — Stage 4 MCP integration and compatibility
+- Commit 8de0beb2: name resolver integrated into existing target tools with canonical identity compatibility and read-only source-index evidence.
+- Commit 71d101de: structured AMBIGUOUS_NAV_TARGET error envelope with source-backed candidate choices; recursive tracing target normalization occurs before dispatch.
+- Added contract tests for named targets, ambiguity and recursive tracing; corrected fixture schema in 14c01c3c and object/procedure filter in 9b1b6612.
+- Recursive regression 48339737102 exposed missing stdio registration of discover_business_process (contract-only registration was insufficient); fixed in b5f8e932. HTTP transport catalog regression added in d8a956de.
+- Full regression and transport checks pending; do not mark Stage 4 passed until successful runs.

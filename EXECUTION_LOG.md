@@ -229,3 +229,10 @@
 - Started NAV intelligent object discovery: created read-only indexed `src/nav_ai/object_resolver.py` with NAV abbreviation normalization, canonical identity compatibility, candidate ranking and ambiguity fail-closed.
 - Added `tests/test_object_resolver.py` for punctuation, standard NAV aliases, custom procedure discovery, canonical compatibility, ambiguity and invalid company.
 - Workstream remains IN PROGRESS: resolver not yet wired to MCP tool calls; business behavior discovery, production validation and regression gate pending. No claim of complete integration.
+
+
+## 2026-12-09 — detailed workstream tracking
+- Expanded NAV intelligent discovery into five stages and 31 independently tracked subtasks in EXECUTION_PLAN.md and EXECUTION_STATE.json.
+- Current verified: 0/31; seven implemented but unverified; remaining 24 pending. Implemented is not considered passed until tests verify acceptance.
+- Active stages 1 and 2; next: focused resolver tests and integration, then source-driven discovery and production validation.
+- Reporting convention: show subtasks only for active stage(s), headings only for completed/pending stages, unless user explicitly requests all.

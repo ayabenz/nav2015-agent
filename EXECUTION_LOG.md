@@ -363,3 +363,12 @@
 - No candidate inventory, source ZIP, analyzer fingerprint, or incremental tracing checkpoint changes.
 
 - Master Stage 2A acceptance FINAL: focused resolver CI 48433154637 SUCCESS (44 passed in 0.40s); full NAV Agent Tests 48433154551 SUCCESS (637 passed, 2 skipped in 274.93s), tested SHA 085acada90dadf028956e5b2983900811f3d9a48. M2A.1–M2A.7 VERIFIED (7/7, 100%). Source-index-backed aliases, bounded fuzzy matching, General Journal ambiguity, Whse. Shipment, custom names, static-only CALL/READ/WRITE intent graph evidence, missing/legacy graph fallback, and immutable graph verified. Execution plan/state updated. Master plan 18/69 verified (26%); next Master Stage 3 MCP tool integration. No candidate retracing or fingerprint changes.
+
+
+## 2026-12-10 — Master Stage 3 MCP resolver integration
+- Audited shared contract in src/nav_ai/agent_contract.py, stdio MCP registration in src/nav_ai/mcp_server.py, HTTP transport in src/nav_ai/mcp_http.py, and specialist entry points in src/nav_ai/agent_tools.py.
+- Integrated indexed name resolution for search_object_source(query) through the same source-backed resolver used by target-taking MCP tools (87f69fe2). Preserved canonical validation, source-only kind filtering, and fail-closed ambiguity.
+- Integrated shared resolver into run_code_intelligence and investigate_nav_issue target validation; Debugging Agent accepts source-indexed object and procedure names (870ef0a0, 476758de).
+- Added cross-tool named/canonical parity, source audit, recursive checkpoint, typed ambiguity, specialist delegation, stdio and HTTP JSON-RPC regressions (63c12fd1, c6c01843, 76e609f5, 0cf8ccd9, b0e6d741, 46fd6deb).
+- Focused Recursive Tracing Regression 48434941396 failed on tests introduced in this stage: ambiguity test incorrectly expected *only* tied candidates, although lower-ranked procedure suggestions are valid; source-only fixture mkdir collided with _indexes fixture. Corrected both test fixtures/assertions in e2f35ec5; no analyzer/source changes.
+- Latest full NAV Agent Tests 48435101602 in progress; M3.1–M3.5 pending green CI. Candidate inventory 785/785, source fingerprints, and incremental checkpoints remain untouched.

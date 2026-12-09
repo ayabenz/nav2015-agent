@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 5: produce evidence sidecars in candidate worker output, verify actual artifact-to-aggregate end-to-end and incremental checkpoint reuse; do not backfill legacy Markdown as proof.",
+  "next_action": "Stage 6: integrate incremental tracing into candidate worker with persisted artifacts and end-to-end depth-extension verification.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -209,9 +209,9 @@
     "branch": "datascrip",
     "status": "in_progress",
     "progress": {
-      "passed": 4,
+      "passed": 5,
       "total": 10,
-      "percent": 40
+      "percent": 50
     },
     "baseline": {
       "run_id": 48282600332,
@@ -264,11 +264,11 @@
         "id": 5,
         "key": "checkpoint",
         "name": "Incremental checkpoint dan invalidation",
-        "status": "in_progress",
+        "status": "passed",
         "acceptance": "Persist frontier, visited, edges, policy, dependency proof; depth/node bukan identitas; resume wajib jika kompatibel, selective invalidation atau fallback aman; cold/warm equivalence dan zero-work.",
-        "commit_sha": "de18ecc19c7d86b9b053aee3fff814bc34a7ef25",
-        "workflow_run_id": 48290609458,
-        "verification": "Persistent real engine resume and thread locking tests passed."
+        "commit_sha": "87bef114a50a418d40ab52d36fd38bc890e88e0e",
+        "workflow_run_id": 48304714212,
+        "verification": "Persistent traversal frontier/depth/parents/expanded state, integrity and policy validated; source/graph/candidate fingerprint changes trigger safe cold fallback, depth/node budgets excluded from identity; warm vs cold equivalence, zero-work same-budget reuse, concurrent locking tested. CI 48304714212 passed 566 tests, 3 skipped. Selective per-object invalidation not implemented; safe full fallback used on incompatible identity."
       },
       {
         "id": 6,
@@ -330,6 +330,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Stage 5: produce evidence sidecars in candidate worker output, verify actual artifact-to-aggregate end-to-end and incremental checkpoint reuse; do not backfill legacy Markdown as proof."
+    "next_action": "Stage 6: integrate incremental tracing into candidate worker with persisted artifacts and end-to-end depth-extension verification."
   }
 }

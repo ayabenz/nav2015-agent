@@ -1,0 +1,46 @@
+name: Recursive Tracing Regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths:
+      - "src/nav_ai/recursive_dispatch.py"
+      - "tests/test_recursive_dispatch.py"
+      - ".github/workflows/recursive-tracing-regression.yml"
+permissions:
+  contents: read
+concurrency:
+  group: recursive-tracing-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            tests
+            scripts
+            data
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Restore test dependencies
+        id: env
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: nav-py311-venv-v1-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'requirements.txt', 'requirements-mcp.txt') }}
+      - name: Install dependencies if needed
+        if: steps.env.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
+      - name: Full regression suite (no pipeline dispatch)
+        run: .venv/bin/python -m pytest -q

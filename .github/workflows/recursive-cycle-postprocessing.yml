@@ -11,11 +11,11 @@ on:
       candidate_run_id:
         description: Existing candidate artifact run ID
         required: true
-        default: '48217841576'
+        default: '48216404484'
       artifact_name:
         description: Existing candidate-result artifact name
         required: true
-        default: candidate-result-Codeunit_314
+        default: candidate-result-Page_46
 permissions:
   contents: read
   actions: read
@@ -30,8 +30,8 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.candidate_run_id || '48217841576' }}
-          name: ${{ inputs.artifact_name || 'candidate-result-Codeunit_314' }}
+          run-id: ${{ inputs.candidate_run_id || '48216404484' }}
+          name: ${{ inputs.artifact_name || 'candidate-result-Page_46' }}
           path: existing-candidate
       - name: Analyze existing candidate without tracing
         run: |

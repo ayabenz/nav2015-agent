@@ -122,3 +122,33 @@ def test_traversal_adapter_excludes_synthetic_effect_edges():
     assert adjacency.get("Codeunit 80.Start") == ["Codeunit 81.@OnRun", "Codeunit 81.Execute"]
     assert adjacency.get("Codeunit 81.@OnRun") == ["Codeunit 81.Execute"]
     assert list(adjacency.items()) == [("Codeunit 80.Start", ["Codeunit 81.Execute"])]
+
+
+def test_recursive_trace_resumes_real_engine(tmp_path):
+    from nav_ai.recursive_dispatch import trace_recursive
+    root = tmp_path / "input" / "demo" / "codeunit"
+    root.mkdir(parents=True)
+    (root / "Codeunit80.txt").write_text("OBJECT Codeunit 80 Caller\n{\n  CODE\n  {\n    PROCEDURE Start@1();\n    BEGIN\n      CODEUNIT.RUN(81);\n    END;\n  }\n}\n")
+    (root / "Codeunit81.txt").write_text("OBJECT Codeunit 81 Target\n{\n  PROPERTIES\n  {\n    OnRun=BEGIN\n      Execute;\n    END;\n  }\n  CODE\n  {\n    PROCEDURE Execute@1();\n    BEGIN\n    END;\n  }\n}\n")
+    with sqlite3.connect(":memory:") as graph:
+        graph.row_factory = sqlite3.Row
+        graph.executescript("""
+        CREATE TABLE objects(node TEXT PRIMARY KEY, type TEXT, id INTEGER, name TEXT);
+        CREATE TABLE procedures(node TEXT PRIMARY KEY, object_node TEXT, name TEXT, line INTEGER, is_local INTEGER, origin TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        CREATE TABLE table_usage(src TEXT, table_node TEXT, table_name TEXT, usage TEXT, count INTEGER, new_vs_original INTEGER, src_object TEXT);
+        INSERT INTO objects VALUES ('Codeunit 80','Codeunit',80,'Caller'), ('Codeunit 81','Codeunit',81,'Target');
+        INSERT INTO procedures VALUES ('Codeunit 80.Start','Codeunit 80','Start',5,0,'CUSTOM'),
+            ('Codeunit 81.Execute','Codeunit 81','Execute',11,0,'CUSTOM');
+        """)
+        def run(depth, nodes, checkpoint=None):
+            return trace_recursive(graph, "Codeunit 80.Start", [str(root)], "demo", tmp_path,
+                max_depth=depth, max_nodes=nodes, checkpoint=checkpoint, checkpoint_identity="fixture-v1")
+        first = run(1, 2)
+        resumed = run(3, 3, first["traversal_checkpoint"])
+        cold = run(3, 3)
+    assert first["traversal_checkpoint"]["depth_by_node"] == {"Codeunit 80.Start": 0, "Codeunit 81.@OnRun": 1}
+    expected = {"Codeunit 80.Start": 0, "Codeunit 81.@OnRun": 1, "Codeunit 81.Execute": 2}
+    assert resumed["traversal_checkpoint"]["depth_by_node"] == cold["traversal_checkpoint"]["depth_by_node"] == expected
+    assert resumed["dispatch_evidence"] == cold["dispatch_evidence"]
+    assert not resumed["call_edges"]

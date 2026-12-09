@@ -90,6 +90,39 @@ def create_server() -> MCPServer:
         return invoke("trace_process", {"company": company, "target": target, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def trace_process_recursive(company: str, target: str, data_dir: str = "data",
+                                max_depth: int = 5, max_nodes: int = 5000,
+                                analyze_conditions: bool = False, include_source: bool = False,
+                                resolve_object_dispatch: bool = True,
+                                reuse_checkpoint: bool = True, max_chars: int = 16000) -> dict[str, Any]:
+        """Incrementally trace static NAV calls with bounded dispatch and checkpoint reuse."""
+        return invoke("trace_process_recursive", {
+            "company": company, "target": target, "data_dir": data_dir,
+            "max_depth": max_depth, "max_nodes": max_nodes,
+            "analyze_conditions": analyze_conditions, "include_source": include_source,
+            "resolve_object_dispatch": resolve_object_dispatch,
+            "reuse_checkpoint": reuse_checkpoint, "max_chars": max_chars})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_object_source(company: str, query: str, data_dir: str = "data",
+                             limit: int = 10, offset: int = 0,
+                             max_chars: int = 16000) -> dict[str, Any]:
+        """Find canonical NAV source objects with bounded original source preview."""
+        return invoke("search_object_source", {
+            "company": company, "query": query, "data_dir": data_dir,
+            "limit": limit, "offset": offset, "max_chars": max_chars})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_trace_status(company: str, target: str, data_dir: str = "data",
+                         analyze_conditions: bool = False,
+                         resolve_object_dispatch: bool = True) -> dict[str, Any]:
+        """Inspect a compatible persistent recursive traversal checkpoint."""
+        return invoke("get_trace_status", {
+            "company": company, "target": target, "data_dir": data_dir,
+            "analyze_conditions": analyze_conditions,
+            "resolve_object_dispatch": resolve_object_dispatch})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_specialized_agents() -> dict[str, Any]:
         """List registered NAV specialist agents and their declared capabilities."""
         return get_specialized_agents()

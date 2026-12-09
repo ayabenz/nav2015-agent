@@ -114,14 +114,14 @@
   "production_rebuild": {
     "status": "in_progress",
     "branch": "datascrip",
-    "commit_sha": "afd6be127db50ce851ee61d9ba25b6e99bd912c4",
+    "commit_sha": "492dde2020cdad27982700099e3743e8dc0d6339",
     "previous_failed_run": 48237353810,
     "previous_cancelled_global": 48236829975,
     "baseline": {
       "max_depth": 5,
       "max_nodes": 1000
     },
-    "next": "Verify targeted depth 6 run dispatched by NAV tests; inspect actual checkpoint resume and unchanged semantic fingerprint; restore normal dispatch policy after acceptance.",
+    "next": "Verify normal dispatch restoration run; targeted depth-6 artifacts are available for full inventory consolidation.",
     "verified_runs": {
       "source_cache": 48238397000,
       "incremental": 48240728032,
@@ -136,7 +136,9 @@
       "hardened_full": 48258639385,
       "nav_tests_watchdog": 48258688195,
       "zero_work_full": 48262461932,
-      "zero_work_fast_path": 48263116408
+      "zero_work_fast_path": 48263116408,
+      "incremental_extension": 48274755835,
+      "nav_tests_extension": 48274619215
     },
     "zero_work_5": {
       "reusable": 5,
@@ -151,7 +153,7 @@
       "workers": 6,
       "aggregate": "success"
     },
-    "active_run_id": 48258826976,
+    "active_run_id": null,
     "prepare_optimization": {
       "discovery_seconds": 15.8,
       "previous_seconds": 94,
@@ -169,6 +171,15 @@
       "pending": 0,
       "aggregate": "skipped",
       "verified": true
+    },
+    "incremental_extension": {
+      "candidates": 5,
+      "prior_depth": 5,
+      "requested_depth": 6,
+      "max_nodes": 1000,
+      "mandatory_resume": true,
+      "aggregate": "success",
+      "full_inventory_published": false
     }
   }
 }

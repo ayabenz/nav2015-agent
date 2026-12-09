@@ -261,3 +261,10 @@
 - Commit 099ecc57: focused regressions for business aliases, contextual disambiguation, source evidence, missing aliases, canonical kind validation and invalid context.
 - Focused CI 48333770570 SUCCESS, including actual Datascrip ZIP source fixture; all Stage 2 subtasks 2.1–2.7 verified. Overall 13/31 (42%).
 - Stage 3 Source-Driven Business Discovery Engine active. Analyzer/candidate fingerprints untouched; MCP integration deferred to Stage 4.
+
+
+## 2026-12-09 — Stage 3 source-driven business discovery
+- Added read-only `src/nav_ai/business_discovery.py`, resolving custom source object/procedure/trigger via existing symbol index and enriching candidates from depgraph CALL and table_usage evidence; missing graph is explicitly reported and no runtime behavior is inferred.
+- Added focused synthetic graph/source and real Datascrip ZIP provenance tests; sparse focused CI 48335151844 SUCCESS.
+- Registered `discover_business_process` in `agent_contract.py` via existing query schema. Full NAV Agent Tests 48335168860 still in progress at checkpoint; do not mark 3.8 or Stage 3 passed until verified.
+- Reuses existing index artifacts; no new mutable discovery cache, no fingerprint changes, no candidate retracing.

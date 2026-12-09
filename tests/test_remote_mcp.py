@@ -20,6 +20,7 @@ TOKEN = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
 OUTPUT = Path(os.environ.get("MCP_REPORT_PATH", "hasil_curl.txt"))
 
 TOOLS = [
+    ("get_datascrip_context", {}),
     ("search_symbols", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
     ("get_object_details", {"company": "datascrip", "target": "Codeunit 12"}),
     ("get_procedure_details", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
@@ -32,6 +33,9 @@ TOOLS = [
     ("get_table_usage", {"company": "datascrip", "target": "Table 17"}),
     ("explain_condition", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
     ("trace_process", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
+    ("search_object_source", {"company": "datascrip", "query": "Codeunit 12", "limit": 1}),
+    ("get_trace_status", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 12", "max_depth": 1, "max_nodes": 10}),
     ("list_specialized_agents", {}),
     ("run_code_intelligence", {"company": "datascrip", "intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
     ("investigate_nav_issue", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12.ABSMax"}),
@@ -41,7 +45,7 @@ TOOLS = [
 
 TOOL_SCOPE = os.environ.get("MCP_TOOL_SCOPE", "all").strip().lower()
 if TOOL_SCOPE == "critical":
-    SELECTED_TOOLS = [item for item in TOOLS if item[0] in {"trace_process", "investigate_nav_issue"}]
+    SELECTED_TOOLS = [item for item in TOOLS if item[0] in {"get_datascrip_context", "search_symbols", "trace_process_recursive"}]
 elif TOOL_SCOPE == "all":
     SELECTED_TOOLS = TOOLS
 else:

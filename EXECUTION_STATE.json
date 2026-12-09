@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 3: audit source and dependency graph; implement source-driven business discovery with grounded evidence, incremental indexing and tests.",
+  "next_action": "Stage 4 MCP integration: route resolver into target tools without breaking canonical inputs, add structured ambiguity and recursive tracing integration, verify stdio/HTTP regression.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -465,7 +465,7 @@
       {
         "id": 3,
         "name": "Source-Driven Business Discovery Engine",
-        "status": "in_progress",
+        "status": "passed",
         "subtasks": [
           {
             "id": "3.1",
@@ -519,15 +519,19 @@
           {
             "id": "3.8",
             "title": "Tool discover_business_process",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48337107869,
+            "commit_sha": "53335d2640761d5f861315b43ab7a10e75a10d1d"
           }
-        ]
+        ],
+        "workflow_run_id": 48337107869,
+        "verification": "Full NAV Agent Tests 48337107869 SUCCESS: 604 passed, 3 skipped; source discovery focused CI 48335151844 SUCCESS."
       },
       {
         "id": 4,
         "name": "MCP integration and compatibility tests",
-        "status": "pending",
+        "status": "in_progress",
         "subtasks": [
           {
             "id": "4.1",
@@ -606,19 +610,19 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "verified_subtasks": 20,
+      "verified_subtasks": 21,
       "total_subtasks": 31,
-      "implemented_unverified_subtasks": 1,
-      "percent": 65,
-      "passed_stages": 2,
+      "implemented_unverified_subtasks": 0,
+      "percent": 68,
+      "passed_stages": 3,
       "total_stages": 5
     },
     "last_checkpoint": {
-      "commit_sha": "db80fb69a4b0999dbefa65a2fca6984a67621453",
-      "workflow_run_id": 48335151844,
-      "verified": false
+      "commit_sha": "53335d2640761d5f861315b43ab7a10e75a10d1d",
+      "workflow_run_id": 48337107869,
+      "verified": true
     },
-    "next_action": "Verify MCP discover_business_process contract with full NAV Agent Tests 48335168860; fix failures and close Stage 3 only when passed.",
+    "next_action": "Stage 4 MCP integration: route resolver into target tools without breaking canonical inputs, add structured ambiguity and recursive tracing integration, verify stdio/HTTP regression.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

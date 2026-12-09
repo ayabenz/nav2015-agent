@@ -4,6 +4,7 @@ from __future__ import annotations
 import sqlite3
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -84,3 +85,18 @@ def recursive_checkpoint_identity(source_fingerprint: str, candidate_fingerprint
                graph_digest, semantic_policy]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
+
+
+def explicit_run_targets(body: str, graph: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Recognize literal Codeunit.RUN IDs, without guessing variable targets."""
+    # Preserve newlines and offsets while masking strings and comments.
+    masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
+                    lambda m: re.sub(r"[^\n]", " ", m.group()), body)
+    results = []
+    for match in re.finditer(r"\bCODEUNIT\s*\.\s*RUN\s*\(\s*(\d+)\s*(?=[,)])", masked, re.I):
+        target = f"Codeunit {int(match.group(1))}"
+        if graph.execute("SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (target,)).fetchone():
+            results.append({"target": target, "line": masked.count("\n", 0, match.start()) + 1,
+                            "expression": body[match.start():match.end()],
+                            "kind": "literal_codeunit_run"})
+    return results

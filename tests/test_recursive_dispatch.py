@@ -104,3 +104,21 @@ def test_explicit_dispatch_index_preserves_nested_hops(tmp_path):
     assert "Codeunit 81.@OnRun" in nodes
     assert len(evidence) == 4
     assert not unresolved
+
+
+def test_traversal_adapter_excludes_synthetic_effect_edges():
+    from nav_ai.recursive_dispatch import _TraversalAdjacency, _TraversalNodes
+    class Provider:
+        procedures = {"Codeunit 80.Start", "Codeunit 81.Execute"}
+        objects = {"Codeunit 81"}
+        def neighbors(self, node):
+            return {"Codeunit 80.Start": ["Codeunit 81.@OnRun", "Codeunit 81.Execute"],
+                    "Codeunit 81.@OnRun": ["Codeunit 81.Execute"]}[node]
+    provider = Provider()
+    nodes = _TraversalNodes(provider)
+    adjacency = _TraversalAdjacency(provider)
+    assert "Codeunit 81.@OnRun" in nodes
+    assert "Codeunit 99.@OnRun" not in nodes
+    assert adjacency.get("Codeunit 80.Start") == ["Codeunit 81.@OnRun", "Codeunit 81.Execute"]
+    assert adjacency.get("Codeunit 81.@OnRun") == ["Codeunit 81.Execute"]
+    assert list(adjacency.items()) == [("Codeunit 80.Start", ["Codeunit 81.Execute"])]

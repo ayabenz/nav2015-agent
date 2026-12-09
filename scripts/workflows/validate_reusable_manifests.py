@@ -93,7 +93,7 @@ def main() -> None:
     candidates = catalog.get("candidates", [])
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
     requested = (
-        set(x for x in re.split(r"[,;\s]+", requested_raw) if x)
+        set(x.strip() for x in re.split(r"[,;\n]+", requested_raw) if x.strip())
         if requested_raw
         else None
     )

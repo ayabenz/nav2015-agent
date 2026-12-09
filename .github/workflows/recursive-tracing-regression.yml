@@ -9,6 +9,8 @@ on:
       - "src/nav_ai/cross_candidate_evidence.py"
       - "tests/test_cross_candidate_evidence.py"
       - "tests/test_mcp_recursive.py"
+      - "tests/test_mcp_http.py"
+      - "tests/test_mcp_server.py"
       - "src/nav_ai/mcp_recursive.py"
       - "src/nav_ai/agent_contract.py"
       - "src/nav_ai/mcp_server.py"

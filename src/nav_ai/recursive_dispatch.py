@@ -207,7 +207,11 @@ class LazyDispatchIndex:
         begin = next((i for i, line in enumerate(lines) if line.strip().upper() == "BEGIN"), None)
         if begin is None:
             return []
-        declaration = "\n".join(lines[:begin])
+        var_positions = [i for i, line in enumerate(lines[:begin])
+                         if line.strip().upper() in {"VAR", "LOCAL VAR"}]
+        if len(var_positions) != 1:
+            return []
+        declaration = "\n".join(lines[var_positions[0] + 1:begin])
         signature = lines[0] if lines else ""
         parameters = signature.split("(", 1)[1].split(")", 1)[0] if "(" in signature and ")" in signature else ""
         parameter_names = {match.group(1).casefold() for match in re.finditer(

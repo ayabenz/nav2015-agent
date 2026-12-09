@@ -134,3 +134,11 @@
 - Summary cold benchmark 48228981053: 243.35s, 785 misses, 1052948115 ZIP bytes. Digest migration 48231293255: 237.19s. No-ZIP regression NAV 48231372966 and focused 48231373071 passed. Warm gate triggered by b668f8e4; final review remains held.
 
 - Summary gate passed 48233512455: 785 skipped, zero merges, 785 cache hits, 0.03s, unchanged semantic fingerprint. Final review: feature artifact discovery regression 48234157555 passed; dispatch override removed 479fa29d; uncapped diff export bc2b8b0f pending CI.
+
+
+## 2026-12-09 — Recursive Cross-Candidate Tracing Engine
+- Production incremental baseline verified: 48282600332, 785 reusable, zero pending/rejected, aggregate skipped, unchanged semantic fingerprint. Regression 48282373264: 528 passed, 2 skipped. Codeunit 80 extension 48276985866 and consolidation 48280016765: 1329 nodes, completed depth 5, requested depth 6.
+- Audit identified existing source tools, resolver, condition and assignment analyzers, incremental tracing foundations. Recursive object dispatch and cross-candidate evidence integration remain gaps; detailed implementation audit continues.
+- c6b8db528d4c9f384b20ac2251924934c485b10a added procedure-local source evidence adapter; not tested, not registered in MCP. Retain as supporting component, not a second traversal engine.
+- User confirmed original recursive architecture as target; replace four-phase proposal with ten-stage acceptance plan. Plan commit 20c5fa1324c1c1c7ab53fc963bff85df1a00c60b; state commit c22f3942648ef0957528f5776241aff0a6648f4b. Progress 1/10 verified; source stage partial. No new test run or dispatch requested by these documentation updates.
+- Next: focused source resolver/adapter validation, inspect existing traversal and dispatch/checkpoint contracts; preserve production inventory and fingerprints. No active blocker. Remaining limitations: production forced-timeout and concurrent nonzero publication conflict not specifically tested.

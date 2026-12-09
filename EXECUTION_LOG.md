@@ -321,3 +321,13 @@
 - Added datascrip_mcp_master_plan to EXECUTION_STATE.json with all 69 explicit task IDs and independent evidence statuses. Commit f0275904. No existing workstream progress or previously verified checkpoints were reset.
 - Flagged 23 specific coverage gaps for implementation/evidence review, including source-derived custom alias provenance, resolver integration across target-taking MCP tools, behavior-first C/AL discovery, incremental isolated discovery-index invalidation, structured errors, source hashes and real WMS end-to-end scenarios. Others remain needs_evidence_review; no unsupported claims of master-plan completion.
 - Preserved active Stage 7 Intelligent Business Process Analysis Engine checkpoint at 4/8 verified. Next: complete Stage 7 MCP integration, focused tests, real Datascrip and production acceptance, then close remaining master gaps. No analyzer changes, fingerprint modifications or candidate retracing were performed in this plan-only merge.
+
+
+## 2026-12-10 — Master Stage 1 audit (M1.1–M1.5)
+- Audited repository code and existing tests against user-provided master plan Stage 1; no source/index/fingerprint mutation and no expensive tracing rerun.
+- M1.1 VERIFIED: agent_contract TOOL_DEFINITIONS, _RESOLVABLE_TARGET_TOOLS, mcp_server registrations and 22-tool stdio catalog assertions; prior NAV Agent Tests 48421129625 SUCCESS.
+- M1.2 VERIFIED: datascrip_context availability checks, real Datascrip ZIP integration tests, focused CI 48423888941 SUCCESS, authenticated remote smoke 48421129705 attempt 2 SUCCESS, historical 785/785 checkpoint documented.
+- M1.3 GAP: canonical validation and ambiguity envelope exist, but named-target failure/error mapping through both stdio and HTTP JSON-RPC has not been demonstrated as a complete matrix.
+- M1.4 GAP: versioned result envelopes, auth and deployment mechanisms exist, but consolidated compatibility/error/auth/deployment contract matrix and verified protocol mappings are missing.
+- M1.5 GAP: Sales Post positive regression exists and historical 785 baseline is recorded, but the exact historical failure reproduction and fresh read-only fingerprint/checkpoint evidence have not been assembled as an auditable before/after acceptance artifact.
+- Stage 1 status: 2/5 verified (40%); M1.3–M1.5 remain open. This is an evidence-based audit, not proof of a currently broken production endpoint.

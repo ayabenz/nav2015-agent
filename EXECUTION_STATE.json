@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 7: comprehensive focused and full regression gates for recursive dispatch, cycles, budgets, checkpoint invalidation, evidence, pagination, missing artifacts and MCP contracts.",
+  "next_action": "Stage 8: validate actual Datascrip Codeunit 90 and 80 and preserve 785-candidate inventory.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -209,9 +209,9 @@
     "branch": "datascrip",
     "status": "in_progress",
     "progress": {
-      "passed": 6,
+      "passed": 7,
       "total": 10,
-      "percent": 60
+      "percent": 70
     },
     "baseline": {
       "run_id": 48282600332,
@@ -284,11 +284,11 @@
         "id": 7,
         "key": "tests",
         "name": "Pengujian unit dan regresi",
-        "status": "pending",
+        "status": "passed",
         "acceptance": "Focused tests untuk dispatch, siklus, budget global, resume, invalidation, evidence, pagination, missing artifacts dan contract; seluruh regression suite lulus.",
-        "commit_sha": null,
-        "workflow_run_id": null,
-        "verification": null
+        "commit_sha": "a32ba431a616558943962b01312005cbdc44a76b",
+        "workflow_run_id": 48306042700,
+        "verification": "Existing focused recursive-dispatch and MCP contract regressions plus full isolated regression CI 48306042700 (580 passed, 3 skipped) and NAV Agent Tests 48306042577 success on same SHA. Coverage includes static/dynamic dispatch, nested cycles, depth/node budgets, persisted warm/cold and zero-work resume, source/graph invalidation, integrity tampering, evidence source SHA/lines, source pagination, ambiguous/missing source, bounded MCP responses and stdio/HTTP registration. Real Datascrip and live HTTP integration remain stages 8/9."
       },
       {
         "id": 8,
@@ -323,13 +323,13 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify CI for duplicate-binding and strict VAR tests; then implement globally scoped Codeunit binding with source proof.",
+    "next": "Stage 8: validate actual Datascrip Codeunit 90 and 80 and preserve 785-candidate inventory.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Stage 7: comprehensive focused and full regression gates for recursive dispatch, cycles, budgets, checkpoint invalidation, evidence, pagination, missing artifacts and MCP contracts."
+    "next_action": "Stage 8: validate actual Datascrip Codeunit 90 and 80 and preserve 785-candidate inventory."
   }
 }

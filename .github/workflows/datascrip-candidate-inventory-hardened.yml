@@ -56,7 +56,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
+          fetch-tags: false
 
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6
@@ -234,6 +235,11 @@ jobs:
           expected_sha="$EXPECTED_VALIDATED_SHA"
           current_sha="$GITHUB_SHA"
 
+          # Fetch only the pinned workflow history, never all branch refs or tags.
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --no-tags --unshallow origin "$current_sha"
+          fi
+          git fetch --no-tags --depth=1 origin b6801976db50092b5548ca308b5fa12d99509928
           git cat-file -e "${expected_sha}^{commit}"
           git cat-file -e "${current_sha}^{commit}"
           if ! git merge-base --is-ancestor "$expected_sha" "$current_sha"; then
@@ -358,14 +364,15 @@ jobs:
         with:
           # Local composite actions and workflow tooling must come from the workflow commit.
           ref: ${{ github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
+          fetch-tags: false
 
       - name: Restore exact source archive selected by candidate planning
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin "$SOURCE_COMMIT_SHA"
+          git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
           git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
           test -s data/input/datascrip/datascrip.zip
 
@@ -686,7 +693,8 @@ jobs:
           # Aggregate with the exact orchestration code used by prepare/workers.
           # Aggregate and publish only to the branch that dispatched this workflow.
           ref: ${{ github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
+          fetch-tags: false
 
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6
@@ -766,7 +774,10 @@ jobs:
             fi
             echo "Target branch: $target_branch"
             echo "Push attempt $attempt/8: synchronize with latest origin/$target_branch."
-            git fetch --no-tags origin "$target_branch"
+            if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+              git fetch --no-tags --unshallow origin "$GITHUB_SHA"
+            fi
+            git fetch --no-tags origin "+refs/heads/$target_branch:refs/remotes/origin/$target_branch"
             if ! git rebase "origin/$target_branch"; then
               git rebase --abort || true
               echo "::error::Inventory commit conflicts with origin/$target_branch; refusing to overwrite remote changes."

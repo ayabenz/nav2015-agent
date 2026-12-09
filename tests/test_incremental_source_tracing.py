@@ -983,3 +983,20 @@ def test_worker_command_passes_checkpoint_arguments():
         index = next(i for i, arg in enumerate(args)
                      if isinstance(arg, ast.Constant) and arg.value == flag)
         assert ast.unparse(args[index + 1]) == expected
+
+
+def test_balanced_candidate_groups_fill_parallel_workers():
+    from plan_candidate_matrix import balanced_candidate_groups
+
+    for count, cap, expected in (
+        (0, 25, []), (5, 25, [1] * 5), (6, 25, [1] * 6),
+        (12, 6, [2] * 6), (13, 25, [3, 2, 2, 2, 2, 2]),
+        (25, 25, [5, 4, 4, 4, 4, 4]),
+        (785, 25, [25] * 17 + [24] * 15),
+        (12, 1, [1] * 12),
+    ):
+        pending = list(range(count))
+        groups = balanced_candidate_groups(pending, cap)
+        assert [len(group) for group in groups] == expected
+        assert [item for group in groups for item in group] == pending
+        assert all(len(group) <= cap for group in groups)

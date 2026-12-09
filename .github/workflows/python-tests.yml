@@ -50,6 +50,7 @@ jobs:
             tests
             scripts
             data
+            reports/datascrip/business_process
           sparse-checkout-cone-mode: true
       - name: Set up Python
         uses: actions/setup-python@v7

@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Await Dockerfile deployment 7a7281ed; inspect build/runtime logs and fix if necessary; verify live authenticated initialize, tools/list, recursive source/checkpoint tools; only then mark stage 9 passed.",
+  "next_action": "Execute authenticated live MCP initialize/tools/list/trace_process_recursive/search_object_source/get_trace_status against https://nav2015-agent-production.up.railway.app/ using GitHub workflow_dispatch with configured secret, then record report and mark stage 9 passed.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -310,7 +310,7 @@
         "acceptance": "Panggilan stdio dan HTTP pada source store nyata, autentikasi existing, status checkpoint, bukti source, bounded response, deployment readiness.",
         "commit_sha": "13e17ff0f6fa1faa0ffb87183d5505bcec44bd77",
         "workflow_run_id": 48311969796,
-        "verification": "CI 48311969796 and 48311969797 SUCCESS. Railway token and start command applied. Initial deployment 157131af failed because requirements.txt contains Windows local editable path '-e e:\\\\project\\\\ai\\\\nav2015-agent'. Added Dockerfile and configured Railway builder DOCKERFILE, path Dockerfile; deployment 7a7281ed-4eff-42d2-8edc-935a63716332 BUILDING on commit 6a9fee9d. HTTPS domain nav2015-agent-production.up.railway.app created. Live authenticated smoke not yet verified."
+        "verification": "CI SUCCESS: Recursive Tracing Regression 48311969796 and NAV Agent Tests 48311969797. Railway deployment 3df46e2a-01b9-40f1-9578-4f9d8a08aa5f SUCCESS (commit 14b33b1); runtime logs confirm Uvicorn listening 0.0.0.0:8080 and MCP session manager started. NAV_MCP_BEARER_TOKEN configured. Live authenticated tools/call not independently verified: no authenticated external request capability or readable bearer token."
       },
       {
         "id": 10,
@@ -332,6 +332,6 @@
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
     "pending_runs": [],
-    "next_action": "Await Dockerfile deployment 7a7281ed; inspect build/runtime logs and fix if necessary; verify live authenticated initialize, tools/list, recursive source/checkpoint tools; only then mark stage 9 passed."
+    "next_action": "Execute authenticated live MCP initialize/tools/list/trace_process_recursive/search_object_source/get_trace_status against https://nav2015-agent-production.up.railway.app/ using GitHub workflow_dispatch with configured secret, then record report and mark stage 9 passed."
   }
 }

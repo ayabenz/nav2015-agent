@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 0,
-    "percent": 0,
+    "verified_tasks": 2,
+    "percent": 3,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -847,37 +847,61 @@
       {
         "id": "M1.1",
         "title": "Inventory every MCP target/object/procedure/business query tool, schemas and entry points.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py TOOL_DEFINITIONS and _RESOLVABLE_TARGET_TOOLS",
+          "src/nav_ai/mcp_server.py create_server registered MCP entry points",
+          "tests/test_agent_contract.py test_tool_catalog_is_versioned_and_has_strict_schemas",
+          "tests/test_mcp_server.py tools/list expected 22 MCP tools",
+          "NAV Agent Tests 48421129625 SUCCESS"
+        ]
       },
       {
         "id": "M1.2",
         "title": "Verify source ZIP layout, search/symbol index, dependency graph, inventory and production readiness.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/datascrip_context.py availability checks source/search/depgraph/candidate summary",
+          "tests/test_object_resolver_datascrip.py reads actual data/input/datascrip/datascrip.zip",
+          "NAV Object Resolver Focused Tests 48423888941 SUCCESS",
+          "Authenticated production MCP smoke 48421129705 attempt 2 SUCCESS 23 checks",
+          "EXECUTION_PLAN.md historical 785/785 reusable checkpoint"
+        ]
       },
       {
         "id": "M1.3",
         "title": "Audit canonical validation, ToolContractError and MCP JSON-RPC propagation.",
-        "status": "needs_evidence_review",
+        "status": "gap_pending",
         "verified": false,
-        "evidence": []
+        "evidence": [
+          "src/nav_ai/agent_contract.py _validate, ToolContractError, _resolve_named_target, AMBIGUOUS_NAV_TARGET",
+          "src/nav_ai/mcp_server.py maps ToolContractError to ValueError",
+          "Missing explicit cross-transport JSON-RPC error-code mapping verification for named/unresolved targets"
+        ]
       },
       {
         "id": "M1.4",
         "title": "Document compatibility, envelopes, error codes, auth and deployment contracts.",
-        "status": "needs_evidence_review",
+        "status": "gap_pending",
         "verified": false,
-        "evidence": []
+        "evidence": [
+          "src/nav_ai/agent_contract.py CONTRACT_VERSION=1.1.0 and result envelope",
+          "tests/test_remote_mcp.py HTTP bearer/JSON-RPC checks",
+          "Missing consolidated explicit contract matrix for errors/auth/deploy compatibility and tested mapping"
+        ]
       },
       {
         "id": "M1.5",
         "title": "Reproduce Sales-Post failures and capture 785-candidate fingerprints/checkpoint baseline.",
-        "status": "needs_evidence_review",
+        "status": "gap_pending",
         "verified": false,
-        "evidence": []
+        "evidence": [
+          "tests/test_object_resolver.py test_sales_post_resolves and ambiguity cases",
+          "EXECUTION_PLAN.md historical 785 reusable fingerprint/checkpoint",
+          "Missing archived failing reproduction or explicitly captured before/after regression evidence and fresh read-only fingerprint manifest check"
+        ]
       },
       {
         "id": "M2.1",
@@ -1361,6 +1385,18 @@
       "no full candidate retracing",
       "no silent ambiguity",
       "static graph evidence is not runtime proof"
-    ]
+    ],
+    "stage1_audit": {
+      "verified": 2,
+      "total": 5,
+      "percent": 40,
+      "open": [
+        "M1.3",
+        "M1.4",
+        "M1.5"
+      ],
+      "source": "Repository code/tests + prior successful CI; no new test execution",
+      "next_action": "Add focused cross-transport unresolved/ambiguous error tests; consolidate compatibility/auth/deployment contract matrix; capture Sales-Post failure reproduction and read-only baseline fingerprint evidence."
+    }
   }
 }

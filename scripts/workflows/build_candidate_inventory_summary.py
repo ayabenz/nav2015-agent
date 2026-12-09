@@ -292,7 +292,11 @@ def build_inventory_summary(
     previous_metrics = cache.get("metrics", {})
     next_metrics = {}
     hits = 0
-    if len(available_zips) < total:
+    if len(available_zips) < total and not all(
+        zip_index.get(f"{_slug(cid)}.zip") or (
+            record.get("zip_sha256") and previous_metrics.get(cid, {}).get("sha256") == record.get("zip_sha256")
+        ) for cid, record in manifest_candidates.items()
+    ):
         json_path = output_dir / "candidate_inventory_summary.json"
         markdown_path = output_dir / "candidate_inventory_summary.md"
         if not json_path.is_file() or not markdown_path.is_file():
@@ -404,22 +408,29 @@ def build_inventory_summary(
             raise ValueError(f"{candidate_id}: candidate registry status is not completed")
         candidate_slug = _slug(candidate_id)
         zip_matches = zip_index.get(f"{candidate_slug}.zip", [])
-        if len(zip_matches) != 1:
+        if len(zip_matches) > 1 or (not zip_matches and not record.get("zip_sha256")):
             raise ValueError(
                 f"{candidate_id}: expected one reusable/current candidate ZIP; "
                 f"found {len(zip_matches)}"
             )
-        digest = hashlib.sha256()
-        with zip_matches[0].open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
-        key = digest.hexdigest()
+        if zip_matches:
+            digest = hashlib.sha256()
+            with zip_matches[0].open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            key = digest.hexdigest()
+            if record.get("zip_sha256") and record["zip_sha256"] != key:
+                raise ValueError(f"{candidate_id}: registry ZIP checksum mismatch")
+        else:
+            key = record["zip_sha256"]
         cached = previous_metrics.get(candidate_id, {})
         if cached.get("sha256") == key:
             trace = cached["trace"]
             local_metrics = cached["metrics"]
             hits += 1
         else:
+            if not zip_matches:
+                raise ValueError(f"{candidate_id}: missing ZIP for cache miss")
             local_metrics = {
                 name: Counter() if isinstance(value, Counter) else 0
                 for name, value in condition_metrics.items()

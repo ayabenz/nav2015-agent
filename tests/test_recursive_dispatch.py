@@ -347,3 +347,41 @@ def test_scoped_codeunit_run_rejects_ambiguous_local_bindings(tmp_path):
                             "BEGIN\\n Runner.RUN;\\nEND;",
                     "line_start": 5}
         assert provider.scoped_codeunit_runs("Codeunit 80", unscoped, source) == []
+
+
+def test_typed_run_ignores_other_procedure_locals_but_rejects_global_shadow(tmp_path):
+    from nav_ai.recursive_dispatch import LazyDispatchIndex
+    root = tmp_path / "input" / "demo" / "codeunit"
+    root.mkdir(parents=True)
+    source_text = (
+        "OBJECT Codeunit 80 Caller\n{\n  CODE\n  {\n"
+        "    PROCEDURE Earlier@1();\n    VAR\n"
+        "      Runner@2 : Codeunit 82;\n    BEGIN\n    END;\n"
+        "    PROCEDURE Start@3();\n    VAR\n"
+        "      Runner@4 : Codeunit 81;\n    BEGIN\n"
+        "      Runner.RUN;\n    END;\n  }\n}\n"
+    )
+    (root / "Codeunit80.txt").write_text(source_text)
+    (root / "Codeunit81.txt").write_text(
+        "OBJECT Codeunit 81 Target\n{\n  PROPERTIES\n  {\n"
+        "    OnRun=BEGIN\n      MESSAGE('ready');\n    END;\n  }\n}\n"
+    )
+    with sqlite3.connect(":memory:") as graph:
+        graph.executescript("""
+        CREATE TABLE objects(node TEXT);
+        CREATE TABLE procedures(node TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        INSERT INTO objects VALUES ('Codeunit 80'),('Codeunit 81'),('Codeunit 82');
+        INSERT INTO procedures VALUES ('Codeunit 80.Earlier'),('Codeunit 80.Start');
+        """)
+        provider = LazyDispatchIndex(graph, "demo", tmp_path)
+        assert provider.neighbors("Codeunit 80.Start") == ["Codeunit 81.@OnRun"]
+        # A real global declaration of the same name must remain ambiguous.
+        source = provider.source("Codeunit 80")
+        source["object_text"] = source["object_text"].replace(
+            "  CODE\n  {\n", "  CODE\n  {\n    Runner@5 : Codeunit 82;\n", 1
+        )
+        source["parsed"]["sections"]["CODE"]["line_start"] = 2
+        proc = next(p for p in source["parsed"]["procedures"] if p["name"] == "Start")
+        proc = {**proc, "line_start": proc["line_start"] + 1}
+        assert provider.scoped_codeunit_runs("Codeunit 80", proc, source) == []

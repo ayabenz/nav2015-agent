@@ -64,3 +64,21 @@ def test_recursive_transport_parity_registration():
     server = create_server()
     assert server is not None
     assert create_http_app() is not None
+
+
+def test_recursive_mcp_real_fixture_source_and_checkpoint_status(tmp_path):
+    from .test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    source = data_dir / "input" / "demo" / "Codeunit80.txt"
+    source.write_text(
+        "OBJECT Codeunit 80 Demo\n{\n CODE\n {\n PROCEDURE Start();\n BEGIN\n END;\n }\n}\n",
+        encoding="utf-8")
+    lookup = call_tool("search_object_source", {
+        "company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)})
+    assert lookup["status"] == "success"
+    assert lookup["result"]["matches"][0]["source_sha256"]
+    status = call_tool("get_trace_status", {
+        "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)})
+    assert status["status"] == "success"
+    assert status["result"]["available"] is False
+    assert status["result"]["runtime_executed"] is False

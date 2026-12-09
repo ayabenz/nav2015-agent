@@ -97,12 +97,6 @@ jobs:
       - name: Run focused recursive dispatch tests
         if: steps.scope.outputs.mode == 'focused'
         run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py
-      - name: Restore tracked candidate registry for acceptance tests
-        if: steps.scope.outputs.mode != 'focused'
-        shell: bash
-        run: |
-          mkdir -p reports/datascrip/business_process
-          git show HEAD:reports/datascrip/business_process/candidate_manifest.json > reports/datascrip/business_process/candidate_manifest.json
       - name: Run full test suite
         if: steps.scope.outputs.mode != 'focused'
         run: .venv/bin/python -m pytest -q

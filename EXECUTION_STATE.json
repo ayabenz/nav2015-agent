@@ -752,26 +752,34 @@
       {
         "id": "7.1",
         "title": "Define static evidence and bounded analysis contract",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48423888941,
+        "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00"
       },
       {
         "id": "7.2",
         "title": "Implement deterministic graph process flow traversal",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48423888941,
+        "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00"
       },
       {
         "id": "7.3",
         "title": "Map table mutations and source provenance",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48423888941,
+        "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00"
       },
       {
         "id": "7.4",
         "title": "Handle cycles, ambiguity and incomplete indexes",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48423888941,
+        "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00"
       },
       {
         "id": "7.5",
@@ -799,15 +807,20 @@
       }
     ],
     "progress": {
-      "verified_subtasks": 0,
+      "verified_subtasks": 4,
       "total_subtasks": 8,
-      "percent": 0
+      "percent": 50
     },
     "constraints": [
       "Never claim runtime execution from static edges",
       "Preserve all fingerprints and 785 candidates",
       "Read-only index queries; no candidate retracing"
     ],
-    "next_action": "Implement bounded source-backed graph flow analysis and focused regression tests."
+    "next_action": "Stage 7.5 expose bounded analyze_business_process through MCP contract, update tests and production smoke; verify 7.6–7.8.",
+    "last_checkpoint": {
+      "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00",
+      "workflow_run_id": 48423888941,
+      "verified": true
+    }
   }
 }

@@ -271,6 +271,22 @@ class _TraversalAdjacency(dict):
         if node not in self:
             if node in self.provider.procedures or node.endswith(".@OnRun"):
                 self[node] = self.provider.neighbors(node)
+            elif node in self.provider.objects and node.casefold().startswith("codeunit "):
+                self[node] = [row[0] for row in self.provider.graph.execute(
+                    "SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,))]
+                try:
+                    source = self.provider.source(node)
+                    entries = discover_entrypoint_bodies(source_items=[(source["source_file"], source["source_file"], source["object_text"])])["entries"]
+                    runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
+                    if len(runs) == 1:
+                        hop = node + ".@OnRun"
+                        self[node].append(hop)
+                        self.provider.evidence.append({"src": node, "dst": hop, "kind": "root_entrypoint",
+                            "source_file": source["source_file"], "source_sha256": source["source_sha256"],
+                            "line_start": source["object_line_start"] + runs[0]["line_start"] - 1,
+                            "line_end": source["object_line_start"] + runs[0]["line_end"] - 1})
+                except (ValueError, OSError) as exc:
+                    self.provider.unresolved.append({"src": node, "reason": str(exc)})
             else:
                 self[node] = [row[0] for row in self.provider.graph.execute(
                     "SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,))]

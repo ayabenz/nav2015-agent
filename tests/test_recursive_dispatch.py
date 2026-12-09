@@ -183,7 +183,10 @@ def test_persistent_recursive_checkpoint_integrity(tmp_path):
     import json
     import pytest
     from nav_ai.recursive_dispatch import load_recursive_checkpoint, save_recursive_checkpoint
-    checkpoint = {"identity": "abc", "frontier": ["Codeunit 81.@OnRun"]}
+    checkpoint = {"schema_version": 1, "identity": "abc", "start": "Codeunit 80",
+        "frontier": ["Codeunit 81.@OnRun"], "depth_by_node": {"Codeunit 80": 0, "Codeunit 81.@OnRun": 1},
+        "parent_by_node": {"Codeunit 81.@OnRun": "Codeunit 80"}, "expanded_nodes": ["Codeunit 80"],
+        "visited_count": 2, "requested_max_depth": 1, "node_budget": 2, "completed_depth": 0}
     assert load_recursive_checkpoint(tmp_path, "abc", "Codeunit 80") is None
     path = save_recursive_checkpoint(tmp_path, "abc", "Codeunit 80", checkpoint)
     assert load_recursive_checkpoint(tmp_path, "abc", "codeunit 80") == checkpoint
@@ -200,7 +203,9 @@ def test_persistent_wrapper_preserves_larger_checkpoint(tmp_path, monkeypatch):
     calls = []
     def fake_trace(graph, start, roots, company, data_dir, **kwargs):
         calls.append(kwargs["checkpoint"])
-        return {"traversal_checkpoint": {"identity": kwargs["checkpoint_identity"],
+        return {"traversal_checkpoint": {"schema_version": 1, "identity": kwargs["checkpoint_identity"],
+            "start": start, "depth_by_node": {start: 0}, "parent_by_node": {},
+            "expanded_nodes": [], "frontier": [start], "visited_count": 1, "completed_depth": -1,
             "requested_max_depth": kwargs["max_depth"], "node_budget": kwargs["max_nodes"]}}
     monkeypatch.setattr(dispatch, "trace_recursive", fake_trace)
     def run(depth, nodes, reuse=True):
@@ -231,7 +236,9 @@ def test_persistent_concurrent_requests_are_serialized(tmp_path, monkeypatch):
         if len(calls) == 1:
             entered.set()
             assert release.wait(5)
-        return {"traversal_checkpoint": {"identity": kwargs["checkpoint_identity"],
+        return {"traversal_checkpoint": {"schema_version": 1, "identity": kwargs["checkpoint_identity"],
+            "start": start, "depth_by_node": {start: 0}, "parent_by_node": {},
+            "expanded_nodes": [], "frontier": [start], "visited_count": 1, "completed_depth": -1,
             "requested_max_depth": kwargs["max_depth"], "node_budget": kwargs["max_nodes"]}}
     monkeypatch.setattr(dispatch, "trace_recursive", fake_trace)
     def run(depth):
@@ -385,3 +392,22 @@ def test_typed_run_ignores_other_procedure_locals_but_rejects_global_shadow(tmp_
         proc = next(p for p in source["parsed"]["procedures"] if p["name"] == "Start")
         proc = {**proc, "line_start": proc["line_start"] + 1}
         assert provider.scoped_codeunit_runs("Codeunit 80", proc, source) == []
+
+
+def test_recursive_checkpoint_rejects_valid_digest_but_invalid_dependency(tmp_path):
+    import json
+    import hashlib
+    import pytest
+    from nav_ai.recursive_dispatch import save_recursive_checkpoint, load_recursive_checkpoint
+    checkpoint = {"schema_version": 1, "identity": "proof", "start": "Codeunit 80",
+        "frontier": ["Codeunit 81.@OnRun"], "depth_by_node": {"Codeunit 80": 0, "Codeunit 81.@OnRun": 1},
+        "parent_by_node": {"Codeunit 81.@OnRun": "Codeunit 80"}, "expanded_nodes": ["Codeunit 80"],
+        "visited_count": 2, "requested_max_depth": 1, "node_budget": 3, "completed_depth": 0}
+    path = save_recursive_checkpoint(tmp_path, "proof", "Codeunit 80", checkpoint)
+    envelope = json.loads(path.read_text())
+    envelope["checkpoint"]["parent_by_node"]["Codeunit 81.@OnRun"] = "missing"
+    envelope["sha256"] = hashlib.sha256(json.dumps(envelope["checkpoint"], sort_keys=True,
+        separators=(",", ":")).encode()).hexdigest()
+    path.write_text(json.dumps(envelope))
+    with pytest.raises(ValueError, match="parent dependencies"):
+        load_recursive_checkpoint(tmp_path, "proof", "Codeunit 80")

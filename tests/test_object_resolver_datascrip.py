@@ -7,7 +7,7 @@ from pathlib import Path
 from nav_ai.object_resolver import discover, normalize, resolve_unique
 
 SOURCE = Path("data/input/datascrip/datascrip.zip")
-HEADER = re.compile(r"^OBJECT\\s+(Table|Page|Report|Codeunit|Query|XMLport|MenuSuite)\\s+(\\d+)\\s+([^\\r\\n]+)", re.M)
+HEADER = re.compile(r"^OBJECT\s+(Table|Page|Report|Codeunit|Query|XMLport|MenuSuite)\s+(\d+)\s+([^\r\n]+)", re.M)
 
 
 def test_datascrip_source_evidence(tmp_path):

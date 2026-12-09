@@ -116,3 +116,5 @@
 - Hardened 48212626259 SUCCESS: 5 checked/reusable, 0 rejected/pending, bootstrap/workers skipped, registry 785. Semantic mismatch blocker resolved. Registry identifies Codeunit 22, 5704, 5705, 80, 90 as truncated at 500 nodes. Commit 73d2b70b requests these five at depth 5 nodes 500 to establish compatible baseline before node-budget extension to 1000.
 
 - Hardened 48213184965 SUCCESS: five old incompatible manifests rejected, five fresh depth5/node500 checkpoints produced; Codeunit 22/5704/5705/80/90 each visited500 and truncated=true, frontier114/162/178/182/145 respectively. Registry 785. Commit 0f0479a4 requests node1000 at unchanged depth5 for same five candidates. No full run.
+
+- Hardened 48214580942 SUCCESS: 5 checked/reusable, 0 rejected, 5 mandatory node-budget resumes at depth5. Final visited counts 594,563,587,1000,958; Codeunit80 remains node-truncated. Registry785. Controlled source impact and fresh equivalence tests passed in focused CI 48214491008. Commit e2f54961 starts 25-candidate mixed gate; no actual source mutation or full run.

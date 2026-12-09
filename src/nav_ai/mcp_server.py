@@ -22,6 +22,12 @@ def create_server() -> MCPServer:
             raise ValueError(str(exc)) from exc
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_datascrip_context() -> dict[str, Any]:
+        """Start here: discover PT DATASCRIP NAV 2015 dataset, indexed evidence, candidate domains, and how to query its objects."""
+        from .datascrip_context import get_datascrip_context as discover
+        return discover()
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
         """Search indexed NAV symbols and return source locations."""
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})

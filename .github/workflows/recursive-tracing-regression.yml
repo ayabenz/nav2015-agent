@@ -42,5 +42,5 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install -e ".[dev]"
           .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
-      - name: Full regression suite (no pipeline dispatch)
+      - name: Full regression suite (no downstream pipeline dispatch)
         run: .venv/bin/python -m pytest -q

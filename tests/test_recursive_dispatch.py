@@ -307,8 +307,8 @@ def test_procedure_local_typed_codeunit_run_and_ambiguous_binding(tmp_path):
         # A parameter with the same name must not be silently interpreted
         # as the local declaration.
         procedure = {
-            "raw": "PROCEDURE Start@1(LocalRunner : Codeunit 82);\\nVAR\\n"
-                   " LocalRunner@2 : Codeunit 81;\\nBEGIN\\n LocalRunner.RUN;\\nEND;",
+            "raw": "PROCEDURE Start@1(LocalRunner : Codeunit 82);\nVAR\n"
+                   " LocalRunner@2 : Codeunit 81;\nBEGIN\n LocalRunner.RUN;\nEND;",
             "line_start": 5,
         }
         source = provider.source("Codeunit 80")

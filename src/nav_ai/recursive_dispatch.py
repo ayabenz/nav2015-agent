@@ -224,7 +224,7 @@ class LazyDispatchIndex:
         masked = re.sub(r"'(?:[^']|'')*'|//[^\\n]*|\\{[^{}]*\\}",
                         lambda m: re.sub(r"[^\\n]", " ", m.group()), raw)
         for match in re.finditer(
-            r"(?<![\\w.])([A-Za-z_][A-Za-z0-9_]*)\\s*\\.\\s*RUN\\s*\\(", masked, re.I
+            r"(?<![\\w.])([A-Za-z_][A-Za-z0-9_]*)\\s*\\.\\s*RUN\\s*(?:\\(|;)", masked, re.I
         ):
             name = match.group(1).casefold()
             if name == "codeunit" or name not in bindings:

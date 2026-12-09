@@ -112,3 +112,43 @@ def merge_candidate_evidence(
             x.get("src", ""), x.get("dst", "")
         )) for kind, records in sorted(merged.items())},
     }
+
+def candidate_from_recursive_trace(trace: dict[str, Any], *, candidate_id: str,
+        source_sha: str, analysis_fingerprint: str,
+        global_analysis_fingerprint: str, source_resolver) -> dict[str, Any]:
+    """Adapt actual recursive trace edges using source-resolved provenance."""
+    if not isinstance(trace, dict) or trace.get("recursive_runtime_executed") is not False:
+        raise EvidenceMergeError("Missing static-only recursive trace")
+    if trace.get("truncated") or trace.get("dispatch_unresolved"):
+        raise EvidenceMergeError("Incomplete recursive trace coverage")
+    if not isinstance(trace.get("call_edges"), list) or not isinstance(trace.get("dispatch_evidence"), list):
+        raise EvidenceMergeError("Missing structured edge evidence")
+    evidence = []
+    for edge in trace["call_edges"]:
+        src, dst = edge.get("src"), edge.get("dst")
+        if not isinstance(src, str) or "." not in src or not isinstance(dst, str) or not dst:
+            raise EvidenceMergeError("Invalid CALL edge")
+        owner, name = src.split(".", 1)
+        source = source_resolver(owner)
+        matches = [p for p in source.get("parsed", {}).get("procedures", [])
+                   if p.get("name", "").casefold() == name.casefold()]
+        if len(matches) != 1:
+            raise EvidenceMergeError(f"Ambiguous procedure source: {src}")
+        proc = matches[0]
+        start = source["object_line_start"] + proc["line_start"] - 1
+        end = source["object_line_start"] + proc.get("line_end", proc["line_start"]) - 1
+        evidence.append({
+            "kind": "CALL", "src": src, "dst": dst,
+            "source_file": source["source_file"], "source_sha256": source["source_sha256"],
+            "line_start": start, "line_end": end, "runtime_executed": False,
+        })
+    for edge in trace["dispatch_evidence"]:
+        if edge.get("runtime_executed") is not False:
+            raise EvidenceMergeError("Dispatch missing static-only proof")
+        evidence.append({**deepcopy(edge), "kind": "dispatch", "runtime_executed": False})
+    return {
+        "candidate_id": candidate_id, "status": "completed",
+        "source_sha": source_sha, "analysis_fingerprint": analysis_fingerprint,
+        "global_analysis_fingerprint": global_analysis_fingerprint,
+        "evidence": evidence, "evidence_sha256": _digest(evidence),
+    }

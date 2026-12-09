@@ -10,7 +10,7 @@
 - Procedures discovered: `30`
 - CALL edges: `32`
 - Procedures with condition analysis: `30`
-- Table metadata loaded: `111`
+- Table metadata loaded: `163`
 - Traversal truncated: `False`
 
 ## 2. Process summary

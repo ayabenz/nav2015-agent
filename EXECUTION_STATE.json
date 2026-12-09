@@ -652,5 +652,73 @@
       "update_policy": "on verified checkpoint and requested reports",
       "completion_rule": "count only verified acceptance criteria"
     }
+  },
+  "nav_real_world_validation": {
+    "stage": 6,
+    "name": "Real-World Business Analysis Validation",
+    "status": "in_progress",
+    "branch": "datascrip",
+    "subtasks": [
+      {
+        "id": "6.1",
+        "title": "Natural-language business queries",
+        "status": "pending",
+        "verified": false
+      },
+      {
+        "id": "6.2",
+        "title": "Object/procedure/trigger/source evidence",
+        "status": "pending",
+        "verified": false
+      },
+      {
+        "id": "6.3",
+        "title": "Recursive cross-object tracing",
+        "status": "pending",
+        "verified": false
+      },
+      {
+        "id": "6.4",
+        "title": "Dependency graph/table usage",
+        "status": "pending",
+        "verified": false
+      },
+      {
+        "id": "6.5",
+        "title": "Unknown custom Datascrip objects",
+        "status": "pending",
+        "verified": false
+      },
+      {
+        "id": "6.6",
+        "title": "Ranking and false positives",
+        "status": "pending",
+        "verified": false
+      },
+      {
+        "id": "6.7",
+        "title": "Performance/cache/incremental reuse",
+        "status": "pending",
+        "verified": false
+      },
+      {
+        "id": "6.8",
+        "title": "Auditable production acceptance",
+        "status": "pending",
+        "verified": false
+      }
+    ],
+    "constraints": [
+      "Do not modify analyzer/candidate fingerprints",
+      "Do not retrace 785 candidates",
+      "Fail closed on unsupported evidence",
+      "Verify focused tests before marking subtask complete"
+    ],
+    "progress": {
+      "verified_subtasks": 0,
+      "total_subtasks": 8,
+      "percent": 0
+    },
+    "next_action": "Add deterministic source-backed business analysis acceptance tests, run focused CI, validate real Datascrip fixtures and production smoke."
   }
 }

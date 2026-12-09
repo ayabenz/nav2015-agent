@@ -208,6 +208,10 @@ class LazyDispatchIndex:
         if begin is None:
             return []
         declaration = "\n".join(lines[:begin])
+        signature = lines[0] if lines else ""
+        parameters = signature.split("(", 1)[1].split(")", 1)[0] if "(" in signature and ")" in signature else ""
+        parameter_names = {match.group(1).casefold() for match in re.finditer(
+            r"(?i)([A-Za-z_][A-Za-z0-9_]*)(?:@\d+)?\s*:", parameters)}
         bindings = {}
         for match in re.finditer(
             r"(?im)^\s*([A-Za-z_][A-Za-z0-9_]*)(?:@\d+)?\s*:\s*Codeunit\s+(\d+)\s*;",
@@ -227,7 +231,7 @@ class LazyDispatchIndex:
             r"(?<![\w.])([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*RUN\s*(?:\(|;)", masked, re.I
         ):
             name = match.group(1).casefold()
-            if name == "codeunit" or name not in bindings:
+            if name == "codeunit" or name not in bindings or name in parameter_names:
                 continue
             if len(bindings[name]) != 1 or re.search(
                 rf"(?im)^\s*{re.escape(name)}(?:@\d+)?\s*:", global_text

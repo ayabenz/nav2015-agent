@@ -119,7 +119,6 @@ def trace_one(position: int, item: dict) -> dict:
     execution_fingerprint = hashlib.sha256(
         json.dumps(execution_config, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
-    global_fingerprint = os.environ["GLOBAL_FINGERPRINT"]
     semantic_fingerprint = compute_candidate_semantic_fingerprint()
     if item.get("resume_checkpoint") is True:
         previous_zip = (

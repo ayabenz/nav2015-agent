@@ -12,7 +12,7 @@ def test_tool_catalog_is_versioned_and_has_strict_schemas():
     assert agent_contract.CONTRACT_VERSION == "1.1.0"
     assert len(tools) == 18
     assert {tool["name"] for tool in tools} == {
-        "search_symbols", "get_object_details", "get_procedure_details",
+        "search_symbols", "discover_business_process", "get_object_details", "get_procedure_details",
         "get_object_source", "get_procedure_source", "audit_object",
         "find_callers", "find_callees", "analyze_impact", "get_table_usage",
         "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",

@@ -147,6 +147,9 @@ def test_recursive_trace_resumes_real_engine(tmp_path):
         first = run(1, 2)
         resumed = run(3, 3, first["traversal_checkpoint"])
         cold = run(3, 3)
+        object_trace = trace_recursive(graph, "Codeunit 81", [str(root)], "demo", tmp_path, max_depth=2, max_nodes=10)
+        assert "Codeunit 81.@OnRun" in object_trace["traversal_checkpoint"]["depth_by_node"]
+        assert any(e["kind"] == "root_entrypoint" for e in object_trace["dispatch_evidence"])
         def persistent(depth, nodes):
             return trace_recursive_persistent(graph, "Codeunit 80.Start", [str(root)], "demo", tmp_path,
                 checkpoint_dir=tmp_path / "checkpoints", source_fingerprint="source",

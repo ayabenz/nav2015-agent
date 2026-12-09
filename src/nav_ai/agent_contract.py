@@ -350,7 +350,9 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     index = Path(data_dir) / "search" / company / "search.db"
     if not index.is_file():
         return arguments
-    kind = "procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"} else None
+    kind = ("procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"}
+            else "object" if name in {"get_object_details", "get_object_source", "audit_object", "get_table_usage"}
+            else None)
     object_type = "Table" if name == "get_table_usage" else None
     result = discover(company, target, data_dir=data_dir, limit=50,
                       kind=kind, object_type=object_type)

@@ -1,0 +1,70 @@
+"""Conservative dispatch adjacency overlay for the existing incremental tracer."""
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from .source_audit import _resolve_object
+from .analysis.entrypoint_bodies import discover_entrypoint_bodies
+from .analysis.entrypoint_call_mapping import map_entrypoint_calls
+
+
+def build_dispatch_overlay(graph: sqlite3.Connection, company: str, data_dir: Path):
+    """Resolve indexed Codeunit dispatches via unique source OnRun bodies.
+
+    Keep original object edges for diagnostics. Added edges represent entrypoint
+    reachability, not direct procedure calls or proven parameter bindings.
+    """
+    adjacency: dict[str, list[str]] = {}
+    for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
+        adjacency.setdefault(src, []).append(dst)
+    procedures = {row[0] for row in graph.execute("SELECT node FROM procedures")}
+    objects = {row[0] for row in graph.execute("SELECT node FROM objects")}
+    evidence: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    cache = {}
+    for caller, targets in list(adjacency.items()):
+        for target in list(targets):
+            if target not in objects:
+                continue
+            if not target.casefold().startswith("codeunit "):
+                unresolved.append({"src": caller, "dst": target, "reason": "unsupported dispatch lifecycle"})
+                continue
+            if target not in cache:
+                try:
+                    source = _resolve_object(data_dir, company, target)
+                    entries = discover_entrypoint_bodies(source_items=[
+                        (source["source_file"], source["source_file"], source["object_text"])
+                    ])["entries"]
+                    runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
+                    if len(runs) != 1:
+                        raise ValueError("OnRun is missing or ambiguous")
+                    entry = runs[0]
+                    mapped = map_entrypoint_calls(graph, {"entries": [entry]}, max_depth=0, max_nodes=1)["entries"][0]
+                    offset = source["object_line_start"] - 1
+                    cache[target] = (entry, mapped, source["source_sha256"], offset)
+                except (ValueError, OSError) as exc:
+                    cache[target] = str(exc)
+            item = cache[target]
+            if isinstance(item, str):
+                unresolved.append({"src": caller, "dst": target, "reason": item})
+                continue
+            entry, mapped, digest, offset = item
+            for call in mapped["direct_targets"]:
+                dst = call["target"]
+                if dst not in procedures:
+                    unresolved.append({"src": caller, "dst": dst, "via": target,
+                                       "reason": "nested entrypoint dispatch not yet expanded"})
+                    continue
+                if dst not in adjacency[caller]:
+                    adjacency[caller].append(dst)
+                evidence.append({"src": caller, "dst": dst, "via": target,
+                                 "kind": "static_dispatch_entrypoint_reachability",
+                                 "source_file": entry["source"], "source_sha256": digest,
+                                 "line_start": entry["line_start"] + offset,
+                                 "line_end": entry["line_end"] + offset,
+                                 "runtime_executed": False})
+            for call in mapped["unresolved_calls"]:
+                unresolved.append({"src": caller, "dst": target, **call})
+    return (adjacency, procedures), evidence, unresolved

@@ -316,9 +316,7 @@ def _bounded_lines(text: str, start: int, end: int, max_chars: int) -> dict[str,
     rendered = "\n".join(rendered_lines)
     truncated = next_line is not None or actual_end < end
     if not rendered and lines:
-        rendered = lines[0][:max_chars]
-        next_line = actual_start
-        truncated = True
+        raise ValueError("A source line exceeds max_chars; increase the limit or inspect the original export.")
     return {
         "source": rendered, "line_start": actual_start,
         "line_end": actual_start + len(rendered_lines) - 1 if rendered_lines else actual_start,

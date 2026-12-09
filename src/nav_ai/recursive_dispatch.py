@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import sqlite3
+import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -68,3 +70,16 @@ def build_dispatch_overlay(graph: sqlite3.Connection, company: str, data_dir: Pa
             for call in mapped["unresolved_calls"]:
                 unresolved.append({"src": caller, "dst": target, **call})
     return (adjacency, procedures), evidence, unresolved
+
+
+def recursive_checkpoint_identity(source_fingerprint: str, candidate_fingerprint: str,
+                                  graph_digest: str, policy: dict[str, Any]) -> str:
+    """Bind recursive checkpoints to semantic inputs, never traversal budgets."""
+    if not all((source_fingerprint, candidate_fingerprint, graph_digest)):
+        raise ValueError("Missing recursive checkpoint provenance")
+    semantic_policy = {k: v for k, v in policy.items()
+                       if k not in {"max_depth", "max_nodes", "reuse_checkpoint"}}
+    payload = ["recursive-dispatch-v1", source_fingerprint, candidate_fingerprint,
+               graph_digest, semantic_policy]
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+

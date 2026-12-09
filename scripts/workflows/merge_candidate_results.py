@@ -221,6 +221,8 @@ def _process_zip(
             with archive.open(report_member) as source, report_target.open("wb") as target:
                 shutil.copyfileobj(source, target)
 
+            with zip_path.open("rb") as digest_stream:
+                zip_digest = hashlib.file_digest(digest_stream, "sha256").hexdigest()
             records[candidate_id] = {
                 "candidate_id": candidate_id,
                 "candidate_index": index,
@@ -239,6 +241,7 @@ def _process_zip(
                 "requested_max_depth": (metadata.get("run_policy") or {}).get("requested_max_depth"),
                 "visited_node_count": trace.get("visited_node_count"),
                 **_candidate_registry_metadata(candidate, trace),
+                "zip_sha256": zip_digest,
                 "completed_run_id": run_id,
                 "source_sha": source_sha,
                 "source_compatibility_proof": source_proof,

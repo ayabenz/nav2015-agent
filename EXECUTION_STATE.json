@@ -45,14 +45,15 @@
         "isolated upstream chain through Global Analysis and Hardened prepare",
         "Hardened depth 2 run 48196354960: 785 candidates, 32 workers, aggregate and finalize success",
         "Targeted depth 2 run 48208700517 success, five pending, registry 785 completed; balanced allocation CI 48209470957 and NAV Test 48209471041 success",
-        "Hardened 48211553258 success: five manifests checked/reusable, zero rejected, five depth 5 to 6 extensions with mandatory worker resume, five balanced jobs, registry 785, pinned shallow checkout"
+        "Hardened 48211553258 success: five manifests checked/reusable, zero rejected, five depth 5 to 6 extensions with mandatory worker resume, five balanced jobs, registry 785, pinned shallow checkout",
+        "Hardened 48212626259 success: five reusable, zero rejected/pending, bootstrap/workers skipped, registry 785; stable semantic fingerprint"
       ],
       "remaining": [
         "propagated effect regression",
         "source catalog recomputation",
         "artifact pipeline integration"
       ],
-      "pending_commit_sha": "c281b0a095f3c09890d57c295438fc2d003f4767",
+      "pending_commit_sha": "73d2b70b9fd8d011ba57625c242e761eac58f899",
       "pending_run_id": null
     },
     "E": {
@@ -67,10 +68,8 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify repeated depth 6 zero pending and no worker tracing, then controlled node-budget/source invalidation gates and 25-candidate validation",
-  "blockers": [
-    "Depth 5 run 48201976680 succeeded but reused zero checkpoints; instrumentation changes working-tree semantic hash. Fix a0eee45d pending verification."
-  ],
+  "next_action": "Verify five truncated candidate baseline at depth 5 nodes 500, then extend nodes to 1000 with mandatory checkpoint resume; controlled source impact tests already passed; no full run",
+  "blockers": [],
   "progress": {
     "passed": 3,
     "total": 6

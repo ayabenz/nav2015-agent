@@ -215,3 +215,9 @@
 - CI: Recursive Tracing Regression 48310241791 SUCCESS; NAV Agent Tests 48310241758 SUCCESS; code SHA `12f77ffff9795b66b280f9ebc12b8279bfd40364`.
 - Inventory compatibility: baseline run 48282600332 records 785 reusable, 0 pending, semantic fingerprint `41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9`; stage 8 changes only tests/workflow/state, not inventory or analyzer. Baseline was not re-executed.
 - Stage 8 passed. Next: Stage 9 MCP stdio/HTTP end-to-end validation.
+
+## 2026-12-09 — Datascrip MCP production discovery
+- Railway MCP production deploy 5885e0f1-a341-44de-80a2-65d70b3ed557 succeeded after generating missing symbol search index in Docker build from data/input/datascrip/datascrip.zip; existing candidate and analyzer fingerprints unchanged.
+- Added zero-argument get_datascrip_context tool (src/nav_ai/datascrip_context.py) to disclose PT DATASCRIP dataset, available source/index/graph, 785 candidate summary and correct company='datascrip' usage. Railway deployment 9ecad451-bed1-47c4-8525-e103ef4b1986 SUCCESS.
+- Fixed exact tool-list assertion in tests/test_mcp_server.py (commit a1e62f4) after regression 48320240902 failed solely on newly registered tool. Extended remote smoke tool catalog to 21 tools and critical scope to Datascrip context, symbol search and recursive trace (commit 5a53125).
+- Pending: verify regression run 48320449190, NAV Agent Tests 48320477675, latest Railway deploy, and authenticated remote MCP calls. Do not mark stage 9 complete without real live tool-call verification.

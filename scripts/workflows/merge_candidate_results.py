@@ -247,6 +247,36 @@ def _process_zip(
                 "source_sha": source_sha,
                 "source_compatibility_proof": source_proof,
             }
+            # Optional structured evidence: validate the complete sidecar before
+            # advertising it in the durable manifest. Legacy Markdown-only
+            # candidates remain readable, but are not mergeable as graph proof.
+            evidence_matches = _matching_members(names, f"evidence/{slug(candidate_id)}.json")
+            if len(evidence_matches) > 1:
+                raise SystemExit(f"Duplicate structured evidence sidecar: {candidate_id}")
+            if evidence_matches:
+                from nav_ai.cross_candidate_evidence import _digest
+                member = archive.getinfo(evidence_matches[0])
+                if member.file_size > 20_000_000:
+                    raise SystemExit(f"Oversized evidence sidecar: {candidate_id}")
+                raw_evidence = archive.read(member)
+                try:
+                    payload = json.loads(raw_evidence)
+                except (UnicodeError, json.JSONDecodeError) as exc:
+                    raise SystemExit(f"Invalid evidence sidecar: {candidate_id}") from exc
+                if (
+                    not isinstance(payload, dict)
+                    or payload.get("candidate_id") != candidate_id
+                    or payload.get("source_sha") != source_sha
+                    or payload.get("analysis_fingerprint") != analysis_fp
+                    or payload.get("global_analysis_fingerprint") != fingerprint
+                    or not isinstance(payload.get("evidence"), list)
+                    or payload.get("evidence_sha256") != _digest(payload["evidence"])
+                ):
+                    raise SystemExit(f"Incompatible structured evidence: {candidate_id}")
+                evidence_target = destination / f"{slug(candidate_id)}.evidence.json"
+                evidence_target.write_bytes(raw_evidence)
+                records[candidate_id]["evidence_file"] = f"candidates/{evidence_target.name}"
+                records[candidate_id]["evidence_file_sha256"] = hashlib.sha256(raw_evidence).hexdigest()
             return candidate_id
     except zipfile.BadZipFile as exc:
         raise SystemExit(f"Invalid candidate ZIP {zip_path}: {exc}") from exc

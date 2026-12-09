@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify pagination and dispatch test CI; fix failures; implement explicit dispatch hop representation and caller evidence before integrating tracer.",
+  "next_action": "Verify identity tests, implement explicit dispatch hop and caller source proof; verify source ambiguity and oversized line handling.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -237,8 +237,8 @@
         "status": "in_progress",
         "acceptance": "Gunakan resolver existing untuk split ZIP, cache dan source bundle; bukti SHA-256 dan baris absolut; pagination, batas output, ambiguity fail closed; fixture tanpa SQLite.",
         "commit_sha": "1332936512906b5acc59ac5e62c78c32696e8872",
-        "workflow_run_id": 48284886037,
-        "verification": "530 passed, 2 skipped; split source and ZIP evidence tests passed in 48284886037. Pagination/output bounds still need validation."
+        "workflow_run_id": 48285605830,
+        "verification": "532 passed, 2 skipped in 48285605830; split ZIP and pagination passed. Ambiguous source and oversized single-line pagination edge cases remain to verify."
       },
       {
         "id": 3,
@@ -247,8 +247,8 @@
         "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
         "commit_sha": "803ebe736299c5d56d351661ac255e2f40ed866b",
-        "workflow_run_id": null,
-        "verification": "Prototype regression run 48285224463 passed; dedicated dispatch test committed, pending verification."
+        "workflow_run_id": 48285605830,
+        "verification": "OnRun fixture passed in 48285605830; dispatch hop and caller evidence still pending."
       },
       {
         "id": 4,
@@ -264,11 +264,11 @@
         "id": 5,
         "key": "checkpoint",
         "name": "Incremental checkpoint dan invalidation",
-        "status": "pending",
+        "status": "in_progress",
         "acceptance": "Persist frontier, visited, edges, policy, dependency proof; depth/node bukan identitas; resume wajib jika kompatibel, selective invalidation atau fallback aman; cold/warm equivalence dan zero-work.",
-        "commit_sha": null,
+        "commit_sha": "969393963f1cfd6e374d8c14e03c5830abe219bc",
         "workflow_run_id": null,
-        "verification": null
+        "verification": "Identity helper and budget independence tests committed; not integrated or verified."
       },
       {
         "id": 6,
@@ -323,25 +323,12 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify pagination and dispatch test CI; fix failures; implement explicit dispatch hop representation and caller evidence before integrating tracer.",
+    "next": "Verify identity tests, implement explicit dispatch hop and caller source proof; verify source ambiguity and oversized line handling.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
-    "pending_runs": [
-      {
-        "id": 48285605830,
-        "sha": "803ebe736299c5d56d351661ac255e2f40ed866b",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "id": 48285585407,
-        "sha": "1332936512906b5acc59ac5e62c78c32696e8872",
-        "status": "completed",
-        "conclusion": "cancelled"
-      }
-    ]
+    "pending_runs": []
   }
 }

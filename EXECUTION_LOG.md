@@ -243,3 +243,11 @@
 - Focused workflow 48332124719: focused resolver tests SUCCESS; canonical identity, object-name lookup, custom procedure discovery, ambiguity fail-closed, terminology normalization/abbreviations verified on synthetic indexed fixtures.
 - Verified subtasks: 1.2–1.5, 2.1–2.2, 2.6 (7/31). Pending: 1.1 contract/index audit and 1.6 actual Datascrip source fixture; no claim of full Stage 1 completion.
 - Implementation risk to address: discovery currently loads up to 100000 symbol rows per query; improve query selectivity and source-grounded indexing before production integration.
+
+
+## 2026-12-09 — Stage 1 index/contract audit and real-source test
+- Audited `agent_contract.py` target validation: canonical-only at public boundary; resolver currently standalone and not yet wired. Existing MCP behavior remains unchanged.
+- Audited `analysis/search.py`: real SQLite symbols table has kind, name, object_type, object_id, object_name, source_file, line; index is built from NAV TXT/ZIP source. Datascrip ZIP at `data/input/datascrip/datascrip.zip` is tracked; search.db is generated at runtime, not committed.
+- Corrected object_resolver candidate retrieval: SQLite narrows by query-leading token and NAV abbreviation variants; removed arbitrary 100000-row cutoff that could silently omit valid objects. Focused CI 48333276671 SUCCESS for this optimization.
+- Added real-source fixture `tests/test_object_resolver_datascrip.py` reading actual ZIP object headers and verifying canonical identities and source provenance. Updated focused workflow for sparse ZIP checkout and real-source test; CI 48333332220 started; result must be verified before closing Stage 1.
+- Fingerprint and candidate tracing pipeline untouched.

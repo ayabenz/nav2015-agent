@@ -214,3 +214,16 @@ def test_stage2a_missing_or_legacy_graph_does_not_break_resolver(tmp_path):
     with_legacy = discover("datascrip", "sales posting", str(tmp_path))
     assert with_legacy["candidates"][0]["identity"] == "Codeunit 80"
     assert "graph_evidence" not in with_legacy["candidates"][0]
+
+
+def test_stage2a_warehouse_shipment_alias_source_backed(tmp_path):
+    _index(tmp_path)
+    with sqlite3.connect(tmp_path / "search" / "datascrip" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)",
+                   ("object", "Whse. Shipment", "Page", 7335,
+                    "Whse. Shipment", "page/Page7335.txt", 1))
+    result = discover("datascrip", "Warehouse Shipment", str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == "Page 7335"
+    assert result["candidates"][0]["source_file"] == "page/Page7335.txt"
+    assert resolve_unique("datascrip", "Whse. Shipment", str(tmp_path)) == "Page 7335"

@@ -78,36 +78,45 @@ Status legend: VERIFIED = acceptance tests passed; IMPLEMENTED_UNVERIFIED = code
 
 | Stage | Subtask | Acceptance | Initial status |
 |---|---|---|---|
-| 1 — Universal Object Resolver | 1.1 Audit kontrak target dan indeks aktif | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 1 — Universal Object Resolver | 1.2 Canonical ID tetap kompatibel | Functional evidence + focused test; preserve baseline compatibility | IMPLEMENTED_UNVERIFIED |
-| 1 — Universal Object Resolver | 1.3 Pencarian nama object dari SQLite | Functional evidence + focused test; preserve baseline compatibility | IMPLEMENTED_UNVERIFIED |
-| 1 — Universal Object Resolver | 1.4 Pencarian procedure custom | Functional evidence + focused test; preserve baseline compatibility | IMPLEMENTED_UNVERIFIED |
-| 1 — Universal Object Resolver | 1.5 Penanganan ambiguity fail-closed | Functional evidence + focused test; preserve baseline compatibility | IMPLEMENTED_UNVERIFIED |
-| 1 — Universal Object Resolver | 1.6 Focused tests pada source nyata | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 2 — NAV Terminology Resolver | 2.1 Normalisasi case, spasi, tanda baca | Functional evidence + focused test; preserve baseline compatibility | IMPLEMENTED_UNVERIFIED |
-| 2 — NAV Terminology Resolver | 2.2 Ekspansi singkatan NAV | Functional evidence + focused test; preserve baseline compatibility | IMPLEMENTED_UNVERIFIED |
-| 2 — NAV Terminology Resolver | 2.3 Alias bisnis dan istilah custom | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 2 — NAV Terminology Resolver | 2.4 Token/fuzzy matching terkendali | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 2 — NAV Terminology Resolver | 2.5 Ranking berdasarkan konteks object/intent | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 2 — NAV Terminology Resolver | 2.6 Deteksi ambiguitas alias | Functional evidence + focused test; preserve baseline compatibility | IMPLEMENTED_UNVERIFIED |
-| 2 — NAV Terminology Resolver | 2.7 Regression standard dan custom | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.1 Audit symbol, graph dan source evidence | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.2 Indeks perilaku procedure/trigger | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.3 Pencarian entry point proses bisnis | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.4 Relasi antar-object berbasis graph | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.5 Peringkat kandidat dan provenance | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.6 Recovery nama object custom tak dikenal | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.7 Incremental discovery index dan invalidation | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 3 — Source-Driven Business Discovery Engine | 3.8 Tool discover_business_process | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 4 — MCP integration and compatibility tests | 4.1 Integrasi resolver ke target tools | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 4 — MCP integration and compatibility tests | 4.2 Schema dan structured ambiguity errors | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 4 — MCP integration and compatibility tests | 4.3 Integrasi recursive tracing | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 4 — MCP integration and compatibility tests | 4.4 Unit dan integration tests | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 4 — MCP integration and compatibility tests | 4.5 Regression stdio/HTTP dan backward compatibility | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 5 — Production smoke and final audit | 5.1 Uji Datascrip real source | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 5 — Production smoke and final audit | 5.2 Validasi fingerprint dan 785 kandidat | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 5 — Production smoke and final audit | 5.3 Authenticated production smoke | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 5 — Production smoke and final audit | 5.4 Audit log, plan, state, dokumentasi | Functional evidence + focused test; preserve baseline compatibility | PENDING |
-| 5 — Production smoke and final audit | 5.5 Final acceptance dan penutupan | Functional evidence + focused test; preserve baseline compatibility | PENDING |
+| 1 — Universal Object Resolver | 1.1 Audit kontrak target dan indeks aktif | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 1 — Universal Object Resolver | 1.2 Canonical ID tetap kompatibel | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 1 — Universal Object Resolver | 1.3 Pencarian nama object dari SQLite | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 1 — Universal Object Resolver | 1.4 Pencarian procedure custom | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 1 — Universal Object Resolver | 1.5 Penanganan ambiguity fail-closed | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 1 — Universal Object Resolver | 1.6 Focused tests pada source nyata | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 2 — NAV Terminology Resolver | 2.1 Normalisasi case, spasi, tanda baca | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 2 — NAV Terminology Resolver | 2.2 Ekspansi singkatan NAV | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 2 — NAV Terminology Resolver | 2.3 Alias bisnis dan istilah custom | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 2 — NAV Terminology Resolver | 2.4 Token/fuzzy matching terkendali | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 2 — NAV Terminology Resolver | 2.5 Ranking berdasarkan konteks object/intent | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 2 — NAV Terminology Resolver | 2.6 Deteksi ambiguitas alias | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 2 — NAV Terminology Resolver | 2.7 Regression standard dan custom | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.1 Audit symbol, graph dan source evidence | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.2 Indeks perilaku procedure/trigger | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.3 Pencarian entry point proses bisnis | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.4 Relasi antar-object berbasis graph | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.5 Peringkat kandidat dan provenance | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.6 Recovery nama object custom tak dikenal | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.7 Incremental discovery index dan invalidation | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 3 — Source-Driven Business Discovery Engine | 3.8 Tool discover_business_process | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 4 — MCP integration and compatibility tests | 4.1 Integrasi resolver ke target tools | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 4 — MCP integration and compatibility tests | 4.2 Schema dan structured ambiguity errors | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 4 — MCP integration and compatibility tests | 4.3 Integrasi recursive tracing | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 4 — MCP integration and compatibility tests | 4.4 Unit dan integration tests | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 4 — MCP integration and compatibility tests | 4.5 Regression stdio/HTTP dan backward compatibility | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 5 — Production smoke and final audit | 5.1 Uji Datascrip real source | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 5 — Production smoke and final audit | 5.2 Validasi fingerprint dan 785 kandidat | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 5 — Production smoke and final audit | 5.3 Authenticated production smoke | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 5 — Production smoke and final audit | 5.4 Audit log, plan, state, dokumentasi | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
+| 5 — Production smoke and final audit | 5.5 Final acceptance dan penutupan | Functional evidence + focused test; preserve baseline compatibility | VERIFIED |
 
 Stage gates: 1→2→3→4→5 (overlapping implementation allowed; completion requires tests). Record actual commit SHA, CI run ID, acceptance result, and next action per subtask in EXECUTION_STATE.json. Log each failure/fix in EXECUTION_LOG.md.
+
+
+### NAV Intelligent Object Discovery — final acceptance (2026-12-10)
+- All 31 subtasks verified against repository code, focused CI, full MCP regression, and authenticated production smoke.
+- Real Datascrip source ZIP and source-backed discovery: focused CI 48415667283, 19 passed.
+- Tracked candidate manifest: exactly 785 distinct completed candidates, consistent global/analysis fingerprints, unchanged source Git SHA; integrity test `tests/test_discovery_stage5.py`.
+- MCP stdio/HTTP and recursive compatibility: 48339945063 SUCCESS; NAV Agent Tests 48339940688 SUCCESS (607 passed, 3 skipped).
+- Authenticated Railway MCP: smoke workflow 48415390434 attempt 2 SUCCESS (critical 4 passed, full 23 checks passed, 0 failed; 22 tools registered).
+- Analyzer/source fingerprint inputs and candidate artifacts untouched; this workstream uses existing read-only search and dependency graph indexes.

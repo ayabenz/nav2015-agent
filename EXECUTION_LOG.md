@@ -205,3 +205,13 @@
 - Verified code SHA a32ba431a616558943962b01312005cbdc44a76b: Recursive Tracing Regression run 48306042700 SUCCESS (580 passed, 3 skipped); NAV Agent Tests run 48306042577 SUCCESS, same SHA.
 - Reviewed focused tests/test_recursive_dispatch.py and tests/test_mcp_recursive.py: static and dynamic dispatch, nested cycle, global traversal budgets, persistent checkpoint resume, zero-work, invalidation and integrity, source evidence, contract schema and bounded responses; source lookup and transport parity fixture tests.
 - Stage 7 marked passed based on existing successful focused and full regression gates; no source/analyzer/fingerprint changes or full Hardened rerun. Stage 8 real Datascrip and Stage 9 live MCP end-to-end remain pending.
+
+
+## Stage 8 — real Datascrip source validation (passed)
+- Source: committed `data/input/datascrip/datascrip.zip`, `data/depgraph/datascrip/depgraph.db`; Codeunit 80 and Codeunit 90 tested via isolated checkpoint storage.
+- Test validates source SHA/line range, initial traversal, incremental depth/node extension, reused checkpoint identity, zero-work repeat and status.
+- Initial test budget (50 nodes) was below real object root counts; corrected to graph-derived root count + 50/100 without modifying the tracer.
+- Removed duplicate recursive/MCP tests from regression workflow while retaining focused tests and remaining full suite.
+- CI: Recursive Tracing Regression 48310241791 SUCCESS; NAV Agent Tests 48310241758 SUCCESS; code SHA `12f77ffff9795b66b280f9ebc12b8279bfd40364`.
+- Inventory compatibility: baseline run 48282600332 records 785 reusable, 0 pending, semantic fingerprint `41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9`; stage 8 changes only tests/workflow/state, not inventory or analyzer. Baseline was not re-executed.
+- Stage 8 passed. Next: Stage 9 MCP stdio/HTTP end-to-end validation.

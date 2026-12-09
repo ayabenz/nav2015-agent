@@ -17,6 +17,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Export complete branch review diff
+        if: github.ref == 'refs/heads/feature/incremental-source-depth-tracing'
+        run: |
+          git fetch --no-tags origin datascrip:refs/remotes/origin/datascrip
+          git diff --name-status origin/datascrip...HEAD > branch-review-files.txt
+          git diff --stat origin/datascrip...HEAD > branch-review-stat.txt
+          wc -l branch-review-files.txt
+          grep -v '^.*reports/' branch-review-files.txt || true
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/feature/incremental-source-depth-tracing'
+        with:
+          name: branch-review-diff
+          path: branch-review-*.txt
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"

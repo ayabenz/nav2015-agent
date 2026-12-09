@@ -55,6 +55,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "find_callers", "find_callees", "analyze_impact", "get_table_usage",
                     "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
                     "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
+                    "get_datascrip_context",
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}

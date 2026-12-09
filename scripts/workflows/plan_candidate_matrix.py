@@ -213,7 +213,28 @@ def main() -> None:
             "max_candidate_per_shard cannot exceed 25; each worker uploads at most 50 candidate artifacts (ZIP and manifest)."
         )
 
+    # Historical trace size is a scheduling hint only, never reuse evidence.
+    # Spread expensive candidates across shards rather than clustering by catalog order.
     groups = balanced_candidate_groups(pending, shard_size)
+    if groups:
+        capacities = [len(group) for group in groups]
+        groups = [[] for _ in capacities]
+        loads = [0] * len(groups)
+
+        def weight(item):
+            record = records.get(item["candidate_id"], {})
+            prior = validated_index.get(item["candidate_id"], {})
+            counts = [record.get("procedure_count"), record.get("visited_node_count"),
+                      prior.get("visited_node_count")]
+            known = [v for v in counts if isinstance(v, int) and v > 0]
+            return max(known, default=100)
+
+        for item in sorted(pending, key=lambda item: (-weight(item), item["index"])):
+            eligible = [i for i, capacity in enumerate(capacities) if len(groups[i]) < capacity]
+            target = min(eligible, key=lambda i: (loads[i], len(groups[i]), i))
+            groups[target].append(item)
+            loads[target] += weight(item)
+        print(f"Estimated shard loads (historical procedure/node counts): {loads}")
     shard_count = len(groups)
     if shard_count > 256:
         raise SystemExit(

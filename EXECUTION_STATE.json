@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Stage 4 MCP integration: route resolver into target tools without breaking canonical inputs, add structured ambiguity and recursive tracing integration, verify stdio/HTTP regression.",
+  "next_action": "Stage 5: real Datascrip source smoke, fingerprint and 785-candidate integrity, authenticated production smoke, documentation and final acceptance.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -531,44 +531,56 @@
       {
         "id": 4,
         "name": "MCP integration and compatibility tests",
-        "status": "in_progress",
+        "status": "passed",
         "subtasks": [
           {
             "id": "4.1",
             "title": "Integrasi resolver ke target tools",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48339945063,
+            "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93"
           },
           {
             "id": "4.2",
             "title": "Schema dan structured ambiguity errors",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48339945063,
+            "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93"
           },
           {
             "id": "4.3",
             "title": "Integrasi recursive tracing",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48339945063,
+            "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93"
           },
           {
             "id": "4.4",
             "title": "Unit dan integration tests",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48339940688,
+            "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93"
           },
           {
             "id": "4.5",
             "title": "Regression stdio/HTTP dan backward compatibility",
-            "status": "implemented_unverified",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48339945063,
+            "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93"
           }
-        ]
+        ],
+        "workflow_run_id": 48339940688,
+        "verification": "NAV Agent Tests 48339940688 SUCCESS 607 passed 3 skipped; Recursive Tracing Regression 48339945063 SUCCESS including stdio MCP and checkpoint evidence; no analyzer inputs changed."
       },
       {
         "id": 5,
         "name": "Production smoke and final audit",
-        "status": "pending",
+        "status": "in_progress",
         "subtasks": [
           {
             "id": "5.1",
@@ -610,19 +622,19 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "verified_subtasks": 21,
+      "verified_subtasks": 26,
       "total_subtasks": 31,
-      "implemented_unverified_subtasks": 5,
-      "percent": 68,
-      "passed_stages": 3,
+      "implemented_unverified_subtasks": 0,
+      "percent": 84,
+      "passed_stages": 4,
       "total_stages": 5
     },
     "last_checkpoint": {
       "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93",
-      "workflow_run_id": 48339945063,
-      "verified": false
+      "workflow_run_id": 48339940688,
+      "verified": true
     },
-    "next_action": "Await Recursive Tracing Regression 48339945063 and NAV Agent Tests 48339940688; inspect failures, fix, rerun, then mark Stage 4 verified.",
+    "next_action": "Stage 5: real Datascrip source smoke, fingerprint and 785-candidate integrity, authenticated production smoke, documentation and final acceptance.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

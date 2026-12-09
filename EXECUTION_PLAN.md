@@ -122,7 +122,7 @@ Stage gates: 1→2→3→4→5 (overlapping implementation allowed; completion r
 - Analyzer/source fingerprint inputs and candidate artifacts untouched; this workstream uses existing read-only search and dependency graph indexes.
 
 
-## Stage 6 — Real-World Business Analysis Validation (active)
+## Stage 6 — Real-World Business Analysis Validation (verified 8/8)
 Scope: read-only, source-backed validation of real NAV 2015 Datascrip business analysis; preserve all 785 candidates and existing fingerprints.
 
 | ID | Acceptance criterion | Verification |
@@ -136,4 +136,4 @@ Scope: read-only, source-backed validation of real NAV 2015 Datascrip business a
 | 6.7 | Repeated queries reuse indexes and do not mutate caches | Determinism, mtime and performance guards |
 | 6.8 | Authenticated production analysis is auditable | MCP smoke, trace provenance and CI final audit |
 
-Acceptance: 8/8 verified; focused tests first, full/production gates afterward. No analyzer fingerprint changes, no candidate retracing.
+Acceptance: VERIFIED 8/8. Focused 48419815539 SUCCESS; full 48419815592 SUCCESS (612 passed, 4 skipped); recursive 48339945063 SUCCESS; authenticated production 48421129705 attempt 2 SUCCESS (22 tools, 23 checks, 0 failed, source evidence for Codeunit 12). No analyzer fingerprint changes, no candidate retracing.

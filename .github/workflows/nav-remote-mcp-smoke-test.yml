@@ -1,6 +1,10 @@
 name: NAV Remote MCP Smoke Test
 
 on:
+  push:
+    branches: [datascrip]
+    paths:
+      - '.github/workflows/nav-remote-mcp-smoke-test.yml'
   workflow_dispatch:
     inputs:
       mcp_url:
@@ -18,11 +22,11 @@ concurrency:
 
 jobs:
   smoke-test:
-    name: Validate critical tools, then all 17 Remote MCP tools
+    name: Validate Datascrip discovery and all 21 Remote MCP tools
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      MCP_URL: ${{ inputs.mcp_url }}
+      MCP_URL: ${{ inputs.mcp_url || 'https://nav2015-agent-production.up.railway.app/' }}
       NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
       MCP_REPORT_PATH: hasil_curl.txt
     steps:
@@ -43,14 +47,14 @@ jobs:
             exit 1
           fi
 
-      - name: Test critical tools (trace_process, investigate_nav_issue)
+      - name: Test critical Datascrip context, symbol lookup and recursive tracing
         id: critical
         env:
           MCP_TOOL_SCOPE: critical
           MCP_REPORT_PATH: critical-tools-report.txt
         run: python3 tests/test_remote_mcp.py
 
-      - name: Test all 17 tools after critical checks pass
+      - name: Test all 21 tools after critical checks pass
         if: steps.critical.outcome == 'success'
         env:
           MCP_TOOL_SCOPE: all

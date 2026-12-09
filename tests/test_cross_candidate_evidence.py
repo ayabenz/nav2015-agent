@@ -1,0 +1,78 @@
+import hashlib
+import json
+
+import pytest
+
+from nav_ai.cross_candidate_evidence import EvidenceMergeError, merge_candidate_evidence
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                                     ensure_ascii=False).encode()).hexdigest()
+
+
+def candidate(cid, kind="CALL"):
+    evidence = [{
+        "kind": kind, "src": "Codeunit 80.Start", "dst": "Codeunit 81.@OnRun",
+        "source_file": "codeunit/Codeunit80.txt", "source_sha256": "a" * 64,
+        "line_start": 10, "line_end": 10, "runtime_executed": False,
+    }]
+    return {
+        "candidate_id": cid, "status": "completed", "source_sha": "source",
+        "analysis_fingerprint": "analysis", "global_analysis_fingerprint": "global",
+        "evidence": evidence, "evidence_sha256": digest(evidence),
+    }
+
+
+def merge(candidates, required=None):
+    return merge_candidate_evidence(
+        candidates, expected_source_sha="source",
+        expected_analysis_fingerprint="analysis", expected_global_fingerprint="global",
+        required_candidate_ids=required or ["a", "b"],
+    )
+
+
+def test_merges_all_supported_evidence_with_per_candidate_provenance():
+    supported = ["CALL", "dispatch", "condition", "assignment", "var_effect", "table_usage"]
+    candidates = [candidate(str(i), kind) for i, kind in enumerate(supported)]
+    result = merge(candidates, [str(i) for i in range(len(supported))])
+    assert result["coverage_complete"] is True
+    assert result["candidate_count"] == 6
+    assert result["runtime_executed"] is False
+    assert set(result["evidence"]) == set(supported)
+    assert all(entry["candidate_id"] == str(i)
+               for i, kind in enumerate(supported)
+               for entry in result["evidence"][kind])
+
+
+@pytest.mark.parametrize("mutation", [
+    lambda c: c.update(source_sha="changed"),
+    lambda c: c.update(analysis_fingerprint="changed"),
+    lambda c: c.update(global_analysis_fingerprint="changed"),
+    lambda c: c.update(status="pending"),
+    lambda c: c.update(evidence_sha256="0" * 64),
+    lambda c: c["evidence"][0].update(runtime_executed=True),
+    lambda c: c["evidence"][0].update(source_file=""),
+    lambda c: c["evidence"][0].update(source_sha256="bad"),
+    lambda c: c["evidence"][0].update(line_start=0),
+    lambda c: c["evidence"][0].update(kind="unproven"),
+])
+def test_fail_closed_on_invalid_or_unverified_candidate(mutation):
+    a, b = candidate("a"), candidate("b")
+    mutation(b)
+    with pytest.raises(EvidenceMergeError):
+        merge([a, b])
+
+
+def test_rejects_partial_duplicate_and_unexpected_coverage():
+    a, b = candidate("a"), candidate("b")
+    for payload in ([a], [a, a], [a, b, candidate("c")]):
+        with pytest.raises(EvidenceMergeError):
+            merge(payload)
+
+
+def test_merger_does_not_mutate_source_evidence():
+    a, b = candidate("a"), candidate("b")
+    original = json.dumps([a, b], sort_keys=True)
+    merge([a, b])
+    assert json.dumps([a, b], sort_keys=True) == original

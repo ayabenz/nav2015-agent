@@ -92,3 +92,5 @@
 - NAV Test 48189070710: 7 failures, corrected instrumentation, planner fixture and branch contracts. NAV Test 48189803670: 521 passed, 2 skipped. Focused CI 48189803580 success. Downstream skipped for test-only change. bd4a8c2c temporarily bootstraps feature pipeline on qualifying pushes; remove before merge. Orchestrator bot authorization failure remains separate.
 
 - NAV Test 48190305371 and focused CI 48190305381 success at 4e665528. Source Cache 48190419815 dispatched and running. Autonomous Orchestrator explicitly excluded by user. Preserve active tested revision; verify downstream before further code changes.
+
+- Upstream success: source cache 48190419815, incremental 48190479834, extended 48191095719, global 48191566531. Hardened 48192586450 prepare passed; bootstrap failed Ruff F841 unused global_fingerprint. Restored normal dispatch a743e19f; removed unused assignment 68be4087. Await candidate-only dispatch and bootstrap verification.

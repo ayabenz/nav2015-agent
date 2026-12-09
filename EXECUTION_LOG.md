@@ -164,3 +164,5 @@
 - Adapter isolation CI 48287878869 succeeded. Added real trace_recursive cold/resume fixture fb9ba4f, deterministic reached-edge evidence and monotonic budget guard. Pending CI. Persistent storage and typed/root-scope dispatch remain incomplete. Progress 2/10.
 
 - Run 48289418171 succeeded: 539 passed, 2 skipped, 36.19s; actual recursive cold/resume fixture passed. Added atomic checkpoint persistence d9e3cfe and integrity test. Pending CI; concurrent writers, complete semantic dependency digest and persistent wrapper integration remain unverified. Progress 2/10.
+
+- Run 48289775321 passed 540 tests, 2 skipped, 36.04s. Added POSIX per-identity/target lock and conservative digest of analysis Python modules plus source_audit/deep_analysis (de18ecc). Wrapper test uses mocked traversal to verify reuse and smaller fresh trace does not overwrite larger checkpoint. Pending CI; real concurrency and Windows support unverified. Progress 2/10.

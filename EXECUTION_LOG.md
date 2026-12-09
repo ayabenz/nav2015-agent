@@ -128,3 +128,5 @@
 - SCC actual artifact 48224082064 passed; fingerprint CI 48224082076 passed. Structural checkpoint validator b61e199a, worker cleanup 72683370, regression 4cefec0b; focused and NAV tests 48224834953/48224834966 and 48224851603/48224851608 passed. Full repeat 48225017348 started, prepare pending; no merge yet.
 
 - 48225017348 failed provenance for independent SCC paths; exact allowlist fix feeed513. 48225264140 passed, 778 reused and seven structural candidates rebuilt; fingerprint unchanged. Worker cleanup moved before ZIP creation in 3a3676a9. Zero-work repeat pending.
+
+- 48226799429 zero-work tracing gate passed (785/0/0). Summary cache/index/single-open implementation 0c9cb591,c6d5b02b,c6128b40; regression ee1fe8ce passed NAV 48227985248. Exact summary test provenance allowlist a6d86663 triggers actual benchmark. No ZIP download bypass yet; final review held.

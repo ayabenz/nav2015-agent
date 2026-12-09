@@ -5,6 +5,8 @@ import sqlite3
 import hashlib
 import json
 import re
+import os
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -299,4 +301,57 @@ def trace_recursive(graph, start, source_roots, company, data_dir, *,
         key=lambda edge: (reached[edge["src"]], edge["src"], edge["dst"], edge["line_start"]))
     result["dispatch_unresolved"] = sorted(provider.unresolved, key=lambda item: json.dumps(item, sort_keys=True))
     result["recursive_runtime_executed"] = False
+    return result
+
+
+def load_recursive_checkpoint(directory: Path, identity: str, target: str):
+    path = recursive_checkpoint_path(directory, identity, target)
+    if not path.exists():
+        return None
+    envelope = json.loads(path.read_text(encoding="utf-8"))
+    checkpoint = envelope["checkpoint"]
+    digest = hashlib.sha256(json.dumps(checkpoint, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if envelope.get("sha256") != digest or checkpoint.get("identity") != identity:
+        raise ValueError("Recursive checkpoint integrity mismatch")
+    return checkpoint
+
+
+def recursive_checkpoint_path(directory: Path, identity: str, target: str):
+    key = hashlib.sha256(json.dumps([identity, target.casefold()]).encode()).hexdigest()
+    return Path(directory) / (key + ".json")
+
+
+def save_recursive_checkpoint(directory: Path, identity: str, target: str, checkpoint):
+    if checkpoint.get("identity") != identity:
+        raise ValueError("Recursive checkpoint identity mismatch")
+    path = recursive_checkpoint_path(directory, identity, target)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(json.dumps(checkpoint, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+            temp = Path(stream.name)
+            json.dump({"sha256": digest, "checkpoint": checkpoint}, stream, sort_keys=True)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+    return path
+
+
+def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
+                               checkpoint_dir, source_fingerprint, candidate_fingerprint,
+                               graph_digest, max_depth=5, max_nodes=5000,
+                               reuse_checkpoint=True, **analysis_options):
+    identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
+        graph_digest, {"company": company, **analysis_options})
+    checkpoint = load_recursive_checkpoint(checkpoint_dir, identity, start) if reuse_checkpoint else None
+    result = trace_recursive(graph, start, source_roots, company, data_dir,
+        max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
+        checkpoint_identity=identity, **analysis_options)
+    save_recursive_checkpoint(checkpoint_dir, identity, start, result["traversal_checkpoint"])
+    result["recursive_checkpoint_identity"] = identity
+    result["recursive_checkpoint_reused"] = checkpoint is not None
     return result

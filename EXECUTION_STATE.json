@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify focused dispatch fixtures in CI; then implement global variable binding with scope-aware proof and ambiguous-case regression.",
+  "next_action": "Verify CI for duplicate-binding and strict VAR tests; then implement globally scoped Codeunit binding with source proof.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -246,9 +246,9 @@
         "name": "Recursive traversal dan object dispatch",
         "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
-        "commit_sha": "c9afb2a1385f46d4daae182ac3c5a33ae96106f8",
+        "commit_sha": "f9786b304d6518f87962bcd7ae07c5c2da5d3a4d",
         "workflow_run_id": 48291674635,
-        "verification": "CI 48295353977: 542 passed, 2 failed, 2 skipped; focused fixtures lacked NAV parser-required two-space section indentation. Fixed nonempty OnRun ff20ab7 and section indentation c9afb2a, pending CI."
+        "verification": "CI 48295798440 success: 544 passed, 2 skipped in 33.44s at c9afb2a. Added duplicate-binding fixture fb59590, strict VAR block bd9ce5c, unscoped fixture f9786b3; new CI pending."
       },
       {
         "id": 4,
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify focused dispatch fixtures in CI; then implement global variable binding with scope-aware proof and ambiguous-case regression.",
+    "next": "Verify CI for duplicate-binding and strict VAR tests; then implement globally scoped Codeunit binding with source proof.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

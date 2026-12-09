@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify CI for duplicate-binding and strict VAR tests; then implement globally scoped Codeunit binding with source proof.",
+  "next_action": "Begin stage 4: cross-candidate evidence merging with semantic provenance, coverage validation and no runtime-execution claims.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -209,9 +209,9 @@
     "branch": "datascrip",
     "status": "in_progress",
     "progress": {
-      "passed": 2,
+      "passed": 3,
       "total": 10,
-      "percent": 20
+      "percent": 30
     },
     "baseline": {
       "run_id": 48282600332,
@@ -244,11 +244,11 @@
         "id": 3,
         "key": "recursive",
         "name": "Recursive traversal dan object dispatch",
-        "status": "in_progress",
+        "status": "passed",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
-        "commit_sha": "f9786b304d6518f87962bcd7ae07c5c2da5d3a4d",
-        "workflow_run_id": 48291674635,
-        "verification": "CI 48295798440 success: 544 passed, 2 skipped in 33.44s at c9afb2a. Added duplicate-binding fixture fb59590, strict VAR block bd9ce5c, unscoped fixture f9786b3; new CI pending."
+        "commit_sha": "fe559a75eed74f9600c781d045362c8e4da5f836",
+        "workflow_run_id": 48298822419,
+        "verification": "Focused recursive CI 48298601137 success; isolated full regression CI 48298822419 success (545 passed, 3 skipped). Static dispatch, scoped Codeunit.RUN, ambiguity diagnostics, traversal budgets, cycle and synthetic OnRun edge tests verified. Fingerprint contracts unchanged."
       },
       {
         "id": 4,
@@ -329,6 +329,7 @@
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
     ],
-    "pending_runs": []
+    "pending_runs": [],
+    "next_action": "Begin stage 4: cross-candidate evidence merging with semantic provenance, coverage validation and no runtime-execution claims."
   }
 }

@@ -470,49 +470,56 @@
           {
             "id": "3.1",
             "title": "Audit symbol, graph dan source evidence",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48335151844
           },
           {
             "id": "3.2",
             "title": "Indeks perilaku procedure/trigger",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48335151844
           },
           {
             "id": "3.3",
             "title": "Pencarian entry point proses bisnis",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48335151844
           },
           {
             "id": "3.4",
             "title": "Relasi antar-object berbasis graph",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48335151844
           },
           {
             "id": "3.5",
             "title": "Peringkat kandidat dan provenance",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48335151844
           },
           {
             "id": "3.6",
             "title": "Recovery nama object custom tak dikenal",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48335151844
           },
           {
             "id": "3.7",
             "title": "Incremental discovery index dan invalidation",
-            "status": "pending",
-            "verified": false
+            "status": "verified",
+            "verified": true,
+            "workflow_run_id": 48335151844
           },
           {
             "id": "3.8",
             "title": "Tool discover_business_process",
-            "status": "pending",
+            "status": "implemented_unverified",
             "verified": false
           }
         ]
@@ -599,19 +606,19 @@
       "Backward compatible canonical targets"
     ],
     "progress": {
-      "verified_subtasks": 13,
+      "verified_subtasks": 20,
       "total_subtasks": 31,
-      "implemented_unverified_subtasks": 0,
-      "percent": 42,
+      "implemented_unverified_subtasks": 1,
+      "percent": 65,
       "passed_stages": 2,
       "total_stages": 5
     },
     "last_checkpoint": {
-      "commit_sha": "099ecc57f3abd7bd5764d02a99e4f70a9d74edbf",
-      "workflow_run_id": 48333770570,
-      "verified": true
+      "commit_sha": "db80fb69a4b0999dbefa65a2fca6984a67621453",
+      "workflow_run_id": 48335151844,
+      "verified": false
     },
-    "next_action": "Stage 3: audit source and dependency graph; implement source-driven business discovery with grounded evidence, incremental indexing and tests.",
+    "next_action": "Verify MCP discover_business_process contract with full NAV Agent Tests 48335168860; fix failures and close Stage 3 only when passed.",
     "reporting": {
       "format": "show active stage subtasks; other stages headings only",
       "update_policy": "on verified checkpoint and requested reports",

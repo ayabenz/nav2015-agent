@@ -230,7 +230,7 @@ class LazyDispatchIndex:
         # Only declarations preceding the first procedure can be global.
         # Previous procedures may contain locals with the same name.
         first_procedure = next((i for i, line in enumerate(global_lines)
-                                if re.match(r"\\s*(?:LOCAL\\s+)?PROCEDURE\\s+", line, re.I)), None)
+                                if re.match(r"\s*(?:LOCAL\s+)?PROCEDURE\s+", line, re.I)), None)
         if first_procedure is not None:
             global_lines = global_lines[:first_procedure]
         global_text = "\n".join(global_lines)

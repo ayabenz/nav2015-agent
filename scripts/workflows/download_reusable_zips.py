@@ -231,12 +231,13 @@ def main() -> None:
                             and record.get("status") == "completed"
                             and record.get("candidate_id") == cid
                             and not report.is_absolute() and ".." not in report.parts
-                            and (base / report).is_file()):
+                            and (base / report).is_file()
+                            and record.get("report_sha256") == hashlib.sha256((base / report).read_bytes()).hexdigest()):
                         continue
                     retained[cid] = artifact
                 print(f"[reusable ZIP] Digest-bound registry/cache reuse: {len(records)-len(retained)} skipped", flush=True)
                 records = retained
-        except (OSError, ValueError, TypeError):
+        except (OSError, ValueError, TypeError, AttributeError):
             print("[reusable ZIP] Cache unavailable; downloading normally", flush=True)
     root = Path("candidate-results/reused")
     root.mkdir(parents=True, exist_ok=True)

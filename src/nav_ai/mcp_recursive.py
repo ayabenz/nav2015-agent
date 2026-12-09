@@ -1,0 +1,141 @@
+"""Bounded MCP adapters for persistent recursive tracing and source search."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+from pathlib import Path
+
+from .recursive_dispatch import (
+    load_recursive_checkpoint, recursive_checkpoint_identity,
+    recursive_checkpoint_path, trace_recursive_persistent,
+)
+from .source_audit import _find_source_root, _resolve_object
+
+_TARGET = re.compile(r"^(?:Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport) [0-9]+(?:\.[A-Za-z_][A-Za-z0-9_]*)?$", re.I)
+
+
+def _sha(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _provenance(company: str, data_dir: Path):
+    root = _find_source_root(data_dir, company)
+    graph_path = data_dir / "depgraph" / company / "depgraph.db"
+    if not graph_path.is_file():
+        raise FileNotFoundError(f"Dependency graph missing: {graph_path}")
+    sources = sorted(path for path in root.rglob("*") if path.is_file()
+                     and path.suffix.lower() in (".txt", ".zip"))
+    if not sources:
+        raise FileNotFoundError(f"No NAV source exports under {root}")
+    digest = hashlib.sha256()
+    for path in sources:
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(_sha(path).encode())
+    source_fingerprint = digest.hexdigest()
+    graph_digest = _sha(graph_path)
+    return root, graph_path, source_fingerprint, graph_digest
+
+
+def _identity(company, target, data_dir, *, analyze_conditions, resolve_object_dispatch):
+    root, graph_path, source_fingerprint, graph_digest = _provenance(company, data_dir)
+    candidate_fingerprint = hashlib.sha256(target.casefold().encode()).hexdigest()
+    options = {"company": company, "analyze_conditions": analyze_conditions,
+               "resolve_object_dispatch": resolve_object_dispatch}
+    identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
+                                              graph_digest, options)
+    return root, graph_path, source_fingerprint, graph_digest, candidate_fingerprint, identity
+
+
+def _bounded_trace(trace, *, include_source, max_chars):
+    checkpoint = trace.get("traversal_checkpoint", {})
+    result = {
+        "target": trace.get("start"), "runtime_executed": False,
+        "recursive_checkpoint_identity": trace.get("recursive_checkpoint_identity"),
+        "recursive_checkpoint_reused": trace.get("recursive_checkpoint_reused", False),
+        "recursive_traversal_zero_work": trace.get("recursive_traversal_zero_work", False),
+        "recursive_newly_expanded_nodes": trace.get("recursive_newly_expanded_nodes", 0),
+        "truncated": bool(trace.get("truncated", False)),
+        "visited_count": checkpoint.get("visited_count", 0),
+        "completed_depth": checkpoint.get("completed_depth", -1),
+        "frontier_count": len(checkpoint.get("frontier", [])),
+        "dispatch_unresolved_count": len(trace.get("dispatch_unresolved", [])),
+        "dispatch_evidence_count": len(trace.get("dispatch_evidence", [])),
+    }
+    if include_source:
+        result["source_evidence"] = trace.get("dispatch_evidence", [])[:12]
+    serialized = json.dumps(result, ensure_ascii=False, default=str)
+    if len(serialized) > max_chars:
+        result.pop("source_evidence", None)
+        result["source_evidence_omitted"] = True
+    if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
+        raise ValueError("Trace summary exceeds response budget")
+    return result
+
+
+def trace_process_recursive(company: str, target: str, data_dir: Path, *,
+                            max_depth=5, max_nodes=5000, analyze_conditions=False,
+                            include_source=False, resolve_object_dispatch=True,
+                            reuse_checkpoint=True, max_chars=16000):
+    root, graph_path, source_fp, graph_fp, candidate_fp, _ = _identity(
+        company, target, data_dir, analyze_conditions=analyze_conditions,
+        resolve_object_dispatch=resolve_object_dispatch)
+    with sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True) as graph:
+        graph.row_factory = sqlite3.Row
+        if resolve_object_dispatch:
+            result = trace_recursive_persistent(
+                graph, target, [str(root)], company, data_dir,
+                checkpoint_dir=data_dir / "recursive_checkpoints" / company,
+                source_fingerprint=source_fp, candidate_fingerprint=candidate_fp,
+                graph_digest=graph_fp, max_depth=max_depth, max_nodes=max_nodes,
+                reuse_checkpoint=reuse_checkpoint, analyze_conditions=analyze_conditions)
+        else:
+            # The existing non-dispatch tracer preserves the historical semantics.
+            from .analysis.source_discovery import trace_call_graph
+            result = trace_call_graph(graph, target, [str(root)],
+                max_depth=max_depth, max_nodes=max_nodes, analyze_conditions=analyze_conditions)
+            result["recursive_checkpoint_reused"] = False
+            result["recursive_traversal_zero_work"] = False
+    result["start"] = target
+    return _bounded_trace(result, include_source=include_source, max_chars=max_chars)
+
+
+def get_trace_status(company: str, target: str, data_dir: Path, *,
+                     analyze_conditions=False, resolve_object_dispatch=True):
+    _, _, source_fp, graph_fp, candidate_fp, identity = _identity(
+        company, target, data_dir, analyze_conditions=analyze_conditions,
+        resolve_object_dispatch=resolve_object_dispatch)
+    path = recursive_checkpoint_path(data_dir / "recursive_checkpoints" / company, identity, target)
+    checkpoint = load_recursive_checkpoint(path.parent, identity, target)
+    if checkpoint is None:
+        return {"target": target, "available": False, "runtime_executed": False}
+    return {
+        "target": target, "available": True, "runtime_executed": False,
+        "checkpoint_identity": identity, "completed_depth": checkpoint["completed_depth"],
+        "visited_count": checkpoint["visited_count"], "frontier_count": len(checkpoint["frontier"]),
+        "requested_max_depth": checkpoint["requested_max_depth"], "node_budget": checkpoint["node_budget"],
+    }
+
+
+def search_object_source(company: str, query: str, data_dir: Path, *,
+                         limit=10, offset=0, max_chars=16000):
+    """Bounded source lookup by canonical NAV identity; no broad unbounded ZIP scans."""
+    if not _TARGET.fullmatch(query) or "." in query:
+        raise ValueError("Source lookup requires canonical object identity, e.g. Codeunit 90")
+    source = _resolve_object(data_dir, company, query)
+    text = source["object_text"]
+    preview = text[:min(2000, max_chars // 2)]
+    matches = [{
+        "object": query, "source_file": source["source_file"],
+        "source_sha256": source["source_sha256"],
+        "object_line_start": source["object_line_start"],
+        "object_line_end": source["object_line_end"],
+        "preview": preview,
+    }]
+    return {"query": query, "total": 1, "offset": offset, "limit": limit,
+            "matches": matches[offset:offset + limit], "runtime_executed": False}

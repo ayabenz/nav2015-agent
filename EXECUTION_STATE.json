@@ -678,8 +678,10 @@
       {
         "id": "6.3",
         "title": "Recursive cross-object tracing",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48339945063,
+        "commit_sha": "d8a956de6c0aa544e75aa426f9ffeed5fb98ac93"
       },
       {
         "id": "6.4",
@@ -727,14 +729,14 @@
       "Verify focused tests before marking subtask complete"
     ],
     "progress": {
-      "verified_subtasks": 6,
+      "verified_subtasks": 7,
       "total_subtasks": 8,
-      "percent": 75
+      "percent": 88
     },
-    "next_action": "Verify 6.3 recursive tracing using regression evidence and 6.8 production audit after full NAV Agent Tests 48419815592; do not alter fingerprints or candidates.",
+    "next_action": "Wait for authenticated Stage 6 production source-evidence smoke 48421129705 and full regression 48421129625; inspect failures and close 6.8 only if successful.",
     "last_checkpoint": {
-      "commit_sha": "019a1d798e98fa3fe4000c7066baf28271381d60",
-      "workflow_run_id": 48419815539,
+      "commit_sha": "4d78d3ce22226cb9ed5f5e6bf1cdbf943f15c389",
+      "workflow_run_id": 48419815592,
       "verified": true
     }
   }

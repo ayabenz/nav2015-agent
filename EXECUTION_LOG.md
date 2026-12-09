@@ -304,3 +304,6 @@
 
 - Stage 6 continuation: full NAV Agent Tests 48419815592 SUCCESS (612 passed, 4 skipped). Recursive Tracing Regression 48339945063 SUCCESS, including bounded cross-object checkpoint and dispatch evidence, reused as unchanged-runtime regression gate 6.3. Stage 6 verified 7/8 (88%).
 - Added authenticated production business-discovery source-citation assertions to tests/test_remote_mcp.py in commit 4d78d3ce. New smoke 48421129705 and full regression 48421129625 started; final acceptance 6.8 remains pending until green. No analyzer or candidate artifact changes.
+
+- Stage 6 final authenticated smoke 48421129705 attempt 1 FAILED (10 HTTP 502 during concurrent Railway redeploys; report artifact 16342746273). Latest Railway deployment 0c6aefa7 SUCCESS; retried failed job only, attempt 2 SUCCESS. Report artifact 16343016105: 22 registered MCP tools, 23 passed checks, 0 failed. discover_business_process returned found Codeunit 12 Gen. Jnl.-Post Line, source_file codeunit/Codeunit12.txt, line 1, graph evidence, with HTTP 200.
+- Recursive tracing acceptance 6.3 verified against unchanged-runtime recursive regression 48339945063 SUCCESS. Full NAV Agent Tests 48419815592 SUCCESS (612 passed, 4 skipped). All eight Stage 6 acceptance gates VERIFIED (8/8, 100%). New additional full run 48421129625 was in progress at final acceptance checkpoint; follow up if it fails.

@@ -1,0 +1,56 @@
+"""Focused tests for source-index NAV terminology and object identity resolution."""
+import sqlite3
+
+import pytest
+
+from nav_ai.object_resolver import discover, normalize, resolve_unique
+
+
+def _index(tmp_path):
+    folder = tmp_path / "search" / "datascrip"
+    folder.mkdir(parents=True)
+    db = sqlite3.connect(folder / "search.db")
+    db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+    db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", [
+        ("object", "Sales-Post", "Codeunit", 80, "Sales-Post", "codeunit/Codeunit80.txt", 1),
+        ("object", "Gen. Journal Line", "Table", 81, "Gen. Journal Line", "table/Table81.txt", 1),
+        ("object", "General Journal", "Page", 39, "General Journal", "page/Page39.txt", 1),
+        ("object", "DSProcess01", "Codeunit", 60010, "DSProcess01", "codeunit/Codeunit60010.txt", 1),
+        ("procedure", "PostWarehouse", "Codeunit", 60010, "DSProcess01", "codeunit/Codeunit60010.txt", 41),
+    ])
+    db.commit()
+    db.close()
+
+
+def test_nav_abbreviation_and_punctuation():
+    assert normalize("Sales Post") == normalize("Sales-Post")
+    assert normalize("General Journal") == normalize("Gen. Journal")
+    assert normalize("Warehouse Shipment") == normalize("Whse. Shipment")
+
+
+def test_sales_post_resolves(tmp_path):
+    _index(tmp_path)
+    assert resolve_unique("datascrip", "Sales Post", str(tmp_path)) == "Codeunit 80"
+
+
+def test_canonical_remains_backward_compatible(tmp_path):
+    assert resolve_unique("datascrip", "Codeunit 80", str(tmp_path)) == "Codeunit 80"
+
+
+def test_custom_procedure_discovery(tmp_path):
+    _index(tmp_path)
+    result = discover("datascrip", "PostWarehouse", str(tmp_path))
+    assert result["candidates"][0]["identity"] == "Codeunit 60010.PostWarehouse"
+
+
+def test_general_journal_fails_closed_on_ambiguity(tmp_path):
+    _index(tmp_path)
+    result = discover("datascrip", "General Journal", str(tmp_path))
+    assert len(result["candidates"]) >= 2
+    with pytest.raises(ValueError, match="Ambiguous"):
+        resolve_unique("datascrip", "General Journal", str(tmp_path))
+
+
+def test_invalid_company_rejected(tmp_path):
+    with pytest.raises(ValueError, match="Invalid company"):
+        discover("../secret", "Sales Post", str(tmp_path))

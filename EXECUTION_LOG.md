@@ -154,3 +154,5 @@
 - Identity tests run 48285918832 succeeded. Fixed nonadvancing source pagination by rejecting a line exceeding the output limit (11a625b); added ambiguity and oversized line tests (02fef20), pending CI. Added dispatch module byte digest to recursive identity; full dependency closure still pending. Existing analysis modules unchanged. Explicit dispatch hop/caller proof remains open.
 
 - Run 48286453231 passed 535 tests, 2 skipped in 36.05s. Source resolver stage accepted. Depgraph audit found object-level variable mapping is insufficient for unique scope-aware RUN proof. Added literal numeric Codeunit.RUN evidence extractor 02e98f5 and focused test 336ff4e; pending CI. Typed variable and nested dispatch, explicit hops, integration remain pending. Progress 2/10.
+
+- Literal dispatch test run 48286796849 succeeded. Added explicit synthetic OnRun hop index 033ad05 and nested/cycle fixture. Not yet integrated with traversal; eager whole-graph source scanning must be optimized, typed variable resolution and unresolved diagnostics incomplete. No existing analyzer changes. Progress remains 2/10.

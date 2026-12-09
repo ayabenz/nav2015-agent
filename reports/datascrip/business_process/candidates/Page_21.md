@@ -6,35 +6,35 @@
 ## 1. Analysis scope
 
 - Start: `Page 21`
-- Maximum call depth: `2`
-- Procedures discovered: `20`
-- CALL edges: `21`
-- Procedures with condition analysis: `20`
-- Table metadata loaded: `107`
+- Maximum call depth: `5`
+- Procedures discovered: `30`
+- CALL edges: `35`
+- Procedures with condition analysis: `30`
+- Table metadata loaded: `110`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 20 |
-| Call edges | 21 |
-| Tables referenced | 106 |
+| Procedures | 30 |
+| Call edges | 35 |
+| Tables referenced | 109 |
 | Unresolved call targets | 0 |
-| Table usage READ | 611 |
-| Table usage REF | 140 |
+| Table usage READ | 614 |
+| Table usage REF | 142 |
 | Table usage RELATION | 32 |
 | Table usage SOURCE | 2 |
-| Table usage VAR | 270 |
+| Table usage VAR | 273 |
 | Table usage WRITE | 61 |
 | Source effect commit | 1 |
-| Source effect error | 3 |
-| Source effect exit | 5 |
+| Source effect error | 5 |
+| Source effect exit | 15 |
 | Source effect object_run | 4 |
-| Source effect record_filter | 27 |
-| Source effect record_lookup | 1 |
-| Source effect record_validation | 1 |
-| Source effect record_write | 3 |
+| Source effect record_filter | 30 |
+| Source effect record_lookup | 3 |
+| Source effect record_validation | 2 |
+| Source effect record_write | 5 |
 
 ## 3. Procedure call paths
 
@@ -436,6 +436,209 @@
 
 ---
 
+### Codeunit 249.LogContact
+
+- Depth: 3
+- Call path: Page 21 → Codeunit 249.AssistEditCustomerVATReg → Codeunit 249.LogUnloggedVATRegistrationNumbers → Codeunit 249.LogContact
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT IsEUCountry(Contact."Country/Region Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit249.txt:62` — `EXIT;`
+
+---
+
+### Codeunit 249.LogCustomer
+
+- Depth: 3
+- Call path: Page 21 → Codeunit 249.AssistEditCustomerVATReg → Codeunit 249.LogUnloggedVATRegistrationNumbers → Codeunit 249.LogCustomer
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT IsEUCountry(Customer."Country/Region Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit249.txt:28` — `EXIT;`
+
+---
+
+### Codeunit 249.LogVendor
+
+- Depth: 3
+- Call path: Page 21 → Codeunit 249.AssistEditCustomerVATReg → Codeunit 249.LogUnloggedVATRegistrationNumbers → Codeunit 249.LogVendor
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT IsEUCountry(Vendor."Country/Region Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit249.txt:45` — `EXIT;`
+
+---
+
+### Codeunit 8612.InsertRecordWithKeyFields
+
+- Depth: 3
+- Call path: Page 21 → Codeunit 8612.UpdateFromTemplateSelection → Codeunit 8612.UpdateRecord → Codeunit 8612.InsertRecordWithKeyFields
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 8619 | READ | 3 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:153` — `ConfigTemplateLine.SETRANGE("Data Template Code",ConfigTemplateHeader.Code);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:158` — `ConfigTemplateLine.SETRANGE("Field ID",FieldRef.NUMBER);`
+- **error** — IF (ConfigTemplateLine.FINDFIRST) ELSE → IF (KeyRef.FIELDCOUNT <> 1) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:164` — `ERROR(STRSUBSTNO(Text003,FieldRef.NAME));`
+- **error** — IF (RecRef1.FIND('=')) THEN → IF (NOT UpdatingRelatedTable) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:173` — `ERROR(STRSUBSTNO(Text002,MessageString,RecRef.NUMBER,RecRef.CAPTION));`
+- **exit** — IF (RecRef1.FIND('=')) THEN → IF (NOT UpdatingRelatedTable) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:175` — `EXIT;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:177` — `RecRef.INSERT(TRUE);`
+
+---
+
+### Codeunit 8612.InsertTemplate
+
+- Depth: 3
+- Call path: Page 21 → Codeunit 8612.UpdateFromTemplateSelection → Codeunit 8612.UpdateRecord → Codeunit 8612.InsertTemplate
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 8618 | READ | 1 |
+| Table 8619 | READ | 3 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:53` — `ConfigTemplateLine.SETRANGE("Data Template Code",ConfigTemplateHeader.Code);`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:62-66` — `ConfigTemplateLine.Type::Template:
+              IF ConfigTemplateLine."Template Code" <> '' THEN
+                IF ConfigTemplateHeader2.GET(ConfigTemplateLine."Template Code") THEN
+                  IF ConfigTemplateHeader2."Table ID" = ConfigTemplateHeader."Table ID" THEN
+                    InsertTemplate(RecRef,ConfigTemplateHeader2)`
+
+---
+
+### Codeunit 8612.TestKeyFields
+
+- Depth: 3
+- Call path: Page 21 → Codeunit 8612.UpdateFromTemplateSelection → Codeunit 8612.UpdateRecord → Codeunit 8612.TestKeyFields
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (FORMAT(FieldRef.VALUE) = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:95` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:97` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 249.IsEUCountry
+
+- Depth: 4
+- Call path: Page 21 → Codeunit 249.AssistEditCustomerVATReg → Codeunit 249.LogUnloggedVATRegistrationNumbers → Codeunit 249.LogContact → Codeunit 249.IsEUCountry
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 9 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (CountryRegion.GET(CountryCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit249.txt:222` — `EXIT(CountryRegion."EU Country/Region Code" <> '');`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit249.txt:223` — `EXIT(FALSE);`
+
+---
+
+### Codeunit 8612.ModifyRecordWithField
+
+- Depth: 4
+- Call path: Page 21 → Codeunit 8612.UpdateFromTemplateSelection → Codeunit 8612.UpdateRecord → Codeunit 8612.InsertTemplate → Codeunit 8612.ModifyRecordWithField
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8612.txt:82` — `RecRef.MODIFY(TRUE);`
+
+---
+
+### Codeunit 8617.ValidateFieldValue
+
+- Depth: 4
+- Call path: Page 21 → Codeunit 8612.UpdateFromTemplateSelection → Codeunit 8612.UpdateRecord → Codeunit 8612.InsertRecordWithKeyFields → Codeunit 8617.ValidateFieldValue
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8617.txt:36` — `Field.GET(RecRef.NUMBER,FieldRef.NUMBER);`
+- **exit** — IF (Field.Class <> Field.Class::Normal) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit8617.txt:39` — `EXIT;`
+- **record_validation** — IF (NOT SkipValidation) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit8617.txt:56` — `FieldRef.VALIDATE(NewValue);`
+
+---
+
+### Codeunit 8617.GetOptionNo
+
+- Depth: 5
+- Call path: Page 21 → Codeunit 8612.UpdateFromTemplateSelection → Codeunit 8612.UpdateRecord → Codeunit 8612.InsertRecordWithKeyFields → Codeunit 8617.ValidateFieldValue → Codeunit 8617.GetOptionNo
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit8617.txt:84` — `EXIT(TypeHelper.GetOptionNo(Value,OptionString));`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Page 21.BlockedCustomer
@@ -764,6 +967,199 @@ IF condition: TestKeyFields(RecRef)
     - Unresolved incoming values: RecRef
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 249.LogContact
+
+IF condition: NOT IsEUCountry(Contact."Country/Region Code")
+- Source: Codeunit249.txt:61
+- Table field references:
+  - Contact -> Table 5050 (Contact).Country/Region Code [Field 35, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Contact."Country/Region Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 249.LogCustomer
+
+IF condition: NOT IsEUCountry(Customer."Country/Region Code")
+- Source: Codeunit249.txt:27
+- Table field references:
+  - Customer -> Table 18 (Customer).Country/Region Code [Field 35, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Customer."Country/Region Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 249.LogVendor
+
+IF condition: NOT IsEUCountry(Vendor."Country/Region Code")
+- Source: Codeunit249.txt:44
+- Table field references:
+  - Vendor -> Table 23 (Vendor).Country/Region Code [Field 35, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Vendor."Country/Region Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 8612.InsertRecordWithKeyFields
+
+IF condition: ConfigTemplateLine.FINDFIRST
+- Source: Codeunit8612.txt:159
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ConfigTemplateLine.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: KeyRef.FIELDCOUNT <> 1
+- Source: Codeunit8612.txt:163
+- Table field references:
+  - KeyRef.FIELDCOUNT: unresolved (record_variable_not_found)
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ConfigTemplateLine.FINDFIRST) = False
+    - Unresolved incoming values: KeyRef.FIELDCOUNT
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: RecRef1.FIND('=')
+- Source: Codeunit8612.txt:169
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ConfigTemplateLine.FINDFIRST) = True
+  - Incoming path 2: IF (ConfigTemplateLine.FINDFIRST) = False -> IF (KeyRef.FIELDCOUNT <> 1) = True
+  - Incoming path 3: IF (ConfigTemplateLine.FINDFIRST) = False -> IF (KeyRef.FIELDCOUNT <> 1) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT UpdatingRelatedTable
+- Source: Codeunit8612.txt:170
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ConfigTemplateLine.FINDFIRST) = True -> IF (RecRef1.FIND('=')) = True
+    - Unresolved incoming values: UpdatingRelatedTable
+  - Incoming path 2: IF (ConfigTemplateLine.FINDFIRST) = False -> IF (KeyRef.FIELDCOUNT <> 1) = True -> IF (RecRef1.FIND('=')) = True
+    - Unresolved incoming values: UpdatingRelatedTable
+  - Incoming path 3: IF (ConfigTemplateLine.FINDFIRST) = False -> IF (KeyRef.FIELDCOUNT <> 1) = False -> IF (RecRef1.FIND('=')) = True
+    - Unresolved incoming values: UpdatingRelatedTable
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 8612.InsertTemplate
+
+IF condition: ConfigTemplateLine.FINDSET
+- Source: Codeunit8612.txt:54
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ConfigTemplateLine.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 8612.TestKeyFields
+
+IF condition: FORMAT(FieldRef.VALUE) = ''
+- Source: Codeunit8612.txt:94
+- Table field references:
+  - FieldRef.VALUE: unresolved (record_variable_not_found)
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FieldRef.VALUE
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 249.IsEUCountry
+
+IF condition: CountryRegion.GET(CountryCode)
+- Source: Codeunit249.txt:221
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CountryCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 8617.ValidateFieldValue
+
+IF condition: (LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)
+- Source: Codeunit8617.txt:33
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: LanguageID, GLOBALLANGUAGE
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Field.Class <> Field.Class::Normal
+- Source: Codeunit8617.txt:38
+- Table field references:
+  - Field.Class: unresolved (table_metadata_not_found)
+- Option member: Class::Normal - unresolved
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True
+    - Unresolved incoming values: Field.Class
+  - Incoming path 2: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = False
+    - Unresolved incoming values: Field.Class
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT SkipValidation
+- Source: Codeunit8617.txt:41
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = True
+    - Unresolved incoming values: SkipValidation
+  - Incoming path 2: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = False -> IF (Field.Class <> Field.Class::Normal) = True
+    - Unresolved incoming values: SkipValidation
+  - Incoming path 3: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = False
+    - Unresolved incoming values: SkipValidation
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Field.Type <> Field.Type::Option
+- Source: Codeunit8617.txt:44
+- Table field references:
+  - Field.Type: unresolved (table_metadata_not_found)
+- Option member: Type::Option - unresolved
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True
+    - Unresolved incoming values: Field.Type
+  - Incoming path 2: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = False -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True
+    - Unresolved incoming values: Field.Type
+  - Incoming path 3: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = False -> IF (NOT SkipValidation) = True
+    - Unresolved incoming values: Field.Type
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Value <> ''
+- Source: Codeunit8617.txt:45
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True
+    - Unresolved incoming values: Value
+  - Incoming path 2: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = False -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True
+    - Unresolved incoming values: Value
+  - Incoming path 3: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = False -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True
+    - Unresolved incoming values: Value
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: OptionAsInteger <> -1
+- Source: Codeunit8617.txt:49
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = False
+    - OptionAsInteger := GetOptionNo(Value,FieldRef.OPTIONCAPTION) (source line 48)
+      - Upstream Value has no tracked assignment on this path
+      - Upstream FieldRef.OPTIONCAPTION has no tracked assignment on this path
+  - Incoming path 2: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = False -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = False
+    - OptionAsInteger := GetOptionNo(Value,FieldRef.OPTIONCAPTION) (source line 48)
+      - Upstream Value has no tracked assignment on this path
+      - Upstream FieldRef.OPTIONCAPTION has no tracked assignment on this path
+  - Incoming path 3: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = False -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = False
+    - OptionAsInteger := GetOptionNo(Value,FieldRef.OPTIONCAPTION) (source line 48)
+      - Upstream Value has no tracked assignment on this path
+      - Upstream FieldRef.OPTIONCAPTION has no tracked assignment on this path
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT SkipValidation
+- Source: Codeunit8617.txt:53
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True -> IF (Value <> '') = True
+    - Unresolved incoming values: SkipValidation
+  - Incoming path 2: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = False -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True -> IF (Value <> '') = True
+    - Unresolved incoming values: SkipValidation
+  - Incoming path 3: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = False -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True -> IF (Value <> '') = True
+    - Unresolved incoming values: SkipValidation
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: MainLanguageID <> GLOBALLANGUAGE
+- Source: Codeunit8617.txt:59
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True -> IF (Value <> '') = True -> IF (NOT SkipValidation) = True
+    - Unresolved incoming values: MainLanguageID, GLOBALLANGUAGE
+  - Incoming path 2: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = False -> IF (Field.Class <> Field.Class::Normal) = True -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True -> IF (Value <> '') = True -> IF (NOT SkipValidation) = True
+    - Unresolved incoming values: MainLanguageID, GLOBALLANGUAGE
+  - Incoming path 3: IF ((LanguageID <> 0) AND (LanguageID <> GLOBALLANGUAGE)) = True -> IF (Field.Class <> Field.Class::Normal) = False -> IF (NOT SkipValidation) = True -> IF (Field.Type <> Field.Type::Option) = True -> IF (Value <> '') = True -> IF (NOT SkipValidation) = True
+    - Unresolved incoming values: MainLanguageID, GLOBALLANGUAGE
+  - 61 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -819,6 +1215,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 79 — Company Information | READ | 7 | 0 |
 | Table 800 — Online Map Setup | READ | 6 | 0 |
 | Table 801 — Online Map Parameter Setup | READ | 2 | 0 |
+| Table 8616 — Config. Package Field | READ | 3 | 0 |
 | Table 8618 — Config. Template Header | READ | 5 | 0 |
 | Table 8619 — Config. Template Line | READ | 29 | 0 |
 | Table 870 — Social Listening Setup | READ | 1 | 0 |
@@ -835,6 +1232,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 156 — Resource | REF | 2 | 0 |
 | Table 167 — Job | REF | 2 | 0 |
 | Table 18 — Customer | REF | 2 | 0 |
+| Table 2000000004 — Permission Set | REF | 1 | 0 |
+| Table 2000000005 — Permission | REF | 1 | 0 |
 | Table 210 — Job Journal Line | REF | 1 | 0 |
 | Table 222 — Ship-to Address | REF | 2 | 0 |
 | Table 224 — Order Address | REF | 2 | 0 |
@@ -949,8 +1348,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 801 — Online Map Parameter Setup | VAR | 4 | 0 |
 | Table 81 — Gen. Journal Line | VAR | 1 | 0 |
 | Table 83 — Item Journal Line | VAR | 3 | 0 |
+| Table 8616 — Config. Package Field | VAR | 2 | 0 |
 | Table 8618 — Config. Template Header | VAR | 5 | 0 |
-| Table 8619 — Config. Template Line | VAR | 11 | 0 |
+| Table 8619 — Config. Template Line | VAR | 12 | 0 |
 | Table 870 — Social Listening Setup | VAR | 5 | 0 |
 | Table 871 — Social Listening Search Topic | VAR | 3 | 0 |
 | Table 9 — Country/Region | VAR | 2 | 0 |

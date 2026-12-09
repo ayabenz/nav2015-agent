@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 7308`
-- Maximum call depth: `2`
-- Procedures discovered: `18`
-- CALL edges: `18`
-- Procedures with condition analysis: `18`
+- Maximum call depth: `5`
+- Procedures discovered: `20`
+- CALL edges: `20`
+- Procedures with condition analysis: `20`
 - Table metadata loaded: `86`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 18 |
-| Call edges | 18 |
+| Procedures | 20 |
+| Call edges | 20 |
 | Tables referenced | 85 |
 | Unresolved call targets | 0 |
 | Table usage READ | 703 |
@@ -530,6 +530,40 @@
 
 ---
 
+### Codeunit 6520.GetItemTrackingCode
+
+- Depth: 3
+- Call path: Codeunit 7308.PickAccordingToFEFO → Codeunit 6500.ExistingExpirationDate → Codeunit 6520.SpecificTracking → Codeunit 6520.GetItemTrackingCode
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 6502 | READ | 1 |
+
+---
+
+### Codeunit 6520.GetItem
+
+- Depth: 4
+- Call path: Codeunit 7308.PickAccordingToFEFO → Codeunit 6500.ExistingExpirationDate → Codeunit 6520.SpecificTracking → Codeunit 6520.GetItemTrackingCode → Codeunit 6520.GetItem
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 27 | READ | 1 |
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 7308.FindBreakbulkBin
@@ -965,6 +999,42 @@ IF condition: Location."Directed Put-away and Pick"
 - Assignment provenance: path_specific; symbolic only, not evaluated
   - Incoming path 1: IF (Location.GET("Location Code")) = True
     - Unresolved incoming values: Location."Directed Put-away and Pick"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6520.GetItemTrackingCode
+
+IF condition: Item."Item Tracking Code" <> ''
+- Source: Codeunit6520.txt:800
+- Table field references:
+  - Item -> Table 27 (Item).Item Tracking Code [Field 6500, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Item."Item Tracking Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ItemTrackingCode.GET(Item."Item Tracking Code")
+- Source: Codeunit6520.txt:801
+- Table field references:
+  - Item -> Table 27 (Item).Item Tracking Code [Field 6500, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Item."Item Tracking Code" <> '') = True
+    - Unresolved incoming values: Item."Item Tracking Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 6520.GetItem
+
+IF condition: ItemNo <> Item."No."
+- Source: Codeunit6520.txt:782
+- Table field references:
+  - Item -> Table 27 (Item).No. [Field 1, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ItemNo, Item."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Item.GET(ItemNo)
+- Source: Codeunit6520.txt:783
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ItemNo <> Item."No.") = True
+    - Unresolved incoming values: ItemNo
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

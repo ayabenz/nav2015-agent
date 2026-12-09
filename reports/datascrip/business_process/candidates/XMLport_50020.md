@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `XMLport 50020`
-- Maximum call depth: `2`
-- Procedures discovered: `11`
-- CALL edges: `7`
-- Procedures with condition analysis: `11`
+- Maximum call depth: `5`
+- Procedures discovered: `19`
+- CALL edges: `15`
+- Procedures with condition analysis: `19`
 - Table metadata loaded: `95`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 11 |
-| Call edges | 7 |
+| Procedures | 19 |
+| Call edges | 15 |
 | Tables referenced | 89 |
 | Unresolved call targets | 0 |
 | Table usage READ | 624 |
@@ -27,10 +27,10 @@
 | Table usage VAR | 395 |
 | Table usage WRITE | 103 |
 | Source effect error | 2 |
-| Source effect exit | 2 |
-| Source effect record_calculation | 3 |
-| Source effect record_filter | 14 |
-| Source effect record_lookup | 1 |
+| Source effect exit | 14 |
+| Source effect record_calculation | 6 |
+| Source effect record_filter | 24 |
+| Source effect record_lookup | 4 |
 | Source effect record_write | 2 |
 
 ## 3. Procedure call paths
@@ -266,6 +266,223 @@
 
 ---
 
+### Page 343.SalesLineShowWarning
+
+- Depth: 3
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning
+- Object origin: CHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 7
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 18 | READ | 1 |
+| Table 311 | READ | 1 |
+| Table 36 | READ | 1 |
+| Table 37 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:242` — `SalesSetup.GET;`
+- **exit** — IF (SalesSetup."Credit Warnings" =
+         SalesSetup."Credit Warnings"::"No Warning") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:246` — `EXIT(FALSE);`
+- **record_lookup** — IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR
+         (SalesHeader."No." <> SalesLine."Document No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:250` — `SalesHeader.GET(SalesLine."Document Type",SalesLine."Document No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:265` — `CustRec.RESET;`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:266` — `CustRec.GET(SalesHeader."Bill-to Customer No.");`
+- **exit** — IF (CustRec."Cr. Limit Parent Customer No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:268` — `EXIT(ShowWarningCrLimitGroup(SalesHeader."Bill-to Customer No.",CustRec."Cr. Limit Parent Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE))`
+- **exit** — IF (CustRec."Cr. Limit Parent Customer No." <> '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:270` — `EXIT(ShowWarning(SalesHeader."Bill-to Customer No.",NewOrderAmountLCY,OldOrderAmountLCY,FALSE));`
+
+---
+
+### Page 343.SalesLineAmount
+
+- Depth: 4
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning → Page 343.SalesLineAmount
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | READ | 3 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:334` — `SalesLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:335` — `SalesLine.SETRANGE("Document Type",DocType);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:336` — `SalesLine.SETRANGE("Document No.",DocNo);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:337` — `SalesLine.CALCSUMS("Outstanding Amount (LCY)","Shipped Not Invoiced (LCY)");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:338` — `EXIT(SalesLine."Outstanding Amount (LCY)" + SalesLine."Shipped Not Invoiced (LCY)");`
+
+---
+
+### Page 343.ShowWarning
+
+- Depth: 4
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning → Page 343.ShowWarning
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **exit** — IF (NewCustNo = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:355` — `EXIT;`
+- **exit** — IF (SalesSetup."Credit Warnings" IN
+         [SalesSetup."Credit Warnings"::"Both Warnings",
+          SalesSetup."Credit Warnings"::"Credit Limit"]) THEN → IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:369` — `ExitValue := 1;`
+- **exit** — IF (CheckOverDueBalance AND
+         (SalesSetup."Credit Warnings" IN
+          [SalesSetup."Credit Warnings"::"Both Warnings",
+           SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN → IF ("Balance Due (LCY)" > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:378` — `ExitValue := ExitValue + 2;`
+- **exit** — IF (ExitValue > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:390` — `EXIT(TRUE);`
+
+---
+
+### Page 343.ShowWarningCrLimitGroup
+
+- Depth: 4
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning → Page 343.ShowWarningCrLimitGroup
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 8
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 18 | READ | 6 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (NewCustNo = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:454` — `EXIT;`
+- **record_filter** — IF (SalesSetup."Credit Warnings" IN
+         [SalesSetup."Credit Warnings"::"Both Warnings",
+          SalesSetup."Credit Warnings"::"Credit Limit"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:467` — `CustRec.RESET;`
+- **record_filter** — IF (SalesSetup."Credit Warnings" IN
+         [SalesSetup."Credit Warnings"::"Both Warnings",
+          SalesSetup."Credit Warnings"::"Credit Limit"]) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:468` — `CustRec.SETFILTER(CustRec."Cr. Limit Parent Customer No.", CustNo);`
+- **exit** — IF (SalesSetup."Credit Warnings" IN
+         [SalesSetup."Credit Warnings"::"Both Warnings",
+          SalesSetup."Credit Warnings"::"Credit Limit"]) THEN → IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> 0)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:476` — `ExitValue := 1;`
+- **record_filter** — IF (CheckOverDueBalance AND
+         (SalesSetup."Credit Warnings" IN
+          [SalesSetup."Credit Warnings"::"Both Warnings",
+           SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:483` — `CustRec.RESET;`
+- **record_filter** — IF (CheckOverDueBalance AND
+         (SalesSetup."Credit Warnings" IN
+          [SalesSetup."Credit Warnings"::"Both Warnings",
+           SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:484` — `CustRec.SETFILTER(CustRec."Cr. Limit Parent Customer No.", CustNo);`
+- **exit** — IF (CheckOverDueBalance AND
+         (SalesSetup."Credit Warnings" IN
+          [SalesSetup."Credit Warnings"::"Both Warnings",
+           SalesSetup."Credit Warnings"::"Overdue Balance"])) THEN → IF (CustRec."Balance Due (LCY)" > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:490` — `ExitValue := ExitValue + 2;`
+- **exit** — IF (ExitValue > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:502` — `EXIT(TRUE);`
+
+---
+
+### Page 343.CalcCreditLimitLCY
+
+- Depth: 5
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning → Page 343.ShowWarning → Page 343.CalcCreditLimitLCY
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Page 343.CalcCreditLimitLCYCrLimitGroup
+
+- Depth: 5
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning → Page 343.ShowWarningCrLimitGroup → Page 343.CalcCreditLimitLCYCrLimitGroup
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 18 | READ | 2 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:515` — `CustomerRec.SETFILTER(CustomerRec."Date Filter",'..%1',WORKDATE);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:516` — `CustomerRec.CALCFIELDS(CustomerRec."Balance (LCY)",CustomerRec."Shipped Not Invoiced (LCY)",CustomerRec."Serv Shipped Not Invoiced(LCY)");`
+
+---
+
+### Page 343.CalcOverdueBalanceLCY
+
+- Depth: 5
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning → Page 343.ShowWarning → Page 343.CalcOverdueBalanceLCY
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Page 343.CalcOverdueBalanceLCYCrLimitGroup
+
+- Depth: 5
+- Call path: XMLport 50020 → Codeunit 312.SalesLineManualCheck → Page 343.SalesLineShowError → Page 343.SalesLineShowWarning → Page 343.ShowWarningCrLimitGroup → Page 343.CalcOverdueBalanceLCYCrLimitGroup
+- Object origin: ADDED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 18 | READ | 2 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Page343.txt:549` — `CustomerRec.SETFILTER(CustomerRec."Date Filter",'..%1',WORKDATE);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Page343.txt:550` — `CustomerRec.CALCFIELDS(CustomerRec."Balance Due (LCY)");`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### XMLport 50020.CalcCreditLimitLCY
@@ -348,6 +565,350 @@ IF condition: SalesLineShowWarning(SalesLine)
 - Source: Page343.txt:586
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: SalesLine
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.SalesLineShowWarning
+
+IF condition: SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning"
+- Source: Page343.txt:243
+- Table field references:
+  - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
+- Option member: Credit Warnings::No Warning - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SalesSetup."Credit Warnings"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesLine."Document No.")
+- Source: Page343.txt:247
+- Table field references:
+  - SalesHeader -> Table 36 (Sales Header).Document Type [Field 1, Option]
+  - SalesLine -> Table 37 (Sales Line).Document Type [Field 1, Option]
+  - SalesHeader -> Table 36 (Sales Header).No. [Field 3, Code20]
+  - SalesLine -> Table 37 (Sales Line).Document No. [Field 3, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True
+    - Unresolved incoming values: SalesHeader."Document Type", SalesLine."Document Type", SalesHeader."No.", SalesLine."Document No."
+  - Incoming path 2: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = False
+    - Unresolved incoming values: SalesHeader."Document Type", SalesLine."Document Type", SalesHeader."No.", SalesLine."Document No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesLine.FIND
+- Source: Page343.txt:253
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True -> IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesL…) = True
+    - Unresolved incoming values: SalesLine.FIND
+  - Incoming path 2: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = False -> IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesL…) = True
+    - Unresolved incoming values: SalesLine.FIND
+  - Incoming path 3: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True -> IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesL…) = False
+    - Unresolved incoming values: SalesLine.FIND
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustRec."Cr. Limit Parent Customer No." <> ''
+- Source: Page343.txt:267
+- Table field references:
+  - CustRec -> Table 18 (Customer).Cr. Limit Parent Customer No. [Field 50022, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True -> IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesL…) = True -> IF (SalesLine.FIND) = True
+    - Unresolved incoming values: CustRec."Cr. Limit Parent Customer No."
+  - Incoming path 2: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = False -> IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesL…) = True -> IF (SalesLine.FIND) = True
+    - Unresolved incoming values: CustRec."Cr. Limit Parent Customer No."
+  - Incoming path 3: IF (SalesSetup."Credit Warnings" =          SalesSetup."Credit Warnings"::"No Warning") = True -> IF ((SalesHeader."Document Type" <> SalesLine."Document Type") OR          (SalesHeader."No." <> SalesL…) = False -> IF (SalesLine.FIND) = True
+    - Unresolved incoming values: CustRec."Cr. Limit Parent Customer No."
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.ShowWarning
+
+IF condition: NewCustNo = ''
+- Source: Page343.txt:354
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewCustNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           SalesSetup."Credit Warnings"::"Credit Limit"]
+- Source: Page343.txt:363
+- Table field references:
+  - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
+- Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Option member: Credit Warnings::Credit Limit - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True
+    - Unresolved incoming values: SalesSetup."Credit Warnings"
+  - Incoming path 2: IF (NewCustNo = '') = False
+    - Unresolved incoming values: SalesSetup."Credit Warnings"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)
+- Source: Page343.txt:368
+- Table field references:
+  - Rec -> Table 18 (Customer).Credit Limit (LCY) [Field 20, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True
+    - Unresolved incoming values: CustCreditAmountLCY
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True
+    - Unresolved incoming values: CustCreditAmountLCY
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit Warnings"::"Both Warnings",            SalesSetup."Credit Warnings"::"Overdue Balance"])
+- Source: Page343.txt:371
+- Table field references:
+  - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
+- Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Option member: Credit Warnings::Overdue Balance - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True
+    - Unresolved incoming values: CheckOverDueBalance, SalesSetup."Credit Warnings"
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True
+    - Unresolved incoming values: CheckOverDueBalance, SalesSetup."Credit Warnings"
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = False
+    - Unresolved incoming values: CheckOverDueBalance, SalesSetup."Credit Warnings"
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Balance Due (LCY)" > 0
+- Source: Page343.txt:377
+- Table field references:
+  - Rec -> Table 18 (Customer).Balance Due (LCY) [Field 67, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = False -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ExitValue > 0
+- Source: Page343.txt:381
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF ("Balance Due (LCY)" > 0) = True
+    - ExitValue := ExitValue + 2 (source line 378)
+      - Depends on ExitValue assigned ExitValue + 2 at line 378
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF ("Balance Due (LCY)" > 0) = True
+    - ExitValue := ExitValue + 2 (source line 378)
+      - Depends on ExitValue assigned ExitValue + 2 at line 378
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF ((CustCreditAmountLCY > "Credit Limit (LCY)") AND ("Credit Limit (LCY)" <> 0)) = False -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF ("Balance Due (LCY)" > 0) = True
+    - ExitValue := ExitValue + 2 (source line 378)
+      - Depends on ExitValue assigned ExitValue + 2 at line 378
+  - 15 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ExitValue
+- Source: Page343.txt:382
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.ShowWarningCrLimitGroup
+
+IF condition: NewCustNo = ''
+- Source: Page343.txt:453
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NewCustNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FINDFIRST
+- Source: Page343.txt:460
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True
+    - Unresolved incoming values: FINDFIRST
+  - Incoming path 2: IF (NewCustNo = '') = False
+    - Unresolved incoming values: FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           SalesSetup."Credit Warnings"::"Credit Limit"]
+- Source: Page343.txt:463
+- Table field references:
+  - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
+- Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Option member: Credit Warnings::Credit Limit - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (FINDFIRST) = True
+    - Unresolved incoming values: SalesSetup."Credit Warnings"
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (FINDFIRST) = True
+    - Unresolved incoming values: SalesSetup."Credit Warnings"
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (FINDFIRST) = False
+    - Unresolved incoming values: SalesSetup."Credit Warnings"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustRec.FIND('-')
+- Source: Page343.txt:469
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (FINDFIRST) = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> 0)
+- Source: Page343.txt:475
+- Table field references:
+  - CustRec -> Table 18 (Customer).Credit Limit Group (LCY) [Field 50023, Decimal]
+  - Rec -> Table 18 (Customer).Credit Limit Group (LCY) [Field 50023, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True
+    - Unresolved incoming values: CustCreditAmountLCYGroup, CustRec."Credit Limit Group (LCY)"
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True
+    - Unresolved incoming values: CustCreditAmountLCYGroup, CustRec."Credit Limit Group (LCY)"
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (FINDFIRST) = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True
+    - Unresolved incoming values: CustCreditAmountLCYGroup, CustRec."Credit Limit Group (LCY)"
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit Warnings"::"Both Warnings",            SalesSetup."Credit Warnings"::"Overdue Balance"])
+- Source: Page343.txt:478
+- Table field references:
+  - SalesSetup -> Table 311 (Sales & Receivables Setup).Credit Warnings [Field 4, Option]
+- Option member: Credit Warnings::Both Warnings - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Option member: Credit Warnings::Overdue Balance - resolved; allowed values: Both Warnings, Credit Limit, Overdue Balance, No Warning
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True
+    - Unresolved incoming values: CheckOverDueBalance, SalesSetup."Credit Warnings"
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True
+    - Unresolved incoming values: CheckOverDueBalance, SalesSetup."Credit Warnings"
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (FINDFIRST) = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True
+    - Unresolved incoming values: CheckOverDueBalance, SalesSetup."Credit Warnings"
+  - 17 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustRec.FIND('-')
+- Source: Page343.txt:485
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NewCustNo = '') = True -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
+  - Incoming path 2: IF (NewCustNo = '') = False -> IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
+  - Incoming path 3: IF (NewCustNo = '') = True -> IF (FINDFIRST) = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True
+  - 17 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustRec."Balance Due (LCY)" > 0
+- Source: Page343.txt:489
+- Table field references:
+  - CustRec -> Table 18 (Customer).Balance Due (LCY) [Field 67, Decimal]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True
+    - Unresolved incoming values: CustRec."Balance Due (LCY)"
+  - Incoming path 2: IF (FINDFIRST) = True -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True
+    - Unresolved incoming values: CustRec."Balance Due (LCY)"
+  - Incoming path 3: IF (FINDFIRST) = False -> IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True
+    - Unresolved incoming values: CustRec."Balance Due (LCY)"
+  - 37 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ExitValue > 0
+- Source: Page343.txt:493
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True -> IF (CustRec."Balance Due (LCY)" > 0) = True
+    - ExitValue := ExitValue + 2 (source line 490)
+      - Depends on ExitValue assigned ExitValue + 2 at line 490
+  - Incoming path 2: IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True -> IF (CustRec."Balance Due (LCY)" > 0) = True
+    - ExitValue := ExitValue + 2 (source line 490)
+      - Depends on ExitValue assigned ExitValue + 2 at line 490
+  - Incoming path 3: IF (SalesSetup."Credit Warnings" IN          [SalesSetup."Credit Warnings"::"Both Warnings",           …) = True -> IF (CustRec.FIND('-')) = True -> IF ((CustCreditAmountLCYGroup > "Credit Limit Group (LCY)") AND (CustRec."Credit Limit Group (LCY)" <> …) = True -> IF (CheckOverDueBalance AND          (SalesSetup."Credit Warnings" IN           [SalesSetup."Credit War…) = True -> IF (CustRec.FIND('-')) = True -> IF (CustRec."Balance Due (LCY)" > 0) = True
+    - ExitValue := ExitValue + 2 (source line 490)
+      - Depends on ExitValue assigned ExitValue + 2 at line 490
+  - 97 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ExitValue
+- Source: Page343.txt:494
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.CalcCreditLimitLCY
+
+IF condition: GETFILTER("Date Filter") = ''
+- Source: Page343.txt:396
+- Table field references:
+  - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "No." = CustNo
+- Source: Page343.txt:403
+- Table field references:
+  - Rec -> Table 18 (Customer).No. [Field 1, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GETFILTER("Date Filter") = '') = True
+    - Unresolved incoming values: CustNo
+  - Incoming path 2: IF (GETFILTER("Date Filter") = '') = False
+    - Unresolved incoming values: CustNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.CalcCreditLimitLCYCrLimitGroup
+
+IF condition: GETFILTER("Date Filter") = ''
+- Source: Page343.txt:512
+- Table field references:
+  - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustomerRec.GETFILTER(CustomerRec."Date Filter") = ''
+- Source: Page343.txt:514
+- Table field references:
+  - CustomerRec -> Table 18 (Customer).Date Filter [Field 55, Date]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GETFILTER("Date Filter") = '') = True
+    - Unresolved incoming values: CustomerRec."Date Filter"
+  - Incoming path 2: IF (GETFILTER("Date Filter") = '') = False
+    - Unresolved incoming values: CustomerRec."Date Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustomerRec."No." = "No."
+- Source: Page343.txt:520
+- Table field references:
+  - CustomerRec -> Table 18 (Customer).No. [Field 1, Code20]
+  - Rec -> Table 18 (Customer).No. [Field 1, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GETFILTER("Date Filter") = '') = True -> IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') = True
+    - Unresolved incoming values: CustomerRec."No."
+  - Incoming path 2: IF (GETFILTER("Date Filter") = '') = False -> IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') = True
+    - Unresolved incoming values: CustomerRec."No."
+  - Incoming path 3: IF (GETFILTER("Date Filter") = '') = True -> IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') = False
+    - Unresolved incoming values: CustomerRec."No."
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustomerRec."No." = CustNoCrLimitGroup
+- Source: Page343.txt:528
+- Table field references:
+  - CustomerRec -> Table 18 (Customer).No. [Field 1, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GETFILTER("Date Filter") = '') = True -> IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') = True -> IF (CustomerRec."No." = "No.") = True
+    - Unresolved incoming values: CustomerRec."No.", CustNoCrLimitGroup
+  - Incoming path 2: IF (GETFILTER("Date Filter") = '') = False -> IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') = True -> IF (CustomerRec."No." = "No.") = True
+    - Unresolved incoming values: CustomerRec."No.", CustNoCrLimitGroup
+  - Incoming path 3: IF (GETFILTER("Date Filter") = '') = True -> IF (CustomerRec.GETFILTER(CustomerRec."Date Filter") = '') = False -> IF (CustomerRec."No." = "No.") = True
+    - Unresolved incoming values: CustomerRec."No.", CustNoCrLimitGroup
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.CalcOverdueBalanceLCY
+
+IF condition: GETFILTER("Date Filter") = ''
+- Source: Page343.txt:415
+- Table field references:
+  - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Page 343.CalcOverdueBalanceLCYCrLimitGroup
+
+IF condition: GETFILTER("Date Filter") = ''
+- Source: Page343.txt:546
+- Table field references:
+  - Rec -> Table 18 (Customer).Date Filter [Field 55, Date]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CustomerRec.GETFILTER(CustomerRec."Date Filter") = ''
+- Source: Page343.txt:548
+- Table field references:
+  - CustomerRec -> Table 18 (Customer).Date Filter [Field 55, Date]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GETFILTER("Date Filter") = '') = True
+    - Unresolved incoming values: CustomerRec."Date Filter"
+  - Incoming path 2: IF (GETFILTER("Date Filter") = '') = False
+    - Unresolved incoming values: CustomerRec."Date Filter"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 
@@ -569,7 +1130,14 @@ No unresolved object-level CALL targets were reported.
 
 ## 7. Custom/standard NAV boundaries
 
-No cross-origin procedure CALL transitions were found in the traced subgraph.
+| Caller | Origin | Callee | Origin |
+|---|---|---|---|
+| Page 343.SalesLineShowError | ADDED | Page 343.SalesLineShowWarning | CHANGED |
+| Page 343.SalesLineShowWarning | CHANGED | Page 343.SalesLineAmount | MODIFIED_STANDARD |
+| Page 343.SalesLineShowWarning | CHANGED | Page 343.ShowWarning | MODIFIED_STANDARD |
+| Page 343.SalesLineShowWarning | CHANGED | Page 343.ShowWarningCrLimitGroup | ADDED |
+
+These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 
 ## 8. Evidence limitations
 

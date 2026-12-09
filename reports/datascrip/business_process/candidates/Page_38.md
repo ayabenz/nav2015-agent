@@ -6,28 +6,29 @@
 ## 1. Analysis scope
 
 - Start: `Page 38`
-- Maximum call depth: `2`
-- Procedures discovered: `8`
-- CALL edges: `8`
-- Procedures with condition analysis: `8`
-- Table metadata loaded: `91`
+- Maximum call depth: `5`
+- Procedures discovered: `11`
+- CALL edges: `11`
+- Procedures with condition analysis: `11`
+- Table metadata loaded: `96`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 8 |
-| Call edges | 8 |
-| Tables referenced | 90 |
+| Procedures | 11 |
+| Call edges | 11 |
+| Tables referenced | 95 |
 | Unresolved call targets | 0 |
-| Table usage READ | 418 |
-| Table usage REF | 177 |
+| Table usage READ | 510 |
+| Table usage REF | 227 |
 | Table usage RELATION | 3 |
 | Table usage SOURCE | 4 |
-| Table usage VAR | 163 |
-| Table usage WRITE | 20 |
+| Table usage VAR | 249 |
+| Table usage WRITE | 58 |
 | Source effect exit | 3 |
+| Source effect record_filter | 9 |
 | Source effect record_lookup | 2 |
 
 ## 3. Procedure call paths
@@ -153,6 +154,79 @@
 | Table | Usage | Count |
 |---|---|---:|
 | Table 388 | READ | 1 |
+
+---
+
+### Codeunit 99000831.InitFilterAndSortingLookupFor
+
+- Depth: 3
+- Call path: Page 38 → Page 99000822.SetItemLedgEntry → Codeunit 99000778.SetItemLedgEntry → Codeunit 99000831.InitFilterAndSortingLookupFor
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 337 | READ | 2 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000831.txt:448` — `FilterReservEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000831.txt:449-452` — `FilterReservEntry.SETCURRENTKEY(
+        "Source ID","Source Ref. No.","Source Type","Source Subtype",
+        "Source Batch Name","Source Prod. Order Line","Reservation Status",
+        "Shipment Date","Expected Receipt Date");`
+- **record_filter** — IF (SetFilters) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit99000831.txt:454` — `FilterReservEntry.SETRANGE("Reservation Status",FilterReservEntry."Reservation Status"::Reservation);`
+
+---
+
+### Codeunit 99000841.Caption
+
+- Depth: 3
+- Call path: Page 38 → Page 99000822.SetItemLedgEntry → Codeunit 99000778.SetItemLedgEntry → Codeunit 99000841.Caption
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 99000841.FilterReservFor
+
+- Depth: 3
+- Call path: Page 38 → Page 99000822.SetItemLedgEntry → Codeunit 99000778.SetItemLedgEntry → Codeunit 99000841.FilterReservFor
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 337 | READ | 6 |
+| Table 32 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000841.txt:21` — `FilterReservEntry.SETRANGE("Source Type",DATABASE::"Item Ledger Entry");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000841.txt:22` — `FilterReservEntry.SETRANGE("Source Subtype",0);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000841.txt:23` — `FilterReservEntry.SETRANGE("Source ID",'');`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000841.txt:24` — `FilterReservEntry.SETRANGE("Source Batch Name",'');`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000841.txt:25` — `FilterReservEntry.SETRANGE("Source Prod. Order Line",0);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit99000841.txt:26` — `FilterReservEntry.SETRANGE("Source Ref. No.",ItemLedgEntry."Entry No.");`
 
 ---
 
@@ -307,6 +381,14 @@ IF condition: NOT DimTrans.GET(Code,LanguageID)
     - Unresolved incoming values: Code, LanguageID
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 99000831.InitFilterAndSortingLookupFor
+
+IF condition: SetFilters
+- Source: Codeunit99000831.txt:453
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SetFilters
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -338,15 +420,15 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 246 — Requisition Line | READ | 5 | 0 |
 | Table 25 — Vendor Ledger Entry | READ | 10 | 0 |
 | Table 254 — VAT Entry | READ | 4 | 0 |
-| Table 27 — Item | READ | 3 | 0 |
+| Table 27 — Item | READ | 4 | 0 |
 | Table 271 — Bank Account Ledger Entry | READ | 4 | 0 |
 | Table 272 — Check Ledger Entry | READ | 4 | 0 |
 | Table 281 — Phys. Inventory Ledger Entry | READ | 4 | 0 |
 | Table 297 — Issued Reminder Header | READ | 4 | 0 |
 | Table 300 — Reminder/Fin. Charge Entry | READ | 4 | 0 |
 | Table 304 — Issued Fin. Charge Memo Header | READ | 4 | 0 |
-| Table 32 — Item Ledger Entry | READ | 67 | 0 |
-| Table 337 — Reservation Entry | READ | 37 | 0 |
+| Table 32 — Item Ledger Entry | READ | 68 | 0 |
+| Table 337 — Reservation Entry | READ | 104 | 0 |
 | Table 339 — Item Application Entry | READ | 10 | 0 |
 | Table 349 — Dimension Value | READ | 9 | 0 |
 | Table 350 — Dimension Combination | READ | 2 | 0 |
@@ -354,24 +436,25 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 36 — Sales Header | READ | 5 | 0 |
 | Table 363 — Analysis View | READ | 3 | 0 |
 | Table 369 — Selected Dimension | READ | 1 | 0 |
-| Table 37 — Sales Line | READ | 1 | 0 |
+| Table 37 — Sales Line | READ | 2 | 0 |
 | Table 379 — Detailed Cust. Ledg. Entry | READ | 5 | 0 |
 | Table 380 — Detailed Vendor Ledg. Entry | READ | 5 | 0 |
 | Table 388 — Dimension Translation | READ | 4 | 0 |
-| Table 39 — Purchase Line | READ | 1 | 0 |
+| Table 39 — Purchase Line | READ | 2 | 0 |
 | Table 5405 — Production Order | READ | 5 | 0 |
-| Table 5406 — Prod. Order Line | READ | 3 | 0 |
-| Table 5407 — Prod. Order Component | READ | 1 | 0 |
+| Table 5406 — Prod. Order Line | READ | 4 | 0 |
+| Table 5407 — Prod. Order Component | READ | 2 | 0 |
 | Table 5601 — FA Ledger Entry | READ | 4 | 0 |
 | Table 5625 — Maintenance Ledger Entry | READ | 4 | 0 |
 | Table 5629 — Ins. Coverage Ledger Entry | READ | 4 | 0 |
 | Table 5740 — Transfer Header | READ | 2 | 1 |
+| Table 5741 — Transfer Line | READ | 1 | 0 |
 | Table 5744 — Transfer Shipment Header | READ | 4 | 1 |
 | Table 5746 — Transfer Receipt Header | READ | 4 | 1 |
 | Table 5802 — Value Entry | READ | 4 | 0 |
 | Table 5832 — Capacity Ledger Entry | READ | 4 | 0 |
 | Table 5900 — Service Header | READ | 4 | 0 |
-| Table 5902 — Service Line | READ | 1 | 0 |
+| Table 5902 — Service Line | READ | 2 | 0 |
 | Table 5907 — Service Ledger Entry | READ | 5 | 0 |
 | Table 5908 — Warranty Ledger Entry | READ | 5 | 0 |
 | Table 5990 — Service Shipment Header | READ | 7 | 0 |
@@ -392,8 +475,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 910 — Posted Assembly Header | READ | 2 | 0 |
 | Table 95 — G/L Budget Name | READ | 3 | 0 |
 | Table 98 — General Ledger Setup | READ | 4 | 0 |
-| Table 99000829 — Planning Component | READ | 2 | 0 |
-| Table 1003 — Job Planning Line | REF | 2 | 0 |
+| Table 99000765 — Manufacturing Setup | READ | 1 | 0 |
+| Table 99000829 — Planning Component | READ | 3 | 0 |
+| Table 99000849 — Action Message Entry | READ | 15 | 0 |
+| Table 1003 — Job Planning Line | REF | 4 | 0 |
 | Table 1004 — Job WIP Entry | REF | 2 | 0 |
 | Table 1005 — Job WIP G/L Entry | REF | 2 | 0 |
 | Table 110 — Sales Shipment Header | REF | 5 | 0 |
@@ -408,7 +493,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 17 — G/L Entry | REF | 2 | 0 |
 | Table 203 — Res. Ledger Entry | REF | 2 | 0 |
 | Table 21 — Cust. Ledger Entry | REF | 4 | 0 |
-| Table 246 — Requisition Line | REF | 6 | 0 |
+| Table 210 — Job Journal Line | REF | 2 | 0 |
+| Table 246 — Requisition Line | REF | 8 | 0 |
 | Table 25 — Vendor Ledger Entry | REF | 4 | 0 |
 | Table 254 — VAT Entry | REF | 2 | 0 |
 | Table 271 — Bank Account Ledger Entry | REF | 2 | 0 |
@@ -417,25 +503,25 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 297 — Issued Reminder Header | REF | 4 | 0 |
 | Table 300 — Reminder/Fin. Charge Entry | REF | 2 | 0 |
 | Table 304 — Issued Fin. Charge Memo Header | REF | 4 | 0 |
-| Table 32 — Item Ledger Entry | REF | 6 | 0 |
+| Table 32 — Item Ledger Entry | REF | 16 | 0 |
 | Table 36 — Sales Header | REF | 3 | 0 |
-| Table 37 — Sales Line | REF | 2 | 0 |
+| Table 37 — Sales Line | REF | 6 | 0 |
 | Table 379 — Detailed Cust. Ledg. Entry | REF | 3 | 0 |
 | Table 380 — Detailed Vendor Ledg. Entry | REF | 3 | 0 |
-| Table 39 — Purchase Line | REF | 2 | 0 |
+| Table 39 — Purchase Line | REF | 7 | 0 |
 | Table 5405 — Production Order | REF | 2 | 0 |
-| Table 5406 — Prod. Order Line | REF | 5 | 0 |
-| Table 5407 — Prod. Order Component | REF | 5 | 0 |
+| Table 5406 — Prod. Order Line | REF | 9 | 0 |
+| Table 5407 — Prod. Order Component | REF | 8 | 0 |
 | Table 5601 — FA Ledger Entry | REF | 2 | 0 |
 | Table 5625 — Maintenance Ledger Entry | REF | 2 | 0 |
 | Table 5629 — Ins. Coverage Ledger Entry | REF | 2 | 0 |
-| Table 5741 — Transfer Line | REF | 2 | 0 |
+| Table 5741 — Transfer Line | REF | 8 | 0 |
 | Table 5744 — Transfer Shipment Header | REF | 3 | 0 |
 | Table 5746 — Transfer Receipt Header | REF | 3 | 0 |
 | Table 5802 — Value Entry | REF | 2 | 0 |
 | Table 5832 — Capacity Ledger Entry | REF | 2 | 0 |
 | Table 5900 — Service Header | REF | 3 | 0 |
-| Table 5902 — Service Line | REF | 2 | 0 |
+| Table 5902 — Service Line | REF | 5 | 0 |
 | Table 5907 — Service Ledger Entry | REF | 3 | 0 |
 | Table 5908 — Warranty Ledger Entry | REF | 3 | 0 |
 | Table 5990 — Service Shipment Header | REF | 5 | 0 |
@@ -446,11 +532,11 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7312 — Warehouse Entry | REF | 2 | 0 |
 | Table 7319 — Posted Whse. Receipt Line | REF | 3 | 0 |
 | Table 7323 — Posted Whse. Shipment Line | REF | 3 | 0 |
-| Table 83 — Item Journal Line | REF | 1 | 0 |
-| Table 900 — Assembly Header | REF | 1 | 0 |
-| Table 901 — Assembly Line | REF | 2 | 0 |
+| Table 83 — Item Journal Line | REF | 3 | 0 |
+| Table 900 — Assembly Header | REF | 3 | 0 |
+| Table 901 — Assembly Line | REF | 4 | 0 |
 | Table 910 — Posted Assembly Header | REF | 2 | 0 |
-| Table 99000829 — Planning Component | REF | 4 | 0 |
+| Table 99000829 — Planning Component | REF | 7 | 0 |
 | Table 14 — Location | RELATION | 1 | 0 |
 | Table 27 — Item | RELATION | 1 | 0 |
 | Table 411 — IC Dimension | RELATION | 1 | 0 |
@@ -479,49 +565,53 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 18 — Customer | VAR | 3 | 0 |
 | Table 203 — Res. Ledger Entry | VAR | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | VAR | 1 | 0 |
+| Table 210 — Job Journal Line | VAR | 1 | 0 |
 | Table 220 — Business Unit | VAR | 1 | 0 |
 | Table 23 — Vendor | VAR | 3 | 0 |
 | Table 246 — Requisition Line | VAR | 5 | 0 |
 | Table 25 — Vendor Ledger Entry | VAR | 2 | 0 |
 | Table 254 — VAT Entry | VAR | 1 | 0 |
-| Table 27 — Item | VAR | 4 | 0 |
+| Table 27 — Item | VAR | 5 | 0 |
 | Table 271 — Bank Account Ledger Entry | VAR | 1 | 0 |
 | Table 272 — Check Ledger Entry | VAR | 1 | 0 |
 | Table 281 — Phys. Inventory Ledger Entry | VAR | 1 | 0 |
 | Table 297 — Issued Reminder Header | VAR | 1 | 0 |
 | Table 300 — Reminder/Fin. Charge Entry | VAR | 1 | 0 |
 | Table 304 — Issued Fin. Charge Memo Header | VAR | 1 | 0 |
-| Table 32 — Item Ledger Entry | VAR | 12 | 0 |
-| Table 337 — Reservation Entry | VAR | 16 | 0 |
+| Table 32 — Item Ledger Entry | VAR | 15 | 0 |
+| Table 336 — Tracking Specification | VAR | 7 | 0 |
+| Table 337 — Reservation Entry | VAR | 70 | 0 |
 | Table 339 — Item Application Entry | VAR | 1 | 0 |
 | Table 348 — Dimension | VAR | 1 | 0 |
 | Table 349 — Dimension Value | VAR | 3 | 0 |
 | Table 350 — Dimension Combination | VAR | 1 | 0 |
 | Table 352 — Default Dimension | VAR | 1 | 0 |
-| Table 36 — Sales Header | VAR | 5 | 0 |
+| Table 36 — Sales Header | VAR | 6 | 0 |
 | Table 363 — Analysis View | VAR | 1 | 0 |
 | Table 369 — Selected Dimension | VAR | 1 | 0 |
-| Table 37 — Sales Line | VAR | 3 | 0 |
+| Table 37 — Sales Line | VAR | 5 | 0 |
 | Table 377 — Object Translation | VAR | 1 | 0 |
 | Table 379 — Detailed Cust. Ledg. Entry | VAR | 1 | 0 |
+| Table 38 — Purchase Header | VAR | 1 | 0 |
 | Table 380 — Detailed Vendor Ledg. Entry | VAR | 1 | 0 |
 | Table 388 — Dimension Translation | VAR | 1 | 0 |
-| Table 39 — Purchase Line | VAR | 3 | 0 |
+| Table 39 — Purchase Line | VAR | 5 | 0 |
 | Table 50013 — P2B Header | VAR | 1 | 1 |
 | Table 5405 — Production Order | VAR | 2 | 0 |
-| Table 5406 — Prod. Order Line | VAR | 3 | 0 |
-| Table 5407 — Prod. Order Component | VAR | 3 | 0 |
+| Table 5406 — Prod. Order Line | VAR | 5 | 0 |
+| Table 5407 — Prod. Order Component | VAR | 4 | 0 |
 | Table 5601 — FA Ledger Entry | VAR | 1 | 0 |
 | Table 5625 — Maintenance Ledger Entry | VAR | 1 | 0 |
 | Table 5629 — Ins. Coverage Ledger Entry | VAR | 1 | 0 |
-| Table 5740 — Transfer Header | VAR | 1 | 1 |
+| Table 5740 — Transfer Header | VAR | 2 | 1 |
+| Table 5741 — Transfer Line | VAR | 1 | 0 |
 | Table 5744 — Transfer Shipment Header | VAR | 2 | 1 |
 | Table 5746 — Transfer Receipt Header | VAR | 2 | 1 |
 | Table 5802 — Value Entry | VAR | 1 | 0 |
 | Table 5814 — Inventory Period | VAR | 1 | 0 |
 | Table 5832 — Capacity Ledger Entry | VAR | 1 | 0 |
 | Table 5900 — Service Header | VAR | 4 | 0 |
-| Table 5902 — Service Line | VAR | 3 | 0 |
+| Table 5902 — Service Line | VAR | 4 | 0 |
 | Table 5907 — Service Ledger Entry | VAR | 1 | 0 |
 | Table 5908 — Warranty Ledger Entry | VAR | 1 | 0 |
 | Table 5990 — Service Shipment Header | VAR | 1 | 0 |
@@ -536,15 +626,18 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7312 — Warehouse Entry | VAR | 1 | 0 |
 | Table 7319 — Posted Whse. Receipt Line | VAR | 1 | 0 |
 | Table 7323 — Posted Whse. Shipment Line | VAR | 1 | 0 |
-| Table 83 — Item Journal Line | VAR | 2 | 1 |
-| Table 900 — Assembly Header | VAR | 3 | 0 |
-| Table 901 — Assembly Line | VAR | 3 | 0 |
+| Table 83 — Item Journal Line | VAR | 3 | 1 |
+| Table 900 — Assembly Header | VAR | 4 | 0 |
+| Table 901 — Assembly Line | VAR | 4 | 0 |
 | Table 910 — Posted Assembly Header | VAR | 1 | 0 |
 | Table 95 — G/L Budget Name | VAR | 1 | 0 |
 | Table 98 — General Ledger Setup | VAR | 3 | 0 |
+| Table 99000765 — Manufacturing Setup | VAR | 1 | 0 |
 | Table 99000799 — Order Tracking Entry | VAR | 4 | 0 |
-| Table 99000829 — Planning Component | VAR | 4 | 0 |
+| Table 99000829 — Planning Component | VAR | 5 | 0 |
+| Table 99000849 — Action Message Entry | VAR | 3 | 0 |
 | Table 27 — Item | WRITE | 1 | 0 |
+| Table 337 — Reservation Entry | WRITE | 34 | 0 |
 | Table 349 — Dimension Value | WRITE | 3 | 0 |
 | Table 350 — Dimension Combination | WRITE | 2 | 0 |
 | Table 352 — Default Dimension | WRITE | 1 | 0 |
@@ -552,6 +645,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 388 — Dimension Translation | WRITE | 5 | 0 |
 | Table 7159 — Analysis Selected Dimension | WRITE | 1 | 0 |
 | Table 98 — General Ledger Setup | WRITE | 6 | 0 |
+| Table 99000849 — Action Message Entry | WRITE | 4 | 0 |
 
 ## 6. Unresolved call targets
 

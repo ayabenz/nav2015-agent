@@ -6,34 +6,35 @@
 ## 1. Analysis scope
 
 - Start: `Report 207`
-- Maximum call depth: `2`
-- Procedures discovered: `19`
-- CALL edges: `25`
-- Procedures with condition analysis: `19`
-- Table metadata loaded: `63`
+- Maximum call depth: `5`
+- Procedures discovered: `53`
+- CALL edges: `76`
+- Procedures with condition analysis: `53`
+- Table metadata loaded: `71`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 19 |
-| Call edges | 25 |
-| Tables referenced | 60 |
+| Procedures | 53 |
+| Call edges | 76 |
+| Tables referenced | 69 |
 | Unresolved call targets | 0 |
-| Table usage READ | 115 |
+| Table usage READ | 177 |
 | Table usage REF | 5 |
 | Table usage RELATION | 2 |
 | Table usage SOURCE | 2 |
-| Table usage VAR | 142 |
-| Table usage WRITE | 17 |
-| Source effect error | 1 |
-| Source effect exit | 15 |
-| Source effect record_calculation | 1 |
-| Source effect record_filter | 38 |
-| Source effect record_lookup | 8 |
-| Source effect record_validation | 2 |
-| Source effect record_write | 11 |
+| Table usage VAR | 197 |
+| Table usage WRITE | 25 |
+| Source effect commit | 3 |
+| Source effect error | 7 |
+| Source effect exit | 44 |
+| Source effect record_calculation | 6 |
+| Source effect record_filter | 40 |
+| Source effect record_lookup | 34 |
+| Source effect record_validation | 10 |
+| Source effect record_write | 23 |
 
 ## 3. Procedure call paths
 
@@ -510,6 +511,715 @@
   - Evidence: `Codeunit5051.txt:235` — `InterLogEntryCommentLine.INSERT;`
 - **record_write** — IF (Deliver AND (SegLine."Correspondence Type" <> 0) AND (NOT Postponed)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
   - Evidence: `Codeunit5051.txt:246` — `DeliverySorterTemp.INSERT;`
+
+---
+
+### Codeunit 365.GeneratePostCodeCity
+
+- Depth: 3
+- Call path: Report 207 → Codeunit 365.Company → Codeunit 365.FormatAddr → Codeunit 365.GeneratePostCodeCity
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 5051.CopyFieldsToCampaignEntry
+
+- Depth: 3
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5051.CopyFieldsToCampaignEntry
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5076 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (SegLine."Segment No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:467` — `SegHeader.GET(SegLine."Segment No.");`
+
+---
+
+### Codeunit 5051.CopyFieldsToInteractLogEntry
+
+- Depth: 3
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5051.CopyFieldsToInteractLogEntry
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 5051.TestFields
+
+- Depth: 3
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5051.TestFields
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 10
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 13 | READ | 1 |
+| Table 5050 | READ | 1 |
+| Table 5051 | READ | 2 |
+| Table 5064 | READ | 1 |
+| Table 5071 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:394` — `Cont.GET("Contact No.");`
+- **record_lookup** — IF ("Document Type" = "Document Type"::" ") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:397` — `Salesperson.GET("Salesperson Code");`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:400` — `InteractTmpl.GET("Interaction Template Code");`
+- **record_lookup** — IF ("Campaign No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:402` — `Campaign.GET("Campaign No.");`
+- **record_lookup** — CASE ("Correspondence Type") = "Correspondence Type"::"E-Mail" → IF ("Contact Alt. Address Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:406` — `ContAltAddr.GET("Contact No.","Contact Alt. Address Code");`
+- **record_validation** — CASE ("Correspondence Type") = "Correspondence Type"::"E-Mail" → IF ("Contact Alt. Address Code" <> '') THEN → IF (ContAltAddr."E-Mail" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:408` — `Cont.TESTFIELD("E-Mail");`
+- **record_validation** — CASE ("Correspondence Type") = "Correspondence Type"::"E-Mail" → IF ("Contact Alt. Address Code" <> '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:410` — `Cont.TESTFIELD("E-Mail");`
+- **record_lookup** — CASE ("Correspondence Type") = "Correspondence Type"::Fax → IF ("Contact Alt. Address Code" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:413` — `ContAltAddr.GET("Contact No.","Contact Alt. Address Code");`
+- **record_validation** — CASE ("Correspondence Type") = "Correspondence Type"::Fax → IF ("Contact Alt. Address Code" <> '') THEN → IF (ContAltAddr."Fax No." = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:415` — `Cont.TESTFIELD("Fax No.");`
+- **record_validation** — CASE ("Correspondence Type") = "Correspondence Type"::Fax → IF ("Contact Alt. Address Code" <> '') ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:417` — `Cont.TESTFIELD("Fax No.");`
+
+---
+
+### Codeunit 5052.Send
+
+- Depth: 3
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 15
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5050 | READ | 1 |
+| Table 5062 | READ | 3 |
+| Table 5065 | READ | 1 |
+| Table 5074 | READ | 3 |
+| Table 5065 | WRITE | 2 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (DeliverySorter.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:71` — `NoOfAttachments := DeliverySorter.COUNT;`
+- **record_validation** — IF (DeliverySorter.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:72-73` — `REPEAT
+          DeliverySorter.TESTFIELD("Correspondence Type");`
+- **error** — IF (DeliverySorter.FIND('-')) THEN → IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:75` — `ERROR(Text008);`
+- **record_write** — IF (DeliverySorter.FIND('-')) THEN → IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:80` — `TempDeliverySorterWord.INSERT;`
+- **record_write** — IF (DeliverySorter.FIND('-')) THEN → IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:83` — `TempDeliverySorterOther.INSERT;`
+- **record_lookup** — IF (TempDeliverySorterOther.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:97` — `NoOfAttachments := TempDeliverySorterOther.COUNT;`
+- **record_lookup** — IF (TempDeliverySorterOther.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:100` — `InteractLogEntry.GET(TempDeliverySorterOther."No.");`
+- **record_lookup** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:102` — `Attachment.GET(TempDeliverySorterOther."Attachment No.");`
+- **record_validation** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:103` — `Attachment.TESTFIELD("File Extension");`
+- **record_calculation** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:104` — `Attachment.CALCFIELDS(Attachment);`
+- **record_lookup** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:115` — `Contact.GET(InteractLogEntry."Contact No.");`
+- **record_write** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:120` — `InteractLogEntry.MODIFY;`
+- **commit** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:121` — `COMMIT;`
+- **record_write** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:127` — `InteractLogEntry.MODIFY;`
+- **commit** — IF (TempDeliverySorterOther.FIND('-')) THEN → IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail") ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:128` — `COMMIT;`
+
+---
+
+### Table 5062.ConstDiskFileName
+
+- Depth: 3
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Table 5062.ConstDiskFileName
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Table 5062.ExportAttachmentToServerFile
+
+- Depth: 3
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Table 5062.ExportAttachmentToServerFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5079 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:224` — `RMSetup.GET;`
+- **record_validation** — IF (RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:226` — `RMSetup.TESTFIELD("Attachment Storage Location");`
+- **exit** — CASE ("Storage Type") = "Storage Type"::Embedded → IF (Attachment.HASVALUE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:236` — `EXIT(TRUE);`
+- **exit** — CASE ("Storage Type") = "Storage Type"::Embedded (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:238` — `EXIT(FALSE);`
+- **exit** — CASE ("Storage Type") = "Storage Type"::"Disk File" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:245` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:249` — `EXIT(FALSE);`
+
+---
+
+### Codeunit 397.NewMessage
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 397.NewMessage
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit397.txt:34` — `EXIT(CreateAndSendMessage(ToAddresses,CcAddresses,BccAddresses,Subject,Body,AttachFilename,ShowNewMailDialogOnSend,TRUE));`
+
+---
+
+### Codeunit 419.BLOBExportToServerFile
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Table 5062.ExportAttachmentToServerFile → Codeunit 419.BLOBExportToServerFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — IF (FILE.EXISTS(FilePath)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:491` — `ERROR(Text013,FilePath);`
+
+---
+
+### Codeunit 419.ClientTempFileName
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.ClientTempFileName
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:135` — `ClientFileHelper.Delete(ClientTempPath + '\' + PathHelper.GetFileName(ClientFileName));`
+
+---
+
+### Codeunit 419.CombinePath
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.CombinePath
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:465` — `EXIT(PathHelper.Combine(BasePath,Suffix));`
+
+---
+
+### Codeunit 419.CopyServerFile
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Table 5062.ExportAttachmentToServerFile → Codeunit 419.CopyServerFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 419.CreateClientTempSubDirectory
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.CreateClientTempSubDirectory
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 419.DeleteClientDirectory
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.DeleteClientDirectory
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **record_write** — IF (ClientDirectoryExists(DirectoryPath)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:318` — `DirectoryHelper.Delete(DirectoryPath,TRUE);`
+
+---
+
+### Codeunit 419.GetFileName
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Table 5062.ExportAttachmentToServerFile → Codeunit 419.GetFileName
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:419` — `EXIT(PathHelper.GetFileName(FilePath));`
+
+---
+
+### Codeunit 419.MoveFile
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.MoveFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **error** — IF (NOT ClientFileHelper.Exists(SourceFileName)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:359` — `ERROR(Text004,SourceFileName);`
+- **exit** — IF (UPPERCASE(SourceFileName) = UPPERCASE(TargetFileName)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:362` — `EXIT;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:368` — `ClientFileHelper.Delete(SourceFileName);`
+
+---
+
+### Codeunit 419.ServerTempFileName
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Table 5062.ExportAttachmentToServerFile → Codeunit 419.ServerTempFileName
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 5051.FindInteractTmplSetupCaption
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5051.CopyFieldsToCampaignEntry → Codeunit 5051.FindInteractTmplSetupCaption
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5122 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:482` — `InteractionTmplSetup.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5051.txt:535` — `EXIT(InteractTmplSetupCaption);`
+
+---
+
+### Codeunit 5052.InteractionEMail
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 5052.InteractionEMail
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5050 | READ | 2 |
+| Table 5051 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (InteractLogEntry."Contact Alt. Address Code" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:187` — `Cont.GET(InteractLogEntry."Contact No.");`
+- **exit** — IF (InteractLogEntry."Contact Alt. Address Code" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:188` — `EXIT(Cont."E-Mail");`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:190` — `ContAltAddr.GET(InteractLogEntry."Contact No.",InteractLogEntry."Contact Alt. Address Code");`
+- **exit** — IF (ContAltAddr."E-Mail" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:192` — `EXIT(ContAltAddr."E-Mail");`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:194` — `Cont.GET(InteractLogEntry."Contact No.");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5052.txt:195` — `EXIT(Cont."E-Mail");`
+
+---
+
+### Codeunit 5054.IsWordDocumentExtension
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 5054.IsWordDocumentExtension
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF ((UPPERCASE(FileExtension) <> 'DOC') AND
+         (UPPERCASE(FileExtension) <> 'DOCX') AND
+         (UPPERCASE(FileExtension) <> '.DOC') AND
+         (UPPERCASE(FileExtension) <> '.DOCX')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:949` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:951` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 5054.Merge
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 5054.Merge
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:148-149` — `TempDeliverySorter.SETCURRENTKEY(
+        "Attachment No.","Correspondence Type",Subject,"Send Word Docs. as Attmt.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:150` — `TempDeliverySorter.SETFILTER("Correspondence Type",'<>0');`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:151` — `NoOfRecords := TempDeliverySorter.COUNT;`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:152` — `TempDeliverySorter.FIND('-');`
+- **record_write** — IF (NOT FirstRecord AND
+           ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR
+            (TempDeliverySorter."Correspondence Type" <> LastCorrType) OR
+            (TempDeliverySorter.Subject <> LastSubject) OR
+            (TempDeliverySorter."Send Word Docs. as Attmt." <> LastSendWordDocsAsAttmt))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:173` — `TempDeliverySorter2.DELETEALL;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:179` — `TempDeliverySorter2.INSERT;`
+
+---
+
+### Table 5062.ExportAttachmentToClientFile
+
+- Depth: 4
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Table 5062.ExportAttachmentToClientFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5079 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:151` — `RMSetup.GET;`
+- **record_validation** — IF (RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:153` — `RMSetup.TESTFIELD("Attachment Storage Location");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table5062.txt:167` — `EXIT(Success)`
+
+---
+
+### Codeunit 397.CreateAndSendMessage
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 397.NewMessage → Codeunit 397.CreateAndSendMessage
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit397.txt:44` — `EXIT(Send);`
+
+---
+
+### Codeunit 419.ClientDirectoryExists
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.DeleteClientDirectory → Codeunit 419.ClientDirectoryExists
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:306` — `EXIT(DirectoryHelper.Exists(DirectoryPath));`
+
+---
+
+### Codeunit 419.CreateClientDirectory
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.CreateClientTempSubDirectory → Codeunit 419.CreateClientDirectory
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 419.CreateFileNameWithExtension
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.ClientTempFileName → Codeunit 419.CreateFileNameWithExtension
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 419.DeleteClientFile
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.CreateClientTempSubDirectory → Codeunit 419.DeleteClientFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT ClientFileHelper.Exists(FilePath)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:288` — `EXIT(FALSE);`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:290` — `ClientFileHelper.Delete(FilePath);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:291` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 419.DeleteServerFile
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Table 5062.ExportAttachmentToClientFile → Codeunit 419.DeleteServerFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT EXISTS(FilePath)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:384` — `EXIT(FALSE);`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:386` — `ServerFileHelper.Delete(FilePath);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:387` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 419.DownloadTempFile
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.ClientTempFileName → Codeunit 419.DownloadTempFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:163` — `EXIT(FileName);`
+
+---
+
+### Codeunit 419.GetDirectoryName
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.ClientTempFileName → Codeunit 419.GetDirectoryName
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (FileName = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:430` — `EXIT(FileName);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:433` — `EXIT(PathHelper.GetDirectoryName(FileName));`
+
+---
+
+### Codeunit 419.Magicpath
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Table 5062.ExportAttachmentToClientFile → Codeunit 419.Magicpath
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:227` — `EXIT('<TEMP>');`
+
+---
+
+### Codeunit 419.ValidateClientPath
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 419.MoveFile → Codeunit 419.ValidateClientPath
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (FilePath = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:677` — `EXIT;`
+- **exit** — IF (DirectoryHelper.Exists(FilePath)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:679` — `EXIT;`
+- **error** — IF (CONFIRM(CreatePathQst,TRUE,FilePath)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit419.txt:684` — `ERROR('');`
+
+---
+
+### Codeunit 5054.ExecuteMerge
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 5054.Merge → Codeunit 5054.ExecuteMerge
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 12
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5062 | READ | 5 |
+| Table 5065 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (TempDeliverySorter.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:237` — `NoOfRecords := TempDeliverySorter.COUNT;`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:239` — `Attachment.GET(TempDeliverySorter."Attachment No.");`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:240` — `Attachment.CALCFIELDS(Attachment);`
+- **exit** — IF (NOT DocumentContainMergefields(Attachment)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:245` — `EXIT;`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:255` — `TempDeliverySorter.FIND('-');`
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:256` — `Attachment.GET(TempDeliverySorter."Attachment No.");`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:257` — `Attachment.CALCFIELDS(Attachment);`
+- **error** — IF (NOT IsWordDocumentExtension(Attachment."File Extension")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:259` — `ERROR(STRSUBSTNO(Text010,Attachment.TABLECAPTION,Attachment."No.",Attachment.FIELDCAPTION("File Extension")));`
+- **error** — IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:262` — `ERROR(Text011);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:265` — `Attachment.CALCFIELDS("Merge Source");`
+- **record_lookup** — IF (Attachment."Merge Source".HASVALUE) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:279-280` — `REPEAT
+          InteractLogEntry.GET(TempDeliverySorter."No.");`
+- **commit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:354` — `COMMIT;`
+
+---
+
+### Codeunit 5054.ImportMergeSourceFile
+
+- Depth: 5
+- Call path: Report 207 → Codeunit 5051.LogDocument → Codeunit 5051.LogInteraction → Codeunit 5052.Send → Codeunit 5054.Merge → Codeunit 5054.ImportMergeSourceFile
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5062 | READ | 2 |
+| Table 5062 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:821` — `Attachment.GET(AttachmentNo);`
+- **record_calculation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:822` — `Attachment.CALCFIELDS("Merge Source");`
+- **exit** — IF (NOT Attachment."Merge Source".HASVALUE) THEN → IF (NOT DocumentContainMergefields(Attachment)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:825` — `EXIT;`
+- **record_write** — IF (NOT Attachment."Merge Source".HASVALUE) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5054.txt:831` — `Attachment.MODIFY;`
 
 ---
 
@@ -1005,6 +1715,670 @@ IF condition: Deliver AND (SegLine."Correspondence Type" <> 0) AND (NOT Postpone
   - 93 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 365.GeneratePostCodeCity
+
+CASE condition: Country."Address Format"
+- Source: Codeunit365.txt:143
+- Table field references:
+  - Country -> Table 9 (Country/Region).Address Format [Field 8, Option]
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:146
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"Post Code+City")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (County <> '') AND (PostCode <> '')
+- Source: Codeunit365.txt:154
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code")
+    - Unresolved incoming values: County, PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode = ''
+- Source: Codeunit365.txt:159
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code") -> IF ((County <> '') AND (PostCode <> '')) = False
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (County = '') AND (PostCode <> '')
+- Source: Codeunit365.txt:163
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code") -> IF ((County <> '') AND (PostCode <> '')) = False -> IF (PostCode = '') = False
+    - Unresolved incoming values: County, PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:168
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+Post Code")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:176
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"Blank Line+Post Code+City")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5051.CopyFieldsToCampaignEntry
+
+IF condition: SegLine."Segment No." <> ''
+- Source: Codeunit5051.txt:466
+- Table field references:
+  - SegLine -> Table 5077 (Segment Line).Segment No. [Field 1, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SegLine."Segment No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CampaignEntry.Description = ''
+- Source: Codeunit5051.txt:472
+- Table field references:
+  - CampaignEntry -> Table 5072 (Campaign Entry).Description [Field 3, Text50]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (SegLine."Segment No." <> '') = False
+    - CampaignEntry.Description := COPYSTR(FindInteractTmplSetupCaption(SegLine."Document Type"),1,MAXSTRLEN(CampaignEntry.Description)) (source line 470)
+      - Upstream SegLine."Document Type" has no tracked assignment on this path
+      - Depends on CampaignEntry.Description assigned COPYSTR(FindInteractTmplSetupCaption(SegLine."Document Type"),1,MAXSTRLEN(CampaignEntry.Description)) at line 470
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5051.TestFields
+
+IF condition: "Document Type" = "Document Type"::" "
+- Source: Codeunit5051.txt:395
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Campaign No." <> ''
+- Source: Codeunit5051.txt:401
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Document Type" = "Document Type"::" ") = True
+  - Incoming path 2: IF ("Document Type" = "Document Type"::" ") = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "Correspondence Type"
+- Source: Codeunit5051.txt:403
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Contact Alt. Address Code" <> ''
+- Source: Codeunit5051.txt:405
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Document Type" = "Document Type"::" ") = False -> IF ("Campaign No." <> '') = False -> CASE "Correspondence Type" IN ("Correspondence Type"::"E-Mail")
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ContAltAddr."E-Mail" = ''
+- Source: Codeunit5051.txt:407
+- Table field references:
+  - ContAltAddr -> Table 5051 (Contact Alt. Address).E-Mail [Field 17, Text80]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Document Type" = "Document Type"::" ") = False -> IF ("Campaign No." <> '') = False -> CASE "Correspondence Type" IN ("Correspondence Type"::"E-Mail") -> IF ("Contact Alt. Address Code" <> '') = True
+    - Unresolved incoming values: ContAltAddr."E-Mail"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Contact Alt. Address Code" <> ''
+- Source: Codeunit5051.txt:412
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Document Type" = "Document Type"::" ") = False -> IF ("Campaign No." <> '') = False -> CASE "Correspondence Type" IN ("Correspondence Type"::Fax)
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ContAltAddr."Fax No." = ''
+- Source: Codeunit5051.txt:414
+- Table field references:
+  - ContAltAddr -> Table 5051 (Contact Alt. Address).Fax No. [Field 19, Text30]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ("Document Type" = "Document Type"::" ") = False -> IF ("Campaign No." <> '') = False -> CASE "Correspondence Type" IN ("Correspondence Type"::Fax) -> IF ("Contact Alt. Address Code" <> '') = True
+    - Unresolved incoming values: ContAltAddr."Fax No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5052.Send
+
+IF condition: DeliverySorter.FIND('-')
+- Source: Codeunit5052.txt:70
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Attachment.GET(DeliverySorter."Attachment No.")
+- Source: Codeunit5052.txt:74
+- Table field references:
+  - DeliverySorter -> Table 5074 (Delivery Sorter).Attachment No. [Field 2, Integer]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (DeliverySorter.FIND('-')) = True
+    - Unresolved incoming values: DeliverySorter."Attachment No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WordManagement.IsWordDocumentExtension(Attachment."File Extension")
+- Source: Codeunit5052.txt:77
+- Table field references:
+  - Attachment -> Table 5062 (Attachment).File Extension [Field 5, Text250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True
+    - Unresolved incoming values: Attachment."File Extension"
+  - Incoming path 2: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = False
+    - Unresolved incoming values: Attachment."File Extension"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDeliverySorterWord.FINDFIRST
+- Source: Codeunit5052.txt:91
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True
+    - Unresolved incoming values: TempDeliverySorterWord.FINDFIRST
+  - Incoming path 2: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = False -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True
+    - Unresolved incoming values: TempDeliverySorterWord.FINDFIRST
+  - Incoming path 3: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = False
+    - Unresolved incoming values: TempDeliverySorterWord.FINDFIRST
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDeliverySorterOther.FIND('-')
+- Source: Codeunit5052.txt:95
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (TempDeliverySorterWord.FINDFIRST) = True
+  - Incoming path 2: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = False -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (TempDeliverySorterWord.FINDFIRST) = True
+  - Incoming path 3: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = False -> IF (TempDeliverySorterWord.FINDFIRST) = True
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-Mail"
+- Source: Codeunit5052.txt:101
+- Table field references:
+  - TempDeliverySorterOther -> Table 5074 (Delivery Sorter).Correspondence Type [Field 3, Option]
+- Option member: Correspondence Type::E-Mail - resolved; allowed values: [, Hard Copy, E-Mail, Fax]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (TempDeliverySorterWord.FINDFIRST) = True -> IF (TempDeliverySorterOther.FIND('-')) = True
+    - Unresolved incoming values: TempDeliverySorterOther."Correspondence Type"
+  - Incoming path 2: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = False -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (TempDeliverySorterWord.FINDFIRST) = True -> IF (TempDeliverySorterOther.FIND('-')) = True
+    - Unresolved incoming values: TempDeliverySorterOther."Correspondence Type"
+  - Incoming path 3: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = False -> IF (TempDeliverySorterWord.FINDFIRST) = True -> IF (TempDeliverySorterOther.FIND('-')) = True
+    - Unresolved incoming values: TempDeliverySorterOther."Correspondence Type"
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Mail.NewMessage(InteractionEMail(InteractLogEntry),'','',TempDeliverySorterOther.Subject,'',AttachmentFileFullName,FALSE)
+- Source: Codeunit5052.txt:116
+- Table field references:
+  - TempDeliverySorterOther -> Table 5074 (Delivery Sorter).Subject [Field 4, Text50]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (TempDeliverySorterWord.FINDFIRST) = True -> IF (TempDeliverySorterOther.FIND('-')) = True -> IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-M…) = True
+    - Unresolved incoming values: InteractLogEntry, TempDeliverySorterOther.Subject, AttachmentFileFullName
+  - Incoming path 2: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = False -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (TempDeliverySorterWord.FINDFIRST) = True -> IF (TempDeliverySorterOther.FIND('-')) = True -> IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-M…) = True
+    - Unresolved incoming values: InteractLogEntry, TempDeliverySorterOther.Subject, AttachmentFileFullName
+  - Incoming path 3: IF (DeliverySorter.FIND('-')) = True -> IF (NOT Attachment.GET(DeliverySorter."Attachment No.")) = True -> IF (WordManagement.IsWordDocumentExtension(Attachment."File Extension")) = False -> IF (TempDeliverySorterWord.FINDFIRST) = True -> IF (TempDeliverySorterOther.FIND('-')) = True -> IF (TempDeliverySorterOther."Correspondence Type" = TempDeliverySorterOther."Correspondence Type"::"E-M…) = True
+    - Unresolved incoming values: InteractLogEntry, TempDeliverySorterOther.Subject, AttachmentFileFullName
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 5062.ExportAttachmentToServerFile
+
+IF condition: RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File"
+- Source: Table5062.txt:225
+- Table field references:
+  - RMSetup -> Table 5079 (Marketing Setup).Attachment Storage Type [Field 35, Option]
+- Option member: Attachment Storage Type::Disk File - resolved; allowed values: Embedded, Disk File
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: RMSetup."Attachment Storage Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "Storage Type"
+- Source: Table5062.txt:228
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Attachment.HASVALUE
+- Source: Table5062.txt:231
+- Table field references:
+  - Attachment.HASVALUE: unresolved (record_variable_not_found)
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File") = False -> CASE "Storage Type" IN ("Storage Type"::Embedded)
+    - Unresolved incoming values: Attachment.HASVALUE
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ExportToFile = ''
+- Source: Table5062.txt:233
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File") = False -> CASE "Storage Type" IN ("Storage Type"::Embedded) -> IF (Attachment.HASVALUE) = True
+    - Unresolved incoming values: ExportToFile
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ExportToFile = ''
+- Source: Table5062.txt:242
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File") = False -> CASE "Storage Type" IN ("Storage Type"::"Disk File")
+    - Unresolved incoming values: ExportToFile
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.BLOBExportToServerFile
+
+IF condition: FILE.EXISTS(FilePath)
+- Source: Codeunit419.txt:490
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FilePath
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.ClientTempFileName
+
+IF condition: ERASE(ClientFileName)
+- Source: Codeunit419.txt:134
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ClientFileName
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.CreateClientTempSubDirectory
+
+IF condition: ERASE(ServerFileName)
+- Source: Codeunit419.txt:149
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ServerFileName
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.DeleteClientDirectory
+
+IF condition: ClientDirectoryExists(DirectoryPath)
+- Source: Codeunit419.txt:317
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DirectoryPath
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.MoveFile
+
+IF condition: NOT ClientFileHelper.Exists(SourceFileName)
+- Source: Codeunit419.txt:358
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SourceFileName
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UPPERCASE(SourceFileName) = UPPERCASE(TargetFileName)
+- Source: Codeunit419.txt:361
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT ClientFileHelper.Exists(SourceFileName)) = True
+    - Unresolved incoming values: SourceFileName, TargetFileName
+  - Incoming path 2: IF (NOT ClientFileHelper.Exists(SourceFileName)) = False
+    - Unresolved incoming values: SourceFileName, TargetFileName
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5051.FindInteractTmplSetupCaption
+
+CASE condition: DocumentType
+- Source: Codeunit5051.txt:483
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5052.InteractionEMail
+
+IF condition: InteractLogEntry."Contact Alt. Address Code" = ''
+- Source: Codeunit5052.txt:186
+- Table field references:
+  - InteractLogEntry -> Table 5065 (Interaction Log Entry).Contact Alt. Address Code [Field 28, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: InteractLogEntry."Contact Alt. Address Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ContAltAddr."E-Mail" <> ''
+- Source: Codeunit5052.txt:191
+- Table field references:
+  - ContAltAddr -> Table 5051 (Contact Alt. Address).E-Mail [Field 17, Text80]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (InteractLogEntry."Contact Alt. Address Code" = '') = True
+    - Unresolved incoming values: ContAltAddr."E-Mail"
+  - Incoming path 2: IF (InteractLogEntry."Contact Alt. Address Code" = '') = False
+    - Unresolved incoming values: ContAltAddr."E-Mail"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5054.IsWordDocumentExtension
+
+IF condition: (UPPERCASE(FileExtension) <> 'DOC') AND          (UPPERCASE(FileExtension) <> 'DOCX') AND          (UPPERCASE(FileExtension) <> '.DOC') AND          (UPPERCASE(FileExtension) <> '.DOCX')
+- Source: Codeunit5054.txt:944
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FileExtension
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5054.Merge
+
+IF condition: WordApplication.Documents.Count > 0
+- Source: Codeunit5054.txt:155
+- Table field references:
+  - WordApplication.Documents: unresolved (record_variable_not_found)
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: WordApplication.Documents
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR             (TempDeliverySorter."Correspondence Type" <> LastCorrType) OR             (TempDeliverySorter.Subject <> LastSubject) OR             (…
+- Source: Codeunit5054.txt:166
+- Table field references:
+  - TempDeliverySorter -> Table 5074 (Delivery Sorter).Attachment No. [Field 2, Integer]
+  - TempDeliverySorter -> Table 5074 (Delivery Sorter).Correspondence Type [Field 3, Option]
+  - TempDeliverySorter -> Table 5074 (Delivery Sorter).Subject [Field 4, Text50]
+  - TempDeliverySorter -> Table 5074 (Delivery Sorter).Send Word Docs. as Attmt. [Field 5, Boolean]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (WordApplication.Documents.Count > 0) = True
+    - Unresolved incoming values: FirstRecord, TempDeliverySorter."Attachment No.", LastAttachmentNo, TempDeliverySorter."Correspondence Type", LastCorrType, TempDeliverySorter.Subject, LastSubject, TempDeliverySorter."Send Word Docs. as Attmt." (+1 more)
+  - Incoming path 2: IF (WordApplication.Documents.Count > 0) = False
+    - Unresolved incoming values: FirstRecord, TempDeliverySorter."Attachment No.", LastAttachmentNo, TempDeliverySorter."Correspondence Type", LastCorrType, TempDeliverySorter.Subject, LastSubject, TempDeliverySorter."Send Word Docs. as Attmt." (+1 more)
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDeliverySorter."Attachment No." <> LastAttachmentNo
+- Source: Codeunit5054.txt:174
+- Table field references:
+  - TempDeliverySorter -> Table 5074 (Delivery Sorter).Attachment No. [Field 2, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (WordApplication.Documents.Count > 0) = True -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True
+    - Unresolved incoming values: TempDeliverySorter."Attachment No.", LastAttachmentNo
+  - Incoming path 2: IF (WordApplication.Documents.Count > 0) = False -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True
+    - Unresolved incoming values: TempDeliverySorter."Attachment No.", LastAttachmentNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDeliverySorter2.FIND('-')
+- Source: Codeunit5054.txt:188
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (WordApplication.Documents.Count > 0) = True -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = True
+  - Incoming path 2: IF (WordApplication.Documents.Count > 0) = False -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = True
+  - Incoming path 3: IF (WordApplication.Documents.Count > 0) = True -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = False
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WordHided
+- Source: Codeunit5054.txt:193
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (WordApplication.Documents.Count > 0) = True -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = True -> IF (TempDeliverySorter2.FIND('-')) = True
+    - Unresolved incoming values: WordHided
+  - Incoming path 2: IF (WordApplication.Documents.Count > 0) = False -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = True -> IF (TempDeliverySorter2.FIND('-')) = True
+    - Unresolved incoming values: WordHided
+  - Incoming path 3: IF (WordApplication.Documents.Count > 0) = True -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = False -> IF (TempDeliverySorter2.FIND('-')) = True
+    - Unresolved incoming values: WordHided
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: WordApplication.BackgroundPrintingStatus <> 0
+- Source: Codeunit5054.txt:197
+- Table field references:
+  - WordApplication.BackgroundPrintingStatus: unresolved (record_variable_not_found)
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (WordApplication.Documents.Count > 0) = True -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = True -> IF (TempDeliverySorter2.FIND('-')) = True -> IF (WordHided) = False
+    - Unresolved incoming values: WordApplication.BackgroundPrintingStatus
+  - Incoming path 2: IF (WordApplication.Documents.Count > 0) = False -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = True -> IF (TempDeliverySorter2.FIND('-')) = True -> IF (WordHided) = False
+    - Unresolved incoming values: WordApplication.BackgroundPrintingStatus
+  - Incoming path 3: IF (WordApplication.Documents.Count > 0) = True -> IF (NOT FirstRecord AND            ((TempDeliverySorter."Attachment No." <> LastAttachmentNo) OR       …) = True -> IF (TempDeliverySorter."Attachment No." <> LastAttachmentNo) = False -> IF (TempDeliverySorter2.FIND('-')) = True -> IF (WordHided) = False
+    - Unresolved incoming values: WordApplication.BackgroundPrintingStatus
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 5062.ExportAttachmentToClientFile
+
+IF condition: RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File"
+- Source: Table5062.txt:152
+- Table field references:
+  - RMSetup -> Table 5079 (Marketing Setup).Attachment Storage Type [Field 35, Option]
+- Option member: Attachment Storage Type::Disk File - resolved; allowed values: Embedded, Disk File
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: RMSetup."Attachment Storage Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ExportToFile = ''
+- Source: Table5062.txt:159
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File") = True
+    - Unresolved incoming values: ExportToFile
+  - Incoming path 2: IF (RMSetup."Attachment Storage Type" = RMSetup."Attachment Storage Type"::"Disk File") = False
+    - Unresolved incoming values: ExportToFile
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.CreateClientDirectory
+
+IF condition: NOT ClientDirectoryExists(DirectoryPath)
+- Source: Codeunit419.txt:311
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DirectoryPath
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.CreateFileNameWithExtension
+
+IF condition: Extension <> ''
+- Source: Codeunit419.txt:690
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Extension
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Extension[1] <> '.'
+- Source: Codeunit419.txt:691
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Extension <> '') = True
+    - Unresolved incoming values: Extension
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.DeleteClientFile
+
+IF condition: NOT ClientFileHelper.Exists(FilePath)
+- Source: Codeunit419.txt:287
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FilePath
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.DeleteServerFile
+
+IF condition: NOT EXISTS(FilePath)
+- Source: Codeunit419.txt:383
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FilePath
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.GetDirectoryName
+
+IF condition: FileName = ''
+- Source: Codeunit419.txt:429
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FileName
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 419.ValidateClientPath
+
+IF condition: FilePath = ''
+- Source: Codeunit419.txt:676
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: FilePath
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DirectoryHelper.Exists(FilePath)
+- Source: Codeunit419.txt:678
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FilePath = '') = True
+    - Unresolved incoming values: FilePath
+  - Incoming path 2: IF (FilePath = '') = False
+    - Unresolved incoming values: FilePath
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: CONFIRM(CreatePathQst,TRUE,FilePath)
+- Source: Codeunit419.txt:681
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (FilePath = '') = True -> IF (DirectoryHelper.Exists(FilePath)) = True
+    - Unresolved incoming values: CreatePathQst, FilePath
+  - Incoming path 2: IF (FilePath = '') = False -> IF (DirectoryHelper.Exists(FilePath)) = True
+    - Unresolved incoming values: CreatePathQst, FilePath
+  - Incoming path 3: IF (FilePath = '') = True -> IF (DirectoryHelper.Exists(FilePath)) = False
+    - Unresolved incoming values: CreatePathQst, FilePath
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5054.ExecuteMerge
+
+IF condition: TempDeliverySorter.FIND('-')
+- Source: Codeunit5054.txt:236
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DocumentContainMergefields(Attachment)
+- Source: Codeunit5054.txt:243
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempDeliverySorter.FIND('-')) = True
+    - Unresolved incoming values: Attachment
+  - Incoming path 2: IF (TempDeliverySorter.FIND('-')) = False
+    - Unresolved incoming values: Attachment
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT IsWordDocumentExtension(Attachment."File Extension")
+- Source: Codeunit5054.txt:258
+- Table field references:
+  - Attachment -> Table 5062 (Attachment).File Extension [Field 5, Text250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = True
+    - Unresolved incoming values: Attachment."File Extension"
+  - Incoming path 2: IF (TempDeliverySorter.FIND('-')) = False -> IF (NOT DocumentContainMergefields(Attachment)) = True
+    - Unresolved incoming values: Attachment."File Extension"
+  - Incoming path 3: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = False
+    - Unresolved incoming values: Attachment."File Extension"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Attachment.ExportAttachmentToClientFile(MainFileName)
+- Source: Codeunit5054.txt:261
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True
+    - Unresolved incoming values: MainFileName
+  - Incoming path 2: IF (TempDeliverySorter.FIND('-')) = False -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True
+    - Unresolved incoming values: MainFileName
+  - Incoming path 3: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = False -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True
+    - Unresolved incoming values: MainFileName
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Attachment."Merge Source".HASVALUE
+- Source: Codeunit5054.txt:266
+- Table field references:
+  - Attachment -> Table 5062 (Attachment).Merge Source [Field 13, BLOB]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True
+    - Unresolved incoming values: NAVFIELDREF0.HASVALUE
+  - Incoming path 2: IF (TempDeliverySorter.FIND('-')) = False -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True
+    - Unresolved incoming values: NAVFIELDREF0.HASVALUE
+  - Incoming path 3: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = False -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True
+    - Unresolved incoming values: NAVFIELDREF0.HASVALUE
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: TempDeliverySorter."Correspondence Type"
+- Source: Codeunit5054.txt:283
+- Table field references:
+  - TempDeliverySorter -> Table 5074 (Delivery Sorter).Correspondence Type [Field 3, Option]
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ISNULL(WordInlineShape)
+- Source: Codeunit5054.txt:309
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True
+    - Unresolved incoming values: WordInlineShape
+  - Incoming path 2: IF (TempDeliverySorter.FIND('-')) = False -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True
+    - Unresolved incoming values: WordInlineShape
+  - Incoming path 3: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = False -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True
+    - Unresolved incoming values: WordInlineShape
+  - 61 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ISNULL(WordOLEFormat)
+- Source: Codeunit5054.txt:312
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True -> IF (NOT ISNULL(WordInlineShape)) = True
+    - WordOLEFormat := WordInlineShape.OLEFormat (source line 311)
+      - Upstream WordInlineShape.OLEFormat has no tracked assignment on this path
+  - Incoming path 2: IF (TempDeliverySorter.FIND('-')) = False -> IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True -> IF (NOT ISNULL(WordInlineShape)) = True
+    - WordOLEFormat := WordInlineShape.OLEFormat (source line 311)
+      - Upstream WordInlineShape.OLEFormat has no tracked assignment on this path
+  - Incoming path 3: IF (TempDeliverySorter.FIND('-')) = True -> IF (NOT DocumentContainMergefields(Attachment)) = False -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True -> IF (NOT ISNULL(WordInlineShape)) = True
+    - WordOLEFormat := WordInlineShape.OLEFormat (source line 311)
+      - Upstream WordInlineShape.OLEFormat has no tracked assignment on this path
+  - 61 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ISNULL(WordLinkFormat)
+- Source: Codeunit5054.txt:314
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True -> IF (NOT ISNULL(WordInlineShape)) = True -> IF (NOT ISNULL(WordOLEFormat)) = True
+    - WordLinkFormat := WordInlineShape.LinkFormat (source line 310)
+      - Upstream WordInlineShape.LinkFormat has no tracked assignment on this path
+  - Incoming path 2: IF (NOT DocumentContainMergefields(Attachment)) = True -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True -> IF (NOT ISNULL(WordInlineShape)) = True -> IF (NOT ISNULL(WordOLEFormat)) = True
+    - WordLinkFormat := WordInlineShape.LinkFormat (source line 310)
+      - Upstream WordInlineShape.LinkFormat has no tracked assignment on this path
+  - Incoming path 3: IF (NOT DocumentContainMergefields(Attachment)) = False -> IF (NOT IsWordDocumentExtension(Attachment."File Extension")) = True -> IF (NOT Attachment.ExportAttachmentToClientFile(MainFileName)) = True -> IF (Attachment."Merge Source".HASVALUE) = True -> IF (NOT ISNULL(WordInlineShape)) = True -> IF (NOT ISNULL(WordOLEFormat)) = True
+    - WordLinkFormat := WordInlineShape.LinkFormat (source line 310)
+      - Upstream WordInlineShape.LinkFormat has no tracked assignment on this path
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: TempDeliverySorter."Correspondence Type"
+- Source: Codeunit5054.txt:319
+- Table field references:
+  - TempDeliverySorter -> Table 5074 (Delivery Sorter).Correspondence Type [Field 3, Option]
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDeliverySorter.FIND('-')
+- Source: Codeunit5054.txt:345
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> CASE 
+  - Incoming path 2: CASE  -> CASE  -> CASE 
+  - Incoming path 3: CASE  -> CASE  -> CASE 
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT Attachment."Merge Source".HASVALUE
+- Source: Codeunit5054.txt:359
+- Table field references:
+  - Attachment -> Table 5062 (Attachment).Merge Source [Field 13, BLOB]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> CASE  -> IF (TempDeliverySorter.FIND('-')) = True -> CASE 
+    - Unresolved incoming values: NAVFIELDREF0.HASVALUE
+  - Incoming path 2: CASE  -> CASE  -> CASE  -> IF (TempDeliverySorter.FIND('-')) = True -> CASE 
+    - Unresolved incoming values: NAVFIELDREF0.HASVALUE
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: NAVFIELDREF0.HASVALUE
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ISNULL(WordLinkFormat)
+- Source: Codeunit5054.txt:364
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF (TempDeliverySorter.FIND('-')) = True -> CASE  -> IF (NOT Attachment."Merge Source".HASVALUE) = True -> CASE 
+    - Unresolved incoming values: WordLinkFormat
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: WordLinkFormat
+  - Incoming path 3: CASE  -> CASE  -> IF (TempDeliverySorter.FIND('-')) = True -> CASE  -> IF (NOT Attachment."Merge Source".HASVALUE) = True -> CASE 
+    - Unresolved incoming values: WordLinkFormat
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ISNULL(WordOLEFormat)
+- Source: Codeunit5054.txt:366
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE 
+    - Unresolved incoming values: WordOLEFormat
+  - Incoming path 2: IF (TempDeliverySorter.FIND('-')) = True -> CASE  -> IF (NOT Attachment."Merge Source".HASVALUE) = True -> CASE  -> IF (NOT ISNULL(WordLinkFormat)) = True -> CASE 
+    - Unresolved incoming values: WordOLEFormat
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: WordOLEFormat
+  - 125 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5054.ImportMergeSourceFile
+
+IF condition: NOT Attachment."Merge Source".HASVALUE
+- Source: Codeunit5054.txt:823
+- Table field references:
+  - Attachment -> Table 5062 (Attachment).Merge Source [Field 13, BLOB]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NAVFIELDREF0.HASVALUE
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DocumentContainMergefields(Attachment)
+- Source: Codeunit5054.txt:824
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT Attachment."Merge Source".HASVALUE) = True
+    - Unresolved incoming values: Attachment
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -1015,23 +2389,28 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 112 — Sales Invoice Header | READ | 1 | 1 |
 | Table 114 — Sales Cr.Memo Header | READ | 5 | 0 |
 | Table 115 — Sales Cr.Memo Line | READ | 12 | 0 |
-| Table 13 — Salesperson/Purchaser | READ | 2 | 0 |
+| Table 13 — Salesperson/Purchaser | READ | 3 | 0 |
+| Table 2000000110 — Active Session | READ | 3 | 0 |
+| Table 2000000120 — User | READ | 2 | 0 |
 | Table 311 — Sales & Receivables Setup | READ | 1 | 0 |
 | Table 32 — Item Ledger Entry | READ | 1 | 0 |
 | Table 325 — VAT Posting Setup | READ | 1 | 0 |
 | Table 4 — Currency | READ | 1 | 0 |
 | Table 480 — Dimension Set Entry | READ | 6 | 0 |
-| Table 5050 — Contact | READ | 3 | 0 |
-| Table 5051 — Contact Alt. Address | READ | 2 | 0 |
-| Table 5062 — Attachment | READ | 1 | 0 |
+| Table 5050 — Contact | READ | 12 | 0 |
+| Table 5051 — Contact Alt. Address | READ | 5 | 0 |
+| Table 5052 — Contact Alt. Addr. Date Range | READ | 6 | 0 |
+| Table 5062 — Attachment | READ | 18 | 0 |
 | Table 5064 — Interaction Template | READ | 3 | 0 |
-| Table 5065 — Interaction Log Entry | READ | 3 | 0 |
+| Table 5065 — Interaction Log Entry | READ | 8 | 0 |
 | Table 5071 — Campaign | READ | 1 | 0 |
 | Table 5072 — Campaign Entry | READ | 12 | 0 |
+| Table 5074 — Delivery Sorter | READ | 3 | 0 |
 | Table 5075 — Logged Segment | READ | 4 | 0 |
 | Table 5076 — Segment Header | READ | 1 | 0 |
 | Table 5077 — Segment Line | READ | 10 | 0 |
-| Table 5079 — Marketing Setup | READ | 2 | 0 |
+| Table 5079 — Marketing Setup | READ | 10 | 0 |
+| Table 5100 — Communication Method | READ | 1 | 0 |
 | Table 5103 — Interaction Tmpl. Language | READ | 2 | 0 |
 | Table 5122 — Interaction Template Setup | READ | 2 | 0 |
 | Table 5123 — Inter. Log Entry Comment Line | READ | 3 | 0 |
@@ -1042,8 +2421,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5802 — Value Entry | READ | 7 | 0 |
 | Table 6660 — Return Receipt Header | READ | 2 | 0 |
 | Table 6661 — Return Receipt Line | READ | 10 | 0 |
-| Table 79 — Company Information | READ | 7 | 0 |
-| Table 9 — Country/Region | READ | 2 | 0 |
+| Table 79 — Company Information | READ | 8 | 0 |
+| Table 9 — Country/Region | READ | 3 | 0 |
+| Table 91 — User Setup | READ | 2 | 0 |
 | Table 98 — General Ledger Setup | READ | 3 | 0 |
 | Table 18 — Customer | REF | 2 | 0 |
 | Table 23 — Vendor | REF | 1 | 0 |
@@ -1058,8 +2438,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 120 — Purch. Rcpt. Header | VAR | 3 | 0 |
 | Table 122 — Purch. Inv. Header | VAR | 3 | 0 |
 | Table 124 — Purch. Cr. Memo Hdr. | VAR | 3 | 0 |
-| Table 13 — Salesperson/Purchaser | VAR | 2 | 0 |
+| Table 13 — Salesperson/Purchaser | VAR | 3 | 0 |
 | Table 18 — Customer | VAR | 1 | 0 |
+| Table 2000000110 — Active Session | VAR | 3 | 0 |
+| Table 2000000120 — User | VAR | 1 | 0 |
 | Table 23 — Vendor | VAR | 1 | 0 |
 | Table 270 — Bank Account | VAR | 1 | 0 |
 | Table 287 — Customer Bank Account | VAR | 1 | 0 |
@@ -1071,20 +2453,24 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 36 — Sales Header | VAR | 3 | 0 |
 | Table 38 — Purchase Header | VAR | 3 | 0 |
 | Table 4 — Currency | VAR | 1 | 0 |
+| Table 409 — SMTP Mail Setup | VAR | 1 | 0 |
 | Table 480 — Dimension Set Entry | VAR | 2 | 0 |
 | Table 50043 — Bayangan Sales Invoice Header | VAR | 2 | 1 |
-| Table 5050 — Contact | VAR | 5 | 0 |
-| Table 5051 — Contact Alt. Address | VAR | 2 | 0 |
+| Table 5050 — Contact | VAR | 11 | 0 |
+| Table 5051 — Contact Alt. Address | VAR | 5 | 0 |
+| Table 5052 — Contact Alt. Addr. Date Range | VAR | 1 | 0 |
 | Table 5054 — Contact Business Relation | VAR | 1 | 0 |
-| Table 5062 — Attachment | VAR | 4 | 0 |
+| Table 5062 — Attachment | VAR | 19 | 0 |
 | Table 5064 — Interaction Template | VAR | 3 | 0 |
-| Table 5065 — Interaction Log Entry | VAR | 4 | 0 |
+| Table 5065 — Interaction Log Entry | VAR | 9 | 0 |
 | Table 5071 — Campaign | VAR | 1 | 0 |
 | Table 5072 — Campaign Entry | VAR | 3 | 0 |
+| Table 5074 — Delivery Sorter | VAR | 1 | 0 |
 | Table 5075 — Logged Segment | VAR | 1 | 0 |
 | Table 5076 — Segment Header | VAR | 2 | 0 |
-| Table 5077 — Segment Line | VAR | 6 | 0 |
-| Table 5079 — Marketing Setup | VAR | 2 | 0 |
+| Table 5077 — Segment Line | VAR | 9 | 0 |
+| Table 5079 — Marketing Setup | VAR | 5 | 0 |
+| Table 5100 — Communication Method | VAR | 3 | 0 |
 | Table 5103 — Interaction Tmpl. Language | VAR | 1 | 0 |
 | Table 5107 — Sales Header Archive | VAR | 2 | 0 |
 | Table 5109 — Purchase Header Archive | VAR | 3 | 0 |
@@ -1107,19 +2493,24 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 6650 — Return Shipment Header | VAR | 3 | 0 |
 | Table 6660 — Return Receipt Header | VAR | 5 | 0 |
 | Table 6661 — Return Receipt Line | VAR | 2 | 0 |
-| Table 79 — Company Information | VAR | 5 | 0 |
-| Table 8 — Language | VAR | 1 | 0 |
-| Table 9 — Country/Region | VAR | 3 | 0 |
+| Table 79 — Company Information | VAR | 6 | 0 |
+| Table 8 — Language | VAR | 2 | 0 |
+| Table 823 — Name/Value Buffer | VAR | 1 | 0 |
+| Table 9 — Country/Region | VAR | 4 | 0 |
+| Table 91 — User Setup | VAR | 1 | 0 |
 | Table 98 — General Ledger Setup | VAR | 2 | 0 |
+| Table 99008535 — TempBlob | VAR | 4 | 0 |
 | Table 325 — VAT Posting Setup | WRITE | 1 | 0 |
-| Table 5062 — Attachment | WRITE | 1 | 0 |
-| Table 5065 — Interaction Log Entry | WRITE | 3 | 0 |
+| Table 5062 — Attachment | WRITE | 4 | 0 |
+| Table 5065 — Interaction Log Entry | WRITE | 5 | 0 |
 | Table 5072 — Campaign Entry | WRITE | 2 | 0 |
 | Table 5075 — Logged Segment | WRITE | 1 | 0 |
 | Table 5076 — Segment Header | WRITE | 2 | 0 |
 | Table 5077 — Segment Line | WRITE | 4 | 0 |
+| Table 5100 — Communication Method | WRITE | 1 | 0 |
 | Table 5123 — Inter. Log Entry Comment Line | WRITE | 2 | 0 |
 | Table 561 — VAT Clause Translation | WRITE | 1 | 0 |
+| Table 823 — Name/Value Buffer | WRITE | 2 | 0 |
 
 ## 6. Unresolved call targets
 
@@ -1131,6 +2522,7 @@ No unresolved object-level CALL targets were reported.
 |---|---|---|---|
 | Codeunit 365.Company | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 | Codeunit 365.FormatAddr | CHANGED | Codeunit 365.Company | MODIFIED_STANDARD |
+| Codeunit 365.FormatAddr | CHANGED | Codeunit 365.GeneratePostCodeCity | MODIFIED_STANDARD |
 | Codeunit 365.RespCenter | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 | Codeunit 365.SalesCrMemoBillTo | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 | Codeunit 365.SalesCrMemoShipTo | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |

@@ -6,7 +6,7 @@
 ## 1. Analysis scope
 
 - Start: `Report 108`
-- Maximum call depth: `2`
+- Maximum call depth: `5`
 - Procedures discovered: `4`
 - CALL edges: `3`
 - Procedures with condition analysis: `4`

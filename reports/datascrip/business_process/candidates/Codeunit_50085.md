@@ -6,34 +6,34 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 50085`
-- Maximum call depth: `2`
-- Procedures discovered: `23`
-- CALL edges: `18`
-- Procedures with condition analysis: `23`
-- Table metadata loaded: `98`
+- Maximum call depth: `5`
+- Procedures discovered: `26`
+- CALL edges: `21`
+- Procedures with condition analysis: `26`
+- Table metadata loaded: `99`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 23 |
-| Call edges | 18 |
-| Tables referenced | 96 |
+| Procedures | 26 |
+| Call edges | 21 |
+| Tables referenced | 97 |
 | Unresolved call targets | 0 |
-| Table usage READ | 728 |
+| Table usage READ | 745 |
 | Table usage REF | 28 |
-| Table usage RELATION | 123 |
+| Table usage RELATION | 135 |
 | Table usage SOURCE | 1 |
-| Table usage VAR | 260 |
-| Table usage WRITE | 58 |
+| Table usage VAR | 265 |
+| Table usage WRITE | 61 |
 | Source effect commit | 7 |
 | Source effect error | 5 |
-| Source effect exit | 8 |
+| Source effect exit | 9 |
 | Source effect message | 2 |
 | Source effect object_run | 2 |
 | Source effect record_filter | 78 |
-| Source effect record_lookup | 18 |
+| Source effect record_lookup | 19 |
 | Source effect record_validation | 39 |
 | Source effect record_write | 29 |
 
@@ -892,6 +892,55 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 0
+
+---
+
+### Codeunit 396.GetNextNo1
+
+- Depth: 3
+- Call path: Codeunit 50085.Post → Table 81.SetUpNewLine → Codeunit 396.TryGetNextNo → Codeunit 396.GetNextNo1
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 396.GetNextNo2
+
+- Depth: 3
+- Call path: Codeunit 50085.Post → Table 81.SetUpNewLine → Codeunit 396.TryGetNextNo → Codeunit 396.GetNextNo2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:330` — `EXIT(TryNo);`
+
+---
+
+### Table 232.SetupNewBatch
+
+- Depth: 3
+- Call path: Codeunit 50085.Post → Codeunit 230.OpenJnl → Codeunit 230.CheckTemplateName → Table 232.SetupNewBatch
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 80 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table232.txt:141` — `GenJnlTemplate.GET("Journal Template Name");`
 
 ---
 
@@ -1817,11 +1866,11 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 1206 — Credit Transfer Entry | READ | 9 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | READ | 1 | 0 |
 | Table 130 — Incoming Document | READ | 1 | 0 |
-| Table 15 — G/L Account | READ | 10 | 0 |
+| Table 15 — G/L Account | READ | 11 | 0 |
 | Table 167 — Job | READ | 1 | 0 |
 | Table 18 — Customer | READ | 8 | 0 |
 | Table 21 — Cust. Ledger Entry | READ | 83 | 1 |
-| Table 221 — Gen. Jnl. Allocation | READ | 8 | 0 |
+| Table 221 — Gen. Jnl. Allocation | READ | 10 | 0 |
 | Table 23 — Vendor | READ | 10 | 0 |
 | Table 232 — Gen. Journal Batch | READ | 26 | 1 |
 | Table 242 — Source Code Setup | READ | 2 | 0 |
@@ -1872,8 +1921,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7301 — Warehouse Employee | READ | 3 | 1 |
 | Table 77 — Report Selections | READ | 60 | 0 |
 | Table 79 — Company Information | READ | 1 | 0 |
-| Table 80 — Gen. Journal Template | READ | 26 | 0 |
-| Table 81 — Gen. Journal Line | READ | 97 | 1 |
+| Table 80 — Gen. Journal Template | READ | 30 | 0 |
+| Table 81 — Gen. Journal Line | READ | 107 | 1 |
 | Table 829 — DO Payment Trans. Log Entry | READ | 6 | 0 |
 | Table 900 — Assembly Header | READ | 1 | 0 |
 | Table 91 — User Setup | READ | 2 | 1 |
@@ -1883,28 +1932,29 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 360 — Dimension Buffer | REF | 1 | 0 |
 | Table 5071 — Campaign | REF | 9 | 0 |
 | Table 1001 — Job Task | RELATION | 1 | 0 |
+| Table 1200 — Bank Export/Import Setup | RELATION | 1 | 0 |
 | Table 1220 — Posting Exch. | RELATION | 1 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | RELATION | 1 | 0 |
 | Table 130 — Incoming Document | RELATION | 1 | 0 |
-| Table 15 — G/L Account | RELATION | 2 | 0 |
+| Table 15 — G/L Account | RELATION | 3 | 0 |
 | Table 167 — Job | RELATION | 3 | 0 |
-| Table 18 — Customer | RELATION | 29 | 0 |
+| Table 18 — Customer | RELATION | 31 | 0 |
 | Table 204 — Unit of Measure | RELATION | 1 | 0 |
 | Table 220 — Business Unit | RELATION | 1 | 0 |
 | Table 222 — Ship-to Address | RELATION | 2 | 0 |
 | Table 224 — Order Address | RELATION | 2 | 0 |
-| Table 23 — Vendor | RELATION | 23 | 0 |
+| Table 23 — Vendor | RELATION | 25 | 0 |
 | Table 230 — Source Code | RELATION | 1 | 0 |
-| Table 231 — Reason Code | RELATION | 1 | 0 |
+| Table 231 — Reason Code | RELATION | 2 | 0 |
 | Table 232 — Gen. Journal Batch | RELATION | 1 | 0 |
 | Table 250 — Gen. Business Posting Group | RELATION | 2 | 0 |
 | Table 251 — Gen. Product Posting Group | RELATION | 2 | 0 |
-| Table 270 — Bank Account | RELATION | 3 | 0 |
+| Table 270 — Bank Account | RELATION | 4 | 0 |
 | Table 287 — Customer Bank Account | RELATION | 3 | 0 |
 | Table 288 — Vendor Bank Account | RELATION | 2 | 0 |
 | Table 289 — Payment Method | RELATION | 1 | 0 |
 | Table 3 — Payment Terms | RELATION | 1 | 0 |
-| Table 308 — No. Series | RELATION | 1 | 0 |
+| Table 308 — No. Series | RELATION | 3 | 0 |
 | Table 318 — Tax Area | RELATION | 2 | 0 |
 | Table 321 — Tax Group | RELATION | 2 | 0 |
 | Table 323 — VAT Business Posting Group | RELATION | 2 | 0 |
@@ -1916,13 +1966,13 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 413 — IC Partner | RELATION | 3 | 0 |
 | Table 480 — Dimension Set Entry | RELATION | 1 | 0 |
 | Table 5071 — Campaign | RELATION | 1 | 0 |
-| Table 5600 — Fixed Asset | RELATION | 4 | 0 |
+| Table 5600 — Fixed Asset | RELATION | 5 | 0 |
 | Table 5601 — FA Ledger Entry | RELATION | 1 | 0 |
 | Table 5606 — FA Posting Group | RELATION | 1 | 0 |
 | Table 5611 — Depreciation Book | RELATION | 2 | 0 |
 | Table 5626 — Maintenance | RELATION | 1 | 0 |
 | Table 5628 — Insurance | RELATION | 1 | 0 |
-| Table 80 — Gen. Journal Template | RELATION | 1 | 0 |
+| Table 80 — Gen. Journal Template | RELATION | 2 | 0 |
 | Table 827 — DO Payment Credit Card | RELATION | 1 | 0 |
 | Table 92 — Customer Posting Group | RELATION | 1 | 0 |
 | Table 93 — Vendor Posting Group | RELATION | 1 | 0 |
@@ -1933,12 +1983,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 1228 — Payment Jnl. Export Error Text | VAR | 6 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | VAR | 1 | 0 |
 | Table 130 — Incoming Document | VAR | 2 | 0 |
-| Table 15 — G/L Account | VAR | 6 | 0 |
+| Table 15 — G/L Account | VAR | 7 | 0 |
 | Table 167 — Job | VAR | 1 | 0 |
 | Table 17 — G/L Entry | VAR | 1 | 0 |
 | Table 18 — Customer | VAR | 3 | 0 |
 | Table 21 — Cust. Ledger Entry | VAR | 14 | 1 |
-| Table 221 — Gen. Jnl. Allocation | VAR | 1 | 0 |
+| Table 221 — Gen. Jnl. Allocation | VAR | 2 | 0 |
 | Table 23 — Vendor | VAR | 5 | 0 |
 | Table 232 — Gen. Journal Batch | VAR | 10 | 1 |
 | Table 242 — Source Code Setup | VAR | 2 | 0 |
@@ -1994,14 +2044,14 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7301 — Warehouse Employee | VAR | 1 | 1 |
 | Table 77 — Report Selections | VAR | 12 | 0 |
 | Table 79 — Company Information | VAR | 1 | 0 |
-| Table 80 — Gen. Journal Template | VAR | 5 | 0 |
-| Table 81 — Gen. Journal Line | VAR | 47 | 1 |
+| Table 80 — Gen. Journal Template | VAR | 6 | 0 |
+| Table 81 — Gen. Journal Line | VAR | 49 | 1 |
 | Table 829 — DO Payment Trans. Log Entry | VAR | 2 | 0 |
 | Table 900 — Assembly Header | VAR | 1 | 0 |
 | Table 91 — User Setup | VAR | 1 | 1 |
 | Table 98 — General Ledger Setup | VAR | 5 | 1 |
 | Table 21 — Cust. Ledger Entry | WRITE | 3 | 1 |
-| Table 221 — Gen. Jnl. Allocation | WRITE | 1 | 0 |
+| Table 221 — Gen. Jnl. Allocation | WRITE | 2 | 0 |
 | Table 232 — Gen. Journal Batch | WRITE | 1 | 0 |
 | Table 25 — Vendor Ledger Entry | WRITE | 3 | 1 |
 | Table 271 — Bank Account Ledger Entry | WRITE | 2 | 0 |
@@ -2013,7 +2063,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 50009 — Post Dated Check Line Archive | WRITE | 1 | 1 |
 | Table 50027 — Gen. Jnl. Line Comment Line | WRITE | 1 | 1 |
 | Table 80 — Gen. Journal Template | WRITE | 1 | 0 |
-| Table 81 — Gen. Journal Line | WRITE | 24 | 1 |
+| Table 81 — Gen. Journal Line | WRITE | 26 | 1 |
 
 ## 6. Unresolved call targets
 
@@ -2023,6 +2073,7 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 230.CheckTemplateName | MODIFIED_STANDARD | Table 232.SetupNewBatch | STANDARD_UNCHANGED |
 | Codeunit 367.VoidCheck | STANDARD_UNCHANGED | Table 81.UpdateSource | MODIFIED_STANDARD |
 | Codeunit 50085.AssignGenJnlLine | CUSTOM | Table 330.ExchangeAmtFCYToLCY | MODIFIED_STANDARD |
 | Codeunit 50085.Post | CUSTOM | Codeunit 230.OpenJnl | MODIFIED_STANDARD |

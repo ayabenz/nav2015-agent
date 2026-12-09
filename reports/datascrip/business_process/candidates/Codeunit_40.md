@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 40`
-- Maximum call depth: `2`
-- Procedures discovered: `10`
-- CALL edges: `8`
-- Procedures with condition analysis: `10`
+- Maximum call depth: `5`
+- Procedures discovered: `11`
+- CALL edges: `9`
+- Procedures with condition analysis: `11`
 - Table metadata loaded: `14`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 10 |
-| Call edges | 8 |
+| Procedures | 11 |
+| Call edges | 9 |
 | Tables referenced | 13 |
 | Unresolved call targets | 0 |
 | Table usage READ | 28 |
@@ -29,7 +29,7 @@
 | Source effect exit | 6 |
 | Source effect message | 2 |
 | Source effect object_run | 2 |
-| Source effect record_filter | 9 |
+| Source effect record_filter | 12 |
 | Source effect record_lookup | 5 |
 | Source effect record_write | 2 |
 
@@ -257,6 +257,32 @@
 
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Codeunit455.txt:40` — `EXIT(NOT JobQueueEntry.ISEMPTY);`
+
+---
+
+### Codeunit 455.SetUserSessionFilter
+
+- Depth: 3
+- Call path: Codeunit 40.LogInStart → Codeunit 455.CheckAndRestartUserSessions → Codeunit 455.HasAnyJobQueueEntries → Codeunit 455.SetUserSessionFilter
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 472 | READ | 3 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit455.txt:45` — `JobQueueEntry.SETRANGE("User ID",USERID);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit455.txt:46` — `JobQueueEntry.SETRANGE("Run in User Session",TRUE);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit455.txt:47` — `JobQueueEntry.SETFILTER("Expiration Date/Time",'%1|>%2',0DT,CURRENTDATETIME);`
 
 ---
 

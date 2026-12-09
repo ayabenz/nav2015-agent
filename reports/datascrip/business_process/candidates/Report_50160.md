@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Report 50160`
-- Maximum call depth: `2`
-- Procedures discovered: `6`
-- CALL edges: `6`
-- Procedures with condition analysis: `6`
+- Maximum call depth: `5`
+- Procedures discovered: `7`
+- CALL edges: `9`
+- Procedures with condition analysis: `7`
 - Table metadata loaded: `7`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 6 |
-| Call edges | 6 |
+| Procedures | 7 |
+| Call edges | 9 |
 | Tables referenced | 7 |
 | Unresolved call targets | 0 |
 | Table usage READ | 20 |
@@ -152,6 +152,17 @@
 
 - **record_lookup** — IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
   - Evidence: `Codeunit5804.txt:357` — `GLSetup.GET;`
+
+---
+
+### Codeunit 5804.SetFilters
+
+- Depth: 3
+- Call path: Report 50160 → Codeunit 5804.CalculateAverageCost → Codeunit 5804.CalculateCostAmt → Codeunit 5804.SetFilters
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
 
 ---
 

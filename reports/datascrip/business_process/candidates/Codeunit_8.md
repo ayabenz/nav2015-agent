@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 8`
-- Maximum call depth: `2`
-- Procedures discovered: `75`
-- CALL edges: `83`
-- Procedures with condition analysis: `75`
+- Maximum call depth: `5`
+- Procedures discovered: `82`
+- CALL edges: `92`
+- Procedures with condition analysis: `82`
 - Table metadata loaded: `27`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 75 |
-| Call edges | 83 |
+| Procedures | 82 |
+| Call edges | 92 |
 | Tables referenced | 26 |
 | Unresolved call targets | 0 |
 | Table usage READ | 256 |
@@ -28,12 +28,13 @@
 | Table usage WRITE | 10 |
 | Source effect commit | 2 |
 | Source effect error | 7 |
-| Source effect exit | 70 |
+| Source effect exit | 88 |
 | Source effect message | 2 |
 | Source effect object_run | 3 |
 | Source effect record_calculation | 9 |
 | Source effect record_filter | 135 |
-| Source effect record_lookup | 26 |
+| Source effect record_lookup | 27 |
+| Source effect record_validation | 1 |
 | Source effect record_write | 11 |
 
 ## 3. Procedure call paths
@@ -1948,6 +1949,152 @@
   - Evidence: `Table334.txt:258` — `EXIT(FALSE);`
 - **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Table334.txt:260` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 9200.ReadNormalDecimalFormat
+
+- Depth: 3
+- Call path: Codeunit 8.FormatCellAsText → Codeunit 9200.FormatValue → Codeunit 9200.GetFormatString → Codeunit 9200.ReadNormalDecimalFormat
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 4 | READ | 1 |
+| Table 98 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT GLSetupRead) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:592` — `GeneralLedgerSetup.GET;`
+- **record_validation** — IF (NOT GLSetupRead) THEN → IF (AddCurrency) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:595` — `GeneralLedgerSetup.TESTFIELD("Additional Reporting Currency");`
+- **exit** — IF (AddCurrency AND
+         Currency.GET(GeneralLedgerSetup."Additional Reporting Currency")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:601` — `EXIT(Currency."Amount Decimal Places");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit9200.txt:603` — `EXIT(GeneralLedgerSetup."Amount Decimal Places");`
+
+---
+
+### Table 334.ParseIndex
+
+- Depth: 3
+- Call path: Codeunit 8.AccPeriodStartEnd → Table 334.ParsePeriodFormula → Table 334.ParseRange → Table 334.ParseIndex
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (Formula = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:266` — `EXIT(FALSE);`
+- **exit** — IF (ParseInt(Formula,Index,FALSE)) ELSE → CASE (ReadToken(Formula)) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:277` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:280` — `EXIT(TRUE);`
+
+---
+
+### Table 334.ParseSignedInteger
+
+- Depth: 3
+- Call path: Codeunit 8.AccPeriodStartEnd → Table 334.ParsePeriodFormula → Table 334.ParseFormula → Table 334.ParseSignedInteger
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **exit** — CASE (COPYSTR(Formula,1,1)) = '-' → IF (NOT ParseInt(Formula,Int,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:184` — `EXIT(FALSE);`
+- **exit** — CASE (COPYSTR(Formula,1,1)) = '+' → IF (NOT ParseInt(Formula,Int,FALSE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:191` — `EXIT(FALSE);`
+- **exit** — CASE (COPYSTR(Formula,1,1)) ELSE → IF (NOT ParseInt(Formula,Int,TRUE)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:195` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:198` — `EXIT(TRUE);`
+
+---
+
+### Table 334.ParseToken
+
+- Depth: 3
+- Call path: Codeunit 8.AccPeriodStartEnd → Table 334.ParsePeriodFormula → Table 334.ParseRange → Table 334.ParseToken
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (COPYSTR(Formula,1,STRLEN(Token)) <> Token) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:286` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:288` — `EXIT(TRUE)`
+
+---
+
+### Table 334.ParseType
+
+- Depth: 3
+- Call path: Codeunit 8.AccPeriodStartEnd → Table 334.ParsePeriodFormula → Table 334.ParseFormula → Table 334.ParseType
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — CASE (ReadToken(Formula)) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:226` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:228` — `EXIT(TRUE);`
+
+---
+
+### Table 334.ParseInt
+
+- Depth: 4
+- Call path: Codeunit 8.AccPeriodStartEnd → Table 334.ParsePeriodFormula → Table 334.ParseFormula → Table 334.ParseSignedInteger → Table 334.ParseInt
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (Formula = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table334.txt:210` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:213` — `EXIT(AllowNotInt);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:215` — `EXIT(TRUE);`
+
+---
+
+### Table 334.ReadToken
+
+- Depth: 4
+- Call path: Codeunit 8.AccPeriodStartEnd → Table 334.ParsePeriodFormula → Table 334.ParseFormula → Table 334.ParseType → Table 334.ReadToken
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:299` — `EXIT(Token);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table334.txt:305` — `EXIT(Token);`
 
 ---
 
@@ -4454,6 +4601,123 @@ IF condition: NOT ParseToken(Formula,']')
   - Incoming path 3: IF (NOT ParseToken(Formula,'[')) = False -> IF (NOT ParseIndex(Formula,FromType,FromInt)) = True -> IF (Formula = '') = True -> IF (COPYSTR(Formula,1,1) = '.') = True -> IF (NOT ParseToken(Formula,'..')) = True -> IF (NOT ParseIndex(Formula,ToType,ToInt)) = True
     - Unresolved incoming values: Formula
   - 77 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 9200.ReadNormalDecimalFormat
+
+IF condition: NOT GLSetupRead
+- Source: Codeunit9200.txt:591
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GLSetupRead
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AddCurrency
+- Source: Codeunit9200.txt:594
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT GLSetupRead) = True
+    - Unresolved incoming values: AddCurrency
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: AddCurrency AND          Currency.GET(GeneralLedgerSetup."Additional Reporting Currency")
+- Source: Codeunit9200.txt:598
+- Table field references:
+  - GeneralLedgerSetup -> Table 98 (General Ledger Setup).Additional Reporting Currency [Field 68, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT GLSetupRead) = True -> IF (AddCurrency) = True
+    - Unresolved incoming values: AddCurrency, GeneralLedgerSetup."Additional Reporting Currency"
+  - Incoming path 2: IF (NOT GLSetupRead) = True -> IF (AddCurrency) = False
+    - Unresolved incoming values: AddCurrency, GeneralLedgerSetup."Additional Reporting Currency"
+  - Incoming path 3: IF (NOT GLSetupRead) = False
+    - Unresolved incoming values: AddCurrency, GeneralLedgerSetup."Additional Reporting Currency"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 334.ParseIndex
+
+IF condition: Formula = ''
+- Source: Table334.txt:265
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Formula
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ParseInt(Formula,Index,FALSE)
+- Source: Table334.txt:268
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Formula = '') = True
+    - Unresolved incoming values: Formula, Index
+  - Incoming path 2: IF (Formula = '') = False
+    - Unresolved incoming values: Formula, Index
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: ReadToken(Formula)
+- Source: Table334.txt:271
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 334.ParseSignedInteger
+
+CASE condition: COPYSTR(Formula,1,1)
+- Source: Table334.txt:179
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ParseInt(Formula,Int,FALSE)
+- Source: Table334.txt:183
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE COPYSTR(Formula,1,1) IN ('-')
+    - Formula := COPYSTR(Formula,2) (source line 182)
+      - Depends on Formula assigned COPYSTR(Formula,2) at line 182
+    - Unresolved incoming values: Int
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ParseInt(Formula,Int,FALSE)
+- Source: Table334.txt:190
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE COPYSTR(Formula,1,1) IN ('+')
+    - Formula := COPYSTR(Formula,2) (source line 189)
+      - Depends on Formula assigned COPYSTR(Formula,2) at line 189
+    - Unresolved incoming values: Int
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ParseInt(Formula,Int,TRUE)
+- Source: Table334.txt:194
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE COPYSTR(Formula,1,1) unmatched
+    - Int := 0 (source line 177)
+    - Unresolved incoming values: Formula
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 334.ParseToken
+
+IF condition: COPYSTR(Formula,1,STRLEN(Token)) <> Token
+- Source: Table334.txt:285
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Formula, Token
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 334.ParseType
+
+CASE condition: ReadToken(Formula)
+- Source: Table334.txt:220
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 334.ParseInt
+
+IF condition: COPYSTR(Formula,1,1) IN ['1'..'9']
+- Source: Table334.txt:205
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Formula
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Formula = ''
+- Source: Table334.txt:209
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (COPYSTR(Formula,1,1) IN ['1'..'9']) = True
+    - Formula := COPYSTR(Formula,2) (source line 208)
+      - Depends on Formula assigned COPYSTR(Formula,2) at line 208
+  - Incoming path 2: IF (COPYSTR(Formula,1,1) IN ['1'..'9']) = False
+    - Formula := COPYSTR(Formula,2) (source line 208)
+      - Depends on Formula assigned COPYSTR(Formula,2) at line 208
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

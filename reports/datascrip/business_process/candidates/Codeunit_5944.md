@@ -6,36 +6,36 @@
 ## 1. Analysis scope
 
 - Start: `Codeunit 5944`
-- Maximum call depth: `2`
-- Procedures discovered: `54`
-- CALL edges: `78`
-- Procedures with condition analysis: `54`
-- Table metadata loaded: `121`
+- Maximum call depth: `5`
+- Procedures discovered: `83`
+- CALL edges: `109`
+- Procedures with condition analysis: `83`
+- Table metadata loaded: `181`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 54 |
-| Call edges | 78 |
-| Tables referenced | 121 |
+| Procedures | 83 |
+| Call edges | 109 |
+| Tables referenced | 170 |
 | Unresolved call targets | 0 |
-| Table usage READ | 964 |
-| Table usage REF | 53 |
-| Table usage RELATION | 187 |
+| Table usage READ | 1226 |
+| Table usage REF | 120 |
+| Table usage RELATION | 281 |
 | Table usage SOURCE | 2 |
-| Table usage VAR | 354 |
-| Table usage WRITE | 136 |
+| Table usage VAR | 454 |
+| Table usage WRITE | 156 |
 | Source effect commit | 1 |
-| Source effect error | 18 |
-| Source effect exit | 25 |
-| Source effect message | 3 |
+| Source effect error | 24 |
+| Source effect exit | 82 |
+| Source effect message | 4 |
 | Source effect record_calculation | 3 |
-| Source effect record_filter | 136 |
-| Source effect record_lookup | 46 |
-| Source effect record_validation | 47 |
-| Source effect record_write | 42 |
+| Source effect record_filter | 175 |
+| Source effect record_lookup | 61 |
+| Source effect record_validation | 50 |
+| Source effect record_write | 48 |
 
 ## 3. Procedure call paths
 
@@ -1708,6 +1708,843 @@
   - Evidence: `Table5970.txt:328` — `ServContractLine.SETRANGE("Contract No.","Contract No.");`
 - **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
   - Evidence: `Table5970.txt:334` — `FiledContractLine.INSERT;`
+
+---
+
+### Codeunit 396.FilterSeries
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 396.InitSeries → Codeunit 396.FilterSeries
+- Object origin: CHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 16
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 308 | READ | 2 |
+| Table 310 | READ | 8 |
+| Table 311 | READ | 1 |
+| Table 312 | READ | 1 |
+| Table 313 | READ | 1 |
+| Table 5769 | READ | 1 |
+| Table 5911 | READ | 1 |
+| Table 7301 | READ | 3 |
+| Table 91 | READ | 2 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:137` — `NoSeries.RESET;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:154` — `NoSeriesTemp.INSERT;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:160` — `UserSetup.SETRANGE(UserSetup."User ID",USERID);`
+- **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:163` — `SalesSetup.GET;`
+- **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:164` — `PurchaseSetup.GET;`
+- **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:165` — `ServiceSetup.GET;`
+- **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:166` — `InvtSetup.GET;`
+- **record_lookup** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:168` — `WhseSetup.GET;`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:170` — `NoSeriesRelationship.SETRANGE(Code,NoSeriesCode);`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = SalesSetup."Proforma Invoice Nos.",
+         SalesSetup."Order Nos.",
+         SalesSetup."Quote Nos.",
+         SalesSetup."Invoice Nos.",
+         SalesSetup."Return Order Nos.",
+         SalesSetup."Nota Kredit Nos.",
+         SalesSetup."Credit Memo Nos.",
+         SalesSetup."Blanket Order Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:181` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Sales Resp. Ctr. Filter");`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = PurchaseSetup."Order Nos.",
+         PurchaseSetup."Quote Nos.",
+         PurchaseSetup."Invoice Nos.",
+         PurchaseSetup."Blanket Order Nos.",
+         PurchaseSetup."Return Order Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:188` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Purchase Resp. Ctr. Filter");`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = ServiceSetup."Service Order Nos.",
+         ServiceSetup."Service Item Nos.",
+         ServiceSetup."Loaner Nos.",
+         ServiceSetup."Picking Register Nos.",
+         ServiceSetup."Service Invoice Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:195` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."Service Resp. Ctr. Filter");`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = InvtSetup."P2B Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:197` — `NoSeriesRelationship.SETRANGE(NoSeriesRelationship."Resp. Center",UserSetup."P2B Resp. Ctr. Filter");`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = WhseSetup."Penerimaan Barang Nos."
+          , WhseSetup."Packing List Nos."
+          , WhseSetup."STBU Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:206` — `tWE.RESET;`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = WhseSetup."Penerimaan Barang Nos."
+          , WhseSetup."Packing List Nos."
+          , WhseSetup."STBU Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:207` — `tWE.SETRANGE("User ID", USERID);`
+- **record_filter** — IF (UserSetup.FIND('-')) THEN → CASE (NoSeriesCode) = WhseSetup."Penerimaan Barang Nos."
+          , WhseSetup."Packing List Nos."
+          , WhseSetup."STBU Nos." (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:214` — `NoSeriesRelationship.SETFILTER(NoSeriesRelationship."Location Code", txtLocationFilter);`
+
+---
+
+### Codeunit 396.GetNextNo
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 396.InitSeries → Codeunit 396.GetNextNo
+- Object origin: CHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:234` — `EXIT(GetNextNo3(NoSeriesCode,SeriesDate,ModifySeries,FALSE));`
+
+---
+
+### Codeunit 396.TestManual
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 396.InitSeries → Codeunit 396.TestManual
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 308 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (DefaultNoSeriesCode <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:44` — `NoSeries.GET(DefaultNoSeriesCode);`
+- **error** — IF (DefaultNoSeriesCode <> '') THEN → IF (NOT NoSeries."Manual Nos.") THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:46-49` — `ERROR(
+            Text000 +
+            Text001,
+            NoSeries.FIELDCAPTION("Manual Nos."),NoSeries.TABLECAPTION,NoSeries.Code);`
+
+---
+
+### Codeunit 408.CheckDimIDComb
+
+- Depth: 3
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimComb → Codeunit 408.CheckDimIDComb
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 7
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 3 |
+| Table 360 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:260` — `TempDimBuf1.RESET;`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:261` — `TempDimBuf1.DELETEALL;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:262` — `DimSetEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:263` — `DimSetEntry.SETRANGE("Dimension Set ID",DimSetID);`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:271` — `TempDimBuf1.INSERT;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:274` — `DimSetEntry.RESET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:275` — `EXIT(CheckDimComb);`
+
+---
+
+### Codeunit 408.CheckDimValuePosting
+
+- Depth: 3
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimValuePosting → Codeunit 408.CheckDimValuePosting
+- Object origin: CHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 17
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 352 | READ | 5 |
+| Table 480 | READ | 7 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT CheckBlockedDimAndValues(DimSetID)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:286` — `EXIT(FALSE);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:287` — `DefaultDim.SETFILTER("Value Posting",'<>%1',DefaultDim."Value Posting"::" ");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:288` — `DimSetEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:289` — `DimSetEntry.SETRANGE("Dimension Set ID",DimSetID);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:291-293` — `FOR i := 1 TO ARRAYLEN(TableID) DO BEGIN
+        IF (TableID[i] <> 0) AND (No[i] <> '') THEN BEGIN
+          DefaultDim.SETRANGE("Table ID",TableID[i]);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:295-296` — `FOR j := 1 TO 2 DO BEGIN
+            DefaultDim.SETRANGE("No.",NoFilter[j]);`
+- **record_filter** — IF (DefaultDim.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:298-299` — `REPEAT
+                DimSetEntry.SETRANGE("Dimension Code",DefaultDim."Dimension Code");`
+- **exit** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"Code Mandatory" → IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:319` — `EXIT(FALSE);`
+- **record_filter** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"Code Mandatory" → IF (DefaultDim."Prohibit Dimension Value Code"<>'') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:323` — `DimVal.SETRANGE(DimVal."Dimension Code",DefaultDim."Dimension Code");`
+- **record_filter** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"Code Mandatory" → IF (DefaultDim."Prohibit Dimension Value Code"<>'') THEN → IF (DimSetEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:325` — `DimVal.SETFILTER(DimVal.Code,DefaultDim."Prohibit Dimension Value Code");`
+- **record_filter** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"Code Mandatory" → IF (DefaultDim."Prohibit Dimension Value Code"<>'') THEN → IF (DimSetEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:327` — `DimVal.SETRANGE(DimVal.Code,DimSetEntry."Dimension Value Code");`
+- **exit** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"Code Mandatory" → IF (DefaultDim."Prohibit Dimension Value Code"<>'') THEN → IF (DimSetEntry.FINDFIRST) THEN → IF (DimVal.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:332` — `EXIT(FALSE);`
+- **exit** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"Same Code" → IF (DefaultDim."Dimension Value Code" <> '') THEN → IF (NOT DimSetEntry.FINDFIRST OR
+                           (DefaultDim."Dimension Value Code" <> DimSetEntry."Dimension Value Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:362` — `EXIT(FALSE);`
+- **exit** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"Same Code" → IF (DefaultDim."Dimension Value Code" <> '') ELSE → IF (DimSetEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:379` — `EXIT(FALSE);`
+- **exit** — CASE (DefaultDim."Value Posting") = DefaultDim."Value Posting"::"No Code" → IF (DimSetEntry.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:399` — `EXIT(FALSE);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:407` — `DimSetEntry.RESET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:408` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 408.GetDimCombErr
+
+- Depth: 3
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimComb → Codeunit 408.GetDimCombErr
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:551` — `EXIT(DimCombErr);`
+
+---
+
+### Codeunit 408.GetDimValuePostingErr
+
+- Depth: 3
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimValuePosting → Codeunit 408.GetDimValuePostingErr
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1011` — `EXIT(DimValuePostingErr);`
+
+---
+
+### Codeunit 408.TypeToTableID5
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServLine → Codeunit 5940.ServLedgEntryToServiceLine → Codeunit 408.TypeToTableID5
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 15 | REF | 1 |
+| Table 156 | REF | 1 |
+| Table 27 | REF | 1 |
+| Table 5905 | REF | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — CASE (Type) = Type::" " (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:721` — `EXIT(0);`
+- **exit** — CASE (Type) = Type::Item (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:723` — `EXIT(DATABASE::Item);`
+- **exit** — CASE (Type) = Type::Resource (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:725` — `EXIT(DATABASE::Resource);`
+- **exit** — CASE (Type) = Type::Cost (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:727` — `EXIT(DATABASE::"Service Cost");`
+- **exit** — CASE (Type) = Type::"G/L Account" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:729` — `EXIT(DATABASE::"G/L Account");`
+
+---
+
+### Codeunit 5700.GetPurchasesFilter
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 5700.GetLocation → Codeunit 5700.GetPurchasesFilter
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:44` — `EXIT(GetPurchasesFilter2(USERID));`
+
+---
+
+### Codeunit 5700.GetSalesFilter
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 5700.GetLocation → Codeunit 5700.GetSalesFilter
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:39` — `EXIT(GetSalesFilter2(USERID));`
+
+---
+
+### Codeunit 5700.GetServiceFilter
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 5700.GetLocation → Codeunit 5700.GetServiceFilter
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:49` — `EXIT(GetServiceFilter2(USERID));`
+
+---
+
+### Codeunit 5940.AmountToFCY
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServLine → Codeunit 5940.ServLedgEntryToServiceLine → Codeunit 5940.AmountToFCY
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 4 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5940.txt:1655` — `Currency.GET(ServHeader3."Currency Code");`
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5940.txt:1656` — `Currency.TESTFIELD("Unit-Amount Rounding Precision");`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5940.txt:1657-1662` — `EXIT(
+        ROUND(
+          CurrExchRate.ExchangeAmtLCYToFCY(
+            ServHeader3."Posting Date",ServHeader3."Currency Code",
+            AmountLCY,ServHeader3."Currency Factor"),
+          Currency."Unit-Amount Rounding Precision"));`
+
+---
+
+### Codeunit 5940.CreateServLineWithDesc
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateDetailedServLine → Codeunit 5940.CreateServLinesDesc → Codeunit 5940.CreateServLineWithDesc
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5902 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5940.txt:1980` — `ServLine.INSERT;`
+
+---
+
+### Table 18.CustBlockedErrorMessage
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Table 18.CheckBlockedCustOnDocs → Table 18.CustBlockedErrorMessage
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **error** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table18.txt:1489` — `ERROR(Text006,Action,Cust2."No.",Cust2.Blocked);`
+
+---
+
+### Table 330.FindCurrency
+
+- Depth: 3
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Table 330.ExchangeRate → Table 330.FindCurrency
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 396.GetNextNo3
+
+- Depth: 4
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 396.InitSeries → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 16
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 308 | READ | 1 |
+| Table 309 | READ | 3 |
+| Table 309 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:247` — `NoSeries.GET(NoSeriesCode);`
+- **exit** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:251` — `EXIT('');`
+- **record_filter** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:252` — `NoSeriesLine.SETRANGE("Starting Date");`
+- **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NOT NoSeriesLine.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:254-256` — `ERROR(
+              Text004,
+              NoSeriesCode,SeriesDate);`
+- **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:257-259` — `ERROR(
+            Text005,
+            NoSeriesCode);`
+- **exit** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:266` — `EXIT('');`
+- **error** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:267-269` — `ERROR(
+          Text006,
+          NoSeries.Code,NoSeriesLine."Last Date Used");`
+- **exit** — IF (NoSeriesLine."Last No. Used" = '') THEN → IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:274` — `EXIT('');`
+- **record_validation** — IF (NoSeriesLine."Last No. Used" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:275` — `NoSeriesLine.TESTFIELD("Starting No.");`
+- **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:286` — `EXIT('');`
+- **error** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:287-289` — `ERROR(
+          Text007,
+          NoSeriesLine."Ending No.",NoSeriesCode);`
+- **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Warning No." <> '') AND
+         (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
+         (NoSeriesCode <> WarningNoSeriesCode) AND
+         (TryNoSeriesCode = '')) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:298` — `EXIT('');`
+- **message** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Warning No." <> '') AND
+         (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
+         (NoSeriesCode <> WarningNoSeriesCode) AND
+         (TryNoSeriesCode = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:300-302` — `MESSAGE(
+          Text007,
+          NoSeriesLine."Ending No.",NoSeriesCode);`
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:304` — `NoSeriesLine.VALIDATE(Open);`
+- **record_write** — IF (ModifySeries) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:307` — `NoSeriesLine.MODIFY`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:310` — `EXIT(NoSeriesLine."Last No. Used");`
+
+---
+
+### Codeunit 408.CheckBlockedDimAndValues
+
+- Depth: 4
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimValuePosting → Codeunit 408.CheckDimValuePosting → Codeunit 408.CheckBlockedDimAndValues
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 480 | READ | 3 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (DimSetID = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1120` — `EXIT(TRUE);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1121` — `DimSetEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1122` — `DimSetEntry.SETRANGE("Dimension Set ID",DimSetID);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1129` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1132` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 408.CheckDimComb
+
+- Depth: 4
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimComb → Codeunit 408.CheckDimIDComb → Codeunit 408.CheckDimComb
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 19
+
+**Source-level effects by branch**
+
+- **exit** — IF (TempDimCombEmpty) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:447` — `EXIT(TRUE);`
+- **exit** — IF (NOT TempDimBuf1.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:450` — `EXIT(TRUE);`
+- **record_filter** — IF (NOT FilterTooLong) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:463` — `DimComb.SETFILTER("Dimension 1 Code",DimFilter);`
+- **record_filter** — IF (NOT FilterTooLong) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:464` — `DimComb.SETFILTER("Dimension 2 Code",DimFilter);`
+- **exit** — IF (NOT FilterTooLong) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:469` — `EXIT(FALSE);`
+- **record_filter** — IF (NOT FilterTooLong) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:471` — `TempDimBuf1.SETRANGE("Dimension Code",DimComb."Dimension 1 Code");`
+- **record_lookup** — IF (NOT FilterTooLong) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:472` — `TempDimBuf1.FINDFIRST;`
+- **record_filter** — IF (NOT FilterTooLong) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:475` — `TempDimBuf1.SETRANGE("Dimension Code",DimComb."Dimension 2 Code");`
+- **record_lookup** — IF (NOT FilterTooLong) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:476` — `TempDimBuf1.FINDFIRST;`
+- **exit** — IF (NOT FilterTooLong) ELSE → IF (NOT
+                 CheckDimValueComb(
+                   TempDimBuf1."Dimension Code",TempDimBuf1."Dimension Value Code",
+                   CurrentDimCode,CurrentDimValCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:482` — `EXIT(FALSE);`
+- **exit** — IF (NOT FilterTooLong) ELSE → IF (NOT
+                 CheckDimValueComb(
+                   CurrentDimCode,CurrentDimValCode,
+                   TempDimBuf1."Dimension Code",TempDimBuf1."Dimension Value Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:488` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:491` — `EXIT(TRUE);`
+- **record_write** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:497` — `TempDimBuf1.DELETE;`
+- **record_lookup** — IF (TempDimBuf1.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:499-506` — `REPEAT
+            IF CurrentDimCode > TempDimBuf1."Dimension Code" THEN BEGIN
+              IF DimComb.GET(TempDimBuf1."Dimension Code",CurrentDimCode) THEN BEGIN
+                IF DimComb."Combination Restriction" = DimComb."Combination Restriction"::Blocked THEN BEGIN
+                  DimCombErr :=
+                    STRSUBSTNO(
+                      Text000,
+                      TempDimBuf1."Dimension Code",CurrentDimCode);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:507` — `EXIT(FALSE);`
+- **exit** — IF (NOT
+                   CheckDimValueComb(
+                     TempDimBuf1."Dimension Code",TempDimBuf1."Dimension Value Code",
+                     CurrentDimCode,CurrentDimValCode)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:514` — `EXIT(FALSE);`
+- **exit** — IF (DimComb.GET(CurrentDimCode,TempDimBuf1."Dimension Code")) THEN → IF (DimComb."Combination Restriction" = DimComb."Combination Restriction"::Blocked) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:523` — `EXIT(FALSE);`
+- **exit** — IF (DimComb.GET(CurrentDimCode,TempDimBuf1."Dimension Code")) THEN → IF (NOT
+                   CheckDimValueComb(
+                     CurrentDimCode,CurrentDimValCode,TempDimBuf1."Dimension Code",
+                     TempDimBuf1."Dimension Value Code")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:530` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:535` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 5700.GetPurchasesFilter2
+
+- Depth: 4
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 5700.GetLocation → Codeunit 5700.GetPurchasesFilter → Codeunit 5700.GetPurchasesFilter2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 79 | READ | 1 |
+| Table 91 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotPurchUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:69` — `CompanyInfo.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:77` — `EXIT(PurchUserRespCenter);`
+
+---
+
+### Codeunit 5700.GetSalesFilter2
+
+- Depth: 4
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 5700.GetLocation → Codeunit 5700.GetSalesFilter → Codeunit 5700.GetSalesFilter2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 79 | READ | 1 |
+| Table 91 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotSalesUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:55` — `CompanyInfo.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:63` — `EXIT(SalesUserRespCenter);`
+
+---
+
+### Codeunit 5700.GetServiceFilter2
+
+- Depth: 4
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 5700.GetLocation → Codeunit 5700.GetServiceFilter → Codeunit 5700.GetServiceFilter2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 79 | READ | 1 |
+| Table 91 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotServUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:83` — `CompanyInfo.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:91` — `EXIT(ServUserRespCenter);`
+
+---
+
+### Table 330.ExchangeAmtLCYToFCY
+
+- Depth: 4
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServLine → Codeunit 5940.ServLedgEntryToServiceLine → Codeunit 5940.AmountToFCY → Table 330.ExchangeAmtLCYToFCY
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Source-level effects by branch**
+
+- **exit** — IF (CurrencyCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table330.txt:137` — `EXIT(Amount);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table330.txt:178` — `EXIT(Amount);`
+
+---
+
+### Table 377.TranslateObject
+
+- Depth: 4
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimValuePosting → Codeunit 408.CheckDimValuePosting → Table 377.TranslateObject
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (Object.GET(ObjectType,ObjectID)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table377.txt:56` — `EXIT(Object."Object Caption");`
+
+---
+
+### Table 5902.GetNextLineNo
+
+- Depth: 4
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateDetailedServLine → Codeunit 5940.CreateServLinesDesc → Codeunit 5940.CreateServLineWithDesc → Table 5902.GetNextLineNo
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 5
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5902 | READ | 8 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table5902.txt:4244` — `ServiceLine.SETRANGE("Document Type","Document Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table5902.txt:4245` — `ServiceLine.SETRANGE("Document No.","Document No.");`
+- **record_lookup** — IF (ServiceLine.FIND('+')) THEN → IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineSource."Line No.")) ELSE → IF (BelowxRec) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5902.txt:4252` — `ServiceLine.FINDLAST;`
+- **exit** — IF (ServiceLine.GET("Document Type","Document No.",NextLineNo)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table5902.txt:4271` — `EXIT(0);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table5902.txt:4272` — `EXIT(NextLineNo);`
+
+---
+
+### Codeunit 396.IncrementNoText
+
+- Depth: 5
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 396.InitSeries → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.IncrementNoText
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 396.SetNoSeriesLineFilter
+
+- Depth: 5
+- Call path: Codeunit 5944.AddendumToContract → Codeunit 5940.CreateServHeader → Codeunit 396.InitSeries → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3 → Codeunit 396.SetNoSeriesLineFilter
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 6
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 309 | READ | 6 |
+
+**Source-level effects by branch**
+
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:343` — `NoSeriesLine.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:344` — `NoSeriesLine.SETCURRENTKEY("Series Code","Starting Date");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:345` — `NoSeriesLine.SETRANGE("Series Code",NoSeriesCode);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:346` — `NoSeriesLine.SETRANGE("Starting Date",0D,StartDate);`
+- **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:348` — `NoSeriesLine.SETRANGE("Starting Date",NoSeriesLine."Starting Date");`
+- **record_filter** — IF (NoSeriesLine.FINDLAST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:349` — `NoSeriesLine.SETRANGE(Open,TRUE);`
+
+---
+
+### Codeunit 408.CheckDim
+
+- Depth: 5
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimValuePosting → Codeunit 408.CheckDimValuePosting → Codeunit 408.CheckBlockedDimAndValues → Codeunit 408.CheckDim
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF (Dim.GET(DimCode)) THEN → IF (Dim.Blocked) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1074` — `EXIT(FALSE);`
+- **exit** — IF (Dim.GET(DimCode)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1079` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1081` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 408.CheckDimValue
+
+- Depth: 5
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimValuePosting → Codeunit 408.CheckDimValuePosting → Codeunit 408.CheckBlockedDimAndValues → Codeunit 408.CheckDimValue
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **exit** — IF ((DimCode <> '') AND (DimValCode <> '')) THEN → IF (DimVal.GET(DimCode,DimValCode)) THEN → IF (DimVal.Blocked) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1094` — `EXIT(FALSE);`
+- **exit** — IF ((DimCode <> '') AND (DimValCode <> '')) THEN → IF (DimVal.GET(DimCode,DimValCode)) THEN → IF (NOT (DimVal."Dimension Value Type" IN
+                  [DimVal."Dimension Value Type"::Standard,
+                   DimVal."Dimension Value Type"::"Begin-Total"])) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1103` — `EXIT(FALSE);`
+- **exit** — IF ((DimCode <> '') AND (DimValCode <> '')) THEN → IF (DimVal.GET(DimCode,DimValCode)) ELSE (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1109` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:1112` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 408.CheckDimValueComb
+
+- Depth: 5
+- Call path: Codeunit 5944.CheckServContract → Codeunit 5940.CopyCheckSCDimToTempSCDim → Codeunit 5940.CheckDimComb → Codeunit 408.CheckDimIDComb → Codeunit 408.CheckDimComb → Codeunit 408.CheckDimValueComb
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 351 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **exit** — IF (DimValComb.GET(Dim1,Dim1Value,Dim2,Dim2Value)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:544` — `EXIT(FALSE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit408.txt:546` — `EXIT(TRUE);`
 
 ---
 
@@ -4509,6 +5346,925 @@ IF condition: ServContractLine.FIND('-')
   - 13 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 396.FilterSeries
+
+IF condition: NoSeries.FIND('-')
+- Source: Codeunit396.txt:151
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeries.Code = NoSeriesCode
+- Source: Codeunit396.txt:155
+- Table field references:
+  - NoSeries -> Table 308 (No. Series).Code [Field 1, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NoSeries.FIND('-')) = True
+    - Unresolved incoming values: NoSeries.Code, NoSeriesCode
+  - Incoming path 2: IF (NoSeries.FIND('-')) = False
+    - Unresolved incoming values: NoSeries.Code, NoSeriesCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.FIND('-')
+- Source: Codeunit396.txt:162
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True
+  - Incoming path 2: IF (NoSeries.FIND('-')) = False -> IF (NoSeries.Code = NoSeriesCode) = True
+  - Incoming path 3: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = False
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: NoSeriesCode
+- Source: Codeunit396.txt:172
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: tWE.FIND('-')
+- Source: Codeunit396.txt:208
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NoSeries.FIND('-')) = False -> IF (NoSeries.Code = NoSeriesCode) = False -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (WhseSetup."Penerimaan Barang Nos."           , WhseSetup."Packing List Nos."      …
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesRelationship.FIND('-')
+- Source: Codeunit396.txt:218
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (SalesSetup."Proforma Invoice Nos.",          SalesSetup."Order Nos.",          Sal…
+  - Incoming path 2: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (PurchaseSetup."Order Nos.",          PurchaseSetup."Quote Nos.",          Purchase…
+  - Incoming path 3: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (ServiceSetup."Service Order Nos.",          ServiceSetup."Service Item Nos.",     …
+  - 25 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesTemp.GET(NoSeriesRelationship."Series Code")
+- Source: Codeunit396.txt:221
+- Table field references:
+  - NoSeriesRelationship -> Table 310 (No. Series Relationship).Series Code [Field 2, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (SalesSetup."Proforma Invoice Nos.",          SalesSetup."Order Nos.",          Sal… -> IF (NoSeriesRelationship.FIND('-')) = True
+    - Unresolved incoming values: NoSeriesRelationship."Series Code"
+  - Incoming path 2: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (PurchaseSetup."Order Nos.",          PurchaseSetup."Quote Nos.",          Purchase… -> IF (NoSeriesRelationship.FIND('-')) = True
+    - Unresolved incoming values: NoSeriesRelationship."Series Code"
+  - Incoming path 3: IF (NoSeries.FIND('-')) = True -> IF (NoSeries.Code = NoSeriesCode) = True -> IF (UserSetup.FIND('-')) = True -> CASE NoSeriesCode IN (ServiceSetup."Service Order Nos.",          ServiceSetup."Service Item Nos.",     … -> IF (NoSeriesRelationship.FIND('-')) = True
+    - Unresolved incoming values: NoSeriesRelationship."Series Code"
+  - 53 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.TestManual
+
+IF condition: DefaultNoSeriesCode <> ''
+- Source: Codeunit396.txt:43
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DefaultNoSeriesCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT NoSeries."Manual Nos."
+- Source: Codeunit396.txt:45
+- Table field references:
+  - NoSeries -> Table 308 (No. Series).Manual Nos. [Field 4, Boolean]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (DefaultNoSeriesCode <> '') = True
+    - Unresolved incoming values: NoSeries."Manual Nos."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.CheckDimIDComb
+
+IF condition: DimSetEntry.FINDSET
+- Source: Codeunit408.txt:264
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.CheckDimValuePosting
+
+IF condition: NOT CheckBlockedDimAndValues(DimSetID)
+- Source: Codeunit408.txt:285
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetID
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DefaultDim.FINDSET
+- Source: Codeunit408.txt:297
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = True
+    - Unresolved incoming values: DefaultDim.FINDSET
+  - Incoming path 2: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False
+    - Unresolved incoming values: DefaultDim.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: DefaultDim."Value Posting"
+- Source: Codeunit408.txt:300
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).Value Posting [Field 5, Option]
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')
+- Source: Codeunit408.txt:303
+- Table field references:
+  - DimSetEntry -> Table 480 (Dimension Set Entry).Dimension Value Code [Field 3, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory")
+    - Unresolved incoming values: DimSetEntry."Dimension Value Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DefaultDim."No." = ''
+- Source: Codeunit408.txt:304
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).No. [Field 2, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = True
+    - Unresolved incoming values: DefaultDim."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DefaultDim."Prohibit Dimension Value Code"<>''
+- Source: Codeunit408.txt:322
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).Prohibit Dimension Value Code [Field 50001, Code250]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = True -> IF (DefaultDim."No." = '') = True
+    - Unresolved incoming values: DefaultDim."Prohibit Dimension Value Code"
+  - Incoming path 2: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = True -> IF (DefaultDim."No." = '') = False
+    - Unresolved incoming values: DefaultDim."Prohibit Dimension Value Code"
+  - Incoming path 3: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = False
+    - Unresolved incoming values: DefaultDim."Prohibit Dimension Value Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimSetEntry.FINDFIRST
+- Source: Codeunit408.txt:324
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = True -> IF (DefaultDim."No." = '') = True -> IF (DefaultDim."Prohibit Dimension Value Code"<>'') = True
+    - Unresolved incoming values: DimSetEntry.FINDFIRST
+  - Incoming path 2: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = True -> IF (DefaultDim."No." = '') = False -> IF (DefaultDim."Prohibit Dimension Value Code"<>'') = True
+    - Unresolved incoming values: DimSetEntry.FINDFIRST
+  - Incoming path 3: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = False -> IF (DefaultDim."Prohibit Dimension Value Code"<>'') = True
+    - Unresolved incoming values: DimSetEntry.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimVal.FINDFIRST
+- Source: Codeunit408.txt:328
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = True -> IF (DefaultDim."No." = '') = True -> IF (DefaultDim."Prohibit Dimension Value Code"<>'') = True -> IF (DimSetEntry.FINDFIRST) = True
+    - Unresolved incoming values: DimVal.FINDFIRST
+  - Incoming path 2: IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = True -> IF (DefaultDim."No." = '') = False -> IF (DefaultDim."Prohibit Dimension Value Code"<>'') = True -> IF (DimSetEntry.FINDFIRST) = True
+    - Unresolved incoming values: DimVal.FINDFIRST
+  - Incoming path 3: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Code Mandatory") -> IF (NOT DimSetEntry.FINDFIRST OR (DimSetEntry."Dimension Value Code" = '')) = False -> IF (DefaultDim."Prohibit Dimension Value Code"<>'') = True -> IF (DimSetEntry.FINDFIRST) = True
+    - Unresolved incoming values: DimVal.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DefaultDim."Dimension Value Code" <> ''
+- Source: Codeunit408.txt:342
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).Dimension Value Code [Field 4, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Same Code")
+    - Unresolved incoming values: DefaultDim."Dimension Value Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT DimSetEntry.FINDFIRST OR                            (DefaultDim."Dimension Value Code" <> DimSetEntry."Dimension Value Code")
+- Source: Codeunit408.txt:343
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).Dimension Value Code [Field 4, Code20]
+  - DimSetEntry -> Table 480 (Dimension Set Entry).Dimension Value Code [Field 3, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Same Code") -> IF (DefaultDim."Dimension Value Code" <> '') = True
+    - Unresolved incoming values: DefaultDim."Dimension Value Code", DimSetEntry."Dimension Value Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DefaultDim."No." = ''
+- Source: Codeunit408.txt:346
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).No. [Field 2, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Same Code") -> IF (DefaultDim."Dimension Value Code" <> '') = True -> IF (NOT DimSetEntry.FINDFIRST OR                            (DefaultDim."Dimension Value Code" <> DimSe…) = True
+    - Unresolved incoming values: DefaultDim."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimSetEntry.FINDFIRST
+- Source: Codeunit408.txt:365
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Same Code") -> IF (DefaultDim."Dimension Value Code" <> '') = False
+    - Unresolved incoming values: DimSetEntry.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DefaultDim."No." = ''
+- Source: Codeunit408.txt:366
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).No. [Field 2, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"Same Code") -> IF (DefaultDim."Dimension Value Code" <> '') = False -> IF (DimSetEntry.FINDFIRST) = True
+    - Unresolved incoming values: DefaultDim."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimSetEntry.FINDFIRST
+- Source: Codeunit408.txt:385
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"No Code")
+    - Unresolved incoming values: DimSetEntry.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DefaultDim."No." = ''
+- Source: Codeunit408.txt:386
+- Table field references:
+  - DefaultDim -> Table 352 (Default Dimension).No. [Field 2, Code20]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT CheckBlockedDimAndValues(DimSetID)) = False -> IF (DefaultDim.FINDSET) = False -> CASE DefaultDim."Value Posting" IN (DefaultDim."Value Posting"::"No Code") -> IF (DimSetEntry.FINDFIRST) = True
+    - Unresolved incoming values: DefaultDim."No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.TypeToTableID5
+
+CASE condition: Type
+- Source: Codeunit408.txt:719
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 18.CustBlockedErrorMessage
+
+IF condition: Transaction
+- Source: Table18.txt:1485
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Transaction
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 330.FindCurrency
+
+IF condition: (CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)
+- Source: Table330.txt:323
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrencyCode2, CacheNo, CurrencyCode, Date2, Date
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Date = 0D
+- Source: Table330.txt:326
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((CurrencyCode2[CacheNo] = CurrencyCode) AND (Date2[CacheNo] = Date)) = False
+    - Unresolved incoming values: Date
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.GetNextNo3
+
+IF condition: SeriesDate = 0D
+- Source: Codeunit396.txt:241
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SeriesDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
+- Source: Codeunit396.txt:244
+- Table field references:
+  - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True
+    - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
+  - Incoming path 2: IF (SeriesDate = 0D) = False
+    - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries
+- Source: Codeunit396.txt:245
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
+    - Unresolved incoming values: ModifySeries
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT NoSeriesLine.FINDFIRST
+- Source: Codeunit396.txt:249
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:250
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT NoSeriesLine.ISEMPTY
+- Source: Codeunit396.txt:253
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")
+- Source: Codeunit396.txt:264
+- Table field references:
+  - NoSeries -> Table 308 (No. Series).Date Order [Field 5, Boolean]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last Date Used [Field 10, Date]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - 19 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:265
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 19 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine."Last No. Used" = ''
+- Source: Codeunit396.txt:272
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - Incoming path 2: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - Incoming path 3: IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
+- Source: Codeunit396.txt:273
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Starting No. [Field 4, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - Incoming path 2: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - Incoming path 3: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine."Increment-by No." <= 1
+- Source: Codeunit396.txt:278
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Increment-by No. [Field 7, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - Incoming path 2: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - Incoming path 3: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")
+- Source: Codeunit396.txt:282
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - Incoming path 2: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - Incoming path 3: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:285
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND          (NoSeriesCode <> WarningNoSeriesCode) AND          (TryNoSeriesCode = …
+- Source: Codeunit396.txt:291
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Warning No. [Field 6, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:297
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries
+- Source: Codeunit396.txt:306
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.CheckBlockedDimAndValues
+
+IF condition: DimSetID = 0
+- Source: Codeunit408.txt:1119
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimSetID
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimSetEntry.FINDSET
+- Source: Codeunit408.txt:1123
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimSetID = 0) = True
+    - Unresolved incoming values: DimSetEntry.FINDSET
+  - Incoming path 2: IF (DimSetID = 0) = False
+    - Unresolved incoming values: DimSetEntry.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.CheckDimComb
+
+IF condition: NOT TempDimCombInitialized
+- Source: Codeunit408.txt:440
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: TempDimCombInitialized
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimComb.ISEMPTY
+- Source: Codeunit408.txt:442
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True
+    - Unresolved incoming values: DimComb.ISEMPTY
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDimCombEmpty
+- Source: Codeunit408.txt:446
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = True
+    - TempDimCombEmpty := TRUE (source line 443)
+  - Incoming path 2: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = False
+    - Unresolved incoming values: TempDimCombEmpty
+  - Incoming path 3: IF (NOT TempDimCombInitialized) = False
+    - Unresolved incoming values: TempDimCombEmpty
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT TempDimBuf1.FINDSET
+- Source: Codeunit408.txt:449
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = True -> IF (TempDimCombEmpty) = True
+    - Unresolved incoming values: TempDimBuf1.FINDSET
+  - Incoming path 2: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = False -> IF (TempDimCombEmpty) = True
+    - Unresolved incoming values: TempDimBuf1.FINDSET
+  - Incoming path 3: IF (NOT TempDimCombInitialized) = False -> IF (TempDimCombEmpty) = True
+    - Unresolved incoming values: TempDimBuf1.FINDSET
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimFilter = ''
+- Source: Codeunit408.txt:456
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = True -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True
+    - Unresolved incoming values: DimFilter
+  - Incoming path 2: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True
+    - Unresolved incoming values: DimFilter
+  - Incoming path 3: IF (NOT TempDimCombInitialized) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True
+    - Unresolved incoming values: DimFilter
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT FilterTooLong
+- Source: Codeunit408.txt:462
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = True -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True
+    - Unresolved incoming values: FilterTooLong
+  - Incoming path 2: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True
+    - Unresolved incoming values: FilterTooLong
+  - Incoming path 3: IF (NOT TempDimCombInitialized) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True
+    - Unresolved incoming values: FilterTooLong
+  - 21 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimComb.FINDSET
+- Source: Codeunit408.txt:465
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = True -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = True
+    - Unresolved incoming values: DimComb.FINDSET
+  - Incoming path 2: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = True
+    - Unresolved incoming values: DimComb.FINDSET
+  - Incoming path 3: IF (NOT TempDimCombInitialized) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = True
+    - Unresolved incoming values: DimComb.FINDSET
+  - 21 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT                  CheckDimValueComb(                    TempDimBuf1."Dimension Code",TempDimBuf1."Dimension Value Code",                    CurrentDimCode,CurrentDimValCode)
+- Source: Codeunit408.txt:477
+- Table field references:
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Code [Field 3, Code20]
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Value Code [Field 4, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = True -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = False
+    - CurrentDimCode := TempDimBuf1."Dimension Code" (source line 473)
+      - Upstream TempDimBuf1."Dimension Code" has no tracked assignment on this path
+    - CurrentDimValCode := TempDimBuf1."Dimension Value Code" (source line 474)
+      - Upstream TempDimBuf1."Dimension Value Code" has no tracked assignment on this path
+    - Unresolved incoming values: TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - Incoming path 2: IF (NOT TempDimCombInitialized) = True -> IF (DimComb.ISEMPTY) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = False
+    - CurrentDimCode := TempDimBuf1."Dimension Code" (source line 473)
+      - Upstream TempDimBuf1."Dimension Code" has no tracked assignment on this path
+    - CurrentDimValCode := TempDimBuf1."Dimension Value Code" (source line 474)
+      - Upstream TempDimBuf1."Dimension Value Code" has no tracked assignment on this path
+    - Unresolved incoming values: TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - Incoming path 3: IF (NOT TempDimCombInitialized) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = False
+    - CurrentDimCode := TempDimBuf1."Dimension Code" (source line 473)
+      - Upstream TempDimBuf1."Dimension Code" has no tracked assignment on this path
+    - CurrentDimValCode := TempDimBuf1."Dimension Value Code" (source line 474)
+      - Upstream TempDimBuf1."Dimension Value Code" has no tracked assignment on this path
+    - Unresolved incoming values: TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - 21 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT                  CheckDimValueComb(                    CurrentDimCode,CurrentDimValCode,                    TempDimBuf1."Dimension Code",TempDimBuf1."Dimension Value Code")
+- Source: Codeunit408.txt:483
+- Table field references:
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Code [Field 3, Code20]
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Value Code [Field 4, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DimComb.ISEMPTY) = True -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = False -> IF (NOT                  CheckDimValueComb(                    TempDimBuf1."Dimension Code",TempDimBuf1…) = True
+    - Unresolved incoming values: CurrentDimCode, CurrentDimValCode, TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - Incoming path 2: IF (DimComb.ISEMPTY) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = False -> IF (NOT                  CheckDimValueComb(                    TempDimBuf1."Dimension Code",TempDimBuf1…) = True
+    - Unresolved incoming values: CurrentDimCode, CurrentDimValCode, TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - Incoming path 3: IF (NOT TempDimCombInitialized) = False -> IF (TempDimCombEmpty) = True -> IF (NOT TempDimBuf1.FINDSET) = True -> IF (DimFilter = '') = True -> IF (NOT FilterTooLong) = False -> IF (NOT                  CheckDimValueComb(                    TempDimBuf1."Dimension Code",TempDimBuf1…) = True
+    - Unresolved incoming values: CurrentDimCode, CurrentDimValCode, TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - 45 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempDimBuf1.FINDSET
+- Source: Codeunit408.txt:498
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT TempDimCombInitialized) = True -> CASE 
+    - Unresolved incoming values: TempDimBuf1.FINDSET
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: TempDimBuf1.FINDSET
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: TempDimBuf1.FINDSET
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT                    CheckDimValueComb(                      TempDimBuf1."Dimension Code",TempDimBuf1."Dimension Value Code",                      CurrentDimCode,CurrentDimValCode)
+- Source: Codeunit408.txt:509
+- Table field references:
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Code [Field 3, Code20]
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Value Code [Field 4, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE 
+    - Unresolved incoming values: TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code", CurrentDimCode, CurrentDimValCode
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code", CurrentDimCode, CurrentDimValCode
+  - Incoming path 3: CASE  -> IF (TempDimBuf1.FINDSET) = True -> CASE 
+    - Unresolved incoming values: TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code", CurrentDimCode, CurrentDimValCode
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimComb.GET(CurrentDimCode,TempDimBuf1."Dimension Code")
+- Source: Codeunit408.txt:517
+- Table field references:
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Code [Field 3, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (NOT                    CheckDimValueComb(                      TempDimBuf1."Dimension Code",TempDim…) = True -> CASE 
+    - Unresolved incoming values: CurrentDimCode, TempDimBuf1."Dimension Code"
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: CurrentDimCode, TempDimBuf1."Dimension Code"
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: CurrentDimCode, TempDimBuf1."Dimension Code"
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimComb."Combination Restriction" = DimComb."Combination Restriction"::Blocked
+- Source: Codeunit408.txt:518
+- Table field references:
+  - DimComb -> Table 350 (Dimension Combination).Combination Restriction [Field 3, Option]
+- Option member: Combination Restriction::Blocked - resolved; allowed values: Limited, Blocked
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF (NOT                    CheckDimValueComb(                      TempDimBuf1."Dimension Code",TempDim…) = True -> CASE  -> IF (DimComb.GET(CurrentDimCode,TempDimBuf1."Dimension Code")) = True
+    - Unresolved incoming values: DimComb."Combination Restriction"
+  - Incoming path 2: CASE  -> IF (DimComb.GET(CurrentDimCode,TempDimBuf1."Dimension Code")) = True
+    - Unresolved incoming values: DimComb."Combination Restriction"
+  - Incoming path 3: CASE  -> IF (DimComb.GET(CurrentDimCode,TempDimBuf1."Dimension Code")) = True
+    - Unresolved incoming values: DimComb."Combination Restriction"
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT                    CheckDimValueComb(                      CurrentDimCode,CurrentDimValCode,TempDimBuf1."Dimension Code",                      TempDimBuf1."Dimension Value Code")
+- Source: Codeunit408.txt:525
+- Table field references:
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Code [Field 3, Code20]
+  - TempDimBuf1 -> Table 360 (Dimension Buffer).Dimension Value Code [Field 4, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE 
+    - Unresolved incoming values: CurrentDimCode, CurrentDimValCode, TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - Incoming path 2: CASE 
+    - Unresolved incoming values: CurrentDimCode, CurrentDimValCode, TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - Incoming path 3: CASE  -> IF (DimComb.GET(CurrentDimCode,TempDimBuf1."Dimension Code")) = True -> IF (DimComb."Combination Restriction" = DimComb."Combination Restriction"::Blocked) = True -> CASE 
+    - Unresolved incoming values: CurrentDimCode, CurrentDimValCode, TempDimBuf1."Dimension Code", TempDimBuf1."Dimension Value Code"
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5700.GetPurchasesFilter2
+
+IF condition: NOT HasGotPurchUserSetup
+- Source: Codeunit5700.txt:68
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotPurchUserSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
+- Source: Codeunit5700.txt:72
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotPurchUserSetup) = True
+    - Unresolved incoming values: UserCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup."Purchase Resp. Ctr. Filter" <> ''
+- Source: Codeunit5700.txt:73
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Purchase Resp. Ctr. Filter [Field 5701, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotPurchUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
+    - Unresolved incoming values: UserSetup."Purchase Resp. Ctr. Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5700.GetSalesFilter2
+
+IF condition: NOT HasGotSalesUserSetup
+- Source: Codeunit5700.txt:54
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotSalesUserSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
+- Source: Codeunit5700.txt:58
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True
+    - Unresolved incoming values: UserCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup."Sales Resp. Ctr. Filter" <> ''
+- Source: Codeunit5700.txt:59
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Sales Resp. Ctr. Filter [Field 5700, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
+    - Unresolved incoming values: UserSetup."Sales Resp. Ctr. Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5700.GetServiceFilter2
+
+IF condition: NOT HasGotServUserSetup
+- Source: Codeunit5700.txt:82
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotServUserSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
+- Source: Codeunit5700.txt:86
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotServUserSetup) = True
+    - Unresolved incoming values: UserCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup."Service Resp. Ctr. Filter" <> ''
+- Source: Codeunit5700.txt:87
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Service Resp. Ctr. Filter [Field 5900, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotServUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
+    - Unresolved incoming values: UserSetup."Service Resp. Ctr. Filter"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 330.ExchangeAmtLCYToFCY
+
+IF condition: CurrencyCode = ''
+- Source: Table330.txt:136
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: CurrencyCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Relational Currency Code" = ''
+- Source: Table330.txt:141
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrencyCode = '') = True
+  - Incoming path 2: IF (CurrencyCode = '') = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Fix Exchange Rate Amount" = "Fix Exchange Rate Amount"::Both
+- Source: Table330.txt:142
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (CurrencyCode = '') = True -> IF ("Relational Currency Code" = '') = True
+  - Incoming path 2: IF (CurrencyCode = '') = False -> IF ("Relational Currency Code" = '') = True
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: FixExchangeRateAmt
+- Source: Table330.txt:154
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: "Fix Exchange Rate Amount"
+- Source: Table330.txt:164
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 377.TranslateObject
+
+IF condition: Object.GET(ObjectType,ObjectID)
+- Source: Table377.txt:55
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: ObjectType, ObjectID
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 5902.GetNextLineNo
+
+IF condition: ServiceLine.FIND('+')
+- Source: Table5902.txt:4247
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineSource."Line No.")
+- Source: Table5902.txt:4248
+- Table field references:
+  - ServiceLineSource -> Table 5902 (Service Line).Document Type [Field 1, Option]
+  - ServiceLineSource -> Table 5902 (Service Line).Document No. [Field 3, Code20]
+  - ServiceLineSource -> Table 5902 (Service Line).Line No. [Field 4, Integer]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ServiceLine.FIND('+')) = True
+    - Unresolved incoming values: ServiceLineSource."Document Type", ServiceLineSource."Document No.", ServiceLineSource."Line No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: BelowxRec
+- Source: Table5902.txt:4251
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = False
+    - Unresolved incoming values: BelowxRec
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ServiceLine.NEXT(-1) = 0
+- Source: Table5902.txt:4255
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = False -> IF (BelowxRec) = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NextLineNo = 0
+- Source: Table5902.txt:4267
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = True
+    - NextLineNo := ServiceLine."Line No." + LineStep (source line 4249)
+      - Upstream ServiceLine."Line No." has no tracked assignment on this path
+      - Depends on LineStep assigned 10000 at line 4243
+  - Incoming path 2: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = False -> IF (BelowxRec) = True
+    - NextLineNo := ServiceLine."Line No." + LineStep (source line 4253)
+      - Upstream ServiceLine."Line No." has no tracked assignment on this path
+      - Depends on LineStep assigned 10000 at line 4243
+  - Incoming path 3: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = False -> IF (BelowxRec) = False -> IF (ServiceLine.NEXT(-1) = 0) = True
+    - NextLineNo := 0 (source line 4242)
+  - 2 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ServiceLine.GET("Document Type","Document No.",NextLineNo)
+- Source: Table5902.txt:4270
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = True -> IF (NextLineNo = 0) = True
+    - NextLineNo := ROUND((LowLineNo + HighLineNo) / 2,1,'<') (source line 4268)
+      - Upstream LowLineNo has no tracked assignment on this path
+      - Upstream HighLineNo has no tracked assignment on this path
+  - Incoming path 2: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = False -> IF (BelowxRec) = True -> IF (NextLineNo = 0) = True
+    - NextLineNo := ROUND((LowLineNo + HighLineNo) / 2,1,'<') (source line 4268)
+      - Upstream LowLineNo has no tracked assignment on this path
+      - Upstream HighLineNo has no tracked assignment on this path
+  - Incoming path 3: IF (ServiceLine.FIND('+')) = True -> IF (NOT ServiceLine.GET(ServiceLineSource."Document Type",ServiceLineSource."Document No.",ServiceLineS…) = False -> IF (BelowxRec) = False -> IF (ServiceLine.NEXT(-1) = 0) = True -> IF (NextLineNo = 0) = True
+    - NextLineNo := ROUND((LowLineNo + HighLineNo) / 2,1,'<') (source line 4268)
+      - Upstream LowLineNo has no tracked assignment on this path
+      - Upstream HighLineNo has no tracked assignment on this path
+  - 7 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.SetNoSeriesLineFilter
+
+IF condition: StartDate = 0D
+- Source: Codeunit396.txt:341
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: StartDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine.FINDLAST
+- Source: Codeunit396.txt:347
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StartDate = 0D) = True
+    - Unresolved incoming values: NoSeriesLine.FINDLAST
+  - Incoming path 2: IF (StartDate = 0D) = False
+    - Unresolved incoming values: NoSeriesLine.FINDLAST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.CheckDim
+
+IF condition: Dim.GET(DimCode)
+- Source: Codeunit408.txt:1070
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Dim.Blocked
+- Source: Codeunit408.txt:1071
+- Table field references:
+  - Dim -> Table 348 (Dimension).Blocked [Field 6, Boolean]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (Dim.GET(DimCode)) = True
+    - Unresolved incoming values: Dim.Blocked
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.CheckDimValue
+
+IF condition: (DimCode <> '') AND (DimValCode <> '')
+- Source: Codeunit408.txt:1088
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DimCode, DimValCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimVal.GET(DimCode,DimValCode)
+- Source: Codeunit408.txt:1089
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((DimCode <> '') AND (DimValCode <> '')) = True
+    - Unresolved incoming values: DimCode, DimValCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DimVal.Blocked
+- Source: Codeunit408.txt:1090
+- Table field references:
+  - DimVal -> Table 349 (Dimension Value).Blocked [Field 6, Boolean]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF ((DimCode <> '') AND (DimValCode <> '')) = True -> IF (DimVal.GET(DimCode,DimValCode)) = True
+    - Unresolved incoming values: DimVal.Blocked
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT (DimVal."Dimension Value Type" IN                   [DimVal."Dimension Value Type"::Standard,                    DimVal."Dimension Value Type"::"Begin-Total"])
+- Source: Codeunit408.txt:1096
+- Table field references:
+  - DimVal -> Table 349 (Dimension Value).Dimension Value Type [Field 4, Option]
+- Option member: Dimension Value Type::Standard - resolved; allowed values: Standard, Heading, Total, Begin-Total, End-Total
+- Option member: Dimension Value Type::Begin-Total - resolved; allowed values: Standard, Heading, Total, Begin-Total, End-Total
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ((DimCode <> '') AND (DimValCode <> '')) = True -> IF (DimVal.GET(DimCode,DimValCode)) = True -> IF (DimVal.Blocked) = True
+    - Unresolved incoming values: DimVal."Dimension Value Type"
+  - Incoming path 2: IF ((DimCode <> '') AND (DimValCode <> '')) = True -> IF (DimVal.GET(DimCode,DimValCode)) = True -> IF (DimVal.Blocked) = False
+    - Unresolved incoming values: DimVal."Dimension Value Type"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 408.CheckDimValueComb
+
+IF condition: DimValComb.GET(Dim1,Dim1Value,Dim2,Dim2Value)
+- Source: Codeunit408.txt:540
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: Dim1, Dim1Value, Dim2, Dim2Value
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -4516,267 +6272,372 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
-| Table 14 — Location | READ | 1 | 0 |
-| Table 15 — G/L Account | READ | 12 | 0 |
-| Table 167 — Job | READ | 2 | 0 |
+| Table 1003 — Job Planning Line | READ | 9 | 0 |
+| Table 14 — Location | READ | 4 | 0 |
+| Table 15 — G/L Account | READ | 14 | 0 |
+| Table 156 — Resource | READ | 4 | 0 |
+| Table 167 — Job | READ | 3 | 0 |
 | Table 172 — Standard Customer Sales Code | READ | 1 | 0 |
-| Table 18 — Customer | READ | 52 | 1 |
+| Table 18 — Customer | READ | 53 | 1 |
+| Table 200 — Work Type | READ | 1 | 0 |
 | Table 2000000068 — Record Link | READ | 3 | 0 |
+| Table 204 — Unit of Measure | READ | 2 | 0 |
+| Table 205 — Resource Unit of Measure | READ | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | READ | 34 | 0 |
 | Table 222 — Ship-to Address | READ | 3 | 0 |
 | Table 225 — Post Code | READ | 3 | 1 |
-| Table 242 — Source Code Setup | READ | 2 | 0 |
+| Table 242 — Source Code Setup | READ | 3 | 0 |
 | Table 25 — Vendor Ledger Entry | READ | 3 | 0 |
-| Table 27 — Item | READ | 1 | 0 |
+| Table 27 — Item | READ | 5 | 0 |
 | Table 270 — Bank Account | READ | 1 | 0 |
 | Table 287 — Customer Bank Account | READ | 4 | 0 |
 | Table 289 — Payment Method | READ | 2 | 0 |
+| Table 290 — VAT Amount Line | READ | 3 | 0 |
 | Table 3 — Payment Terms | READ | 2 | 0 |
+| Table 30 — Item Translation | READ | 1 | 0 |
 | Table 308 — No. Series | READ | 14 | 1 |
 | Table 309 — No. Series Line | READ | 12 | 1 |
 | Table 310 — No. Series Relationship | READ | 8 | 0 |
-| Table 311 — Sales & Receivables Setup | READ | 4 | 1 |
+| Table 311 — Sales & Receivables Setup | READ | 5 | 1 |
 | Table 312 — Purchases & Payables Setup | READ | 1 | 1 |
-| Table 313 — Inventory Setup | READ | 1 | 1 |
-| Table 32 — Item Ledger Entry | READ | 2 | 0 |
-| Table 330 — Currency Exchange Rate | READ | 1 | 0 |
+| Table 313 — Inventory Setup | READ | 2 | 1 |
+| Table 32 — Item Ledger Entry | READ | 12 | 0 |
+| Table 325 — VAT Posting Setup | READ | 1 | 0 |
+| Table 330 — Currency Exchange Rate | READ | 4 | 0 |
 | Table 337 — Reservation Entry | READ | 17 | 0 |
 | Table 349 — Dimension Value | READ | 4 | 1 |
+| Table 351 — Dimension Value Combination | READ | 1 | 0 |
+| Table 352 — Default Dimension | READ | 25 | 0 |
 | Table 36 — Sales Header | READ | 3 | 0 |
 | Table 37 — Sales Line | READ | 15 | 1 |
-| Table 4 — Currency | READ | 3 | 0 |
+| Table 4 — Currency | READ | 9 | 0 |
 | Table 413 — IC Partner | READ | 2 | 0 |
 | Table 459 — Sales Prepayment % | READ | 3 | 0 |
+| Table 480 — Dimension Set Entry | READ | 39 | 1 |
 | Table 50 — Accounting Period | READ | 2 | 0 |
 | Table 50022 — KPC Zone | READ | 4 | 1 |
 | Table 5050 — Contact | READ | 23 | 0 |
 | Table 5054 — Contact Business Relation | READ | 52 | 0 |
 | Table 5079 — Marketing Setup | READ | 1 | 0 |
+| Table 5401 — Item Variant | READ | 1 | 0 |
+| Table 5402 — Unit of Measure Translation | READ | 3 | 0 |
+| Table 5700 — Stockkeeping Unit | READ | 1 | 0 |
 | Table 5714 — Responsibility Center | READ | 1 | 0 |
 | Table 5717 — Item Cross Reference | READ | 3 | 0 |
+| Table 5722 — Item Category | READ | 1 | 0 |
 | Table 5765 — Warehouse Request | READ | 3 | 0 |
 | Table 5767 — Warehouse Activity Line | READ | 5 | 0 |
-| Table 5769 — Warehouse Setup | READ | 1 | 1 |
-| Table 5790 — Shipping Agent Services | READ | 2 | 0 |
+| Table 5769 — Warehouse Setup | READ | 2 | 1 |
+| Table 5790 — Shipping Agent Services | READ | 3 | 0 |
 | Table 5802 — Value Entry | READ | 4 | 0 |
-| Table 5900 — Service Header | READ | 12 | 0 |
-| Table 5901 — Service Item Line | READ | 84 | 0 |
-| Table 5902 — Service Line | READ | 103 | 0 |
+| Table 5900 — Service Header | READ | 17 | 0 |
+| Table 5901 — Service Item Line | READ | 108 | 0 |
+| Table 5902 — Service Line | READ | 158 | 0 |
+| Table 5905 — Service Cost | READ | 2 | 0 |
 | Table 5906 — Service Comment Line | READ | 18 | 0 |
-| Table 5907 — Service Ledger Entry | READ | 30 | 0 |
+| Table 5907 — Service Ledger Entry | READ | 31 | 0 |
 | Table 5910 — Service Hour | READ | 4 | 0 |
-| Table 5911 — Service Mgt. Setup | READ | 29 | 1 |
+| Table 5911 — Service Mgt. Setup | READ | 30 | 1 |
 | Table 5912 — Service Document Log | READ | 4 | 0 |
 | Table 5913 — Loaner | READ | 1 | 0 |
 | Table 5914 — Loaner Entry | READ | 7 | 0 |
+| Table 5917 — Fault Reason Code | READ | 4 | 0 |
 | Table 5927 — Repair Status | READ | 1 | 0 |
 | Table 5934 — Service Register | READ | 1 | 0 |
-| Table 5936 — Service Document Register | READ | 28 | 0 |
-| Table 5940 — Service Item | READ | 10 | 0 |
+| Table 5936 — Service Document Register | READ | 37 | 0 |
+| Table 5940 — Service Item | READ | 16 | 0 |
+| Table 5941 — Service Item Component | READ | 2 | 0 |
 | Table 5950 — Service Order Allocation | READ | 4 | 0 |
 | Table 5964 — Service Contract Line | READ | 173 | 0 |
-| Table 5965 — Service Contract Header | READ | 44 | 0 |
+| Table 5965 — Service Contract Header | READ | 47 | 0 |
+| Table 5966 — Contract Group | READ | 1 | 0 |
 | Table 5967 — Contract Change Log | READ | 2 | 0 |
 | Table 5969 — Contract Gain/Loss Entry | READ | 1 | 0 |
 | Table 5970 — Filed Service Contract Header | READ | 6 | 0 |
 | Table 5971 — Filed Contract Line | READ | 1 | 0 |
 | Table 5972 — Contract/Service Discount | READ | 4 | 0 |
 | Table 5973 — Service Contract Account Group | READ | 7 | 0 |
-| Table 5990 — Service Shipment Header | READ | 4 | 0 |
+| Table 5990 — Service Shipment Header | READ | 14 | 0 |
 | Table 5991 — Service Shipment Line | READ | 9 | 0 |
 | Table 5992 — Service Invoice Header | READ | 1 | 0 |
 | Table 5994 — Service Cr.Memo Header | READ | 1 | 0 |
-| Table 7 — Standard Text | READ | 6 | 0 |
+| Table 6502 — Item Tracking Code | READ | 1 | 0 |
+| Table 6635 — Return Reason | READ | 1 | 0 |
+| Table 7 — Standard Text | READ | 7 | 0 |
 | Table 7002 — Sales Price | READ | 2 | 0 |
 | Table 7004 — Sales Line Discount | READ | 2 | 0 |
 | Table 7030 — Campaign Target Group | READ | 4 | 0 |
 | Table 7301 — Warehouse Employee | READ | 6 | 1 |
+| Table 7303 — Bin Type | READ | 1 | 0 |
 | Table 7321 — Warehouse Shipment Line | READ | 5 | 0 |
+| Table 7354 — Bin | READ | 1 | 0 |
 | Table 79 — Company Information | READ | 5 | 1 |
 | Table 800 — Online Map Setup | READ | 1 | 0 |
 | Table 827 — DO Payment Credit Card | READ | 1 | 0 |
 | Table 871 — Social Listening Search Topic | READ | 1 | 0 |
 | Table 91 — User Setup | READ | 9 | 1 |
+| Table 92 — Customer Posting Group | READ | 1 | 0 |
 | Table 97 — Comment Line | READ | 9 | 0 |
-| Table 98 — General Ledger Setup | READ | 7 | 0 |
-| Table 13 — Salesperson/Purchaser | REF | 7 | 0 |
-| Table 167 — Job | REF | 2 | 0 |
-| Table 18 — Customer | REF | 12 | 0 |
-| Table 5714 — Responsibility Center | REF | 9 | 0 |
+| Table 98 — General Ledger Setup | READ | 8 | 0 |
+| Table 99000880 — Order Promising Line | READ | 4 | 0 |
+| Table 13 — Salesperson/Purchaser | REF | 8 | 0 |
+| Table 15 — G/L Account | REF | 6 | 0 |
+| Table 152 — Resource Group | REF | 1 | 0 |
+| Table 156 — Resource | REF | 5 | 0 |
+| Table 167 — Job | REF | 11 | 0 |
+| Table 18 — Customer | REF | 15 | 0 |
+| Table 23 — Vendor | REF | 2 | 0 |
+| Table 27 — Item | REF | 5 | 0 |
+| Table 270 — Bank Account | REF | 2 | 0 |
+| Table 360 — Dimension Buffer | REF | 2 | 0 |
+| Table 413 — IC Partner | REF | 2 | 0 |
+| Table 5071 — Campaign | REF | 1 | 0 |
+| Table 5105 — Customer Template | REF | 1 | 0 |
+| Table 5200 — Employee | REF | 1 | 0 |
+| Table 5600 — Fixed Asset | REF | 3 | 0 |
+| Table 5628 — Insurance | REF | 1 | 0 |
+| Table 5714 — Responsibility Center | REF | 13 | 0 |
+| Table 5723 — Product Group | REF | 1 | 1 |
+| Table 5800 — Item Charge | REF | 2 | 0 |
 | Table 5900 — Service Header | REF | 2 | 0 |
-| Table 5902 — Service Line | REF | 6 | 0 |
-| Table 5903 — Service Order Type | REF | 6 | 0 |
-| Table 5965 — Service Contract Header | REF | 7 | 0 |
-| Table 5968 — Service Contract Template | REF | 2 | 0 |
+| Table 5902 — Service Line | REF | 12 | 0 |
+| Table 5903 — Service Order Type | REF | 7 | 0 |
+| Table 5904 — Service Item Group | REF | 1 | 0 |
+| Table 5905 — Service Cost | REF | 1 | 0 |
+| Table 5940 — Service Item | REF | 1 | 0 |
+| Table 5965 — Service Contract Header | REF | 8 | 0 |
+| Table 5968 — Service Contract Template | REF | 3 | 0 |
+| Table 849 — Cash Flow Manual Revenue | REF | 1 | 0 |
+| Table 850 — Cash Flow Manual Expense | REF | 1 | 0 |
+| Table 99000754 — Work Center | REF | 1 | 0 |
 | Table 10 — Shipment Method | RELATION | 2 | 0 |
-| Table 14 — Location | RELATION | 3 | 0 |
-| Table 15 — G/L Account | RELATION | 11 | 0 |
+| Table 1001 — Job Task | RELATION | 1 | 0 |
+| Table 14 — Location | RELATION | 10 | 0 |
+| Table 15 — G/L Account | RELATION | 12 | 0 |
 | Table 152 — Resource Group | RELATION | 1 | 0 |
-| Table 156 — Resource | RELATION | 1 | 0 |
-| Table 167 — Job | RELATION | 2 | 1 |
-| Table 18 — Customer | RELATION | 25 | 0 |
+| Table 156 — Resource | RELATION | 5 | 0 |
+| Table 167 — Job | RELATION | 5 | 1 |
+| Table 18 — Customer | RELATION | 31 | 0 |
+| Table 200 — Work Type | RELATION | 1 | 0 |
 | Table 2000000120 — User | RELATION | 3 | 0 |
-| Table 204 — Unit of Measure | RELATION | 1 | 0 |
-| Table 222 — Ship-to Address | RELATION | 5 | 0 |
+| Table 204 — Unit of Measure | RELATION | 2 | 0 |
+| Table 205 — Resource Unit of Measure | RELATION | 1 | 0 |
+| Table 222 — Ship-to Address | RELATION | 6 | 0 |
 | Table 225 — Post Code | RELATION | 23 | 0 |
 | Table 23 — Vendor | RELATION | 1 | 0 |
 | Table 231 — Reason Code | RELATION | 3 | 0 |
-| Table 250 — Gen. Business Posting Group | RELATION | 2 | 0 |
-| Table 258 — Transaction Type | RELATION | 1 | 0 |
-| Table 259 — Transport Method | RELATION | 1 | 0 |
-| Table 27 — Item | RELATION | 6 | 0 |
+| Table 250 — Gen. Business Posting Group | RELATION | 3 | 0 |
+| Table 251 — Gen. Product Posting Group | RELATION | 1 | 0 |
+| Table 258 — Transaction Type | RELATION | 2 | 0 |
+| Table 259 — Transport Method | RELATION | 2 | 0 |
+| Table 27 — Item | RELATION | 23 | 0 |
 | Table 270 — Bank Account | RELATION | 1 | 0 |
-| Table 282 — Entry/Exit Point | RELATION | 1 | 0 |
-| Table 284 — Area | RELATION | 1 | 0 |
-| Table 285 — Transaction Specification | RELATION | 1 | 0 |
+| Table 282 — Entry/Exit Point | RELATION | 2 | 0 |
+| Table 284 — Area | RELATION | 4 | 0 |
+| Table 285 — Transaction Specification | RELATION | 2 | 0 |
 | Table 286 — Territory | RELATION | 1 | 0 |
 | Table 287 — Customer Bank Account | RELATION | 1 | 0 |
 | Table 289 — Payment Method | RELATION | 2 | 0 |
-| Table 291 — Shipping Agent | RELATION | 2 | 0 |
+| Table 291 — Shipping Agent | RELATION | 3 | 0 |
 | Table 292 — Reminder Terms | RELATION | 1 | 0 |
 | Table 3 — Payment Terms | RELATION | 4 | 0 |
 | Table 308 — No. Series | RELATION | 5 | 0 |
-| Table 318 — Tax Area | RELATION | 2 | 0 |
-| Table 323 — VAT Business Posting Group | RELATION | 2 | 0 |
-| Table 340 — Customer Discount Group | RELATION | 2 | 0 |
-| Table 348 — Dimension | RELATION | 10 | 0 |
-| Table 349 — Dimension Value | RELATION | 10 | 0 |
-| Table 4 — Currency | RELATION | 6 | 0 |
+| Table 318 — Tax Area | RELATION | 3 | 0 |
+| Table 321 — Tax Group | RELATION | 1 | 0 |
+| Table 323 — VAT Business Posting Group | RELATION | 3 | 0 |
+| Table 324 — VAT Product Posting Group | RELATION | 1 | 0 |
+| Table 340 — Customer Discount Group | RELATION | 3 | 0 |
+| Table 348 — Dimension | RELATION | 12 | 0 |
+| Table 349 — Dimension Value | RELATION | 12 | 0 |
+| Table 4 — Currency | RELATION | 7 | 0 |
 | Table 413 — IC Partner | RELATION | 1 | 0 |
-| Table 480 — Dimension Set Entry | RELATION | 2 | 0 |
+| Table 480 — Dimension Set Entry | RELATION | 3 | 0 |
 | Table 5 — Finance Charge Terms | RELATION | 1 | 0 |
 | Table 5050 — Contact | RELATION | 3 | 0 |
-| Table 5401 — Item Variant | RELATION | 1 | 0 |
-| Table 5404 — Item Unit of Measure | RELATION | 1 | 0 |
-| Table 5714 — Responsibility Center | RELATION | 4 | 0 |
-| Table 5790 — Shipping Agent Services | RELATION | 2 | 0 |
+| Table 5401 — Item Variant | RELATION | 2 | 0 |
+| Table 5404 — Item Unit of Measure | RELATION | 2 | 0 |
+| Table 560 — VAT Clause | RELATION | 1 | 0 |
+| Table 5714 — Responsibility Center | RELATION | 5 | 0 |
+| Table 5722 — Item Category | RELATION | 1 | 0 |
+| Table 5723 — Product Group | RELATION | 1 | 0 |
+| Table 5790 — Shipping Agent Services | RELATION | 3 | 0 |
+| Table 5900 — Service Header | RELATION | 1 | 0 |
+| Table 5901 — Service Item Line | RELATION | 1 | 0 |
+| Table 5902 — Service Line | RELATION | 1 | 0 |
 | Table 5903 — Service Order Type | RELATION | 2 | 0 |
 | Table 5904 — Service Item Group | RELATION | 1 | 0 |
-| Table 5940 — Service Item | RELATION | 1 | 0 |
+| Table 5905 — Service Cost | RELATION | 1 | 0 |
+| Table 5915 — Fault Area | RELATION | 1 | 0 |
+| Table 5916 — Symptom Code | RELATION | 1 | 0 |
+| Table 5917 — Fault Reason Code | RELATION | 1 | 0 |
+| Table 5918 — Fault Code | RELATION | 1 | 0 |
+| Table 5919 — Resolution Code | RELATION | 1 | 0 |
+| Table 5940 — Service Item | RELATION | 3 | 0 |
 | Table 5957 — Service Zone | RELATION | 4 | 0 |
-| Table 5965 — Service Contract Header | RELATION | 6 | 0 |
+| Table 5965 — Service Contract Header | RELATION | 7 | 0 |
 | Table 5966 — Contract Group | RELATION | 2 | 0 |
 | Table 5973 — Service Contract Account Group | RELATION | 1 | 0 |
 | Table 5990 — Service Shipment Header | RELATION | 1 | 0 |
 | Table 5992 — Service Invoice Header | RELATION | 1 | 0 |
-| Table 6 — Customer Price Group | RELATION | 2 | 0 |
-| Table 7 — Standard Text | RELATION | 1 | 0 |
+| Table 6 — Customer Price Group | RELATION | 3 | 0 |
+| Table 6080 — Service Price Group | RELATION | 1 | 0 |
+| Table 6082 — Service Price Adjustment Group | RELATION | 1 | 0 |
+| Table 6635 — Return Reason | RELATION | 1 | 0 |
+| Table 7 — Standard Text | RELATION | 2 | 0 |
+| Table 7302 — Bin Content | RELATION | 1 | 0 |
+| Table 7354 — Bin | RELATION | 1 | 0 |
 | Table 7600 — Base Calendar | RELATION | 1 | 0 |
 | Table 8 — Language | RELATION | 3 | 0 |
 | Table 91 — User Setup | RELATION | 1 | 0 |
 | Table 92 — Customer Posting Group | RELATION | 2 | 0 |
+| Table 94 — Inventory Posting Group | RELATION | 1 | 0 |
+| Table 950 — Time Sheet Header | RELATION | 1 | 0 |
+| Table 951 — Time Sheet Line | RELATION | 1 | 0 |
+| Table 952 — Time Sheet Detail | RELATION | 1 | 0 |
 | Table 5965 — Service Contract Header | SOURCE | 2 | 0 |
+| Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | VAR | 1 | 0 |
-| Table 14 — Location | VAR | 1 | 0 |
-| Table 15 — G/L Account | VAR | 4 | 0 |
-| Table 167 — Job | VAR | 1 | 0 |
+| Table 14 — Location | VAR | 6 | 0 |
+| Table 15 — G/L Account | VAR | 5 | 0 |
+| Table 156 — Resource | VAR | 3 | 0 |
+| Table 167 — Job | VAR | 2 | 0 |
 | Table 172 — Standard Customer Sales Code | VAR | 1 | 0 |
-| Table 18 — Customer | VAR | 24 | 0 |
+| Table 18 — Customer | VAR | 25 | 0 |
+| Table 200 — Work Type | VAR | 1 | 0 |
 | Table 2000000068 — Record Link | VAR | 2 | 0 |
+| Table 202 — Resource Cost | VAR | 1 | 0 |
+| Table 204 — Unit of Measure | VAR | 1 | 0 |
+| Table 205 — Resource Unit of Measure | VAR | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | VAR | 5 | 0 |
 | Table 222 — Ship-to Address | VAR | 2 | 0 |
 | Table 225 — Post Code | VAR | 2 | 0 |
-| Table 242 — Source Code Setup | VAR | 2 | 0 |
+| Table 242 — Source Code Setup | VAR | 3 | 0 |
 | Table 25 — Vendor Ledger Entry | VAR | 1 | 0 |
-| Table 250 — Gen. Business Posting Group | VAR | 2 | 0 |
-| Table 27 — Item | VAR | 1 | 0 |
+| Table 250 — Gen. Business Posting Group | VAR | 3 | 0 |
+| Table 251 — Gen. Product Posting Group | VAR | 1 | 0 |
+| Table 27 — Item | VAR | 6 | 0 |
 | Table 270 — Bank Account | VAR | 1 | 0 |
 | Table 287 — Customer Bank Account | VAR | 2 | 0 |
 | Table 289 — Payment Method | VAR | 2 | 0 |
+| Table 290 — VAT Amount Line | VAR | 3 | 0 |
 | Table 3 — Payment Terms | VAR | 1 | 0 |
+| Table 30 — Item Translation | VAR | 1 | 0 |
 | Table 308 — No. Series | VAR | 2 | 0 |
 | Table 309 — No. Series Line | VAR | 6 | 0 |
 | Table 310 — No. Series Relationship | VAR | 1 | 0 |
-| Table 311 — Sales & Receivables Setup | VAR | 2 | 1 |
+| Table 311 — Sales & Receivables Setup | VAR | 3 | 1 |
 | Table 312 — Purchases & Payables Setup | VAR | 1 | 1 |
-| Table 313 — Inventory Setup | VAR | 1 | 1 |
-| Table 32 — Item Ledger Entry | VAR | 1 | 0 |
-| Table 330 — Currency Exchange Rate | VAR | 5 | 0 |
-| Table 337 — Reservation Entry | VAR | 2 | 0 |
+| Table 313 — Inventory Setup | VAR | 2 | 1 |
+| Table 32 — Item Ledger Entry | VAR | 7 | 0 |
+| Table 325 — VAT Posting Setup | VAR | 1 | 0 |
+| Table 330 — Currency Exchange Rate | VAR | 7 | 0 |
+| Table 337 — Reservation Entry | VAR | 3 | 0 |
 | Table 349 — Dimension Value | VAR | 1 | 1 |
+| Table 351 — Dimension Value Combination | VAR | 1 | 0 |
+| Table 352 — Default Dimension | VAR | 1 | 0 |
 | Table 36 — Sales Header | VAR | 3 | 0 |
 | Table 37 — Sales Line | VAR | 4 | 0 |
+| Table 377 — Object Translation | VAR | 1 | 0 |
 | Table 381 — VAT Registration No. Format | VAR | 1 | 0 |
 | Table 383 — Detailed CV Ledg. Entry Buffer | VAR | 1 | 0 |
-| Table 4 — Currency | VAR | 9 | 0 |
+| Table 4 — Currency | VAR | 15 | 0 |
 | Table 413 — IC Partner | VAR | 1 | 0 |
 | Table 459 — Sales Prepayment % | VAR | 1 | 0 |
+| Table 480 — Dimension Set Entry | VAR | 3 | 0 |
 | Table 50 — Accounting Period | VAR | 2 | 0 |
 | Table 50022 — KPC Zone | VAR | 1 | 1 |
 | Table 5050 — Contact | VAR | 12 | 0 |
 | Table 5054 — Contact Business Relation | VAR | 13 | 0 |
 | Table 5079 — Marketing Setup | VAR | 1 | 0 |
+| Table 5401 — Item Variant | VAR | 1 | 0 |
+| Table 5402 — Unit of Measure Translation | VAR | 1 | 0 |
+| Table 5700 — Stockkeeping Unit | VAR | 1 | 0 |
 | Table 5714 — Responsibility Center | VAR | 3 | 0 |
 | Table 5717 — Item Cross Reference | VAR | 1 | 0 |
+| Table 5718 — Nonstock Item | VAR | 1 | 0 |
+| Table 5722 — Item Category | VAR | 1 | 0 |
 | Table 5765 — Warehouse Request | VAR | 1 | 0 |
 | Table 5767 — Warehouse Activity Line | VAR | 1 | 0 |
-| Table 5769 — Warehouse Setup | VAR | 1 | 1 |
-| Table 5790 — Shipping Agent Services | VAR | 2 | 0 |
-| Table 5802 — Value Entry | VAR | 1 | 0 |
-| Table 5900 — Service Header | VAR | 20 | 0 |
-| Table 5901 — Service Item Line | VAR | 3 | 0 |
-| Table 5902 — Service Line | VAR | 9 | 0 |
+| Table 5769 — Warehouse Setup | VAR | 2 | 1 |
+| Table 5790 — Shipping Agent Services | VAR | 3 | 0 |
+| Table 5802 — Value Entry | VAR | 2 | 0 |
+| Table 5900 — Service Header | VAR | 25 | 0 |
+| Table 5901 — Service Item Line | VAR | 4 | 0 |
+| Table 5902 — Service Line | VAR | 20 | 0 |
+| Table 5905 — Service Cost | VAR | 1 | 0 |
 | Table 5906 — Service Comment Line | VAR | 5 | 0 |
-| Table 5907 — Service Ledger Entry | VAR | 14 | 0 |
+| Table 5907 — Service Ledger Entry | VAR | 15 | 0 |
 | Table 5910 — Service Hour | VAR | 2 | 0 |
-| Table 5911 — Service Mgt. Setup | VAR | 6 | 1 |
+| Table 5911 — Service Mgt. Setup | VAR | 7 | 1 |
 | Table 5912 — Service Document Log | VAR | 1 | 0 |
 | Table 5913 — Loaner | VAR | 1 | 0 |
 | Table 5914 — Loaner Entry | VAR | 1 | 0 |
+| Table 5917 — Fault Reason Code | VAR | 1 | 0 |
 | Table 5927 — Repair Status | VAR | 1 | 0 |
 | Table 5934 — Service Register | VAR | 1 | 0 |
-| Table 5936 — Service Document Register | VAR | 9 | 0 |
-| Table 5940 — Service Item | VAR | 9 | 0 |
+| Table 5936 — Service Document Register | VAR | 10 | 0 |
+| Table 5940 — Service Item | VAR | 11 | 0 |
+| Table 5941 — Service Item Component | VAR | 1 | 0 |
 | Table 5950 — Service Order Allocation | VAR | 1 | 0 |
 | Table 5964 — Service Contract Line | VAR | 29 | 0 |
-| Table 5965 — Service Contract Header | VAR | 58 | 0 |
+| Table 5965 — Service Contract Header | VAR | 60 | 0 |
+| Table 5966 — Contract Group | VAR | 1 | 0 |
 | Table 5967 — Contract Change Log | VAR | 4 | 0 |
 | Table 5969 — Contract Gain/Loss Entry | VAR | 3 | 0 |
 | Table 5970 — Filed Service Contract Header | VAR | 3 | 0 |
 | Table 5971 — Filed Contract Line | VAR | 1 | 0 |
-| Table 5972 — Contract/Service Discount | VAR | 2 | 0 |
+| Table 5972 — Contract/Service Discount | VAR | 3 | 0 |
 | Table 5973 — Service Contract Account Group | VAR | 3 | 0 |
-| Table 5990 — Service Shipment Header | VAR | 2 | 0 |
+| Table 5990 — Service Shipment Header | VAR | 3 | 0 |
 | Table 5991 — Service Shipment Line | VAR | 1 | 0 |
 | Table 5992 — Service Invoice Header | VAR | 1 | 0 |
 | Table 5994 — Service Cr.Memo Header | VAR | 1 | 0 |
-| Table 7 — Standard Text | VAR | 5 | 0 |
+| Table 6502 — Item Tracking Code | VAR | 1 | 0 |
+| Table 6635 — Return Reason | VAR | 1 | 0 |
+| Table 7 — Standard Text | VAR | 6 | 0 |
 | Table 7002 — Sales Price | VAR | 1 | 0 |
 | Table 7004 — Sales Line Discount | VAR | 1 | 0 |
 | Table 7030 — Campaign Target Group | VAR | 1 | 0 |
 | Table 7301 — Warehouse Employee | VAR | 2 | 1 |
+| Table 7303 — Bin Type | VAR | 1 | 0 |
 | Table 7321 — Warehouse Shipment Line | VAR | 1 | 0 |
+| Table 7354 — Bin | VAR | 1 | 0 |
 | Table 79 — Company Information | VAR | 2 | 0 |
 | Table 800 — Online Map Setup | VAR | 1 | 0 |
 | Table 81 — Gen. Journal Line | VAR | 1 | 0 |
 | Table 827 — DO Payment Credit Card | VAR | 1 | 0 |
 | Table 871 — Social Listening Search Topic | VAR | 1 | 0 |
 | Table 91 — User Setup | VAR | 4 | 1 |
+| Table 92 — Customer Posting Group | VAR | 1 | 0 |
 | Table 97 — Comment Line | VAR | 2 | 0 |
-| Table 98 — General Ledger Setup | VAR | 4 | 0 |
+| Table 98 — General Ledger Setup | VAR | 5 | 0 |
+| Table 99000880 — Order Promising Line | VAR | 1 | 0 |
 | Table 172 — Standard Customer Sales Code | WRITE | 1 | 0 |
 | Table 18 — Customer | WRITE | 5 | 1 |
 | Table 2000000068 — Record Link | WRITE | 1 | 0 |
 | Table 222 — Ship-to Address | WRITE | 1 | 0 |
 | Table 287 — Customer Bank Account | WRITE | 1 | 0 |
+| Table 290 — VAT Amount Line | WRITE | 6 | 0 |
 | Table 309 — No. Series Line | WRITE | 3 | 1 |
 | Table 330 — Currency Exchange Rate | WRITE | 1 | 0 |
 | Table 337 — Reservation Entry | WRITE | 3 | 0 |
+| Table 352 — Default Dimension | WRITE | 4 | 0 |
 | Table 36 — Sales Header | WRITE | 3 | 0 |
 | Table 413 — IC Partner | WRITE | 2 | 0 |
 | Table 459 — Sales Prepayment % | WRITE | 1 | 0 |
+| Table 480 — Dimension Set Entry | WRITE | 3 | 0 |
 | Table 5717 — Item Cross Reference | WRITE | 1 | 0 |
 | Table 5765 — Warehouse Request | WRITE | 1 | 0 |
 | Table 5900 — Service Header | WRITE | 4 | 0 |
 | Table 5901 — Service Item Line | WRITE | 9 | 0 |
-| Table 5902 — Service Line | WRITE | 32 | 0 |
+| Table 5902 — Service Line | WRITE | 36 | 0 |
 | Table 5906 — Service Comment Line | WRITE | 5 | 1 |
-| Table 5907 — Service Ledger Entry | WRITE | 6 | 0 |
+| Table 5907 — Service Ledger Entry | WRITE | 7 | 0 |
 | Table 5910 — Service Hour | WRITE | 2 | 0 |
 | Table 5912 — Service Document Log | WRITE | 2 | 0 |
 | Table 5914 — Loaner Entry | WRITE | 1 | 0 |
 | Table 5934 — Service Register | WRITE | 1 | 0 |
-| Table 5936 — Service Document Register | WRITE | 6 | 0 |
+| Table 5936 — Service Document Register | WRITE | 8 | 0 |
 | Table 5940 — Service Item | WRITE | 4 | 0 |
 | Table 5950 — Service Order Allocation | WRITE | 1 | 0 |
 | Table 5964 — Service Contract Line | WRITE | 10 | 0 |
@@ -4799,10 +6660,21 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 396.GetNextNo | CHANGED | Codeunit 396.GetNextNo3 | MODIFIED_STANDARD |
+| Codeunit 396.InitSeries | MODIFIED_STANDARD | Codeunit 396.FilterSeries | CHANGED |
+| Codeunit 396.InitSeries | MODIFIED_STANDARD | Codeunit 396.GetNextNo | CHANGED |
+| Codeunit 408.CheckDimValuePosting | CHANGED | Codeunit 408.CheckBlockedDimAndValues | MODIFIED_STANDARD |
+| Codeunit 408.CheckDimValuePosting | CHANGED | Table 377.TranslateObject | STANDARD_UNCHANGED |
+| Codeunit 5940.AmountToFCY | STANDARD_UNCHANGED | Table 330.ExchangeAmtLCYToFCY | MODIFIED_STANDARD |
+| Codeunit 5940.CheckDimComb | STANDARD_UNCHANGED | Codeunit 408.CheckDimIDComb | MODIFIED_STANDARD |
+| Codeunit 5940.CheckDimComb | STANDARD_UNCHANGED | Codeunit 408.GetDimCombErr | MODIFIED_STANDARD |
+| Codeunit 5940.CheckDimValuePosting | STANDARD_UNCHANGED | Codeunit 408.CheckDimValuePosting | CHANGED |
+| Codeunit 5940.CheckDimValuePosting | STANDARD_UNCHANGED | Codeunit 408.GetDimValuePostingErr | MODIFIED_STANDARD |
 | Codeunit 5940.CreateServHeader | STANDARD_UNCHANGED | Codeunit 396.InitSeries | MODIFIED_STANDARD |
 | Codeunit 5940.CreateServHeader | STANDARD_UNCHANGED | Codeunit 5700.GetLocation | MODIFIED_STANDARD |
 | Codeunit 5940.CreateServHeader | STANDARD_UNCHANGED | Table 18.CheckBlockedCustOnDocs | MODIFIED_STANDARD |
 | Codeunit 5940.CreateServHeader | STANDARD_UNCHANGED | Table 330.ExchangeRate | MODIFIED_STANDARD |
+| Codeunit 5940.ServLedgEntryToServiceLine | STANDARD_UNCHANGED | Codeunit 408.TypeToTableID5 | MODIFIED_STANDARD |
 | Codeunit 5944.AddendumToContract | MODIFIED_STANDARD | Codeunit 5940.CreateDetailedServLine | STANDARD_UNCHANGED |
 | Codeunit 5944.AddendumToContract | MODIFIED_STANDARD | Codeunit 5940.CreateHeadingServLine | STANDARD_UNCHANGED |
 | Codeunit 5944.AddendumToContract | MODIFIED_STANDARD | Codeunit 5940.CreateServHeader | STANDARD_UNCHANGED |

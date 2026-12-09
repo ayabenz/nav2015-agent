@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Report 50271`
-- Maximum call depth: `2`
-- Procedures discovered: `10`
-- CALL edges: `14`
-- Procedures with condition analysis: `10`
+- Maximum call depth: `5`
+- Procedures discovered: `11`
+- CALL edges: `15`
+- Procedures with condition analysis: `11`
 - Table metadata loaded: `22`
 - Traversal truncated: `False`
 
@@ -17,17 +17,17 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 10 |
-| Call edges | 14 |
+| Procedures | 11 |
+| Call edges | 15 |
 | Tables referenced | 22 |
 | Unresolved call targets | 0 |
 | Table usage READ | 64 |
 | Table usage SOURCE | 2 |
 | Table usage VAR | 66 |
 | Table usage WRITE | 5 |
-| Source effect exit | 12 |
+| Source effect exit | 13 |
 | Source effect record_filter | 11 |
-| Source effect record_lookup | 1 |
+| Source effect record_lookup | 2 |
 
 ## 3. Procedure call paths
 
@@ -236,6 +236,31 @@
 
 ---
 
+### Codeunit 5700.GetSalesFilter2
+
+- Depth: 3
+- Call path: Report 50271.CalcNeed → Codeunit 5700.GetUserKpcStatus → Codeunit 5700.GetSalesFilter → Codeunit 5700.GetSalesFilter2
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 2
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 79 | READ | 1 |
+| Table 91 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (NOT HasGotSalesUserSetup) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:55` — `CompanyInfo.GET;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit5700.txt:63` — `EXIT(SalesUserRespCenter);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Report 50271.GetQtyItemJournal
@@ -334,6 +359,30 @@ IF condition: tKpcZone.FINDFIRST
 - Source: Codeunit5700.txt:194
 - Assignment provenance: path_specific; symbolic only, not evaluated
     - Unresolved incoming values: tKpcZone.FINDFIRST
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 5700.GetSalesFilter2
+
+IF condition: NOT HasGotSalesUserSetup
+- Source: Codeunit5700.txt:54
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: HasGotSalesUserSetup
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup.GET(UserCode) AND (UserCode <> '')
+- Source: Codeunit5700.txt:58
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True
+    - Unresolved incoming values: UserCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: UserSetup."Sales Resp. Ctr. Filter" <> ''
+- Source: Codeunit5700.txt:59
+- Table field references:
+  - UserSetup -> Table 91 (User Setup).Sales Resp. Ctr. Filter [Field 5700, Code10]
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT HasGotSalesUserSetup) = True -> IF (UserSetup.GET(UserCode) AND (UserCode <> '')) = True
+    - Unresolved incoming values: UserSetup."Sales Resp. Ctr. Filter"
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

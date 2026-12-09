@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Report 1401`
-- Maximum call depth: `2`
-- Procedures discovered: `30`
-- CALL edges: `37`
-- Procedures with condition analysis: `30`
+- Maximum call depth: `5`
+- Procedures discovered: `31`
+- CALL edges: `38`
+- Procedures with condition analysis: `31`
 - Table metadata loaded: `98`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 30 |
-| Call edges | 37 |
+| Procedures | 31 |
+| Call edges | 38 |
 | Tables referenced | 97 |
 | Unresolved call targets | 0 |
 | Table usage READ | 476 |
@@ -704,6 +704,17 @@
 
 - Depth: 2
 - Call path: Report 1401 → Codeunit 367.VoidCheck → Table 81.UpdateSource
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 365.GeneratePostCodeCity
+
+- Depth: 3
+- Call path: Report 1401 → Codeunit 365.BankAcc → Codeunit 365.FormatAddr → Codeunit 365.GeneratePostCodeCity
 - Object origin: MODIFIED_STANDARD
 - Source resolution: resolved
 - Condition analysis: analyzed
@@ -1706,6 +1717,57 @@ CASE condition: TRUE
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Codeunit 365.GeneratePostCodeCity
+
+CASE condition: Country."Address Format"
+- Source: Codeunit365.txt:143
+- Table field references:
+  - Country -> Table 9 (Country/Region).Address Format [Field 8, Option]
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:146
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"Post Code+City")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (County <> '') AND (PostCode <> '')
+- Source: Codeunit365.txt:154
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code")
+    - Unresolved incoming values: County, PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode = ''
+- Source: Codeunit365.txt:159
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code") -> IF ((County <> '') AND (PostCode <> '')) = False
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (County = '') AND (PostCode <> '')
+- Source: Codeunit365.txt:163
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+County+Post Code") -> IF ((County <> '') AND (PostCode <> '')) = False -> IF (PostCode = '') = False
+    - Unresolved incoming values: County, PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:168
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"City+Post Code")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PostCode <> ''
+- Source: Codeunit365.txt:176
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: CASE Country."Address Format" IN (Country."Address Format"::"Blank Line+Post Code+City")
+    - Unresolved incoming values: PostCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -1897,6 +1959,7 @@ No unresolved object-level CALL targets were reported.
 | Codeunit 365.Company | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 | Codeunit 365.Customer | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 | Codeunit 365.FormatAddr | CHANGED | Codeunit 365.Company | MODIFIED_STANDARD |
+| Codeunit 365.FormatAddr | CHANGED | Codeunit 365.GeneratePostCodeCity | MODIFIED_STANDARD |
 | Codeunit 365.Vendor | MODIFIED_STANDARD | Codeunit 365.FormatAddr | CHANGED |
 | Codeunit 367.VoidCheck | STANDARD_UNCHANGED | Table 81.UpdateSource | MODIFIED_STANDARD |
 | Report 1401.FormatNoText | CHANGED | Report 1401.GetAmtDecimalPosition | MODIFIED_STANDARD |

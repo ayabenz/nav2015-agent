@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Page 555`
-- Maximum call depth: `2`
-- Procedures discovered: `5`
-- CALL edges: `5`
-- Procedures with condition analysis: `5`
+- Maximum call depth: `5`
+- Procedures discovered: `7`
+- CALL edges: `8`
+- Procedures with condition analysis: `7`
 - Table metadata loaded: `26`
 - Traversal truncated: `False`
 
@@ -17,13 +17,14 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 5 |
-| Call edges | 5 |
+| Procedures | 7 |
+| Call edges | 8 |
 | Tables referenced | 26 |
 | Unresolved call targets | 0 |
 | Table usage SOURCE | 3 |
 | Table usage VAR | 29 |
-| Source effect exit | 4 |
+| Source effect exit | 6 |
+| Source effect record_lookup | 3 |
 
 ## 3. Procedure call paths
 
@@ -102,9 +103,109 @@
 
 ---
 
+### Codeunit 46.GetSelectionFilter
+
+- Depth: 3
+- Call path: Page 555 → Page 18.GetSelectionFilter → Codeunit 46.GetSelectionFilterForGLAccount → Codeunit 46.GetSelectionFilter
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:30` — `TempRecRefCount := TempRecRef.COUNT;`
+- **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:32` — `TempRecRef.FIND('-');`
+- **record_lookup** — IF (TempRecRefCount > 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:36` — `RecRef.FIND;`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:67` — `EXIT(SelectionFilter);`
+
+---
+
+### Codeunit 46.AddQuotes
+
+- Depth: 4
+- Call path: Page 555 → Page 18.GetSelectionFilter → Codeunit 46.GetSelectionFilterForGLAccount → Codeunit 46.GetSelectionFilter → Codeunit 46.AddQuotes
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit46.txt:73` — `EXIT('''' + inString + '''');`
+
+---
+
 ## 4. Condition-to-data lineage
 
-No parsed IF/CASE conditions with provenance metadata were available in this trace.
+### Codeunit 46.GetSelectionFilter
+
+IF condition: TempRecRefCount > 0
+- Source: Codeunit46.txt:31
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - TempRecRefCount := TempRecRef.COUNT (source line 30)
+      - Upstream TempRecRef.COUNT has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT TempRecRef.FIND
+- Source: Codeunit46.txt:47
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True
+    - Unresolved incoming values: TempRecRef.FIND
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempRecRefCount = 0
+- Source: Codeunit46.txt:54
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False
+    - TempRecRefCount := TempRecRefCount - 1 (source line 53)
+      - Depends on TempRecRefCount assigned TempRecRefCount - 1 at line 53
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: SelectionFilter <> ''
+- Source: Codeunit46.txt:58
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True
+    - Unresolved incoming values: SelectionFilter
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True
+    - Unresolved incoming values: SelectionFilter
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False
+    - Unresolved incoming values: SelectionFilter
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: FirstRecRef = LastRecRef
+- Source: Codeunit46.txt:60
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True
+    - Unresolved incoming values: FirstRecRef, LastRecRef
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
+      - Upstream FieldRef.VALUE has no tracked assignment on this path
+    - Unresolved incoming values: FirstRecRef
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True
+    - LastRecRef := FORMAT(FieldRef.VALUE) (source line 52)
+      - Upstream FieldRef.VALUE has no tracked assignment on this path
+    - Unresolved incoming values: FirstRecRef
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TempRecRefCount > 0
+- Source: Codeunit46.txt:64
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - Incoming path 2: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = True -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - Incoming path 3: IF (TempRecRefCount > 0) = True -> IF (NOT TempRecRef.FIND) = False -> IF (TempRecRefCount = 0) = False -> IF (SelectionFilter <> '') = True -> IF (FirstRecRef = LastRecRef) = True
+    - Unresolved incoming values: TempRecRefCount
+  - 9 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 

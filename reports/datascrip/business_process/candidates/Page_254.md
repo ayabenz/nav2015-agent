@@ -6,31 +6,32 @@
 ## 1. Analysis scope
 
 - Start: `Page 254`
-- Maximum call depth: `2`
-- Procedures discovered: `16`
-- CALL edges: `18`
-- Procedures with condition analysis: `16`
-- Table metadata loaded: `47`
+- Maximum call depth: `5`
+- Procedures discovered: `17`
+- CALL edges: `19`
+- Procedures with condition analysis: `17`
+- Table metadata loaded: `51`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 16 |
-| Call edges | 18 |
-| Tables referenced | 47 |
+| Procedures | 17 |
+| Call edges | 19 |
+| Tables referenced | 51 |
 | Unresolved call targets | 0 |
-| Table usage READ | 134 |
+| Table usage READ | 151 |
+| Table usage RELATION | 12 |
 | Table usage SOURCE | 2 |
-| Table usage VAR | 90 |
-| Table usage WRITE | 3 |
+| Table usage VAR | 95 |
+| Table usage WRITE | 6 |
 | Source effect commit | 3 |
 | Source effect exit | 5 |
 | Source effect object_run | 3 |
 | Source effect record_calculation | 4 |
 | Source effect record_filter | 15 |
-| Source effect record_lookup | 6 |
+| Source effect record_lookup | 7 |
 | Source effect record_validation | 4 |
 | Source effect record_write | 2 |
 
@@ -413,6 +414,28 @@
   - Evidence: `Page345.txt:92` — `GLAcc.GET(AccNo);`
 - **exit** — CASE (AccType) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
   - Evidence: `Page345.txt:97` — `EXIT;`
+
+---
+
+### Table 232.SetupNewBatch
+
+- Depth: 3
+- Call path: Page 254 → Codeunit 230.OpenJnl → Codeunit 230.CheckTemplateName → Table 232.SetupNewBatch
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 80 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table232.txt:141` — `GenJnlTemplate.GET("Journal Template Name");`
 
 ---
 
@@ -817,12 +840,13 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
-| Table 15 — G/L Account | READ | 8 | 0 |
+| Table 15 — G/L Account | READ | 9 | 0 |
 | Table 18 — Customer | READ | 2 | 0 |
 | Table 206 — Res. Journal Template | READ | 2 | 0 |
 | Table 207 — Res. Journal Line | READ | 2 | 0 |
 | Table 209 — Job Journal Template | READ | 2 | 0 |
 | Table 210 — Job Journal Line | READ | 2 | 0 |
+| Table 221 — Gen. Jnl. Allocation | READ | 2 | 0 |
 | Table 23 — Vendor | READ | 2 | 0 |
 | Table 232 — Gen. Journal Batch | READ | 10 | 0 |
 | Table 233 — Item Journal Batch | READ | 1 | 0 |
@@ -857,19 +881,29 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7310 — Warehouse Journal Batch | READ | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | READ | 2 | 0 |
 | Table 77 — Report Selections | READ | 3 | 0 |
-| Table 80 — Gen. Journal Template | READ | 20 | 0 |
-| Table 81 — Gen. Journal Line | READ | 19 | 1 |
+| Table 80 — Gen. Journal Template | READ | 24 | 0 |
+| Table 81 — Gen. Journal Line | READ | 29 | 1 |
 | Table 82 — Item Journal Template | READ | 2 | 0 |
 | Table 83 — Item Journal Line | READ | 2 | 0 |
 | Table 98 — General Ledger Setup | READ | 1 | 0 |
+| Table 1200 — Bank Export/Import Setup | RELATION | 1 | 0 |
+| Table 15 — G/L Account | RELATION | 1 | 0 |
+| Table 18 — Customer | RELATION | 2 | 0 |
+| Table 23 — Vendor | RELATION | 2 | 0 |
+| Table 231 — Reason Code | RELATION | 1 | 0 |
+| Table 270 — Bank Account | RELATION | 1 | 0 |
+| Table 308 — No. Series | RELATION | 2 | 0 |
+| Table 5600 — Fixed Asset | RELATION | 1 | 0 |
+| Table 80 — Gen. Journal Template | RELATION | 1 | 0 |
 | Table 269 — G/L Account Net Change | SOURCE | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 1 | 0 |
-| Table 15 — G/L Account | VAR | 2 | 0 |
+| Table 15 — G/L Account | VAR | 3 | 0 |
 | Table 18 — Customer | VAR | 1 | 0 |
 | Table 206 — Res. Journal Template | VAR | 1 | 0 |
 | Table 207 — Res. Journal Line | VAR | 2 | 0 |
 | Table 209 — Job Journal Template | VAR | 1 | 0 |
 | Table 210 — Job Journal Line | VAR | 2 | 0 |
+| Table 221 — Gen. Jnl. Allocation | VAR | 1 | 0 |
 | Table 23 — Vendor | VAR | 1 | 0 |
 | Table 232 — Gen. Journal Batch | VAR | 6 | 0 |
 | Table 233 — Item Journal Batch | VAR | 1 | 0 |
@@ -906,14 +940,16 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7310 — Warehouse Journal Batch | VAR | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | VAR | 2 | 0 |
 | Table 77 — Report Selections | VAR | 1 | 0 |
-| Table 80 — Gen. Journal Template | VAR | 4 | 0 |
-| Table 81 — Gen. Journal Line | VAR | 18 | 0 |
+| Table 80 — Gen. Journal Template | VAR | 5 | 0 |
+| Table 81 — Gen. Journal Line | VAR | 20 | 0 |
 | Table 82 — Item Journal Template | VAR | 1 | 0 |
 | Table 83 — Item Journal Line | VAR | 2 | 0 |
 | Table 98 — General Ledger Setup | VAR | 1 | 0 |
+| Table 221 — Gen. Jnl. Allocation | WRITE | 1 | 0 |
 | Table 232 — Gen. Journal Batch | WRITE | 1 | 0 |
 | Table 269 — G/L Account Net Change | WRITE | 1 | 0 |
 | Table 80 — Gen. Journal Template | WRITE | 1 | 0 |
+| Table 81 — Gen. Journal Line | WRITE | 2 | 0 |
 
 ## 6. Unresolved call targets
 
@@ -921,7 +957,11 @@ No unresolved object-level CALL targets were reported.
 
 ## 7. Custom/standard NAV boundaries
 
-No cross-origin procedure CALL transitions were found in the traced subgraph.
+| Caller | Origin | Callee | Origin |
+|---|---|---|---|
+| Codeunit 230.CheckTemplateName | MODIFIED_STANDARD | Table 232.SetupNewBatch | STANDARD_UNCHANGED |
+
+These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 
 ## 8. Evidence limitations
 

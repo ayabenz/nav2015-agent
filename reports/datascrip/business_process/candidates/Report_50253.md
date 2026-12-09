@@ -6,10 +6,10 @@
 ## 1. Analysis scope
 
 - Start: `Report 50253`
-- Maximum call depth: `2`
-- Procedures discovered: `7`
-- CALL edges: `8`
-- Procedures with condition analysis: `7`
+- Maximum call depth: `5`
+- Procedures discovered: `13`
+- CALL edges: `18`
+- Procedures with condition analysis: `13`
 - Table metadata loaded: `24`
 - Traversal truncated: `False`
 
@@ -17,8 +17,8 @@
 
 | Metric | Value |
 |---|---:|
-| Procedures | 7 |
-| Call edges | 8 |
+| Procedures | 13 |
+| Call edges | 18 |
 | Tables referenced | 20 |
 | Unresolved call targets | 0 |
 | Table usage READ | 118 |
@@ -28,7 +28,7 @@
 | Table usage VAR | 23 |
 | Table usage WRITE | 4 |
 | Source effect error | 1 |
-| Source effect exit | 2 |
+| Source effect exit | 21 |
 
 ## 3. Procedure call paths
 
@@ -121,6 +121,122 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 0
+
+---
+
+### Codeunit 41.MakeDateTimeFilter2
+
+- Depth: 3
+- Call path: Report 50253 → Codeunit 1.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter2
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 7
+
+**Source-level effects by branch**
+
+- **exit** — IF (StringPosition = 0) THEN → IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:257` — `EXIT;`
+- **exit** — IF (StringPosition = 0) THEN → IF (Date1 = 0D) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:259` — `EXIT;`
+- **exit** — IF (StringPosition = 0) THEN → IF (Time1 = 0T) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:262` — `EXIT;`
+- **exit** — IF (StringPosition = 0) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:265` — `EXIT;`
+- **exit** — IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:268` — `EXIT;`
+- **exit** — IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:270` — `EXIT;`
+- **exit** — IF ((Date1 = 0D) AND (Date2 = 0D)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:273` — `EXIT;`
+
+---
+
+### Codeunit 41.ReadCharacter
+
+- Depth: 3
+- Call path: Report 50253 → Codeunit 1.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter → Codeunit 41.ReadCharacter
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 41.ReadUntilCharacter
+
+- Depth: 3
+- Call path: Report 50253 → Codeunit 1.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter → Codeunit 41.ReadUntilCharacter
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 0
+
+---
+
+### Codeunit 41.GetSeparateDateTime
+
+- Depth: 4
+- Call path: Report 50253 → Codeunit 1.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter2 → Codeunit 41.GetSeparateDateTime
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **exit** — IF (DateText = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:71` — `EXIT(TRUE);`
+- **exit** — IF (NOT EVALUATE(Date,DateText)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:75` — `EXIT(FALSE);`
+- **exit** — IF (TimeText = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:78` — `EXIT(TRUE);`
+- **exit** — IF (EVALUATE(Time,TimeText)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:82` — `EXIT(TRUE);`
+
+---
+
+### Codeunit 41.MakeDateText
+
+- Depth: 5
+- Call path: Report 50253 → Codeunit 1.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter2 → Codeunit 41.GetSeparateDateTime → Codeunit 41.MakeDateText
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT FindText(PartOfText,DateText,Position,Length)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:96` — `EXIT(0);`
+- **exit** — CASE (PartOfText) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:103` — `EXIT(0);`
+- **exit** — IF (Position > Length) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:109` — `EXIT(0);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:111` — `EXIT(Position);`
+
+---
+
+### Codeunit 41.MakeTimeText
+
+- Depth: 5
+- Call path: Report 50253 → Codeunit 1.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter → Codeunit 41.MakeDateTimeFilter2 → Codeunit 41.GetSeparateDateTime → Codeunit 41.MakeTimeText
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 4
+
+**Source-level effects by branch**
+
+- **exit** — IF (NOT FindText(PartOfText,TimeText,Position,Length)) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:124` — `EXIT(0);`
+- **exit** — IF (PartOfText <> COPYSTR(TimeText,1,STRLEN(PartOfText))) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:126` — `EXIT(0);`
+- **exit** — IF (Position <= Length) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:130` — `EXIT(Position);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit41.txt:132` — `EXIT(0);`
 
 ---
 
@@ -373,6 +489,276 @@ IF condition: SE = ' SE'
     - SE := COPYSTR(NoText[NoTextIndex],(STRLEN(NoText[NoTextIndex])) - 2,3) (source line 1079)
       - Upstream NoText has no tracked assignment on this path
       - Upstream NoTextIndex has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.MakeDateTimeFilter2
+
+IF condition: StringPosition = 0
+- Source: Codeunit41.txt:255
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - StringPosition := STRPOS(DateTimeFilterText,'..') (source line 254)
+      - Upstream DateTimeFilterText has no tracked assignment on this path
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)
+- Source: Codeunit41.txt:256
+- Assignment provenance: path_specific; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True
+    - Unresolved incoming values: DateTimeFilterText, Date1, Time1
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Date1 = 0D
+- Source: Codeunit41.txt:258
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True
+    - Unresolved incoming values: Date1
+  - Incoming path 2: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = False
+    - Unresolved incoming values: Date1
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Time1 = 0T
+- Source: Codeunit41.txt:260
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = True
+    - Unresolved incoming values: Time1
+  - Incoming path 2: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = False -> IF (Date1 = 0D) = True
+    - Unresolved incoming values: Time1
+  - Incoming path 3: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = False
+    - Unresolved incoming values: Time1
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)
+- Source: Codeunit41.txt:267
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True
+    - DateTimeFilterText := FORMAT(CREATEDATETIME(Date1,Time1)) (source line 264)
+      - Upstream Date1 has no tracked assignment on this path
+      - Upstream Time1 has no tracked assignment on this path
+    - Unresolved incoming values: StringPosition, Date1, Time1
+  - Incoming path 2: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = False -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True
+    - DateTimeFilterText := FORMAT(CREATEDATETIME(Date1,Time1)) (source line 264)
+      - Upstream Date1 has no tracked assignment on this path
+      - Upstream Time1 has no tracked assignment on this path
+    - Unresolved incoming values: StringPosition, Date1, Time1
+  - Incoming path 3: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = False -> IF (Time1 = 0T) = True
+    - DateTimeFilterText := FORMAT(CREATEDATETIME(Date1,Time1)) (source line 264)
+      - Upstream Date1 has no tracked assignment on this path
+      - Upstream Time1 has no tracked assignment on this path
+    - Unresolved incoming values: StringPosition, Date1, Time1
+  - 6 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)
+- Source: Codeunit41.txt:269
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True
+    - DateTimeFilterText := FORMAT(CREATEDATETIME(Date1,Time1)) (source line 264)
+      - Upstream Date1 has no tracked assignment on this path
+      - Upstream Time1 has no tracked assignment on this path
+    - Unresolved incoming values: StringPosition, Date2, Time2
+  - Incoming path 2: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = False -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True
+    - DateTimeFilterText := FORMAT(CREATEDATETIME(Date1,Time1)) (source line 264)
+      - Upstream Date1 has no tracked assignment on this path
+      - Upstream Time1 has no tracked assignment on this path
+    - Unresolved incoming values: StringPosition, Date2, Time2
+  - Incoming path 3: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = False -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True
+    - DateTimeFilterText := FORMAT(CREATEDATETIME(Date1,Time1)) (source line 264)
+      - Upstream Date1 has no tracked assignment on this path
+      - Upstream Time1 has no tracked assignment on this path
+    - Unresolved incoming values: StringPosition, Date2, Time2
+  - 15 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (Date1 = 0D) AND (Date2 = 0D)
+- Source: Codeunit41.txt:272
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True
+    - Unresolved incoming values: Date1, Date2
+  - Incoming path 2: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = False -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True
+    - Unresolved incoming values: Date1, Date2
+  - Incoming path 3: IF (StringPosition = 0) = True -> IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = False -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True
+    - Unresolved incoming values: Date1, Date2
+  - 33 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Date1 <> 0D
+- Source: Codeunit41.txt:275
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True -> IF ((Date1 = 0D) AND (Date2 = 0D)) = True
+    - Unresolved incoming values: Date1
+  - Incoming path 2: IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = False -> IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True -> IF ((Date1 = 0D) AND (Date2 = 0D)) = True
+    - Unresolved incoming values: Date1
+  - Incoming path 3: IF (NOT GetSeparateDateTime(DateTimeFilterText,Date1,Time1)) = True -> IF (Date1 = 0D) = False -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True -> IF ((Date1 = 0D) AND (Date2 = 0D)) = True
+    - Unresolved incoming values: Date1
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Time1 = 0T
+- Source: Codeunit41.txt:276
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True -> IF ((Date1 = 0D) AND (Date2 = 0D)) = True -> IF (Date1 <> 0D) = True
+    - Unresolved incoming values: Time1
+  - Incoming path 2: IF (Date1 = 0D) = True -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True -> IF ((Date1 = 0D) AND (Date2 = 0D)) = True -> IF (Date1 <> 0D) = True
+    - Unresolved incoming values: Time1
+  - Incoming path 3: IF (Date1 = 0D) = False -> IF (Time1 = 0T) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,1,StringPosition - 1),Date1,Time1)) = True -> IF (NOT GetSeparateDateTime(COPYSTR(DateTimeFilterText,StringPosition + 2),Date2,Time2)) = True -> IF ((Date1 = 0D) AND (Date2 = 0D)) = True -> IF (Date1 <> 0D) = True
+    - Unresolved incoming values: Time1
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Date2 <> 0D
+- Source: Codeunit41.txt:280
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True -> CASE  -> CASE 
+    - Unresolved incoming values: Date2
+  - Incoming path 2: IF (StringPosition = 0) = True -> CASE  -> CASE 
+    - Unresolved incoming values: Date2
+  - Incoming path 3: CASE 
+    - Unresolved incoming values: Date2
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Time2 = 0T
+- Source: Codeunit41.txt:281
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (StringPosition = 0) = True -> CASE  -> CASE  -> IF (Date2 <> 0D) = True
+    - Unresolved incoming values: Time2
+  - Incoming path 2: IF (StringPosition = 0) = True -> CASE  -> CASE  -> IF (Date2 <> 0D) = True
+    - Unresolved incoming values: Time2
+  - Incoming path 3: CASE  -> IF (Date2 <> 0D) = True
+    - Unresolved incoming values: Time2
+  - 69 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.GetSeparateDateTime
+
+IF condition: DateTimeText IN [NowText,'NOW']
+- Source: Codeunit41.txt:60
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: DateTimeText, NowText
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: DateText = ''
+- Source: Codeunit41.txt:70
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DateTimeText IN [NowText,'NOW']) = True
+    - Unresolved incoming values: DateText
+  - Incoming path 2: IF (DateTimeText IN [NowText,'NOW']) = False
+    - Unresolved incoming values: DateText
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: MakeDateText(DateText) = 0
+- Source: Codeunit41.txt:73
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = True
+    - Unresolved incoming values: DateText
+  - Incoming path 2: IF (DateTimeText IN [NowText,'NOW']) = False -> IF (DateText = '') = True
+    - Unresolved incoming values: DateText
+  - Incoming path 3: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = False
+    - Unresolved incoming values: DateText
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT EVALUATE(Date,DateText)
+- Source: Codeunit41.txt:74
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True
+    - Unresolved incoming values: Date, DateText
+  - Incoming path 2: IF (DateTimeText IN [NowText,'NOW']) = False -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True
+    - Unresolved incoming values: Date, DateText
+  - Incoming path 3: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = False -> IF (MakeDateText(DateText) = 0) = True
+    - Unresolved incoming values: Date, DateText
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: TimeText = ''
+- Source: Codeunit41.txt:77
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True
+    - Unresolved incoming values: TimeText
+  - Incoming path 2: IF (DateTimeText IN [NowText,'NOW']) = False -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True
+    - Unresolved incoming values: TimeText
+  - Incoming path 3: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = False -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True
+    - Unresolved incoming values: TimeText
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: MakeTimeText(TimeText) = 0
+- Source: Codeunit41.txt:80
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True -> IF (TimeText = '') = True
+    - Unresolved incoming values: TimeText
+  - Incoming path 2: IF (DateTimeText IN [NowText,'NOW']) = False -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True -> IF (TimeText = '') = True
+    - Unresolved incoming values: TimeText
+  - Incoming path 3: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = False -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True -> IF (TimeText = '') = True
+    - Unresolved incoming values: TimeText
+  - 29 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: EVALUATE(Time,TimeText)
+- Source: Codeunit41.txt:81
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True -> IF (TimeText = '') = True -> IF (MakeTimeText(TimeText) = 0) = True
+    - Unresolved incoming values: Time, TimeText
+  - Incoming path 2: IF (DateTimeText IN [NowText,'NOW']) = False -> IF (DateText = '') = True -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True -> IF (TimeText = '') = True -> IF (MakeTimeText(TimeText) = 0) = True
+    - Unresolved incoming values: Time, TimeText
+  - Incoming path 3: IF (DateTimeText IN [NowText,'NOW']) = True -> IF (DateText = '') = False -> IF (MakeDateText(DateText) = 0) = True -> IF (NOT EVALUATE(Date,DateText)) = True -> IF (TimeText = '') = True -> IF (MakeTimeText(TimeText) = 0) = True
+    - Unresolved incoming values: Time, TimeText
+  - 61 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.MakeDateText
+
+IF condition: NOT FindText(PartOfText,DateText,Position,Length)
+- Source: Codeunit41.txt:95
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: PartOfText, DateText, Position, Length
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+CASE condition: PartOfText
+- Source: Codeunit41.txt:97
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Position > Length
+- Source: Codeunit41.txt:107
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT FindText(PartOfText,DateText,Position,Length)) = True -> CASE PartOfText IN (COPYSTR('TODAY',1,STRLEN(PartOfText)),COPYSTR(TodayText,1,STRLEN(PartOfText)))
+    - Unresolved incoming values: Position, Length
+  - Incoming path 2: IF (NOT FindText(PartOfText,DateText,Position,Length)) = True -> CASE PartOfText IN (COPYSTR('WORKDATE',1,STRLEN(PartOfText)),COPYSTR(WorkdateText,1,STRLEN(PartOfText)))
+    - Unresolved incoming values: Position, Length
+  - Incoming path 3: IF (NOT FindText(PartOfText,DateText,Position,Length)) = True -> CASE PartOfText unmatched
+    - Unresolved incoming values: Position, Length
+  - 3 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 41.MakeTimeText
+
+IF condition: NOT FindText(PartOfText,TimeText,Position,Length)
+- Source: Codeunit41.txt:123
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: PartOfText, TimeText, Position, Length
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: PartOfText <> COPYSTR(TimeText,1,STRLEN(PartOfText))
+- Source: Codeunit41.txt:125
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT FindText(PartOfText,TimeText,Position,Length)) = True
+    - Unresolved incoming values: PartOfText, TimeText
+  - Incoming path 2: IF (NOT FindText(PartOfText,TimeText,Position,Length)) = False
+    - Unresolved incoming values: PartOfText, TimeText
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: Position <= Length
+- Source: Codeunit41.txt:129
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT FindText(PartOfText,TimeText,Position,Length)) = True -> IF (PartOfText <> COPYSTR(TimeText,1,STRLEN(PartOfText))) = True
+    - Unresolved incoming values: Position, Length
+  - Incoming path 2: IF (NOT FindText(PartOfText,TimeText,Position,Length)) = False -> IF (PartOfText <> COPYSTR(TimeText,1,STRLEN(PartOfText))) = True
+    - Unresolved incoming values: Position, Length
+  - Incoming path 3: IF (NOT FindText(PartOfText,TimeText,Position,Length)) = True -> IF (PartOfText <> COPYSTR(TimeText,1,STRLEN(PartOfText))) = False
+    - Unresolved incoming values: Position, Length
+  - 1 additional incoming paths omitted.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
 

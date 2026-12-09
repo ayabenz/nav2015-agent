@@ -6,7 +6,7 @@
 ## 1. Analysis scope
 
 - Start: `XMLport 50015`
-- Maximum call depth: `2`
+- Maximum call depth: `5`
 - Procedures discovered: `4`
 - CALL edges: `4`
 - Procedures with condition analysis: `4`

@@ -6,24 +6,26 @@
 ## 1. Analysis scope
 
 - Start: `Page 139`
-- Maximum call depth: `2`
-- Procedures discovered: `7`
-- CALL edges: `9`
-- Procedures with condition analysis: `7`
-- Table metadata loaded: `17`
+- Maximum call depth: `5`
+- Procedures discovered: `8`
+- CALL edges: `10`
+- Procedures with condition analysis: `8`
+- Table metadata loaded: `41`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 7 |
-| Call edges | 9 |
-| Tables referenced | 17 |
+| Procedures | 8 |
+| Call edges | 10 |
+| Tables referenced | 41 |
 | Unresolved call targets | 0 |
-| Table usage READ | 33 |
-| Table usage VAR | 35 |
-| Source effect exit | 8 |
+| Table usage READ | 64 |
+| Table usage RELATION | 21 |
+| Table usage VAR | 54 |
+| Table usage WRITE | 6 |
+| Source effect exit | 11 |
 | Source effect record_calculation | 1 |
 | Source effect record_lookup | 1 |
 
@@ -159,6 +161,26 @@
 
 ---
 
+### Table 98.GetCurrencyCode
+
+- Depth: 3
+- Call path: Page 139 → Codeunit 57.GetTotalExclVATCaption → Codeunit 57.GetCaptionWithCurrencyCode → Table 98.GetCurrencyCode
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — CASE (CurrencyCode) = '' (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table98.txt:473` — `EXIT("LCY Code");`
+- **exit** — CASE (CurrencyCode) = "LCY Code" (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table98.txt:475` — `EXIT('');`
+- **exit** — CASE (CurrencyCode) ELSE (certainty: `case_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table98.txt:477` — `EXIT(CurrencyCode);`
+
+---
+
 ## 4. Condition-to-data lineage
 
 ### Codeunit 57.CalculatePostedPurchInvoiceTotals
@@ -197,6 +219,13 @@ IF condition: IncludesVAT
     - Unresolved incoming values: IncludesVAT
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Table 98.GetCurrencyCode
+
+CASE condition: CurrencyCode
+- Source: Table98.txt:471
+- Assignment provenance: no tracked prior explicit assignment found.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -208,13 +237,35 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 114 — Sales Cr.Memo Header | READ | 2 | 0 |
 | Table 122 — Purch. Inv. Header | READ | 2 | 0 |
 | Table 124 — Purch. Cr. Memo Hdr. | READ | 2 | 0 |
+| Table 169 — Job Ledger Entry | READ | 1 | 0 |
+| Table 17 — G/L Entry | READ | 1 | 0 |
+| Table 203 — Res. Ledger Entry | READ | 1 | 0 |
+| Table 262 — Intrastat Jnl. Batch | READ | 4 | 0 |
+| Table 263 — Intrastat Jnl. Line | READ | 2 | 0 |
+| Table 313 — Inventory Setup | READ | 2 | 0 |
+| Table 32 — Item Ledger Entry | READ | 1 | 0 |
+| Table 320 — Tax Jurisdiction | READ | 6 | 0 |
+| Table 325 — VAT Posting Setup | READ | 6 | 0 |
 | Table 36 — Sales Header | READ | 5 | 0 |
+| Table 363 — Analysis View | READ | 2 | 0 |
+| Table 365 — Analysis View Entry | READ | 1 | 0 |
+| Table 366 — Analysis View Budget Entry | READ | 1 | 0 |
 | Table 37 — Sales Line | READ | 3 | 0 |
 | Table 38 — Purchase Header | READ | 5 | 0 |
 | Table 39 — Purchase Line | READ | 3 | 0 |
 | Table 50003 — Proforma Inv. Header | READ | 2 | 1 |
 | Table 50043 — Bayangan Sales Invoice Header | READ | 4 | 1 |
+| Table 5601 — FA Ledger Entry | READ | 1 | 0 |
+| Table 5625 — Maintenance Ledger Entry | READ | 1 | 0 |
+| Table 5629 — Ins. Coverage Ledger Entry | READ | 1 | 0 |
 | Table 98 — General Ledger Setup | READ | 1 | 0 |
+| Table 1222 — Posting Exch. Def | RELATION | 1 | 0 |
+| Table 232 — Gen. Journal Batch | RELATION | 1 | 1 |
+| Table 308 — No. Series | RELATION | 1 | 0 |
+| Table 348 — Dimension | RELATION | 14 | 0 |
+| Table 349 — Dimension Value | RELATION | 2 | 0 |
+| Table 4 — Currency | RELATION | 1 | 0 |
+| Table 80 — Gen. Journal Template | RELATION | 1 | 1 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |
 | Table 114 — Sales Cr.Memo Header | VAR | 1 | 0 |
@@ -223,7 +274,20 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 123 — Purch. Inv. Line | VAR | 1 | 0 |
 | Table 124 — Purch. Cr. Memo Hdr. | VAR | 1 | 0 |
 | Table 125 — Purch. Cr. Memo Line | VAR | 1 | 0 |
+| Table 169 — Job Ledger Entry | VAR | 1 | 0 |
+| Table 17 — G/L Entry | VAR | 1 | 0 |
+| Table 203 — Res. Ledger Entry | VAR | 1 | 0 |
+| Table 262 — Intrastat Jnl. Batch | VAR | 1 | 0 |
+| Table 263 — Intrastat Jnl. Line | VAR | 1 | 0 |
+| Table 313 — Inventory Setup | VAR | 2 | 0 |
+| Table 32 — Item Ledger Entry | VAR | 1 | 0 |
+| Table 320 — Tax Jurisdiction | VAR | 1 | 0 |
+| Table 325 — VAT Posting Setup | VAR | 1 | 0 |
+| Table 348 — Dimension | VAR | 1 | 0 |
 | Table 36 — Sales Header | VAR | 6 | 0 |
+| Table 363 — Analysis View | VAR | 1 | 0 |
+| Table 365 — Analysis View Entry | VAR | 1 | 0 |
+| Table 366 — Analysis View Budget Entry | VAR | 1 | 0 |
 | Table 37 — Sales Line | VAR | 5 | 0 |
 | Table 38 — Purchase Header | VAR | 6 | 0 |
 | Table 39 — Purchase Line | VAR | 5 | 0 |
@@ -231,7 +295,17 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 50004 — Proforma Inv. Line | VAR | 1 | 1 |
 | Table 50043 — Bayangan Sales Invoice Header | VAR | 1 | 1 |
 | Table 50044 — Bayangan Sales Invoice Line | VAR | 1 | 1 |
+| Table 50049 — Handheld Login | VAR | 1 | 1 |
+| Table 5601 — FA Ledger Entry | VAR | 1 | 0 |
+| Table 5625 — Maintenance Ledger Entry | VAR | 1 | 0 |
+| Table 5629 — Ins. Coverage Ledger Entry | VAR | 1 | 0 |
+| Table 5814 — Inventory Period | VAR | 1 | 0 |
 | Table 98 — General Ledger Setup | VAR | 1 | 0 |
+| Table 263 — Intrastat Jnl. Line | WRITE | 1 | 0 |
+| Table 363 — Analysis View | WRITE | 2 | 0 |
+| Table 365 — Analysis View Entry | WRITE | 1 | 0 |
+| Table 366 — Analysis View Budget Entry | WRITE | 1 | 0 |
+| Table 50049 — Handheld Login | WRITE | 1 | 1 |
 
 ## 6. Unresolved call targets
 

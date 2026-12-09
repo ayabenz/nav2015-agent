@@ -6,36 +6,37 @@
 ## 1. Analysis scope
 
 - Start: `Page 256`
-- Maximum call depth: `2`
-- Procedures discovered: `26`
-- CALL edges: `28`
-- Procedures with condition analysis: `26`
-- Table metadata loaded: `128`
+- Maximum call depth: `5`
+- Procedures discovered: `34`
+- CALL edges: `36`
+- Procedures with condition analysis: `34`
+- Table metadata loaded: `135`
 - Traversal truncated: `False`
 
 ## 2. Process summary
 
 | Metric | Value |
 |---|---:|
-| Procedures | 26 |
-| Call edges | 28 |
-| Tables referenced | 127 |
+| Procedures | 34 |
+| Call edges | 36 |
+| Tables referenced | 134 |
 | Unresolved call targets | 0 |
-| Table usage READ | 804 |
+| Table usage READ | 864 |
 | Table usage REF | 32 |
-| Table usage RELATION | 145 |
+| Table usage RELATION | 157 |
 | Table usage SOURCE | 3 |
-| Table usage VAR | 333 |
-| Table usage WRITE | 57 |
+| Table usage VAR | 353 |
+| Table usage WRITE | 63 |
 | Source effect commit | 3 |
-| Source effect error | 2 |
-| Source effect exit | 11 |
+| Source effect error | 6 |
+| Source effect exit | 26 |
+| Source effect message | 1 |
 | Source effect object_run | 7 |
 | Source effect record_calculation | 4 |
-| Source effect record_filter | 36 |
-| Source effect record_lookup | 12 |
-| Source effect record_validation | 17 |
-| Source effect record_write | 10 |
+| Source effect record_filter | 47 |
+| Source effect record_lookup | 15 |
+| Source effect record_validation | 19 |
+| Source effect record_write | 11 |
 
 ## 3. Procedure call paths
 
@@ -730,6 +731,241 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 0
+
+---
+
+### Table 232.SetupNewBatch
+
+- Depth: 3
+- Call path: Page 256 → Codeunit 230.OpenJnl → Codeunit 230.CheckTemplateName → Table 232.SetupNewBatch
+- Object origin: STANDARD_UNCHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 80 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table232.txt:141` — `GenJnlTemplate.GET("Journal Template Name");`
+
+---
+
+### Table 270.GetBankExportImportSetup
+
+- Depth: 3
+- Call path: Page 256 → Table 81.ExportPaymentFile → Table 270.GetPaymentExportCodeunitID → Table 270.GetBankExportImportSetup
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 1200 | READ | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table270.txt:489` — `BankExportImportSetup.GET("Payment Export Format");`
+
+---
+
+### Table 81.CheckDocNoBasedOnNoSeries
+
+- Depth: 3
+- Call path: Page 256 → Table 81.ExportPaymentFile → Table 81.CheckDocNoOnLines → Table 81.CheckDocNoBasedOnNoSeries
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — IF (NoSeriesCode = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:2446` — `EXIT;`
+
+---
+
+### Table 81.IsAppliedToVendorLedgerEntryExported
+
+- Depth: 3
+- Call path: Page 256 → Table 81.ExportPaymentFile → Table 81.IsExportedToPaymentFile → Table 81.IsAppliedToVendorLedgerEntryExported
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 13
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 25 | READ | 11 |
+| Table 81 | READ | 2 |
+
+**Source-level effects by branch**
+
+- **record_filter** — IF (GenJnlLine.FINDSET) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3871-3873` — `REPEAT
+          IF GenJnlLine.IsApplied THEN BEGIN
+            VendLedgerEntry.SETRANGE("Vendor No.",GenJnlLine."Account No.");`
+- **record_filter** — IF (GenJnlLine."Applies-to Doc. No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3875` — `VendLedgerEntry.SETRANGE("Document Type",GenJnlLine."Applies-to Doc. Type");`
+- **record_filter** — IF (GenJnlLine."Applies-to Doc. No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3876` — `VendLedgerEntry.SETRANGE("Document No.",GenJnlLine."Applies-to Doc. No.");`
+- **record_filter** — IF (GenJnlLine."Applies-to ID" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3879` — `VendLedgerEntry.SETRANGE("Applies-to ID",GenJnlLine."Applies-to ID");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3880` — `VendLedgerEntry.SETRANGE("Exported to Payment File",TRUE);`
+- **exit** — IF (NOT VendLedgerEntry.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3882` — `EXIT(TRUE);`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3885` — `VendLedgerEntry.RESET;`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3886` — `VendLedgerEntry.SETRANGE("Vendor No.",GenJnlLine."Account No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3887` — `VendLedgerEntry.SETRANGE("Applies-to Doc. Type",GenJnlLine."Document Type");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3888` — `VendLedgerEntry.SETRANGE("Applies-to Doc. No.",GenJnlLine."Document No.");`
+- **record_filter** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3889` — `VendLedgerEntry.SETRANGE("Exported to Payment File",TRUE);`
+- **exit** — IF (NOT VendLedgerEntry.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3891` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3894` — `EXIT(FALSE);`
+
+---
+
+### Table 81.IsPaymentJournallLineExported
+
+- Depth: 3
+- Call path: Page 256 → Table 81.ExportPaymentFile → Table 81.IsExportedToPaymentFile → Table 81.IsPaymentJournallLineExported
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3860` — `EXIT(HasExportedLines);`
+
+---
+
+### Codeunit 396.GetNextNo
+
+- Depth: 4
+- Call path: Page 256 → Table 81.ExportPaymentFile → Table 81.CheckDocNoOnLines → Table 81.CheckDocNoBasedOnNoSeries → Codeunit 396.GetNextNo
+- Object origin: CHANGED
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 1
+
+**Source-level effects by branch**
+
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:234` — `EXIT(GetNextNo3(NoSeriesCode,SeriesDate,ModifySeries,FALSE));`
+
+---
+
+### Table 81.IsApplied
+
+- Depth: 4
+- Call path: Page 256 → Table 81.ExportPaymentFile → Table 81.IsExportedToPaymentFile → Table 81.IsAppliedToVendorLedgerEntryExported → Table 81.IsApplied
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 3
+
+**Source-level effects by branch**
+
+- **exit** — IF ("Applies-to Doc. No." <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3294` — `EXIT(TRUE);`
+- **exit** — IF ("Applies-to ID" <> '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3296` — `EXIT(TRUE);`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Table81.txt:3297` — `EXIT(FALSE);`
+
+---
+
+### Codeunit 396.GetNextNo3
+
+- Depth: 5
+- Call path: Page 256 → Table 81.ExportPaymentFile → Table 81.CheckDocNoOnLines → Table 81.CheckDocNoBasedOnNoSeries → Codeunit 396.GetNextNo → Codeunit 396.GetNextNo3
+- Object origin: MODIFIED_STANDARD
+- Source resolution: resolved
+- Condition analysis: analyzed
+- Effects inventoried: 16
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 308 | READ | 1 |
+| Table 309 | READ | 3 |
+| Table 309 | WRITE | 1 |
+
+**Source-level effects by branch**
+
+- **record_lookup** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:247` — `NoSeries.GET(NoSeriesCode);`
+- **exit** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:251` — `EXIT('');`
+- **record_filter** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:252` — `NoSeriesLine.SETRANGE("Starting Date");`
+- **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN → IF (NOT NoSeriesLine.ISEMPTY) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:254-256` — `ERROR(
+              Text004,
+              NoSeriesCode,SeriesDate);`
+- **error** — IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) THEN → IF (NOT NoSeriesLine.FINDFIRST) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:257-259` — `ERROR(
+            Text005,
+            NoSeriesCode);`
+- **exit** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:266` — `EXIT('');`
+- **error** — IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:267-269` — `ERROR(
+          Text006,
+          NoSeries.Code,NoSeriesLine."Last Date Used");`
+- **exit** — IF (NoSeriesLine."Last No. Used" = '') THEN → IF (NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:274` — `EXIT('');`
+- **record_validation** — IF (NoSeriesLine."Last No. Used" = '') THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:275` — `NoSeriesLine.TESTFIELD("Starting No.");`
+- **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:286` — `EXIT('');`
+- **error** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:287-289` — `ERROR(
+          Text007,
+          NoSeriesLine."Ending No.",NoSeriesCode);`
+- **exit** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Warning No." <> '') AND
+         (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
+         (NoSeriesCode <> WarningNoSeriesCode) AND
+         (TryNoSeriesCode = '')) THEN → IF (NoErrorsOrWarnings) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:298` — `EXIT('');`
+- **message** — IF ((NoSeriesLine."Ending No." <> '') AND
+         (NoSeriesLine."Warning No." <> '') AND
+         (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND
+         (NoSeriesCode <> WarningNoSeriesCode) AND
+         (TryNoSeriesCode = '')) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:300-302` — `MESSAGE(
+          Text007,
+          NoSeriesLine."Ending No.",NoSeriesCode);`
+- **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:304` — `NoSeriesLine.VALIDATE(Open);`
+- **record_write** — IF (ModifySeries) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:307` — `NoSeriesLine.MODIFY`
+- **exit** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
+  - Evidence: `Codeunit396.txt:310` — `EXIT(NoSeriesLine."Last No. Used");`
 
 ---
 
@@ -1484,6 +1720,300 @@ CASE condition: TRUE
 - Assignment provenance: no tracked prior explicit assignment found.
 - Runtime value/result: UNKNOWN (no runtime snapshot supplied).
 
+### Table 81.CheckDocNoBasedOnNoSeries
+
+IF condition: NoSeriesCode = ''
+- Source: Table81.txt:2445
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: NoSeriesCode
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (LastDocNo = '') OR ("Document No." <> LastDocNo)
+- Source: Table81.txt:2448
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NoSeriesCode = '') = True
+    - Unresolved incoming values: LastDocNo
+  - Incoming path 2: IF (NoSeriesCode = '') = False
+    - Unresolved incoming values: LastDocNo
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 81.IsAppliedToVendorLedgerEntryExported
+
+IF condition: GenJnlLine.FINDSET
+- Source: Table81.txt:3870
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: GenJnlLine.FINDSET
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GenJnlLine."Applies-to Doc. No." <> ''
+- Source: Table81.txt:3874
+- Table field references:
+  - GenJnlLine -> Table 81 (Gen. Journal Line).Applies-to Doc. No. [Field 36, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GenJnlLine.FINDSET) = True
+    - Unresolved incoming values: GenJnlLine."Applies-to Doc. No."
+  - Incoming path 2: IF (GenJnlLine.FINDSET) = False
+    - Unresolved incoming values: GenJnlLine."Applies-to Doc. No."
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: GenJnlLine."Applies-to ID" <> ''
+- Source: Table81.txt:3878
+- Table field references:
+  - GenJnlLine -> Table 81 (Gen. Journal Line).Applies-to ID [Field 48, Code50]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GenJnlLine.FINDSET) = True -> IF (GenJnlLine."Applies-to Doc. No." <> '') = True
+    - Unresolved incoming values: GenJnlLine."Applies-to ID"
+  - Incoming path 2: IF (GenJnlLine.FINDSET) = False -> IF (GenJnlLine."Applies-to Doc. No." <> '') = True
+    - Unresolved incoming values: GenJnlLine."Applies-to ID"
+  - Incoming path 3: IF (GenJnlLine.FINDSET) = True -> IF (GenJnlLine."Applies-to Doc. No." <> '') = False
+    - Unresolved incoming values: GenJnlLine."Applies-to ID"
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT VendLedgerEntry.ISEMPTY
+- Source: Table81.txt:3881
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GenJnlLine.FINDSET) = True -> IF (GenJnlLine."Applies-to Doc. No." <> '') = True -> IF (GenJnlLine."Applies-to ID" <> '') = True
+    - Unresolved incoming values: VendLedgerEntry.ISEMPTY
+  - Incoming path 2: IF (GenJnlLine.FINDSET) = False -> IF (GenJnlLine."Applies-to Doc. No." <> '') = True -> IF (GenJnlLine."Applies-to ID" <> '') = True
+    - Unresolved incoming values: VendLedgerEntry.ISEMPTY
+  - Incoming path 3: IF (GenJnlLine.FINDSET) = True -> IF (GenJnlLine."Applies-to Doc. No." <> '') = False -> IF (GenJnlLine."Applies-to ID" <> '') = True
+    - Unresolved incoming values: VendLedgerEntry.ISEMPTY
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT VendLedgerEntry.ISEMPTY
+- Source: Table81.txt:3890
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (GenJnlLine.FINDSET) = True -> IF (GenJnlLine."Applies-to Doc. No." <> '') = True -> IF (GenJnlLine."Applies-to ID" <> '') = True -> IF (NOT VendLedgerEntry.ISEMPTY) = True
+    - Unresolved incoming values: VendLedgerEntry.ISEMPTY
+  - Incoming path 2: IF (GenJnlLine.FINDSET) = False -> IF (GenJnlLine."Applies-to Doc. No." <> '') = True -> IF (GenJnlLine."Applies-to ID" <> '') = True -> IF (NOT VendLedgerEntry.ISEMPTY) = True
+    - Unresolved incoming values: VendLedgerEntry.ISEMPTY
+  - Incoming path 3: IF (GenJnlLine.FINDSET) = True -> IF (GenJnlLine."Applies-to Doc. No." <> '') = False -> IF (GenJnlLine."Applies-to ID" <> '') = True -> IF (NOT VendLedgerEntry.ISEMPTY) = True
+    - Unresolved incoming values: VendLedgerEntry.ISEMPTY
+  - 13 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Table 81.IsApplied
+
+IF condition: "Applies-to Doc. No." <> ''
+- Source: Table81.txt:3293
+- Assignment provenance: path_specific; symbolic only, not evaluated
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: "Applies-to ID" <> ''
+- Source: Table81.txt:3295
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF ("Applies-to Doc. No." <> '') = True
+  - Incoming path 2: IF ("Applies-to Doc. No." <> '') = False
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+### Codeunit 396.GetNextNo3
+
+IF condition: SeriesDate = 0D
+- Source: Codeunit396.txt:241
+- Assignment provenance: path_specific; symbolic only, not evaluated
+    - Unresolved incoming values: SeriesDate
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries OR (LastNoSeriesLine."Series Code" = '')
+- Source: Codeunit396.txt:244
+- Table field references:
+  - LastNoSeriesLine -> Table 309 (No. Series Line).Series Code [Field 1, Code10]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True
+    - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
+  - Incoming path 2: IF (SeriesDate = 0D) = False
+    - Unresolved incoming values: ModifySeries, LastNoSeriesLine."Series Code"
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries
+- Source: Codeunit396.txt:245
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True
+    - Unresolved incoming values: ModifySeries
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT NoSeriesLine.FINDFIRST
+- Source: Codeunit396.txt:249
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False
+    - Unresolved incoming values: NoSeriesLine.FINDFIRST
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:250
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 1 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NOT NoSeriesLine.ISEMPTY
+- Source: Codeunit396.txt:253
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine.ISEMPTY
+  - 5 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")
+- Source: Codeunit396.txt:264
+- Table field references:
+  - NoSeries -> Table 308 (No. Series).Date Order [Field 5, Boolean]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last Date Used [Field 10, Date]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - Incoming path 2: IF (SeriesDate = 0D) = False -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - Incoming path 3: IF (SeriesDate = 0D) = True -> IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True
+    - Unresolved incoming values: NoSeries."Date Order", SeriesDate, NoSeriesLine."Last Date Used"
+  - 19 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:265
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: IF (ModifySeries OR (LastNoSeriesLine."Series Code" = '')) = True -> IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 19 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine."Last No. Used" = ''
+- Source: Codeunit396.txt:272
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - Incoming path 2: IF (ModifySeries) = True -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - Incoming path 3: IF (ModifySeries) = False -> IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True
+    - Unresolved incoming values: NoSeriesLine."Last No. Used"
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings AND (NoSeriesLine."Starting No." = '')
+- Source: Codeunit396.txt:273
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Starting No. [Field 4, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - Incoming path 2: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - Incoming path 3: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = True
+    - Unresolved incoming values: NoErrorsOrWarnings, NoSeriesLine."Starting No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoSeriesLine."Increment-by No." <= 1
+- Source: Codeunit396.txt:278
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Increment-by No. [Field 7, Integer]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - Incoming path 2: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - Incoming path 3: IF (NOT NoSeriesLine.FINDFIRST) = True -> IF (NoErrorsOrWarnings) = True -> IF (NOT NoSeriesLine.ISEMPTY) = True -> IF (NoSeries."Date Order" AND (SeriesDate < NoSeriesLine."Last Date Used")) = True -> IF (NoErrorsOrWarnings) = True -> IF (NoSeriesLine."Last No. Used" = '') = False
+    - Unresolved incoming values: NoSeriesLine."Increment-by No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending No.")
+- Source: Codeunit396.txt:282
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - Incoming path 2: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - Incoming path 3: CASE  -> CASE 
+    - NoSeriesLine."Last No. Used" := NoSeriesLine."Starting No." (source line 276)
+      - Upstream NoSeriesLine."Starting No." has no tracked assignment on this path
+    - Unresolved incoming values: NoSeriesLine."Ending No."
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:285
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: (NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoSeriesLine."Last No. Used" >= NoSeriesLine."Warning No.") AND          (NoSeriesCode <> WarningNoSeriesCode) AND          (TryNoSeriesCode = …
+- Source: Codeunit396.txt:291
+- Table field references:
+  - NoSeriesLine -> Table 309 (No. Series Line).Ending No. [Field 5, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Warning No. [Field 6, Code20]
+  - NoSeriesLine -> Table 309 (No. Series Line).Last No. Used [Field 8, Code20]
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: NoSeriesLine."Ending No.", NoSeriesLine."Warning No.", NoSeriesLine."Last No. Used", NoSeriesCode, WarningNoSeriesCode, TryNoSeriesCode
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: NoErrorsOrWarnings
+- Source: Codeunit396.txt:297
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 2: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - Incoming path 3: CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Last No. Used" > NoSeriesLine."Ending…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True
+    - Unresolved incoming values: NoErrorsOrWarnings
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
+IF condition: ModifySeries
+- Source: Codeunit396.txt:306
+- Assignment provenance: multiple_incoming_paths; symbolic only, not evaluated
+  - Incoming path 1: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 2: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - Incoming path 3: CASE  -> CASE  -> IF ((NoSeriesLine."Ending No." <> '') AND          (NoSeriesLine."Warning No." <> '') AND          (NoS…) = True -> IF (NoErrorsOrWarnings) = True -> CASE  -> CASE 
+    - Unresolved incoming values: ModifySeries
+  - 63 additional incoming paths omitted.
+- Runtime value/result: UNKNOWN (no runtime snapshot supplied).
+
 
 This section connects source predicates to declared Table fields and visible prior assignments. Assignments are symbolic; they are not evaluated as NAV runtime values.
 
@@ -1497,7 +2027,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 1222 — Posting Exch. Def | READ | 1 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | READ | 1 | 0 |
 | Table 130 — Incoming Document | READ | 1 | 0 |
-| Table 15 — G/L Account | READ | 16 | 0 |
+| Table 15 — G/L Account | READ | 17 | 0 |
 | Table 167 — Job | READ | 1 | 0 |
 | Table 18 — Customer | READ | 8 | 0 |
 | Table 206 — Res. Journal Template | READ | 2 | 0 |
@@ -1505,7 +2035,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 209 — Job Journal Template | READ | 2 | 0 |
 | Table 21 — Cust. Ledger Entry | READ | 83 | 1 |
 | Table 210 — Job Journal Line | READ | 2 | 0 |
-| Table 221 — Gen. Jnl. Allocation | READ | 8 | 0 |
+| Table 221 — Gen. Jnl. Allocation | READ | 10 | 0 |
 | Table 23 — Vendor | READ | 10 | 0 |
 | Table 232 — Gen. Journal Batch | READ | 27 | 1 |
 | Table 233 — Item Journal Batch | READ | 1 | 0 |
@@ -1525,8 +2055,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 275 — Bank Account Statement | READ | 1 | 0 |
 | Table 277 — Bank Account Posting Group | READ | 1 | 0 |
 | Table 3 — Payment Terms | READ | 2 | 0 |
-| Table 311 — Sales & Receivables Setup | READ | 7 | 1 |
-| Table 312 — Purchases & Payables Setup | READ | 3 | 1 |
+| Table 308 — No. Series | READ | 13 | 1 |
+| Table 309 — No. Series Line | READ | 12 | 1 |
+| Table 310 — No. Series Relationship | READ | 8 | 0 |
+| Table 311 — Sales & Receivables Setup | READ | 8 | 1 |
+| Table 312 — Purchases & Payables Setup | READ | 4 | 1 |
+| Table 313 — Inventory Setup | READ | 1 | 1 |
 | Table 317 — Payable Vendor Ledger Entry | READ | 23 | 0 |
 | Table 325 — VAT Posting Setup | READ | 3 | 0 |
 | Table 330 — Currency Exchange Rate | READ | 5 | 0 |
@@ -1562,22 +2096,26 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5634 — Insurance Journal Batch | READ | 1 | 0 |
 | Table 5635 — Insurance Journal Line | READ | 2 | 0 |
 | Table 5740 — Transfer Header | READ | 1 | 0 |
+| Table 5769 — Warehouse Setup | READ | 1 | 1 |
 | Table 5814 — Inventory Period | READ | 1 | 0 |
 | Table 5900 — Service Header | READ | 4 | 0 |
 | Table 5902 — Service Line | READ | 6 | 0 |
+| Table 5911 — Service Mgt. Setup | READ | 1 | 1 |
 | Table 5965 — Service Contract Header | READ | 1 | 0 |
+| Table 7301 — Warehouse Employee | READ | 3 | 1 |
 | Table 7309 — Warehouse Journal Template | READ | 2 | 0 |
 | Table 7310 — Warehouse Journal Batch | READ | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | READ | 2 | 0 |
 | Table 77 — Report Selections | READ | 63 | 0 |
 | Table 79 — Company Information | READ | 1 | 0 |
-| Table 80 — Gen. Journal Template | READ | 28 | 0 |
+| Table 80 — Gen. Journal Template | READ | 32 | 0 |
 | Table 800 — Online Map Setup | READ | 1 | 0 |
-| Table 81 — Gen. Journal Line | READ | 114 | 1 |
+| Table 81 — Gen. Journal Line | READ | 124 | 1 |
 | Table 82 — Item Journal Template | READ | 2 | 0 |
 | Table 829 — DO Payment Trans. Log Entry | READ | 6 | 0 |
 | Table 83 — Item Journal Line | READ | 2 | 0 |
 | Table 900 — Assembly Header | READ | 1 | 0 |
+| Table 91 — User Setup | READ | 2 | 1 |
 | Table 97 — Comment Line | READ | 2 | 0 |
 | Table 98 — General Ledger Setup | READ | 16 | 1 |
 | Table 13 — Salesperson/Purchaser | REF | 9 | 0 |
@@ -1586,34 +2124,34 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 360 — Dimension Buffer | REF | 1 | 0 |
 | Table 5071 — Campaign | REF | 9 | 0 |
 | Table 1001 — Job Task | RELATION | 1 | 0 |
-| Table 1200 — Bank Export/Import Setup | RELATION | 3 | 0 |
+| Table 1200 — Bank Export/Import Setup | RELATION | 4 | 0 |
 | Table 1220 — Posting Exch. | RELATION | 1 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | RELATION | 1 | 0 |
 | Table 1259 — Bank Data Conv. Bank | RELATION | 1 | 0 |
 | Table 1280 — Bank Clearing Standard | RELATION | 1 | 0 |
 | Table 130 — Incoming Document | RELATION | 1 | 0 |
-| Table 15 — G/L Account | RELATION | 2 | 0 |
+| Table 15 — G/L Account | RELATION | 3 | 0 |
 | Table 167 — Job | RELATION | 3 | 0 |
-| Table 18 — Customer | RELATION | 29 | 0 |
+| Table 18 — Customer | RELATION | 31 | 0 |
 | Table 204 — Unit of Measure | RELATION | 1 | 0 |
 | Table 220 — Business Unit | RELATION | 1 | 0 |
 | Table 222 — Ship-to Address | RELATION | 2 | 0 |
 | Table 224 — Order Address | RELATION | 2 | 0 |
 | Table 225 — Post Code | RELATION | 4 | 0 |
-| Table 23 — Vendor | RELATION | 23 | 0 |
+| Table 23 — Vendor | RELATION | 25 | 0 |
 | Table 230 — Source Code | RELATION | 1 | 0 |
-| Table 231 — Reason Code | RELATION | 1 | 0 |
+| Table 231 — Reason Code | RELATION | 2 | 0 |
 | Table 232 — Gen. Journal Batch | RELATION | 1 | 0 |
 | Table 250 — Gen. Business Posting Group | RELATION | 2 | 0 |
 | Table 251 — Gen. Product Posting Group | RELATION | 2 | 0 |
-| Table 270 — Bank Account | RELATION | 3 | 0 |
+| Table 270 — Bank Account | RELATION | 4 | 0 |
 | Table 277 — Bank Account Posting Group | RELATION | 1 | 0 |
 | Table 286 — Territory | RELATION | 1 | 0 |
 | Table 287 — Customer Bank Account | RELATION | 3 | 0 |
 | Table 288 — Vendor Bank Account | RELATION | 2 | 0 |
 | Table 289 — Payment Method | RELATION | 1 | 0 |
 | Table 3 — Payment Terms | RELATION | 1 | 0 |
-| Table 308 — No. Series | RELATION | 4 | 0 |
+| Table 308 — No. Series | RELATION | 6 | 0 |
 | Table 318 — Tax Area | RELATION | 2 | 0 |
 | Table 321 — Tax Group | RELATION | 2 | 0 |
 | Table 323 — VAT Business Posting Group | RELATION | 2 | 0 |
@@ -1625,14 +2163,14 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 413 — IC Partner | RELATION | 3 | 0 |
 | Table 480 — Dimension Set Entry | RELATION | 1 | 0 |
 | Table 5071 — Campaign | RELATION | 1 | 0 |
-| Table 5600 — Fixed Asset | RELATION | 4 | 0 |
+| Table 5600 — Fixed Asset | RELATION | 5 | 0 |
 | Table 5601 — FA Ledger Entry | RELATION | 1 | 0 |
 | Table 5606 — FA Posting Group | RELATION | 1 | 0 |
 | Table 5611 — Depreciation Book | RELATION | 2 | 0 |
 | Table 5626 — Maintenance | RELATION | 1 | 0 |
 | Table 5628 — Insurance | RELATION | 1 | 0 |
 | Table 8 — Language | RELATION | 1 | 0 |
-| Table 80 — Gen. Journal Template | RELATION | 1 | 0 |
+| Table 80 — Gen. Journal Template | RELATION | 2 | 0 |
 | Table 827 — DO Payment Credit Card | RELATION | 1 | 0 |
 | Table 92 — Customer Posting Group | RELATION | 1 | 0 |
 | Table 93 — Vendor Posting Group | RELATION | 1 | 0 |
@@ -1647,7 +2185,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 1228 — Payment Jnl. Export Error Text | VAR | 6 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | VAR | 1 | 0 |
 | Table 130 — Incoming Document | VAR | 2 | 0 |
-| Table 15 — G/L Account | VAR | 7 | 0 |
+| Table 15 — G/L Account | VAR | 8 | 0 |
 | Table 167 — Job | VAR | 1 | 0 |
 | Table 17 — G/L Entry | VAR | 1 | 0 |
 | Table 18 — Customer | VAR | 3 | 0 |
@@ -1656,7 +2194,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 209 — Job Journal Template | VAR | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | VAR | 14 | 1 |
 | Table 210 — Job Journal Line | VAR | 2 | 0 |
-| Table 221 — Gen. Jnl. Allocation | VAR | 1 | 0 |
+| Table 221 — Gen. Jnl. Allocation | VAR | 2 | 0 |
 | Table 225 — Post Code | VAR | 1 | 0 |
 | Table 23 — Vendor | VAR | 5 | 0 |
 | Table 232 — Gen. Journal Batch | VAR | 11 | 1 |
@@ -1680,8 +2218,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 275 — Bank Account Statement | VAR | 1 | 0 |
 | Table 277 — Bank Account Posting Group | VAR | 1 | 0 |
 | Table 3 — Payment Terms | VAR | 1 | 0 |
-| Table 311 — Sales & Receivables Setup | VAR | 3 | 1 |
-| Table 312 — Purchases & Payables Setup | VAR | 3 | 1 |
+| Table 308 — No. Series | VAR | 1 | 0 |
+| Table 309 — No. Series Line | VAR | 6 | 0 |
+| Table 310 — No. Series Relationship | VAR | 1 | 0 |
+| Table 311 — Sales & Receivables Setup | VAR | 4 | 1 |
+| Table 312 — Purchases & Payables Setup | VAR | 4 | 1 |
+| Table 313 — Inventory Setup | VAR | 1 | 1 |
 | Table 317 — Payable Vendor Ledger Entry | VAR | 3 | 0 |
 | Table 325 — VAT Posting Setup | VAR | 2 | 0 |
 | Table 330 — Currency Exchange Rate | VAR | 5 | 1 |
@@ -1720,38 +2262,43 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5634 — Insurance Journal Batch | VAR | 1 | 0 |
 | Table 5635 — Insurance Journal Line | VAR | 2 | 0 |
 | Table 5740 — Transfer Header | VAR | 1 | 0 |
+| Table 5769 — Warehouse Setup | VAR | 1 | 1 |
 | Table 5814 — Inventory Period | VAR | 2 | 0 |
 | Table 5900 — Service Header | VAR | 3 | 0 |
 | Table 5902 — Service Line | VAR | 2 | 0 |
+| Table 5911 — Service Mgt. Setup | VAR | 1 | 1 |
 | Table 5965 — Service Contract Header | VAR | 1 | 0 |
+| Table 7301 — Warehouse Employee | VAR | 1 | 1 |
 | Table 7309 — Warehouse Journal Template | VAR | 1 | 0 |
 | Table 7310 — Warehouse Journal Batch | VAR | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | VAR | 2 | 0 |
 | Table 77 — Report Selections | VAR | 13 | 0 |
 | Table 79 — Company Information | VAR | 2 | 0 |
-| Table 80 — Gen. Journal Template | VAR | 6 | 0 |
+| Table 80 — Gen. Journal Template | VAR | 7 | 0 |
 | Table 800 — Online Map Setup | VAR | 1 | 0 |
-| Table 81 — Gen. Journal Line | VAR | 56 | 1 |
+| Table 81 — Gen. Journal Line | VAR | 58 | 1 |
 | Table 82 — Item Journal Template | VAR | 1 | 0 |
 | Table 829 — DO Payment Trans. Log Entry | VAR | 2 | 0 |
 | Table 83 — Item Journal Line | VAR | 2 | 0 |
 | Table 900 — Assembly Header | VAR | 1 | 0 |
+| Table 91 — User Setup | VAR | 1 | 1 |
 | Table 97 — Comment Line | VAR | 1 | 0 |
 | Table 98 — General Ledger Setup | VAR | 8 | 1 |
 | Table 21 — Cust. Ledger Entry | WRITE | 3 | 1 |
-| Table 221 — Gen. Jnl. Allocation | WRITE | 1 | 0 |
+| Table 221 — Gen. Jnl. Allocation | WRITE | 2 | 0 |
 | Table 232 — Gen. Journal Batch | WRITE | 1 | 0 |
 | Table 25 — Vendor Ledger Entry | WRITE | 3 | 1 |
 | Table 269 — G/L Account Net Change | WRITE | 1 | 0 |
 | Table 271 — Bank Account Ledger Entry | WRITE | 2 | 0 |
 | Table 272 — Check Ledger Entry | WRITE | 3 | 0 |
+| Table 309 — No. Series Line | WRITE | 3 | 1 |
 | Table 317 — Payable Vendor Ledger Entry | WRITE | 7 | 0 |
 | Table 360 — Dimension Buffer | WRITE | 3 | 0 |
 | Table 50008 — Post Dated Check Line | WRITE | 5 | 1 |
 | Table 50009 — Post Dated Check Line Archive | WRITE | 1 | 1 |
 | Table 50027 — Gen. Jnl. Line Comment Line | WRITE | 1 | 1 |
 | Table 80 — Gen. Journal Template | WRITE | 1 | 0 |
-| Table 81 — Gen. Journal Line | WRITE | 24 | 1 |
+| Table 81 — Gen. Journal Line | WRITE | 26 | 1 |
 | Table 97 — Comment Line | WRITE | 1 | 0 |
 
 ## 6. Unresolved call targets
@@ -1762,7 +2309,10 @@ No unresolved object-level CALL targets were reported.
 
 | Caller | Origin | Callee | Origin |
 |---|---|---|---|
+| Codeunit 230.CheckTemplateName | MODIFIED_STANDARD | Table 232.SetupNewBatch | STANDARD_UNCHANGED |
 | Codeunit 367.VoidCheck | STANDARD_UNCHANGED | Table 81.UpdateSource | MODIFIED_STANDARD |
+| Codeunit 396.GetNextNo | CHANGED | Codeunit 396.GetNextNo3 | MODIFIED_STANDARD |
+| Table 81.CheckDocNoBasedOnNoSeries | MODIFIED_STANDARD | Codeunit 396.GetNextNo | CHANGED |
 
 These are dependency-graph CALL edges crossing object-origin classifications, not proof that the call executed.
 

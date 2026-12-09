@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Validate source pagination and output bounds; test dispatch overlay, preserve dispatch hop semantics and avoid false direct VAR bindings before integrating existing traversal.",
+  "next_action": "Verify pagination and dispatch test CI; fix failures; implement explicit dispatch hop representation and caller evidence before integrating tracer.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -236,7 +236,7 @@
         "name": "Integrasi source object resolver",
         "status": "in_progress",
         "acceptance": "Gunakan resolver existing untuk split ZIP, cache dan source bundle; bukti SHA-256 dan baris absolut; pagination, batas output, ambiguity fail closed; fixture tanpa SQLite.",
-        "commit_sha": "73e600afe64a220e1806ee0a7073867feffbfec3",
+        "commit_sha": "1332936512906b5acc59ac5e62c78c32696e8872",
         "workflow_run_id": 48284886037,
         "verification": "530 passed, 2 skipped; split source and ZIP evidence tests passed in 48284886037. Pagination/output bounds still need validation."
       },
@@ -246,9 +246,9 @@
         "name": "Recursive traversal dan object dispatch",
         "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
-        "commit_sha": "2e448e8490ae40e57d4a30785cf71efed9b714f6",
+        "commit_sha": "803ebe736299c5d56d351661ac255e2f40ed866b",
         "workflow_run_id": null,
-        "verification": null
+        "verification": "Prototype regression run 48285224463 passed; dedicated dispatch test committed, pending verification."
       },
       {
         "id": 4,
@@ -323,11 +323,25 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Validate source pagination and output bounds; test dispatch overlay, preserve dispatch hop semantics and avoid false direct VAR bindings before integrating existing traversal.",
+    "next": "Verify pagination and dispatch test CI; fix failures; implement explicit dispatch hop representation and caller evidence before integrating tracer.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",
       "Production watchdog forced-timeout and concurrent nonzero publication conflict not specifically tested."
+    ],
+    "pending_runs": [
+      {
+        "id": 48285605830,
+        "sha": "803ebe736299c5d56d351661ac255e2f40ed866b",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 48285585407,
+        "sha": "1332936512906b5acc59ac5e62c78c32696e8872",
+        "status": "completed",
+        "conclusion": "cancelled"
+      }
     ]
   }
 }

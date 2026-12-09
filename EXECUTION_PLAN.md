@@ -26,3 +26,10 @@ Before any full Hardened run, execute a fixed subset of five catalog candidates:
 
 ### Pre-final-review summary optimization gate
 Require cold/warm equivalence, digest-bound registry/cache reuse, actual 785-candidate zero-download benchmark, no candidate semantic fingerprint change, and fail-closed missing or mismatched artifacts. Cold and digest migration passed; warm gate pending.
+
+
+## Deep analysis and MCP source evidence
+- Phase 1: source-backed procedure control/assignment analysis using existing analyzers; no index required; absolute source citations and SHA-256; bounded output and explicit limitations.
+- Phase 2: MCP contract and transport integration, split ZIP fixtures, regression tests.
+- Phase 3: bounded interprocedural graph traversal, VAR effects, unresolved edges and candidate evidence provenance; verify against real Datascrip objects.
+- Phase 4: deployment source availability and MCP end-to-end validation. Preserve existing inventory fingerprints and do not rebuild candidate results for adapter-only changes.

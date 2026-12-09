@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Verify adapter CI, test actual trace_recursive with depth/node extension and checkpoint, address root scope dispatch and diagnostics, then integrate MCP.",
+  "next_action": "Verify actual integration fixture and fix failures; implement persistent checkpoint and root-scope/typed dispatch resolution.",
   "blockers": [],
   "progress": {
     "passed": 5,
@@ -247,8 +247,8 @@
         "status": "in_progress",
         "acceptance": "Orkestrasi traversal existing, resolve dispatch statis ke entrypoint yang terbukti, global depth/node budget, cycle detection, unresolved dynamic targets; tanpa traversal/cache duplikat.",
         "commit_sha": "5d6f23f9dcec59ad138db0fab2609471528872dc",
-        "workflow_run_id": 48287512378,
-        "verification": "Lazy provider tests passed 537/2 skipped; traversal adapter and isolation test committed, pending CI and actual integration fixture."
+        "workflow_run_id": 48287878869,
+        "verification": "Adapter isolation CI passed; real engine cold/resume fixture fb9ba4f and deterministic evidence/budget guard committed, pending CI."
       },
       {
         "id": 4,
@@ -323,7 +323,7 @@
     ],
     "plan_commit": "20c5fa1324c1c1c7ab53fc963bff85df1a00c60b",
     "blockers": [],
-    "next": "Verify adapter CI, test actual trace_recursive with depth/node extension and checkpoint, address root scope dispatch and diagnostics, then integrate MCP.",
+    "next": "Verify actual integration fixture and fix failures; implement persistent checkpoint and root-scope/typed dispatch resolution.",
     "limitations": [
       "Procedure evidence adapter not tested or exposed via MCP.",
       "Recursive dispatch, checkpoint integration and evidence merging not implemented.",

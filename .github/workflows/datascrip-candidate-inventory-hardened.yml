@@ -274,7 +274,9 @@ jobs:
                 repo: context.repo.repo,
                 workflow_id: "datascrip-candidate-inventory-hardened.yml",
                 branch,
-                status: "success",
+                // Completed runs may contain valid worker artifacts even if aggregation failed.
+                // The manifest validator independently checks candidate completeness and provenance.
+                status: "completed",
                 per_page: 100
               }));
             }

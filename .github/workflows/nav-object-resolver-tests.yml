@@ -9,6 +9,8 @@ on:
       - 'tests/test_object_resolver.py'
       - 'tests/test_business_discovery.py'
       - 'tests/test_business_discovery_stage6.py'
+      - 'tests/test_business_process_analysis.py'
+      - 'src/nav_ai/business_process_analysis.py'
       - 'tests/test_discovery_stage5.py'
       - 'tests/test_object_resolver_datascrip.py'
       - '.github/workflows/nav-object-resolver-tests.yml'
@@ -32,6 +34,7 @@ jobs:
             tests/test_object_resolver.py
             tests/test_business_discovery.py
             tests/test_business_discovery_stage6.py
+            tests/test_business_process_analysis.py
             tests/test_discovery_stage5.py
             reports/datascrip/business_process/candidate_manifest.json
             tests/test_object_resolver_datascrip.py
@@ -41,4 +44,4 @@ jobs:
         shell: bash
         run: |
           python -m pip install --quiet pytest
-          PYTHONPATH=src python -m pytest -q tests/test_object_resolver.py tests/test_object_resolver_datascrip.py tests/test_business_discovery.py tests/test_business_discovery_stage6.py tests/test_discovery_stage5.py
+          PYTHONPATH=src python -m pytest -q tests/test_object_resolver.py tests/test_object_resolver_datascrip.py tests/test_business_discovery.py tests/test_business_discovery_stage6.py tests/test_business_process_analysis.py tests/test_discovery_stage5.py

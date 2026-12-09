@@ -56,7 +56,7 @@
       "pending_run_id": null
     },
     "E": {
-      "status": "in_progress",
+      "status": "passed",
       "run_id": 48217841576,
       "conclusion": "success",
       "verified": [
@@ -67,13 +67,11 @@
         "one node-truncated candidate",
         "Full repeat 48221956143 success but 778 reusable, seven structural checkpoint metadata rejections; zero-work gate not passed",
         "SCC actual artifact 48224082064 and pinned fingerprint CI 48224082076 passed; structural checkpoint regression 48224834953 and NAV tests 48224834966 passed",
-        "48225264140 success, SCC provenance accepted, 778 reused, seven structural results rebuilt; fingerprint unchanged"
+        "48225264140 success, SCC provenance accepted, 778 reused, seven structural results rebuilt; fingerprint unchanged",
+        "48226799429: 785 reusable, 0 rejected, 0 pending, semantic fingerprint unchanged"
       ],
       "pending_commit_sha": "3a3676a9a642e36f9bbf72bc32e5be1c6d4d6ca0",
-      "remaining": [
-        "Verify regenerated structural manifests and full zero-work repeat",
-        "Final cleanup and review"
-      ],
+      "remaining": [],
       "pending_run_id": 48225017348
     },
     "F": {
@@ -85,10 +83,20 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Check automatic NAV Test and Hardened repeat after pre-packaging cleanup",
+  "next_action": "Verify benchmark workflow triggered by a6d86663; preserve merge integrity",
   "blockers": [],
   "progress": {
     "passed": 4,
     "total": 6
+  },
+  "summary_optimization": {
+    "status": "in_progress",
+    "verified": [
+      "NAV tests 48227985248 and focused checks 48227985305 passed"
+    ],
+    "remaining": [
+      "Cold and warm actual 785 candidate benchmark",
+      "Digest-bound no-ZIP fast path with registry integrity"
+    ]
   }
 }

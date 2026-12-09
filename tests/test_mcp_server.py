@@ -53,7 +53,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "search_symbols", "get_object_details", "get_procedure_details",
                     "get_object_source", "get_procedure_source", "audit_object",
                     "find_callers", "find_callees", "analyze_impact", "get_table_usage",
-                    "explain_condition", "trace_process", "list_candidate_results", "get_candidate_result",
+                    "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
                     "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
                 }
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")

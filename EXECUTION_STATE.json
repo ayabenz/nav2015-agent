@@ -57,8 +57,16 @@
     },
     "E": {
       "status": "in_progress",
-      "pending_commit_sha": "196feacda9f1bb3af4241aa000fa7550319f9786",
-      "pending_run_id": null
+      "run_id": 48217841576,
+      "conclusion": "success",
+      "verified": [
+        "31 workers success",
+        "785 unique registry records, zero remaining",
+        "780 requested depth5 and five depth6 preserved",
+        "single legacy analysis fingerprint",
+        "one node-truncated candidate"
+      ],
+      "pending_commit_sha": "aa4285f8eaf2624807456c9710d5636ecab6e5cf"
     },
     "F": {
       "status": "pending"
@@ -69,7 +77,7 @@
     "workflow_run_id": 48190305371,
     "conclusion": "success"
   },
-  "next_action": "Verify full 785 candidate run depth5/node1000, registry and artifact provenance, then final review; actual NAV fresh equivalence not exhaustive",
+  "next_action": "Verify full zero-work repeat 785 candidates, then remove temporary dispatch override and review merge",
   "blockers": [],
   "progress": {
     "passed": 4,

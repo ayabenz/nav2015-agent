@@ -6283,6 +6283,9 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301:332 → Codeunit 7301.DeleteDefaultBinContent (local)
 - Codeunit 7301:435 → Codeunit 7301.GetItem (local)
 
+## Source-order evidence links
+- Adjacent source observations (not CFG or runtime reachability): 2180
+
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
@@ -6295,7 +6298,7 @@ Source: codeunit/Codeunit7301.txt
 
 ## Coverage metrics
 - Source nodes visited: 287
-- Source call edges: 735
+- Source call edges: 2915
 - Source statements: 2402
 - Unresolved source nodes: 0
 - Discovered procedures: 284

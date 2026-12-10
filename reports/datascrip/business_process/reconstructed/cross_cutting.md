@@ -7170,6 +7170,9 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
 - Codeunit 7301:243 → Codeunit 7301 (typed_variable)
 
+## Source-order evidence links
+- Adjacent source observations (not CFG or runtime reachability): 3095
+
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
@@ -7182,7 +7185,7 @@ Source: codeunit/Codeunit7301.txt
 
 ## Coverage metrics
 - Source nodes visited: 320
-- Source call edges: 359
+- Source call edges: 3454
 - Source statements: 3363
 - Unresolved source nodes: 0
 - Discovered procedures: 314

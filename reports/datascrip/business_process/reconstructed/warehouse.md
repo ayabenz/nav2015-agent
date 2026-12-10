@@ -13491,6 +13491,9 @@ Source: codeunit/Codeunit23.txt
 - Codeunit 23:629 → Codeunit 7301 (typed_variable)
 - Codeunit 23:641 → Codeunit 7301 (typed_variable)
 
+## Source-order evidence links
+- Adjacent source observations (not CFG or runtime reachability): 6434
+
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
@@ -13503,7 +13506,7 @@ Source: codeunit/Codeunit23.txt
 
 ## Coverage metrics
 - Source nodes visited: 547
-- Source call edges: 782
+- Source call edges: 7216
 - Source statements: 6898
 - Unresolved source nodes: 0
 - Discovered procedures: 529

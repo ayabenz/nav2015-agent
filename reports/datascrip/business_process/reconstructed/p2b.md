@@ -4082,6 +4082,9 @@ Source: page/Page50062.txt
 - Codeunit 50051:729 → Codeunit 50051.CreateBMPHeader (local)
 - Codeunit 50051:732 → Codeunit 50051.CreateBarcodeDetail (local)
 
+## Source-order evidence links
+- Adjacent source observations (not CFG or runtime reachability): 1708
+
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
@@ -4094,7 +4097,7 @@ Source: page/Page50062.txt
 
 ## Coverage metrics
 - Source nodes visited: 130
-- Source call edges: 354
+- Source call edges: 2062
 - Source statements: 1813
 - Unresolved source nodes: 0
 - Discovered procedures: 127

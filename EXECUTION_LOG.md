@@ -268,3 +268,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Audited root state: Stage 0 3/5, Stage 1 0/6, overall 3/51 (5.88%). Earlier 20% figure refers ONLY to MCP workstream, not BPR.
 - Restored active root checkpoint to Stage 0.3/0.5 provenance and focused validation; did not mark source or candidate digest checks verified.
 - Existing BPR reconstruction workflow performs focused unittest and incremental artifact generation; no workflow dispatched by tracking-only correction, no candidate retrace or fingerprint changes.
+
+## 2026-12-10 — Stage 0 complete, source and candidate integrity gate
+- Added RealDatascripStageZeroTests to tests/test_bpr_reconstruction_workflow.py at fae74103f35eef9b5981e57d57006401a38cf99b: real ZIP CRC, safe/unique source members, Page42/Codeunit80 source access, SHA256 of all 785 candidate reports, manifest/summary fingerprint matching, and positive source-line verification receipts for all 8 reconstructed processes.
+- Focused GitHub workflow 48531179280 SUCCESS. Job reconstruct: Focused unit tests SUCCESS; Reconstruct candidate-backed process reports SUCCESS; Publish verified outputs only SUCCESS; Archive diagnostics SUCCESS.
+- Root Stage 0 now 5/5 complete; overall 5/51 (9.80%); Stage 1 Sales Order to Cash active. Static source verification does not establish NAV runtime execution or full business flow coverage.
+- No candidate/global analysis fingerprint change or candidate retrace; BPR incremental workflow reused artifacts where compatible.

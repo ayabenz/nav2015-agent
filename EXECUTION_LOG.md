@@ -399,3 +399,9 @@
 - M4.13 isolated discovery fingerprint regression: Actions 48445685998 SUCCESS, focused discovery tests passed; graph content changes invalidate discovery fingerprint without touching candidate identity.
 - M4.8 depgraph scanner commit 02740959 now emits both legacy WRITE and operation-specific INSERT/MODIFY/DELETE/MODIFYALL/DELETEALL/RENAME when C/AL table variable methods are recognized. Test commits b3a59d7d and 126b7503 exercise source scanner; Actions 48445821912 SUCCESS for focused discovery tests. Focused analysis suite for commit 126b7503 remains unverified.
 - Outstanding: verify analysis suite, real Datascrip indexing, isolated incremental index rebuild and all Master Stage 4 acceptance criteria. No candidate inventory or tracing artifacts modified.
+
+## 2026-12-10 — Discovery/candidate fingerprint isolation
+- Root cause: python-tests.yml dispatch predicate classified every src/nav_ai/analysis/*.py edit as an analysis invalidator, including discovery-only search.py and depgraph.py. verify_inventory_fingerprint.py also included those files in analyzer/global candidate fingerprint.
+- Updated candidate fingerprint selection to exclude only search.py and depgraph.py; parser.py, ingest.py and all other analyzer modules remain result-affecting invalidators. Updated automatic downstream dispatch predicate to match.
+- Added regression tests tests/test_discovery_fingerprint_isolation.py. A one-time fingerprint migration is possible because exclusion changes the hashing input set; do not automatically delete existing inventory or launch tracing solely due to this migration. Validate reuse against existing artifact identity and result-producing inputs before any rerun.
+- Source index/graph semantics still require their own index rebuild when indexer changes; this does not imply candidate retracing.

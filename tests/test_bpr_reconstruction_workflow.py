@@ -1003,6 +1003,22 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(path=path, line=line_no):
                         self.assertIn(fragment, lines[line_no - 1])
 
+    def test_purchase_order_entry_release_source_inventory(self):
+        """Identify actual Purchase Order entry/release objects and custom validation."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("page/Page50.txt", "codeunit/Codeunit415.txt", "codeunit/Codeunit90.txt"):
+                if member not in archive.namelist():
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                             if any(k in line.lower() for k in
+                                    ("releasepurch", "performmanualrelease", "performmanualreopen",
+                                     "vendor", "dimension", "responsibility center", "approval",
+                                     "checkdept", "purchpost.run", "posting date", "commit;"))]
+                print("PURCHASE_ORDER_ENTRY_RELEASE", member, lines[0], repr(witnesses[:110]))
+                self.assertTrue(lines, member)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

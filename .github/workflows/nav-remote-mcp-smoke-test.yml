@@ -30,6 +30,7 @@ jobs:
       MCP_URL: ${{ inputs.mcp_url || 'https://nav2015-agent-production.up.railway.app/' }}
       NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
       MCP_REPORT_PATH: hasil_curl.txt
+      EXPECTED_DEPLOYMENT_SHA: ${{ github.sha }}
     steps:
       - name: Checkout smoke test script
         uses: actions/checkout@v7

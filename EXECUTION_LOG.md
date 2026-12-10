@@ -430,3 +430,9 @@
 - Added regressions proving opaque procedure with explicit INSERT outranks unrelated `Insert`-named procedure, and a name+graph matched procedure retains explicit operation provenance.
 - Focused discovery/resolver CI 48450214234 SUCCESS; downstream NAV analysis dispatch step succeeded without requiring retracing. Real source+graph smoke 48449879907 remains SUCCESS.
 - Remaining Stage 4 acceptance: broad real-world relevance/ranking and opaque cross-object semantic expansion; authenticated deployed MCP validation is separate production stage.
+
+## 2026-12-10 — Stage 4 one-hop source-verified cross-object relationships
+- Implemented bounded one-hop `related_objects` CALL relationships in `src/nav_ai/business_discovery.py`, with canonical object identity, `calls`/`called_by`, target source file/line and `runtime_executed=false`; graph-only ghost objects excluded.
+- Added regression fixture with opaque custom procedure, valid cross-object CALL, unindexed graph-only CALL and non-CALL READ; real-source smoke extended to assert relation provenance.
+- Real Datascrip ZIP + dependency graph smoke run 48450603653 SUCCESS; 14 source-verified cross-object relationships across warehouse/posting/sales/inventory/insert queries, without candidate retracing.
+- Focused discovery tests workflow 48450672003 pending at checkpoint; Stage 4 remains in progress until semantic relevance and all acceptance criteria verified.

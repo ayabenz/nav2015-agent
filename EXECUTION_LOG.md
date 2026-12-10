@@ -296,3 +296,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added test_sales_order_all_report_source_statements_against_zip to compare every emitted Sales Order source excerpt to original C/AL archive member, exact line and excerpt; replaces sampled-only confidence with exhaustive citation integrity validation.
 - Focused BPR workflow 48533016341 SUCCESS at 4f9455312c54c093bdc0512936381e3515161b9f. No source fingerprint or candidate tracing changes.
 - Stage 1 still 0/6: exhaustive citation accuracy does not establish complete call graph, business lifecycle, ledger side effects or transaction semantics. No unsupported completion claims.
+
+## 2026-12-10 — Stage 1 Codeunit80 ship/receive, tax and transaction branch mapping
+- Expanded reports/datascrip/business_process/sales_order_stage1_evidence.md with direct vs WMS Ship/Receive predicates, posted numbering, custom tax series, linked Purchase Release, Codeunit80 COMMIT at 440/459, ArchiveUnpostedOrder, and temporary item tracking operations.
+- Added focused source-assertion test for critical Codeunit80/5763 transaction and tracking lines; workflow 48535400221 SUCCESS at 7d65b326d94f71f5d3ac71f2c8cc098a369ea3bb.
+- Stage 1 remains 0/6 because permanent ledger write chain, full approval/release state machine, typed receiver proof and path-sensitive rollback are not yet verified. No candidate retrace or source/analysis fingerprint change.

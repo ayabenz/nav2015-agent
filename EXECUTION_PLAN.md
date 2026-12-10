@@ -2,7 +2,7 @@
 Date: 2026-12-10
 Repository: ayabenz/nav2015-agent
 Target branch: datascrip
-Status: IN PROGRESS — prior Stage 3/4 acceptance verified; canonical RBP integration extends both stages; Stage 5 active
+Status: IN PROGRESS — prior Stage 3/4 acceptance verified; canonical RBP integration extends both stages; Stage 1 audit active
 Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
 Known gap: Claude did not consult sales_order_posting_reconstruction.md and trace_process timed out. File location and actual MCP accessibility remain unverified; do not assume the artifact exists at repository root.
@@ -19,9 +19,10 @@ Known gap: Claude did not consult sales_order_posting_reconstruction.md and trac
 ## Stage 1 — Artifact and MCP access audit
 - [ ] 1.1 Locate sales_order_posting_reconstruction.md in repo, artifact store, deployment, and/or generated reports; record exact path, producer, consumer, digest.
 - [ ] 1.2 Inventory Global Analysis, Hardened, recursive checkpoints, graph, conditions, assignments, table usage, cycle and source indexes.
-- [ ] 1.3 Audit current MCP tool definitions, tool descriptions, search routing, artifact packaging, permissions, stdio/HTTP parity.
-- [ ] 1.4 Reproduce natural-language posting query and trace_process timeout with bounded diagnostics.
-- [ ] 1.5 Establish baseline query-to-artifact discovery latency, tracing cost, source identity and existing fingerprint.
+- [x] 1.3 Audit current MCP tool definitions, tool descriptions, search routing, artifact packaging, permissions, stdio/HTTP parity.
+- [x] 1.4 Reproduce natural-language posting query and trace_process timeout with bounded diagnostics.
+- [x] 1.5 Establish baseline query-to-artifact discovery latency, tracing cost, source identity and existing fingerprint.
+Evidence: reports/datascrip/business_process/UKR_STAGE1_AUDIT.md; CI 48609429702. Original production timeout not reproduced; local trace exceeds requested timeout. Production gate remains open.
 Acceptance: evidence-based gap matrix; reproducible failure or explicit non-reproducible explanation; artifact provenance verified.
 
 ## Stage 2 — Unified Artifact Registry

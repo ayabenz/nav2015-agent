@@ -5990,6 +5990,534 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301 / GetItemDescription: IF=1, CASE=0, diagnostics=[]
 - Codeunit 7301 / GetItem: IF=1, CASE=0, diagnostics=[]
 
+## Callsite path conditions (static branch containment only)
+- Page 42:2034 -> "Sales-Post (Y/N [if_false: ApprovalMgt.TestSalesPayment(Rec)] (static only)
+- Page 42:2034 -> Page 42.Post [if_false: ApprovalMgt.TestSalesPayment(Rec)] (static only)
+- Page 42:2137 -> "Sales-Post (Y/N [if_false: ApprovalMgt.TestSalesPayment(Rec)] (static only)
+- Page 42:2137 -> Page 42.Post [if_false: ApprovalMgt.TestSalesPayment(Rec)] (static only)
+- Codeunit 80:2835 -> Codeunit 80.ShouldPostWhseJnlLine [ambiguous branch association]
+- Codeunit 80:2836 -> Codeunit 80.CreateWhseJnlLine [ambiguous branch association]
+- Codeunit 80:2845 -> Codeunit 80.TransferReservToItemJnlLine [if_false: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 80:2878 -> Codeunit 7301 [if_true: TempWhseJnlLine2.FINDSET] (static only)
+- Codeunit 80:2893 -> Codeunit 80.GetItemChargeLine [if_true: (Type = Type::Item) AND SalesHeader.Invoice] (static only)
+- Codeunit 80:2899 -> Codeunit 80.PostItemChargePerOrder [if_true: (ItemChargeSalesLine."Qty. to Invoice" <> 0) OR
+                   (ABS(ItemChargeSalesLine."Qty. Assigned") < ABS(ItemChargeSalesLine."Quantity Invoiced"))] (static only)
+- Codeunit 80:2945 -> Codeunit 80.CalcQtyToInvoice [if_true: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 80:2948 -> Codeunit 80.CalcQtyToInvoice [if_false: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 80:3096 -> Codeunit 80.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 80:3103 -> Codeunit 80.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 80:3108 -> Codeunit 80.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 80:3156 -> Codeunit 80.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 80:3163 -> Codeunit 80.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 80:3168 -> Codeunit 80.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 80:3243 -> Codeunit 80.TransferReservFromPurchLine [if_true: PurchOrderLine."Job No." = ''] (static only)
+- Codeunit 80:3360 -> Codeunit 80.UpdInvPostingBuffer [if_true: (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0)] (static only)
+- Codeunit 80:3386 -> Codeunit 80.UpdInvPostingBuffer [if_true: (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0)] (static only)
+- Codeunit 80:3493 -> Codeunit 80.FillPrepmtAdjInvPostingBuffer [if_true: ("Prepayment %" = 100) AND ("Prepmt. VAT Amount Inv. (LCY)" <> 0)] (static only)
+- Codeunit 80:3659 -> Codeunit 80.Increment [if_true: "Units per Parcel" > 0] (static only)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3846 -> Codeunit 80.MergeSaleslines [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3847 -> Codeunit 80.SumSalesLines2 [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3849 -> Codeunit 80.SumSalesLines2 [if_false: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3934 -> Codeunit 80.RoundAmount [if_true: SalesLineQty <> 0] (static only)
+- Codeunit 80:3940 -> Codeunit 80.GetSalesLineAdjCostLCY [if_true: (QtyType IN [QtyType::General,QtyType::Invoicing]) AND
+                 NOT InsertSalesLine AND CalcAdCostLCY] (static only)
+- Codeunit 80:3952 -> Codeunit 80.MAX [if_false: RoundingLineInserted] (static only)
+- Codeunit 80:3955 -> Codeunit 80.InvoiceRounding [if_true: LastLineRetrieved AND SalesSetup."Invoice Rounding"] (static only)
+- Codeunit 80:4316 -> Codeunit 80.CheckDimComb [if_true: SalesLine2.FINDSET] (static only)
+- Codeunit 80:4454 -> Codeunit 80.UpdateSalesChargeAssgntLines [if_true: ((SalesOrderLine."Document Type" = SalesOrderLine."Document Type"::Order) AND
+                  (SalesOrderInvLine2."Shipment No." = "Shipment No.")) OR
+                 ((SalesOrderLine."Document Type" = SalesOrderLine."Document Type"::"Return Order") AND
+                  (SalesOrderInvLine2."Retu] (static only)
+- Codeunit 80:4517 -> Codeunit 80.InsertAssocOrderCharge [if_false: ItemChargeAssgntSales.FINDFIRST] (static only)
+- Codeunit 80:4664 -> Codeunit 80.ItemLedgerEntryExist [if_false: TempItemChargeAssgntSales.FINDSET] (static only)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge [if_true: QtyLeftToAssign] (static only)
+- Codeunit 80:4807 -> Codeunit 80.GetLocation [if_true: SalesLine2.FINDSET] (static only)
+- Codeunit 80:4909 -> Codeunit 80.GetLocation [if_true: (SalesLine.Type = SalesLine.Type::Item) AND
+         (NOT SalesLine."Drop Shipment")] (static only)
+- Codeunit 80:5030 -> Codeunit 80.GetItem [if_true: SalesLineToCheck.FINDSET] (static only)
+- Codeunit 80:5043 -> Codeunit 80.GetTrackingQuantities [if_true: CheckSalesLine] (static only)
+- Codeunit 80:5050 -> Codeunit 80.GetTrackingQuantities [if_true: CheckSalesLine] (static only)
+- Codeunit 80:5251 -> Codeunit 80.HasSpecificTracking [if_true: NOT SalesOrderLine."Drop Shipment"] (static only)
+- Codeunit 80:5251 -> Codeunit 80.HasInvtPickLine [if_true: NOT SalesOrderLine."Drop Shipment"] (static only)
+- Codeunit 80:5458 -> Codeunit 80.TestGetShipmentPPmtAmtToDeduct [if_true: NOT PrePmtTestRun] (static only)
+- Codeunit 80:5479 -> Codeunit 80.InsertedPrepmtVATBaseToDeduct [if_true: TempLineFound] (static only)
+- Codeunit 80:5503 -> Codeunit 80.InsertedPrepmtVATBaseToDeduct [if_false: TempLineFound] (static only)
+- Codeunit 80:5555 -> Codeunit 80.GetQtyToInvoice [if_true: "Document Type" = "Document Type"::Order] (static only)
+- Codeunit 80:5557 -> Codeunit 80.GetLineDataFromOrder [if_false: "Document Type" = "Document Type"::Order] (static only)
+- Codeunit 80:5603 -> Codeunit 80.CalcRoundedAmount [if_true: FINDSET(TRUE)] (static only)
+- Codeunit 80:5635 -> Codeunit 80.GetSalesOrderLine [if_true: "Document Type" = "Document Type"::Invoice] (static only)
+- Codeunit 80:5639 -> Codeunit 80.CalcPrepmtAmtToDeduct [if_true: SalesLine."Qty. to Invoice" <> "Qty. to Invoice"] (static only)
+- Codeunit 80:5645 -> Codeunit 80.CalcRoundedAmount [if_true: FINDSET(TRUE)] (static only)
+- Codeunit 80:5647 -> Codeunit 80.CalcPrepmtRoundingAmounts [if_true: ("Prepayment %" <> 100) OR IsFinalInvoice] (static only)
+- Codeunit 80:5769 -> Codeunit 80.Increment [if_true: (PricesInclVATRoundingAmount[1] = 0) AND (PricesInclVATRoundingAmount[2] = 0) OR
+           ("Currency Code" <> '') AND FinalInvoice] (static only)
+- Codeunit 80:6253 -> Codeunit 80.FindCustLedgEntry [case_arm: GenJnlLineDocType = GenJnlLine."Document Type"::Invoice] (static only)
+- Codeunit 80:6259 -> Codeunit 80.FindCustLedgEntry [case_arm: GenJnlLineDocType = GenJnlLine."Document Type"::"Credit Memo"] (static only)
+- Codeunit 80:6436 -> Codeunit 80.CheckDocumentType [ambiguous branch association]
+- Codeunit 80:6560 -> Codeunit 80.PostItemJnlLine [if_true: ABS(RemQtyToBeInvoiced) >= ABS("Assembled Quantity")] (static only)
+- Codeunit 80:6570 -> Codeunit 80.PostItemJnlLine [if_true: RemQtyToBeInvoiced <> 0] (static only)
+- Codeunit 80:6579 -> Codeunit 80.PostItemJnlLine [if_false: ABS(RemQtyToBeInvoiced) >= ABS("Assembled Quantity")] (static only)
+- Codeunit 80:6635 -> Codeunit 80.HasQtyToAsm [if_true: SalesLine.AsmToOrderExists(AsmHeader)] (static only)
+- Codeunit 80:6659 -> Codeunit 80.HasQtyToAsm [if_true: SalesLine.AsmToOrderExists(AsmHeader)] (static only)
+- Codeunit 80:6811 -> Codeunit 80.GetCountryRegionCode [if_true: SalesLine."Shipment No." <> ''] (static only)
+- Codeunit 80:6902 -> Codeunit 80.InsertTempSKU [if_true: (Item."Reserved Qty. on Inventory" > 0) AND
+           (AvailableQty < "Qty. to Ship (Base)") AND
+           (Item."Reserved Qty. on Inventory" > "Reserved Qty. (Base)")] (static only)
+- Codeunit 80:7667 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LValEntry.FIND('-')] (static only)
+- Codeunit 80:7686 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LCurrRate = 1] (static only)
+- Codeunit 80:7695 -> Codeunit 80.InsUpdSalesItemCustRegister [if_false: LCurrRate = 1] (static only)
+- Codeunit 80:7728 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LCurrRate = 1] (static only)
+- Codeunit 80:7737 -> Codeunit 80.InsUpdSalesItemCustRegister [if_false: LCurrRate = 1] (static only)
+- Codeunit 80:7756 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LValEntry.FIND('-')] (static only)
+- Codeunit 82:78 -> "Sales-Post" [if_false: SalesSetup."Post & Print with Job Queue" AND NOT SendReportAsEmail] (static only)
+- Codeunit 82:79 -> Codeunit 82.GetReport [if_false: SalesSetup."Post & Print with Job Queue" AND NOT SendReportAsEmail] (static only)
+- Codeunit 82:99 -> Codeunit 82.PrintReport [if_true: Invoice] (static only)
+- Codeunit 82:121 -> Codeunit 82.PrintReport [if_true: Invoice] (static only)
+- Codeunit 82:144 -> Codeunit 82.DoSendReportAsEmail [if_true: SendReportAsEmail] (static only)
+- Codeunit 5763:86 -> Codeunit 5763.CheckItemTrkgPicked [if_true: Location."Require Pick" AND ("Shipping Advice" = "Shipping Advice"::Complete)] (static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line"] (static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line"] (static only)
+- Codeunit 5763:328 -> Codeunit 5763.HandleTransferLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Transfer Line"] (static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line"] (static only)
+- Codeunit 5763:399 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:403 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:434 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:438 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:485 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:489 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:729 -> Codeunit 5763.CreateWhseJnlLine [if_true: Location."Bin Mandatory"] (static only)
+- Codeunit 5763:735 -> Codeunit 7301 [if_true: TempWhseJnlLine2.FIND('-')] (static only)
+- Codeunit 12:154 -> Codeunit 12.StartPosting [if_true: NextEntryNo = 0] (static only)
+- Codeunit 12:156 -> Codeunit 12.ContinuePosting [if_false: NextEntryNo = 0] (static only)
+- Codeunit 12:166 -> Codeunit 12.ExchangeAccounts [if_true: ("Bal. Account No." <> '') AND
+             (NOT "System-Created Entry") AND
+             ("Account Type" IN
+              ["Account Type"::Customer,
+               "Account Type"::Vendor,
+               "Account Type"::"Fixed Asset"])] (static only)
+- Codeunit 12:167 -> Codeunit 12.PostGenJnlLine [if_true: "Account No." <> ''] (static only)
+- Codeunit 12:171 -> Codeunit 12.ExchangeAccounts [if_true: "Bal. Account No." <> ''] (static only)
+- Codeunit 12:172 -> Codeunit 12.PostGenJnlLine [if_true: "Bal. Account No." <> ''] (static only)
+- Codeunit 12:265 -> Codeunit 12.CalcLCYToAddCurr [if_false: "Source Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:278 -> Codeunit 12.CalcLCYToAddCurr [if_false: "Source Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:289 -> Codeunit 12.CalcLCYToAddCurr [if_false: "Source Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:301 -> Codeunit 12.CalcLCYToAddCurr [if_false: "Source Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:329 -> Codeunit 12.CalcLCYToAddCurr [if_false: "Source Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:354 -> Codeunit 12.CalcLCYToAddCurr [if_false: "Source Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:365 -> Codeunit 12.CalcLCYToAddCurr [if_false: "Source Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:434 -> Codeunit 12.InsertVAT [if_true: ("VAT Posting" = "VAT Posting"::"Manual VAT Entry") AND
+                 ("Gen. Posting Type" = "Gen. Posting Type"::Settlement)] (static only)
+- Codeunit 12:438 -> Codeunit 12.Fn_CalcAddCurrFactor [if_true: ("VAT Posting" = "VAT Posting"::"Manual VAT Entry") AND
+                 ("Gen. Posting Type" = "Gen. Posting Type"::Settlement)] (static only)
+- Codeunit 12:446 -> Codeunit 12.CalcLCYToAddCurr [if_false: ("VAT Posting" = "VAT Posting"::"Manual VAT Entry") AND
+                 ("Gen. Posting Type" = "Gen. Posting Type"::Settlement)] (static only)
+- Codeunit 12:454 -> Codeunit 12.InsertVAT [if_false: ("VAT Posting" = "VAT Posting"::"Manual VAT Entry") AND
+                 ("Gen. Posting Type" = "Gen. Posting Type"::Settlement)] (static only)
+- Codeunit 12:459 -> Codeunit 12.InsertVAT [if_true: TaxDetailFound] (static only)
+- Codeunit 12:463 -> Codeunit 12.Fn_CalcAddCurrFactor [if_true: TaxDetailFound] (static only)
+- Codeunit 12:469 -> Codeunit 12.CalcLCYToAddCurr [if_false: ("VAT Posting" = "VAT Posting"::"Manual VAT Entry") AND
+                 ("Gen. Posting Type" = "Gen. Posting Type"::Settlement)] (static only)
+- Codeunit 12:470 -> Codeunit 12.CalcLCYToAddCurr [if_false: ("VAT Posting" = "VAT Posting"::"Manual VAT Entry") AND
+                 ("Gen. Posting Type" = "Gen. Posting Type"::Settlement)] (static only)
+- Codeunit 12:480 -> Codeunit 12.InsertVAT [if_true: TaxDetailFound] (static only)
+- Codeunit 12:484 -> Codeunit 12.Fn_CalcAddCurrFactor [if_true: TaxDetailFound] (static only)
+- Codeunit 12:556 -> Codeunit 12.ExchangeAmtLCYToFCY2 [if_true: AddCurrencyCode <> SrcCurrCode] (static only)
+- Codeunit 12:557 -> Codeunit 12.ExchangeAmtLCYToFCY2 [if_true: AddCurrencyCode <> SrcCurrCode] (static only)
+- Codeunit 12:558 -> Codeunit 12.ExchangeAmtLCYToFCY2 [if_true: AddCurrencyCode <> SrcCurrCode] (static only)
+- Codeunit 12:559 -> Codeunit 12.ExchangeAmtLCYToFCY2 [if_true: AddCurrencyCode <> SrcCurrCode] (static only)
+- Codeunit 12:665 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Normal VAT",
+                VATPostingSetup."VAT Calculation Type"::"Full VAT"] (static only)
+- Codeunit 12:669 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:671 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:676 -> Codeunit 12.InitGLEntryVAT [if_true: "Use Tax"] (static only)
+- Codeunit 12:678 -> Codeunit 12.InitGLEntryVAT [if_true: "Use Tax"] (static only)
+- Codeunit 12:681 -> Codeunit 12.InitGLEntryVAT [if_false: "Use Tax"] (static only)
+- Codeunit 12:688 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Normal VAT",
+                VATPostingSetup."VAT Calculation Type"::"Full VAT"] (static only)
+- Codeunit 12:693 -> Codeunit 12.InitGLEntryVAT [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Sales Tax"] (static only)
+- Codeunit 12:731 -> Codeunit 12.InsertGLEntry [if_true: TempGLEntryVAT.FINDSET] (static only)
+- Codeunit 12:808 -> Codeunit 12.CalcPmtTolerancePossible [if_true: NOT Cust."Block Payment Tolerance"] (static only)
+- Codeunit 12:832 -> Codeunit 12.IsNotPayment [ambiguous branch association]
+- Codeunit 12:834 -> Codeunit 12.CheckSalesExtDocNo [ambiguous branch association]
+- Codeunit 12:888 -> Codeunit 12.CalcPmtTolerancePossible [if_true: NOT Vend."Block Payment Tolerance"] (static only)
+- Codeunit 12:912 -> Codeunit 12.IsNotPayment [ambiguous branch association]
+- Codeunit 12:914 -> Codeunit 12.CheckPurchExtDocNo [ambiguous branch association]
+- Codeunit 12:1028 -> Codeunit 12.InitCheckLedgEntry [case_arm: "Bank Payment Type" = "Bank Payment Type"::"Manual Check"] (static only)
+- Codeunit 12:1088 -> Codeunit 12.InitGLEntry [if_true: "Original General Journal Line"] (static only)
+- Codeunit 12:1090 -> Codeunit 12.CheckNonAddCurrCodeOccurred [if_false: "Original General Journal Line"] (static only)
+- Codeunit 12:1091 -> Codeunit 12.InitGLEntry [if_false: "Original General Journal Line"] (static only)
+- Codeunit 12:1272 -> Codeunit 12.CustUnrealizedVAT [if_true: CheckUnrealizedCust] (static only)
+- Codeunit 12:1276 -> Codeunit 12.VendUnrealizedVAT [if_true: CheckUnrealizedVend] (static only)
+- Codeunit 12:1284 -> Codeunit 12.PostUnrealizedVAT [if_true: CheckCurrentBalance AND (CurrentBalance = 0) OR NOT CheckCurrentBalance] (static only)
+- Codeunit 12:1362 -> Codeunit 12.CheckGLAccDimError [if_true: (NOT
+            ((GLAccNo = GenJnlLine."Account No.") AND
+             (GenJnlLine."Account Type" = GenJnlLine."Account Type"::"G/L Account")) OR
+            ((GLAccNo = GenJnlLine."Bal. Account No.") AND
+             (GenJnlLine."Bal. Account Type" = GenJnlLine."Bal. Account Type"::"G/L Account"))] (static only)
+- Codeunit 12:1381 -> Codeunit 12.InitGLEntry [if_true: UseAmtAddCurr] (static only)
+- Codeunit 12:1383 -> Codeunit 12.InitGLEntry [if_false: UseAmtAddCurr] (static only)
+- Codeunit 12:1424 -> Codeunit 12.HandleAddCurrResidualGLEntry [if_true: CalcAddCurrResiduals] (static only)
+- Codeunit 12:1432 -> Codeunit 12.InitGLEntry [if_true: UseAmountAddCurr] (static only)
+- Codeunit 12:1434 -> Codeunit 12.InitGLEntry [if_false: UseAmountAddCurr] (static only)
+- Codeunit 12:1593 -> Codeunit 12.CalcLCYToAddCurr [if_false: NewCVLedgEntryBuf."Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:1596 -> Codeunit 12.CalcPmtDiscIfAdjVAT [if_true: NOT GLSetup."Pmt. Disc. Excl. VAT" AND GLSetup."Adjust for Payment Disc." AND (PmtTolLCY <> 0)] (static only)
+- Codeunit 12:1634 -> Codeunit 12.CalcLCYToAddCurr [if_false: (NewCVLedgEntryBuf."Currency Code" = AddCurrencyCode) AND (AddCurrencyCode <> '')] (static only)
+- Codeunit 12:1639 -> Codeunit 12.CalcPmtDiscIfAdjVAT [if_true: NOT GLSetup."Pmt. Disc. Excl. VAT" AND GLSetup."Adjust for Payment Disc." AND
+           (PmtDiscLCY <> 0)] (static only)
+- Codeunit 12:1674 -> Codeunit 12.CalcLCYToAddCurr [if_false: (AddCurrencyCode = '') OR (AddCurrencyCode = OldCVLedgEntryBuf."Currency Code")] (static only)
+- Codeunit 12:1705 -> Codeunit 12.InsertSummarizedVAT [if_true: LastConnectionNo <> 0] (static only)
+- Codeunit 12:1708 -> Codeunit 12.CalcPmtDiscVATBases [if_true: LastConnectionNo <> VATEntry2."Sales Tax Connection No."] (static only)
+- Codeunit 12:1715 -> Codeunit 12.CalcLCYToAddCurr [if_true: LastConnectionNo <> VATEntry2."Sales Tax Connection No."] (static only)
+- Codeunit 12:1743 -> Codeunit 12.CalcPmtDiscVATAmounts [if_true: VATPostingSetup."Adjust for Payment Discount"] (static only)
+- Codeunit 12:1757 -> Codeunit 12.InsertPmtDiscVATForVATEntry [if_true: VATEntry2.Type <> 0] (static only)
+- Codeunit 12:1763 -> Codeunit 12.InsertPmtDiscVATForGLEntry [if_true: VATPostingSetup."Adjust for Payment Discount"] (static only)
+- Codeunit 12:1773 -> Codeunit 12.InsertSummarizedVAT [if_true: LastConnectionNo <> 0] (static only)
+- Codeunit 12:1798 -> Codeunit 12.CalcLCYToAddCurr [if_false: NewCVLedgEntryBuf."Currency Code" = AddCurrencyCode] (static only)
+- Codeunit 12:1801 -> Codeunit 12.CalcPmtDiscIfAdjVAT [if_true: NOT GLSetup."Pmt. Disc. Excl. VAT" AND GLSetup."Adjust for Payment Disc." AND (PmtDiscTolLCY <> 0)] (static only)
+- Codeunit 12:1872 -> Codeunit 12.CalcLCYToAddCurr [if_false: (VATBaseAddCurr = 0) AND
+               (VATEntry2."VAT Calculation Type" <> VATEntry2."VAT Calculation Type"::"Full VAT")] (static only)
+- Codeunit 12:1883 -> Codeunit 12.CalcLCYToAddCurr [case_arm: VATEntry2."VAT Calculation Type" = VATEntry2."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:1889 -> Codeunit 12.CalcLCYToAddCurr [if_true: (VATEntry2.Type = VATEntry2.Type::Purchase) AND VATEntry2."Use Tax"] (static only)
+- Codeunit 12:1907 -> Codeunit 12.CalcLCYToAddCurr [if_false: VATBaseAddCurr = 0] (static only)
+- Codeunit 12:2006 -> Codeunit 12.InitGLEntryVAT [case_arm: VATEntry2."VAT Calculation Type" = VATEntry2."VAT Calculation Type"::"Normal VAT",
+            VATEntry2."VAT Calculation Type"::"Full VAT"] (static only)
+- Codeunit 12:2014 -> Codeunit 12.InitGLEntryVAT [case_arm: VATEntry2."VAT Calculation Type" = VATEntry2."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:2016 -> Codeunit 12.InitGLEntryVAT [case_arm: VATEntry2."VAT Calculation Type" = VATEntry2."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:2021 -> Codeunit 12.InitGLEntryVAT [if_true: VATEntry2."Use Tax"] (static only)
+- Codeunit 12:2023 -> Codeunit 12.InitGLEntryVAT [if_true: VATEntry2."Use Tax"] (static only)
+- Codeunit 12:2026 -> Codeunit 12.InitGLEntryVAT [if_false: VATEntry2."Use Tax"] (static only)
+- Codeunit 12:2038 -> Codeunit 12.InitGLEntryVAT [case_arm: VATEntry2."VAT Calculation Type" = VATEntry2."VAT Calculation Type"::"Normal VAT",
+            VATEntry2."VAT Calculation Type"::"Full VAT"] (static only)
+- Codeunit 12:2049 -> Codeunit 12.InitGLEntryVAT [case_arm: VATEntry2."VAT Calculation Type" = VATEntry2."VAT Calculation Type"::"Sales Tax"] (static only)
+- Codeunit 12:2102 -> Codeunit 12.ABSMin [if_true: OldCVLedgEntryBuf2."Amount to Apply" <> 0] (static only)
+- Codeunit 12:2110 -> Codeunit 12.GetAppliedAmountFromBuffers [if_false: (PaymentToleranceMgt.CheckCalcPmtDisc(NewCVLedgEntryBuf,OldCVLedgEntryBuf2,ApplnRoundingPrecision,FALSE,FALSE) AND
+              (ABS(OldCVLedgEntryBuf2."Amount to Apply") >=
+               ABS(OldCVLedgEntryBuf2."Remaining Amount" - OldCVLedgEntryBuf2."Remaining Pmt. Disc. Possible")) AND
+         ] (static only)
+- Codeunit 12:2112 -> Codeunit 12.ABSMin [if_false: OldCVLedgEntryBuf2."Amount to Apply" <> 0] (static only)
+- Codeunit 12:2373 -> Codeunit 12.UpdateCalcInterest [if_true: NOT OldCVLedgEntryBuf.Open] (static only)
+- Codeunit 12:2374 -> Codeunit 12.UpdateCalcInterest2 [if_true: NOT OldCVLedgEntryBuf.Open] (static only)
+- Codeunit 12:2387 -> Codeunit 12.IsNotPayment [ambiguous branch association]
+- Codeunit 12:2390 -> Codeunit 12.CustUnrealizedVAT [ambiguous branch association]
+- Codeunit 12:2436 -> Codeunit 12.UpdateCalcInterest [if_true: NOT NewCVLedgEntryBuf.Open] (static only)
+- Codeunit 12:2441 -> Codeunit 12.IsNotPayment [if_true: GLSetup."Unrealized VAT" OR
+         (GLSetup."Prepayment Unrealized VAT" AND NewCVLedgEntryBuf.Prepayment)] (static only)
+- Codeunit 12:2472 -> Codeunit 12.StartPosting [if_true: NextEntryNo = 0] (static only)
+- Codeunit 12:2474 -> Codeunit 12.ContinuePosting [if_false: NextEntryNo = 0] (static only)
+- Codeunit 12:2613 -> Codeunit 12.InsertDtldCustLedgEntry [if_true: DtldCVLedgEntryBuf.FINDSET] (static only)
+- Codeunit 12:2616 -> Codeunit 12.UpdateTotalAmounts [if_true: DtldCVLedgEntryBuf.FINDSET] (static only)
+- Codeunit 12:2625 -> Codeunit 12.PostDtldCustLedgEntry [if_true: ((DtldCVLedgEntryBuf."Amount (LCY)" <> 0) OR
+              (DtldCVLedgEntryBuf."VAT Amount (LCY)" <> 0)) OR
+             ((AddCurrencyCode <> '') AND (DtldCVLedgEntryBuf."Additional-Currency Amount" <> 0))] (static only)
+- Codeunit 12:2683 -> Codeunit 12.GetCurrency [case_arm: "Entry Type" = "Entry Type"::"Unrealized Loss",
+          "Entry Type"::"Unrealized Gain",
+          "Entry Type"::"Realized Loss",
+          "Entry Type"::"Realized Gain"] (static only)
+- Codeunit 12:2684 -> Codeunit 12.CheckNonAddCurrCodeOccurred [case_arm: "Entry Type" = "Entry Type"::"Unrealized Loss",
+          "Entry Type"::"Unrealized Gain",
+          "Entry Type"::"Realized Loss",
+          "Entry Type"::"Realized Gain"] (static only)
+- Codeunit 12:2738 -> Codeunit 12.PostDtldCustVATAdjustment [if_true: Unapply] (static only)
+- Codeunit 12:2783 -> Codeunit 12.InsertSummarizedVAT [if_true: LastConnectionNo <> VATEntry2."Sales Tax Connection No."] (static only)
+- Codeunit 12:2830 -> Codeunit 12.InitGLEntryVAT [if_true: VATPart > 0] (static only)
+- Codeunit 12:2832 -> Codeunit 12.InitGLEntryVATCopy [if_true: VATPart > 0] (static only)
+- Codeunit 12:2835 -> Codeunit 12.PostUnrealVATEntry [if_true: VATPart > 0] (static only)
+- Codeunit 12:2839 -> Codeunit 12.InsertSummarizedVAT [if_true: VATEntry2.FINDSET] (static only)
+- Codeunit 12:2901 -> Codeunit 12.IsNotPayment [ambiguous branch association]
+- Codeunit 12:2904 -> Codeunit 12.VendUnrealizedVAT [ambiguous branch association]
+- Codeunit 12:2952 -> Codeunit 12.IsNotPayment [if_true: GLSetup."Unrealized VAT" OR
+         (GLSetup."Prepayment Unrealized VAT" AND NewCVLedgEntryBuf.Prepayment)] (static only)
+- Codeunit 12:2983 -> Codeunit 12.StartPosting [if_true: NextEntryNo = 0] (static only)
+- Codeunit 12:2985 -> Codeunit 12.ContinuePosting [if_false: NextEntryNo = 0] (static only)
+- Codeunit 12:3123 -> Codeunit 12.InsertDtldVendLedgEntry [if_true: DtldCVLedgEntryBuf.FINDSET] (static only)
+- Codeunit 12:3126 -> Codeunit 12.UpdateTotalAmounts [if_true: DtldCVLedgEntryBuf.FINDSET] (static only)
+- Codeunit 12:3135 -> Codeunit 12.PostDtldVendLedgEntry [if_true: ((DtldCVLedgEntryBuf."Amount (LCY)" <> 0) OR
+              (DtldCVLedgEntryBuf."VAT Amount (LCY)" <> 0)) OR
+             ((AddCurrencyCode <> '') AND (DtldCVLedgEntryBuf."Additional-Currency Amount" <> 0))] (static only)
+- Codeunit 12:3193 -> Codeunit 12.GetCurrency [case_arm: "Entry Type" = "Entry Type"::"Unrealized Loss",
+          "Entry Type"::"Unrealized Gain",
+          "Entry Type"::"Realized Loss",
+          "Entry Type"::"Realized Gain"] (static only)
+- Codeunit 12:3194 -> Codeunit 12.CheckNonAddCurrCodeOccurred [case_arm: "Entry Type" = "Entry Type"::"Unrealized Loss",
+          "Entry Type"::"Unrealized Gain",
+          "Entry Type"::"Realized Loss",
+          "Entry Type"::"Realized Gain"] (static only)
+- Codeunit 12:3246 -> Codeunit 12.PostDtldVendVATAdjustment [if_true: Unapply] (static only)
+- Codeunit 12:3268 -> Codeunit 12.CollectAdjustment [if_true: NOT Unapply] (static only)
+- Codeunit 12:3276 -> Codeunit 12.CollectAdjustment [if_true: NOT Unapply] (static only)
+- Codeunit 12:3294 -> Codeunit 12.CollectAdjustment [if_true: NOT Unapply] (static only)
+- Codeunit 12:3300 -> Codeunit 12.CollectAdjustment [if_true: NOT Unapply] (static only)
+- Codeunit 12:3330 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Normal VAT",
+          VATPostingSetup."VAT Calculation Type"::"Full VAT"] (static only)
+- Codeunit 12:3339 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Sales Tax"] (static only)
+- Codeunit 12:3365 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Normal VAT",
+          VATPostingSetup."VAT Calculation Type"::"Full VAT"] (static only)
+- Codeunit 12:3372 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:3374 -> Codeunit 12.CreateGLEntry [case_arm: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:3381 -> Codeunit 12.CreateGLEntry [if_true: "Use Tax"] (static only)
+- Codeunit 12:3383 -> Codeunit 12.CreateGLEntry [if_true: "Use Tax"] (static only)
+- Codeunit 12:3386 -> Codeunit 12.CreateGLEntry [if_false: "Use Tax"] (static only)
+- Codeunit 12:3433 -> Codeunit 12.InsertSummarizedVAT [if_true: LastConnectionNo <> VATEntry2."Sales Tax Connection No."] (static only)
+- Codeunit 12:3492 -> Codeunit 12.InitGLEntryVAT [if_true: VATPart > 0] (static only)
+- Codeunit 12:3494 -> Codeunit 12.InitGLEntryVATCopy [if_true: VATPart > 0] (static only)
+- Codeunit 12:3503 -> Codeunit 12.InitGLEntryVAT [if_true: (VATEntry2."VAT Calculation Type" =
+                VATEntry2."VAT Calculation Type"::"Reverse Charge VAT") OR
+               ((VATEntry2."VAT Calculation Type" =
+                 VATEntry2."VAT Calculation Type"::"Sales Tax") AND
+                (VATEntry2.Type = VATEntry2.Type::Purchase) AND VATEn] (static only)
+- Codeunit 12:3505 -> Codeunit 12.InitGLEntryVATCopy [if_true: (VATEntry2."VAT Calculation Type" =
+                VATEntry2."VAT Calculation Type"::"Reverse Charge VAT") OR
+               ((VATEntry2."VAT Calculation Type" =
+                 VATEntry2."VAT Calculation Type"::"Sales Tax") AND
+                (VATEntry2.Type = VATEntry2.Type::Purchase) AND VATEn] (static only)
+- Codeunit 12:3509 -> Codeunit 12.PostUnrealVATEntry [if_true: VATPart > 0] (static only)
+- Codeunit 12:3513 -> Codeunit 12.InsertSummarizedVAT [if_true: VATEntry2.FINDSET] (static only)
+- Codeunit 12:3581 -> Codeunit 12.CalcPmtTolerance [if_true: NOT BlockPaymentTolerance] (static only)
+- Codeunit 12:3590 -> Codeunit 12.CalcPmtDiscTolerance [if_true: NOT BlockPaymentTolerance] (static only)
+- Codeunit 12:3644 -> Codeunit 12.StartPosting [if_true: NextEntryNo = 0] (static only)
+- Codeunit 12:3646 -> Codeunit 12.ContinuePosting [if_false: NextEntryNo = 0] (static only)
+- Codeunit 12:3678 -> Codeunit 12.IsVATAdjustment [if_true: DtldCustLedgEntry."Transaction No." <> 0] (static only)
+- Codeunit 12:3682 -> Codeunit 12.PostUnapply [if_true: DtldCustLedgEntry."Transaction No." <> 0] (static only)
+- Codeunit 12:3690 -> Codeunit 12.ProcessTempVATEntry [if_true: DtldCustLedgEntry."Transaction No." <> 0] (static only)
+- Codeunit 12:3707 -> Codeunit 12.IsVATExcluded [ambiguous branch association]
+- Codeunit 12:3747 -> Codeunit 12.CollectAdjustment [if_true: NOT (DtldCVLedgEntryBuf."Entry Type" IN [
+                                                    DtldCVLedgEntryBuf."Entry Type"::"Initial Entry",
+                                                    DtldCVLedgEntryBuf."Entry Type"::Application])] (static only)
+- Codeunit 12:3791 -> Codeunit 12.StartPosting [if_true: NextEntryNo = 0] (static only)
+- Codeunit 12:3793 -> Codeunit 12.ContinuePosting [if_false: NextEntryNo = 0] (static only)
+- Codeunit 12:3825 -> Codeunit 12.IsVATAdjustment [if_true: DtldVendLedgEntry."Transaction No." <> 0] (static only)
+- Codeunit 12:3829 -> Codeunit 12.PostUnapply [if_true: DtldVendLedgEntry."Transaction No." <> 0] (static only)
+- Codeunit 12:3837 -> Codeunit 12.ProcessTempVATEntry [if_true: DtldVendLedgEntry."Transaction No." <> 0] (static only)
+- Codeunit 12:3853 -> Codeunit 12.IsVATExcluded [ambiguous branch association]
+- Codeunit 12:3893 -> Codeunit 12.CollectAdjustment [if_true: NOT (DtldCVLedgEntryBuf."Entry Type" IN [
+                                                    DtldCVLedgEntryBuf."Entry Type"::"Initial Entry",
+                                                    DtldCVLedgEntryBuf."Entry Type"::Application])] (static only)
+- Codeunit 12:3977 -> Codeunit 12.IsNotPayment [if_true: VATEntry.FINDSET] (static only)
+- Codeunit 12:3983 -> Codeunit 12.InsertTempVATEntry [if_true: VATEntry.FINDSET] (static only)
+- Codeunit 12:3990 -> Codeunit 12.PostUnrealVATByUnapply [if_true: VATPostingSetup."VAT Calculation Type" IN
+                 [VATPostingSetup."VAT Calculation Type"::"Normal VAT",
+                  VATPostingSetup."VAT Calculation Type"::"Full VAT"]] (static only)
+- Codeunit 12:3993 -> Codeunit 12.PostUnrealVATByUnapply [if_true: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:3994 -> Codeunit 12.CreateGLEntry [if_true: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:3996 -> Codeunit 12.CalcAddCurrForUnapplication [if_true: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:3997 -> Codeunit 12.CreateGLEntry [if_true: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:3999 -> Codeunit 12.CalcAddCurrForUnapplication [if_true: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:4003 -> Codeunit 12.PostUnrealVATByUnapply [if_false: VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT"] (static only)
+- Codeunit 12:4014 -> Codeunit 12.IsNotPayment [if_true: VATEntry.FINDSET] (static only)
+- Codeunit 12:4025 -> Codeunit 12.PostPmtDiscountVATByUnapply [if_true: VATPostingSetup."Adjust for Payment Discount" AND NOT IsNotPayment(VATEntry."Document Type") AND
+               (VATPostingSetup."VAT Calculation Type" =
+                VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT") AND
+               (VATEntry."Unrealized VAT Entry No." = 0)] (static only)
+- Codeunit 12:4303 -> Codeunit 12.ExchangeAmtLCYToFCY2 [if_true: (AddCurrencyCode <> '') AND
+         (GenJnlLine."Additional-Currency Posting" = GenJnlLine."Additional-Currency Posting"::None)] (static only)
+- Codeunit 12:4348 -> Codeunit 12.InsertGLEntry [if_true: (GenJnlLine."Additional-Currency Posting" = GenJnlLine."Additional-Currency Posting"::None) AND
+         (TotalAmount = 0) AND (TotalAddCurrAmount <> 0) AND
+         CheckNonAddCurrCodeOccurred(GenJnlLine."Source Currency Code")] (static only)
+- Codeunit 12:4350 -> Codeunit 12.CheckGLAccDimError [if_true: (GenJnlLine."Additional-Currency Posting" = GenJnlLine."Additional-Currency Posting"::None) AND
+         (TotalAmount = 0) AND (TotalAddCurrAmount <> 0) AND
+         CheckNonAddCurrCodeOccurred(GenJnlLine."Source Currency Code")] (static only)
+- Codeunit 12:4688 -> Codeunit 12.InitGLEntry [if_true: NOT PostDtldAdjustment(
+           GenJnlLine,GLEntry,AdjAmount,
+           TotalAmountLCY,TotalAmountAddCurr,GLAccNo,
+           GetAdjAmountOffset(TotalAmountLCY,TotalAmountAddCurr))] (static only)
+- Codeunit 12:4697 -> Codeunit 12.CreateGLEntryBalAcc [if_true: (GenJnlLine."Bal. Account No." <> '') AND
+         ((AdjAmount[ArrayIndex] <> 0) OR (AdjAmount[ArrayIndex + 1] <> 0)) AND
+         ((TotalAmountLCY + AdjAmount[ArrayIndex] <> 0) OR (TotalAmountAddCurr + AdjAmount[ArrayIndex + 1] <> 0))] (static only)
+- Codeunit 12:4700 -> Codeunit 12.InitGLEntry [if_true: (GenJnlLine."Bal. Account No." <> '') AND
+         ((AdjAmount[ArrayIndex] <> 0) OR (AdjAmount[ArrayIndex + 1] <> 0)) AND
+         ((TotalAmountLCY + AdjAmount[ArrayIndex] <> 0) OR (TotalAmountAddCurr + AdjAmount[ArrayIndex + 1] <> 0))] (static only)
+- Codeunit 12:4834 -> Codeunit 12.CreateGLEntryForTotalAmounts [if_true: NOT GLEntryInserted AND LedgEntryInserted] (static only)
+- Codeunit 12:4871 -> Codeunit 12.ABSMax [if_true: ((NewCVLedgEntryBuf."Document Type" = NewCVLedgEntryBuf."Document Type"::Payment) AND
+          (OldCVLedgEntryBuf."Document Type" = OldCVLedgEntryBuf."Document Type"::"Credit Memo")) OR
+         ((NewCVLedgEntryBuf."Document Type" = NewCVLedgEntryBuf."Document Type"::Refund) AND
+          (OldCVLed] (static only)
+- Codeunit 12:4885 -> Codeunit 12.CalcLCYToAddCurr [if_true: GLSetup."Additional Reporting Currency" <> ''] (static only)
+- Codeunit 22:138 -> Codeunit 22.IsNotInternalWhseMovement [if_true: NOT PostItemJnlLine] (static only)
+- Codeunit 22:183 -> Codeunit 22.InsertOwnership [if_true: NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)] (static only)
+- Codeunit 22:185 -> Codeunit 22.InsertOwnership [if_true: NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)] (static only)
+- Codeunit 22:190 -> Codeunit 22.InsertOwnership [if_true: "Document Type" = "Document Type"::"Transfer Receipt"] (static only)
+- Codeunit 22:192 -> Codeunit 22.InsertOwnership [if_false: "Document Type" = "Document Type"::"Transfer Receipt"] (static only)
+- Codeunit 22:335 -> Codeunit 22.ReservationExists [ambiguous branch association]
+- Codeunit 22:349 -> Codeunit 22.CheckItemTrackingOfComp [if_true: TempHandlingSpecification.FINDSET] (static only)
+- Codeunit 22:362 -> Codeunit 22.CheckItemTrackingOfComp [if_false: TempHandlingSpecification.FINDFIRST] (static only)
+- Codeunit 22:394 -> Codeunit 22.InsertConsumpEntry [if_true: ProdOrderCompModified] (static only)
+- Codeunit 22:396 -> Codeunit 22.InsertConsumpEntry [if_false: ProdOrderCompModified] (static only)
+- Codeunit 22:413 -> Codeunit 22.InsertConsumpEntry [if_true: RemQtyToPost <> 0] (static only)
+- Codeunit 22:482 -> Codeunit 22.ApplyCapNeed [if_true: ProdOrderRtngLine.FINDFIRST] (static only)
+- Codeunit 22:493 -> Codeunit 22.NextOperationExist [if_true: "Operation No." <> ''] (static only)
+- Codeunit 22:499 -> Codeunit 22.InsertCapLedgEntry [if_true: Subcontracting] (static only)
+- Codeunit 22:501 -> Codeunit 22.InsertCapLedgEntry [if_false: Subcontracting] (static only)
+- Codeunit 22:503 -> Codeunit 22.FlushOperation [if_false: "Item Shpt. Entry No." <> 0] (static only)
+- Codeunit 22:536 -> Codeunit 22.GetLocation [if_true: LastOperation AND ("Output Quantity" <> 0)] (static only)
+- Codeunit 22:550 -> Codeunit 22.UpdateProdOrderLine [if_true: LastOperation AND ("Output Quantity" <> 0)] (static only)
+- Codeunit 22:552 -> Codeunit 7301 [if_true: Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick)] (static only)
+- Codeunit 22:587 -> Codeunit 22.TransReserveFromJobPlanningLine [if_true: "Job Contract Entry No." <> 0] (static only)
+- Codeunit 22:615 -> Codeunit 22.CorrectOutputValuationDate [if_true: ("Invoiced Quantity" <> 0) OR Adjustment OR
+             IsInterimRevaluation] (static only)
+- Codeunit 22:616 -> Codeunit 22.InitValueEntry [if_true: ("Invoiced Quantity" <> 0) OR Adjustment OR
+             IsInterimRevaluation] (static only)
+- Codeunit 22:643 -> Codeunit 22.GetLocation [if_true: "Value Entry Type" <> "Value Entry Type"::Revaluation] (static only)
+- Codeunit 22:654 -> Codeunit 7301 [if_true: PostWhseJnlLine] (static only)
+- Codeunit 22:961 -> Codeunit 22.InsertTransferEntry [if_true: ("Entry Type" = "Entry Type"::Transfer) AND AverageTransfer] (static only)
+- Codeunit 22:964 -> Codeunit 22.InsertAsmItemEntryRelation [if_true: "Entry Type" IN ["Entry Type"::"Assembly Output","Entry Type"::"Assembly Consumption"]] (static only)
+- Codeunit 22:967 -> Codeunit 22.InsertItemLedgEntry [if_true: (NOT "Phys. Inventory") OR (Quantity <> 0)] (static only)
+- Codeunit 22:969 -> Codeunit 22.InsertApplEntry [if_true: GlobalItemLedgEntry.Positive] (static only)
+- Codeunit 22:992 -> Codeunit 22.ValuateAppliedAvgEntry [if_true: Item."Costing Method" = Item."Costing Method"::Average] (static only)
+- Codeunit 22:1008 -> Codeunit 22.InsertOHValueEntry [if_true: ((GlobalValueEntry."Valued Quantity" > 0) OR
+                (("Applies-to Entry" <> 0) AND ("Entry Type" IN ["Entry Type"::Purchase,"Entry Type"::"Assembly Output"]))) AND
+               (OverheadAmount <> 0)] (static only)
+- Codeunit 22:1013 -> Codeunit 22.InsertVarValueEntry [if_true: (Item."Costing Method" = Item."Costing Method"::Standard) AND
+               ("Entry Type" = "Entry Type"::Purchase) AND
+               (GlobalValueEntry."Entry Type" <> GlobalValueEntry."Entry Type"::Revaluation)] (static only)
+- Codeunit 22:1019 -> Codeunit 22.IsBalanceExpectedCostFromRev [if_false: ("Value Entry Type" <> "Value Entry Type"::"Direct Cost") OR
+           ("Item Charge No." <> '')] (static only)
+- Codeunit 22:1020 -> Codeunit 22.InsertBalanceExpCostRevEntry [if_true: IsBalanceExpectedCostFromRev(ItemJnlLine)] (static only)
+- Codeunit 22:1026 -> Codeunit 22.InsertOHValueEntry [if_true: ((GlobalValueEntry."Valued Quantity" > 0) OR
+              (("Applies-to Entry" <> 0) AND ("Entry Type" IN ["Entry Type"::Purchase,"Entry Type"::"Assembly Output"]))) AND
+             (OverheadAmount <> 0)] (static only)
+- Codeunit 22:1034 -> Codeunit 22.InsertVarValueEntry [if_true: ((GlobalValueEntry."Valued Quantity" > 0) OR ("Applies-to Entry" <> 0)) AND
+             ("Entry Type" = "Entry Type"::Purchase) AND
+             (Item."Costing Method" = Item."Costing Method"::Standard) AND
+             (ROUND(VarianceAmount,GLSetup."Amount Rounding Precision") <> 0) OR
+           ] (static only)
+- Codeunit 22:1039 -> Codeunit 22.UpdateItemApplnEntry [if_true: (GlobalValueEntry."Valued Quantity" < 0) AND
+           (GlobalItemLedgEntry.Quantity = GlobalItemLedgEntry."Invoiced Quantity")] (static only)
+- Codeunit 22:1089 -> Codeunit 22.PostFlushedConsump [if_true: FINDSET] (static only)
+- Codeunit 22:1303 -> Codeunit 22.ZeroApplication [if_true: Application.Quantity > 0] (static only)
+- Codeunit 22:1304 -> Codeunit 22.InsertApplEntry [if_true: NOT ZeroApplication(Application."Item Ledger Entry No.")] (static only)
+- Codeunit 22:1312 -> Codeunit 22.UpdateValuedByAverageCost [if_true: Application.Fixed] (static only)
+- Codeunit 22:1317 -> Codeunit 22.TouchEntry [if_true: Application."Outbound Item Entry No." <> 0] (static only)
+- Codeunit 22:1324 -> Codeunit 22.Max [if_false: Valuationdate = 0D] (static only)
+- Codeunit 22:1371 -> Codeunit 22.CostApply [if_true: CostApplication] (static only)
+- Codeunit 22:1373 -> Codeunit 22.CreateItemJNLLinefromEntry [if_false: CostApplication] (static only)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry [if_false: CostApplication] (static only)
+- Codeunit 22:1381 -> Codeunit 22.TouchItemEntryCost [if_false: CostApplication] (static only)
+- Codeunit 22:1383 -> Codeunit 22.EnsureValueEntryLoaded [if_false: CostApplication] (static only)
+- Codeunit 22:1384 -> Codeunit 22.GetValuationDate [if_false: CostApplication] (static only)
+- Codeunit 22:1385 -> Codeunit 22.UpdateLinkedValuationDate [if_false: CostApplication] (static only)
+- Codeunit 22:1391 -> Codeunit 22.UpdateValuedByAverageCost [if_true: Item."Costing Method" = Item."Costing Method"::Average] (static only)
+- Codeunit 22:1394 -> Codeunit 22.CreateItemJNLLinefromEntry [if_false: ApplyWith <> 0] (static only)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry [if_false: ApplyWith <> 0] (static only)
+- Codeunit 22:1398 -> Codeunit 22.TouchItemEntryCost [if_false: ApplyWith <> 0] (static only)
+- Codeunit 22:1400 -> Codeunit 22.EnsureValueEntryLoaded [if_false: ApplyWith <> 0] (static only)
+- Codeunit 22:1401 -> Codeunit 22.GetValuationDate [if_false: ApplyWith <> 0] (static only)
+- Codeunit 22:1402 -> Codeunit 22.UpdateLinkedValuationDate [if_false: ApplyWith <> 0] (static only)
+- Codeunit 22:1420 -> Codeunit 22.CreateItemJNLLinefromEntry [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1421 -> Codeunit 22.InsertApplEntry [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1425 -> Codeunit 22.UpdateOutboundItemLedgEntry [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1427 -> Codeunit 22.EnsureValueEntryLoaded [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1429 -> Codeunit 22.GetAppliedFromValues [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1430 -> Codeunit 22.SetValuationDateAllValueEntrie [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1431 -> Codeunit 22.UpdateLinkedValuationDate [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1432 -> Codeunit 22.TouchItemEntryCost [if_true: NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry)] (static only)
+- Codeunit 22:1560 -> Codeunit 22.MoveApplication [if_true: (ABS(OldItemLedgEntry."Remaining Quantity" - OldItemLedgEntry."Reserved Quantity") <=
+                     ABS(ItemLedgEntry."Remaining Quantity" - ItemLedgEntry."Reserved Quantity"))] (static only)
+- Codeunit 22:1568 -> Codeunit 22.CheckApplication [if_true: FirstApplication] (static only)
+- Codeunit 22:1571 -> Codeunit 22.ReservationPreventsApplication [if_true: ABS(OldItemLedgEntry."Remaining Quantity") <= ABS(OldItemLedgEntry."Reserved Quantity")] (static only)
+- Codeunit 22:1576 -> Codeunit 22.AllowProdApplication [if_true: (OldItemLedgEntry."Order Type" = OldItemLedgEntry."Order Type"::Production) AND
+                 (OldItemLedgEntry."Order No." <> '')] (static only)
+- Codeunit 22:1647 -> Codeunit 22.AllowProdApplication [if_true: (OldItemLedgEntry."Order Type" = OldItemLedgEntry."Order Type"::Production) AND
+             (OldItemLedgEntry."Order No." <> '')] (static only)
+- Codeunit 22:1685 -> Codeunit 22.InsertApplEntry [if_true: ItemLedgEntry."Posting Date" >= OldItemLedgEntry."Posting Date"] (static only)
+- Codeunit 22:1689 -> Codeunit 22.InsertApplEntry [if_false: ItemLedgEntry."Posting Date" >= OldItemLedgEntry."Posting Date"] (static only)
+- Codeunit 22:1705 -> Codeunit 22.InsertApplEntry [if_false: ItemLedgEntry.Positive] (static only)
+- Codeunit 22:1728 -> Codeunit 22.InsertTransferEntry [if_false: AverageTransfer] (static only)
+- Codeunit 22:1792 -> Codeunit 22.InsertApplEntry [if_true: AverageTransfer] (static only)
+- Codeunit 22:1797 -> Codeunit 22.InsertApplEntry [if_false: AverageTransfer] (static only)
+- Codeunit 22:1895 -> Codeunit 22.CopyCommentLines [if_true: "Posted Transfer Receipt No." <> ''] (static only)
+- Codeunit 22:2111 -> Codeunit 22.SetValueEntry [if_true: "Expected Cost"] (static only)
+- Codeunit 22:2115 -> Codeunit 22.SetValueEntry [if_true: "Expected Cost"] (static only)
+- Codeunit 22:2178 -> Codeunit 22.GetOutputComplInvcdDate [if_true: NOT ItemApplnEntryExists] (static only)
+- Codeunit 22:2269 -> Codeunit 22.GetLastDirectCostValEntry [if_true: ((Quantity = 0) AND ("Invoiced Quantity" <> 0)) OR
+           ("Value Entry Type" <> "Value Entry Type"::"Direct Cost") OR
+           ("Item Charge No." <> '') OR Adjustment] (static only)
+- Codeunit 22:2285 -> Codeunit 22.GetAppliedFromValues [case_arm: TRUE = (ItemLedgEntry.Quantity > 0) AND ("Applies-from Entry" <> 0)] (static only)
+- Codeunit 22:2364 -> Codeunit 22.RetrieveCostPerUnitACY [if_true: GLSetup."Additional Reporting Currency" <> ''] (static only)
+- Codeunit 22:2374 -> Codeunit 22.CalcPosShares [if_true: (ValueEntry."Valued Quantity" > 0) AND
+               (ValueEntry."Item Ledger Entry Type" IN [ValueEntry."Item Ledger Entry Type"::Purchase,
+                                                        ValueEntry."Item Ledger Entry Type"::"Assembly Output"]) AND
+               (ValueEntry."Entry Type" =] (static only)
+- Codeunit 22:2383 -> Codeunit 22.CalcCostPerUnit [if_true: (OverheadAmount <> 0) OR
+                 (ROUND(VarianceAmount,GLSetup."Amount Rounding Precision") <> 0) OR
+                 CalcUnitCost OR ValueEntry."Expected Cost"] (static only)
+- Codeunit 22:2387 -> Codeunit 22.CalcCostPerUnit [if_true: GLSetup."Additional Reporting Currency" <> ''] (static only)
+- Codeunit 22:2391 -> Codeunit 22.CalcOutboundCostAmt [if_true: NOT Adjustment] (static only)
+- Codeunit 22:2401 -> Codeunit 22.CalcPurchCorrShares [if_true: ("Invoiced Quantity" < 0) AND ("Applies-to Entry" <> 0) AND
+               ("Entry Type" = "Entry Type"::Purchase) AND ("Item Charge No." = '') AND
+               (ValueEntry."Entry Type" = ValueEntry."Entry Type"::"Direct Cost")] (static only)
+- Codeunit 22:2530 -> Codeunit 22.GetLastDirectCostValEntry [if_true: (GlobalValueEntry."Entry Type" = GlobalValueEntry."Entry Type"::"Direct Cost") AND
+             (GlobalValueEntry."Item Charge No." <> '') AND
+             (ValueEntry."Entry Type" = ValueEntry."Entry Type"::Variance)] (static only)
+- Codeunit 22:2532 -> Codeunit 22.MoveValEntryDimToValEntryDim [if_true: (GlobalValueEntry."Entry Type" = GlobalValueEntry."Entry Type"::"Direct Cost") AND
+             (GlobalValueEntry."Item Charge No." <> '') AND
+             (ValueEntry."Entry Type" = ValueEntry."Entry Type"::Variance)] (static only)
+- Codeunit 22:2550 -> Codeunit 22.IsFirstValueEntry [if_false: ValueEntry."Entry Type" = ValueEntry."Entry Type"::Rounding] (static only)
+- Codeunit 22:2556 -> Codeunit 22.CalcCostPerUnit [if_true: ValueEntry."Cost per Unit" = 0] (static only)
+- Codeunit 22:2558 -> Codeunit 22.CalcCostPerUnit [if_true: ValueEntry."Cost per Unit" = 0] (static only)
+- Codeunit 22:2567 -> Codeunit 22.CalcCostPerUnit [if_true: ValueEntry."Expected Cost"] (static only)
+- Codeunit 22:2571 -> Codeunit 22.CalcCostPerUnit [if_true: ValueEntry."Entry Type" = ValueEntry."Entry Type"::Revaluation] (static only)
+- Codeunit 22:2575 -> Codeunit 22.CalcCostPerUnit [if_false: ValueEntry."Entry Type" = ValueEntry."Entry Type"::Revaluation] (static only)
+- Codeunit 22:2577 -> Codeunit 22.UpdateItemLedgEntry [if_false: ValueEntry."Entry Type" = ValueEntry."Entry Type"::Rounding] (static only)
+- Codeunit 22:2593 -> Codeunit 22.CalcExpectedCost [if_true: ((ValueEntry."Entry Type" = ValueEntry."Entry Type"::"Direct Cost") AND
+            (ValueEntry."Item Charge No." = '')) AND
+           (((Quantity = 0) AND ("Invoiced Quantity" <> 0)) OR
+            (Adjustment AND NOT ValueEntry."Expected Cost"))] (static only)
+- Codeunit 22:2606 -> Codeunit 22.PostInventoryToGL [if_true: ValueEntry.Inventoriable] (static only)
+- Codeunit 22:2726 -> Codeunit 22.VerifyInvoicedQty [if_true: ValueEntry."Invoiced Quantity" <> 0] (static only)
+- Codeunit 22:2744 -> Codeunit 22.UpdateOutboundItemLedgEntry [if_true: ItemJnlLine."Applies-from Entry" <> 0] (static only)
+- Codeunit 22:2807 -> Codeunit 22.ValuateAppliedAvgEntry [if_true: AverageTransfer] (static only)
+- Codeunit 22:2816 -> Codeunit 22.CalcAdjustedCost [if_false: AverageTransfer] (static only)
+- Codeunit 22:2952 -> Codeunit 22.SetValuationDateAllValueEntrie [if_true: (ValueEntry."Posting Date" < OldValueEntry."Valuation Date") OR
+             (ItemJnlLine."Applies-to Entry" <> 0)] (static only)
+- Codeunit 22:2958 -> Codeunit 22.SetValuationDateAllValueEntrie [if_false: (ValueEntry."Posting Date" < OldValueEntry."Valuation Date") OR
+             (ItemJnlLine."Applies-to Entry" <> 0)] (static only)
+- Codeunit 22:2965 -> Codeunit 22.UpdateAvgCostAdjmtEntryPoint [ambiguous branch association]
+- Codeunit 22:2967 -> Codeunit 22.UpdateLinkedValuationDate [ambiguous branch association]
+- Codeunit 22:2989 -> Codeunit 22.GetLastDirectCostValEntry [if_true: FINDSET] (static only)
+- Codeunit 22:2991 -> Codeunit 22.UpdateValuationDate [if_true: DirCostValueEntry."Valuation Date" < FromValuationDate] (static only)
+- Codeunit 22:3017 -> Codeunit 22.GetLastDirectCostValEntry [if_true: FIND('-')] (static only)
+- Codeunit 22:3019 -> Codeunit 22.UpdateValuationDate [if_true: DirCostValueEntry."Valuation Date" < FromValuationDate] (static only)
+- Codeunit 22:3024 -> Codeunit 22.GetMaxAppliedValuationdate [if_false: DirCostValueEntry."Valuation Date" < FromValuationDate] (static only)
+- Codeunit 22:3026 -> Codeunit 22.UpdateValuationDate [if_true: FromValuationDate < DirCostValueEntry."Valuation Date"] (static only)
+- Codeunit 22:3324 -> Codeunit 22.CalcExpCostToBalance [if_true: NOT CalledFromAdjustment] (static only)
+- Codeunit 22:3326 -> Codeunit 22.CalcExpCostToBalance [if_true: NOT CalledFromAdjustment] (static only)
+- Codeunit 22:3461 -> Codeunit 22.CheckExpirationDate [if_false: DisableItemTracking] (static only)
+- Codeunit 22:3462 -> Codeunit 22.CheckItemTrackingInfo [if_false: DisableItemTracking] (static only)
+- Codeunit 22:3469 -> Codeunit 22.SetupTempSplitItemJnlLine [if_false: DisableItemTracking] (static only)
+- Codeunit 22:3521 -> Codeunit 22.InsertTempTrkgSpecification [if_true: TempTrackingSpecification.FINDFIRST] (static only)
+- Codeunit 22:3756 -> Codeunit 22.InsertCorrValueEntry [if_true: OldItemLedgEntry."Invoiced Quantity" = 0] (static only)
+- Codeunit 22:3759 -> Codeunit 22.InsertCorrValueEntry [if_true: OldItemLedgEntry."Invoiced Quantity" = 0] (static only)
+- Codeunit 22:3762 -> Codeunit 22.InsertCorrValueEntry [if_true: OldItemLedgEntry."Invoiced Quantity" = 0] (static only)
+- Codeunit 22:3766 -> Codeunit 22.InsertCorrValueEntry [if_false: OldItemLedgEntry."Invoiced Quantity" = 0] (static only)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry [if_true: NOT ItemJnlLine.IsATOCorrection] (static only)
+- Codeunit 22:3779 -> Codeunit 22.AutoTrack [if_true: NOT ItemJnlLine.IsATOCorrection] (static only)
+- Codeunit 22:3786 -> Codeunit 22.UpdateOrigAppliedFromEntry [if_true: NewItemLedgEntry.Positive] (static only)
+- Codeunit 22:3787 -> Codeunit 22.InsertApplEntry [if_true: NewItemLedgEntry.Positive] (static only)
+- Codeunit 22:3885 -> Codeunit 22.PostInventoryToGL [if_true: NewValueEntry.Inventoriable] (static only)
+- Codeunit 22:4075 -> Codeunit 22.AllowAdjmtOnPosting [if_true: "Costing Method" = "Costing Method"::Average] (static only)
+- Codeunit 22:4077 -> Codeunit 22.AllowAdjmtOnPosting [if_false: "Costing Method" = "Costing Method"::Average] (static only)
+- Codeunit 22:4112 -> Codeunit 22.AllowAdjmtOnPosting [if_true: "Allow Online Adjustment"] (static only)
+- Codeunit 22:4176 -> Codeunit 22.CalcRevExpCostToBalance [if_true: FINDSET] (static only)
+- Codeunit 22:4189 -> Codeunit 22.CalcCostPerUnit [if_true: (RevExpCostToBalance <> 0) OR (RevExpCostToBalanceACY <> 0)] (static only)
+- Codeunit 22:4190 -> Codeunit 22.CalcCostPerUnit [if_true: (RevExpCostToBalance <> 0) OR (RevExpCostToBalanceACY <> 0)] (static only)
+- Codeunit 22:4203 -> Codeunit 22.InsertValueEntry [if_true: (RevExpCostToBalance <> 0) OR (RevExpCostToBalanceACY <> 0)] (static only)
+- Codeunit 22:4261 -> Codeunit 22.IsPostToGL [ambiguous branch association]
+- Codeunit 22:4301 -> Codeunit 22.UnApply [if_true: Application.FINDSET] (static only)
+- Codeunit 22:4375 -> Codeunit 22.ReApply [if_true: TouchedItemLedgEntry."Remaining Quantity" <> 0] (static only)
+- Codeunit 22:4439 -> Codeunit 22.EnsureValueEntryLoaded [if_true: NOT IsAdjustment] (static only)
+- Codeunit 22:4477 -> Codeunit 22.GetMaxValuationDate [if_true: FINDSET] (static only)
+- Codeunit 22:4478 -> Codeunit 22.Max [if_true: FINDSET] (static only)
+- Codeunit 22:4631 -> Codeunit 22.UpdateLinkedValuationDate [if_true: ItemLedgerEntryNo <> TempValueEntry."Item Ledger Entry No."] (static only)
+- Codeunit 22:4880 -> Codeunit 22.CheckRemainingQty [if_true: "Entry Type" IN
+              ["Entry Type"::Sale
+              ,"Entry Type"::"Negative Adjmt."
+              ,"Entry Type"::Consumption]] (static only)
+- Codeunit 22:4893 -> Codeunit 22.CheckRemainingQty [if_true: "Document Type" = "Document Type"::"Transfer Shipment"] (static only)
+- Codeunit 60:148 -> Codeunit 60.CustInvDiscRecExists [ambiguous branch association]
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
 

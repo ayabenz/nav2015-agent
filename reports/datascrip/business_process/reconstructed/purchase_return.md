@@ -2320,6 +2320,100 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301 / GetItemDescription: IF=1, CASE=0, diagnostics=[]
 - Codeunit 7301 / GetItem: IF=1, CASE=0, diagnostics=[]
 
+## Callsite path conditions (static branch containment only)
+- Codeunit 90:2315 -> Codeunit 90.CalcBaseQty [if_true: "Prod. Order No." <> ''] (static only)
+- Codeunit 90:2316 -> Codeunit 90.CalcBaseQty [if_true: "Prod. Order No." <> ''] (static only)
+- Codeunit 90:2350 -> Codeunit 90.GetLocation [if_true: ("Location Code" <> '') AND
+           (Type = Type::Item) AND
+           (ItemJnlLine.Quantity <> 0) AND
+           NOT ItemJnlLine.Subcontracting] (static only)
+- Codeunit 90:2355 -> Codeunit 90.CreateWhseJnlLine [if_true: (("Document Type" IN ["Document Type"::Invoice,"Document Type"::"Credit Memo"]) AND
+              Location."Directed Put-away and Pick") OR
+             (Location."Bin Mandatory" AND NOT (WhseReceive OR WhseShip OR InvtPickPutaway OR "Drop Shipment"))] (static only)
+- Codeunit 90:2390 -> Codeunit 90.PostItemJrnlLineJobConsumption [if_true: PostJobConsumptionBeforePurch] (static only)
+- Codeunit 90:2427 -> Codeunit 90.PostItemJrnlLineJobConsumption [if_true: NOT PostJobConsumptionBeforePurch] (static only)
+- Codeunit 90:2440 -> Codeunit 90.CreatePositiveEntry [if_true: TempWhseJnlLine2.FIND('-')] (static only)
+- Codeunit 90:2441 -> Codeunit 7301 [if_true: PostWhseJnlLine] (static only)
+- Codeunit 90:2442 -> Codeunit 90.RevertWarehouseEntry [if_true: PostWhseJnlLine] (static only)
+- Codeunit 90:2443 -> Codeunit 7301 [if_true: RevertWarehouseEntry(TempWhseJnlLine2,"Job No.",PostJobConsumptionBeforePurch)] (static only)
+- Codeunit 90:2458 -> Codeunit 90.GetItemChargeLine [if_true: (Type = Type::Item) AND PurchHeader.Invoice] (static only)
+- Codeunit 90:2464 -> Codeunit 90.PostItemChargePerOrder [if_true: (ItemChargePurchLine."Qty. to Invoice" <> 0) OR
+                 (ABS(ItemChargePurchLine."Qty. Assigned") < ABS(ItemChargePurchLine."Quantity Invoiced"))] (static only)
+- Codeunit 90:2496 -> Codeunit 90.CalcQtyToInvoice [if_true: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 90:2499 -> Codeunit 90.CalcQtyToInvoice [if_false: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 90:2657 -> Codeunit 90.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 90:2664 -> Codeunit 90.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 90:2671 -> Codeunit 90.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 90:2722 -> Codeunit 90.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 90:2729 -> Codeunit 90.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 90:2736 -> Codeunit 90.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 90:2772 -> Codeunit 90.PostItemChargePerITTransfer [if_true: TransRcptLine."Item Rcpt. Entry No." = 0] (static only)
+- Codeunit 90:2826 -> Codeunit 90.PostItemJnlLine [if_false: TransRcptLine."Item Rcpt. Entry No." = 0] (static only)
+- Codeunit 90:2860 -> Codeunit 90.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 90:2867 -> Codeunit 90.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 90:2919 -> Codeunit 90.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 90:2926 -> Codeunit 90.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 90:2933 -> Codeunit 90.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 90:2981 -> Codeunit 90.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 90:2988 -> Codeunit 90.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 90:2995 -> Codeunit 90.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 90:3065 -> Codeunit 90.TransferReservToItemJnlLine [if_true: SalesOrderLine."Job Contract Entry No." = 0] (static only)
+- Codeunit 90:3414 -> Codeunit 90.FillPrepmtAdjInvPostingBuffer [if_true: ("Prepayment %" = 100) AND ("Prepmt. VAT Amount Inv. (LCY)" <> 0)] (static only)
+- Codeunit 90:3582 -> Codeunit 90.Increment [if_true: "Units per Parcel" > 0] (static only)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 90:3766 -> Codeunit 90.MergePurchLines [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 90:3767 -> Codeunit 90.SumPurchLines2 [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 90:3769 -> Codeunit 90.SumPurchLines2 [if_false: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 90:3838 -> Codeunit 90.RoundAmount [if_true: PurchLineQty <> 0] (static only)
+- Codeunit 90:3848 -> Codeunit 90.MAX [if_false: RoundingLineInserted] (static only)
+- Codeunit 90:3851 -> Codeunit 90.InvoiceRounding [if_true: LastLineRetrieved AND PurchSetup."Invoice Rounding"] (static only)
+- Codeunit 90:4152 -> Codeunit 90.FindVendorLedgerEntry [case_arm: GenJnlLineDocType = GenJnlLine."Document Type"::Invoice] (static only)
+- Codeunit 90:4158 -> Codeunit 90.FindVendorLedgerEntry [case_arm: GenJnlLineDocType = GenJnlLine."Document Type"::"Credit Memo"] (static only)
+- Codeunit 90:4207 -> Codeunit 90.CheckDimComb [if_true: PurchLine2.FINDSET] (static only)
+- Codeunit 90:4345 -> Codeunit 90.UpdatePurchChargeAssgntLines [if_true: ((PurchOrderLine."Document Type" = PurchOrderLine."Document Type"::Order) AND
+                  (PurchOrderInvLine2."Receipt No." = "Receipt No.")) OR
+                 ((PurchOrderLine."Document Type" = PurchOrderLine."Document Type"::"Return Order") AND
+                  (PurchOrderInvLine2."Return] (static only)
+- Codeunit 90:4408 -> Codeunit 90.InsertAssocOrderCharge [if_false: ItemChargeAssgntPurch.FINDFIRST] (static only)
+- Codeunit 90:4557 -> Codeunit 90.ItemLedgerEntryExist [if_false: TempItemChargeAssgntPurch.FINDSET] (static only)
+- Codeunit 90:4648 -> Codeunit 90.CopyAndCheckItemCharge [if_true: QtyLeftToAssign] (static only)
+- Codeunit 90:4695 -> Codeunit 90.GetLocation [if_true: PurchLine2.FINDSET] (static only)
+- Codeunit 90:4797 -> Codeunit 90.GetLocation [if_true: (PurchLine.Type = PurchLine.Type::Item) AND
+         (NOT PurchLine."Drop Shipment")] (static only)
+- Codeunit 90:4932 -> Codeunit 90.GetTrackingQuantities [if_true: CheckPurchLine] (static only)
+- Codeunit 90:4939 -> Codeunit 90.GetTrackingQuantities [if_true: CheckPurchLine] (static only)
+- Codeunit 90:5297 -> Codeunit 90.TestGetRcptPPmtAmtToDeduct [if_true: NOT PrePmtTestRun] (static only)
+- Codeunit 90:5320 -> Codeunit 90.InsertedPrepmtVATBaseToDeduct [if_true: TempLineFound] (static only)
+- Codeunit 90:5343 -> Codeunit 90.InsertedPrepmtVATBaseToDeduct [if_false: TempLineFound] (static only)
+- Codeunit 90:5398 -> Codeunit 90.GetQtyToInvoice [if_true: "Document Type" = "Document Type"::Order] (static only)
+- Codeunit 90:5400 -> Codeunit 90.GetLineDataFromOrder [if_false: "Document Type" = "Document Type"::Order] (static only)
+- Codeunit 90:5446 -> Codeunit 90.CalcRoundedAmount [if_true: FINDSET(TRUE)] (static only)
+- Codeunit 90:5478 -> Codeunit 90.GetPurchOrderLine [if_true: "Document Type" = "Document Type"::Invoice] (static only)
+- Codeunit 90:5482 -> Codeunit 90.CalcPrepmtAmtToDeduct [if_true: PurchLine."Qty. to Invoice" <> "Qty. to Invoice"] (static only)
+- Codeunit 90:5488 -> Codeunit 90.CalcRoundedAmount [if_true: FINDSET(TRUE)] (static only)
+- Codeunit 90:5490 -> Codeunit 90.CalcPrepmtRoundingAmounts [if_true: ("Prepayment %" <> 100) OR IsFinalInvoice] (static only)
+- Codeunit 90:5612 -> Codeunit 90.Increment [if_true: (PricesInclVATRoundingAmount[1] = 0) AND (PricesInclVATRoundingAmount[2] = 0) OR
+           ("Currency Code" <> '') AND FinalInvoice] (static only)
+- Codeunit 90:5932 -> Codeunit 90.GetNextItemLedgEntryNo [if_true: "Quantity Received" <> 0] (static only)
+- Codeunit 90:6175 -> Codeunit 90.GetCountryRegionCode [if_true: SalesLine."Shipment No." <> ''] (static only)
+- Codeunit 90:6229 -> Codeunit 90.InsertTempSKU [if_true: (Item."Reserved Qty. on Inventory" > 0) AND
+           (AvailableQty < "Return Qty. to Ship (Base)") AND
+           (Item."Reserved Qty. on Inventory" > ABS("Reserved Qty. (Base)"))] (static only)
+- Codeunit 5763:86 -> Codeunit 5763.CheckItemTrkgPicked [if_true: Location."Require Pick" AND ("Shipping Advice" = "Shipping Advice"::Complete)] (static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line"] (static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line"] (static only)
+- Codeunit 5763:328 -> Codeunit 5763.HandleTransferLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Transfer Line"] (static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line"] (static only)
+- Codeunit 5763:399 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:403 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:434 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:438 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:485 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:489 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:729 -> Codeunit 5763.CreateWhseJnlLine [if_true: Location."Bin Mandatory"] (static only)
+- Codeunit 5763:735 -> Codeunit 7301 [if_true: TempWhseJnlLine2.FIND('-')] (static only)
+- Codeunit 70:150 -> Codeunit 70.VendInvDiscRecExists [ambiguous branch association]
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 90:425 -> Codeunit 70.calculateinvoicediscount -> Table 93.TESTFIELD (target line 91, inventory only)
 

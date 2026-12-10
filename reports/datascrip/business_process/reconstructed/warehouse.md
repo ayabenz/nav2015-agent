@@ -2043,6 +2043,67 @@ Source: codeunit/Codeunit7313.txt
 - Codeunit 7313 / MakeCrossDockPutAway: IF=8, CASE=0, diagnostics=[]
 - Codeunit 7313 / IsFloatingBin: IF=2, CASE=0, diagnostics=[]
 
+## Callsite path conditions (static branch containment only)
+- Codeunit 7307:103 -> Codeunit 7307.CreateRegActivHeader [if_true: WhseActivLine.FIND('-')] (static only)
+- Codeunit 7307:106 -> Codeunit 7307.UpdateWindow [if_true: WhseActivLine.FIND('-')] (static only)
+- Codeunit 7307:107 -> Codeunit 7307.UpdateWindow [if_true: WhseActivLine.FIND('-')] (static only)
+- Codeunit 7307:109 -> Codeunit 7307.RegisterWhseJnlLine [if_true: Location."Bin Mandatory"] (static only)
+- Codeunit 7307:110 -> Codeunit 7307.CreateRegActivLine [if_true: WhseActivLine.FIND('-')] (static only)
+- Codeunit 7307:119 -> Codeunit 7307.UpdateWhseSourceDocLine [if_true: WhseActivLine.FIND('-')] (static only)
+- Codeunit 7307:147 -> Codeunit 7307.UpdateWhseDocHeader [if_true: LastLine OR
+               (OldWhseActivLine."Whse. Document Type" <> WhseActivLine."Whse. Document Type") OR
+               (OldWhseActivLine."Whse. Document No." <> WhseActivLine."Whse. Document No.") OR
+               (OldWhseActivLine."Action Type" <> WhseActivLine."Action Type")] (static only)
+- Codeunit 7307:150 -> Codeunit 7307.DeleteBinContent [if_true: OldWhseActivLine."Action Type" = OldWhseActivLine."Action Type"::Take] (static only)
+- Codeunit 7307:225 -> Codeunit 7307.GetItemUnitOfMeasure2 [if_true: Location."Directed Put-away and Pick"] (static only)
+- Codeunit 7307:401 -> Codeunit 7307.UpdateWhseShptLine [ambiguous branch association]
+- Codeunit 7307:404 -> Codeunit 7307.RegisterWhseItemTrkgLine [ambiguous branch association]
+- Codeunit 7307:408 -> Codeunit 7307.UpdateWhseIntPickLine [ambiguous branch association]
+- Codeunit 7307:411 -> Codeunit 7307.RegisterWhseItemTrkgLine [ambiguous branch association]
+- Codeunit 7307:415 -> Codeunit 7307.UpdateProdCompLine [ambiguous branch association]
+- Codeunit 7307:418 -> Codeunit 7307.RegisterWhseItemTrkgLine [ambiguous branch association]
+- Codeunit 7307:422 -> Codeunit 7307.UpdateAssemblyLine [ambiguous branch association]
+- Codeunit 7307:425 -> Codeunit 7307.RegisterWhseItemTrkgLine [ambiguous branch association]
+- Codeunit 7307:429 -> Codeunit 7307.UpdatePostedWhseRcptLine [ambiguous branch association]
+- Codeunit 7307:432 -> Codeunit 7307.RegisterWhseItemTrkgLine [ambiguous branch association]
+- Codeunit 7307:436 -> Codeunit 7307.UpdateWhseIntPutAwayLine [ambiguous branch association]
+- Codeunit 7307:439 -> Codeunit 7307.RegisterWhseItemTrkgLine [ambiguous branch association]
+- Codeunit 7307:445 -> Codeunit 7307.UpdateSourceDocForInvtMovement [if_true: WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Movement"] (static only)
+- Codeunit 7307:909 -> Codeunit 7307.CalcTotalAvailQtyToPick [if_true: TempWhseActivLine."Serial No." <> ''] (static only)
+- Codeunit 7307:912 -> Codeunit 7307.CalcTotalAvailQtyToPick [if_true: TempWhseActivLine."Lot No." <> ''] (static only)
+- Codeunit 7307:953 -> Codeunit 7307.InsertRegWhseItemTrkgLine [if_true: (WhseActivLine2."Activity Type" = WhseActivLine2."Activity Type"::Pick) OR
+           (WhseActivLine2."Activity Type" = WhseActivLine2."Activity Type"::"Invt. Movement")] (static only)
+- Codeunit 7307:1004 -> Codeunit 7307.GetNextTempEntryNo [if_true: (WhseActivLine2."Whse. Document Type" IN
+            [WhseActivLine2."Whse. Document Type"::Shipment,
+             WhseActivLine2."Whse. Document Type"::Production,
+             WhseActivLine2."Whse. Document Type"::Assembly]) OR
+           ((WhseActivLine2."Activity Type" = WhseActivLine2."Activity] (static only)
+- Codeunit 7307:1058 -> Codeunit 7307.UpdateTempTracking [ambiguous branch association]
+- Codeunit 7307:1439 -> Codeunit 7307.CalcQtyPickedNotShipped [if_false: Location."Directed Put-away and Pick" OR
+           ("Activity Type" = "Activity Type"::"Invt. Movement")] (static only)
+- Codeunit 7307:1637 -> Codeunit 7307.UpdateTempBinContentBuffer [if_true: Location."Bin Mandatory"] (static only)
+- Codeunit 7307:1644 -> Codeunit 7307.CheckItemTrackingInfoBlocked [if_true: ((WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::Pick) OR
+                (WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Pick") OR
+                (WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Movement")) AND
+               (WhseActivL] (static only)
+- Codeunit 5763:86 -> Codeunit 5763.CheckItemTrkgPicked [if_true: Location."Require Pick" AND ("Shipping Advice" = "Shipping Advice"::Complete)] (static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line"] (static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line"] (static only)
+- Codeunit 5763:328 -> Codeunit 5763.HandleTransferLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Transfer Line"] (static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine [case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line"] (static only)
+- Codeunit 5763:399 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:403 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:434 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:438 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:485 -> Codeunit 5763.PrintReport [ambiguous branch association]
+- Codeunit 5763:489 -> Codeunit 5763.PrintReport [if_true: Invoice] (static only)
+- Codeunit 5763:729 -> Codeunit 5763.CreateWhseJnlLine [if_true: Location."Bin Mandatory"] (static only)
+- Codeunit 5763:735 -> Codeunit 7301 [if_true: TempWhseJnlLine2.FIND('-')] (static only)
+- Codeunit 5760:122 -> Codeunit 5760.CreatePutAwayDoc [if_true: PutAwayRequired AND NOT Location."Use Put-away Worksheet"] (static only)
+- Codeunit 5760:575 -> Codeunit 5760.InsertTempWhseJnlLine [if_true: Location."Bin Mandatory"] (static only)
+- Codeunit 5760:589 -> Codeunit 7301 [if_true: TempWhseJnlLine2.FIND('-')] (static only)
+- Codeunit 5760:657 -> Codeunit 5760.GetItemUnitOfMeasure2 [if_true: Location."Directed Put-away and Pick"] (static only)
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 5760:765 -> Codeunit 7313.createnewwhseactivity -> Table 5767.VALIDATE (target line 332, inventory only)
 - Codeunit 5760:765 -> Codeunit 7313.createnewwhseactivity -> Table 5767.TESTFIELD (target line 345, inventory only)

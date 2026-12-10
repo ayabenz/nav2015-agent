@@ -2775,6 +2775,90 @@ Source: codeunit/Codeunit7313.txt
 - Codeunit 7313 / MakeCrossDockPutAway: IF=8, CASE=0, diagnostics=[]
 - Codeunit 7313 / IsFloatingBin: IF=2, CASE=0, diagnostics=[]
 
+## Callsite path conditions (static branch containment only)
+- Codeunit 80:2835 -> Codeunit 80.ShouldPostWhseJnlLine [ambiguous branch association]
+- Codeunit 80:2836 -> Codeunit 80.CreateWhseJnlLine [ambiguous branch association]
+- Codeunit 80:2845 -> Codeunit 80.TransferReservToItemJnlLine [if_false: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 80:2878 -> Codeunit 7301 [if_true: TempWhseJnlLine2.FINDSET] (static only)
+- Codeunit 80:2893 -> Codeunit 80.GetItemChargeLine [if_true: (Type = Type::Item) AND SalesHeader.Invoice] (static only)
+- Codeunit 80:2899 -> Codeunit 80.PostItemChargePerOrder [if_true: (ItemChargeSalesLine."Qty. to Invoice" <> 0) OR
+                   (ABS(ItemChargeSalesLine."Qty. Assigned") < ABS(ItemChargeSalesLine."Quantity Invoiced"))] (static only)
+- Codeunit 80:2945 -> Codeunit 80.CalcQtyToInvoice [if_true: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 80:2948 -> Codeunit 80.CalcQtyToInvoice [if_false: "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]] (static only)
+- Codeunit 80:3096 -> Codeunit 80.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 80:3103 -> Codeunit 80.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 80:3108 -> Codeunit 80.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 80:3156 -> Codeunit 80.PostItemCharge [if_true: Factor < 1] (static only)
+- Codeunit 80:3163 -> Codeunit 80.PostItemCharge [if_false: Factor < 1] (static only)
+- Codeunit 80:3168 -> Codeunit 80.PostItemCharge [if_false: DistributeCharge] (static only)
+- Codeunit 80:3243 -> Codeunit 80.TransferReservFromPurchLine [if_true: PurchOrderLine."Job No." = ''] (static only)
+- Codeunit 80:3360 -> Codeunit 80.UpdInvPostingBuffer [if_true: (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0)] (static only)
+- Codeunit 80:3386 -> Codeunit 80.UpdInvPostingBuffer [if_true: (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0)] (static only)
+- Codeunit 80:3493 -> Codeunit 80.FillPrepmtAdjInvPostingBuffer [if_true: ("Prepayment %" = 100) AND ("Prepmt. VAT Amount Inv. (LCY)" <> 0)] (static only)
+- Codeunit 80:3659 -> Codeunit 80.Increment [if_true: "Units per Parcel" > 0] (static only)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3846 -> Codeunit 80.MergeSaleslines [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3847 -> Codeunit 80.SumSalesLines2 [if_true: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3849 -> Codeunit 80.SumSalesLines2 [if_false: QtyType = QtyType::Invoicing] (static only)
+- Codeunit 80:3934 -> Codeunit 80.RoundAmount [if_true: SalesLineQty <> 0] (static only)
+- Codeunit 80:3940 -> Codeunit 80.GetSalesLineAdjCostLCY [if_true: (QtyType IN [QtyType::General,QtyType::Invoicing]) AND
+                 NOT InsertSalesLine AND CalcAdCostLCY] (static only)
+- Codeunit 80:3952 -> Codeunit 80.MAX [if_false: RoundingLineInserted] (static only)
+- Codeunit 80:3955 -> Codeunit 80.InvoiceRounding [if_true: LastLineRetrieved AND SalesSetup."Invoice Rounding"] (static only)
+- Codeunit 80:4316 -> Codeunit 80.CheckDimComb [if_true: SalesLine2.FINDSET] (static only)
+- Codeunit 80:4454 -> Codeunit 80.UpdateSalesChargeAssgntLines [if_true: ((SalesOrderLine."Document Type" = SalesOrderLine."Document Type"::Order) AND
+                  (SalesOrderInvLine2."Shipment No." = "Shipment No.")) OR
+                 ((SalesOrderLine."Document Type" = SalesOrderLine."Document Type"::"Return Order") AND
+                  (SalesOrderInvLine2."Retu] (static only)
+- Codeunit 80:4517 -> Codeunit 80.InsertAssocOrderCharge [if_false: ItemChargeAssgntSales.FINDFIRST] (static only)
+- Codeunit 80:4664 -> Codeunit 80.ItemLedgerEntryExist [if_false: TempItemChargeAssgntSales.FINDSET] (static only)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge [if_true: QtyLeftToAssign] (static only)
+- Codeunit 80:4807 -> Codeunit 80.GetLocation [if_true: SalesLine2.FINDSET] (static only)
+- Codeunit 80:4909 -> Codeunit 80.GetLocation [if_true: (SalesLine.Type = SalesLine.Type::Item) AND
+         (NOT SalesLine."Drop Shipment")] (static only)
+- Codeunit 80:5030 -> Codeunit 80.GetItem [if_true: SalesLineToCheck.FINDSET] (static only)
+- Codeunit 80:5043 -> Codeunit 80.GetTrackingQuantities [if_true: CheckSalesLine] (static only)
+- Codeunit 80:5050 -> Codeunit 80.GetTrackingQuantities [if_true: CheckSalesLine] (static only)
+- Codeunit 80:5251 -> Codeunit 80.HasSpecificTracking [if_true: NOT SalesOrderLine."Drop Shipment"] (static only)
+- Codeunit 80:5251 -> Codeunit 80.HasInvtPickLine [if_true: NOT SalesOrderLine."Drop Shipment"] (static only)
+- Codeunit 80:5458 -> Codeunit 80.TestGetShipmentPPmtAmtToDeduct [if_true: NOT PrePmtTestRun] (static only)
+- Codeunit 80:5479 -> Codeunit 80.InsertedPrepmtVATBaseToDeduct [if_true: TempLineFound] (static only)
+- Codeunit 80:5503 -> Codeunit 80.InsertedPrepmtVATBaseToDeduct [if_false: TempLineFound] (static only)
+- Codeunit 80:5555 -> Codeunit 80.GetQtyToInvoice [if_true: "Document Type" = "Document Type"::Order] (static only)
+- Codeunit 80:5557 -> Codeunit 80.GetLineDataFromOrder [if_false: "Document Type" = "Document Type"::Order] (static only)
+- Codeunit 80:5603 -> Codeunit 80.CalcRoundedAmount [if_true: FINDSET(TRUE)] (static only)
+- Codeunit 80:5635 -> Codeunit 80.GetSalesOrderLine [if_true: "Document Type" = "Document Type"::Invoice] (static only)
+- Codeunit 80:5639 -> Codeunit 80.CalcPrepmtAmtToDeduct [if_true: SalesLine."Qty. to Invoice" <> "Qty. to Invoice"] (static only)
+- Codeunit 80:5645 -> Codeunit 80.CalcRoundedAmount [if_true: FINDSET(TRUE)] (static only)
+- Codeunit 80:5647 -> Codeunit 80.CalcPrepmtRoundingAmounts [if_true: ("Prepayment %" <> 100) OR IsFinalInvoice] (static only)
+- Codeunit 80:5769 -> Codeunit 80.Increment [if_true: (PricesInclVATRoundingAmount[1] = 0) AND (PricesInclVATRoundingAmount[2] = 0) OR
+           ("Currency Code" <> '') AND FinalInvoice] (static only)
+- Codeunit 80:6253 -> Codeunit 80.FindCustLedgEntry [case_arm: GenJnlLineDocType = GenJnlLine."Document Type"::Invoice] (static only)
+- Codeunit 80:6259 -> Codeunit 80.FindCustLedgEntry [case_arm: GenJnlLineDocType = GenJnlLine."Document Type"::"Credit Memo"] (static only)
+- Codeunit 80:6436 -> Codeunit 80.CheckDocumentType [ambiguous branch association]
+- Codeunit 80:6560 -> Codeunit 80.PostItemJnlLine [if_true: ABS(RemQtyToBeInvoiced) >= ABS("Assembled Quantity")] (static only)
+- Codeunit 80:6570 -> Codeunit 80.PostItemJnlLine [if_true: RemQtyToBeInvoiced <> 0] (static only)
+- Codeunit 80:6579 -> Codeunit 80.PostItemJnlLine [if_false: ABS(RemQtyToBeInvoiced) >= ABS("Assembled Quantity")] (static only)
+- Codeunit 80:6635 -> Codeunit 80.HasQtyToAsm [if_true: SalesLine.AsmToOrderExists(AsmHeader)] (static only)
+- Codeunit 80:6659 -> Codeunit 80.HasQtyToAsm [if_true: SalesLine.AsmToOrderExists(AsmHeader)] (static only)
+- Codeunit 80:6811 -> Codeunit 80.GetCountryRegionCode [if_true: SalesLine."Shipment No." <> ''] (static only)
+- Codeunit 80:6902 -> Codeunit 80.InsertTempSKU [if_true: (Item."Reserved Qty. on Inventory" > 0) AND
+           (AvailableQty < "Qty. to Ship (Base)") AND
+           (Item."Reserved Qty. on Inventory" > "Reserved Qty. (Base)")] (static only)
+- Codeunit 80:7667 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LValEntry.FIND('-')] (static only)
+- Codeunit 80:7686 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LCurrRate = 1] (static only)
+- Codeunit 80:7695 -> Codeunit 80.InsUpdSalesItemCustRegister [if_false: LCurrRate = 1] (static only)
+- Codeunit 80:7728 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LCurrRate = 1] (static only)
+- Codeunit 80:7737 -> Codeunit 80.InsUpdSalesItemCustRegister [if_false: LCurrRate = 1] (static only)
+- Codeunit 80:7756 -> Codeunit 80.InsUpdSalesItemCustRegister [if_true: LValEntry.FIND('-')] (static only)
+- Codeunit 5760:122 -> Codeunit 5760.CreatePutAwayDoc [if_true: PutAwayRequired AND NOT Location."Use Put-away Worksheet"] (static only)
+- Codeunit 5760:575 -> Codeunit 5760.InsertTempWhseJnlLine [if_true: Location."Bin Mandatory"] (static only)
+- Codeunit 5760:589 -> Codeunit 7301 [if_true: TempWhseJnlLine2.FIND('-')] (static only)
+- Codeunit 5760:657 -> Codeunit 5760.GetItemUnitOfMeasure2 [if_true: Location."Directed Put-away and Pick"] (static only)
+- Codeunit 60:148 -> Codeunit 60.CustInvDiscRecExists [ambiguous branch association]
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
 - Codeunit 5760:765 -> Codeunit 7313.createnewwhseactivity -> Table 5767.VALIDATE (target line 332, inventory only)

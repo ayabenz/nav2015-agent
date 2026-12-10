@@ -226,6 +226,12 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 [{"procedure":procedure_name,**effect} for effect in effects])
         for edge in edges:
             if edge["resolution"] not in ("numeric","typed_variable"):continue
+            target=parsed.get(edge["to"])
+            entrypoint=target and target["procedures"].get("onrun")
+            edge["target_entrypoint"]=("OnRun" if entrypoint else None)
+            edge["target_entrypoint_status"]=("source_procedure_found" if entrypoint else "not_found_or_unverified")
+            edge["entrypoint_record_effects"]=(procedure_effects.get((edge["to"],"onrun"),[]) if entrypoint else [])
+            edge["entrypoint_effect_provenance"]="static_onrun_procedure_only_not_transitive_or_executed"
             edge["target_record_effects"]=object_effects.get(edge["to"],[])
             edge["effect_provenance"]="static_target_object_inventory_only"
         for edge in edges:
@@ -298,6 +304,15 @@ def markdown(evidence):
         elif edge.get("path_context_status")=="ambiguous_same_line_or_overlapping_branches":
             out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
                        " [ambiguous branch association]")
+    out.append("")
+    out+=["## Cross-object OnRun entrypoint source (static, not transitive reachability)"]
+    for edge in evidence["edges"]:
+        if edge["resolution"] not in ("numeric","typed_variable"):continue
+        out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
+                   " [OnRun: "+edge.get("target_entrypoint_status","unverified")+"]")
+        for effect in edge.get("entrypoint_record_effects",[]):
+            out.append("  - "+str(effect["table"])+"."+effect["operation"]+
+                       " @"+str(effect["line"])+" (OnRun source only; not execution)")
     out.append("")
     out+=["## Cross-object dispatch to target record inventory (not proven execution)"]
     for edge in evidence["edges"]:

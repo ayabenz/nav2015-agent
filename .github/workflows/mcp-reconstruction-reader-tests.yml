@@ -47,6 +47,6 @@ jobs:
           from pathlib import Path
           source = Path('src/nav_ai/mcp_server.py').read_text()
           assert 'def get_business_process_reconstruction(' in source
-          assert 'return read_reconstruction(process, results_dir, max_chars)' in source
+          assert "return fetch(f'datascrip:bpr:{process}', results_dir, max_chars)" in source
           print('MCP registration source verified')
           PY

@@ -176,9 +176,13 @@
       "checked": 0,
       "total": 4,
       "commit_sha": null,
-      "workflow_run_ids": [],
+      "workflow_run_ids": [
+        48573564760,
+        48575240336
+      ],
       "evidence": [
-        "Original ZIP sales return source inventory test added b5382727083842e724d26dbe02baf604b5b2a8ef; CI pending."
+        "Original ZIP sales return source inventory test added b5382727083842e724d26dbe02baf604b5b2a8ef; CI pending.",
+        "75/75 CI 48575240336; Page6630 custom receive/invoice wrappers CU50081/50082; authorization context extracted; combined remaining source test ad2bd788."
       ]
     },
     {
@@ -240,12 +244,12 @@
   "checkpoint": {
     "active_stage": 4,
     "active_subtask": "4.1 Return Order entry, validation and authorization",
-    "last_commit_sha": "b5382727083842e724d26dbe02baf604b5b2a8ef",
-    "last_workflow_run_id": 48569755041,
+    "last_commit_sha": "ad2bd7885109b2d6e5f2fda0f41ede57650950a5",
+    "last_workflow_run_id": 48575240336,
     "last_failed_workflow_run_id": 48567946218
   },
   "existing_reports": [],
-  "next_action": "Inspect CI for b5382727083842e724d26dbe02baf604b5b2a8ef; extract exact return entry/authorization source anchors and assert them.",
+  "next_action": "Inspect combined CI ad2bd7885109b2d6e5f2fda0f41ede57650950a5; resolve exact posting/authorization/ledger/reversal anchors and complete Stage4 together.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

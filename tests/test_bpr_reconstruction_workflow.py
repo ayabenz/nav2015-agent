@@ -273,6 +273,31 @@ END;
         self.assertIn("Ship",structure["branch_spans"][0]["predicate"])
         self.assertIn("Invoice",structure["branch_spans"][0]["predicate"])
 
+    def test_local_codeunit_variable_shadows_global_dispatch(self):
+        from bpr_source_reconstruction import extract
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+  Posting@1 : Codeunit 90;
+PROCEDURE Post@1();
+VAR
+  Posting@2 : Codeunit 22;
+BEGIN
+  Posting.RUN(Rec);
+END;
+PROCEDURE Other@2();
+BEGIN
+  Posting.RUN(Rec);
+END;
+""")
+            z.writestr("codeunit/Codeunit22.txt","OBJECT Codeunit 22 Item Jnl.-Post Line")
+            z.writestr("codeunit/Codeunit90.txt","OBJECT Codeunit 90 Purch.-Post")
+        evidence=extract(self.archive,["Codeunit 80"])
+        edges=[e for e in evidence["edges"] if e["resolution"]=="typed_variable" and e["from"]=="Codeunit 80"]
+        post=[e for e in edges if e["from_procedure"]=="Post"]
+        other=[e for e in edges if e["from_procedure"]=="Other"]
+        self.assertEqual([e["to"] for e in post],["Codeunit 22"])
+        self.assertEqual([e["to"] for e in other],["Codeunit 90"])
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

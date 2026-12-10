@@ -6,6 +6,8 @@ import json
 import re
 import sqlite3
 import signal
+import sys
+import time
 import threading
 from contextlib import contextmanager
 from pathlib import Path
@@ -72,6 +74,7 @@ def _bounded_trace(trace, *, include_source, max_chars):
         "call_edges": trace.get("call_edges", [])[:24],
         "entrypoint_source_unavailable": trace.get("entrypoint_source_unavailable", False),
         "timeout_enforced": trace.get("timeout_enforced", False),
+        "timeout_mechanism": trace.get("timeout_mechanism"),
     }
     if include_source:
         result["source_evidence"] = trace.get("dispatch_evidence", [])[:12]
@@ -94,9 +97,22 @@ def _bounded_trace(trace, *, include_source, max_chars):
 def _trace_timeout(seconds: int):
     """Enforce a bounded wall-clock deadline on supported POSIX main threads."""
     if threading.current_thread() is not threading.main_thread() or not hasattr(signal, "setitimer"):
-        # MCP stdio/HTTP transports dispatch synchronous tools in worker threads.
-        # Keep existing bounded node/depth behavior instead of rejecting valid traces.
-        yield
+        # Python's tracing hook is thread-local and works in MCP worker threads.
+        # It bounds Python execution; a blocking native call may return late.
+        previous_trace = sys.gettrace()
+        deadline = time.monotonic() + seconds
+        ticks = 0
+        def check_deadline(_frame, _event, _arg):
+            nonlocal ticks
+            ticks += 1
+            if ticks % 128 == 0 and time.monotonic() > deadline:
+                raise TimeoutError("Recursive trace exceeded wall-clock time budget")
+            return check_deadline
+        sys.settrace(check_deadline)
+        try:
+            yield
+        finally:
+            sys.settrace(previous_trace)
         return
     def expired(_signum, _frame):
         raise TimeoutError("Recursive trace exceeded wall-clock time budget")
@@ -137,7 +153,8 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                 result["recursive_checkpoint_reused"] = False
                 result["recursive_traversal_zero_work"] = False
     result["start"] = target
-    result["timeout_enforced"] = (threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer"))
+    result["timeout_enforced"] = True
+    result["timeout_mechanism"] = ("posix_signal" if threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer") else "python_trace")
     if include_source:
         # Resolve the exact original object, not a graph-only inferred node.
         # The excerpt is explicitly static source evidence, never execution.

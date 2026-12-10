@@ -96,6 +96,31 @@ END;
         self.assertTrue(any(op["table"] is None and op["resolution"]=="unresolved_record_receiver" for op in operations))
         self.assertIn("Table 17","\\n".join(markdown(evidence)))
 
+    def test_local_record_shadowing_and_table_rec(self):
+        from bpr_source_reconstruction import extract
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("table/Table17.txt", """OBJECT Table 17 G/L Entry
+PROCEDURE Post@1();
+VAR
+  Entry@1 : Record 21;
+BEGIN
+  Entry.INSERT(TRUE);
+  Rec.MODIFY(TRUE);
+END;
+PROCEDURE Other@2();
+BEGIN
+  Entry.DELETE(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Table 17"])
+        post=next(n for n in evidence["nodes"] if n["procedure"]=="Post")
+        other=next(n for n in evidence["nodes"] if n["procedure"]=="Other")
+        post_ops=[o for s in post["statements"] for o in s["record_operations"]]
+        other_ops=[o for s in other["statements"] for o in s["record_operations"]]
+        self.assertTrue(any(o["table"]=="Table 21" and o["resolution"]=="typed_record" for o in post_ops))
+        self.assertTrue(any(o["table"]=="Table 17" and o["resolution"]=="implicit_table_rec" for o in post_ops))
+        self.assertTrue(any(o["table"] is None for o in other_ops))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

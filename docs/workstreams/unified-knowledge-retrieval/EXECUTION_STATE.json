@@ -34,7 +34,9 @@
         48495018330,
         48511156853,
         48511521516,
-        48511976814
+        48511976814,
+        48513145012,
+        48513145016
       ],
       "evidence": [
         "Implemented checksum-validated reconstruction reader and MCP get_business_process_reconstruction; focused tests committed but not yet run.",
@@ -42,7 +44,8 @@
         "Railway production captivating-reflection/nav2015-agent configured datascrip Dockerfile; deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at c4a46a65c7386128b220bd17be82bd2748d844d7; logs show server startup and POST / 200; Dockerfile COPY reports/ ./reports/.",
         "Actual MCP stdio tools/list and tools/call for published Sales Order artifact verified by focused workflow 48511156853 SUCCESS at ef6c2654abde57660310b8b2529b7f40a8d2986a.",
         "Authenticated HTTP JSON-RPC tools/list and tools/call passed against actual create_http_app in CI run 48511521516 SUCCESS, commit 7ecd0b94b768d7500d8e185ce20b53843c9dfc48.",
-        "Registry tools list_reconstruction_artifacts/get_reconstruction_artifact added; deterministic IDs, SHA-256, provenance, pagination, tamper tests verified by focused run 48511976814 SUCCESS at 6ec4e461d8d0912205a2195a9e7d5ae8f5c7cfc1."
+        "Registry tools list_reconstruction_artifacts/get_reconstruction_artifact added; deterministic IDs, SHA-256, provenance, pagination, tamper tests verified by focused run 48511976814 SUCCESS at 6ec4e461d8d0912205a2195a9e7d5ae8f5c7cfc1.",
+        "Schema v1, source SHA, source ZIP digest, analysis/process fingerprints validated; producer and unknown generated_at/freshness explicitly exposed; CI reader 48513145012 and NAV 48513145016 SUCCESS at 883823082f9b0c39cca00419b04136ab9730b9e4."
       ]
     },
     {
@@ -127,13 +130,14 @@
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "Complete producer/generated_at registry metadata and freshness; production authenticated smoke; Claude natural-language retrieval",
-    "last_verified_commit_sha": "6ec4e461d8d0912205a2195a9e7d5ae8f5c7cfc1",
-    "last_workflow_run_id": 48511976814
+    "active_subtask": "Prove source freshness against deployed active source and run production authenticated tools/call; start business knowledge index",
+    "last_verified_commit_sha": "883823082f9b0c39cca00419b04136ab9730b9e4",
+    "last_workflow_run_id": 48513145012
   },
-  "next_action": "Add producer/version/generated_at and source compatibility validation; run focused tests and check production tool discovery.",
+  "next_action": "Implement source-identity compatibility check and query-to-artifact knowledge routing; verify production deployment and live tool calls.",
   "blockers": [
-    "Production Railway HTTP MCP invocation and Claude tool selection cannot be inferred from CI integration tests."
+    "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
+    "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."
   ],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,

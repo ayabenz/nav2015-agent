@@ -331,3 +331,7 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Job log: `Ran 28 tests in 1.505s`; new `test_sales_order_release_and_warehouse_source_witnesses` returned `ok` against the original Datascrip ZIP.
 - Reconstruction step and verified-output publish step succeeded; no generated changes to publish.
 - Stage 1 remains 0/6 because test verifies source anchors, not complete transaction and WMS/ledger control-flow coverage or NAV runtime.
+
+## 2026-12-10 — Stage 1 typed ledger INSERT inventory
+- Added focused original-ZIP regression at commit f0c2b2a11cc3acb0413641bdec47450075c8c705. Test inventories typed INSERT receiver candidates for Item Ledger Entry (32), Value Entry (5802), G/L Entry (17), Customer Ledger Entry (21), without asserting runtime reachability.
+- Push workflow had not appeared in commit-run lookup at checkpoint. CI result pending; do not mark Stage 1 accepted until successful test and full control-flow verification.

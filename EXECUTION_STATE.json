@@ -40,9 +40,13 @@
       "status": "in_progress",
       "checked": 0,
       "total": 6,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "9161cf87ac61717d0d67eba33c6e0b025db4c1f2",
+      "workflow_run_ids": [
+        48531649798
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified."
+      ]
     },
     {
       "id": 2,
@@ -132,12 +136,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1 Sales Order entry/validation/approval/release; source-backed branches and precise citations",
-    "last_commit_sha": "fae74103f35eef9b5981e57d57006401a38cf99b",
-    "last_workflow_run_id": 48531179280
+    "active_subtask": "1.1 verify Sales Order action trigger, approval/release and authorization callsites",
+    "last_commit_sha": "9161cf87ac61717d0d67eba33c6e0b025db4c1f2",
+    "last_workflow_run_id": 48531649798
   },
   "existing_reports": [],
-  "next_action": "Stage 1 Sales Order to Cash: verify Page 42, Codeunit 80/82/5763, ledger effects and source-backed branch predicates using checked-in reports and original ZIP; no candidate retrace.",
+  "next_action": "Inspect original Page42 C/AL triggers and release/approval callsites, then Codeunit80 direct ship/invoice branches and Codeunit5763 WMS handoff. Expand cited Stage1 evidence, focused tests; do not mark stage done prematurely.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

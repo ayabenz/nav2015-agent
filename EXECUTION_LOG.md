@@ -513,3 +513,5 @@ Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchor
 - Stage7 completed 5/5 static reconstruction; CI 48582259562 82/82, report 9bb363c. No runtime validation or fingerprint changes. Next Stage8.
 
 - Stage8 partial 3/5; 84/84 tests CI 48603547414; evidence 6cef840. Remaining 8.3 inventory period close and 8.4 full inventory triage.
+
+- Stage8 completed 5/5 static scope; CI 48604211033 85/85; 527 custom objects triaged, CU5820 closing traced. Runtime and indirect-call gaps retained. Next Stage9.

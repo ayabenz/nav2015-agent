@@ -236,7 +236,7 @@
     {
       "id": 8,
       "name": "Cross-cutting processes",
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 5,
       "commit_sha": null,
@@ -261,13 +261,13 @@
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "Stage8 pending",
-    "last_commit_sha": "9bb363c0a0e6d141af255cb2d4743c8e347772cf",
+    "active_subtask": "8.1–8.5 combined source discovery",
+    "last_commit_sha": "c497dc212c7413eca601860359ab9d60fd47b654",
     "last_workflow_run_id": 48582259562,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Stage8 cross-cutting processes, follow root plan.",
+  "next_action": "Read cross-cutting CI source witnesses, classify custom processes by evidence, verify anchors.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

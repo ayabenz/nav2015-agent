@@ -53,7 +53,8 @@
         48548173116,
         48549880920,
         48549971253,
-        48550316952
+        48550316952,
+        48550665510
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -72,7 +73,8 @@
         "CI 48548173116 passed 30 tests; 24 exact Codeunit414 release/reopen original ZIP source witnesses. Page42 UI action routing still open.",
         "Stage1.1 release/approval decision table with Page42 approval request/cancel, Codeunit414 manual release, persisted Released/Open/Pending Prepayment, approval-entry filters, COMMIT/ERROR documented at febcc3d; CI 48548173116 30/30.",
         "Stage1.1 source-static accepted: Page42 typed Codeunit414 receiver declarations at 331/523 and manual release/reopen callsites 512/525, target procedures 414:227/300, status writes 174/184 and 212/221. CI run 48549971253 passed 32/32. Evidence 7b92d18, plan b0b99a8.",
-        "Stage1.2 direct posting branch matrix (Order ship/invoice/both, Return receive/invoice, Credit Memo, tax, number series, COMMIT) fdb5d50; original ZIP focused run 48550316952 passed 33/33; persistence/wrapper dispatch outstanding."
+        "Stage1.2 direct posting branch matrix (Order ship/invoice/both, Return receive/invoice, Credit Memo, tax, number series, COMMIT) fdb5d50; original ZIP focused run 48550316952 passed 33/33; persistence/wrapper dispatch outstanding.",
+        "Codeunit80 persistent posted document INSERT inventory: shipment 656/1430, invoice 832/1525, credit 871/1588, return 756/1512; custom wrapper IDs 50081 ship, 50082 invoice, 50084 print invoice. Focused CI 48550665510 34/34; docs db51ccc."
       ]
     },
     {
@@ -163,13 +165,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.2 posted Sales Shipment/Invoice persistence and wrapper Codeunit dispatch",
-    "last_commit_sha": "ec3262d0e46ee8492ab6cbd4df74f0a22c60ec63",
-    "last_workflow_run_id": 48550316952,
+    "active_subtask": "1.2 verify Codeunit50081/50082 wrapper OnRun -> Codeunit80 dispatch and posting persistence branches",
+    "last_commit_sha": "db51ccc7c4b582260963f64e964900f3b61eae9f",
+    "last_workflow_run_id": 48550665510,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "CI 48550316952 passed 33/33. Stage1.2 Codeunit80 branch matrix committed fdb5d50. Resolve posted shipment/invoice INSERT targets, Codeunit80 call sequence and custom wrapper identity before marking 1.2. Continue Stage1.3-1.6 afterward.",
+  "next_action": "Original ZIP CI 48550665510 34/34 success. Posted document header/line INSERTs and custom wrapper IDs documented db51ccc. Next verify 50081/50082 OnRun->80 callsite; then 1.3 WMS lifecycle and remaining gates.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -35,6 +35,7 @@ jobs:
           db=sqlite3.connect('data/search/datascrip/search.db')
           rows=db.execute('SELECT DISTINCT object_type,object_id FROM symbols EXCEPT SELECT object_type,object_id FROM discovery_source_state').fetchall()
           print('UNTRACKED_SYMBOL_IDENTITIES',len(rows),rows[:60])
+          assert not rows, 'canonical object identities must match source-state keys'
           PY
           python -m nav_ai.analysis.search index --company datascrip --incremental data/input/datascrip/datascrip.zip
           python - <<'PY'

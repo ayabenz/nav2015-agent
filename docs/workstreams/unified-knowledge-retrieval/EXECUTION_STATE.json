@@ -58,12 +58,14 @@
         48514516396,
         48516154704,
         48516154764,
-        48517466407
+        48517466407,
+        48518680888
       ],
       "evidence": [
         "Conservative query-to-artifact search_business_knowledge routes 'jelaskan alur posting order di datascrip' to verified sales_order and distinguishes WMS warehouse; focused CI 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2.",
         "Digest-verified heading/line-number section search and Sales-Post alias normalization passed focused CI 48516154704 and NAV Agent Tests 48516154764 at 729049626be41f382323eaeaee14f0818a57b13f. Repaired earlier NAV regression from missing discover_business_process fallback guidance.",
-        "Digest-bound in-memory heading index caches at most eight verified artifacts; cache hit and digest invalidation tested in MCP focused workflow 48517466407 SUCCESS at b389e859f4dce2d2dc12c5af38591c25916278a6."
+        "Digest-bound in-memory heading index caches at most eight verified artifacts; cache hit and digest invalidation tested in MCP focused workflow 48517466407 SUCCESS at b389e859f4dce2d2dc12c5af38591c25916278a6.",
+        "CI trigger optimization a845941a93daff20ee6ed2c6044f976f776717e4 verified by NAV run 48518680888 SUCCESS: config validation passed; full test suite and downstream analysis dispatch skipped."
       ]
     },
     {
@@ -140,8 +142,8 @@
   "checkpoint": {
     "active_stage": 3,
     "active_subtask": "Complete source citation/entity indexing and contextual ambiguity handling; verify production authenticated tools/call and Claude behavior",
-    "last_verified_commit_sha": "b389e859f4dce2d2dc12c5af38591c25916278a6",
-    "last_workflow_run_id": 48517466407
+    "last_verified_commit_sha": "a845941a93daff20ee6ed2c6044f976f776717e4",
+    "last_workflow_run_id": 48518680888
   },
   "next_action": "Add source citation/object/procedure indexing, improve aliases; verify source freshness and production MCP endpoint.",
   "blockers": [

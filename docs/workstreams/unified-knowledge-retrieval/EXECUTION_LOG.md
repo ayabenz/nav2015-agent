@@ -23,3 +23,10 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Found 98 unresolved None receiver effects in OnRun bounded-local-call report section despite 12 apparently bounded-static-graph coverage entries. This is a material answer-grounding gap.
 - Started BPR v27 remediation: unresolved receiver must mark entrypoint incomplete, preserve gap count and omit None ledger claims. Workflow validation pending at time of audit.
 - This artifact is NOT verified as sales_order_posting_reconstruction.md nor proven accessible to MCP. Stage 1.1 canonical artifact location remains pending.
+
+## 2026-12-10 — Live MCP contract audit on datascrip
+- Inspected src/nav_ai/mcp_server.py, agent_contract.py, agent_tools.py on datascrip branch.
+- MCP exposes discover_business_process, analyze_business_process, trace_process, search_object_source, and candidate tools, but no canonical process reconstruction artifact retrieval tool in the inspected contract.
+- Tested likely repository paths sales_order_posting_reconstruction.md, docs/sales_order_posting_reconstruction.md, and reports/datascrip/business_process/sales_order_posting_reconstruction.md: all 404 on datascrip. This does NOT prove absence elsewhere (CI artifacts/deployment).
+- Verified reconstructed/sales_order.md exists in successful BPR GitHub Actions artifact; artifact availability to running MCP is not established.
+- Next: add artifact registry/reader with verified provenance and explicit missing/stale responses, then expose artifact-first MCP tool and test with actual deployment paths.

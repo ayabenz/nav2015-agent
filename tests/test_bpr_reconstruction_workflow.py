@@ -121,6 +121,28 @@ END;
         self.assertTrue(any(o["table"]=="Table 17" and o["resolution"]=="implicit_table_rec" for o in post_ops))
         self.assertTrue(any(o["table"] is None for o in other_ops))
 
+    def test_local_call_effect_provenance_without_duplicate_object_scope(self):
+        from bpr_source_reconstruction import extract, markdown
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+  GLEntry@1 : Record 17;
+PROCEDURE RunPosting@1();
+BEGIN
+  PostLedger();
+END;
+PROCEDURE PostLedger@2();
+BEGIN
+  GLEntry.INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        calls=[e for e in evidence["edges"] if e["resolution"]=="local" and e["to"]=="Codeunit 80.PostLedger"]
+        self.assertTrue(calls)
+        self.assertTrue(any(effect["table"]=="Table 17" for e in calls for effect in e["callee_record_effects"]))
+        scope=next(n for n in evidence["nodes"] if n["object"]=="Codeunit 80" and n["procedure"] is None)
+        self.assertFalse(any("GLEntry.INSERT" in s["text"] for s in scope["statements"]))
+        self.assertIn("Local callsite to callee record effects","\\n".join(markdown(evidence)))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

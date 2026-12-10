@@ -40,12 +40,14 @@
       "status": "in_progress",
       "checked": 0,
       "total": 6,
-      "commit_sha": "9161cf87ac61717d0d67eba33c6e0b025db4c1f2",
+      "commit_sha": "5b3d31818774d6d3ed64d5823ac4689c21054dfe",
       "workflow_run_ids": [
-        48531649798
+        48531649798,
+        48532357767
       ],
       "evidence": [
-        "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified."
+        "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
+        "30 exact source-line text assertions against original datascrip.zip for Page42, Codeunit80, Codeunit82, Codeunit5763; focused BPR workflow 48532357767 SUCCESS at 5b3d31818774d6d3ed64d5823ac4689c21054dfe. Expanded stage1 evidence on approval precheck, direct ship/invoice branches and WMS COMMIT boundaries. Full path and ledger coverage remain open."
       ]
     },
     {
@@ -136,12 +138,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1 verify Sales Order action trigger, approval/release and authorization callsites",
-    "last_commit_sha": "9161cf87ac61717d0d67eba33c6e0b025db4c1f2",
-    "last_workflow_run_id": 48531649798
+    "active_subtask": "1.1–1.5 cross-object reachability, approval/release state machine, full ledger effects and transaction boundaries",
+    "last_commit_sha": "5b3d31818774d6d3ed64d5823ac4689c21054dfe",
+    "last_workflow_run_id": 48532357767
   },
   "existing_reports": [],
-  "next_action": "Inspect original Page42 C/AL triggers and release/approval callsites, then Codeunit80 direct ship/invoice branches and Codeunit5763 WMS handoff. Expand cited Stage1 evidence, focused tests; do not mark stage done prematurely.",
+  "next_action": "Continue direct original-source callsite and branch tracing across Page42/Codeunit80/82/5763 plus ledger codeunits 12/22; distinguish static reachability, validate every source citation, and close Stage1 only after all acceptance criteria.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

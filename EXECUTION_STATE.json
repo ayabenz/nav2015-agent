@@ -129,15 +129,16 @@
     "percent": 5.88
   },
   "checkpoint": {
-    "active_stage": 1,
-    "active_subtask": "Actual Sales Order BPR artifact audited and unresolved OnRun receivers classified as incomplete; canonical MCP artifact retrieval still pending",
+    "active_stage": 0,
+    "active_subtask": "0.3 Verify original C/AL source-line access and candidate provenance; 0.5 focused validation",
     "last_commit_sha": "1f91cb19e7fb77216cea9a6af39ee698647d4494",
     "last_workflow_run_id": 48492860713
   },
   "existing_reports": [],
-  "next_action": "Find canonical sales_order_posting_reconstruction.md and MCP retrieval route; validate actual Sales Order business causality and table receiver resolution.",
+  "next_action": "Run focused BPR source archive/candidate provenance validation; reconcile batch_state complete=false without retracing; then resume Stage 1 Sales Order source-backed causality.",
   "blockers": [
-    "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
+    "Runtime validation unavailable; source-only evidence is not proof of executed posting path.",
+    "Stage 0.3/0.5 source and candidate digest verification not yet independently executed in this session."
   ],
   "invariants": {
     "mcp_tracking_isolated": true,
@@ -160,5 +161,6 @@
     "conclusion": "success",
     "scope": "real Datascrip Sales Order artifact unresolved OnRun receiver diagnostics",
     "artifact_id": 16375737346
-  }
+  },
+  "execution_priority": "ROOT_EXECUTION_PLAN.md"
 }

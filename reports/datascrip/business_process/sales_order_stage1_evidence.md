@@ -175,3 +175,19 @@ The following references extend the earlier Codeunit 80/22/12/5763 call-chain in
 | `Codeunit5763.txt:675-686` | `CreatePostedShptLine` transfers warehouse line fields, sets Quantity from Qty. to Ship and branches on Source Document. | Need explicit posted warehouse line INSERT and update order. |
 
 **Evidence limitations:** These are source-line witnesses in `reconstructed/sales_order.md`, not new runtime tests. They narrow 1.3/1.4/1.5 but do not complete 1.2–1.6. Next verification must extract unfiltered source from `data/input/datascrip/datascrip.zip` inside a focused workflow, assert typed INSERT targets and verify callsite/guard edges, without rerunning 785 candidate traces.
+
+## Verified typed ledger INSERT candidates — focused CI run 48545677472
+
+The focused original-ZIP test `test_sales_order_ledger_insert_receiver_inventory` passed in workflow run [48545677472](https://github.com/ayabenz/nav2015-agent/actions/runs/48545677472) (29 tests passed). Its log reports these **typed receiver/source-line INSERT candidates**:
+
+| Typed table | Source line | Receiver | Source operation |
+| --- | --- | --- | --- |
+| Table 32 — Item Ledger Entry | `codeunit/Codeunit22.txt:1982` | `ItemLedgEntry` | `INSERT` |
+| Table 32 — Item Ledger Entry | `codeunit/Codeunit22.txt:3822` | `NewItemLedgEntry` | `INSERT` |
+| Table 5802 — Value Entry | `codeunit/Codeunit22.txt:906` | `ValueEntry` | `INSERT` |
+| Table 5802 — Value Entry | `codeunit/Codeunit22.txt:2608` | `ValueEntry` | `INSERT` |
+| Table 5802 — Value Entry | `codeunit/Codeunit22.txt:3887` | `NewValueEntry` | `INSERT` |
+| Table 17 — G/L Entry | `codeunit/Codeunit12.txt:1248` | `GlobalGLEntry` | `INSERT` |
+| Table 21 — Cust. Ledger Entry | `codeunit/Codeunit12.txt:845` | `CustLedgEntry` | `INSERT` |
+
+The test resolves the receiver against record declarations in the same C/AL object and records original ZIP line numbers. **Limitation:** this is an object-level inventory, not procedure-scoped dataflow or a proof of reachability from Codeunit 80 Sales-Post. Source guard/COMMIT placement, posted sales document inserts, and WMS Pick registration remain open. No NAV runtime transaction was executed.

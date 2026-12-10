@@ -190,13 +190,14 @@ Evidence: src/nav_ai/object_resolver.py; tests/test_object_resolver.py and tests
 Acceptance: source-backed normalized results or explicit ambiguity.
 Evidence: src/nav_ai/object_resolver.py normalization, source-backed alias provenance, bounded fuzzy/intent and read-only graph evidence; tests/test_object_resolver.py; focused CI 48433154637 SUCCESS (44 passed); full NAV Agent Tests 48433154551 SUCCESS (637 passed, 2 skipped). M2A.1–M2A.7 VERIFIED. Graph evidence is static-only, never runtime execution; candidate inventory/fingerprints unchanged.
 
-### Master stage 3 — Resolver Integration Across MCP Tools (5)
+### Master stage 3 — Resolver Integration Across MCP Tools (5/5 VERIFIED)
 - M3.1 Integrate get_object_source, get_procedure_source, audit_object.
 - M3.2 Integrate find_callers, find_callees, analyze_impact.
 - M3.3 Integrate trace_process, trace_process_recursive.
 - M3.4 Integrate object/procedure details, conditions, table usage and all remaining target tools.
 - M3.5 Normalize resolution metadata, ambiguity/errors and canonical compatibility.
 Acceptance: identical inputs resolve consistently, no generic UnexpectedToolError for ordinary unresolved names.
+Evidence: docs/datascrip-mcp-stage3-resolver-integration.md; src/nav_ai/agent_contract.py and src/nav_ai/agent_tools.py; tests/test_agent_contract.py, tests/test_agent_tools.py, tests/test_mcp_server.py and tests/test_mcp_http.py; NAV Agent Tests 48435101602 SUCCESS (667 passed, 2 skipped). M3.1–M3.5 VERIFIED. Earlier focused 48434941396 failed on subsequently corrected test-only expectations; all tests green in full suite. No downstream NAV analysis workflow dispatched.
 
 ### Master stage 4 — Intelligent Business Process Discovery (13)
 - M4.1 Discover WMS, posting, warehouse, sales and inventory requests.

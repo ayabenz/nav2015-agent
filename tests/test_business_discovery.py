@@ -171,3 +171,25 @@ def test_discovery_fingerprint_tracks_graph_changes_without_candidate_mutation(t
     assert after["candidate_fingerprint_modified"] is False
     (tmp_path / "candidate_manifest.json").write_text("changed candidate metadata")
     assert discovery_index_fingerprint("datascrip", str(tmp_path)) == after
+
+
+def test_depgraph_scanner_emits_precise_cal_mutation_and_legacy_write():
+    """M4.8 integration: scan source C/AL and preserve legacy WRITE consumers."""
+    from nav_ai.analysis.depgraph import Index, scan
+    block = """OBJECT Codeunit 60123 Opaque
+  CODE
+  {
+    VAR
+      Rec@1 : Record 36;
+    PROCEDURE X1@1();
+    BEGIN
+      Rec.INSERT;
+      Rec.MODIFY;
+    END;
+  }
+"""
+    objects = {("Codeunit", 60123): block, ("Table", 36): "OBJECT Table 36 Sales Header\n"}
+    _, usage = scan(("Codeunit", 60123), block, Index(objects))
+    operations = {op for (src, table, op), count in usage.items()
+                  if table == "Table 36" and count > 0}
+    assert {"WRITE", "INSERT", "MODIFY"} <= operations

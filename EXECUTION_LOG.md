@@ -325,3 +325,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - All new source witnesses matched existing generated Sales Order report excerpts on manual static comparison.
 - Push-event workflow lookup immediately after commit returned no runs; CI success not claimed. No 785-candidate retrace or fingerprint changes.
 - Stage 1 acceptance remains 0/6 pending CI and full source-level paths.
+
+## 2026-12-10 — Focused Stage 1 regression verified
+- Workflow: https://github.com/ayabenz/nav2015-agent/actions/runs/48543189948; job 149140360508; conclusion SUCCESS.
+- Job log: `Ran 28 tests in 1.505s`; new `test_sales_order_release_and_warehouse_source_witnesses` returned `ok` against the original Datascrip ZIP.
+- Reconstruction step and verified-output publish step succeeded; no generated changes to publish.
+- Stage 1 remains 0/6 because test verifies source anchors, not complete transaction and WMS/ledger control-flow coverage or NAV runtime.

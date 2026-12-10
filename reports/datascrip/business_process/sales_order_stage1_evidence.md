@@ -282,3 +282,11 @@ Original ZIP workflow [48551144296](https://github.com/ayabenz/nav2015-agent/act
 These wrapper calls establish the *actual posting invocation*; Codeunit 80 is the named `Sales-Post` object and contains the document/flag branch matrix and typed posted-document INSERTs documented above. The evidence is **source-static** and should not be interpreted as a NAV execution trace.
 
 **Acceptance decision 1.2:** source-static direct posting path from Page42 through custom wrapper flags and Codeunit80 persistent shipment/invoice/return/credit header+line writes is now reconstructed, including independent numbering, tax, and COMMIT guards. Unresolved NAV runtime outcomes and exhaustive nested-procedure ordering are explicitly out of scope for source-static acceptance and remain cross-cutting follow-up.
+
+## Stage 1.3 — Warehouse Shipment / Pick / WMS handoff reconstruction
+
+**Warehouse shipment path:** `Codeunit5763` validates nonzero quantities, UOM, bin and pick-related requirements at `5763:73-129`; it contains explicit `COMMIT` boundaries at `:114` and `:129`. `PostSourceDocument` (`5763:348-385`) invokes `IF SalesPost.RUN(SalesHeader) THEN` at `:385`, transferring the posting responsibility to Sales-Post/Codeunit80 rather than inserting a Sales Invoice itself. The posted warehouse shipment header/line preparation and numbering are in `CreatePostedShptHeader` (`5763:592-667`) and subsequent line logic (`:675-686`). Datascrip-specific department enforcement `CheckDeptMAS` is at `:1205-1209`; picked item tracking checks are at `CheckItemTrkgPicked` (`:857-878`) for serial/lot fields.
+
+**Branch separation:** Warehouse Shipment posting and Page42 direct Ship action are different entrypoints. The former routes via Codeunit5763 and only later calls SalesPost; the latter routes via custom Codeunit50081. Codeunit80 checks `WhseShip OR WhseReceive OR InvtPickPutaway` at `:254` and `:271` to distinguish direct versus warehouse/inventory handling.
+
+**Warehouse Pick boundary:** Pick validation and item-tracking-picked checks are source-backed, but the full Warehouse Activity/registered pick chain upstream of `Codeunit5763` is not yet reconstructed here. Stage 1.3 remains open until that upstream chain and posted warehouse records are traced.

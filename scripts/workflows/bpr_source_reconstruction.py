@@ -23,6 +23,18 @@ SEMANTIC_RULES = {
     "ledger_reference": r"\b(?:G/L Entry|Item Ledger Entry|Value Entry|Cust\. Ledger Entry|Vendor Ledger Entry|VAT Entry)\b",
 }
 SEMANTIC_PATTERNS = {name: re.compile(pattern,re.I) for name,pattern in SEMANTIC_RULES.items()}
+RECORD_DECL = re.compile(r'^\s*(?:"([^"]+)"|([A-Za-z_][\w]*))@\d+\s*:\s*Record\s+(\d+)\s*;',re.I)
+RECORD_EFFECT = re.compile(r'(?:"([^"]+)"|([A-Za-z_][\w]*))\s*\.\s*(INSERT|MODIFY|MODIFYALL|DELETE|DELETEALL|VALIDATE|TESTFIELD)\s*\(',re.I)
+def record_operations(line, declarations):
+    """Resolve only explicit typed record receivers; never infer implicit Rec table."""
+    found=[]
+    for match in RECORD_EFFECT.finditer(line):
+        variable=match.group(1) or match.group(2)
+        table_id=declarations.get(variable.lower())
+        found.append({"variable":variable,"operation":match.group(3).upper(),
+                      "table":("Table "+table_id) if table_id else None,
+                      "resolution":"typed_record" if table_id else "unresolved_record_receiver"})
+    return found
 def conditional_structure(lines, start, end):
     """Summarize IF/CASE AST from the existing NAV analyzer, never claim runtime reachability."""
     import sys
@@ -77,9 +89,12 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 parsed[oid]=None;return None
             procedures={}
             variable_codeunits={}
+            variable_records={}
             for declaration in lines:
                 match=VARIABLE_DECL.match(declaration)
                 if match:variable_codeunits[match.group(1).lower()]=match.group(2)
+                record_match=RECORD_DECL.match(declaration)
+                if record_match:variable_records[(record_match.group(1) or record_match.group(2)).lower()]=record_match.group(3)
             starts=[]
             for i,line in enumerate(lines):
                 m=PROC.search(line)
@@ -87,7 +102,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             for index,(start,proc) in enumerate(starts):
                 end=starts[index+1][0] if index+1<len(starts) else len(lines)
                 procedures[proc.lower()]={"name":proc,"start":start,"end":end}
-            parsed[oid]={"path":actual,"lines":lines,"procedures":procedures,"variable_codeunits":variable_codeunits}
+            parsed[oid]={"path":actual,"lines":lines,"procedures":procedures,"variable_codeunits":variable_codeunits,"variable_records":variable_records}
             return parsed[oid]
         queue=deque((oid,None,0) for oid in object_ids)
         seen=set();nodes=[];edges=[];missing=[];truncated=False
@@ -122,7 +137,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     if ASSIGN.search(line):kinds.append("state_assignment")
                     if CALL.search(line):kinds.append("codeunit_dispatch")
                     if kinds:
-                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"semantic":[name for name,pattern in SEMANTIC_PATTERNS.items() if pattern.search(line)],"text":line[:400]})
+                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"semantic":[name for name,pattern in SEMANTIC_PATTERNS.items() if pattern.search(line)],"record_operations":record_operations(line,obj["variable_records"]),"text":line[:400]})
                     for m in CALL.finditer(line):
                         if m.group(1):
                             target="Codeunit "+m.group(1)
@@ -184,6 +199,12 @@ def markdown(evidence):
         cfg=node.get("control_flow")
         if cfg and (cfg["if_count"] or cfg["case_count"] or cfg["diagnostics"]):
             out.append("- "+node["object"]+" / "+str(node["procedure"])+": IF="+str(cfg["if_count"])+", CASE="+str(cfg["case_count"])+", diagnostics="+str(cfg["diagnostics"][:3]))
+    out.append("")
+    out+=["## Typed record operations (explicit receivers only)"]
+    for node in evidence["nodes"]:
+        for statement in node["statements"]:
+            for operation in statement.get("record_operations",[]):
+                out.append("- "+node["source"]+":"+str(statement["line"])+" "+operation["variable"]+"."+operation["operation"]+" => "+str(operation["table"])+" ("+operation["resolution"]+")")
     out.append("")
     out+=["## Branch-associated source effects (static containment, not executed paths)"]
     for node in evidence["nodes"]:

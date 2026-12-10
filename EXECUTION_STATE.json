@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "workstream": "datascrip-complete-business-process-reconstruction",
+  "branch": "datascrip",
+  "status": "in_progress",
+  "created_at": "2026-12-10",
+  "updated_at": "2026-12-10",
+  "scope": "Business process reconstruction only; MCP development tracked at docs/workstreams/unified-knowledge-retrieval/",
+  "canonical_reports_dir": "reports/datascrip/business_process",
+  "baseline": {
+    "source_commit_sha": "unverified",
+    "analysis_fingerprint": "unverified_current",
+    "candidate_inventory_expected": 785,
+    "candidate_inventory_reused": true,
+    "source_archive_access": "pending",
+    "runtime_validation_available": false
+  },
+  "stages": [
+    {
+      "id": 0,
+      "name": "Inventory and provenance baseline",
+      "status": "in_progress",
+      "checked": 0,
+      "total": 5,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 1,
+      "name": "Sales Order to Cash",
+      "status": "pending",
+      "checked": 0,
+      "total": 6,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 2,
+      "name": "Purchase to Pay",
+      "status": "pending",
+      "checked": 0,
+      "total": 5,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 3,
+      "name": "Inventory and Warehouse",
+      "status": "pending",
+      "checked": 0,
+      "total": 4,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 4,
+      "name": "Sales Return",
+      "status": "pending",
+      "checked": 0,
+      "total": 7,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 5,
+      "name": "P2B and Ownership",
+      "status": "pending",
+      "checked": 0,
+      "total": 3,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 6,
+      "name": "Purchase Return",
+      "status": "pending",
+      "checked": 0,
+      "total": 5,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 7,
+      "name": "General Journal, Settlement and Costing",
+      "status": "pending",
+      "checked": 0,
+      "total": 5,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 8,
+      "name": "Cross-cutting processes",
+      "status": "pending",
+      "checked": 0,
+      "total": 5,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 9,
+      "name": "Cross-process verification and publication",
+      "status": "pending",
+      "checked": 0,
+      "total": 6,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    }
+  ],
+  "progress": {
+    "verified_subtasks": 0,
+    "total_subtasks": 51,
+    "percent": 0
+  },
+  "checkpoint": {
+    "active_stage": 0,
+    "active_subtask": "0.1",
+    "last_commit_sha": "a0e5f24dfc3d0f6b0ebd7aa02b4b4f87c60b6b69",
+    "last_workflow_run_id": null
+  },
+  "existing_reports": [
+    {
+      "path": "reports/datascrip/business_process/sales_order_posting_reconstruction.md",
+      "status": "needs_revalidation"
+    },
+    {
+      "path": "reports/datascrip/business_process/warehouse_wms_process_reconstruction.md",
+      "status": "needs_revalidation"
+    },
+    {
+      "path": "reports/datascrip/business_process/process_family_reconstruction.md",
+      "status": "heuristic"
+    },
+    {
+      "path": "reports/datascrip/business_process/p2b_reconstruction.md",
+      "status": "partial_static"
+    },
+    {
+      "path": "reports/datascrip/business_process/INDEX.md",
+      "status": "discovery_index"
+    }
+  ],
+  "next_action": "Verify source archive/cache, artifact provenance and candidate report fingerprints; build process registry and focused baseline checks.",
+  "blockers": [],
+  "invariants": {
+    "mcp_tracking_isolated": true,
+    "no_unnecessary_candidate_retrace": true,
+    "focused_tests_first": true,
+    "source_citations_required": true,
+    "static_not_runtime": true
+  }
+}

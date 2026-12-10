@@ -439,3 +439,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48558687255 SUCCESS 52/52, job 149194803926.
 - CU90 receipt and invoice posted headers/lines, receipt-to-invoice matching, CU12 vendor/G-L ledger and CU22 item/value ledger paths documented 616a25c.
 - Stage2.3 remains open for branch-specific source assertions, direct-vs-WMS transaction boundary and complete invoice narrative. Stage2 2/5, overall 13/51 (25.5%).
+
+## 2026-12-10 — Stage2.3 accepted, Stage2.4 active
+- CI 48559286680 SUCCESS 53/53 source-anchor assertions, CI 48559410669 SUCCESS 54/54, job 149197361811.
+- CU91/92 direct Receive/Invoice combinations; CU5760 custom WMS Receive+Invoice; CU90 posted receipt/invoice and receipt matching; CU12 vendor/G-L and CU22 item/value ledger; CU90/CU5760 explicit COMMIT and error gates. Evidence 4e8ae8f; plan 2b324df.
+- Stage2 3/5; project 14/51 (27.5%). Next Stage2.4 vendor payments/application/settlement/reversals. No source/analyzer/fingerprint changes.

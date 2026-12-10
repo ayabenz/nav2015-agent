@@ -20,6 +20,8 @@ _BEHAVIOR = {
     "shipment": {"shipment", "ship"},
     "inventory": {"inventory", "item", "stock"},
     "journal": {"journal", "ledger"},
+    "document": {"document", "shipment", "receipt", "invoice"},
+    "event": {"event", "onbefore", "onafter", "publish", "subscribe"},
     "sales": {"sales", "customer"},
     "purchase": {"purchase", "vendor"},
     "validation": {"validate", "validation"},

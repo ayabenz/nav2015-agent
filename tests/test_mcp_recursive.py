@@ -129,3 +129,24 @@ def test_stage5_recursive_trace_entrypoint_provenance_and_reuse(tmp_path):
         "target": params["target"], "data_dir": str(data_dir)})
     assert status["status"] == "success"
     assert status["result"]["available"]
+
+
+def test_stage5_trace_timeout_is_bounded_and_restores_signal(monkeypatch, tmp_path):
+    import signal
+    import time
+    from nav_ai import mcp_recursive
+    if not hasattr(signal, "setitimer"):
+        pytest.skip("POSIX timer unavailable")
+    assert _validate("trace_process_recursive", {
+        "company": "demo", "target": "Codeunit 80", "timeout_seconds": 1
+    })["timeout_seconds"] == 1
+    with pytest.raises(ToolContractError):
+        _validate("trace_process_recursive", {
+            "company": "demo", "target": "Codeunit 80", "timeout_seconds": 0
+        })
+    before = signal.getsignal(signal.SIGALRM)
+    with pytest.raises(TimeoutError):
+        with mcp_recursive._trace_timeout(1):
+            time.sleep(2)
+    assert signal.getsignal(signal.SIGALRM) is before
+    assert signal.getitimer(signal.ITIMER_REAL)[0] == 0

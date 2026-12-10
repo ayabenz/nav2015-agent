@@ -1626,6 +1626,18 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage7_finance_costing_source(self):
+        root=Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member in ("table/Table81.txt","codeunit/Codeunit11.txt","codeunit/Codeunit12.txt","codeunit/Codeunit13.txt","codeunit/Codeunit226.txt","codeunit/Codeunit227.txt","codeunit/Codeunit22.txt","codeunit/Codeunit5895.txt","codeunit/Codeunit5802.txt","report/Report795.txt","codeunit/Codeunit6500.txt","codeunit/Codeunit99000830.txt","codeunit/Codeunit99000845.txt"):
+                self.assertIn(member,archive.namelist())
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                print("FIN_OBJECT",member,lines[0])
+                for n,line in enumerate(lines,1):
+                    if any(x in line.lower() for x in ("procedure ","commit;","error(",".insert;","runwithcheck","dimension set id","checkdim","balance","unapply","applycust","applyvend","adjustcost","postcost","cost amount","remaining amount","ownership")):
+                        print("FIN_SOURCE",member,n,line.strip())
+
     def test_stage6_purchase_return_anchors(self):
         root=Path(__file__).resolve().parents[1]
         anchors={"page/Page6640.txt":{260:"PrePostApprovalCheck",277:"SendPurchaseApprovalRequest",286:"CancelPurchaseApprovalRequest",451:"CreateFromPurchaseReturnOrder"},"codeunit/Codeunit5752.txt":{116:"CreateFromPurchaseReturnOrder"},"codeunit/Codeunit5763.txt":{420:"PurchPost.RUN",425:"PurchPost.RUN",114:"COMMIT;"},"codeunit/Codeunit90.txt":{257:"Return Qty. Shipped",603:"ReturnShptHeader.INSERT",605:"MoveApprvalEntryToPosted",709:"PurchCrMemoHeader.INSERT",1293:"ReturnShptLine.INSERT",1289:"InsertReturnEntryRelation",1583:"GenJnlPostLine.RunWithCheck",2207:"Applies-to Entry",2339:"Exact Cost Reversing Mandatory",2381:"Appl.-to Item Entry",2399:"ItemJnlPostLine.RunWithCheck",6270:"PurchCrMemoLine.INSERT",6271:"CollectValueEntryRelation",411:"COMMIT;",1913:"COMMIT;",1673:"Return Qty. Shipped"}}

@@ -21,7 +21,7 @@ def _canonical(process, root):
         if path.resolve().parent != root.resolve() or path.name == 'sales_order_posting_reconstruction.md':
             return {'status': 'artifact_invalid', 'reason': 'unexpected_output_path'}
         data = path.read_bytes()
-        blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\\0' + data).hexdigest()
+        blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + bytes([0]) + data).hexdigest()
         if blob != item['git_blob_sha']:
             return {'status': 'artifact_invalid', 'reason': 'checksum_mismatch'}
         content = data.decode('utf-8')
@@ -87,7 +87,7 @@ def get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/da
     # The existing reader verifies the complete file digest before returning
     # bounded content. For offsets, verify via the reader then slice from the
     # same artifact after the reader's validation; recheck digest to avoid TOCTOU.
-    result = read_reconstruction(process, results_dir, 1000)
+    result = _canonical(process, Path(results_dir)) if (Path(results_dir) / 'canonical_evidence_manifest.json').exists() else read_reconstruction(process, results_dir, 1000)
     if result["status"] != "success":
         return result
     import hashlib

@@ -390,3 +390,28 @@ def test_stage6_ambiguity_has_explicit_clarification(tmp_path):
     assert result["error"]["type"] == "AMBIGUOUS_TARGET"
     assert result["error"]["requires_clarification"] is True
     assert len(result["error"]["candidates"]) >= 2
+
+
+def test_stage6_missing_name_error_is_typed_with_source_backed_nearest(tmp_path):
+    import sqlite3
+    data_dir = _indexes(tmp_path)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",
+                    "Codeunit_80.txt", 1, 10))
+    with pytest.raises(agent_contract.MissingTargetError) as captured:
+        agent_contract.call_tool("get_object_details", {
+            "company": "demo", "target": "Sales Unknown", "data_dir": str(data_dir)})
+    error = captured.value.as_error()
+    assert error["code"] == "NOT_FOUND"
+    assert error["candidates"]
+    assert error["candidates"][0]["identity"] == "Codeunit 80"
+    assert error["candidates"][0]["source_file"] == "Codeunit_80.txt"
+    assert error["retryable"] is False
+
+
+def test_stage6_schema_guides_discovery_first():
+    tools = {t["name"]: t for t in agent_contract.list_tools()}
+    assert "business questions" in tools["discover_business_process"]["description"]
+    assert "discover_business_process" in tools["get_object_details"]["input_schema"]["properties"]["target"]["description"]
+    assert "search_symbols" in tools["get_procedure_details"]["input_schema"]["properties"]["target"]["description"]

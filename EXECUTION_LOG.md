@@ -184,3 +184,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - BPR-only fingerprint v16, focused workflow 48486402179 SUCCESS for efa25e7ad0b1dd3b6afa067701d30655b354aad4.
 - Verified canonical sales_order.md contains cross-object dispatch, branch-associated and typed record sections; status remains PARTIAL SOURCE-LEVEL RECONSTRUCTION.
 - Still pending: path-aware posting semantics, ledger causality, process-specific acceptance, MCP retrieval. Do not mark complete.
+
+## 2026-12-10 — Guarded callsite path context
+- Annotated source-verified callsite edges with enclosing static IF/CASE branch spans, and conservatively marked same-line/overlapping ambiguity.
+- Added synthetic regression for IF Ready THEN PostLedger() guarded local callsite.
+- BPR-only fingerprint v17; focused workflow 48486973489 SUCCESS for commit fb589ba9a74c276781f38a8222c9a61e5aa74944.
+- Still pending: nested path satisfiability, true cross-object execution path, ledger causality, process-specific acceptance and MCP retrieval. Candidate tracing fingerprints unchanged.

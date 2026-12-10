@@ -129,15 +129,15 @@
     "percent": 5.88
   },
   "checkpoint": {
-    "active_stage": 0,
-    "active_subtask": "0.5 BPR source-level workflow running; check run 48479849730 and focused tests",
-    "last_commit_sha": "f3cbad3ad1131eacd8b3abbe3b2fa858c7ecf058",
-    "last_workflow_run_id": null
+    "active_stage": 1,
+    "active_subtask": "Record/table lineage: explicit typed Record receivers verified; local/implicit Rec and cross-procedure lineage pending",
+    "last_commit_sha": "03e4c9216128286b642bc59271ee0f4d237f9ed6",
+    "last_workflow_run_id": 48485354299
   },
   "existing_reports": [],
-  "next_action": "Inspect run 48479849730, fix focused test failures, verify source-level reports; then expand semantic coverage. Runtime analysis deferred.",
+  "next_action": "Extend record scope resolution for local variables and implicit Rec, then verify ledger causality and posting narrative. Do not mark process stages complete without acceptance verification.",
   "blockers": [
-    "Source-level workflow run 48479849730 not yet completed; results unverified"
+    "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
   "invariants": {
     "mcp_tracking_isolated": true,
@@ -153,5 +153,11 @@
     "source_archive_preserved": true,
     "restored_candidate_files": 785,
     "restored_inventory_files": 6
+  },
+  "latest_bpr_engine": {
+    "fingerprint_version": 13,
+    "workflow_run_id": 48485354299,
+    "conclusion": "success",
+    "scope": "explicit typed Record variable operations; source-line verified"
   }
 }

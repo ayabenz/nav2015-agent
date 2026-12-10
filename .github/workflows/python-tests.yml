@@ -100,6 +100,10 @@ jobs:
           if (( ${#changed[@]} == 0 )); then exit 0; fi
           scope=''
           for file in "${changed[@]}"; do
+            case "$file" in
+              scripts/workflows/reconstruct_business_process.py|scripts/workflows/bpr_source_reconstruction.py|tests/test_bpr_reconstruction_workflow.py|.github/workflows/datascrip-business-process-reconstruction.yml)
+                continue ;;
+            esac
             group=''
             case "$file" in
               src/nav_ai/recursive_dispatch.py|tests/test_recursive_dispatch.py) group=recursive ;;

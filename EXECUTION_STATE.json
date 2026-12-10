@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 53,
-    "percent": 76,
+    "verified_tasks": 55,
+    "percent": 79,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1403,16 +1403,20 @@
       {
         "id": "M8.1",
         "title": "Build image with committed source, graph and valid indexes.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Dockerfile COPY data/ reports/, builds Datascrip symbol index with nav_ai.analysis.search index from committed datascrip.zip; Railway deployment 29fdf99d SUCCESS build step [8/8], image digest sha256:e8ee63c9f010a90283d8375d7add8aea6cc17be030049fb5516902b2405970d2."
+        ]
       },
       {
         "id": "M8.2",
         "title": "Deploy approved changes to Railway nav2015-agent.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Railway production service nav2015-agent, project captivating-reflection, deployment 29fdf99d-9be7-4fc4-b72b-bc10a4da1cec SUCCESS on branch datascrip, commit b2edfbe1731f75d293d1de954c02d9b9e6a8622d. Existing automatic GitHub deployment; no new manual deployment required."
+        ]
       },
       {
         "id": "M8.3",
@@ -1698,5 +1702,25 @@
     "implementation_sha": "f0a5fdd890c2ff71293966cb0053ae84f8691238",
     "next_action": "Proceed master Stage8 Railway production deployment; verify deployment permissions and avoid modifying candidate tracing fingerprints",
     "notes": "Regression run head SHA 888233d23 includes Stage6 MCP changes; Stage7 test-only additions separately passed at 48458442142. No candidate retracing."
+  },
+  "stage8_audit": {
+    "status": "in_progress",
+    "verified": 2,
+    "total": 5,
+    "project_id": "aef54bff-13b8-4e79-a3f2-71d13557010c",
+    "environment_id": "de699456-3058-43af-a356-def7c48477ef",
+    "service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+    "deployment_id": "29fdf99d-9be7-4fc4-b72b-bc10a4da1cec",
+    "deployed_sha": "b2edfbe1731f75d293d1de954c02d9b9e6a8622d",
+    "deployment_status": "SUCCESS, 1/1 replica running, 0 warnings, 0 critical, 0 recent failures",
+    "runtime_log": "Uvicorn listening 0.0.0.0:8080; application startup complete",
+    "auth_secret": "NAV_MCP_BEARER_TOKEN exists; value not accessed",
+    "http_logs": "Historical POST / HTTP 200 observed; cannot attribute to exact authenticated smoke operations",
+    "pending": [
+      "M8.3 authenticated initialize, tools/list and discovery registration",
+      "M8.4 authenticated Sales-Post alias/name and trace smoke",
+      "M8.5 authenticated latency/resource review and real smoke logs"
+    ],
+    "blocker": "No available tool for sending authenticated HTTP MCP requests using sealed Railway bearer token; local container cannot resolve public Railway domain; do not expose token."
   }
 }

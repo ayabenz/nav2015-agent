@@ -195,9 +195,13 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     else:
                         smallest=min(s["line_end"]-s["line_start"] for s in spans)
                         narrow=[s for s in spans if s["line_end"]-s["line_start"]==smallest]
-                        if len(narrow)==1 and edge["line"]!=narrow[0]["decision_line"]:
+                        # Retain the entire nesting chain, not only the innermost IF.
+                        # Equal-width spans or a call on the decision line are ambiguous.
+                        ordered=sorted(spans,key=lambda s:(s["line_end"]-s["line_start"]),reverse=True)
+                        if len(narrow)==1 and all(edge["line"]!=s["decision_line"] for s in ordered):
                             edge["path_context_status"]="static_branch_containment"
                             edge["branch_context"]=narrow[0]
+                            edge["branch_context_chain"]=ordered
                         else:
                             edge["path_context_status"]="ambiguous_same_line_or_overlapping_branches"
             nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"control_flow":control_flow,"source_line_count":len(obj["lines"])})
@@ -256,8 +260,10 @@ def markdown(evidence):
     for edge in evidence["edges"]:
         if edge.get("branch_context"):
             branch=edge["branch_context"]
+            chain=edge.get("branch_context_chain",[branch])
+            predicates=" AND ".join("("+s["branch"]+": "+s["predicate"]+")" for s in chain)
             out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
-                       " ["+branch["branch"]+": "+branch["predicate"]+"] (static only)")
+                       " ["+predicates+"] (static containment, satisfiability unknown)")
         elif edge.get("path_context_status")=="ambiguous_same_line_or_overlapping_branches":
             out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
                        " [ambiguous branch association]")

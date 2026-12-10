@@ -54,6 +54,7 @@ elif TOOL_SCOPE == "stage9":
         ("get_object_source", {"company": "datascrip", "target": "Sales-Post", "start_line": 1, "end_line": 35, "max_chars": 1600}),
         ("find_callees", {"company": "datascrip", "target": "Sales-Post"}),
         ("trace_process_recursive", {"company": "datascrip", "target": "Sales-Post", "max_depth": 0, "max_nodes": 5000, "timeout_seconds": 60, "reuse_checkpoint": True}),
+        ("trace_process_recursive", {"company": "datascrip", "target": "Sales-Post", "max_depth": 0, "max_nodes": 5000, "timeout_seconds": 60, "reuse_checkpoint": True}),
         ("discover_business_process", {"company": "datascrip", "query": "warehouse posting"}),
         ("discover_business_process", {"company": "datascrip", "query": "posting order gudang WMS"}),
     ]

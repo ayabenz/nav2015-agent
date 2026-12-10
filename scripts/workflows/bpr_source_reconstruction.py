@@ -130,7 +130,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     missing.append({"object":oid,"procedure":proc,"reason":"procedure_not_found"});continue
                 ranges=[(selected["start"],selected["end"],selected["name"])]
             else:
-                ranges=[(0,min(len(obj["lines"]),max_lines),"object_scope")]
+                ranges=[(0,min(obj["procedures"][next(iter(obj["procedures"]))]["start"] if obj["procedures"] else len(obj["lines"]),max_lines),"object_scope")]
                 # Object entrypoints are included as bounded procedure scopes.
                 for info in obj["procedures"].values():
                     queue.append((oid,info["name"],depth+1))
@@ -183,6 +183,21 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     if candidates:
                         statement["branch_context"]=min(candidates,key=lambda span:span["line_end"]-span["line_start"])
             nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"control_flow":control_flow,"source_line_count":len(obj["lines"])})
+        # Cross-procedure provenance is a static callsite-to-callee link only.
+        # It never implies that the callee ran or that its effects committed.
+        procedure_effects={}
+        for node in nodes:
+            if node["procedure"]:
+                operations=[{"line":s["line"],"table":op["table"],"operation":op["operation"],
+                             "resolution":op["resolution"]}
+                            for s in node["statements"] for op in s["record_operations"]]
+                procedure_effects[(node["object"],node["procedure"].lower())]=operations
+        for edge in edges:
+            if edge["resolution"]!="local":continue
+            target=edge["to"].rsplit(".",1)
+            if len(target)!=2:continue
+            edge["callee_record_effects"]=procedure_effects.get((target[0],target[1].lower()),[])
+            edge["effect_provenance"]="static_callee_source_only"
         total_procedures=sum(len(item["procedures"]) for item in parsed.values() if item)
         visited_procedures=sum(1 for item in nodes if item["procedure"] is not None)
         pending=[{"object":oid,"procedure":proc} for oid,proc,_ in queue if (oid,proc.lower() if proc else None) not in seen]
@@ -210,6 +225,14 @@ def markdown(evidence):
         cfg=node.get("control_flow")
         if cfg and (cfg["if_count"] or cfg["case_count"] or cfg["diagnostics"]):
             out.append("- "+node["object"]+" / "+str(node["procedure"])+": IF="+str(cfg["if_count"])+", CASE="+str(cfg["case_count"])+", diagnostics="+str(cfg["diagnostics"][:3]))
+    out.append("")
+    out+=["## Local callsite to callee record effects (static evidence only)"]
+    for edge in evidence["edges"]:
+        if edge["resolution"]!="local" or not edge.get("callee_record_effects"):continue
+        for effect in edge["callee_record_effects"]:
+            out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
+                       " -> "+str(effect["table"])+"."+effect["operation"]+
+                       " (callee line "+str(effect["line"])+", not executed-path proof)")
     out.append("")
     out+=["## Typed record operations (explicit receivers only)"]
     for node in evidence["nodes"]:

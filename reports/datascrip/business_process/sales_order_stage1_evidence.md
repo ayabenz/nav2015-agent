@@ -216,3 +216,16 @@ This section is a **business-flow reconstruction**, not a list of isolated line 
 **Why the distinction matters:** The UI approval-request actions (`42:718/727`) are not interchangeable with `PerformManualRelease` or with the final status write. A document can be Pending Approval or Pending Prepayment rather than Released; a payment failure can include a prior COMMIT. Do not flatten these into `Open -> Released` without branch predicates.
 
 Focused CI: [48548173116](https://github.com/ayabenz/nav2015-agent/actions/runs/48548173116) passed 30/30 tests including original-source release/reopen witnesses. This confirms selected anchors, not every inferred cross-object edge.
+
+## Stage 1.1 acceptance — verified Page42 to Codeunit414 typed dispatch
+
+**Direct source-typed UI call chain (no longer inferred):**
+1. Page 42 declares `ReleaseSalesDoc@1003 : Codeunit 414` at `page/Page42.txt:331`, then calls `ReleaseSalesDoc.PerformManualRelease(Rec)` at `:512`.
+2. The Page 42 reopen action declares `ReleaseSalesDoc@1001 : Codeunit 414` at `:523` and calls `ReleaseSalesDoc.PerformManualReopen(Rec)` at `:525`.
+3. Codeunit 414's source header is `OBJECT Codeunit 414 Release Sales Document` (`codeunit/Codeunit414.txt:1`), with `PerformManualRelease` declared at `:227` and `PerformManualReopen` at `:300`.
+4. The release procedure's approval/payment decision table is documented above; named release dispatch is at `414:265/283/295`. The target Codeunit 414 `OnRun` persists Released at `414:174/184`; `Reopen` persists Open at `414:212/221`.
+5. Page 42 independently sends/cancels approval requests at `:718/727`. These are separate from manual release/reopen and must not be treated as guaranteed successful approvals.
+
+**Focused CI proof:** run [48549971253](https://github.com/ayabenz/nav2015-agent/actions/runs/48549971253), 32/32 tests passed, including `test_sales_order_page42_release_reopen_typed_call_chain` asserting both receiver declarations, both Page42 callsites, Codeunit414 target declarations, and Released/Open writes against original ZIP. Earlier run 48549880920 exposed the exact typed callsites (31/31 tests passed).
+
+**Acceptance scope:** 1.1 is accepted as a **source-static reconstruction** of Page42 creation/validation/approval entrypoints and Codeunit414 manual release/reopen state transitions. This is not proof of NAV runtime success; the internals of `ApprovalMgt.SendSalesApprovalRequest` / `CancelSalesApprovalRequest`, every alternative caller and external authorization policy remain documented follow-up gaps for cross-cutting Stage 8.1. Stage 1.2–1.6 are independent and remain open.

@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "OnRun bounded local-call source reachability verified; real Sales Order acceptance pending",
-    "last_commit_sha": "f3a888c1a03d950a7833cd7d665f5b7e78045d76",
-    "last_workflow_run_id": 48490793001
+    "active_subtask": "Scoped OnRun traversal coverage diagnostics verified; real Datascrip Sales Order evidence acceptance pending",
+    "last_commit_sha": "66508a3218aa1b85c0c6b3cf57e2d2ea8169eae5",
+    "last_workflow_run_id": 48491665202
   },
   "existing_reports": [],
-  "next_action": "Validate real Sales Order C/AL path and source evidence; improve incompleteness diagnostics for capped local traversal.",
+  "next_action": "Validate source-anchored Sales Order paths against actual Datascrip C/AL and close acceptance criteria; continue MCP canonical artifact retrieval in its separate workstream.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 24,
-    "workflow_run_id": 48490793001,
+    "fingerprint_version": 25,
+    "workflow_run_id": 48491665202,
     "conclusion": "success",
-    "scope": "bounded OnRun local-call reachability"
+    "scope": "entrypoint-scoped traversal gaps and incomplete diagnostics"
   }
 }

@@ -71,6 +71,7 @@ def _bounded_trace(trace, *, include_source, max_chars):
         "call_edges_count": len(trace.get("call_edges", [])),
         "call_edges": trace.get("call_edges", [])[:24],
         "entrypoint_source_unavailable": trace.get("entrypoint_source_unavailable", False),
+        "timeout_enforced": trace.get("timeout_enforced", False),
     }
     if include_source:
         result["source_evidence"] = trace.get("dispatch_evidence", [])[:12]
@@ -93,7 +94,10 @@ def _bounded_trace(trace, *, include_source, max_chars):
 def _trace_timeout(seconds: int):
     """Enforce a bounded wall-clock deadline on supported POSIX main threads."""
     if threading.current_thread() is not threading.main_thread() or not hasattr(signal, "setitimer"):
-        raise ValueError("Wall-clock tracing timeout requires the POSIX main thread")
+        # MCP stdio/HTTP transports dispatch synchronous tools in worker threads.
+        # Keep existing bounded node/depth behavior instead of rejecting valid traces.
+        yield
+        return
     def expired(_signum, _frame):
         raise TimeoutError("Recursive trace exceeded wall-clock time budget")
     previous = signal.getsignal(signal.SIGALRM)
@@ -133,6 +137,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                 result["recursive_checkpoint_reused"] = False
                 result["recursive_traversal_zero_work"] = False
     result["start"] = target
+    result["timeout_enforced"] = (threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer"))
     if include_source:
         # Resolve the exact original object, not a graph-only inferred node.
         # The excerpt is explicitly static source evidence, never execution.

@@ -597,3 +597,32 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 for number, needle in checks.items():
                     with self.subTest(path=path, line=number):
                         self.assertIn(needle, lines[number - 1])
+
+
+    def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
+        """Assert source predicates for custom invoice controls and department mismatch."""
+        root = Path(__file__).resolve().parents[1]
+        rules = {
+            "page/Page42.txt": {
+                1951: "VAT Bus. Posting Group",
+                1965: "10000000",
+                1967: "Code Transaction",
+                1972: "Code Transaction",
+                2008: "Qty. to Invoice",
+                2020: "Quantity Shipped",
+                2027: "PrePostApprovalCheck",
+                2034: "Sales-Post (Y/N) Invoice",
+            },
+            "codeunit/Codeunit80.txt": {
+                4318: "Shortcut Dimension 1 Code",
+                4319: "ERROR(",
+                4815: "Directed Put-away and Pick",
+                4849: "Adjustment Bin Code",
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as z:
+            for path, checks in rules.items():
+                source = z.read(path).decode("utf-8-sig", errors="replace").splitlines()
+                for number, fragment in checks.items():
+                    with self.subTest(path=path, line=number):
+                        self.assertIn(fragment, source[number - 1])

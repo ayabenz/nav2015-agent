@@ -56,3 +56,8 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Updated tests/test_mcp_server.py to assert tools/list includes get_business_process_reconstruction and tools/call returns checksum-verified published sales_order report, static-only classification, bounded content, and explicit missing-artifact diagnostics.
 - Focused CI workflow installs MCP dependencies and runs both artifact-reader and real MCP stdio protocol integration tests. Commit ef6c2654abde57660310b8b2529b7f40a8d2986a, workflow 48511156853 SUCCESS.
 - No candidate tracing fingerprint changes. This is stdio verification, NOT authenticated Railway HTTP or Claude behavior verification.
+
+## 2026-12-10 — Authenticated HTTP MCP protocol integration
+- Added test_http_artifact_first_sales_order_tools_list_and_call to tests/test_mcp_http.py. Uses actual create_http_app with configured bearer token, JSON-RPC initialize, tools/list, tools/call for committed Sales Order artifact, checksum, static-only and truncation assertions.
+- Focused workflow runs reader tests plus actual stdio and authenticated local HTTP MCP protocol tests; run 48511521516 SUCCESS at 7ecd0b94b768d7500d8e185ce20b53843c9dfc48.
+- CI verifies application behavior, not a network call to Railway production. Production authenticated tool invocation and Claude natural-language behavior remain open.

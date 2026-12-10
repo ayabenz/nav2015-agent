@@ -51,14 +51,17 @@
     {
       "id": 3,
       "status": "in_progress",
-      "checked": 1,
+      "checked": 2,
       "total": 4,
       "commit_sha": null,
       "workflow_run_ids": [
-        48514516396
+        48514516396,
+        48516154704,
+        48516154764
       ],
       "evidence": [
-        "Conservative query-to-artifact search_business_knowledge routes 'jelaskan alur posting order di datascrip' to verified sales_order and distinguishes WMS warehouse; focused CI 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2."
+        "Conservative query-to-artifact search_business_knowledge routes 'jelaskan alur posting order di datascrip' to verified sales_order and distinguishes WMS warehouse; focused CI 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2.",
+        "Digest-verified heading/line-number section search and Sales-Post alias normalization passed focused CI 48516154704 and NAV Agent Tests 48516154764 at 729049626be41f382323eaeaee14f0818a57b13f. Repaired earlier NAV regression from missing discover_business_process fallback guidance."
       ]
     },
     {
@@ -134,11 +137,11 @@
   },
   "checkpoint": {
     "active_stage": 3,
-    "active_subtask": "Expand heading/source citation indexing, alias disambiguation and digest-bound incremental search; production authenticated MCP and Claude verification",
-    "last_verified_commit_sha": "f07a0caaa3c2532b9f589bafc73de72b03dc38c2",
-    "last_workflow_run_id": 48514516396
+    "active_subtask": "Digest-bound incremental index and contextual alias disambiguation; production HTTP and Claude smoke tests",
+    "last_verified_commit_sha": "729049626be41f382323eaeaee14f0818a57b13f",
+    "last_workflow_run_id": 48516154704
   },
-  "next_action": "Index report headings/source citations with bounded ranking, verify deployed source ZIP freshness and live authenticated Railway tools/call; validate Claude answer.",
+  "next_action": "Implement incremental digest-bound index and bounded ranking; verify Railway production endpoint and Claude artifact-first answer.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

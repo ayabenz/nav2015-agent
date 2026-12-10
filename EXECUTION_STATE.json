@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 51,
-    "percent": 73,
+    "verified_tasks": 53,
+    "percent": 76,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1373,9 +1373,12 @@
       {
         "id": "M7.4",
         "title": "Verify recursive evidence, budgets, incremental extension and checkpoint reuse.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Recursive Tracing Regression 48457710875 SUCCESS: focused checkpoint/evidence 36 passed in 293s, includes source SHA, budgets, checkpoint extension, zero-work reuse, and fingerprint integrity.",
+          "Focused recursive MCP 84 passed in 5.64s."
+        ]
       },
       {
         "id": "M7.5",
@@ -1389,9 +1392,13 @@
       {
         "id": "M7.6",
         "title": "Focused then integration CI with passing run IDs and runtime evidence.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "NAV Agent Tests 48458442142 SUCCESS: Stage7 14-tool target matrix 84 passed, downstream analysis skipped (no analysis-impacting changes).",
+          "Recursive Tracing Regression 48457710875 SUCCESS: 84 focused MCP + 36 checkpoint/evidence + 587 other tests passed, 2 skipped (707 passed total).",
+          "tests/test_candidate_fingerprint_contract.py and tests/test_inventory_fingerprint_contract.py included in regression; 785 candidate inventory not retraced."
+        ]
       },
       {
         "id": "M8.1",
@@ -1681,21 +1688,15 @@
     "next_action": "Proceed Stage7 regression automation after Stage6 acceptance."
   },
   "stage7_audit": {
-    "status": "in_progress",
-    "implementation_sha": "f0a5fdd890c2ff71293966cb0053ae84f8691238",
-    "focused_run_id": 48458442142,
-    "recursive_regression_run_id": 48457710875,
-    "completed": [
-      "M7.2/M7.3 integration matrix authored for 14 target-taking MCP tools; missing and malformed names"
-    ],
-    "pending": [
-      "M7.4 broad checkpoint/evidence regression final status",
-      "M7.6 focused then integration CI final success and fingerprint invariants"
-    ],
-    "note": "No candidate retracing or fingerprint modification.",
-    "verified": 4,
+    "status": "verified",
+    "verified": 6,
     "total": 6,
-    "focused_result": "SUCCESS 84 passed",
-    "next_action": "Inspect recursive regression 48457710875; close M7.4/M7.6 after successful complete CI"
+    "focused_run_id": 48458442142,
+    "focused_result": "SUCCESS: 84 passed",
+    "integration_run_id": 48457710875,
+    "integration_result": "SUCCESS: 84 MCP + 36 checkpoint/evidence + 587 remaining passed; 2 skipped",
+    "implementation_sha": "f0a5fdd890c2ff71293966cb0053ae84f8691238",
+    "next_action": "Proceed master Stage8 Railway production deployment; verify deployment permissions and avoid modifying candidate tracing fingerprints",
+    "notes": "Regression run head SHA 888233d23 includes Stage6 MCP changes; Stage7 test-only additions separately passed at 48458442142. No candidate retracing."
   }
 }

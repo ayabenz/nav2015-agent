@@ -339,3 +339,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 ## 2026-12-10 — Typed ledger INSERT test failure and repair
 - Workflow run 48545579024 FAILED: `re.error: missing ), unterminated subpattern at position 52`; 29 tests, 1 error. Root cause: doubled backslashes in Python raw regex added at f0c2b2a; not a source/ledger mismatch.
 - Fixed regex escapes at commit dbc03d812455b1947912de35c2e55d1d0637f10b; rerun pending. No full tracing or fingerprint change.
+
+## 2026-12-10 — Typed ledger INSERT CI verified
+- Workflow run 48545677472 SUCCESS, job 149149062707, `Ran 29 tests in 1.281s`.
+- Source ZIP typed record INSERT candidates: Codeunit22 Table32 lines 1982,3822; Table5802 lines 906,2608,3887; Codeunit12 Table17 line1248; Table21 line845.
+- Evidence commit 3fd122b3841fa9c4eeecb3a083604482f8b350b3. Object-level inventory only, not proof of path execution; Stage 1 remains 0/6.

@@ -1616,6 +1616,28 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(member=member,line=n):
                         self.assertIn(fragment.lower(),lines[n-1].lower())
 
+    def test_stage3_reservation_tracking_ownership_source_inventory(self):
+        """Inventory reservation, tracking, application and ownership reconciliation."""
+        root=Path(__file__).resolve().parents[1]
+        targets={
+            "table/Table337.txt":("reservation status","quantity (base)","source type","binding","item tracking","owner"),
+            "table/Table336.txt":("serial no.","lot no.","quantity (base)","tracking"),
+            "table/Table6507.txt":("serial no.","lot no.","item no.","quantity"),
+            "codeunit/Codeunit99000845.txt":("reservation","tracking","transfer","quantity"),
+            "codeunit/Codeunit6500.txt":("tracking","serial","lot","reservation"),
+            "codeunit/Codeunit22.txt":("applyitemledgentry","insertownership","checkremainingqty","itemledgentry.insert","item application entry","reservation"),
+            "table/Table50035.txt":("owner","quantity","location code","item ledger entry"),
+        }
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member,terms in targets.items():
+                if member not in archive.namelist():
+                    print("STAGE3_RESERVATION_MISSING",member)
+                    continue
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                hits=[(n,line.strip()) for n,line in enumerate(lines,1) if any(t in line.lower() for t in terms)]
+                print("STAGE3_RESERVATION",member,lines[0],repr(hits[:90]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

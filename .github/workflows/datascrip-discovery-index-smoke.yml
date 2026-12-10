@@ -64,6 +64,7 @@ jobs:
           assert inventory_check['candidate_inventory']['total']==785
           print('VALIDATED_CANDIDATE_INVENTORY',inventory_check['candidate_inventory']['total'])
           import json
+          import sqlite3
           manifest_data=json.loads(manifest.read_text())
           with sqlite3.connect('data/search/datascrip/search.db') as db:
               indexed={f'{typ} {oid}' for typ,oid in db.execute("SELECT object_type,object_id FROM symbols WHERE kind='object'")}

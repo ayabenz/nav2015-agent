@@ -149,3 +149,11 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added focused synthetic IF regression test. Workflow 48484633537 FAILED (incorrect escaped BEGIN regex and newline delimiter), corrected in commit 1350ec7da6d76574275730069a20a31c41e746cf.
 - Focused workflow 48484724895 completed SUCCESS. BPR-only fingerprint version 11, candidate/global/analysis fingerprints unchanged.
 - Remaining: branch-to-effect associations, record-type lineage, complete ledger semantics and MCP retrieval of evidence-backed narratives.
+
+## 2026-12-10 — Branch-associated semantic effects
+- Reused NAV IF/CASE AST source spans to attach innermost branch_context to BPR semantic source statements.
+- Branch context records decision line, raw predicate, branch type and source span; no runtime branch reachability claimed.
+- Added branch-associated source effects report section and focused synthetic regression asserting COMMIT under IF true branch.
+- BPR-only fingerprint version 12, candidate/global/analysis fingerprints unchanged.
+- Focused BPR workflow 48484928213 completed SUCCESS at commit 02b1342ea82d8a4e802f60ac55e46c50302ef744.
+- Remaining: record/table lineage, ledger posting causality, unresolved dispatch, source-scope precision, evidence-backed MCP business narratives.

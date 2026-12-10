@@ -42,7 +42,7 @@ def search_reconstructions(query: str, results_dir: str = "reports/datascrip/bus
                         "next_tool": "get_reconstruction_artifact" if item["status"] == "success" else None})
     related_paths = {"sales_order", "warehouse"} <= {process for process, _ in matches}
     return {"status": "success", "query": query, "results": results,
-            "ambiguous": len(matches) > 1 and not related_paths,
+            "ambiguous": len(matches) > 1,
             "related_paths": ["sales_order", "warehouse"] if related_paths else [],
             "trace_required": not any(x["status"] == "success" for x in results),
             "evidence_policy": "persisted_static_source_only",

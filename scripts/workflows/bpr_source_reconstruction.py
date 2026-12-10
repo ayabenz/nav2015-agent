@@ -3,7 +3,6 @@ import re
 import zipfile
 from collections import deque
 PROC = re.compile(r'^\s*(?:LOCAL\s+)?PROCEDURE\s+(?:"([^"]+)"|([A-Za-z_][\w]*))(?:@\d+)?\s*\(',re.I)
-PROC = re.compile(r'^\s*(?:LOCAL\s+)?PROCEDURE\s+(?:"([^"]+)"|([A-Za-z_][\w]*))\s*\(',re.I)
 OBJECT = re.compile(r'^OBJECT\s+(Table|Page|Codeunit|Report|XMLport)\s+(\d+)\b',re.I)
 CALL = re.compile(r'\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*(\d+)\b|\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*CODEUNIT\s*::\s*([^,;)]+)',re.I)
 EFFECT = re.compile(r'\b(INSERT|INSERTTRUE|MODIFY|MODIFYALL|DELETE|DELETEALL|COMMIT|ERROR|TESTFIELD|VALIDATE|TRANSFERFIELDS|LOCKTABLE|CALCFIELDS|FINDSET|FIND|NEXT|SETRANGE|SETFILTER)\s*\(',re.I)
@@ -55,7 +54,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             else:
                 ranges=[(0,min(len(obj["lines"]),max_lines),"object_scope")]
                 # Object entrypoints are included as bounded procedure scopes.
-                for info in list(obj["procedures"].values())[:12]:
+                for info in obj["procedures"].values():
                     queue.append((oid,info["name"],depth+1))
             statements=[]
             for start,end,scope in ranges:
@@ -76,10 +75,10 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                             if depth<3:queue.append((target,None,depth+1))
                         else:
                             edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":m.group(2).strip(),"resolution":"symbolic_unresolved"})
-                    if proc and depth<3:
+                    if depth<3:
                         for m in LOCALCALL.finditer(line):
                             name=m.group(1)
-                            if name.upper() not in IGNORE and name.lower() in obj["procedures"] and name.lower()!=proc.lower():
+                            if name.upper() not in IGNORE and name.lower() in obj["procedures"] and (not proc or name.lower()!=proc.lower()):
                                 edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":oid+"."+name,"resolution":"local"})
                                 queue.append((oid,name,depth+1))
             nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"source_line_count":len(obj["lines"])})

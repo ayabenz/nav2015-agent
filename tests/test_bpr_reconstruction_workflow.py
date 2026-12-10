@@ -872,6 +872,22 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("PICK_SHIPMENT_LINK", source, repr(witnesses[:145]))
                 self.assertTrue(witnesses, source)
 
+    def test_sales_order_posting_ledger_dispatch_inventory(self):
+        """Locate exact Codeunit80 posting-to-ledger dispatch sites and reservation mutations."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for codeunit, terms in (
+                (80, ('itemjnlpostline.', 'genjnlpostline.', 'codeunit 22', 'codeunit 12', 'reservationentry.', 'itemjnlpostline.run', 'genjnlpostline.run')),
+                (22, ('itemledgentry.insert', 'valueentry.insert', 'reservationentry.', 'insertitemledgentry', 'insertvalueentry')),
+                (12, ('custledgentry.insert', 'globalglentry.insert', 'insertglentry', 'postcust')),
+            ):
+                source = f"codeunit/Codeunit{codeunit}.txt"
+                lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
+                witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                             if any(term in line.lower() for term in terms)]
+                print("LEDGER_DISPATCH", source, repr(witnesses[:100]))
+                self.assertTrue(witnesses, source)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

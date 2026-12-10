@@ -5,7 +5,7 @@
     "cross_cutting": {
       "candidate_count": 3,
       "discovered_procedures": 314,
-      "fingerprint": "ac492bbb8ed1bbfdd8a2b2ac74d1f0ac19d295856d52a1ae005c7058ab7cc5a5",
+      "fingerprint": "b12b5daa27832dbb395413b8aa3472244e4749e14a8f51b59d7f9d43f086fd6a",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/cross_cutting.md",
       "output_sha256": "1bc5f902a31cfd5975071739f74b9ae609a3e95f9bef3d863bb080d1b562b0f5",
@@ -19,7 +19,7 @@
     "general_journal": {
       "candidate_count": 2,
       "discovered_procedures": 284,
-      "fingerprint": "d4774096330a536cd862925ba8067d105e1b297571ff42cef6bd5def77563fd6",
+      "fingerprint": "8b3f7c981924dbd004926b63cc728eb28983c5665e3a4ff9daacc9be2dd2996e",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/general_journal.md",
       "output_sha256": "b46c5c764f353ad046fef1d11fb8511f9a019faaea649bd3cc903c65c01b5b1b",
@@ -33,7 +33,7 @@
     "p2b": {
       "candidate_count": 3,
       "discovered_procedures": 127,
-      "fingerprint": "6aabfe98a02ff4bf1ad1e3797dd7695b8d45d168bb052c122949cc6384390692",
+      "fingerprint": "d943b39c4bd79d673e4372c2ca53cb06182d92ec3571eb743b24240cc5e4ccb6",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/p2b.md",
       "output_sha256": "6222565d065d3f109afe5bb3d7ad9178faacdec220345947a9451030af3c26ee",
@@ -47,7 +47,7 @@
     "purchase_order": {
       "candidate_count": 4,
       "discovered_procedures": 455,
-      "fingerprint": "bbafa804739eeeb16dfc1013c910cef17fb3e6156cecec74efc5e47a4ad8b5e6",
+      "fingerprint": "28efd279000a9a6ea0f3140732492457b559706348a21b21e5deb2292d02cf61",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/purchase_order.md",
       "output_sha256": "8ba44b2d476ee75ad6fea07b3a6c3bfd6a266d45374cc4c82374878aecb8bf68",
@@ -61,7 +61,7 @@
     "purchase_return": {
       "candidate_count": 2,
       "discovered_procedures": 164,
-      "fingerprint": "50d615e17ac1ece6e5e188462d8ed7a307edf543b1cc74d4f8567da4a5e90644",
+      "fingerprint": "4a26ce87ce049aed3c9df595aab0db2989868ed6ce8e95cb4b208cbd0c942a75",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/purchase_return.md",
       "output_sha256": "a4456b077acc80db6a2652a2c14c201ac2e711bee8f7f8f94375df5da27a1279",
@@ -75,7 +75,7 @@
     "sales_order": {
       "candidate_count": 6,
       "discovered_procedures": 501,
-      "fingerprint": "4b095d02505a61ab1994969e5df8fa4ad52977162e6b95133e5436ed915878f8",
+      "fingerprint": "8e7dbee37b367431da65dfd1a0a9851f04ca57d9c82090934310d9a69e95d84d",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/sales_order.md",
       "output_sha256": "2e482063134897f4840a2464aef67ce1ead19987c26fed57c316dcf43e8094af",
@@ -89,7 +89,7 @@
     "sales_return": {
       "candidate_count": 2,
       "discovered_procedures": 221,
-      "fingerprint": "c45cb3184f0704017e4aa7ff8dacd4122daa1534859dc15c05e49c08d26c0116",
+      "fingerprint": "b355875bb7b8eea11a8c458648e9f4e87ee3bccfb3e3a9abbca9e9e8438a625d",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/sales_return.md",
       "output_sha256": "c6b2b088d5d2ad0ab6b254b7c833efc023db339c63e2f812e6eeae8bcb964cf2",
@@ -103,7 +103,7 @@
     "warehouse": {
       "candidate_count": 4,
       "discovered_procedures": 159,
-      "fingerprint": "dd404e67cd228149e4e1423c70ba92e4024e011b8aa40ad42a684e90a0d0415b",
+      "fingerprint": "7394154337b9a0e59012cc73458520e33488de0be8c1fd83c16be6dc88af3de4",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/warehouse.md",
       "output_sha256": "d52029eb561bff32ae24aff47c4cb759b7f5db5aa3eb6dbc8917ca8f8b8eea8e",

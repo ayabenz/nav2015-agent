@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Guarded static callsite-to-callee ledger/record effects verified; MCP report retrieval and end-to-end business path acceptance pending",
-    "last_commit_sha": "498011221b14f9387e930f282227a425fbf6720f",
-    "last_workflow_run_id": 48488045033
+    "active_subtask": "Cross-object guarded Record effect regression verified; full Sales Order reconstruction acceptance and MCP retrieval pending",
+    "last_commit_sha": "0ac2d179df5b4d747cce6e8a44f2042c96998428",
+    "last_workflow_run_id": 48488531971
   },
   "existing_reports": [],
-  "next_action": "Verify MCP canonical report retrieval before answering Sales Order posting; expand path-aware ledger causality and validate each business process.",
+  "next_action": "Complete BPR Sales Order acceptance checklist using source-cited state transitions and ledger effects; coordinate separate unified-knowledge-retrieval workstream for MCP report discovery.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -55,12 +55,20 @@ jobs:
           export PYTHONPATH=src
           python - <<'PY'
           from nav_ai.business_discovery import discover_business_process
+          related_total = 0
           for query in ('warehouse', 'posting', 'sales', 'inventory', 'insert'):
               result=discover_business_process('datascrip', query, limit=5)
               print(query, result['status'], result.get('graph_status'), [(c['identity'],c['confidence'],c['source_file'],c['line']) for c in result['candidates'][:3]])
               assert result['status']=='found', f'No real-source discovery for {query}'
               assert result['graph_status']=='available', 'Real dependency graph missing or unreadable'
               assert all(c['source_file'] and c['line'] > 0 for c in result['candidates'])
+              for candidate in result['candidates']:
+                  for related in candidate['related_objects']:
+                      assert related['source_file'] and related['line'] > 0
+                      assert related['runtime_executed'] is False
+                      assert related['object_identity'] != candidate['object_identity']
+                      related_total += 1
+          print('SOURCE_VERIFIED_CROSS_OBJECT_RELATIONS', related_total)
           PY
       - uses: actions/upload-artifact@v4
         with:

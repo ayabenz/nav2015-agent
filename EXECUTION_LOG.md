@@ -424,3 +424,9 @@
 - Extended dedicated discovery smoke workflow to sparse-checkout committed dependency graph and query `discover_business_process` for warehouse, posting, sales, inventory and insert against actual Datascrip ZIP+graph.
 - Workflow 48449879907 SUCCESS: all five queries returned source-file and line anchored candidates, graph_status=available, source index second pass 0 changed/0 removed; discovery artifact uploaded. Verified warehouse includes Codeunit 5760 and 50052, posting includes Codeunit 1201 and 5802. This is evidence of retrieval, not proof of semantic relevance or runtime execution.
 - Next: strengthen ranking, graph expansion, opaque custom object behavior and deployed MCP runtime validation. Stage 4 not yet accepted in full.
+
+## 2026-12-10 — Stage 4 evidence-aware ranking
+- `business_discovery.py`: merge graph behavior evidence into resolver-name matches (instead of dropping it), and rank explicit indexed C/AL operation evidence ahead of generic name matches for action queries. No analyzer or tracing fingerprint changed.
+- Added regressions proving opaque procedure with explicit INSERT outranks unrelated `Insert`-named procedure, and a name+graph matched procedure retains explicit operation provenance.
+- Focused discovery/resolver CI 48450214234 SUCCESS; downstream NAV analysis dispatch step succeeded without requiring retracing. Real source+graph smoke 48449879907 remains SUCCESS.
+- Remaining Stage 4 acceptance: broad real-world relevance/ranking and opaque cross-object semantic expansion; authenticated deployed MCP validation is separate production stage.

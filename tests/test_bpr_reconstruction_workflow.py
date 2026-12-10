@@ -1232,6 +1232,25 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(member=member, line=line_no):
                         self.assertIn(expected.lower(), lines[line_no - 1].lower())
 
+    def test_purchase_invoice_commit_error_and_direct_posting_inventory(self):
+        """Locate purchase posting transaction boundaries and direct posting wrappers."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("codeunit/Codeunit90.txt", "codeunit/Codeunit91.txt",
+                           "codeunit/Codeunit92.txt", "codeunit/Codeunit93.txt",
+                           "codeunit/Codeunit5760.txt"):
+                if member not in archive.namelist():
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(term in line.lower() for term in
+                               ("commit;", "purchpost.run", "codeunit.run(codeunit::\"purch.-post\"",
+                                "receive := ", "invoice := ", "ship := ", "testfield(\"vendor invoice no.\"",
+                                "testfield(\"posting date\"", "posting errors are not processed",
+                                "stop and show the first posting error", "error("))]
+                print("PURCHASE_POSTING_BOUNDARIES", member, lines[0], repr(hits[:105]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

@@ -261,7 +261,7 @@ Acceptance: end-to-end real MCP client scenario without user-provided object IDs
 ### Master stage 10 — Final Audit & Closeout (5)
 - [ ] M10.1 Verify all acceptance criteria and critical blockers.
 - [x] M10.2 Confirm 785-candidate baseline or document justified invalidation.
-- [ ] M10.3 Finalize alias provenance, MCP examples and troubleshooting.
+- [x] M10.3 Finalize alias provenance, MCP examples and troubleshooting.
 - [ ] M10.4 Finalize plan/state/log with evidence, SHA, workflow IDs.
 - [ ] M10.5 Final authenticated production smoke and verified completion report.
 Acceptance: reproducible CI, production, data integrity and end-to-end business correctness.

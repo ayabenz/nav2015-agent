@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   smoke-test:
-    name: Validate Datascrip discovery and all 22 Remote MCP tools
+    name: Validate Datascrip discovery and all 23 Remote MCP tools
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -58,11 +58,18 @@ jobs:
           MCP_REPORT_PATH: critical-tools-report.txt
         run: python3 tests/test_remote_mcp.py
 
-      - name: Test all 22 tools after critical checks pass
+      - name: Test all 23 tools after critical checks pass
         if: steps.critical.outcome == 'success'
         env:
           MCP_TOOL_SCOPE: all
           MCP_REPORT_PATH: all-tools-report.txt
+        run: python3 tests/test_remote_mcp.py
+
+      - name: Validate Stage7 real Datascrip business process analysis
+        if: steps.critical.outcome == 'success'
+        env:
+          MCP_TOOL_SCOPE: stage7
+          MCP_REPORT_PATH: stage7-business-analysis-report.txt
         run: python3 tests/test_remote_mcp.py
 
       - name: Validate Stage9 real Sales-Post and WMS discovery
@@ -81,6 +88,7 @@ jobs:
             critical-tools-report.txt
             all-tools-report.txt
             stage9-business-report.txt
+            stage7-business-analysis-report.txt
           if-no-files-found: warn
           retention-days: 14
 

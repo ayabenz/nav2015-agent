@@ -14,7 +14,7 @@ LOCALCALL = re.compile(r'(?<![\w.])([A-Za-z_][\w]*)\s*\(')
 IGNORE = {"IF","ERROR","TESTFIELD","VALIDATE","INSERT","MODIFY","DELETE","COMMIT","FIND","FINDSET","SETRANGE","SETFILTER","NEXT","COPY","STRSUBSTNO","FORMAT","EVALUATE","EXIT","ROUND","ABS","CALCDATE","MESSAGE","CONFIRM","CODEUNIT"}
 SEMANTIC_RULES = {
     "validation": r"\b(?:TESTFIELD|ERROR|FIELDERROR|CONFIRM)\s*\(",
-    "transaction_boundary": r"\bCOMMIT\s*\(",
+    "transaction_boundary": r"\bCOMMIT\s*(?:\(|;)",
     "record_insert": r"\bINSERT(?:TRUE)?\s*\(",
     "record_update": r"\b(?:MODIFY|MODIFYALL|VALIDATE)\s*\(",
     "record_delete": r"\b(?:DELETE|DELETEALL)\s*\(",
@@ -79,7 +79,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     line=obj["lines"][i].strip()
                     if not line or line.startswith("//"):continue
                     kinds=[]
-                    if EFFECT.search(line):kinds.append("data_or_transaction")
+                    if EFFECT.search(line) or re.search(r"\bCOMMIT\s*;",line,re.I):kinds.append("data_or_transaction")
                     if BRANCH.search(line):kinds.append("branch")
                     if ASSIGN.search(line):kinds.append("state_assignment")
                     if CALL.search(line):kinds.append("codeunit_dispatch")

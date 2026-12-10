@@ -63,7 +63,8 @@
         48520003782,
         48520151734,
         48521720720,
-        48521875574
+        48521875574,
+        48528757675
       ],
       "evidence": [
         "Conservative query-to-artifact search_business_knowledge routes 'jelaskan alur posting order di datascrip' to verified sales_order and distinguishes WMS warehouse; focused CI 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2.",
@@ -71,7 +72,8 @@
         "Digest-bound in-memory heading index caches at most eight verified artifacts; cache hit and digest invalidation tested in MCP focused workflow 48517466407 SUCCESS at b389e859f4dce2d2dc12c5af38591c25916278a6.",
         "CI trigger optimization a845941a93daff20ee6ed2c6044f976f776717e4 verified by NAV run 48518680888 SUCCESS: config validation passed; full test suite and downstream analysis dispatch skipped.",
         "Explicit NAV object references (Codeunit/Page/Table/Report/XMLport/Query) indexed from checksum-verified report sections. Initial regex escaping regression failed focused run 48520003782; corrected at 409d4be32a4416ac7049fc0ea79bc2b14882dea4; focused run 48520151734 SUCCESS. No NAV full suite triggered.",
-        "Explicit procedure declarations and exact object/procedure query ranking implemented; first focused CI 48521720720 failed on escaped procedure regex, fixed at 6228e262156eddbe2e87233325d421c796fad445, focused CI 48521875574 SUCCESS."
+        "Explicit procedure declarations and exact object/procedure query ranking implemented; first focused CI 48521720720 failed on escaped procedure regex, fixed at 6228e262156eddbe2e87233325d421c796fad445, focused CI 48521875574 SUCCESS.",
+        "Match-centered bounded excerpts now expose precise report excerpt line range and explicit citation_type (report, not source C/AL); WMS/sales_order related paths surfaced without breaking ambiguous flag. Focused MCP run 48528757675 SUCCESS at e88446e283f2f83b3738c9d9461a8071876848f0."
       ]
     },
     {
@@ -147,11 +149,11 @@
   },
   "checkpoint": {
     "active_stage": 3,
-    "active_subtask": "Source-line citations and contextual ambiguity handling; stage-3 acceptance verification",
-    "last_verified_commit_sha": "6228e262156eddbe2e87233325d421c796fad445",
-    "last_workflow_run_id": 48521875574
+    "active_subtask": "Verify real source C/AL citation extraction and Stage 3 acceptance; then Stage 4 artifact-first retrieval",
+    "last_verified_commit_sha": "e88446e283f2f83b3738c9d9461a8071876848f0",
+    "last_workflow_run_id": 48528757675
   },
-  "next_action": "Complete source citation extraction, contextual alias disambiguation and Stage 3 acceptance; then Stage 4 artifact-first retrieval.",
+  "next_action": "Inspect real reconstruction source citation format, index verifiable C/AL citations; complete Stage 3 and begin Stage 4.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

@@ -739,6 +739,35 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 self.assertTrue(matches, source)
                 print("RELEASE_ROUTING_SOURCE", source, repr(matches[:90]))
 
+    def test_sales_order_page42_release_reopen_typed_call_chain(self):
+        """Verify Page42 receiver declaration, callsite, and Codeunit414 targets."""
+        root = Path(__file__).resolve().parents[1]
+        witnesses = {
+            "page/Page42.txt": {
+                331: "ReleaseSalesDoc@1003 : Codeunit 414;",
+                512: "ReleaseSalesDoc.PerformManualRelease(Rec);",
+                523: "ReleaseSalesDoc@1001 : Codeunit 414;",
+                525: "ReleaseSalesDoc.PerformManualReopen(Rec);",
+                718: "ApprovalMgt.SendSalesApprovalRequest(Rec)",
+                727: "ApprovalMgt.CancelSalesApprovalRequest(Rec,TRUE,TRUE)",
+            },
+            "codeunit/Codeunit414.txt": {
+                1: "OBJECT Codeunit 414 Release Sales Document",
+                227: "PROCEDURE PerformManualRelease",
+                300: "PROCEDURE PerformManualReopen",
+                174: "Status := Status::Released;",
+                184: "MODIFY(TRUE);",
+                212: "Status := Status::Open;",
+                221: "MODIFY(TRUE);",
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for source, anchors in witnesses.items():
+                lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, fragment in anchors.items():
+                    with self.subTest(source=source, line=line_no):
+                        self.assertIn(fragment, lines[line_no - 1])
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

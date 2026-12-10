@@ -47,10 +47,18 @@ TOOLS = [
 TOOL_SCOPE = os.environ.get("MCP_TOOL_SCOPE", "all").strip().lower()
 if TOOL_SCOPE == "critical":
     SELECTED_TOOLS = [item for item in TOOLS if item[0] in {"get_datascrip_context", "search_symbols", "trace_process_recursive"}]
+elif TOOL_SCOPE == "stage9":
+    SELECTED_TOOLS = [
+        ("discover_business_process", {"company": "datascrip", "query": "Sales-Post"}),
+        ("get_object_details", {"company": "datascrip", "target": "Sales-Post"}),
+        ("get_object_source", {"company": "datascrip", "target": "Sales-Post", "start_line": 1, "end_line": 35, "max_chars": 1600}),
+        ("find_callees", {"company": "datascrip", "target": "Sales-Post"}),
+        ("discover_business_process", {"company": "datascrip", "query": "posting order gudang WMS"}),
+    ]
 elif TOOL_SCOPE == "all":
     SELECTED_TOOLS = TOOLS
 else:
-    raise ValueError("MCP_TOOL_SCOPE must be critical or all")
+    raise ValueError("MCP_TOOL_SCOPE must be critical, stage9 or all")
 
 lines: list[str] = []
 passed = 0

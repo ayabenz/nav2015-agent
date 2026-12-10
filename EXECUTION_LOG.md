@@ -170,3 +170,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added focused regression with Table 17, local Record 21 and unresolved receiver in sibling procedure.
 - BPR-only fingerprint version 14. Focused workflow 48485898916 completed SUCCESS on commit ab5f4161a3debd0ff3d841df7e02ae7cb39deaaa.
 - Candidate tracing fingerprints unchanged; full NAV suite not run. Remaining: cross-procedure lineage, page source table, ledger causality.
+
+## 2026-12-10 — Local-call record effects and object-scope deduplication
+- Added source-only local callsite to callee Record operation provenance with table and source line; no executed-path or committed ledger claim.
+- Restricted object_scope scan to lines preceding the first PROCEDURE, preventing duplicate procedure evidence.
+- Added focused synthetic regression for local PostLedger() -> GLEntry.INSERT(TRUE), Table 17 and no duplicate object-scope INSERT.
+- BPR-only fingerprint version 15; workflow 48486153818 completed SUCCESS for commit 821db763cadb86ed834e570e0dd04fad96d695b8.
+- Remaining acceptance incomplete: cross-object ledger causality, runtime uncertainty, full process-specific reconstruction and MCP canonical report retrieval.

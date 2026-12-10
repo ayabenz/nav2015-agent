@@ -455,3 +455,8 @@
 - Added `timeout_seconds` MCP schema (1–300, default 60), POSIX main-thread wall-clock deadline, timer restoration and explicit `timeout_enforced` response field. Threaded stdio/HTTP transports cannot use Python SIGALRM; they retain depth/node bounds and explicitly report `timeout_enforced=false` rather than claiming a wall-clock guarantee.
 - Recursive Tracing Regression run 48453933334 FAILED: 2 stdio/HTTP regressions due to main-thread-only SIGALRM restriction. Fixed transport compatibility in commit 828b4049; rerun pending.
 - Stage 5 not yet closed: require successful rerun and decide whether thread-safe hard timeout is necessary for M5.4 acceptance. No candidate retracing requested.
+
+## 2026-12-10 — Stage 5 threaded timeout hardening
+- Added per-thread Python trace deadline for stdio/HTTP worker threads and POSIX SIGALRM for main thread, with timeout mechanism explicitly reported. This bounds Python tracing work; blocking native calls may overrun the deadline until they return.
+- Initial threaded deadline regression 48454108915 FAILED because `sys.settrace` does not trace the currently executing caller frame; corrected test to enter a nested Python function, matching real recursive trace execution.
+- Latest focused MCP regression on run 48454213642 SUCCESS; full checkpoint/evidence regression and remaining suite still in progress at checkpoint. NAV Agent Tests 48454213296 SUCCESS (focused MCP).

@@ -283,6 +283,14 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
                 raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
             normalized[key] = value
             continue
+        if name == "analyze_business_process" and key in {"max_depth", "max_nodes", "limit"}:
+            if type(value) is not int:
+                raise ToolContractError(f"Argument '{key}' must be an integer.")
+            lower, upper = {"max_depth": (0, 10), "max_nodes": (1, 1000), "limit": (1, 20)}[key]
+            if not lower <= value <= upper:
+                raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
+            normalized[key] = value
+            continue
         if name == "list_candidate_results" and key in {"limit", "offset"}:
             if not isinstance(value, int) or isinstance(value, bool):
                 raise ToolContractError(f"Argument '{key}' must be an integer.")

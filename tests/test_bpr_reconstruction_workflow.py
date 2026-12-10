@@ -1274,6 +1274,27 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("VENDOR_SETTLEMENT_SOURCE", member, lines[0], repr(hits[:95]))
                 self.assertTrue(lines)
 
+    def test_vendor_settlement_persistent_writer_and_bank_ledger_inventory(self):
+        """Inspect original C/AL writes and journal application/void source gates."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("codeunit/Codeunit12.txt", "codeunit/Codeunit17.txt",
+                           "codeunit/Codeunit227.txt", "codeunit/Codeunit367.txt",
+                           "codeunit/Codeunit13.txt", "page/Page256.txt"):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in
+                               ("dtldvendledgentry.insert", "dtldvendledgentry.modify",
+                                "detailedvendledgentry.insert", "detailedvendledgentry.modify",
+                                "dtldcvledgentry.insert", "bankaccledgentry.insert",
+                                "bankaccledgentry.modify", "insertdtldvend",
+                                "insertdtldcv", "postvend", "applyvendledgentry",
+                                "unapplyvendledgentry", "reversevendledgentry",
+                                "genjnlpostline.run", "codeunit.run", "appliestoid",
+                                "applyentries", "postbatch", "postjournal"))]
+                print("VENDOR_PERSISTENCE", member, repr(hits[:130]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

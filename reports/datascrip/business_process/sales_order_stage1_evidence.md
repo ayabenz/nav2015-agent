@@ -296,3 +296,16 @@ These wrapper calls establish the *actual posting invocation*; Codeunit 80 is th
 Original ZIP inventory in focused CI [48551368460](https://github.com/ayabenz/nav2015-agent/actions/runs/48551368460) (36/36 passed) identifies `Codeunit7307.txt` as **Whse.-Activity-Register**. It declares `RegisteredWhseActivHeader : Record 5772` and `RegisteredWhseActivLine : Record 5773` (`7307:39-40`), invokes `RegisterWhseJnlLine(WhseActivLine)` at `:109`, and `WhseJnlRegisterLine.RUN(WhseJnlLine)` at `:281`. Registered activity header is initialized/transferred from Warehouse Activity Header at `:312-317`; inventory-movement alternative inserts `RegisteredInvtMovementHdr` at `:302-306`.
 
 Warehouse Shipment posting is a separate downstream operation in Codeunit5763; its print wrapper `Codeunit5765 Whse.-Post Shipment + Print` declares `WhsePostShipment : Codeunit 5763` at `5765:23` and calls `WhsePostShipment.RUN(WhseShipLine)` at `:41`. Codeunit5763 eventually dispatches SalesPost at `:385`. **These are two connected warehouse concepts, but the causal edge from a particular registered pick line to the corresponding shipment line still requires explicit key/quantity linkage proof.** Do not claim that registering a pick automatically posts a Sales Invoice.
+
+## Stage 1.3 — Verified registered pick → shipment quantity/key lineage
+
+Focused original-source CI [48552036476](https://github.com/ayabenz/nav2015-agent/actions/runs/48552036476) (37/37 tests) verifies the previously missing linkage:
+
+1. `Codeunit7307:377-383` creates a **Registered Warehouse Activity Line** by transferring fields from the current Warehouse Activity Line, assigning registered document No., `Quantity := "Qty. to Handle"`, `"Qty. (Base)" := "Qty. to Handle (Base)"`, then `RegisteredWhseActivLine.INSERT`.
+2. `Codeunit7307:549-550` uses `WhseShptLine.GET(WhseDocNo,WhseDocLineNo)`, a **compound warehouse shipment document/line key**.
+3. `Codeunit7307:551-568` adds handled base quantity to `"Qty. Picked (Base)"`, converts UOM if necessary, computes `"Completely Picked"`, derives `"Qty. to Ship" := "Qty. Picked" - "Qty. Shipped"` and corresponding base quantities, recalculates status, then persists `WhseShptLine.MODIFY`.
+4. `Codeunit5763:74-79` requires positive Qty. to Ship and checks total base quantity; `5763:537-543` updates Qty. Shipped/Outstanding when shipment posting proceeds.
+5. `Codeunit5763:677-685` transfers shipment quantities and source document identity to the posted shipment line; `5763:701-702` preserves original Warehouse Shipment No. and Line No. for traceability.
+6. `Codeunit5763:385` invokes SalesPost with the source Sales Header; `5763:857-886` checks tracking and picked quantities, including `"Qty. Registered (Base)"`.
+
+**Stage 1.3 accepted as source-static:** the registered pick → Warehouse Shipment Line compound key, handled/picked/shipped quantity lineage, posted shipment source lineage and SalesPost handoff are all evidenced. This is not proof of runtime warehouse configuration or end-to-end transaction success.

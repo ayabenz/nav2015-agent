@@ -21,6 +21,9 @@ _BEHAVIOR = {
     "journal": {"journal", "ledger"},
     "sales": {"sales", "customer"},
     "purchase": {"purchase", "vendor"},
+    "validation": {"validate", "validation"},
+    "insert": {"insert", "write"},
+    "modify": {"modify", "write"},
 }
 
 
@@ -64,6 +67,41 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
         identity = f"{typ} {oid}" + (f".{name}" if kind == "procedure" else "")
         by_identity[identity] = (kind, name, typ, oid, object_name, source_file, line)
     results = {}
+    # READ/WRITE edges from the source dependency index are useful even when
+    # custom procedure names contain no recognizable business vocabulary.
+    # These are static operations, not proof that a branch executes.
+    action = words & {"insert", "modify", "write", "read", "validation"}
+    if action:
+        try:
+            with sqlite3.connect(uri(graph_path), uri=True) as graph:
+                operations = graph.execute(
+                    "SELECT src,src_object,table_node,usage,count FROM table_usage "
+                    "ORDER BY src,table_node,usage LIMIT 10000"
+                ).fetchall()
+        except sqlite3.DatabaseError:
+            operations = []
+        for src, obj, table, usage, count in operations:
+            if src not in by_identity:
+                continue
+            operation = str(usage).casefold()
+            if not (("read" in action and operation == "read") or
+                    (action & {"insert", "modify", "write", "validation"} and operation == "write")):
+                continue
+            kind, name, typ, oid, obj_name, source_file, line = by_identity[src]
+            results.setdefault(src, {
+                "identity": src, "object_identity": f"{typ} {oid}",
+                "name": name, "object_name": obj_name, "kind": kind,
+                "score": 45, "match_reason": "indexed_table_behavior",
+                "source_file": source_file, "line": line,
+                "behavior_evidence": {"table": table, "operation": usage,
+                                      "count": count, "runtime_executed": False},
+                "provenance": {"origin": "indexed_source", "scope": company,
+                               "version": "1", "validated": True,
+                               "source_file": source_file, "line": line,
+                               "alias_origin": "indexed_table_behavior"},
+            })
+            if len(results) >= limit:
+                break
     for src, dst in edges:
         destination = normalize(dst)
         # C/AL procedure identifiers often concatenate verbs and nouns

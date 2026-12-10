@@ -1,0 +1,45 @@
+name: UKR Stage 1 Audit
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/ukr-stage1-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[mcp]' pytest
+      - name: Authenticated transport regression
+        run: python -m pytest -q tests/test_mcp_http.py tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools
+      - name: Measure actual Datascrip query and bounded trace
+        env:
+          NAV_MCP_BEARER_TOKEN: local-audit-only
+        run: |
+          python - <<'PY'
+          import time, json
+          from starlette.testclient import TestClient
+          from nav_ai.mcp_http import create_http_app
+          headers = {"Authorization":"Bearer local-audit-only","Accept":"application/json","Content-Type":"application/json"}
+          with TestClient(create_http_app()) as client:
+              def call(i, name, args):
+                  start = time.monotonic()
+                  response = client.post("/",headers=headers,json={"jsonrpc":"2.0","id":i,"method":"tools/call","params":{"name":name,"arguments":args}})
+                  elapsed = time.monotonic()-start
+                  payload = response.json()
+                  result = payload.get("result",{})
+                  body = result.get("structuredContent",{})
+                  print(json.dumps({"tool":name,"seconds":elapsed,"http":response.status_code,"bytes":len(response.content),"isError":result.get("isError"),"status":body.get("status"),"diagnostic":str(body.get("error",payload.get("error","")))[:500]}),flush=True)
+                  assert response.status_code == 200
+                  return body
+              for i in (1,2):
+                  result=call(i,"search_business_knowledge",{"query":"jelaskan alur posting order di datascrip"})
+                  assert result.get("status") == "success", result
+              call(3,"trace_process_recursive",{"company":"datascrip","target":"Codeunit 80","max_depth":1,"max_nodes":10,"timeout_seconds":10})
+          PY

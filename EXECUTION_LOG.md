@@ -488,3 +488,6 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 ## 2026-12-10 — Stage3.4 reservation/tracking inventory
 - CI 48563466876 SUCCESS 70/70, job 149211754249. Table337 Reservation Entry, Table336 Tracking Specification, CU99000845 Reservation Management, CU6500 Item Tracking Management, Table50035 Ownership Ledger. Evidence 6738b6d.
 - Stage3.4 remains active pending reservation persistence/consumption and focused assertions. Stage3 3/5; project 19/51 (37.3%).
+
+## Stage 3.4/3.5 — reservation and WMS context extraction
+- Added focused original-ZIP source inventory test at dfac5aa1b004bd1338351b1191a873d013e87116. CI not yet observed; no acceptance changes. Candidate fingerprints unchanged.

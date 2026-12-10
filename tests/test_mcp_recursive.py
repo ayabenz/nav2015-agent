@@ -157,14 +157,16 @@ def test_stage5_threaded_transport_deadline_and_cleanup():
     import sys
     import time
     from nav_ai.mcp_recursive import _trace_timeout
+    def busy_loop():
+        end = time.monotonic() + 3
+        counter = 0
+        while time.monotonic() < end:
+            counter += 1
     def run():
         original = sys.gettrace()
         try:
             with _trace_timeout(1):
-                end = time.monotonic() + 3
-                counter = 0
-                while time.monotonic() < end:
-                    counter += 1
+                busy_loop()
         except TimeoutError:
             return sys.gettrace() is original
         return False

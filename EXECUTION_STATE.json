@@ -236,16 +236,18 @@
     {
       "id": 8,
       "name": "Cross-cutting processes",
-      "status": "in_progress",
-      "checked": 3,
+      "status": "completed",
+      "checked": 5,
       "total": 5,
-      "commit_sha": "46f8fe25c5e1f1784f8c9768b6af26b119d98462",
+      "commit_sha": "783aee3f9c8b7fba7f1085eaa9a288db8030a024",
       "workflow_run_ids": [
         48582709857,
-        48603547414
+        48603547414,
+        48604211033
       ],
       "evidence": [
-        "reports/datascrip/business_process/cross_cutting_stage8_evidence.md"
+        "reports/datascrip/business_process/cross_cutting_stage8_evidence.md",
+        "reports/datascrip/business_process/custom_inventory_stage8_triage.md; 527 objects; 85/85 tests"
       ]
     },
     {
@@ -260,19 +262,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 43,
+    "verified_subtasks": 45,
     "total_subtasks": 51,
-    "percent": 84.31
+    "percent": 88.24
   },
   "checkpoint": {
-    "active_stage": 8,
-    "active_subtask": "8.3 and 8.4 inventory close and full custom triage CI",
-    "last_commit_sha": "783aee3f9c8b7fba7f1085eaa9a288db8030a024",
-    "last_workflow_run_id": 48603547414,
+    "active_stage": 9,
+    "active_subtask": "Stage9 pending",
+    "last_commit_sha": "f0032d034ce9aed00da42b2a13cccf17602aa94c",
+    "last_workflow_run_id": 48604211033,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Read CLOSE_SOURCE and CUSTOM_TRIAGE results; validate closing and publish complete inventory classification.",
+  "next_action": "Stage9 verification and publication per root plan.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

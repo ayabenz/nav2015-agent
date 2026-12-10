@@ -191,7 +191,7 @@
     {
       "id": 5,
       "name": "P2B and Ownership",
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 7,
       "commit_sha": null,
@@ -246,13 +246,13 @@
   },
   "checkpoint": {
     "active_stage": 5,
-    "active_subtask": "Stage5 pending",
-    "last_commit_sha": "8ffa7808b015e1e418ba691ff1e90cbd592d7782",
+    "active_subtask": "5.1–5.7 combined source discovery",
+    "last_commit_sha": "37ef986196d5960050c36cbce242f677e8350287",
     "last_workflow_run_id": 48575816144,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Stage5 P2B and Ownership, follow root plan.",
+  "next_action": "Read CI P2B_SOURCE witnesses for 37ef986; reconstruct all branches and verify focused anchors.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

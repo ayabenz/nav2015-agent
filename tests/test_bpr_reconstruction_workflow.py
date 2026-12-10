@@ -903,6 +903,35 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("RESERVATION_TRACKING", source, repr(witnesses[:105]))
                 self.assertTrue(witnesses, source)
 
+    def test_sales_order_reservation_management_and_transaction_inventory(self):
+        """Inventory reservation management write paths and posting transaction guards."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in archive.namelist():
+                if not member.lower().startswith("codeunit/") or not member.lower().endswith(".txt"):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                if not lines:
+                    continue
+                header = lines[0].lower()
+                if any(k in header for k in ("reservation", "item tracking", "sales-post")):
+                    witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                                 if any(k in line.lower() for k in
+                                        ("reservationentry.insert", "reservationentry.modify",
+                                         "reservationentry.delete", "reservationentry2.insert",
+                                         "reservationentry2.modify", "reservationentry2.delete",
+                                         "commit;", "error(", "codeunit.run"))]
+                    if witnesses:
+                        print("RESERVATION_MGT_WRITES", member, lines[0], repr(witnesses[:70]))
+            for codeunit in (80, 5763, 414):
+                source = f"codeunit/Codeunit{codeunit}.txt"
+                lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
+                witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                             if any(k in line.lower() for k in
+                                    ("commit;", "error(", "if salespost.run", "if not", "rollback",
+                                     "archiveunpostedorder", "salespost.run"))]
+                print("TRANSACTION_BOUNDARIES", source, repr(witnesses[:90]))
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

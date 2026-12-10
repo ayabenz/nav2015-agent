@@ -826,7 +826,7 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 63,
+    "verified_tasks": 64,
     "percent": 89,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
@@ -1507,9 +1507,11 @@
       {
         "id": "M10.2",
         "title": "Confirm 785-candidate baseline or document justified invalidation.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Verified reports/datascrip/business_process/candidate_inventory_summary.json and candidate_manifest.json at datascrip HEAD: both total_candidate_count=785 completed_candidate_count=785 remaining_candidate_count=0, identical global_analysis_fingerprint 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607, analysis_fingerprint dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f, source_sha 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d."
+        ]
       },
       {
         "id": "M10.3",
@@ -1777,5 +1779,20 @@
       "evidence": "CALL Codeunit 1012.PostWhseJnlLine",
       "note": "static CALL evidence only, does not establish actual WMS order posting route"
     }
+  },
+  "stage10_audit": {
+    "status": "in_progress",
+    "verified": 1,
+    "total": 5,
+    "candidate_baseline": 785,
+    "remaining": 0,
+    "source_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
+    "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
+    "pending": [
+      "M10.1",
+      "M10.3",
+      "M10.4",
+      "M10.5"
+    ]
   }
 }

@@ -953,6 +953,22 @@ class RealDatascripStageZeroTests(unittest.TestCase):
             print("RESERVATION_TABLE337_WRITERS", repr(matches[:85]))
             self.assertTrue(matches, "No Table337 writer candidates found")
 
+    def test_sales_order_posting_transaction_boundary_regression(self):
+        """Guard custom release COMMIT-before-ERROR and posting route boundaries."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            expected = {
+                414: {255: "COMMIT;", 257: "ERROR("},
+                80: {440: "COMMIT;", 459: "COMMIT;", 464: "ArchiveUnpostedOrder;",
+                     2292: "COMMIT;", 2443: "COMMIT;"},
+                5763: {114: "COMMIT;", 129: "COMMIT;", 385: "IF SalesPost.RUN(SalesHeader) THEN"},
+            }
+            for codeunit, anchors in expected.items():
+                lines = archive.read(f"codeunit/Codeunit{codeunit}.txt").decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, fragment in anchors.items():
+                    with self.subTest(codeunit=codeunit, line=line_no):
+                        self.assertIn(fragment, lines[line_no - 1])
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

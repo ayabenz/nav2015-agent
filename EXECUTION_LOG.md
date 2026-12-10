@@ -394,3 +394,8 @@
 - NAV Agent Tests run 48444941169 FAILED: 54 passed, 2 failed; explicit `write` query lacked behavior-intent mapping. Root cause corrected by commit 80eff942 (added `write`/`read` behavior intents).
 - NAV Agent Tests run 48445169618 SUCCESS: focused discovery/resolver tests passed; full suite skipped. Static graph operations remain explicitly not runtime proof.
 - Stage 4 remains IN PROGRESS: explicit C/AL mutation indexing, real Datascrip integration, and M4.13 isolated incremental index validation are not yet proven. No candidate fingerprints, manifests, or tracing outputs changed.
+
+## 2026-12-10 — M4.8 source mutation scanner and M4.13 fingerprint
+- M4.13 isolated discovery fingerprint regression: Actions 48445685998 SUCCESS, focused discovery tests passed; graph content changes invalidate discovery fingerprint without touching candidate identity.
+- M4.8 depgraph scanner commit 02740959 now emits both legacy WRITE and operation-specific INSERT/MODIFY/DELETE/MODIFYALL/DELETEALL/RENAME when C/AL table variable methods are recognized. Test commits b3a59d7d and 126b7503 exercise source scanner; Actions 48445821912 SUCCESS for focused discovery tests. Focused analysis suite for commit 126b7503 remains unverified.
+- Outstanding: verify analysis suite, real Datascrip indexing, isolated incremental index rebuild and all Master Stage 4 acceptance criteria. No candidate inventory or tracing artifacts modified.

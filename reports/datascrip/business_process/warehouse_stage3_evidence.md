@@ -100,3 +100,5 @@ Run 48567946218 failed three assertion anchors (procedure names instead of assig
 ### Stage3.5 — Custom WMS validation evidence (in progress)
 
 CU50051 CekPostOwnTransfer rejects both owner fields populated :176, duplicate P2B posting :184 and unbalanced quantity :216. ValidateOwnerField rejects blank location :231. CekQuantity and NewCekQuantity reject blank owner :379/:1284 and invalid UOM :491/:1372; journal key includes item/location/owner/base quantity :446/:1342. ValidateOwnerTransferField raises error :613. No COMMIT was observed in extracted CU50051 context; caller transaction boundaries remain open. Table7321 calls ValidateOwnerField :340. Do not equate a declaration of CU50051 with a callsite.
+
+Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchors. Stage3.5 remains open; static source evidence only.

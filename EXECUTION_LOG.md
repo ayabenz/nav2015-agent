@@ -486,3 +486,9 @@
 - Datascrip context now reports source/index/graph availability and actual indexed object counts, limitations, business-first examples. Context regression run 48457564446 SUCCESS (3 changed tests). Earlier full baseline 48457451543 SUCCESS.
 - M6.1–M6.5 marked verified in EXECUTION_STATE.json and EXECUTION_PLAN.md. Master 47/69 (68%). Candidate tracing and analysis fingerprints unchanged; NAV Agent Tests skipped downstream analysis workflows.
 - Broader recursive regression run 48457710875 still in progress at this checkpoint; it is tracked separately and is not evidence of completed Stage6 CI. Next Stage7 automated regression/integration.
+
+## 2026-12-10 — Master Stage 7 complete, 6/6 VERIFIED
+- Added parametrized regression matrix across all 14 target-taking MCP tools: missing/unindexed names fail closed with NOT_FOUND, malformed names reject unsafe syntax. Stage7 focused NAV Agent Tests run 48458442142 SUCCESS, 84 passed in 1.14s. No downstream analysis workflows dispatched.
+- Existing resolver unit coverage includes NAV punctuation/abbreviations, curated aliases, ranking, custom objects, typos, source-backed ambiguity. Existing target tool parity, stdio/HTTP JSON-RPC, auth failure and backward compatibility tests retained and passing.
+- Recursive Tracing Regression run 48457710875 SUCCESS: 84 focused MCP passed (5.64s), 36 checkpoint/evidence passed (293s), 587 remaining passed and 2 skipped (38.81s). Total 707 passed, 2 skipped. Includes checkpoint integrity/extension/zero-work and fingerprint regression suites.
+- M7.1–M7.6 all verified; master 53/69 (76%). Source/analyzer/candidate fingerprints untouched; existing 785-candidate inventory not retraced. Next Stage8 Railway production deployment.

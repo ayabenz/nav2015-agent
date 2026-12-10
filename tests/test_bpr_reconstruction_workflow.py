@@ -406,6 +406,27 @@ END;
         self.assertEqual(edge["target_entrypoint_status"],"source_procedure_found")
         self.assertEqual([e["table"] for e in edge["onrun_local_reachable_effects"]],["Table 17"])
 
+    def test_onrun_unresolved_record_receiver_is_incomplete_not_ledger_proof(self):
+        from bpr_source_reconstruction import extract, markdown
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+PROCEDURE Post@1();
+BEGIN
+  CODEUNIT.RUN(90);
+END;
+""")
+            z.writestr("codeunit/Codeunit90.txt", """OBJECT Codeunit 90 Purch.-Post
+OnRun=BEGIN
+  UnknownEntry.INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        edge=next(e for e in evidence["edges"] if e["resolution"]=="numeric" and e["to"]=="Codeunit 90")
+        self.assertEqual(edge["onrun_local_reachability_status"],"incomplete")
+        self.assertTrue(any(g["reason"]=="unresolved_record_receiver" for g in edge["onrun_local_reachability_gaps"]))
+        section=markdown(evidence).split("## OnRun bounded local-call effects")[1].split("## Cross-object dispatch")[0]
+        self.assertNotIn("None.INSERT",section)
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

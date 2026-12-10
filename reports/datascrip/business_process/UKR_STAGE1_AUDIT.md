@@ -12,3 +12,11 @@
 | Procedure lookup | Same CI: NAV_ANALYSIS_ERROR Required index not found: data/search/datascrip/search.db | Packaging/index availability gap |
 
 Source commit recorded in manifest: 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d. Source archive SHA256 from canonical manifest: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86. Manifest identity comparison is not a fresh fingerprint computation. No retracing of candidate inventory. Local HTTP CI is not production client verification.
+
+## Detailed index lifecycle inventory
+- Symbol index producer: src/nav_ai/analysis/search.py; incremental object digests independent of tracing. Production Dockerfile provisions it from committed ZIP. nav-incremental-analysis.yml restores fingerprint-matched search/graph cache and validates data/analysis-index-manifest.json. CI run 48612227051 indexed 4696 objects, zero skipped; procedure lookup answered in 69.149 ms with source citation 2672–2909, 3 callers, 13 callees. Run failed only because assertion expected success instead of answered; corrected fcd9222, run 48612585933 pending.
+- Graph schema: objects, procedures, edges, table_usage, custom_to_standard (depgraph.py); tracked depgraph.db. Source archive tracked.
+- Recursive checkpoints: data/recursive_checkpoints/datascrip, identity and persistence in mcp_recursive.py; no checkpoint directory tracked. Runtime availability not established.
+- Condition and assignment evidence: analysis/condition_expression.py, semantic_conditions.py (resolve_condition, enrich_control_flow, resolve_assignment, enrich_assignment_flow), assignment_flow.py (analyze_assignment_flow), trace_interprocedural.py (analyze_trace_call_edges). These are derived on demand, not separately verified persisted indexes.
+- Cycle postprocessing: scripts/postprocessing/recursive_cycles.py (analyze_cycles, analyze_trace, analyze_inventory), dedicated workflow; persisted cycle output not established in Git tree.
+- Original filename unavailable in repository; historical Actions artifact listing empty for candidate run. Do not infer historical file digest or production presence.

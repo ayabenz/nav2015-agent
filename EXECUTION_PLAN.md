@@ -40,7 +40,7 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~1.1 Sales Order creation/validation, dimensions, responsibility center, approval/release.~~ Verified source-static Page42 → Codeunit 414 release/reopen callsites, approval gates and persisted statuses; CI #48549971253 (32/32). Approval-management internals remain Stage 8.1 follow-up.
 - [x] ~~1.2 Direct Sales-Post Codeunit 80 branches: ship, invoice, ship-and-invoice, credit-related paths where applicable.~~ Source-static Page42 → Codeunit50081/50082/50084 → SalesPost.RUN, Codeunit80 posted-document INSERT and transaction guards; CI #48551144296 (35/35).
 - [x] ~~1.3 Warehouse Shipment/Pick/WMS path, shipment posting and handoff to Sales-Post.~~ Registered Pick 7307:377-383,549-568 → shipment 5763:74-79,537-543,677-685 → SalesPost.RUN at 5763:385; CI #48552036476 (37/37).
-- [ ] 1.4 Item tracking, reservations, availability, item/warehouse/financial ledger and document-number effects.
+- [x] ~~1.4 Item tracking, reservations, availability, item/warehouse/financial ledger and document-number effects.~~ Source-static CU80→CU22/12 ledger writes, serial/lot→TrackingSpecification, warehouse tracking/quantity gates, Table337 reservation writers (conditional, not universal), numbering; CI #48553930433 (41/41).
 - [ ] 1.5 Failure/rollback, partial posting, custom Datascrip checks and complete source-cited reconstruction.
 - [ ] 1.6 Focused regression and consistency validation.
 

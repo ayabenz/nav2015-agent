@@ -339,3 +339,22 @@ Original-source CI [48552402407](https://github.com/ayabenz/nav2015-agent/action
 Reservation Entry source assignment `80:5025-5026` and warehouse filtering `5763:864-867` are **not** sufficient evidence of `ReservationEntry.INSERT`; no such INSERT was surfaced by the focused Codeunit80 inventory. Reservation creation may occur in another management codeunit. This distinction prevents falsely reporting reservation creation as an unconditional Sales-Post effect.
 
 The source-static item-tracking → Item Journal → Codeunit22 ledger path, GL/customer ledger path, number series and tracking-specification persisted writes are reconstructed. Reservation creation remains a separate cross-cutting investigation, not an asserted direct posting side effect.
+
+## Stage 1.5 — Failure, partial posting and transaction boundary matrix
+
+Source inventory CI [48552994649](https://github.com/ayabenz/nav2015-agent/actions/runs/48552994649) passed 40/40 and confirms the following **explicit transaction boundaries**. This is a source-static risk matrix; it does not claim a particular NAV runtime error leaves a particular persisted row without call-order analysis.
+
+| Operation | Source gate | Boundary | Correct interpretation |
+| --- | --- | --- | --- |
+| Manual release with prepayment/payment restriction | `Codeunit414:249-257` | `COMMIT` at 255 then `ERROR` at 257 | The status written before COMMIT can survive the later error. Do not label it a complete rollback. |
+| Direct Sales-Post preliminary steps | `Codeunit80:403-464` | `COMMIT` at 440 and 459, `ArchiveUnpostedOrder` at 464 (comment notes COMMIT) | Explicit commit sites split the logical posting workflow into transaction segments. |
+| Direct Sales-Post later update/cleanup | `Codeunit80:2280-2292`, `:2442-2443` | `COMMIT` at 2292 conditional on `NOT InvtPickPutaway`, and 2443 in a similar conditional branch | Warehouse/inventory pick-putaway changes transaction behavior; never assume same rollback scope for all routes. |
+| Warehouse shipment | `Codeunit5763:73-129` | `COMMIT` at 114 and 129 | Warehouse pre/post operations have their own transaction boundaries before downstream SalesPost call `:385/390`. |
+| Shipment/return document reference errors | `Codeunit80:3067-3083`, `:3127-3143` | `ERROR(Text013/Text040)` when shipment/return line or item entry relation cannot be resolved | A failed invoice relation check is a separate failure branch, not successful invoice posting. |
+| Datascrip dimension validation | `Codeunit80:4319-4363` | Explicit `ERROR` on invalid Sales Header/Line dimension and posting values | These custom/standard checks can prevent posting; their relative timing to COMMIT must be preserved. |
+| Warehouse tracking validation | `Codeunit5763:857-886` | Serial/lot/registered picked quantity validation and `ERROR(Text006)` | Missing warehouse tracking blocks the guarded branch. |
+| Partial posting | `Codeunit80:218-271` and `5763:537-543` | `Qty. to Ship` / `Return Qty. to Receive` and `Qty. Shipped` / `Qty. Outstanding` | Quantity updates are conditional; shipping less than ordered does not mean full completion. |
+
+**Reservation distinction:** Codeunit80 uses ReservationEntry source fields at `:5025-5026` and tracking specifications at `:5138-5155`; Codeunit6500 inventory surfaced `TempReservationEntry.INSERT` at `:436`, which is *temporary*. Neither should be presented as unconditional creation of persistent Reservation Entry Table337 by Sales-Post. Reservation management write ownership needs a separate typed callsite trace.
+
+**Scope to verify for 1.5 acceptance:** full post-commit failure classification (including wrapper-specific `IF SalesPost.RUN` handling), document lifecycle after partial ship/invoice, and focused regression assertions for boundaries.

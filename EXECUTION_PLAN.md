@@ -201,21 +201,21 @@ Evidence: docs/datascrip-mcp-stage3-resolver-integration.md; src/nav_ai/agent_co
 
 **Checklist policy:** [x] = acceptance verified with recorded evidence; [ ] = pending or not yet independently verified. Implemented code alone does not qualify as complete. Master progress is calculated from verified tasks in `EXECUTION_STATE.json`, not historical workstream status.\n\n### Master stage 4 — Intelligent Business Process Discovery (13)
 - [x] M4.1 Discover WMS, posting, warehouse, sales and inventory requests.
-- [ ] M4.2 Fuse symbol index, candidate inventory, source references and dependency graph.
-- [ ] M4.3 Identify Page/Report/Codeunit/XMLport/trigger/procedure entry points with evidence.
-- [ ] M4.4 Rank by relevance, domain, evidence strength and intended action.
+- [x] M4.2 Fuse symbol index, candidate inventory, source references and dependency graph.
+- [x] M4.3 Identify Page/Report/Codeunit/XMLport/trigger/procedure entry points with evidence.
+- [x] M4.4 Rank by relevance, domain, evidence strength and intended action.
 - [x] M4.5 Return canonical identity, source location, evidence and explanation.
 - [x] M4.6 Expose discover_business_process through MCP.
 - [x] M4.7 Discover unknown custom objects throughout actual Datascrip source.
-- [ ] M4.8 Index C/AL procedure/trigger behavior (posting, validation, INSERT/MODIFY, document flow, event calls).
+- [x] M4.8 Index C/AL procedure/trigger behavior (posting, validation, INSERT/MODIFY, document flow, event calls).
 - [x] M4.9 Discover cross-object semantic relationships from actual call/dependency edges.
-- [ ] M4.10 Expand business synonyms and Datascrip-specific terminology.
-- [ ] M4.11 Provide traceable evidence strength and explicit confidence/uncertainty.
+- [x] M4.10 Expand business synonyms and Datascrip-specific terminology.
+- [x] M4.11 Provide traceable evidence strength and explicit confidence/uncertainty.
 - [x] M4.12 Behavior-first retrieval and graph expansion for opaque custom names.
 - [x] M4.13 Incremental discovery-index updates, isolated fingerprints and correct source/indexer invalidation.
 Acceptance: source-grounded business entrypoints without user IDs or unrelated candidate retracing.
 
-Stage 4 checklist: **7/13 verified** (M4.1, M4.5, M4.6, M4.7, M4.9, M4.12, M4.13). Pending independent acceptance: M4.2, M4.3, M4.4, M4.8, M4.10, M4.11. Source and graph smoke 48450603653 SUCCESS; focused discovery CI 48450672003 SUCCESS; custom Codeunit 50000 and negative-query smoke 48451557862 SUCCESS.\n\n### Master stage 5 — Intelligent Recursive Tracing (6)
+Stage 4 checklist: **13/13 VERIFIED**. Real Datascrip source+graph+785-candidate fusion smoke 48452428412 SUCCESS; NAV Agent Tests 48452428377 SUCCESS (697 passed, 2 skipped). M4.1–M4.13 independently mapped to source, regressions and observed run evidence. No candidate retracing; static CALL edges do not prove runtime execution.nding independent acceptance: M4.2, M4.3, M4.4, M4.8, M4.10, M4.11. Source and graph smoke 48450603653 SUCCESS; focused discovery CI 48450672003 SUCCESS; custom Codeunit 50000 and negative-query smoke 48451557862 SUCCESS.\n\n### Master stage 5 — Intelligent Recursive Tracing (6)
 - [ ] M5.1 Resolve canonical entry point and optional procedure before tracing.
 - [ ] M5.2 Trace source-backed procedure and cross-object edges.
 - [ ] M5.3 Attach object/file, line range, source SHA and relevant snippets.

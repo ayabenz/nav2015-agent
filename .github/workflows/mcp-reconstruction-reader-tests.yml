@@ -6,9 +6,12 @@ on:
     paths:
       - 'src/nav_ai/process_reconstruction_reader.py'
       - 'src/nav_ai/reconstruction_registry.py'
+      - 'src/nav_ai/reconstruction_search.py'
+      - 'src/nav_ai/datascrip_context.py'
       - 'src/nav_ai/mcp_server.py'
       - 'tests/test_process_reconstruction_reader.py'
       - 'tests/test_reconstruction_registry.py'
+      - 'tests/test_reconstruction_search.py'
       - 'tests/test_mcp_server.py'
       - 'tests/test_mcp_http.py'
       - '.github/workflows/mcp-reconstruction-reader-tests.yml'
@@ -34,7 +37,7 @@ jobs:
       - name: Run artifact-reader regressions
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests/test_process_reconstruction_reader.py tests/test_reconstruction_registry.py tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools tests/test_mcp_http.py::test_http_artifact_first_sales_order_tools_list_and_call
+        run: python -m pytest -q tests/test_process_reconstruction_reader.py tests/test_reconstruction_registry.py tests/test_reconstruction_search.py tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools tests/test_mcp_http.py::test_http_artifact_first_sales_order_tools_list_and_call
       - name: Verify MCP registration source
         run: |
           python - <<'PY'

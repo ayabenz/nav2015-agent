@@ -51,3 +51,17 @@ CI [48562121537](https://github.com/ayabenz/nav2015-agent/actions/runs/485621215
 - **Transactions and scope:** Codeunit5704 `COMMIT` `:35/:358`; Codeunit5705 `COMMIT` `:40/:365/:393`; WMS Codeunit5760 `COMMIT` `:96/:108` and Codeunit5763 `:114/:129`. Therefore, do not claim entire transfer is atomic or rollback-safe across all branches. `ItemJnlPostLine.RunWithCheck` is a **posting callsite**, not by itself proof of every downstream Item Ledger Entry/Value Entry write; downstream ledger mechanics are covered in Stage7. NAV runtime validation remains unavailable.
 
 **Stage3.2 accepted as source-static** with CI 48562257378 65/65. Stage3.3 Item Journals next.
+
+## Stage 3.3 — Item Journals initial source inventory (acceptance pending)
+
+Original ZIP CI [48562477876](https://github.com/ayabenz/nav2015-agent/actions/runs/48562477876) **66/66**. Focused inventory identified Page40, Table83, Codeunits21/22/23 and Report790.
+
+- **Page40 Item Journal:** limits selectable Entry Type to Positive Adjmt./Negative Adjmt. `:44-45/:346-347`, `COMMIT` at `:51`; custom negative adjustment reservation allocation `:637-674` and positive adjustment reservation creation `:696-721` include Owner UI field `:487`. This page restriction is narrower than underlying Table83/Codeunit22 posting support.
+- **Table83 Item Journal Line:** Entry Type includes Purchase/Sale/Positive/Negative/Transfer/Consumption/Output `:216-258`, and `Phys. Inventory` is restricted to adjustment types `:216-218`. WMS management checks changes `:221`; custom Owner handling `:321-322`.
+- **Codeunit21 Item Jnl.-Check Line:** for locations with Ownership, missing Owner raises `Location %1 harus isi Owner.` `:92-93`; adjustment and transfer quantity/physical inventory checks `:110-141`.
+- **Codeunit23 Item Jnl.-Post Batch:** `ItemJnlPostLine.RunWithCheck` Codeunit22 at `:268` and `:544`; `COMMIT` `:100/:189/:197` means transaction boundaries must be qualified. The batch also has Phys. Inventory template branch `:701`.
+- **Codeunit22 Item Jnl.-Post Line:** `RunWithCheck` `:131`, custom `InsertOwnership` branches `:172-192`, persistent Value Entry writer `ValueEntry.INSERT` `:906`, and Item Ledger Entry/Value Entry posting logic. Verify exact Item Ledger Entry INSERT and branch predicates before claiming ledger completion.
+- **Report790 Calculate Inventory:** determines positive or negative adjustment from calculated versus physical count `:342-344`, sets `Phys. Inventory := TRUE` `:355`, records `Qty. (Phys. Inventory)` `:354`, and references last Item Ledger Entry `:372-374`. It calculates journal lines; it is **not** itself proof of posting.
+- **Caveat:** Codeunit22 ownership and detailed costing/value-entry rules must be traced by branch; a matching text token is not sufficient proof of actual execution.
+
+**Open Stage3.3:** inspect Codeunit22 actual Item Ledger Entry persistence and physical-inventory posting, assert exact source lines, document exceptions/ownership, then mark accepted.

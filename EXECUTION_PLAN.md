@@ -56,7 +56,7 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~3.2 Transfer Orders: create, ship, in-transit, receive, direct vs WMS.~~ Page5740/Table5740, CU5704/5705 posted 5744–5747 and CU22 journal transfer From→In-Transit→To, WMS CU5763/5760; CI #48562257378 (65/65), source-static.
 - [x] ~~3.3 Item Journals: positive/negative adjustment, reclassification, counting and posting.~~ Page40/Table83, CU21/23→CU22 Item Ledger Table32/Value Entry Table5802, Report790 physical count, CU22 custom Ownership Table50035; CI #48563218453 (69/69), source-static; reclassification/transfer entry types via Table83 and Stage3.2 transfer.
 - [x] ~~3.4 Reservations, item tracking, ownership and ledger consistency.~~
-- [ ] 3.5 Custom WMS Codeunit 50051 and related object branches, errors, commits and tests.
+- [x] ~~3.5 Custom WMS Codeunit 50051 and related object branches, errors, commits and tests.~~
 
 ## Stage 4 — P0 Sales Return / Credit Memo
 - [ ] 4.1 Return Order entry, validation and authorization.

@@ -21,6 +21,22 @@ def _archive_identity(path):
     return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
+def _repository_root(root):
+    resolved = root.resolve()
+    if len(resolved.parents) >= 3:
+        repo = resolved.parents[2]
+        if resolved == repo / 'reports/datascrip/business_process' and (repo / 'pyproject.toml').is_file():
+            return repo
+    return None
+
+
+def _read_registered(process, results_dir):
+    root = Path(results_dir)
+    if _repository_root(root) is not None or (root / 'canonical_evidence_manifest.json').exists():
+        return _canonical(process, root)
+    return read_reconstruction(process, results_dir, 1000)
+
+
 def _canonical(process, root):
     manifest = root / 'canonical_evidence_manifest.json'
     try:
@@ -32,13 +48,15 @@ def _canonical(process, root):
             if not m.get(key) or m[key] != state.get(key):
                 return {'status': 'artifact_stale', 'reason': key + '_mismatch'}
         # Repository deployments must verify the actual source archive, not just metadata.
-        repo = root.resolve().parents[2] if len(root.resolve().parents) >= 3 else None
-        if repo is not None and (repo / 'pyproject.toml').is_file():
+        repo = _repository_root(root)
+        if repo is not None:
             archive = repo / 'data/input/datascrip/datascrip.zip'
             actual = _archive_digest(archive, _archive_identity(archive))
             if actual != m['source_zip_sha256']:
                 return {'status': 'artifact_stale', 'reason': 'source_archive_checksum_mismatch'}
-        item = m['artifacts'][process]
+        item = m['artifacts'].get(process)
+        if item is None:
+            return {'status': 'artifact_unavailable', 'reason': 'canonical_process_missing'}
         path = root / item['path']
         if path.resolve().parent != root.resolve() or path.name == 'sales_order_posting_reconstruction.md':
             return {'status': 'artifact_invalid', 'reason': 'unexpected_output_path'}
@@ -67,7 +85,7 @@ def list_reconstructions(results_dir: str = "reports/datascrip/business_process"
     """List registered artifacts without returning large report bodies."""
     artifacts = []
     for process in sorted(KNOWN_PROCESSES):
-        result = _canonical(process, Path(results_dir)) if (Path(results_dir) / "canonical_evidence_manifest.json").exists() else read_reconstruction(process, results_dir, 1000)
+        result = _read_registered(process, results_dir)
         artifact = {"artifact_id": f"datascrip:bpr:{process}",
                     "type": "business_process_reconstruction", "process": process,
                     "status": result["status"]}
@@ -109,7 +127,7 @@ def get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/da
     # The existing reader verifies the complete file digest before returning
     # bounded content. For offsets, verify via the reader then slice from the
     # same artifact after the reader's validation; recheck digest to avoid TOCTOU.
-    result = _canonical(process, Path(results_dir)) if (Path(results_dir) / 'canonical_evidence_manifest.json').exists() else read_reconstruction(process, results_dir, 1000)
+    result = _read_registered(process, results_dir)
     if result["status"] != "success":
         return result
     import hashlib

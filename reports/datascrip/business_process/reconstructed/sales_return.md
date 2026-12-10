@@ -6223,6 +6223,132 @@ Source: codeunit/Codeunit23.txt
 - codeunit/Codeunit23.txt:789 [data_or_transaction] `SETRANGE("Source ID",ItemJnlLine."Order No.");`
 - codeunit/Codeunit23.txt:790 [branch] `IF ISEMPTY THEN`
 
+## Semantic evidence summary (static observations, not execution order)
+### Conditional Branch (2702)
+- codeunit/Codeunit80.txt:88 IF PostingDateExists AND (ReplacePostingDate OR ("Posting Date" = 0D)) THEN BEGIN
+- codeunit/Codeunit80.txt:93 IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN
+- codeunit/Codeunit80.txt:109 IF ("Document Type" = "Document Type"::Order) THEN
+- codeunit/Codeunit80.txt:110 IF Invoice AND ("Tipe FP." = "Tipe FP."::Parsial) THEN
+- codeunit/Codeunit80.txt:129 IF GenJnlCheckLine.DateNotAllowed("Posting Date") THEN
+- codeunit/Codeunit80.txt:132 CASE "Document Type" OF
+- codeunit/Codeunit80.txt:151 IF NOT (Ship OR Invoice OR Receive) THEN
+- codeunit/Codeunit80.txt:159 IF Invoice THEN
+- codeunit/Codeunit80.txt:170 IF "Bill-to Customer No." <> "Sell-to Customer No." THEN
+- codeunit/Codeunit80.txt:173 IF Invoice THEN BEGIN
+- codeunit/Codeunit80.txt:178 IF ("Code Transaction" = '') AND ("Tax Invoice No. Series"=SalesSetup."Standard Invoice Tax Nos.") THEN
+- codeunit/Codeunit80.txt:179 IF LCustomer.GET("Sell-to Customer No.") THEN
+- codeunit/Codeunit80.txt:180 IF LCustomer."Transaction Code" <> '' THEN
+- codeunit/Codeunit80.txt:182 ELSE
+- codeunit/Codeunit80.txt:192 IF "Document Type" IN ["Document Type"::Order,"Document Type"::"Return Order"] THEN
+- codeunit/Codeunit80.txt:195 IF Invoice AND (NOT Ship) AND ("Document Type" = "Document Type"::Order) THEN BEGIN
+- codeunit/Codeunit80.txt:201 END ELSE
+- codeunit/Codeunit80.txt:202 IF Invoice AND (NOT Receive) AND ("Document Type" = "Document Type"::"Return Order") THEN BEGIN
+- codeunit/Codeunit80.txt:212 IF Invoice THEN
+- codeunit/Codeunit80.txt:215 IF Invoice AND NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) THEN
+- codeunit/Codeunit80.txt:218 IF Ship THEN BEGIN
+- codeunit/Codeunit80.txt:225 IF "Document Type" = "Document Type"::Order THEN
+- codeunit/Codeunit80.txt:230 IF SalesLine.FINDSET THEN
+- codeunit/Codeunit80.txt:239 IF Ship THEN
+- codeunit/Codeunit80.txt:241 IF (SalesLine.Type = SalesLine.Type::Item) AND (SalesLine."Document Type" <> SalesLine."Document Type"::Invoice) THEN
+- Further observations appear in source-level reconstruction above.
+### Ledger Reference (3)
+- codeunit/Codeunit90.txt:2797 ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',TransRcptLine."Item Rcpt. Entry No.");
+- codeunit/Codeunit23.txt:271 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+- codeunit/Codeunit23.txt:271 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+### Record Delete (5)
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit90.txt:6292 DELETEALL(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+### Record Insert (5)
+- codeunit/Codeunit80.txt:756 ReturnRcptHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:709 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit7313.txt:397 WhseActivHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:3988 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit7313.txt:397 WhseActivHeader.INSERT(TRUE);
+### Record Update (169)
+- codeunit/Codeunit80.txt:90 VALIDATE("Currency Code");
+- codeunit/Codeunit80.txt:94 VALIDATE("Document Date",PostingDate);
+- codeunit/Codeunit80.txt:543 GLEntry.VALIDATE(GLEntry.Amount,(GLEntry.Amount + beamaterai));
+- codeunit/Codeunit80.txt:544 GLEntry.VALIDATE(GLEntry."Debit Amount",(GLEntry."Debit Amount" + beamaterai));
+- codeunit/Codeunit5760.txt:167 PurchHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");
+- codeunit/Codeunit5760.txt:186 SalesHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");
+- codeunit/Codeunit5760.txt:203 TransHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");
+- codeunit/Codeunit5760.txt:238 PurchLine.VALIDATE("Qty. to Receive","Qty. to Receive")
+- codeunit/Codeunit5760.txt:242 PurchLine.VALIDATE("Return Qty. to Ship",-"Qty. to Receive");
+- codeunit/Codeunit5760.txt:252 PurchLine.VALIDATE("Qty. to Receive",0);
+- codeunit/Codeunit5760.txt:256 PurchLine.VALIDATE("Return Qty. to Ship",0);
+- codeunit/Codeunit5760.txt:273 SalesLine.VALIDATE("Qty. to Ship",-"Qty. to Receive");
+- codeunit/Codeunit5760.txt:277 SalesLine.VALIDATE("Return Qty. to Receive","Qty. to Receive");
+- codeunit/Codeunit5760.txt:287 SalesLine.VALIDATE("Qty. to Ship",0);
+- codeunit/Codeunit5760.txt:291 SalesLine.VALIDATE("Return Qty. to Receive",0);
+- codeunit/Codeunit5760.txt:307 TransLine.VALIDATE("Qty. to Receive","Qty. to Receive");
+- codeunit/Codeunit5760.txt:315 TransLine.VALIDATE("Qty. to Receive",0);
+- codeunit/Codeunit5760.txt:440 WhseRcptLine2.VALIDATE("Qty. Received","Qty. Received" + "Qty. to Receive");
+- codeunit/Codeunit5760.txt:441 WhseRcptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Receive");
+- codeunit/Codeunit5760.txt:826 PenerimaanBrgLine.VALIDATE(PenerimaanBrgLine."Qty. Applied", PenerimaanBrgLine."Qty. Applied" + PenerimaanBrgApply."Qty. to Apply");
+- codeunit/Codeunit5760.txt:827 PenerimaanBrgLine.VALIDATE(PenerimaanBrgLine."Qty. On Apply", PenerimaanBrgLine."Qty. On Apply" - PenerimaanBrgApply."Qty. to Apply");
+- codeunit/Codeunit80.txt:3780 VALIDATE(Type,Type::"G/L Account");
+- codeunit/Codeunit80.txt:3782 VALIDATE("No.",CustPostingGr."Invoice Rounding Account");
+- codeunit/Codeunit80.txt:3783 VALIDATE(Quantity,1);
+- codeunit/Codeunit80.txt:3785 VALIDATE("Return Qty. to Receive",Quantity)
+- Further observations appear in source-level reconstruction above.
+### State Transition (80)
+- codeunit/Codeunit80.txt:483 ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;
+- codeunit/Codeunit5760.txt:444 WhseRcptLine2.Status := WhseRcptLine2.GetLineStatus;
+- codeunit/Codeunit5760.txt:522 Quantity := WhseRcptLine."Qty. to Receive";
+- codeunit/Codeunit5760.txt:541 Status := Status::"Completely Put Away";
+- codeunit/Codeunit80.txt:2775 ItemJnlLine.Quantity := -QtyToBeShipped;
+- codeunit/Codeunit80.txt:3215 ItemJnlLine.Quantity := QtyToBeShipped;
+- codeunit/Codeunit80.txt:3465 InvPostingBuffer[2].Quantity :=
+- codeunit/Codeunit80.txt:3926 SalesLine.Quantity := SalesLineQty;
+- codeunit/Codeunit80.txt:5213 SalesLine.Quantity := SalesLine.Quantity - QtyToAssign;
+- codeunit/Codeunit80.txt:5702 Quantity := SalesOrderLine.Quantity;
+- codeunit/Codeunit80.txt:6617 AsmHeader.Status := AsmHeader.Status::Open;
+- codeunit/Codeunit5760.txt:444 WhseRcptLine2.Status := WhseRcptLine2.GetLineStatus;
+- codeunit/Codeunit5760.txt:522 Quantity := WhseRcptLine."Qty. to Receive";
+- codeunit/Codeunit5760.txt:541 Status := Status::"Completely Put Away";
+- codeunit/Codeunit415.txt:88 Status := Status::"Pending Prepayment";
+- codeunit/Codeunit415.txt:93 Status := Status::Released;
+- codeunit/Codeunit415.txt:209 Status := Status::Open;
+- codeunit/Codeunit415.txt:254 Status := Status::"Pending Prepayment";
+- codeunit/Codeunit414.txt:161 Status := Status::"Pending Prepayment";
+- codeunit/Codeunit414.txt:174 Status := Status::Released;
+- codeunit/Codeunit414.txt:212 Status := Status::Open;
+- codeunit/Codeunit414.txt:253 Status := Status::"Pending Prepayment";
+- codeunit/Codeunit90.txt:440 Status := PrevStatus;
+- codeunit/Codeunit90.txt:446 Status := Status::Released;
+- codeunit/Codeunit90.txt:478 ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;
+- Further observations appear in source-level reconstruction above.
+### Validation (452)
+- codeunit/Codeunit80.txt:101 TESTFIELD("Document Type");
+- codeunit/Codeunit80.txt:102 TESTFIELD("Sell-to Customer No.");
+- codeunit/Codeunit80.txt:103 TESTFIELD("Bill-to Customer No.");
+- codeunit/Codeunit80.txt:104 TESTFIELD("Posting Date");
+- codeunit/Codeunit80.txt:105 TESTFIELD("Document Date");
+- codeunit/Codeunit80.txt:111 TESTFIELD("Completely Shipped",TRUE);
+- codeunit/Codeunit80.txt:119 TESTFIELD("Reason Code");
+- codeunit/Codeunit80.txt:126 TESTFIELD("Reason Code");    } // tutup code karena tidak ada field "Enable GST (Australia)" di table "General Ledger Setup"
+- codeunit/Codeunit80.txt:152 ERROR(
+- codeunit/Codeunit80.txt:183 ERROR('Kode Transaksi Customer No ' + LCustomer."No." + ' belum diisi ...');
+- codeunit/Codeunit80.txt:216 TESTFIELD("Due Date");
+- codeunit/Codeunit80.txt:244 ERROR('Quantity to ship untuk item ' + SalesLine."No." +
+- codeunit/Codeunit80.txt:277 ERROR(Text001);
+- codeunit/Codeunit80.txt:291 TESTFIELD("Shipping No. Series");
+- codeunit/Codeunit80.txt:300 TESTFIELD("Return Receipt No. Series");
+- codeunit/Codeunit80.txt:310 TESTFIELD("Posting No. Series");
+- codeunit/Codeunit80.txt:417 PurchOrderHeader.TESTFIELD("Pay-to Vendor No.");
+- codeunit/Codeunit80.txt:421 PurchOrderHeader.TESTFIELD("Receiving No. Series");
+- codeunit/Codeunit80.txt:467 ICPartner.TESTFIELD(Blocked,FALSE);
+- codeunit/Codeunit80.txt:469 ICPartner.TESTFIELD(Blocked,FALSE);
+- codeunit/Codeunit80.txt:599 TESTFIELD("External Document No.");
+- codeunit/Codeunit80.txt:750 TESTFIELD("External Document No.");
+- codeunit/Codeunit80.txt:797 TESTFIELD("External Document No.");
+- codeunit/Codeunit80.txt:855 TESTFIELD("External Document No.");
+- codeunit/Codeunit80.txt:923 SalesLine.TESTFIELD(Amount);
+- Further observations appear in source-level reconstruction above.
+
 ## Cross-object and local dispatch edges
 - Codeunit 80:85 → Codeunit 80.CheckDeptMAS (local)
 - Codeunit 80:160 → Codeunit 80.CreatePrepaymentLines (local)

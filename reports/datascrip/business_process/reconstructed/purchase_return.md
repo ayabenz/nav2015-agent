@@ -5571,6 +5571,128 @@ Source: codeunit/Codeunit60.txt
 Source: codeunit/Codeunit60.txt
 - codeunit/Codeunit60.txt:195 [branch] `IF NOT SalesSetup."Calc. Inv. Discount" THEN`
 
+## Semantic evidence summary (static observations, not execution order)
+### Conditional Branch (2342)
+- codeunit/Codeunit90.txt:71 IF PurchLine.FINDFIRST THEN
+- codeunit/Codeunit90.txt:73 IF PurchLine."Line Discount %" < 0 THEN
+- codeunit/Codeunit90.txt:80 IF PostingDateExists AND (ReplacePostingDate OR ("Posting Date" = 0D)) THEN BEGIN
+- codeunit/Codeunit90.txt:85 IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN
+- codeunit/Codeunit90.txt:89 IF NOT ("Document Type" IN ["Document Type"::Invoice, "Document Type"::"Credit Memo"]) THEN
+- codeunit/Codeunit90.txt:90 IF ("No. Printed" = 0) OR ("On Hold" <> '') THEN
+- codeunit/Codeunit90.txt:104 IF Rec_PL.FINDSET THEN
+- codeunit/Codeunit90.txt:107 IF Rec_Loc.GET(Rec_PL."Location Code") THEN
+- codeunit/Codeunit90.txt:108 IF Rec_Loc.Ownership THEN
+- codeunit/Codeunit90.txt:116 IF PurchHeader."Document Type" = PurchHeader."Document Type"::Order THEN
+- codeunit/Codeunit90.txt:118 IF PurchHeader."Order Date" > 012616D THEN
+- codeunit/Codeunit90.txt:120 IF PurchHeader."Approval Now" <> 'COMPLETED APPROVAL' THEN
+- codeunit/Codeunit90.txt:123 IF (PurchHeader."Responsibility Center"='DIVISI III') AND (PurchHeader."Buy-from Vendor No."='101') THEN
+- codeunit/Codeunit90.txt:126 ELSE
+- codeunit/Codeunit90.txt:131 IF RespCenter.FINDFIRST THEN
+- codeunit/Codeunit90.txt:133 IF RespCenter."Approval PO" THEN
+- codeunit/Codeunit90.txt:137 IF VendorRec.FINDFIRST THEN
+- codeunit/Codeunit90.txt:139 IF NOT VendorRec."Not Include Approval PO" THEN
+- codeunit/Codeunit90.txt:155 IF GenJnlCheckLine.DateNotAllowed("Posting Date") THEN
+- codeunit/Codeunit90.txt:158 CASE "Document Type" OF
+- codeunit/Codeunit90.txt:177 IF NOT (Receive OR Invoice OR Ship) THEN
+- codeunit/Codeunit90.txt:185 IF Invoice THEN
+- codeunit/Codeunit90.txt:194 IF "Pay-to Vendor No." <> "Buy-from Vendor No." THEN BEGIN
+- codeunit/Codeunit90.txt:199 IF Invoice AND ("IC Direction" = "IC Direction"::Incoming) THEN BEGIN
+- codeunit/Codeunit90.txt:200 IF "Document Type" = "Document Type"::Order THEN BEGIN
+- Further observations appear in source-level reconstruction above.
+### Ledger Reference (1)
+- codeunit/Codeunit90.txt:2797 ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',TransRcptLine."Item Rcpt. Entry No.");
+### Record Delete (5)
+- codeunit/Codeunit90.txt:6292 DELETEALL(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+### Record Insert (3)
+- codeunit/Codeunit90.txt:709 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:3988 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit80.txt:756 ReturnRcptHeader.INSERT(TRUE);
+### Record Update (176)
+- codeunit/Codeunit90.txt:82 VALIDATE("Currency Code");
+- codeunit/Codeunit90.txt:86 VALIDATE("Document Date",PostingDate);
+- codeunit/Codeunit5763.txt:188 SalesHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:234 PurchHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:263 TransHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:304 ServiceHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:361 SalesHeader.VALIDATE("Document Date",SalesHeader.SetDocDate(SalesHeader."Document Date",CustomPostingDate));
+- codeunit/Codeunit5763.txt:541 WhseShptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Ship");
+- codeunit/Codeunit5763.txt:926 SalesLine.VALIDATE("Qty. to Ship",SumOfQtyToShip);
+- codeunit/Codeunit5763.txt:931 SalesLine.VALIDATE(
+- codeunit/Codeunit5763.txt:938 SalesLine.VALIDATE("Return Qty. to Receive",-"Qty. to Ship");
+- codeunit/Codeunit5763.txt:940 SalesLine.VALIDATE(
+- codeunit/Codeunit5763.txt:955 AsmHeader.MODIFY(TRUE);
+- codeunit/Codeunit5763.txt:974 SalesLine.VALIDATE("Qty. to Ship",0)
+- codeunit/Codeunit5763.txt:976 SalesLine.VALIDATE("Return Qty. to Receive",0);
+- codeunit/Codeunit5763.txt:977 SalesLine.VALIDATE("Qty. to Invoice",0);
+- codeunit/Codeunit5763.txt:1001 PurchLine.VALIDATE("Qty. to Receive",-"Qty. to Ship");
+- codeunit/Codeunit5763.txt:1003 PurchLine.VALIDATE(
+- codeunit/Codeunit5763.txt:1010 PurchLine.VALIDATE("Return Qty. to Ship","Qty. to Ship");
+- codeunit/Codeunit5763.txt:1012 PurchLine.VALIDATE(
+- codeunit/Codeunit5763.txt:1035 PurchLine.VALIDATE("Qty. to Receive",0)
+- codeunit/Codeunit5763.txt:1037 PurchLine.VALIDATE("Return Qty. to Ship",0);
+- codeunit/Codeunit5763.txt:1038 PurchLine.VALIDATE("Qty. to Invoice",0);
+- codeunit/Codeunit5763.txt:1061 TransLine.VALIDATE("Qty. to Ship","Qty. to Ship");
+- codeunit/Codeunit5763.txt:1076 TransLine.VALIDATE("Qty. to Ship",0);
+- Further observations appear in source-level reconstruction above.
+### State Transition (54)
+- codeunit/Codeunit90.txt:440 Status := PrevStatus;
+- codeunit/Codeunit90.txt:446 Status := Status::Released;
+- codeunit/Codeunit90.txt:478 ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;
+- codeunit/Codeunit90.txt:1113 DropShptPostBuffer.Quantity := PurchLine."Qty. to Receive";
+- codeunit/Codeunit90.txt:1182 PurchRcptLine.Quantity := TempPurchLine."Qty. to Receive";
+- codeunit/Codeunit5763.txt:544 WhseShptLine2.Status := WhseShptLine2.CalcStatusShptLine;
+- codeunit/Codeunit5763.txt:677 Quantity := WhseShptLine."Qty. to Ship";
+- codeunit/Codeunit90.txt:2260 ItemJnlLine.Quantity := QtyToBeReceived;
+- codeunit/Codeunit90.txt:3041 ItemJnlLine.Quantity := QtyToBeShipped;
+- codeunit/Codeunit90.txt:3389 InvPostingBuffer[2].Quantity :=
+- codeunit/Codeunit90.txt:3830 PurchLine.Quantity := PurchLineQty;
+- codeunit/Codeunit90.txt:5124 PurchLine.Quantity := PurchLine.Quantity - QtyToAssign;
+- codeunit/Codeunit90.txt:5545 Quantity := PurchOrderLine.Quantity;
+- codeunit/Codeunit90.txt:5952 ReservationEntry2.Quantity := ReservationEntry2.Quantity * -1;
+- codeunit/Codeunit90.txt:6049 Quantity := -Quantity;
+- codeunit/Codeunit90.txt:6061 Quantity := -Quantity;
+- codeunit/Codeunit90.txt:6259 PurchInvLine.Quantity := TempPurchLine."Qty. to Invoice";
+- codeunit/Codeunit90.txt:6268 PurchCrMemoLine.Quantity := TempPurchLine."Qty. to Invoice";
+- codeunit/Codeunit5763.txt:544 WhseShptLine2.Status := WhseShptLine2.CalcStatusShptLine;
+- codeunit/Codeunit5763.txt:677 Quantity := WhseShptLine."Qty. to Ship";
+- codeunit/Codeunit414.txt:161 Status := Status::"Pending Prepayment";
+- codeunit/Codeunit414.txt:174 Status := Status::Released;
+- codeunit/Codeunit414.txt:212 Status := Status::Open;
+- codeunit/Codeunit414.txt:253 Status := Status::"Pending Prepayment";
+- codeunit/Codeunit415.txt:88 Status := Status::"Pending Prepayment";
+- Further observations appear in source-level reconstruction above.
+### Validation (451)
+- codeunit/Codeunit90.txt:74 ERROR('Line Discount tidak boleh minus');
+- codeunit/Codeunit90.txt:91 ERROR(Text063);
+- codeunit/Codeunit90.txt:106 Rec_PL.TESTFIELD("Location Code");
+- codeunit/Codeunit90.txt:109 Rec_PL.TESTFIELD(Owner);
+- codeunit/Codeunit90.txt:112 TESTFIELD(Status, Status::Released);
+- codeunit/Codeunit90.txt:140 ERROR('Status approval belum complete');
+- codeunit/Codeunit90.txt:150 TESTFIELD("Document Type");
+- codeunit/Codeunit90.txt:151 TESTFIELD("Buy-from Vendor No.");
+- codeunit/Codeunit90.txt:152 TESTFIELD("Pay-to Vendor No.");
+- codeunit/Codeunit90.txt:153 TESTFIELD("Posting Date");
+- codeunit/Codeunit90.txt:154 TESTFIELD("Document Date");
+- codeunit/Codeunit90.txt:178 ERROR(
+- codeunit/Codeunit90.txt:204 IF NOT CONFIRM(Text052,TRUE,"No.",PurchHeader2."No.") THEN
+- codeunit/Codeunit90.txt:205 ERROR('');
+- codeunit/Codeunit90.txt:209 IF NOT CONFIRM(Text053,TRUE,"No.",ICInboxPurchHdr."No.") THEN
+- codeunit/Codeunit90.txt:210 ERROR('');
+- codeunit/Codeunit90.txt:213 IF NOT CONFIRM(Text054,FALSE,PurchInvHdr."No.","No.") THEN
+- codeunit/Codeunit90.txt:214 ERROR('');
+- codeunit/Codeunit90.txt:220 IF NOT CONFIRM(Text055,TRUE,PurchHeader2."No.","No.") THEN
+- codeunit/Codeunit90.txt:221 ERROR('');
+- codeunit/Codeunit90.txt:225 IF NOT CONFIRM(Text056,TRUE,"No.",ICInboxPurchHdr."No.") THEN
+- codeunit/Codeunit90.txt:226 ERROR('');
+- codeunit/Codeunit90.txt:229 IF NOT CONFIRM(Text057,FALSE,PurchInvHdr."No.","No.") THEN
+- codeunit/Codeunit90.txt:230 ERROR('');
+- codeunit/Codeunit90.txt:266 TESTFIELD("Due Date");
+- Further observations appear in source-level reconstruction above.
+
 ## Cross-object and local dispatch edges
 - Codeunit 90:186 → Codeunit 90.CreatePrepmtLines (local)
 - Codeunit 90:263 → Codeunit 90.CopyAndCheckItemCharge (local)

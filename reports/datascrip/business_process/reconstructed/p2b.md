@@ -2267,6 +2267,112 @@ Source: page/Page50062.txt
 ### Page 50062 / CheckFilterAfterGetRecord
 Source: page/Page50062.txt
 
+## Semantic evidence summary (static observations, not execution order)
+### Conditional Branch (972)
+- codeunit/Codeunit50100.txt:20 IF (STRPOS(StrGetServerName,'dtsnavision5')=0)AND(SMTPMailSetup."SMTP Server"='Venus') THEN
+- codeunit/Codeunit50100.txt:162 IF RespCenterHasNoLocation[LVi_Counter] <> '' THEN
+- codeunit/Codeunit50100.txt:166 IF (PRespCenter = LRespCode) AND (LVariantCode = PVariant) THEN
+- codeunit/Codeunit50100.txt:175 IF PRangeLocationCode = '' THEN
+- codeunit/Codeunit50100.txt:178 ELSE
+- codeunit/Codeunit50100.txt:188 IF PRangeLocationCode<>'' THEN
+- codeunit/Codeunit50100.txt:190 ELSE  //END FDR 2 May 2011 {2}
+- codeunit/Codeunit50100.txt:202 IF PVariant THEN
+- codeunit/Codeunit50100.txt:207 IF PLocationCode = SELECTSTR(LVi_Counter,PVariantLocationCode) THEN
+- codeunit/Codeunit50100.txt:211 ELSE
+- codeunit/Codeunit50100.txt:212 IF LRespCenter.GET(PRespCenter) THEN
+- codeunit/Codeunit50100.txt:217 IF PLocationCode = SELECTSTR(LVi_Counter,LRespCenter."P2B Location Code") THEN
+- codeunit/Codeunit50100.txt:230 IF Ps_VarString[LVi_Counter] = Ps_VarSeparator THEN
+- codeunit/Codeunit50100.txt:254 IF PRespCenter='DIVISI IV' THEN EXIT('104');
+- codeunit/Codeunit50100.txt:255 IF PRespCenter='DIVISI IX' THEN EXIT('109-A|109-B'); // BNY 26.10.07
+- codeunit/Codeunit50100.txt:259 IF LRespCenter.FINDFIRST THEN
+- codeunit/Codeunit50100.txt:270 CASE "Posting To" OF
+- codeunit/Codeunit50100.txt:280 IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN
+- codeunit/Codeunit50100.txt:283 IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN
+- codeunit/Codeunit50100.txt:290 IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN
+- codeunit/Codeunit50100.txt:293 IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN
+- codeunit/Codeunit50100.txt:300 IF "Loan Type"="Loan Type"::Customer THEN
+- codeunit/Codeunit50100.txt:312 IF LRespCenter.GET(PRespCenter) THEN
+- codeunit/Codeunit50100.txt:313 IF LRespCenter."P2B Resp. Owner" THEN
+- codeunit/Codeunit50100.txt:319 IF PRespCenter = RespCenterOwner[LVi_Counter] THEN
+- Further observations appear in source-level reconstruction above.
+### Record Insert (3)
+- codeunit/Codeunit50100.txt:3813 LTrfHeader.INSERT(TRUE);
+- codeunit/Codeunit50100.txt:4264 LTrfHeader.INSERT(TRUE);
+- codeunit/Codeunit50100.txt:4392 LTrfHeader.INSERT(TRUE);
+### Record Update (132)
+- codeunit/Codeunit50100.txt:1345 LP2BLine.MODIFYALL(Status,Opt_Status);
+- codeunit/Codeunit50100.txt:3811 LTrfHeader.VALIDATE("P2B Document No.","No.");
+- codeunit/Codeunit50100.txt:3812 LTrfHeader.VALIDATE("Posting Date","Posting Date");
+- codeunit/Codeunit50100.txt:3815 LTrfHeader.VALIDATE("Transfer-from Code",LocationCode);
+- codeunit/Codeunit50100.txt:3817 LTrfHeader.VALIDATE("From Location Ownership","From Location Ownership");
+- codeunit/Codeunit50100.txt:3818 LTrfHeader.VALIDATE("Transfer-to Code",InvtSetup."P2B Location Code");
+- codeunit/Codeunit50100.txt:3819 LTrfHeader.VALIDATE("In-Transit Code",'TRANSIT');
+- codeunit/Codeunit50100.txt:3820 LTrfHeader.VALIDATE("Shortcut Dimension 1 Code","Department Code");
+- codeunit/Codeunit50100.txt:3821 LTrfHeader.VALIDATE("Shortcut Dimension 2 Code","Area Code");
+- codeunit/Codeunit50100.txt:3824 LTrfHeader.VALIDATE("Transfer-to Name", "Ship-to Name");
+- codeunit/Codeunit50100.txt:3825 LTrfHeader.VALIDATE("Transfer-to Name 2", "Ship-to Name 2");
+- codeunit/Codeunit50100.txt:3826 LTrfHeader.VALIDATE("Transfer-to Address", "Ship-to Address 1");
+- codeunit/Codeunit50100.txt:3827 LTrfHeader.VALIDATE("Transfer-to Address 2", "Ship-to Address 2");
+- codeunit/Codeunit50100.txt:3828 LTrfHeader.VALIDATE("Transfer-to Address 3", "Ship-to Address 3");
+- codeunit/Codeunit50100.txt:3829 LTrfHeader.VALIDATE("Transfer-to City", "Ship-to City");
+- codeunit/Codeunit50100.txt:3830 LTrfHeader.VALIDATE("Transfer-to Post Code", "Ship-to Post Code");
+- codeunit/Codeunit50100.txt:3834 LTrfHeader.VALIDATE("Tipe Franco","Tipe Franco");
+- codeunit/Codeunit50100.txt:3837 LTrfHeader.VALIDATE("Flag Interdivision", "Flag Interdivision");
+- codeunit/Codeunit50100.txt:3838 LTrfHeader.VALIDATE("No. PO Interdivision", "No. PO Interdivision");
+- codeunit/Codeunit50100.txt:3842 LTrfHeader.VALIDATE("Dept/Div Beban Ongkir","Dept/Div Beban Ongkir");
+- codeunit/Codeunit50100.txt:3845 LTrfHeader.VALIDATE("Transfer to Item Journal",TRUE);
+- codeunit/Codeunit50100.txt:3846 LTrfHeader.VALIDATE("Journal Template Name",Rec."Journal Template Name");
+- codeunit/Codeunit50100.txt:3847 LTrfHeader.VALIDATE("Journal Batch Name",Rec."Journal Batch Name");
+- codeunit/Codeunit50100.txt:3848 LTrfHeader.VALIDATE("Gen. Bus. Posting Group",Rec."Gen. Bus. Posting Group");
+- codeunit/Codeunit50100.txt:3861 LTrfLine.VALIDATE("Document No.",LTrfHeader."No.");
+- Further observations appear in source-level reconstruction above.
+### State Transition (18)
+- codeunit/Codeunit50100.txt:542 LP2BLog.Status := Status;
+- codeunit/Codeunit50100.txt:565 LP2BLog.Status := Status;
+- codeunit/Codeunit50100.txt:1044 Status := Status::Approve;
+- codeunit/Codeunit50051.txt:107 Rec_OLE.Quantity := -"Quantity (Base)";
+- codeunit/Codeunit50051.txt:126 Rec_OLE.Quantity := "Quantity (Base)";
+- page/Page50062.txt:104 Status := P2BHeader.Status::Approve;
+- codeunit/Codeunit50100.txt:542 LP2BLog.Status := Status;
+- codeunit/Codeunit50100.txt:565 LP2BLog.Status := Status;
+- codeunit/Codeunit50100.txt:1044 Status := Status::Approve;
+- codeunit/Codeunit50100.txt:2951 LP2BLog.Status := PStatus;
+- codeunit/Codeunit50100.txt:2986 LP2BLog.Status := PStatus;
+- codeunit/Codeunit50100.txt:3017 LP2BLog.Status := PStatus;
+- codeunit/Codeunit50100.txt:3024 LP2BLog.Quantity := PQuantity;
+- codeunit/Codeunit50100.txt:3356 Status := Status::Release;
+- codeunit/Codeunit50100.txt:3389 Status := Status::Cancel;
+- codeunit/Codeunit50100.txt:3745 Status := Status::Close;
+- codeunit/Codeunit50051.txt:107 Rec_OLE.Quantity := -"Quantity (Base)";
+- codeunit/Codeunit50051.txt:126 Rec_OLE.Quantity := "Quantity (Base)";
+### Validation (184)
+- codeunit/Codeunit50100.txt:21 ERROR('Server Mail ke Live..');
+- codeunit/Codeunit50100.txt:273 TESTFIELD("Journal Template Name");
+- codeunit/Codeunit50100.txt:274 TESTFIELD("Journal Batch Name");
+- codeunit/Codeunit50100.txt:275 TESTFIELD("Gen. Bus. Posting Group");
+- codeunit/Codeunit50100.txt:279 TESTFIELD("From Location");
+- codeunit/Codeunit50100.txt:281 TESTFIELD("From Location Ownership");
+- codeunit/Codeunit50100.txt:282 TESTFIELD("To Location");
+- codeunit/Codeunit50100.txt:284 TESTFIELD("To Location Ownership");
+- codeunit/Codeunit50100.txt:285 TESTFIELD("Transit Location");
+- codeunit/Codeunit50100.txt:289 TESTFIELD("From Location");
+- codeunit/Codeunit50100.txt:291 TESTFIELD("From Location Ownership");
+- codeunit/Codeunit50100.txt:292 TESTFIELD("To Location");
+- codeunit/Codeunit50100.txt:294 TESTFIELD("To Location Ownership");
+- codeunit/Codeunit50100.txt:295 TESTFIELD("Transit Location");
+- codeunit/Codeunit50100.txt:296 TESTFIELD("Loan Type");
+- codeunit/Codeunit50100.txt:297 TESTFIELD("Department Code");
+- codeunit/Codeunit50100.txt:298 TESTFIELD("Salesperson Code");
+- codeunit/Codeunit50100.txt:299 TESTFIELD("Loan Due Date");
+- codeunit/Codeunit50100.txt:301 TESTFIELD("Loan-to Customer No.")
+- codeunit/Codeunit50100.txt:763 ERROR('User ID P2B not defined for Global Level ' + GlobalLevel[LVi_Counter]);
+- codeunit/Codeunit50100.txt:766 ERROR('User ID P2B not defined for Responsibility Center ' + PRespCenter);
+- codeunit/Codeunit50100.txt:827 TESTFIELD(Status,Status::Open);
+- codeunit/Codeunit50100.txt:828 TESTFIELD("Document Type");
+- codeunit/Codeunit50100.txt:829 TESTFIELD("Warehouse Code");
+- codeunit/Codeunit50100.txt:830 TESTFIELD(Requester);
+- Further observations appear in source-level reconstruction above.
+
 ## Cross-object and local dispatch edges
 - Codeunit 50100:204 → Codeunit 50100.GetCountSeparator (local)
 - Codeunit 50100:214 → Codeunit 50100.GetCountSeparator (local)

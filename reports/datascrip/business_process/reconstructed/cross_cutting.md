@@ -4386,6 +4386,128 @@ Source: codeunit/Codeunit7301.txt
 ### Codeunit 7301 / GetWhseRegister
 Source: codeunit/Codeunit7301.txt
 
+## Semantic evidence summary (static observations, not execution order)
+### Conditional Branch (1818)
+- page/Page42.txt:29 IF (UserMgt.GetSalesFilter() <> '') THEN BEGIN
+- page/Page42.txt:32 IF tmpFlag THEN SETFILTER("Shortcut Dimension 2 Code", UserMgt.GetUserKpcZone);
+- page/Page42.txt:103 IF "Responsibility Center" <> 'KPC DAERAH' THEN
+- page/Page42.txt:113 IF SlsLine.FINDFIRST THEN
+- page/Page42.txt:153 IF Rec_RespCenter."Enable SO Sales Chrg Amt" THEN
+- page/Page42.txt:155 IF Status = Status::Open THEN
+- page/Page42.txt:161 ELSE
+- page/Page42.txt:162 IF Status = Status::Released THEN
+- page/Page42.txt:169 ELSE
+- page/Page42.txt:181 IF SlsLine.FINDFIRST THEN
+- page/Page42.txt:339 IF (IsDtm = TRUE) AND ("Shipment No. DTS Mall ID" = '') THEN
+- page/Page42.txt:353 IF ("VAT Bus. Posting Group" IN['NON PKP','PKP','WAPU','BUMN']) AND ("VAT Registration No." = '') THEN
+- page/Page42.txt:358 IF("Dept/Div Beban Ongkir" = '') THEN
+- page/Page42.txt:360 IF("Tipe Franco" = "Tipe Franco"::" ") THEN
+- page/Page42.txt:369 IF SalesLine.FINDFIRST THEN
+- page/Page42.txt:371 IF (SalesLine."Sales Charge Line Amount" <> 0) OR (SalesLine."Insentif Tambahan Line Amount" <> 0) THEN
+- page/Page42.txt:380 IF SalesLine.FINDFIRST THEN REPEAT
+- page/Page42.txt:383 IF (TotalAmountIncludingVAT = 0) THEN
+- page/Page42.txt:393 IF lRec_RespCenter.GET("Responsibility Center") THEN BEGIN
+- page/Page42.txt:394 IF (lRec_RespCenter."Warning Sales Charge") AND ("Sales Charge Amount" = 0) THEN
+- page/Page42.txt:396 IF "No Charge" = FALSE THEN
+- page/Page42.txt:403 IF "External Doc. Required" THEN
+- page/Page42.txt:404 IF "External Document No." = '' THEN
+- page/Page42.txt:409 IF "Promised Delivery Date" <= "Order Date" THEN
+- page/Page42.txt:412 IF "Tipe FP." = "Tipe FP."::" " THEN
+- Further observations appear in source-level reconstruction above.
+### Ledger Reference (1)
+- codeunit/Codeunit90.txt:2797 ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',TransRcptLine."Item Rcpt. Entry No.");
+### Record Delete (5)
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit90.txt:6292 DELETEALL(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+### Record Insert (3)
+- codeunit/Codeunit80.txt:756 ReturnRcptHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:709 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:3988 PurchCrMemoHeader.INSERT(TRUE);
+### Record Update (93)
+- page/Page42.txt:1070 VALIDATE("Shortcut Dimension 1 Code","Shortcut Dimension 1 Code");
+- codeunit/Codeunit80.txt:90 VALIDATE("Currency Code");
+- codeunit/Codeunit80.txt:94 VALIDATE("Document Date",PostingDate);
+- codeunit/Codeunit80.txt:543 GLEntry.VALIDATE(GLEntry.Amount,(GLEntry.Amount + beamaterai));
+- codeunit/Codeunit80.txt:544 GLEntry.VALIDATE(GLEntry."Debit Amount",(GLEntry."Debit Amount" + beamaterai));
+- codeunit/Codeunit90.txt:82 VALIDATE("Currency Code");
+- codeunit/Codeunit90.txt:86 VALIDATE("Document Date",PostingDate);
+- codeunit/Codeunit80.txt:3780 VALIDATE(Type,Type::"G/L Account");
+- codeunit/Codeunit80.txt:3782 VALIDATE("No.",CustPostingGr."Invoice Rounding Account");
+- codeunit/Codeunit80.txt:3783 VALIDATE(Quantity,1);
+- codeunit/Codeunit80.txt:3785 VALIDATE("Return Qty. to Receive",Quantity)
+- codeunit/Codeunit80.txt:3787 VALIDATE("Qty. to Ship",Quantity);
+- codeunit/Codeunit80.txt:3789 VALIDATE("Unit Price",InvoiceRoundingAmount)
+- codeunit/Codeunit80.txt:3791 VALIDATE(
+- codeunit/Codeunit80.txt:3797 VALIDATE("Amount Including VAT",InvoiceRoundingAmount);
+- codeunit/Codeunit80.txt:5431 VALIDATE("Qty. to Invoice","Qty. Shipped Not Invoiced");
+- codeunit/Codeunit80.txt:5481 TempPrepmtSalesLine.VALIDATE(
+- codeunit/Codeunit80.txt:5483 TempPrepmtSalesLine.VALIDATE("VAT Difference",VATDifference - "Prepmt VAT Diff. to Deduct");
+- codeunit/Codeunit80.txt:5495 TempPrepmtSalesLine.VALIDATE(Type,TempPrepmtSalesLine.Type::"G/L Account")
+- codeunit/Codeunit80.txt:5498 TempPrepmtSalesLine.VALIDATE("No.",GenPostingSetup."Sales Prepayments Account");
+- codeunit/Codeunit80.txt:5500 TempPrepmtSalesLine.VALIDATE(Quantity,-1);
+- codeunit/Codeunit80.txt:5504 TempPrepmtSalesLine.VALIDATE("Unit Price","Prepmt Amt to Deduct");
+- codeunit/Codeunit80.txt:5505 TempPrepmtSalesLine.VALIDATE("VAT Difference",-"Prepmt VAT Diff. to Deduct");
+- codeunit/Codeunit80.txt:5898 TempICGenJnlLine.VALIDATE("Posting Date",SalesHeader."Posting Date");
+- codeunit/Codeunit80.txt:5905 TempICGenJnlLine.VALIDATE("Account Type",TempICGenJnlLine."Account Type"::"IC Partner");
+- Further observations appear in source-level reconstruction above.
+### State Transition (31)
+- page/Page42.txt:508 Status := Status::"Pending Prepayment";
+- codeunit/Codeunit80.txt:483 ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;
+- codeunit/Codeunit90.txt:440 Status := PrevStatus;
+- codeunit/Codeunit90.txt:446 Status := Status::Released;
+- codeunit/Codeunit90.txt:478 ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;
+- codeunit/Codeunit90.txt:1113 DropShptPostBuffer.Quantity := PurchLine."Qty. to Receive";
+- codeunit/Codeunit90.txt:1182 PurchRcptLine.Quantity := TempPurchLine."Qty. to Receive";
+- codeunit/Codeunit80.txt:2775 ItemJnlLine.Quantity := -QtyToBeShipped;
+- codeunit/Codeunit80.txt:3215 ItemJnlLine.Quantity := QtyToBeShipped;
+- codeunit/Codeunit80.txt:3465 InvPostingBuffer[2].Quantity :=
+- codeunit/Codeunit80.txt:3926 SalesLine.Quantity := SalesLineQty;
+- codeunit/Codeunit80.txt:5213 SalesLine.Quantity := SalesLine.Quantity - QtyToAssign;
+- codeunit/Codeunit80.txt:5702 Quantity := SalesOrderLine.Quantity;
+- codeunit/Codeunit80.txt:6617 AsmHeader.Status := AsmHeader.Status::Open;
+- codeunit/Codeunit90.txt:2260 ItemJnlLine.Quantity := QtyToBeReceived;
+- codeunit/Codeunit90.txt:3041 ItemJnlLine.Quantity := QtyToBeShipped;
+- codeunit/Codeunit90.txt:3389 InvPostingBuffer[2].Quantity :=
+- codeunit/Codeunit90.txt:3830 PurchLine.Quantity := PurchLineQty;
+- codeunit/Codeunit90.txt:5124 PurchLine.Quantity := PurchLine.Quantity - QtyToAssign;
+- codeunit/Codeunit90.txt:5545 Quantity := PurchOrderLine.Quantity;
+- codeunit/Codeunit90.txt:5952 ReservationEntry2.Quantity := ReservationEntry2.Quantity * -1;
+- codeunit/Codeunit90.txt:6049 Quantity := -Quantity;
+- codeunit/Codeunit90.txt:6061 Quantity := -Quantity;
+- codeunit/Codeunit90.txt:6259 PurchInvLine.Quantity := TempPurchLine."Qty. to Invoice";
+- codeunit/Codeunit90.txt:6268 PurchCrMemoLine.Quantity := TempPurchLine."Qty. to Invoice";
+- Further observations appear in source-level reconstruction above.
+### Validation (388)
+- page/Page42.txt:341 ERROR(TextErr03);
+- page/Page42.txt:347 ERROR('Kolom KTP/Passport No. tidak boleh kosong.');
+- page/Page42.txt:354 ERROR('Kolom VAT Registration No. tidak boleh kosong.');
+- page/Page42.txt:359 ERROR('Maaf, Dept/Div Beban Ongkir masih kosong ');
+- page/Page42.txt:361 ERROR('Maaf, Silakan pilih Tipe Franco Tujuan atau Gudang ');
+- page/Page42.txt:372 ERROR(Text006);
+- page/Page42.txt:384 ERROR('Total Amount Incl. VAT tidak boleh 0');
+- page/Page42.txt:398 ERROR('Sales Charge Amount can not be blank.');
+- page/Page42.txt:405 ERROR('External Document No. harus diisi');
+- page/Page42.txt:410 ERROR('Promise Delivery Date harus lebih dari Order Date');
+- page/Page42.txt:413 ERROR('Tipe FP. harus diisi');
+- page/Page42.txt:416 ERROR('Salesperson Code harus diisi');
+- page/Page42.txt:419 ERROR('Payment Terms Code harus diisi');
+- page/Page42.txt:423 ERROR('Ship-to Post Code harus diisi');
+- page/Page42.txt:425 ERROR('Department Code harus diisi');
+- page/Page42.txt:440 ERROR('"Appl.-to Item Entry" untuk Item No. "%1" harus diisi...', SalesLine."No.")
+- page/Page42.txt:447 IF NOT CONFIRM(TextErr02) THEN
+- page/Page42.txt:452 ERROR('MK 35155 tidak bisa digunakan untuk Dept. Code 364');
+- page/Page42.txt:459 ERROR('"Tax Invoice No. Series" Harus blank..')
+- page/Page42.txt:464 ERROR('"Tax Invoice No. Series" Harus Diisi..');
+- page/Page42.txt:467 ERROR('"VAT Bus. Posting Group" Harus diisi');
+- page/Page42.txt:474 TESTFIELD("Tipe FP.");
+- page/Page42.txt:480 ERROR('Pilih Partial atau Non Partial');
+- page/Page42.txt:484 TESTFIELD("Tipe Franco");
+- page/Page42.txt:497 ERROR('Status Sales Person '+Vsalesperson.Code+', Blocked');
+- Further observations appear in source-level reconstruction above.
+
 ## Cross-object and local dispatch edges
 - Page 42:472 → Page 42.CheckZoneCode (local)
 - Page 42:776 → Page 42.CheckDeptMAS (local)

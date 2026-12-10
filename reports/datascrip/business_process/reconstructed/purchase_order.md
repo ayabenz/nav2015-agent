@@ -9280,6 +9280,157 @@ Source: codeunit/Codeunit23.txt
 - codeunit/Codeunit23.txt:789 [data_or_transaction] `SETRANGE("Source ID",ItemJnlLine."Order No.");`
 - codeunit/Codeunit23.txt:790 [branch] `IF ISEMPTY THEN`
 
+## Semantic evidence summary (static observations, not execution order)
+### Conditional Branch (4153)
+- codeunit/Codeunit90.txt:71 IF PurchLine.FINDFIRST THEN
+- codeunit/Codeunit90.txt:73 IF PurchLine."Line Discount %" < 0 THEN
+- codeunit/Codeunit90.txt:80 IF PostingDateExists AND (ReplacePostingDate OR ("Posting Date" = 0D)) THEN BEGIN
+- codeunit/Codeunit90.txt:85 IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN
+- codeunit/Codeunit90.txt:89 IF NOT ("Document Type" IN ["Document Type"::Invoice, "Document Type"::"Credit Memo"]) THEN
+- codeunit/Codeunit90.txt:90 IF ("No. Printed" = 0) OR ("On Hold" <> '') THEN
+- codeunit/Codeunit90.txt:104 IF Rec_PL.FINDSET THEN
+- codeunit/Codeunit90.txt:107 IF Rec_Loc.GET(Rec_PL."Location Code") THEN
+- codeunit/Codeunit90.txt:108 IF Rec_Loc.Ownership THEN
+- codeunit/Codeunit90.txt:116 IF PurchHeader."Document Type" = PurchHeader."Document Type"::Order THEN
+- codeunit/Codeunit90.txt:118 IF PurchHeader."Order Date" > 012616D THEN
+- codeunit/Codeunit90.txt:120 IF PurchHeader."Approval Now" <> 'COMPLETED APPROVAL' THEN
+- codeunit/Codeunit90.txt:123 IF (PurchHeader."Responsibility Center"='DIVISI III') AND (PurchHeader."Buy-from Vendor No."='101') THEN
+- codeunit/Codeunit90.txt:126 ELSE
+- codeunit/Codeunit90.txt:131 IF RespCenter.FINDFIRST THEN
+- codeunit/Codeunit90.txt:133 IF RespCenter."Approval PO" THEN
+- codeunit/Codeunit90.txt:137 IF VendorRec.FINDFIRST THEN
+- codeunit/Codeunit90.txt:139 IF NOT VendorRec."Not Include Approval PO" THEN
+- codeunit/Codeunit90.txt:155 IF GenJnlCheckLine.DateNotAllowed("Posting Date") THEN
+- codeunit/Codeunit90.txt:158 CASE "Document Type" OF
+- codeunit/Codeunit90.txt:177 IF NOT (Receive OR Invoice OR Ship) THEN
+- codeunit/Codeunit90.txt:185 IF Invoice THEN
+- codeunit/Codeunit90.txt:194 IF "Pay-to Vendor No." <> "Buy-from Vendor No." THEN BEGIN
+- codeunit/Codeunit90.txt:199 IF Invoice AND ("IC Direction" = "IC Direction"::Incoming) THEN BEGIN
+- codeunit/Codeunit90.txt:200 IF "Document Type" = "Document Type"::Order THEN BEGIN
+- Further observations appear in source-level reconstruction above.
+### Ledger Reference (63)
+- codeunit/Codeunit12.txt:396 IF "VAT Posting" = "VAT Posting"::"Automatic VAT Entry" THEN
+- codeunit/Codeunit22.txt:179 IF NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)  THEN //ari add 26 feb 16
+- codeunit/Codeunit22.txt:611 IF "Value Entry Type" = "Value Entry Type"::"Direct Cost" THEN
+- codeunit/Codeunit22.txt:642 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+- codeunit/Codeunit22.txt:1001 IF ("Value Entry Type" <> "Value Entry Type"::Rounding) AND (NOT Adjustment) THEN BEGIN
+- codeunit/Codeunit90.txt:2797 ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',TransRcptLine."Item Rcpt. Entry No.");
+- codeunit/Codeunit12.txt:396 IF "VAT Posting" = "VAT Posting"::"Automatic VAT Entry" THEN
+- codeunit/Codeunit12.txt:3728 IF VATEntry."Unrealized VAT Entry No." = 0 THEN BEGIN
+- codeunit/Codeunit12.txt:3874 IF VATEntry."Unrealized VAT Entry No." = 0 THEN BEGIN
+- codeunit/Codeunit12.txt:3982 IF UnapplyVATEntries OR (VATEntry."Unrealized VAT Entry No." <> 0) THEN BEGIN
+- codeunit/Codeunit12.txt:3984 IF VATEntry."Unrealized VAT Entry No." <> 0 THEN BEGIN
+- codeunit/Codeunit12.txt:4008 IF VATEntry2."Unrealized VAT Entry No." = 0 THEN
+- codeunit/Codeunit12.txt:4463 IF VATEntry."Unrealized VAT Entry No." = 0 THEN
+- codeunit/Codeunit22.txt:179 IF NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)  THEN //ari add 26 feb 16
+- codeunit/Codeunit22.txt:611 IF "Value Entry Type" = "Value Entry Type"::"Direct Cost" THEN
+- codeunit/Codeunit22.txt:642 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+- codeunit/Codeunit22.txt:1001 IF ("Value Entry Type" <> "Value Entry Type"::Rounding) AND (NOT Adjustment) THEN BEGIN
+- codeunit/Codeunit22.txt:1261 IF Application."Item Ledger Entry No." = Application."Inbound Item Entry No." THEN
+- codeunit/Codeunit22.txt:1264 IF Application."Item Ledger Entry No." = Application."Outbound Item Entry No." THEN
+- codeunit/Codeunit22.txt:1303 IF NOT ZeroApplication(Application."Item Ledger Entry No.") THEN
+- codeunit/Codeunit22.txt:1441 Application.SETRANGE("Item Ledger Entry No.",EntryNo);
+- codeunit/Codeunit22.txt:1512 IF ReservEntry2."Source Type" <> DATABASE::"Item Ledger Entry" THEN
+- codeunit/Codeunit22.txt:1670 OldValueEntry.SETRANGE("Item Ledger Entry No.",OldItemLedgEntry."Entry No.");
+- codeunit/Codeunit22.txt:1744 ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntry."Entry No.");
+- codeunit/Codeunit22.txt:2030 IF ValueEntryNo > ItemReg."To Value Entry No." THEN
+- Further observations appear in source-level reconstruction above.
+### Record Delete (5)
+- codeunit/Codeunit90.txt:6292 DELETEALL(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+### Record Insert (7)
+- codeunit/Codeunit90.txt:709 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:3988 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit80.txt:756 ReturnRcptHeader.INSERT(TRUE);
+- codeunit/Codeunit7313.txt:397 WhseActivHeader.INSERT(TRUE);
+- codeunit/Codeunit12.txt:2306 INSERT(TRUE);
+- codeunit/Codeunit12.txt:2321 INSERT(TRUE);
+- codeunit/Codeunit7313.txt:397 WhseActivHeader.INSERT(TRUE);
+### Record Update (190)
+- codeunit/Codeunit90.txt:82 VALIDATE("Currency Code");
+- codeunit/Codeunit90.txt:86 VALIDATE("Document Date",PostingDate);
+- codeunit/Codeunit5760.txt:167 PurchHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");
+- codeunit/Codeunit5760.txt:186 SalesHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");
+- codeunit/Codeunit5760.txt:203 TransHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");
+- codeunit/Codeunit5760.txt:238 PurchLine.VALIDATE("Qty. to Receive","Qty. to Receive")
+- codeunit/Codeunit5760.txt:242 PurchLine.VALIDATE("Return Qty. to Ship",-"Qty. to Receive");
+- codeunit/Codeunit5760.txt:252 PurchLine.VALIDATE("Qty. to Receive",0);
+- codeunit/Codeunit5760.txt:256 PurchLine.VALIDATE("Return Qty. to Ship",0);
+- codeunit/Codeunit5760.txt:273 SalesLine.VALIDATE("Qty. to Ship",-"Qty. to Receive");
+- codeunit/Codeunit5760.txt:277 SalesLine.VALIDATE("Return Qty. to Receive","Qty. to Receive");
+- codeunit/Codeunit5760.txt:287 SalesLine.VALIDATE("Qty. to Ship",0);
+- codeunit/Codeunit5760.txt:291 SalesLine.VALIDATE("Return Qty. to Receive",0);
+- codeunit/Codeunit5760.txt:307 TransLine.VALIDATE("Qty. to Receive","Qty. to Receive");
+- codeunit/Codeunit5760.txt:315 TransLine.VALIDATE("Qty. to Receive",0);
+- codeunit/Codeunit5760.txt:440 WhseRcptLine2.VALIDATE("Qty. Received","Qty. Received" + "Qty. to Receive");
+- codeunit/Codeunit5760.txt:441 WhseRcptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Receive");
+- codeunit/Codeunit5760.txt:826 PenerimaanBrgLine.VALIDATE(PenerimaanBrgLine."Qty. Applied", PenerimaanBrgLine."Qty. Applied" + PenerimaanBrgApply."Qty. to Apply");
+- codeunit/Codeunit5760.txt:827 PenerimaanBrgLine.VALIDATE(PenerimaanBrgLine."Qty. On Apply", PenerimaanBrgLine."Qty. On Apply" - PenerimaanBrgApply."Qty. to Apply");
+- codeunit/Codeunit22.txt:699 ProdOrderCapNeed.MODIFYALL("Allocated Time",0)
+- codeunit/Codeunit22.txt:1140 VALIDATE("Posting Date",PostingDate);
+- codeunit/Codeunit22.txt:1145 VALIDATE("Order Line No.",ProdOrderLine."Line No.");
+- codeunit/Codeunit22.txt:1146 VALIDATE("Item No.",ProdOrderComp."Item No.");
+- codeunit/Codeunit22.txt:1147 VALIDATE("Prod. Order Comp. Line No.",ProdOrderComp."Line No.");
+- codeunit/Codeunit22.txt:1148 VALIDATE("Unit of Measure Code",ProdOrderComp."Unit of Measure Code");
+- Further observations appear in source-level reconstruction above.
+### State Transition (102)
+- codeunit/Codeunit90.txt:440 Status := PrevStatus;
+- codeunit/Codeunit90.txt:446 Status := Status::Released;
+- codeunit/Codeunit90.txt:478 ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;
+- codeunit/Codeunit90.txt:1113 DropShptPostBuffer.Quantity := PurchLine."Qty. to Receive";
+- codeunit/Codeunit90.txt:1182 PurchRcptLine.Quantity := TempPurchLine."Qty. to Receive";
+- codeunit/Codeunit5760.txt:444 WhseRcptLine2.Status := WhseRcptLine2.GetLineStatus;
+- codeunit/Codeunit5760.txt:522 Quantity := WhseRcptLine."Qty. to Receive";
+- codeunit/Codeunit5760.txt:541 Status := Status::"Completely Put Away";
+- codeunit/Codeunit22.txt:246 Quantity := "Quantity (Base)";
+- codeunit/Codeunit22.txt:631 Quantity := QtyBase;
+- codeunit/Codeunit22.txt:781 CapLedgEntry.Quantity := Qty;
+- codeunit/Codeunit22.txt:1182 Quantity := "Quantity (Base)";
+- codeunit/Codeunit90.txt:2260 ItemJnlLine.Quantity := QtyToBeReceived;
+- codeunit/Codeunit90.txt:3041 ItemJnlLine.Quantity := QtyToBeShipped;
+- codeunit/Codeunit90.txt:3389 InvPostingBuffer[2].Quantity :=
+- codeunit/Codeunit90.txt:3830 PurchLine.Quantity := PurchLineQty;
+- codeunit/Codeunit90.txt:5124 PurchLine.Quantity := PurchLine.Quantity - QtyToAssign;
+- codeunit/Codeunit90.txt:5545 Quantity := PurchOrderLine.Quantity;
+- codeunit/Codeunit90.txt:5952 ReservationEntry2.Quantity := ReservationEntry2.Quantity * -1;
+- codeunit/Codeunit90.txt:6049 Quantity := -Quantity;
+- codeunit/Codeunit90.txt:6061 Quantity := -Quantity;
+- codeunit/Codeunit90.txt:6259 PurchInvLine.Quantity := TempPurchLine."Qty. to Invoice";
+- codeunit/Codeunit90.txt:6268 PurchCrMemoLine.Quantity := TempPurchLine."Qty. to Invoice";
+- codeunit/Codeunit5760.txt:444 WhseRcptLine2.Status := WhseRcptLine2.GetLineStatus;
+- codeunit/Codeunit5760.txt:522 Quantity := WhseRcptLine."Qty. to Receive";
+- Further observations appear in source-level reconstruction above.
+### Validation (662)
+- codeunit/Codeunit90.txt:74 ERROR('Line Discount tidak boleh minus');
+- codeunit/Codeunit90.txt:91 ERROR(Text063);
+- codeunit/Codeunit90.txt:106 Rec_PL.TESTFIELD("Location Code");
+- codeunit/Codeunit90.txt:109 Rec_PL.TESTFIELD(Owner);
+- codeunit/Codeunit90.txt:112 TESTFIELD(Status, Status::Released);
+- codeunit/Codeunit90.txt:140 ERROR('Status approval belum complete');
+- codeunit/Codeunit90.txt:150 TESTFIELD("Document Type");
+- codeunit/Codeunit90.txt:151 TESTFIELD("Buy-from Vendor No.");
+- codeunit/Codeunit90.txt:152 TESTFIELD("Pay-to Vendor No.");
+- codeunit/Codeunit90.txt:153 TESTFIELD("Posting Date");
+- codeunit/Codeunit90.txt:154 TESTFIELD("Document Date");
+- codeunit/Codeunit90.txt:178 ERROR(
+- codeunit/Codeunit90.txt:204 IF NOT CONFIRM(Text052,TRUE,"No.",PurchHeader2."No.") THEN
+- codeunit/Codeunit90.txt:205 ERROR('');
+- codeunit/Codeunit90.txt:209 IF NOT CONFIRM(Text053,TRUE,"No.",ICInboxPurchHdr."No.") THEN
+- codeunit/Codeunit90.txt:210 ERROR('');
+- codeunit/Codeunit90.txt:213 IF NOT CONFIRM(Text054,FALSE,PurchInvHdr."No.","No.") THEN
+- codeunit/Codeunit90.txt:214 ERROR('');
+- codeunit/Codeunit90.txt:220 IF NOT CONFIRM(Text055,TRUE,PurchHeader2."No.","No.") THEN
+- codeunit/Codeunit90.txt:221 ERROR('');
+- codeunit/Codeunit90.txt:225 IF NOT CONFIRM(Text056,TRUE,"No.",ICInboxPurchHdr."No.") THEN
+- codeunit/Codeunit90.txt:226 ERROR('');
+- codeunit/Codeunit90.txt:229 IF NOT CONFIRM(Text057,FALSE,PurchInvHdr."No.","No.") THEN
+- codeunit/Codeunit90.txt:230 ERROR('');
+- codeunit/Codeunit90.txt:266 TESTFIELD("Due Date");
+- Further observations appear in source-level reconstruction above.
+
 ## Cross-object and local dispatch edges
 - Codeunit 90:186 → Codeunit 90.CreatePrepmtLines (local)
 - Codeunit 90:263 → Codeunit 90.CopyAndCheckItemCharge (local)

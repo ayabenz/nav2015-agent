@@ -8590,6 +8590,134 @@ Source: codeunit/Codeunit23.txt
 - codeunit/Codeunit23.txt:789 [data_or_transaction] `SETRANGE("Source ID",ItemJnlLine."Order No.");`
 - codeunit/Codeunit23.txt:790 [branch] `IF ISEMPTY THEN`
 
+## Semantic evidence summary (static observations, not execution order)
+### Conditional Branch (3647)
+- codeunit/Codeunit7307.txt:84 IF NOT WhseActivLine.FIND('-') THEN
+- codeunit/Codeunit7307.txt:102 IF WhseActivLine.FIND('-') THEN BEGIN
+- codeunit/Codeunit7307.txt:108 IF Location."Bin Mandatory" THEN
+- codeunit/Codeunit7307.txt:116 IF WhseActivLine.FIND('-') THEN
+- codeunit/Codeunit7307.txt:118 IF Type <> Type::Movement THEN
+- codeunit/Codeunit7307.txt:120 IF WhseActivLine."Qty. Outstanding" = WhseActivLine."Qty. to Handle" THEN
+- codeunit/Codeunit7307.txt:122 ELSE BEGIN
+- codeunit/Codeunit7307.txt:126 IF WhseActivLine."Qty. Outstanding (Base)" > QtyBaseDiff THEN // round off error- qty same, not base qty
+- codeunit/Codeunit7307.txt:129 IF WhseActivLine."Qty. to Handle (Base)" > QtyBaseDiff THEN // round off error- qty same, not base qty
+- codeunit/Codeunit7307.txt:131 IF HideDialog THEN
+- codeunit/Codeunit7307.txt:149 IF OldWhseActivLine."Action Type" = OldWhseActivLine."Action Type"::Take THEN
+- codeunit/Codeunit7307.txt:155 IF Location."Bin Mandatory" THEN BEGIN
+- codeunit/Codeunit7307.txt:163 IF WhseActivLine.FIND('-') THEN
+- codeunit/Codeunit7307.txt:175 IF LineCount = 1 THEN
+- codeunit/Codeunit7307.txt:182 IF NOT WhseActivLine.FIND('-') THEN
+- codeunit/Codeunit7307.txt:184 ELSE BEGIN
+- codeunit/Codeunit7307.txt:188 IF NOT HideDialog THEN
+- codeunit/Codeunit7307.txt:191 IF NOT HideDialog THEN
+- codeunit/Codeunit7307.txt:211 IF "Action Type" = "Action Type"::Take THEN BEGIN
+- codeunit/Codeunit7307.txt:214 END ELSE BEGIN
+- codeunit/Codeunit7307.txt:221 IF Location."Directed Put-away and Pick" THEN BEGIN
+- codeunit/Codeunit7307.txt:230 END ELSE BEGIN
+- codeunit/Codeunit7307.txt:246 CASE "Activity Type" OF
+- codeunit/Codeunit7307.txt:274 IF "Serial No." <> '' THEN
+- codeunit/Codeunit7307.txt:298 IF isFromHH THEN
+- Further observations appear in source-level reconstruction above.
+### Ledger Reference (3)
+- codeunit/Codeunit90.txt:2797 ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',TransRcptLine."Item Rcpt. Entry No.");
+- codeunit/Codeunit23.txt:271 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+- codeunit/Codeunit23.txt:271 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+### Record Delete (7)
+- codeunit/Codeunit7307.txt:183 DELETE(TRUE)
+- codeunit/Codeunit7307.txt:183 DELETE(TRUE)
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit90.txt:6292 DELETEALL(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
+### Record Insert (5)
+- codeunit/Codeunit80.txt:756 ReturnRcptHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:709 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit7313.txt:397 WhseActivHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:3988 PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit7313.txt:397 WhseActivHeader.INSERT(TRUE);
+### Record Update (265)
+- codeunit/Codeunit7307.txt:125 WhseActivLine.VALIDATE("Qty. Outstanding",QtyDiff);
+- codeunit/Codeunit7307.txt:128 WhseActivLine.VALIDATE("Qty. to Handle",QtyDiff);
+- codeunit/Codeunit7307.txt:132 WhseActivLine.VALIDATE("Qty. to Handle",0);
+- codeunit/Codeunit7307.txt:133 WhseActivLine.VALIDATE(
+- codeunit/Codeunit7307.txt:374 RegisteredInvtMovementLine.VALIDATE(Quantity,WhseActivLine."Qty. to Handle");
+- codeunit/Codeunit7307.txt:458 WhseShptHeader.VALIDATE(
+- codeunit/Codeunit7307.txt:528 WhsePickRqst.MODIFYALL("Completely Picked",TRUE);
+- codeunit/Codeunit7307.txt:539 WhsePickRqst.MODIFYALL("Completely Picked",TRUE);
+- codeunit/Codeunit7307.txt:565 WhseShptLine.VALIDATE("Qty. to Ship",WhseShptLine."Qty. Picked" - WhseShptLine."Qty. Shipped");
+- codeunit/Codeunit7307.txt:608 WhseInternalPickLine.VALIDATE(
+- codeunit/Codeunit7307.txt:633 WhseInternalPutAwayLine.VALIDATE(
+- codeunit/Codeunit5763.txt:188 SalesHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:234 PurchHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:263 TransHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:304 ServiceHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");
+- codeunit/Codeunit5763.txt:361 SalesHeader.VALIDATE("Document Date",SalesHeader.SetDocDate(SalesHeader."Document Date",CustomPostingDate));
+- codeunit/Codeunit5763.txt:541 WhseShptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Ship");
+- codeunit/Codeunit5763.txt:926 SalesLine.VALIDATE("Qty. to Ship",SumOfQtyToShip);
+- codeunit/Codeunit5763.txt:931 SalesLine.VALIDATE(
+- codeunit/Codeunit5763.txt:938 SalesLine.VALIDATE("Return Qty. to Receive",-"Qty. to Ship");
+- codeunit/Codeunit5763.txt:940 SalesLine.VALIDATE(
+- codeunit/Codeunit5763.txt:955 AsmHeader.MODIFY(TRUE);
+- codeunit/Codeunit5763.txt:974 SalesLine.VALIDATE("Qty. to Ship",0)
+- codeunit/Codeunit5763.txt:976 SalesLine.VALIDATE("Return Qty. to Receive",0);
+- codeunit/Codeunit5763.txt:977 SalesLine.VALIDATE("Qty. to Invoice",0);
+- Further observations appear in source-level reconstruction above.
+### State Transition (110)
+- codeunit/Codeunit7307.txt:222 WhseJnlLine.Quantity := "Qty. to Handle";
+- codeunit/Codeunit7307.txt:231 WhseJnlLine.Quantity := "Qty. to Handle (Base)";
+- codeunit/Codeunit7307.txt:381 RegisteredWhseActivLine.Quantity := WhseActivLine."Qty. to Handle";
+- codeunit/Codeunit7307.txt:567 WhseShptLine.Status := WhseShptLine.CalcStatusShptLine;
+- codeunit/Codeunit7307.txt:587 PostedWhseRcptLine.Status := PostedWhseRcptLine.GetLineStatus;
+- codeunit/Codeunit7307.txt:610 WhseInternalPickLine.Status := WhseInternalPickLine.CalcStatusPickLine;
+- codeunit/Codeunit7307.txt:635 WhseInternalPutAwayLine.Status := WhseInternalPutAwayLine.CalcStatusPutAwayLine;
+- codeunit/Codeunit5763.txt:544 WhseShptLine2.Status := WhseShptLine2.CalcStatusShptLine;
+- codeunit/Codeunit5763.txt:677 Quantity := WhseShptLine."Qty. to Ship";
+- codeunit/Codeunit5760.txt:444 WhseRcptLine2.Status := WhseRcptLine2.GetLineStatus;
+- codeunit/Codeunit5760.txt:522 Quantity := WhseRcptLine."Qty. to Receive";
+- codeunit/Codeunit5760.txt:541 Status := Status::"Completely Put Away";
+- codeunit/Codeunit50051.txt:107 Rec_OLE.Quantity := -"Quantity (Base)";
+- codeunit/Codeunit50051.txt:126 Rec_OLE.Quantity := "Quantity (Base)";
+- codeunit/Codeunit7307.txt:222 WhseJnlLine.Quantity := "Qty. to Handle";
+- codeunit/Codeunit7307.txt:231 WhseJnlLine.Quantity := "Qty. to Handle (Base)";
+- codeunit/Codeunit7307.txt:381 RegisteredWhseActivLine.Quantity := WhseActivLine."Qty. to Handle";
+- codeunit/Codeunit7307.txt:567 WhseShptLine.Status := WhseShptLine.CalcStatusShptLine;
+- codeunit/Codeunit7307.txt:587 PostedWhseRcptLine.Status := PostedWhseRcptLine.GetLineStatus;
+- codeunit/Codeunit7307.txt:610 WhseInternalPickLine.Status := WhseInternalPickLine.CalcStatusPickLine;
+- codeunit/Codeunit7307.txt:635 WhseInternalPutAwayLine.Status := WhseInternalPutAwayLine.CalcStatusPutAwayLine;
+- codeunit/Codeunit7301.txt:100 WhseEntry.Quantity := "Qty. (Absolute)" * Sign;
+- codeunit/Codeunit7301.txt:104 WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;
+- codeunit/Codeunit7301.txt:228 WhseJnlLine2.Quantity := 0;
+- codeunit/Codeunit5763.txt:544 WhseShptLine2.Status := WhseShptLine2.CalcStatusShptLine;
+- Further observations appear in source-level reconstruction above.
+### Validation (583)
+- codeunit/Codeunit7307.txt:85 ERROR(Text003);
+- codeunit/Codeunit7307.txt:275 TESTFIELD("Qty. per Unit of Measure",1);
+- codeunit/Codeunit7307.txt:865 TempWhseActivLine.TESTFIELD("Serial No.");
+- codeunit/Codeunit7307.txt:866 TempWhseActivLine.TESTFIELD("Qty. (Base)",1);
+- codeunit/Codeunit7307.txt:869 TempWhseActivLine.TESTFIELD("Lot No.");
+- codeunit/Codeunit7307.txt:906 ERROR(Text004);
+- codeunit/Codeunit7307.txt:910 ERROR(Text005,TempWhseActivLine.FIELDCAPTION("Serial No."),TempWhseActivLine."Serial No.");
+- codeunit/Codeunit7307.txt:913 ERROR(Text005,TempWhseActivLine.FIELDCAPTION("Lot No."),TempWhseActivLine."Lot No.");
+- codeunit/Codeunit5763.txt:77 TESTFIELD("Unit of Measure Code");
+- codeunit/Codeunit5763.txt:79 TESTFIELD("Qty. (Base)","Qty. to Ship (Base)" + "Qty. Shipped (Base)");
+- codeunit/Codeunit5763.txt:88 TESTFIELD("Bin Code");
+- codeunit/Codeunit5763.txt:91 TESTFIELD(Ownership);
+- codeunit/Codeunit5763.txt:95 ERROR(FullATONotPostedErr,"No.","Line No.");
+- codeunit/Codeunit5763.txt:98 ERROR(Text001);
+- codeunit/Codeunit5763.txt:105 WhseShptHeader.TESTFIELD("Posting Date");
+- codeunit/Codeunit5763.txt:107 WhseShptHeader.TESTFIELD("Shipping No. Series");
+- codeunit/Codeunit5763.txt:504 ReportSelection.TESTFIELD("Report ID");
+- codeunit/Codeunit5763.txt:885 ERROR(Text006,
+- codeunit/Codeunit5760.txt:66 TESTFIELD("Unit of Measure Code");
+- codeunit/Codeunit5760.txt:70 ERROR(Text000,"Source Document","Source No.");
+- codeunit/Codeunit5760.txt:74 TESTFIELD(Owner);
+- codeunit/Codeunit5760.txt:78 ERROR(Text001);
+- codeunit/Codeunit5760.txt:86 WhseRcptHeader.TESTFIELD("Posting Date");
+- codeunit/Codeunit5760.txt:89 WhseRcptHeader.TESTFIELD("Receiving No. Series");
+- codeunit/Codeunit5760.txt:717 TESTFIELD("Qty. per Unit of Measure",1);
+- Further observations appear in source-level reconstruction above.
+
 ## Cross-object and local dispatch edges
 - Codeunit 7307:86 → Codeunit 7307.CheckWhseItemTrkgLine (local)
 - Codeunit 7307:89 → Codeunit 7307.LocationGet (local)

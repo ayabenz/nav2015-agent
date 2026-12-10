@@ -3317,6 +3317,141 @@ Source: codeunit/Codeunit7301.txt
 ### Codeunit 7301 / GetWhseRegister
 Source: codeunit/Codeunit7301.txt
 
+## Semantic evidence summary (static observations, not execution order)
+### Conditional Branch (1577)
+- codeunit/Codeunit12.txt:124 IF EmptyLine THEN BEGIN
+- codeunit/Codeunit12.txt:129 IF CheckLine THEN BEGIN
+- codeunit/Codeunit12.txt:130 IF OverrideDimErr THEN
+- codeunit/Codeunit12.txt:137 IF "Bill-to/Pay-to No." = '' THEN
+- codeunit/Codeunit12.txt:138 CASE TRUE OF
+- codeunit/Codeunit12.txt:144 IF "Document Date" = 0D THEN
+- codeunit/Codeunit12.txt:146 IF "Due Date" = 0D THEN
+- codeunit/Codeunit12.txt:153 IF NextEntryNo = 0 THEN
+- codeunit/Codeunit12.txt:155 ELSE
+- codeunit/Codeunit12.txt:158 IF "Account No." <> '' THEN BEGIN
+- codeunit/Codeunit12.txt:170 IF "Bal. Account No." <> '' THEN BEGIN
+- codeunit/Codeunit12.txt:183 CASE "Account Type" OF
+- codeunit/Codeunit12.txt:204 IF "Currency Code" = '' THEN BEGIN
+- codeunit/Codeunit12.txt:209 END ELSE BEGIN
+- codeunit/Codeunit12.txt:212 IF NOT "System-Created Entry" THEN BEGIN
+- codeunit/Codeunit12.txt:219 IF "Additional-Currency Posting" = "Additional-Currency Posting"::None THEN BEGIN
+- codeunit/Codeunit12.txt:220 IF Amount <> ROUND(Amount,Currency."Amount Rounding Precision") THEN
+- codeunit/Codeunit12.txt:224 IF "Amount (LCY)" <> ROUND("Amount (LCY)") THEN
+- codeunit/Codeunit12.txt:249 IF "Gen. Posting Type" <> 0 THEN BEGIN // None
+- codeunit/Codeunit12.txt:252 CASE "VAT Posting" OF
+- codeunit/Codeunit12.txt:256 CASE "VAT Calculation Type" OF
+- codeunit/Codeunit12.txt:258 IF "VAT Difference" <> 0 THEN BEGIN
+- codeunit/Codeunit12.txt:262 IF "Source Currency Code" = AddCurrencyCode THEN
+- codeunit/Codeunit12.txt:264 ELSE
+- codeunit/Codeunit12.txt:266 END ELSE BEGIN
+- Further observations appear in source-level reconstruction above.
+### Ledger Reference (60)
+- codeunit/Codeunit12.txt:396 IF "VAT Posting" = "VAT Posting"::"Automatic VAT Entry" THEN
+- codeunit/Codeunit22.txt:179 IF NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)  THEN //ari add 26 feb 16
+- codeunit/Codeunit22.txt:611 IF "Value Entry Type" = "Value Entry Type"::"Direct Cost" THEN
+- codeunit/Codeunit22.txt:642 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+- codeunit/Codeunit22.txt:1001 IF ("Value Entry Type" <> "Value Entry Type"::Rounding) AND (NOT Adjustment) THEN BEGIN
+- codeunit/Codeunit12.txt:396 IF "VAT Posting" = "VAT Posting"::"Automatic VAT Entry" THEN
+- codeunit/Codeunit12.txt:3728 IF VATEntry."Unrealized VAT Entry No." = 0 THEN BEGIN
+- codeunit/Codeunit12.txt:3874 IF VATEntry."Unrealized VAT Entry No." = 0 THEN BEGIN
+- codeunit/Codeunit12.txt:3982 IF UnapplyVATEntries OR (VATEntry."Unrealized VAT Entry No." <> 0) THEN BEGIN
+- codeunit/Codeunit12.txt:3984 IF VATEntry."Unrealized VAT Entry No." <> 0 THEN BEGIN
+- codeunit/Codeunit12.txt:4008 IF VATEntry2."Unrealized VAT Entry No." = 0 THEN
+- codeunit/Codeunit12.txt:4463 IF VATEntry."Unrealized VAT Entry No." = 0 THEN
+- codeunit/Codeunit22.txt:179 IF NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)  THEN //ari add 26 feb 16
+- codeunit/Codeunit22.txt:611 IF "Value Entry Type" = "Value Entry Type"::"Direct Cost" THEN
+- codeunit/Codeunit22.txt:642 IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+- codeunit/Codeunit22.txt:1001 IF ("Value Entry Type" <> "Value Entry Type"::Rounding) AND (NOT Adjustment) THEN BEGIN
+- codeunit/Codeunit22.txt:1261 IF Application."Item Ledger Entry No." = Application."Inbound Item Entry No." THEN
+- codeunit/Codeunit22.txt:1264 IF Application."Item Ledger Entry No." = Application."Outbound Item Entry No." THEN
+- codeunit/Codeunit22.txt:1303 IF NOT ZeroApplication(Application."Item Ledger Entry No.") THEN
+- codeunit/Codeunit22.txt:1441 Application.SETRANGE("Item Ledger Entry No.",EntryNo);
+- codeunit/Codeunit22.txt:1512 IF ReservEntry2."Source Type" <> DATABASE::"Item Ledger Entry" THEN
+- codeunit/Codeunit22.txt:1670 OldValueEntry.SETRANGE("Item Ledger Entry No.",OldItemLedgEntry."Entry No.");
+- codeunit/Codeunit22.txt:1744 ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntry."Entry No.");
+- codeunit/Codeunit22.txt:2030 IF ValueEntryNo > ItemReg."To Value Entry No." THEN
+- codeunit/Codeunit22.txt:2156 OldItemApplnEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);
+- Further observations appear in source-level reconstruction above.
+### Record Insert (2)
+- codeunit/Codeunit12.txt:2306 INSERT(TRUE);
+- codeunit/Codeunit12.txt:2321 INSERT(TRUE);
+### Record Update (21)
+- codeunit/Codeunit22.txt:699 ProdOrderCapNeed.MODIFYALL("Allocated Time",0)
+- codeunit/Codeunit22.txt:1140 VALIDATE("Posting Date",PostingDate);
+- codeunit/Codeunit22.txt:1145 VALIDATE("Order Line No.",ProdOrderLine."Line No.");
+- codeunit/Codeunit22.txt:1146 VALIDATE("Item No.",ProdOrderComp."Item No.");
+- codeunit/Codeunit22.txt:1147 VALIDATE("Prod. Order Comp. Line No.",ProdOrderComp."Line No.");
+- codeunit/Codeunit22.txt:1148 VALIDATE("Unit of Measure Code",ProdOrderComp."Unit of Measure Code");
+- codeunit/Codeunit22.txt:1150 VALIDATE(Quantity,QtyToPost);
+- codeunit/Codeunit22.txt:1151 VALIDATE("Unit Cost",ProdOrderComp."Unit Cost");
+- codeunit/Codeunit12.txt:3008 VendLedgEntry.MODIFY(TRUE);
+- codeunit/Codeunit22.txt:699 ProdOrderCapNeed.MODIFYALL("Allocated Time",0)
+- codeunit/Codeunit22.txt:1140 VALIDATE("Posting Date",PostingDate);
+- codeunit/Codeunit22.txt:1145 VALIDATE("Order Line No.",ProdOrderLine."Line No.");
+- codeunit/Codeunit22.txt:1146 VALIDATE("Item No.",ProdOrderComp."Item No.");
+- codeunit/Codeunit22.txt:1147 VALIDATE("Prod. Order Comp. Line No.",ProdOrderComp."Line No.");
+- codeunit/Codeunit22.txt:1148 VALIDATE("Unit of Measure Code",ProdOrderComp."Unit of Measure Code");
+- codeunit/Codeunit22.txt:1150 VALIDATE(Quantity,QtyToPost);
+- codeunit/Codeunit22.txt:1151 VALIDATE("Unit Cost",ProdOrderComp."Unit Cost");
+- codeunit/Codeunit22.txt:2215 MODIFYALL("Output Completely Invd. Date",PostingDate);
+- codeunit/Codeunit22.txt:2966 OldValueEntry.MODIFYALL("Valuation Date",ValueEntry."Valuation Date");
+- codeunit/Codeunit22.txt:3044 ToValueEntry2.MODIFYALL("Valuation Date",FromValuationDate);
+- codeunit/Codeunit22.txt:4396 ValueEntry.MODIFYALL("Valued By Average Cost",ValuedByAverage);
+### State Transition (28)
+- codeunit/Codeunit22.txt:246 Quantity := "Quantity (Base)";
+- codeunit/Codeunit22.txt:631 Quantity := QtyBase;
+- codeunit/Codeunit22.txt:781 CapLedgEntry.Quantity := Qty;
+- codeunit/Codeunit22.txt:1182 Quantity := "Quantity (Base)";
+- codeunit/Codeunit12.txt:4335 GLEntry.Quantity := 0;
+- codeunit/Codeunit22.txt:246 Quantity := "Quantity (Base)";
+- codeunit/Codeunit22.txt:631 Quantity := QtyBase;
+- codeunit/Codeunit22.txt:781 CapLedgEntry.Quantity := Qty;
+- codeunit/Codeunit22.txt:1182 Quantity := "Quantity (Base)";
+- codeunit/Codeunit22.txt:1767 NewItemLedgEntry.Quantity := -AppliedQty;
+- codeunit/Codeunit22.txt:1906 ItemLedgEntry.Quantity := -Quantity;
+- codeunit/Codeunit22.txt:1909 ItemLedgEntry.Quantity := Quantity;
+- codeunit/Codeunit22.txt:2084 PhysInvtLedgEntry.Quantity := Quantity;
+- codeunit/Codeunit22.txt:2160 ItemApplnEntry.Quantity := ItemApplnEntry.Quantity + Quantity;
+- codeunit/Codeunit22.txt:2176 ItemApplnEntry.Quantity := Quantity;
+- codeunit/Codeunit22.txt:3064 Quantity := Signed(NewQuantity);
+- codeunit/Codeunit22.txt:3805 NewItemLedgEntry.Quantity := -OldItemLedgEntry.Quantity;
+- codeunit/Codeunit22.txt:4741 Quantity := SignFactor * TempTrackingSpecification."Qty. to Handle";
+- codeunit/Codeunit22.txt:4885 Ownership.Quantity := -"Quantity (Base)";
+- codeunit/Codeunit22.txt:4887 Ownership.Quantity := "Quantity (Base)";
+- codeunit/Codeunit22.txt:4898 Ownership.Quantity := -"Quantity (Base)";
+- codeunit/Codeunit22.txt:4900 Ownership.Quantity := "Quantity (Base)";
+- codeunit/Codeunit7301.txt:100 WhseEntry.Quantity := "Qty. (Absolute)" * Sign;
+- codeunit/Codeunit7301.txt:104 WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;
+- codeunit/Codeunit7301.txt:228 WhseJnlLine2.Quantity := 0;
+- Further observations appear in source-level reconstruction above.
+### Validation (216)
+- codeunit/Codeunit12.txt:211 Currency.TESTFIELD("Amount Rounding Precision");
+- codeunit/Codeunit12.txt:251 TESTFIELD("VAT Calculation Type",VATPostingSetup."VAT Calculation Type");
+- codeunit/Codeunit12.txt:314 VATPostingSetup.TESTFIELD("Sales VAT Account");
+- codeunit/Codeunit12.txt:315 TESTFIELD("Account No.",VATPostingSetup."Sales VAT Account");
+- codeunit/Codeunit12.txt:319 VATPostingSetup.TESTFIELD("Purchase VAT Account");
+- codeunit/Codeunit12.txt:320 TESTFIELD("Account No.",VATPostingSetup."Purchase VAT Account");
+- codeunit/Codeunit12.txt:753 GLAcc.TESTFIELD("Direct Posting",TRUE);
+- codeunit/Codeunit12.txt:756 ERROR(
+- codeunit/Codeunit12.txt:796 Cust.TESTFIELD("Customer Posting Group");
+- codeunit/Codeunit12.txt:824 TESTFIELD("Currency Factor");
+- codeunit/Codeunit12.txt:876 Vend.TESTFIELD("Vendor Posting Group");
+- codeunit/Codeunit12.txt:904 TESTFIELD("Currency Factor");
+- codeunit/Codeunit12.txt:946 BankAcc.TESTFIELD(Blocked,FALSE);
+- codeunit/Codeunit12.txt:948 BankAcc.TESTFIELD("Currency Code",'')
+- codeunit/Codeunit12.txt:951 TESTFIELD("Currency Code",BankAcc."Currency Code");
+- codeunit/Codeunit12.txt:953 BankAcc.TESTFIELD("Bank Acc. Posting Group");
+- codeunit/Codeunit12.txt:983 ERROR(BankPaymentTypeMustNotBeFilledErr);
+- codeunit/Codeunit12.txt:987 TESTFIELD("Check Printed",TRUE);
+- codeunit/Codeunit12.txt:1007 ERROR(DocNoMustBeEnteredErr,"Bank Payment Type");
+- codeunit/Codeunit12.txt:1026 ERROR(CheckAlreadyExistsErr,"Document No.");
+- codeunit/Codeunit12.txt:1041 BankAccPostingGr.TESTFIELD("G/L Bank Account No.");
+- codeunit/Codeunit12.txt:1135 ICPartner.TESTFIELD("Receivables Account");
+- codeunit/Codeunit12.txt:1138 ICPartner.TESTFIELD("Payables Account");
+- codeunit/Codeunit22.txt:225 TESTFIELD("Order Type","Order Type"::Assembly);
+- codeunit/Codeunit22.txt:227 TESTFIELD("Order Type","Order Type"::Production);
+- Further observations appear in source-level reconstruction above.
+
 ## Cross-object and local dispatch edges
 - Codeunit 12:29 → Codeunit 12.RunWithCheck (local)
 - Codeunit 12:106 → Codeunit 12.Code (local)

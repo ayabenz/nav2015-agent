@@ -206,7 +206,7 @@ Evidence: docs/datascrip-mcp-stage3-resolver-integration.md; src/nav_ai/agent_co
 - [ ] M4.4 Rank by relevance, domain, evidence strength and intended action.
 - [x] M4.5 Return canonical identity, source location, evidence and explanation.
 - [x] M4.6 Expose discover_business_process through MCP.
-- [ ] M4.7 Discover unknown custom objects throughout actual Datascrip source.
+- [x] M4.7 Discover unknown custom objects throughout actual Datascrip source.
 - [ ] M4.8 Index C/AL procedure/trigger behavior (posting, validation, INSERT/MODIFY, document flow, event calls).
 - [x] M4.9 Discover cross-object semantic relationships from actual call/dependency edges.
 - [ ] M4.10 Expand business synonyms and Datascrip-specific terminology.
@@ -215,7 +215,7 @@ Evidence: docs/datascrip-mcp-stage3-resolver-integration.md; src/nav_ai/agent_co
 - [x] M4.13 Incremental discovery-index updates, isolated fingerprints and correct source/indexer invalidation.
 Acceptance: source-grounded business entrypoints without user IDs or unrelated candidate retracing.
 
-Stage 4 checklist: **6/13 verified** (M4.1, M4.5, M4.6, M4.9, M4.12, M4.13). Pending independent acceptance: M4.2, M4.3, M4.4, M4.7, M4.8, M4.10, M4.11. Source and graph smoke 48450603653 SUCCESS; focused discovery CI 48450672003 SUCCESS. New real custom-object/negative-query smoke 48451557862 pending at checkpoint.\n\n### Master stage 5 — Intelligent Recursive Tracing (6)
+Stage 4 checklist: **7/13 verified** (M4.1, M4.5, M4.6, M4.7, M4.9, M4.12, M4.13). Pending independent acceptance: M4.2, M4.3, M4.4, M4.8, M4.10, M4.11. Source and graph smoke 48450603653 SUCCESS; focused discovery CI 48450672003 SUCCESS; custom Codeunit 50000 and negative-query smoke 48451557862 SUCCESS.\n\n### Master stage 5 — Intelligent Recursive Tracing (6)
 - [ ] M5.1 Resolve canonical entry point and optional procedure before tracing.
 - [ ] M5.2 Trace source-backed procedure and cross-object edges.
 - [ ] M5.3 Attach object/file, line range, source SHA and relevant snippets.

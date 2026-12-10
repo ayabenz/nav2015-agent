@@ -93,3 +93,20 @@ def test_procedure_references_are_extracted_from_explicit_declarations(tmp_path)
     assert result["status"] == "success"
     assert result["results"][0]["procedure_references"] == ["CheckDeptMAS"]
     assert result["results"][0]["object_references"] == ["Codeunit 80"]
+
+
+def test_match_centered_excerpt_preserves_report_line_citation(tmp_path):
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root, _ = _fixture(tmp_path, "# Sales Order\n## Posting\n" + "unrelated detail\n" * 90 + "Codeunit 80 posts shipment.\n")
+    result = search_reconstruction_sections("Codeunit 80", results_dir=str(root), max_chars=1000)
+    section = result["results"][0]
+    assert "Codeunit 80" in section["excerpt"]
+    assert section["excerpt_line_start"] > section["line_start"]
+    assert section["citation_type"] == "reconstruction_report_line_not_source_line"
+
+
+def test_related_warehouse_posting_paths_are_not_silently_merged(tmp_path):
+    root, _ = _fixture(tmp_path)
+    result = search_reconstructions("posting order lewat WMS", str(root))
+    assert result["related_paths"] == ["sales_order", "warehouse"]
+    assert result["ambiguous"] is True

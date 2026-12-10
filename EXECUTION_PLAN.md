@@ -93,12 +93,12 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~8.5 Focused tests and unresolved-case register.~~
 
 ## Stage 9 — Cross-process verification and publication
-- [ ] 9.1 Cross-link process registry, source objects, procedure paths and ledger side effects; remove duplicate or contradictory explanations.
-- [ ] 9.2 Verify artifact/source fingerprint, commit SHA, freshness and completeness; reject stale/missing evidence.
-- [ ] 9.3 Test business-question-to-artifact mapping and terminology aliases as evidence checks; MCP code changes belong to separate workstream.
-- [ ] 9.4 Run focused tests first and relevant integration checks; no full pipeline unless changes warrant it.
-- [ ] 9.5 Publish canonical process catalog, source-backed gap report, coverage matrix and handoff to MCP workstream.
-- [ ] 9.6 Confirm all applicable acceptance criteria, record final commit and workflow IDs.
+- [x] ~~9.1 Cross-link process registry, source objects, procedure paths and ledger side effects; remove duplicate or contradictory explanations.~~
+- [x] ~~9.2 Verify artifact/source fingerprint, commit SHA, freshness and completeness; reject stale/missing evidence.~~
+- [x] ~~9.3 Test business-question-to-artifact mapping and terminology aliases as evidence checks; MCP code changes belong to separate workstream.~~
+- [x] ~~9.4 Run focused tests first and relevant integration checks; no full pipeline unless changes warrant it.~~
+- [x] ~~9.5 Publish canonical process catalog, source-backed gap report, coverage matrix and handoff to MCP workstream.~~
+- [x] ~~9.6 Confirm all applicable acceptance criteria, record final commit and workflow IDs.~~
 
 ## Priority and dependency rules
 - Execute Stage 0 first, then P0 stages 1–5, P1 stages 6–7, P2 stage 8, final validation Stage 9.

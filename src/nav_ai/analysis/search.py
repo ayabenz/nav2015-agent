@@ -119,10 +119,11 @@ def update_index_incremental(inputs, db_path):
             (typ, oid): digest for typ, oid, digest in db.execute(
                 "SELECT object_type,object_id,source_digest FROM discovery_source_state")}
         # Existing indexes without digest metadata are refreshed once.
+        existing = set(db.execute("SELECT DISTINCT object_type,object_id FROM symbols").fetchall())
         changed = 0
         removed = 0
         with db:
-            for key in sorted(set(previous) - set(incoming)):
+            for key in sorted((set(previous) | existing) - set(incoming)):
                 db.execute("DELETE FROM symbols WHERE object_type=? AND object_id=?", key)
                 db.execute("DELETE FROM discovery_source_state WHERE object_type=? AND object_id=?", key)
                 removed += 1
@@ -184,6 +185,7 @@ def main(argv=None):
     ix = sub.add_parser("index", help="build the symbol index")
     ix.add_argument("--company", required=True, help="Company name (uses data/input/{company})")
     ix.add_argument("inputs", nargs="*", help="Input file(s) or folder(s) (overrides company)")
+    ix.add_argument("--incremental", action="store_true", help="Update only changed NAV objects; preserve unchanged rows")
     fd = sub.add_parser("find", help="search the index")
     fd.add_argument("--company", required=True, help="Company name (uses data/search/{company}/search.db)")
     fd.add_argument("terms", nargs="*")
@@ -205,8 +207,12 @@ def main(argv=None):
         else:
             print("Error: provide input path(s) or --company", file=sys.stderr)
             return 2
-        objects, counts, skipped = build_index(input_paths, db_path)
-        print(f"indexed {objects} object(s): {counts}  skipped {len(skipped)}  -> {db_path}")
+        if a.incremental:
+            changed, removed, skipped = update_index_incremental(input_paths, db_path)
+            print(f"incremental index: changed {changed}, removed {removed}, skipped {len(skipped)} -> {db_path}")
+        else:
+            objects, counts, skipped = build_index(input_paths, db_path)
+            print(f"indexed {objects} object(s): {counts}  skipped {len(skipped)}  -> {db_path}")
         for s in skipped[:5]: print("  skipped:", s)
         return 0
 

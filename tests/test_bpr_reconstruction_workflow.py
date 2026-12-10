@@ -1616,6 +1616,30 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(member=member,line=n):
                         self.assertIn(fragment.lower(),lines[n-1].lower())
 
+
+    def test_stage3_reservation_persistence_and_wms_context(self):
+        """Extract mutation and posting contexts from original source."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            targets = {
+                "codeunit/Codeunit99000830.txt": ("insert", "delete", "modify", "record 337"),
+                "codeunit/Codeunit99000845.txt": ("insert", "delete", "modify", "record 337"),
+                "codeunit/Codeunit22.txt": ("applyitemledgentry", "itemapplnentry.insert", "reservation", "updateitemtracking", "ownership.insert"),
+                "codeunit/Codeunit50051.txt": ("procedure ", "commit;", "error(", ".run", "ownership", "p2b"),
+            }
+            for member, terms in targets.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                proc = "object scope"
+                hits = []
+                for n, line in enumerate(lines, 1):
+                    if "PROCEDURE " in line:
+                        proc = line.strip()
+                    if any(t in line.lower() for t in terms):
+                        hits.append((n, proc, line.strip()))
+                self.assertTrue(hits, member)
+                for hit in hits:
+                    print("STAGE3_MUTATION_CONTEXT", member, repr(hit))
+
     def test_stage3_reservation_tracking_ownership_source_inventory(self):
         """Inventory reservation, tracking, application and ownership reconciliation."""
         root=Path(__file__).resolve().parents[1]

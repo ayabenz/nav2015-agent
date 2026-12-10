@@ -495,3 +495,5 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Stage3.4/3.5 run 48565620669 succeeded; run 48567946218 executed 72 tests, three failures due to procedure names asserted against assignment lines 787/792/797. Fixed actual assignment anchors and expanded WMS callsite extraction in 1e6c5df490ef6c5d7e7d9cda64e979547a1647d3. Acceptance pending CI.
 
 Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchors. Stage3.5 remains open; static source evidence only.
+
+- Stage3.5 accepted CI 48569755041 (73/73, 8.721s), commit 9f71c77. Stage3 complete 5/5; next Stage4. No fingerprint change or retracing. Static evidence only.

@@ -139,7 +139,7 @@ Scope: read-only, source-backed validation of real NAV 2015 Datascrip business a
 Acceptance: VERIFIED 8/8. Focused 48419815539 SUCCESS; full 48419815592 SUCCESS (612 passed, 4 skipped); recursive 48339945063 SUCCESS; authenticated production 48421129705 attempt 2 SUCCESS (22 tools, 23 checks, 0 failed, source evidence for Codeunit 12). No analyzer fingerprint changes, no candidate retracing.
 
 
-## Stage 7 — Intelligent Business Process Analysis Engine (active)
+## Stage 7 — Intelligent Business Process Analysis Engine (VERIFIED 8/8)
 Goal: analyze bounded, source-backed NAV process paths and indexed table operations without pretending static CALL references represent runtime execution.
 
 | Gate | Acceptance criterion |
@@ -155,10 +155,23 @@ Goal: analyze bounded, source-backed NAV process paths and indexed table operati
 
 Do not change analyzer fingerprints, candidate registry, or run candidate tracing for this workstream.
 
+### Stage 7 acceptance checklist — verified 2026-12-10
+- [x] 7.1 Static evidence contract, bounds and runtime_executed=false (48423888941).
+- [x] 7.2 Deterministic CALL traversal (48423888941).
+- [x] 7.3 Table usage and source provenance (48423888941).
+- [x] 7.4 Cycle/ambiguity/incomplete-index handling (48423888941).
+- [x] 7.5 MCP stdio/HTTP tool registration and contract tests (48470493405, 113 focused passed).
+- [x] 7.6 Real Datascrip Sales-Post and Whse.-Post Shipment static analysis with source evidence (authenticated production 48471788537, 3/3 Stage7 checks).
+- [x] 7.7 Full regression and production smoke (NAV Agent Tests 48471788530: 737 passed, 2 skipped; authenticated 48471788537: critical 4/4, all tools 24/24, Stage7 3/3, Stage9 12/12).
+- [x] 7.8 Fingerprint/candidate integrity and execution checkpoint: NAV Agent Tests explicitly skipped downstream analysis because NAV analysis inputs were unchanged; 785 candidate baseline preserved; no candidate retracing.
+
+Evidence is static source/index analysis, not actual NAV runtime transaction execution.
+
+
 
 ## Consolidated Master Acceptance Plan — DATASCRIP MCP Resolver (69 tasks, 11 stages)
 
-Source: user-provided `EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt` v1.0 (2026-12-10). This is an **additive acceptance overlay**, not a renumbering or invalidation of previously verified workstreams. Original Stage 7 Intelligent Business Process Analysis Engine remains active (4/8 verified). All 69 master tasks are initially `needs_evidence_review` or `gap_pending` until independently mapped to code, tests and production evidence. Do not interpret prior stage numbers as matching this document.
+Source: user-provided `EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt` v1.0 (2026-12-10). This is an **additive acceptance overlay**, not a renumbering or invalidation of previously verified workstreams. Original Stage 7 Intelligent Business Process Analysis Engine is independently VERIFIED (8/8) with production evidence. All 69 master tasks are initially `needs_evidence_review` or `gap_pending` until independently mapped to code, tests and production evidence. Do not interpret prior stage numbers as matching this document.
 
 ### Master stage 1 — Contract, source and baseline audit (5/5 VERIFIED)
 - [x] M1.1 Inventory every MCP target/object/procedure/business query tool, schemas and entry points.

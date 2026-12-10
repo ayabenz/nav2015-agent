@@ -354,3 +354,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Focused CI run 48548173116 succeeded, 30/30 tests in 0.709s, job 149157767739.
 - Added source-cited release decision table to sales_order_stage1_evidence.md, commit febcc3d: Page42 approval request/cancel, Codeunit414 header/dimension/line validation, approval-entry gates, Pending Prepayment COMMIT+ERROR, persisted Released/Open state transitions.
 - Remaining blocker: Page42 release/reopen action -> Codeunit414 manual routine typed callsite, ApprovalMgt internals. Keep 1.1 unchecked until edge verified.
+
+## 2026-12-10 — Stage 1.1 completed (source-static)
+- Original ZIP CI run 48549880920 exposed typed Page42 ReleaseSalesDoc Codeunit414 declarations at 331/523 and direct PerformManualRelease/PerformManualReopen calls at 512/525.
+- Added durable typed call-chain regression; run 48549971253 SUCCESS, 32/32 tests in 1.290s, job 149164043680.
+- Updated evidence 7b92d18 and checked off root plan Stage1.1 b0b99a8; stage now 1/6, project 6/51 (11.8%).
+- Approval-management internal transitions remain explicit cross-cutting Stage8.1 gap, not a runtime-success claim. Next 1.2 direct posting.

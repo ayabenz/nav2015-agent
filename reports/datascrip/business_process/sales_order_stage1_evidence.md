@@ -144,3 +144,17 @@ Evidence below is taken from the existing generated `reconstructed/sales_order.m
 - `codeunit/Codeunit414.txt:354-375`: Assemble-to-Order release/reopen companion routines; `ReleaseATOs` dispatches `Release Assembly Document` for matching Sales Lines.
 
 **Acceptance impact:** This resolves important source locations for 1.1 but does not close 1.1 until Page 42 release/reopen actions, Codeunit 414 OnRun/typed callsites, downstream status writes and complete authorization branches are verified. No other Stage 1 subtask is marked complete by this addition.
+
+## Release Sales Document — downstream state writes and Datascrip dimension gates
+
+The generated source register identifies the target of Codeunit 414 `CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesHeader)` (414:265/283/295) as Codeunit 414 `OnRun`. This is a **symbolic named-object resolution**; the original source header and callsite remain the authority for target binding.
+
+- `codeunit/Codeunit414.txt:80-86`: release validates Sell-to Customer No., Payment Terms Code, Salesperson Code, Responsibility Center and Location Code.
+- `codeunit/Codeunit414.txt:100-126`: for nonzero-quantity Item/Resource order lines, checks Dimension Set Entry for `DEPARTMENT`, `AREA`, `PRODUCTGROUP`, `SLSPERSON`; the first two error branches additionally test populated shortcut dimension codes. Do not describe all four as unconditional in the same way.
+- `codeunit/Codeunit414.txt:129-145`: requires a nonzero-quantity nonblank Sales Line; when Location Mandatory, requires Location Code on non-service Item lines.
+- `codeunit/Codeunit414.txt:150-157`: optional invoice-discount calculation and Posting Date validation.
+- `codeunit/Codeunit414.txt:160-162`: `TestPrepayment` on an Order can set `Pending Prepayment` and persist via `MODIFY(TRUE)`.
+- `codeunit/Codeunit414.txt:168-184`: normal release path sets `Status := Status::Released` at 174 and persists with `MODIFY(TRUE)` at 184. This is a concrete downstream status-write witness, unlike merely locating the dispatch.
+- `codeunit/Codeunit414.txt:210-221`: `Reopen` sets `Status::Open` and persists with `MODIFY(TRUE)`.
+
+**Still unresolved for 1.1:** Page 42 action-to-414 routing, full branch predicates including comment-block context and complete approval/reopen authorization. Source-only analysis cannot prove a NAV runtime transition. The remaining 1.2–1.6 acceptance items are not affected by these findings.

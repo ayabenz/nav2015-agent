@@ -78,10 +78,10 @@ def search_reconstruction_sections(
         if any(ref.casefold() in query.casefold() for ref in section["procedure_references"]):
             score += 6
         if score:
-            sections.append((score, section["line_start"], section["line_end"], heading, body, section["object_references"], section["procedure_references"]))
+            sections.append((score, section["line_start"], section["line_end"], heading, body, section["object_references"], section["procedure_references"], section["source_object_paths"], section["candidate_paths"]))
     sections.sort(key=lambda item: (-item[0], item[1]))
     results = []
-    for score, start, end, heading, body, references, procedures in sections[:limit]:
+    for score, start, end, heading, body, references, procedures, source_paths, candidate_paths in sections[:limit]:
         # Preserve exact report line positions for a bounded, match-centered excerpt.
         lines = body.splitlines(keepends=True)
         match_line = next((i for i, line in enumerate(lines)
@@ -105,6 +105,9 @@ def search_reconstruction_sections(
                                      or len(snippet) < len(lines[snippet_end]),
                         "object_references": references,
                         "procedure_references": procedures,
+                        "source_object_paths": source_paths,
+                        "candidate_paths": candidate_paths,
+                        "source_line_verified": False,
                         "citation_type": "reconstruction_report_line_not_source_line"})
     return {"status": "success", "artifact_id": artifact_id,
             "artifact_sha256": indexed["artifact_sha256"],

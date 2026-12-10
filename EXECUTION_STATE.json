@@ -826,7 +826,7 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 64,
+    "verified_tasks": 65,
     "percent": 89,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
@@ -1516,9 +1516,11 @@
       {
         "id": "M10.3",
         "title": "Finalize alias provenance, MCP examples and troubleshooting.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Updated docs/MCP_SERVER.md commit 70c35c9 with active 22 tools, protected Railway authentication, Sales-Post source-backed alias provenance, general journal terminology ambiguity, warehouse receipt vs shipment ambiguity, source citation and non-runtime limitations, typed resolver errors, 502 rollout troubleshooting and real recursive checkpoint reuse example."
+        ]
       },
       {
         "id": "M10.4",
@@ -1782,7 +1784,7 @@
   },
   "stage10_audit": {
     "status": "in_progress",
-    "verified": 1,
+    "verified": 2,
     "total": 5,
     "candidate_baseline": 785,
     "remaining": 0,
@@ -1790,9 +1792,9 @@
     "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
     "pending": [
       "M10.1",
-      "M10.3",
       "M10.4",
       "M10.5"
-    ]
+    ],
+    "documentation_commit": "70c35c9630b3fc38f85926e8f19525b27c3e166c"
   }
 }

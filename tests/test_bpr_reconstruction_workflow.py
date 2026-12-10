@@ -67,6 +67,10 @@ END;
         report="\n".join(markdown(evidence))
         self.assertIn("Procedure-local source order",report)
         self.assertLess(report.index("TESTFIELD"),report.index("COMMIT"))
+        order_edges=[e for e in evidence["edges"] if e["resolution"]=="source_order_only"]
+        self.assertTrue(order_edges)
+        self.assertTrue(all(e["to"].startswith("Codeunit 80:") or e["to"].startswith("Codeunit 90:") for e in order_edges))
+        self.assertIn("not CFG or runtime reachability",report)
 
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")

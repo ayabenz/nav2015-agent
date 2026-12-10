@@ -135,12 +135,14 @@
     },
     {
       "id": 6,
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 4,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99."
+      ]
     },
     {
       "id": 7,
@@ -195,11 +197,11 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.1 source, semantic candidate, artifact and retrieval-index identity separation",
+    "active_subtask": "6.1 focused CI verification; then 6.2 per-claim source line proof",
     "last_verified_commit_sha": "8bda432918862da9f580060c5bc374af08bf6ff4",
     "last_workflow_run_id": 48630802177
   },
-  "next_action": "Stage 6: verify source-line references and typed writes against original C/AL, selective invalidation and cold/warm equivalence. Production Claude still unverified.",
+  "next_action": "Check focused MCP CI at 27bab99, fix failures; only then close 6.1. Continue source-line verification 6.2.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

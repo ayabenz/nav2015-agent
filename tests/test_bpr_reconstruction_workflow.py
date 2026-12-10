@@ -1379,6 +1379,32 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 with self.subTest(source=member):
                     self.assertIn(member, archive.namelist())
 
+    def test_warehouse_stage3_setup_bin_and_activity_source_inventory(self):
+        """Locate location/bin setup and WMS receipt, shipment and pick handoffs."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("table/Table14.txt", "table/Table27.txt",
+                           "table/Table7354.txt", "table/Table7355.txt",
+                           "table/Table5766.txt", "table/Table5767.txt",
+                           "table/Table7321.txt", "codeunit/Codeunit5760.txt",
+                           "codeunit/Codeunit5763.txt", "codeunit/Codeunit7307.txt",
+                           "codeunit/Codeunit7313.txt", "codeunit/Codeunit50051.txt"):
+                if member not in archive.namelist():
+                    print("WAREHOUSE_STAGE3_MISSING", member)
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in
+                               ("bin mandatory", "directed put-away", "require pick",
+                                "require put-away", "require receive", "require shipment",
+                                "bin code", "zone code", "qty. to handle",
+                                "qty. picked", "qty. put away", "register",
+                                "whsepost", "whse.-post", "whseactiv", "whse.jnl",
+                                "location code", "location.get", "postedwhse",
+                                "put-away", "pick", "commit;"))]
+                print("WAREHOUSE_STAGE3", member, lines[0], repr(hits[:55]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

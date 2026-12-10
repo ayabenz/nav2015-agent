@@ -1622,6 +1622,26 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage5_p2b_ownership_source_reconstruction(self):
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            required = ("page/Page50062.txt","codeunit/Codeunit50100.txt","codeunit/Codeunit50051.txt","table/Table50014.txt","table/Table50035.txt","table/Table50037.txt","table/Table50055.txt","table/Table50056.txt")
+            for member in required:
+                self.assertIn(member,archive.namelist())
+            for member in archive.namelist():
+                if not member.endswith(".txt"):
+                    continue
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                if not lines:
+                    continue
+                if member not in required and not any(t in lines[0].lower() for t in ("p2b","ownership transfer","loan")):
+                    continue
+                print("P2B_OBJECT",member,lines[0])
+                for n,line in enumerate(lines,1):
+                    if any(t in line.lower() for t in ("procedure ","optionstring","captionml","status","approve","reject","skip","cancel","release","comment","requester","permission","userid","user id","posting","post","commit;","error(",".insert"," .modify",".delete","loan","transfer","p2b")):
+                        print("P2B_SOURCE",member,n,line.strip())
+
     def test_stage4_return_posting_contract_and_context(self):
         root = Path(__file__).resolve().parents[1]
         anchors = {

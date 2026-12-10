@@ -45,8 +45,14 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
             r"\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*(?:No\.?\s*)?#?\s*\d{1,6}\b",
             body, flags=re.IGNORECASE,
         )), key=str.casefold)
+        # Procedure names are indexed only when explicitly labeled in the report.
+        procedures = sorted(set(re.findall(
+            r"\\b(?:PROCEDURE|Procedure|procedure)\\s+([A-Za-z_][A-Za-z_0-9]*)\\s*\\(",
+            body,
+        )), key=str.casefold)
         sections.append({"heading": heading, "line_start": start + 1, "line_end": end,
-                         "body": body, "object_references": references})
+                         "body": body, "object_references": references,
+                         "procedure_references": procedures})
     _CACHE[key] = ({"digest": digest}, *sections)
     _CACHE.move_to_end(key)
     while len(_CACHE) > _MAX_CACHED_ARTIFACTS:

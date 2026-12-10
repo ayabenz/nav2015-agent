@@ -309,3 +309,15 @@ Focused original-source CI [48552036476](https://github.com/ayabenz/nav2015-agen
 6. `Codeunit5763:385` invokes SalesPost with the source Sales Header; `5763:857-886` checks tracking and picked quantities, including `"Qty. Registered (Base)"`.
 
 **Stage 1.3 accepted as source-static:** the registered pick → Warehouse Shipment Line compound key, handled/picked/shipped quantity lineage, posted shipment source lineage and SalesPost handoff are all evidenced. This is not proof of runtime warehouse configuration or end-to-end transaction success.
+
+## Stage 1.4 — Tracking, reservation, ledgers, and numbering: cross-object static lineage
+
+**Warehouse tracking gate:** `Codeunit5763:857-886` checks warehouse serial/lot requirements, filters `ReservationEntry` by source ID/ref/type/subtype (`:864-867`), filters Warehouse Item Tracking Lines by warehouse shipment No./Line No. (`:878-879`), and accumulates `"Qty. Registered (Base)"` (`:882`). This is a *guard*, not a reservation creation claim.
+
+**Item posting:** `Codeunit22 RunWithCheck` (`22:137-141`) leads to item journal processing (`22:163-205`), `InsertItemLedgEntry` (`22:1920-1941`) and `InsertValueEntry` (`22:2521-2587`). Original ZIP persistent receiver writes include `ItemLedgEntry.INSERT` (`22:1982`) and `ValueEntry.INSERT` (`22:906/2608`). Item tracking identifiers are handled in `InsertItemLedgEntry`; do not infer serial/lot existence for all sales lines.
+
+**General/customer ledger:** `Codeunit12 Code` (`12:124-170`) posts journal lines; `PostCust` (`12:795-854`) resolves customer posting groups; original source writes `CustLedgEntry.INSERT` (`12:845`) and `GlobalGLEntry.INSERT` (`12:1248`), with `InsertGLEntry` logic at `12:1404-1423`.
+
+**Number series:** Codeunit80 checks Shipping No. Series (`:291`), Return Receipt No. Series (`:300`) and Posting No. Series (`:310`), while warehouse shipment posted header numbering is handled separately in Codeunit5763 `CreatePostedShptHeader` (`:592-667`). No assumption that the source order number equals the posted invoice number.
+
+**Unresolved:** a complete typed Codeunit80 → Codeunit22/12 invocation chain and the reservation creation/modification callsites still need original-source verification. Accordingly Stage1.4 remains open.

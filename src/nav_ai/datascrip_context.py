@@ -42,7 +42,8 @@ def get_datascrip_context(data_dir: str = "data", results_dir: str = "reports/da
         },
         "source_sha": summary.get("source_sha"),
         "guidance": [
-            "For business questions without object IDs, call discover_business_process with query posting order gudang WMS first.",
+            "For posting-order and other business questions, FIRST call search_business_knowledge(query), then get_reconstruction_artifact for a verified canonical report. Trace only unresolved gaps.",
+            "If multiple artifacts match, inspect each relevant report and distinguish direct Sales Order posting from warehouse posting.",
             "For all object and procedure tools, pass company='datascrip'.",
             "For an unknown object ID, search_symbols(company='datascrip', query=<business keyword>) first.",
             "For an identified object, get_object_details and get_object_source provide metadata and exact C/AL source.",

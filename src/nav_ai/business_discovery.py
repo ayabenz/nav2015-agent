@@ -92,14 +92,15 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
     """
     limit = max(1, min(int(limit), 50))
     matches = discover(company, query, data_dir=data_dir, limit=50, object_type=object_type)
-    if matches["status"] != "found":
-        behavior = _behavior_candidates(company, query, data_dir, object_type, limit)
-        if behavior:
-            matches = {"status": "found", "candidates": behavior,
-                       "ambiguous": len(behavior) > 1}
-        else:
-            return {"status": matches["status"], "query": query, "candidates": [],
-                    "evidence_policy": "indexed_source_only"}
+    behavior = _behavior_candidates(company, query, data_dir, object_type, limit)
+    if matches["status"] != "found" and not behavior:
+        return {"status": matches["status"], "query": query, "candidates": [],
+                "evidence_policy": "indexed_source_only"}
+    known = {item["identity"] for item in matches.get("candidates", [])}
+    merged = list(matches.get("candidates", []))
+    merged.extend(item for item in behavior if item["identity"] not in known)
+    matches = {"status": "found", "candidates": merged,
+               "ambiguous": matches.get("ambiguous", False)}
     path = Path(data_dir) / "depgraph" / company / "depgraph.db"
     graph_available = path.is_file()
     graph = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True) if graph_available else None

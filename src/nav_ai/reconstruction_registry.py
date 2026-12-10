@@ -2,6 +2,41 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
+import json
+
+
+def _canonical(process, root):
+    manifest = root / 'canonical_evidence_manifest.json'
+    try:
+        m = json.loads(manifest.read_text(encoding='utf-8'))
+        state = json.loads((root / 'reconstruction_state.json').read_text(encoding='utf-8'))
+        if m.get('schema_version') != 1:
+            return {'status': 'artifact_invalid', 'reason': 'unsupported_schema_version'}
+        for key in ('source_sha', 'source_zip_sha256', 'analysis_fingerprint'):
+            if not m.get(key) or m[key] != state.get(key):
+                return {'status': 'artifact_stale', 'reason': key + '_mismatch'}
+        item = m['artifacts'][process]
+        path = root / item['path']
+        if path.resolve().parent != root.resolve() or path.name == 'sales_order_posting_reconstruction.md':
+            return {'status': 'artifact_invalid', 'reason': 'unexpected_output_path'}
+        data = path.read_bytes()
+        blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\\0' + data).hexdigest()
+        if blob != item['git_blob_sha']:
+            return {'status': 'artifact_invalid', 'reason': 'checksum_mismatch'}
+        content = data.decode('utf-8')
+        return {'status': 'success', 'process': process, 'content': content, 'uri': item['path'],
+                'artifact_sha256': hashlib.sha256(data).hexdigest(), 'git_blob_sha': blob,
+                'source_sha': m['source_sha'], 'source_zip_sha256': m['source_zip_sha256'],
+                'analysis_fingerprint': m['analysis_fingerprint'], 'process_fingerprint': None,
+                'schema_version': 1, 'producer': 'canonical_evidence_manifest.json', 'generated_at': None,
+                'freshness': 'manifest_state_identity_matched', 'coverage_status': 'static_evidence',
+                'runtime_verified': False, 'total_chars': len(content), 'evidence_class': 'canonical_source_evidence'}
+    except FileNotFoundError:
+        return {'status': 'artifact_unavailable', 'reason': 'canonical_file_missing'}
+    except (ValueError, TypeError, KeyError, OSError, AttributeError):
+        return {'status': 'artifact_invalid', 'reason': 'canonical_manifest_invalid'}
+
 
 from .process_reconstruction_reader import KNOWN_PROCESSES, read_reconstruction
 
@@ -10,7 +45,7 @@ def list_reconstructions(results_dir: str = "reports/datascrip/business_process"
     """List registered artifacts without returning large report bodies."""
     artifacts = []
     for process in sorted(KNOWN_PROCESSES):
-        result = read_reconstruction(process, results_dir, 1000)
+        result = _canonical(process, Path(results_dir)) if (Path(results_dir) / "canonical_evidence_manifest.json").exists() else read_reconstruction(process, results_dir, 1000)
         artifact = {"artifact_id": f"datascrip:bpr:{process}",
                     "type": "business_process_reconstruction", "process": process,
                     "status": result["status"]}
@@ -28,7 +63,7 @@ def list_reconstructions(results_dir: str = "reports/datascrip/business_process"
                 "coverage_status": result["coverage_status"],
                 "total_chars": result["total_chars"],
                 "runtime_verified": False,
-                "uri": f"reconstructed/{process}.md",
+                "uri": result.get("uri", f"reconstructed/{process}.md"),
             })
         else:
             artifact["reason"] = result.get("reason")
@@ -56,7 +91,7 @@ def get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/da
     if result["status"] != "success":
         return result
     import hashlib
-    path = Path(results_dir) / "reconstructed" / (process + ".md")
+    path = Path(results_dir) / result.get("uri", f"reconstructed/{process}.md")
     try:
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != result["artifact_sha256"]:

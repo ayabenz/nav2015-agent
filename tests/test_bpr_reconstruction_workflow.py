@@ -382,6 +382,30 @@ END;
         self.assertTrue(any(g["reason"]=="procedure_source_not_visited"
                             for g in edge["onrun_local_reachability_gaps"]))
 
+    def test_nav_onrun_trigger_syntax_is_recognized(self):
+        from bpr_source_reconstruction import extract
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+PROCEDURE Post@1();
+BEGIN
+  CODEUNIT.RUN(90);
+END;
+""")
+            z.writestr("codeunit/Codeunit90.txt", """OBJECT Codeunit 90 Purch.-Post
+  GLEntry@1 : Record 17;
+OnRun=BEGIN
+  PostLedger();
+END;
+PROCEDURE PostLedger@1();
+BEGIN
+  GLEntry.INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        edge=next(e for e in evidence["edges"] if e["resolution"]=="numeric" and e["to"]=="Codeunit 90")
+        self.assertEqual(edge["target_entrypoint_status"],"source_procedure_found")
+        self.assertEqual([e["table"] for e in edge["onrun_local_reachable_effects"]],["Table 17"])
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

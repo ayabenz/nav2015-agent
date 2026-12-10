@@ -36,6 +36,18 @@ def create_server() -> MCPServer:
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_reconstruction_sections(
+        query: str,
+        artifact_id: str = "datascrip:bpr:sales_order",
+        results_dir: str = "reports/datascrip/business_process",
+        limit: int = 8,
+        max_chars: int = 2400,
+    ) -> dict[str, Any]:
+        """Find digest-verified report sections, line numbers, and bounded evidence for posting-order details before tracing."""
+        from .reconstruction_search import search_reconstruction_sections as search
+        return search(query, artifact_id, results_dir, limit, max_chars)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_business_knowledge(
         query: str,
         results_dir: str = "reports/datascrip/business_process",

@@ -139,8 +139,12 @@
       "checked": 0,
       "total": 5,
       "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "workflow_run_ids": [
+        48560831253
+      ],
+      "evidence": [
+        "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending."
+      ]
     },
     {
       "id": 4,
@@ -210,13 +214,13 @@
   },
   "checkpoint": {
     "active_stage": 3,
-    "active_subtask": "3.1 warehouse setup/location/bins, pick, shipment, receipt and put-away",
-    "last_commit_sha": "fddeac956700ceb90f66b69ad2bc432bc30dc485",
-    "last_workflow_run_id": 48560571392,
+    "active_subtask": "3.1 location/bin setup branch assertions and warehouse receipt/pick/put-away source consistency",
+    "last_commit_sha": "6a26741baa535f848fdfc797b9386227093f3ff4",
+    "last_workflow_run_id": 48560831253,
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Stage2 5/5 accepted CI 48560571392 59/59. Start Stage3.1 warehouse setup/location/bins and pick/shipment/receipt/put-away source-static cross-object reconstruction with focused tests; no source/analyzer fingerprint changes.",
+  "next_action": "Stage3.1 initial original-ZIP inventory CI 48560831253 60/60, evidence 6a26741. Assert Table14/7354/5766 guards, verify Codeunit5760/5763/7307/7313 handoffs, error/COMMIT, then accept Stage3.1.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -221,12 +221,17 @@
     {
       "id": 7,
       "name": "General Journal, Settlement and Costing",
-      "status": "in_progress",
-      "checked": 0,
+      "status": "completed",
+      "checked": 5,
       "total": 5,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "e6ddc24f136960c0cbc40ec9b76348a741171b39",
+      "workflow_run_ids": [
+        48581973403,
+        48582259562
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/finance_costing_stage7_evidence.md; 82/82 static tests."
+      ]
     },
     {
       "id": 8,
@@ -250,19 +255,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 35,
+    "verified_subtasks": 40,
     "total_subtasks": 51,
-    "percent": 68.63
+    "percent": 78.43
   },
   "checkpoint": {
-    "active_stage": 7,
-    "active_subtask": "7.1–7.5 focused anchor validation",
-    "last_commit_sha": "e6ddc24f136960c0cbc40ec9b76348a741171b39",
-    "last_workflow_run_id": 48581973403,
+    "active_stage": 8,
+    "active_subtask": "Stage8 pending",
+    "last_commit_sha": "9bb363c0a0e6d141af255cb2d4743c8e347772cf",
+    "last_workflow_run_id": 48582259562,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Verify focused CI e6ddc24, publish stage7 evidence and close plan.",
+  "next_action": "Stage8 cross-cutting processes, follow root plan.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

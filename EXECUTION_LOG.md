@@ -511,3 +511,5 @@ Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchor
 - Stage6 completed 3/3 static reconstruction; CI 48581562736 80/80, report 00157f4. CU5814 undo return shipment source discovered; no runtime validation or fingerprint changes. Next Stage7.
 
 - Stage7 completed 5/5 static reconstruction; CI 48582259562 82/82, report 9bb363c. No runtime validation or fingerprint changes. Next Stage8.
+
+- Stage8 partial 3/5; 84/84 tests CI 48603547414; evidence 6cef840. Remaining 8.3 inventory period close and 8.4 full inventory triage.

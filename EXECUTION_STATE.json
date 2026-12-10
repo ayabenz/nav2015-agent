@@ -197,5 +197,6 @@
     "focused_tests_first": true,
     "artifact_first": true,
     "fail_closed": true
-  }
+  },
+  "active_artifact_policy": "Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current source-cited evidence registers and integrated narratives as active evidence; generated reconstructions/candidates supplementary. Historical sales_order_posting_reconstruction.md excluded from active retrieval and fallback. Validate current source identity and digest; no retracing solely for registration. Implement and verify in Stage 2/3.5/4.5."
 }

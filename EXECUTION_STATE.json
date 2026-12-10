@@ -14,8 +14,8 @@
   "stages": [
     {
       "id": 1,
-      "status": "in_progress",
-      "checked": 4,
+      "status": "completed",
+      "checked": 5,
       "total": 5,
       "commit_sha": "06329054653ca445493ed2f1e6c5e070bacfad9a",
       "workflow_run_ids": [
@@ -29,7 +29,8 @@
         "Git tree complete: original sales_order_posting_reconstruction.md absent; eight canonical evidence Git blob identities match manifest: [{\"process\":\"sales_order\",\"match\":true},{\"process\":\"purchase_order\",\"match\":true},{\"process\":\"warehouse\",\"match\":true},{\"process\":\"sales_return\",\"match\":true},{\"process\":\"p2b\",\"match\":true},{\"process\":\"purchase_return\",\"match\":true},{\"process\":\"general_journal\",\"match\":true},{\"process\":\"cross_cutting\",\"match\":true}]. Both Dockerfiles copy reports/data/src. Railway deployment 06335154-ebc9-401a-8070-7fe0c5baf3cc SUCCESS at 6064466; startup confirmed, no HTTP requests in returned logs. Authenticated production invocation and original timeout not reproduced.",
         "CI 48609160711: 12 passed, local authenticated query cold 16.445ms warm 8.764ms, 1622 bytes; object trace rejected root budget in 40.533ms. Follow-up procedure trace pending.",
         "Audit matrix reports/datascrip/business_process/UKR_STAGE1_AUDIT.md; 1.3 static transport audit and local parity, 1.4 bounded diagnostic with explicit non-reproduction of original Claude timeout, 1.5 measured baseline and manifest identity verified. 1.1 original filename provenance unresolved, 1.2 detailed index/checkpoint inventory incomplete. Run 48609429702: 12 passed; procedure trace 19.149s cold / 7.578s warm with timeout_seconds=10; search.db missing.",
-        "1.2 inventory documented ea4a67d; run 48612585933 success, 12 passed, 4696 indexed zero skipped, procedure answered 60.99ms, cold/warm trace 18.94/7.29s. Production availability not verified."
+        "1.2 inventory documented ea4a67d; run 48612585933 success, 12 passed, 4696 indexed zero skipped, procedure answered 60.99ms, cold/warm trace 18.94/7.29s. Production availability not verified.",
+        "1.1 historical artifact located at cea1229, blob 970478efa938433b4c909eac45cb7104d9379072; historical source differs; current evidence and narrative compared; current RBP artifact 16433109504 unexpired. No claim of byte equivalence or production presence."
       ]
     },
     {
@@ -173,20 +174,20 @@
     }
   ],
   "progress": {
-    "verified_stages": 0,
+    "verified_stages": 1,
     "total_stages": 10,
-    "percent": 0,
-    "verified_subtasks": 15,
+    "percent": 10,
+    "verified_subtasks": 16,
     "total_subtasks": 47,
-    "subtask_percent": 31.9
+    "subtask_percent": 34
   },
   "checkpoint": {
-    "active_stage": 1,
-    "active_subtask": "1.1 original artifact provenance",
+    "active_stage": 2,
+    "active_subtask": "2.4 remaining registry acceptance gate",
     "last_verified_commit_sha": "fcd9222d5cb09f126ae3e5feedfec533e7406be4",
     "last_workflow_run_id": 48612585933
   },
-  "next_action": "Resolve original artifact provenance or explicitly document unavailable evidence and close audit scope; continue Stage 2.",
+  "next_action": "Audit Stage 2 registry acceptance and complete remaining gate before Stage 3.5.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

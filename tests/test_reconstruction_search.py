@@ -120,3 +120,34 @@ def test_report_source_object_pointer_is_not_source_line_proof(tmp_path):
     assert section["source_object_paths"] == ["codeunit/Codeunit80.txt"]
     assert section["candidate_paths"] == ["candidates/Codeunit_80.md"]
     assert section["source_line_verified"] is False
+
+
+def test_checked_in_sales_order_artifact_end_to_end():
+    """Real persisted artifact, not synthetic fixture: discovery -> verified excerpts."""
+    from pathlib import Path
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    from nav_ai.reconstruction_registry import get_reconstruction_artifact
+
+    repo = Path(__file__).resolve().parents[1]
+    root = repo / "reports/datascrip/business_process"
+    query = "jelaskan alur posting order di datascrip"
+    discovery = search_reconstructions(query, str(root))
+    assert discovery["status"] == "success"
+    assert discovery["trace_required"] is False
+    assert discovery["results"][0]["artifact_id"] == "datascrip:bpr:sales_order"
+    assert discovery["results"][0]["status"] == "success"
+
+    artifact = get_reconstruction_artifact("datascrip:bpr:sales_order", str(root), 1000)
+    assert artifact["status"] == "success"
+    assert artifact["runtime_verified"] is False
+    assert artifact["artifact_sha256"]
+
+    evidence = search_reconstruction_sections("Codeunit 80", results_dir=str(root), limit=20)
+    assert evidence["status"] == "success"
+    assert evidence["artifact_sha256"] == artifact["artifact_sha256"]
+    assert evidence["results"]
+    assert any("Codeunit 80" in row["heading"] or "Codeunit 80" in row["excerpt"]
+               for row in evidence["results"])
+    assert all(row["source_line_verified"] is False for row in evidence["results"])
+    assert all(row["citation_type"] == "reconstruction_report_line_not_source_line"
+               for row in evidence["results"])

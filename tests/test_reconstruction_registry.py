@@ -127,3 +127,18 @@ def test_real_integrated_narrative_registered_and_indexed():
     assert indexed["status"] == "success", indexed
     assert indexed["artifact_sha256"] == result["artifact_sha256"]
     assert indexed["results"]
+
+
+def test_canonical_catalog_aliases_resolve_real_processes():
+    from pathlib import Path
+    from nav_ai.reconstruction_search import search_reconstructions
+    root = Path(__file__).resolve().parents[1] / "reports/datascrip/business_process"
+    for query, process in (
+        ("Gen. Journal Line", "general_journal"),
+        ("Purch.-Post", "purchase_order"),
+        ("owner transfer", "p2b"),
+        ("inventory period closing", "cross_cutting"),
+    ):
+        result = search_reconstructions(query, str(root))
+        assert any(item["process"] == process and item["status"] == "success"
+                   for item in result["results"]), result

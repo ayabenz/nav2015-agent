@@ -327,3 +327,32 @@ def test_master_stage4_confidence_is_evidence_quality_not_execution(tmp_path):
     assert item["entrypoint"] is True
     assert item["graph_status"] == "missing"
     assert "Static" in result["limitations"]
+
+
+def test_master_stage4_document_and_event_call_behavior(tmp_path):
+    """M4.8: opaque custom procedures are discoverable from indexed CALL targets."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", [
+            ("procedure", "XQ7", "Codeunit", 60123, "Opaque", "codeunit/Codeunit60123.txt", 21),
+            ("procedure", "YQ8", "Codeunit", 60124, "Opaque", "codeunit/Codeunit60124.txt", 32),
+        ])
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.executemany("INSERT INTO edges VALUES (?,?,?,?)", [
+            ("Codeunit 60123.XQ7", "Codeunit 80.PostShipment", "CALL", 1),
+            ("Codeunit 60124.YQ8", "Codeunit 50000.OnAfterPosting", "CALL", 1),
+        ])
+    for query, expected in [("document", "Codeunit 60123.XQ7"),
+                            ("event", "Codeunit 60124.YQ8")]:
+        result = discover_business_process("datascrip", query, str(tmp_path))
+        assert result["status"] == "found"
+        candidate = next(c for c in result["candidates"] if c["identity"] == expected)
+        assert candidate["behavior_evidence"]["relation"] == "CALL"
+        assert candidate["behavior_evidence"]["runtime_executed"] is False
+        assert candidate["source_evidence"]["line"] > 0

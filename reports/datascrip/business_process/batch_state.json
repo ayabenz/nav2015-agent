@@ -1,0 +1,19 @@
+{
+  "total_candidate_count": 785,
+  "source_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
+  "source_archive_sha": "7264aa4b9c93a48d8a076349be4081e6f3ba4a60",
+  "global_analysis_fingerprint": "9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607",
+  "global_analysis_run_id": "48240969843",
+  "batch_size": 10,
+  "last_offset": -1,
+  "next_offset": 0,
+  "complete": false,
+  "blocked": false,
+  "batches": [],
+  "aggregate_trace_success_count": 0,
+  "aggregate_trace_failure_count": 0,
+  "runtime_evaluated": false,
+  "execution_mode": "parallel",
+  "worker_limit": 6,
+  "restart_reason": "Global Analysis fingerprint changed; restart from offset 0."
+}

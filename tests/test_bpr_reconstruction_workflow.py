@@ -212,6 +212,29 @@ END;
         self.assertGreaterEqual(len(calls[0]["branch_context_chain"]),2)
         self.assertIn("satisfiability unknown","\\n".join(markdown(evidence)))
 
+    def test_guarded_local_call_record_effect(self):
+        from bpr_source_reconstruction import extract, markdown
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+  GLEntry@1 : Record 17;
+PROCEDURE Post@1();
+BEGIN
+  IF Ready THEN
+    PostLedger();
+END;
+PROCEDURE PostLedger@2();
+BEGIN
+  GLEntry.INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        edges=[e for e in evidence["edges"] if e["resolution"]=="local" and e["to"]=="Codeunit 80.PostLedger"]
+        self.assertTrue(edges)
+        effects=edges[0]["guarded_record_effects"]
+        self.assertTrue(any(x["table"]=="Table 17" and x["guard_chain"] for x in effects))
+        self.assertTrue(all(x["provenance"]=="static_callsite_to_source_effect_not_execution" for x in effects))
+        self.assertIn("Guarded ledger/record effects","\\n".join(markdown(evidence)))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

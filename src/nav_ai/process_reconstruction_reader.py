@@ -29,6 +29,8 @@ def read_reconstruction(process: str, results_dir: str = "reports/datascrip/busi
             return {"status": "artifact_unavailable", "process": process, "reason": "process_not_in_state"}
         expected = (root / "reconstructed" / (process + ".md")).resolve()
         declared = Path(item.get("output", ""))
+        if not declared.is_absolute():
+            declared = Path.cwd() / declared
         # Existing producer persists repo-relative paths; accept only exact expected path.
         if declared.resolve() != expected:
             return {"status": "artifact_invalid", "process": process, "reason": "unexpected_output_path"}

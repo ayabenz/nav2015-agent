@@ -59,10 +59,10 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~3.5 Custom WMS Codeunit 50051 and related object branches, errors, commits and tests.~~
 
 ## Stage 4 — P0 Sales Return / Credit Memo
-- [ ] 4.1 Return Order entry, validation and authorization.
-- [ ] 4.2 Warehouse return receipt and direct return path.
-- [ ] 4.3 Credit Memo posting, item/value/customer/G/L effects.
-- [ ] 4.4 Item tracking, reversal, correction, edge cases and focused tests.
+- [x] ~~4.1 Return Order entry, validation and authorization.~~
+- [x] ~~4.2 Warehouse return receipt and direct return path.~~
+- [x] ~~4.3 Credit Memo posting, item/value/customer/G/L effects.~~
+- [x] ~~4.4 Item tracking, reversal, correction, edge cases and focused tests.~~
 
 ## Stage 5 — P0 P2B and Ownership custom workflow
 - [ ] 5.1 Resolve actual P2B meaning, header/line schemas and document types from source.

@@ -27,7 +27,7 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
         return {"status": "success", "artifact_sha256": digest,
                 "source_sha": verified["source_sha"], "sections": cached[1:],
                 "cache_hit": True}
-    path = Path(results_dir) / "reconstructed" / (verified["process"] + ".md")
+    path = Path(results_dir) / verified.get("uri", f'reconstructed/{verified["process"]}.md')
     try:
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:

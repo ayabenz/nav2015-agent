@@ -375,3 +375,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48551144296 SUCCESS, 35/35 tests in 1.475s, job 149168180855. Original source confirms Page42 custom wrappers Codeunit50081/50082/50084 assign Ship/Invoice/Receive and call SalesPost.RUN(SalesHeader).
 - Stage1.2 full source-static matrix + persistent posted-document writes accepted, evidence e7138ba, plan 5963f0f. Stage1 2/6, project 7/51 (13.7%).
 - Stage1.3 WMS Codeunit5763 warehouse shipment validation, tracking-picked, COMMIT, PostSourceDocument->SalesPost.RUN documented 88a2257. Upstream registered pick remains open.
+
+## 2026-12-10 — Stage 1.3 Warehouse Activity Register discovery
+- Focused original ZIP workflow 48551368460 SUCCESS, 36/36 tests in 1.563s, job 149168982317.
+- Identified Codeunit7307 Whse.-Activity-Register, registered activity records 5772/5773, RegisterWhseJnlLine and journal posting callsites; Codeunit5765 -> Codeunit5763 -> SalesPost. Documented at 9155176.
+- Remaining: prove registered pick to shipment line linkage by key and quantity; 1.3 not accepted yet. Stage1 2/6.

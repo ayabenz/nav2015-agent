@@ -11,3 +11,7 @@
 
 ## Logging contract
 For each change append: timestamp, stage/subtask, source baseline SHA, modified paths, commit SHA, focused test command/results, integration run IDs/conclusions, fingerprint impact, cache reuse, failure/root cause/fix, next checkpoint. Never label tests passed without observed results.
+
+## 2026-12-10 — Root tracking reconciliation
+- Archived exact previous root PLAN/STATE/LOG to docs/archive/completed-execution-2026-12-10/; verified content equivalence before replacement.
+- Root files now track only the active Unified Knowledge Retrieval workstream. Prior execution history remains read-only in archive.

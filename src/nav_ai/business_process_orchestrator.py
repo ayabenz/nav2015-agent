@@ -6,14 +6,11 @@ never triggers candidate traversal or a new tracing engine.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from .reconstruction_retrieval import retrieve_business_evidence
-from .reconstruction_registry import get_reconstruction_artifact
 from .reconstruction_index import indexed_sections
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
-_OBJECT = re.compile(r"(?i)\b(Codeunit|Page|Table|Report|XMLport|Query)\s*#?\s*(\d+)\b")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
 _COMMIT = re.compile(r"(?i)\bCOMMIT\b")
 _LEDGER = re.compile(r"(?i)\b(?:ledger|value entry|G/L entry|item entry|customer entry|vendor entry)\b")
@@ -96,10 +93,10 @@ def orchestrate_business_process(
                     try:
                         source = call_tool("get_object_source", {
                             "company": company, "target": target, "data_dir": data_dir,
-                            "start_line": pointer["line_start"],
-                            "end_line": pointer["line_end"], "max_chars": 4000})
+                            "start_line": 1, "max_chars": 4000})
                         step["source_inspection"].append({
-                            "target": target, "requested_lines": [pointer["line_start"], pointer["line_end"]],
+                            "target": target, "report_source_pointer_lines": [pointer["line_start"], pointer["line_end"]],
+                            "source_reader_object_relative_start": 1,
                             "result": source, "source_line_verified": False})
                     except (ToolContractError, ValueError, OSError) as exc:
                         step["source_inspection"].append({

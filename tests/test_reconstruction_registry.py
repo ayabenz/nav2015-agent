@@ -11,6 +11,10 @@ def test_registry_validates_all_and_has_stable_ids(tmp_path):
     assert sales["artifact_id"] == "datascrip:bpr:sales_order"
     assert sales["status"] == "success"
     assert sales["runtime_verified"] is False
+    assert sales["schema_version"] == 1
+    assert sales["producer"] == "scripts/workflows/reconstruct_business_process.py"
+    assert sales["generated_at"] is None
+    assert sales["freshness"] == "source_identity_recorded_not_live_verified"
     assert all("content" not in a for a in result["artifacts"])
 
 

@@ -232,7 +232,7 @@ END;
         self.assertTrue(edges)
         effects=edges[0]["guarded_record_effects"]
         self.assertTrue(any(x["table"]=="Table 17" and x["guard_chain"] for x in effects))
-        self.assertTrue(all(x["provenance"]=="static_callsite_to_source_effect_not_execution" for x in effects))
+        self.assertTrue(all(x["provenance"]=="static_callee_source_effect_not_execution" for x in effects))
         self.assertIn("Guarded ledger/record effects","\\n".join(markdown(evidence)))
 
     def test_guarded_cross_object_dispatch_record_effect(self):

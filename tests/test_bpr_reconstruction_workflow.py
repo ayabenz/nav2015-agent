@@ -235,6 +235,31 @@ END;
         self.assertTrue(all(x["provenance"]=="static_callsite_to_source_effect_not_execution" for x in effects))
         self.assertIn("Guarded ledger/record effects","\\n".join(markdown(evidence)))
 
+    def test_guarded_cross_object_dispatch_record_effect(self):
+        from bpr_source_reconstruction import extract
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+  Posting@1 : Codeunit 90;
+PROCEDURE Post@1();
+BEGIN
+  IF Ready THEN
+    Posting.RUN(Rec);
+END;
+""")
+            z.writestr("codeunit/Codeunit90.txt", """OBJECT Codeunit 90 Purchase-Post
+  GLEntry@1 : Record 17;
+PROCEDURE InsertLedger@1();
+BEGIN
+  GLEntry.INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        calls=[e for e in evidence["edges"] if e["resolution"]=="typed_variable" and e["to"]=="Codeunit 90"]
+        self.assertTrue(calls)
+        effects=calls[0]["guarded_record_effects"]
+        self.assertTrue(any(e["table"]=="Table 17" and e["guard_chain"] for e in effects))
+        self.assertTrue(all(e["provenance"]=="static_callsite_to_source_effect_not_execution" for e in effects))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

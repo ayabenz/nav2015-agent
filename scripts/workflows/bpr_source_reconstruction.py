@@ -3,7 +3,7 @@ import re
 import zipfile
 from collections import deque
 PROC = re.compile(r'^\s*(?:LOCAL\s+)?PROCEDURE\s+(?:"([^"]+)"|([A-Za-z_][\w]*))(?:@\d+)?\s*\(',re.I)
-ONRUN_TRIGGER = re.compile(r'^\\s*OnRun\\s*=\\s*(?:VAR\\b|BEGIN\\b|$)',re.I)
+ONRUN_TRIGGER = re.compile(r'^\s*OnRun\s*=\s*(?:VAR\b|BEGIN\b|$)',re.I)
 OBJECT = re.compile(r'^OBJECT\s+(Table|Page|Codeunit|Report|XMLport)\s+(\d+)\b',re.I)
 CALL = re.compile(r'\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*(\d+)\b|\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*CODEUNIT\s*::\s*([^,;)]+)',re.I)
 EFFECT = re.compile(r'\b(INSERT|INSERTTRUE|MODIFY|MODIFYALL|DELETE|DELETEALL|COMMIT|ERROR|TESTFIELD|VALIDATE|TRANSFERFIELDS|LOCKTABLE|CALCFIELDS|FINDSET|FIND|NEXT|SETRANGE|SETFILTER)\s*\(',re.I)

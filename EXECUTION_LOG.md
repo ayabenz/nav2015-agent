@@ -127,3 +127,11 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Focused BPR workflow 48483562786 completed SUCCESS on commit dee180480cd180b1ed5ac6cd4cb7a938e966f8d2. NAV full suite not required.
 - No changes to candidate tracing or analysis fingerprints.
 - Semantic reconstruction remains partial; tests verify scanner behavior, not end-to-end posting semantics.
+
+## 2026-12-10 — Procedure-local semantic source ordering
+- Added ordered semantic evidence section per procedure in BPR reports; ordering is by C/AL source line, explicitly not runtime execution order.
+- Added focused regression assertion on TESTFIELD preceding COMMIT in a synthetic C/AL procedure.
+- Workflow 48483949890 FAILED because bare NAV C/AL COMMIT; statement was not captured by parenthesized COMMIT regex.
+- Fixed bare COMMIT; recognition in semantic classification and statement capture (commit c912dfa85ebf4f19329a87c5a4d3576bc57bcdaa).
+- Workflow 48484021629 completed SUCCESS. BPR-only fingerprint version 9; candidate/global/analysis fingerprints unchanged.
+- Remaining: branch-aware CFG and record-specific ledger posting relationships.

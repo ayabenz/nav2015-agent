@@ -768,6 +768,40 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(source=source, line=line_no):
                         self.assertIn(fragment, lines[line_no - 1])
 
+    def test_sales_post_document_branch_matrix_source(self):
+        """Cross-check branch matrix predicates in original Codeunit80 C/AL."""
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            101: 'TESTFIELD("Document Type");',
+            109: '"Document Type"::Order',
+            110: '"Tipe FP."::Parsial',
+            111: 'TESTFIELD("Completely Shipped",TRUE);',
+            151: 'IF NOT (Ship OR Invoice OR Receive) THEN',
+            195: 'IF Invoice AND (NOT Ship)',
+            202: 'IF Invoice AND (NOT Receive)',
+            215: 'IF Invoice AND NOT ("Document Type" IN',
+            218: 'IF Ship THEN BEGIN',
+            225: '"Document Type"::Order',
+            226: 'SalesLine.SETFILTER("Qty. to Ship"',
+            254: 'WhseShip OR WhseReceive OR InvtPickPutaway',
+            258: 'IF Receive THEN BEGIN',
+            263: '"Return Qty. to Receive"',
+            271: 'WhseReceive OR WhseShip OR InvtPickPutaway',
+            279: '"Shipping Advice"::Complete',
+            291: 'TESTFIELD("Shipping No. Series");',
+            300: 'TESTFIELD("Return Receipt No. Series");',
+            310: 'TESTFIELD("Posting No. Series");',
+            419: 'Release Purchase Document',
+            440: 'COMMIT;',
+            459: 'COMMIT;',
+            464: 'ArchiveUnpostedOrder;',
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            lines = archive.read("codeunit/Codeunit80.txt").decode("utf-8-sig", errors="replace").splitlines()
+        for line_no, fragment in anchors.items():
+            with self.subTest(line=line_no):
+                self.assertIn(fragment, lines[line_no - 1])
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

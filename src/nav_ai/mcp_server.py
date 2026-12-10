@@ -83,8 +83,11 @@ def create_server() -> MCPServer:
         max_chars: int = 24000,
     ) -> dict[str, Any]:
         """Read verified, persisted source-backed business process reconstruction FIRST for posting-order questions. Returns explicit unavailable/invalid status rather than silently tracing. Static evidence is not runtime proof."""
-        from .process_reconstruction_reader import read_reconstruction
-        return read_reconstruction(process, results_dir, max_chars)
+        from .reconstruction_registry import get_reconstruction_artifact as fetch
+        from .process_reconstruction_reader import KNOWN_PROCESSES
+        if process not in KNOWN_PROCESSES:
+            return {'status': 'invalid_process', 'available_processes': sorted(KNOWN_PROCESSES)}
+        return fetch(f'datascrip:bpr:{process}', results_dir, max_chars)
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_business_process(company: str, query: str, data_dir: str = "data",

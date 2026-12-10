@@ -1671,5 +1671,22 @@
     "regression_result": "in_progress (Stage5 broad regression; Stage6 focused CI passed)",
     "notes": "Invalid params remain MCP isError=true, with typed JSON metadata in error message; ambiguous target remains structured envelope with legacy code. No candidate retracing.",
     "next_action": "Proceed Stage7 regression automation after Stage6 acceptance."
+  },
+  "stage7_audit": {
+    "status": "in_progress",
+    "implementation_sha": "f0a5fdd890c2ff71293966cb0053ae84f8691238",
+    "focused_run_id": 48458442142,
+    "recursive_regression_run_id": 48457710875,
+    "completed": [
+      "M7.2/M7.3 integration matrix authored for 14 target-taking MCP tools; missing and malformed names"
+    ],
+    "pending": [
+      "Verify focused CI",
+      "Check unit alias/ranking coverage",
+      "Verify stdio/HTTP auth, JSON-RPC and backward compatibility",
+      "Verify checkpoint/evidence and fingerprint invariants",
+      "Run integration CI then close M7.1–M7.6"
+    ],
+    "note": "No candidate retracing or fingerprint modification."
   }
 }

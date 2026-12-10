@@ -51,3 +51,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Stage 0: 2/5 criteria checked (old report classification and process registry); 0.1/0.3/0.5 pending. Overall 2/51 (3.92%).
 - batch_state complete=false remains an open discrepancy; no workflow run, no candidate retrace, no fingerprint changes.
 - Next: archive and candidate digest verification plus focused automated tests.
+
+## 2026-12-10 — Stage 0 source commit provenance check
+- GitHub commit lookup confirmed candidate manifest source_sha 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d resolves to an existing commit (2026-12-09).
+- Updated stage0_candidate_baseline.md to distinguish Git commit existence from archive-content checksum verification.
+- No ZIP extraction, SHA-256 rehash or automated tests performed; 0.1, 0.3 and 0.5 remain incomplete. Stage 0 remains 2/5.

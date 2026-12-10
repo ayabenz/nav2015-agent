@@ -53,7 +53,6 @@ def search_reconstruction_sections(
     max_chars: int = 2400,
 ) -> dict:
     """Search heading-anchored excerpts after verifying the complete artifact digest."""
-    from .reconstruction_registry import get_reconstruction_artifact
     if not isinstance(query, str) or not query.strip() or len(query) > 1000:
         return {"status": "invalid_query"}
     if type(limit) is not int or not 1 <= limit <= 20:
@@ -72,14 +71,18 @@ def search_reconstruction_sections(
         heading = section["heading"]
         body = section["body"]
         score = sum(3 if token in heading.casefold() else 1 if token in body.casefold() else 0 for token in tokens)
+        if any(ref.casefold() in query.casefold() for ref in section["object_references"]):
+            score += 6
+        if any(ref.casefold() in query.casefold() for ref in section["procedure_references"]):
+            score += 6
         if score:
-            sections.append((score, section["line_start"], section["line_end"], heading, body, section["object_references"]))
+            sections.append((score, section["line_start"], section["line_end"], heading, body, section["object_references"], section["procedure_references"]))
     sections.sort(key=lambda item: (-item[0], item[1]))
     results = [{"heading": heading, "line_start": start, "line_end": end,
                 "score": score, "excerpt": body[:max_chars],
                 "truncated": len(body) > max_chars,
-                "object_references": references}
-               for score, start, end, heading, body, references in sections[:limit]]
+                "object_references": references, "procedure_references": procedures}
+               for score, start, end, heading, body, references, procedures in sections[:limit]]
     return {"status": "success", "artifact_id": artifact_id,
             "artifact_sha256": indexed["artifact_sha256"],
             "source_sha": indexed["source_sha"], "cache_hit": indexed["cache_hit"],

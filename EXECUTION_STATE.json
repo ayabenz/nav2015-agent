@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Cross-object Codeunit dispatch to target Record inventory verified; end-to-end posting path and MCP report retrieval remain",
-    "last_commit_sha": "efa25e7ad0b1dd3b6afa067701d30655b354aad4",
-    "last_workflow_run_id": 48486402179
+    "active_subtask": "Static callsite branch containment verified; nested and cross-object executable-path validation pending",
+    "last_commit_sha": "fb589ba9a74c276781f38a8222c9a61e5aa74944",
+    "last_workflow_run_id": 48486973489
   },
   "existing_reports": [],
-  "next_action": "Implement executable-path-aware call chain filtering, ledger table identity and MCP retrieval of canonical reports; verify all stage acceptance criteria.",
+  "next_action": "Extend branch-aware cross-object call chains, resolve control-flow ambiguities, verify ledger causality and integrate canonical reports into MCP.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 16,
-    "workflow_run_id": 48486402179,
+    "fingerprint_version": 17,
+    "workflow_run_id": 48486973489,
     "conclusion": "success",
-    "scope": "numeric/typed Codeunit dispatch to target record operation inventory"
+    "scope": "static guarded callsite branch context"
   }
 }

@@ -37,3 +37,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Reset Stage 0–9 acceptance checkmarks and source/fingerprint claims to unverified; all prior evidence artifacts must be regenerated and validated from original source.
 - No source/analyzer fingerprint algorithms changed; no workflows dispatched or tests run for this repository-only cleanup.
 - Next: Stage 0.1 fresh inventory from original source archive, followed by source-level validation and regeneration of process reports.
+
+## 2026-12-10 — Correction: preserve candidate tracing
+- Clarification: only business-process narrative reconstructions were intended for deletion, not candidate traces.
+- Restored 785 candidate markdown reports and 6 candidate inventory/manifest/cache/state files exactly from prior Git tree; commit 6a4e3960729190abb627941efc1aaec1da67df60.
+- Seven historical narrative/index/audit reports remain deleted; new reconstruction starts from scratch using preserved candidate analysis as reusable input.
+- No tracing rerun, fingerprint algorithm change or workflow dispatch. Prior log entry describing 798 removed files is superseded by this correction.

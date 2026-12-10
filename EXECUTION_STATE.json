@@ -97,7 +97,7 @@
       "id": 2,
       "name": "Purchase to Pay",
       "status": "in_progress",
-      "checked": 3,
+      "checked": 4,
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -112,7 +112,10 @@
         48558687255,
         48559286680,
         48559410669,
-        48559668047
+        48559668047,
+        48559974210,
+        48560092307,
+        48560224242
       ],
       "evidence": [
         "Stage2.1 Page50:195/243 CU415 release/reopen, custom approval 281-317 and Codeunit439 approval 455-466, vendor/RC/dimension fields; CI 48556537305 44/44, evidence 7bd5268.",
@@ -122,7 +125,8 @@
         "Stage2.2 accepted: CU5760 WITH-scoped PostedWhseRcptLine Table7319 INSERT :547, WMS receipt posting policy guarded CU90.RUN, custom Receive/Invoice TRUE, CU7313 put-away/CU7307 registered qty; CI 48558463713 51/51, evidence 60525ae plan 32234e6.",
         "Stage2.3 CI 48558687255 52/52: CU90 purchase posted receipt/invoice, Qty Rcd Not Invoiced/Receipt No matching, CU12 VendLedgEntry and GL, CU22 Item/Value ledger; evidence 616a25c; branch guards remain.",
         "Stage2.3 accepted: CI 48559286680 53/53 source anchors; 48559410669 54/54 direct CU91/92 posting, WMS CU5760 Receive+Invoice, CU90 receipt/invoice matching, CU12 vendor/G-L, CU22 item/value ledger, explicit COMMIT/error boundaries; evidence 4e8ae8f plan 2b324df.",
-        "Stage2.4 initial CI 48559668047 55/55: Page256→CU225 journal apply; CU13→CU12 vendor ledger, CU227 posted apply/unapply, CU367 check void, CU17 reversal; evidence f12a7e2; detailed vendor ledger writer pending."
+        "Stage2.4 initial CI 48559668047 55/55: Page256→CU225 journal apply; CU13→CU12 vendor ledger, CU227 posted apply/unapply, CU367 check void, CU17 reversal; evidence f12a7e2; detailed vendor ledger writer pending.",
+        "Stage2.4 accepted: CI 48559974210 56/56, 48560092307 57/57, 48560224242 58/58; Page256→CU225/13/12, persistent Table25/271/380, partial/full application, CU227 unapply, CU17 reversal; evidence 28b6b3a, plan af498625."
       ]
     },
     {
@@ -197,19 +201,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 14,
+    "verified_subtasks": 15,
     "total_subtasks": 51,
-    "percent": 27.5
+    "percent": 29.4
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "2.4 Detailed Vendor Ledger Entry persistence, bank posting and partial/full application",
-    "last_commit_sha": "f12a7e229e12b840e00a4ce090c698d1bf82db8f",
-    "last_workflow_run_id": 48559668047,
+    "active_subtask": "2.5 focused regression and purchase-to-pay source evidence consistency validation",
+    "last_commit_sha": "af498625b7ac987cb9de61ee823068cd3c672df4",
+    "last_workflow_run_id": 48560224242,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Stage2.4 CI 48559668047 55/55, evidence f12a7e2: Page256 Payment Journal→CU225 apply, CU13 batch→CU12 PostVend, CU227 posted application/unapply, CU367 void and CU17 reversal. Trace Table380 non-temp writer, bank ledger, partial/full application and reversal writes; add focused assertions then accept Stage2.4.",
+  "next_action": "Stage2.4 accepted CI 48560224242 58/58; evidence 28b6b3a, plan af498625. Execute Stage2.5 focused regression and verify all Stage2.1-2.4 evidence/plan/state consistency, then mark Stage2 complete.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

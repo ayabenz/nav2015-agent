@@ -785,7 +785,8 @@
         "id": "7.5",
         "title": "Expose MCP business analysis tool",
         "status": "pending",
-        "verified": false
+        "verified": false,
+        "implementation_status": "committed_unverified"
       },
       {
         "id": "7.6",
@@ -816,12 +817,13 @@
       "Preserve all fingerprints and 785 candidates",
       "Read-only index queries; no candidate retracing"
     ],
-    "next_action": "Stage 7.5 expose bounded analyze_business_process through MCP contract, update tests and production smoke; verify 7.6–7.8.",
+    "next_action": "Stage 7.5 implementation committed (c8fa91f9) but CI and transport verification not yet available; run focused contract/stdio/HTTP tests, then real Datascrip evidence, regression and authenticated production smoke. Do not mark verified without results.",
     "last_checkpoint": {
       "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00",
       "workflow_run_id": 48423888941,
       "verified": true
-    }
+    },
+    "last_implementation_commit": "c8fa91f9c729e76b44deffbe1d12461ba432b70b"
   },
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",

@@ -64,6 +64,11 @@ _QUERY = _schema(
     {**_COMMON, "query": _string("Symbol name or search terms.")},
     ["company", "query"],
 )
+_DISCOVERY = _schema(
+    {**_COMMON, "query": _string("Business behavior or process terms."),
+     "candidate_results_dir": _string("Optional path to validated candidate manifest.")},
+    ["company", "query"],
+)
 _TARGET = _schema(
     {**_COMMON, "target": _string("Canonical NAV identity, e.g. Codeunit 80.")},
     ["company", "target"],
@@ -92,7 +97,7 @@ def _tool(name: str, description: str, schema: dict[str, Any]) -> dict[str, Any]
 
 TOOL_DEFINITIONS = [
     _tool("search_symbols", "Search indexed NAV symbols and return source locations.", _QUERY),
-    _tool("discover_business_process", "Discover source-backed NAV business processes.", _QUERY),
+    _tool("discover_business_process", "Discover source-backed NAV business processes.", _DISCOVERY),
     _tool("get_object_details", "Get indexed metadata and dependencies for one NAV object.", _TARGET),
     _tool("get_procedure_details", "Get indexed details and source evidence for one procedure.", _PROCEDURE),
     _tool("get_object_source", "Read original NAV object source with line numbers, source hash and bounded pagination. start_line/end_line are 1-based within the object.", _SOURCE_OBJECT),
@@ -392,7 +397,8 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
         args = _validate(name, arguments)
         from .business_discovery import discover_business_process
         try:
-            result = discover_business_process(args["company"], args["query"], args["data_dir"])
+            result = discover_business_process(args["company"], args["query"], args["data_dir"],
+                                               candidate_results_dir=args.get("candidate_results_dir"))
             return {"contract_version": CONTRACT_VERSION, "tool_name": name,
                     "status": "success", "result": result, "error": None}
         except (ValueError, OSError, sqlite3.Error) as exc:

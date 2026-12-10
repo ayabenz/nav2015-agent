@@ -4623,6 +4623,1472 @@ Source: codeunit/Codeunit12.txt
 - codeunit/Codeunit12.txt:4782 [branch] `IF FINDFIRST THEN BEGIN`
 - codeunit/Codeunit12.txt:4786 [branch] `END ELSE BEGIN`
 
+### Codeunit 12 / CreateGLEntriesForTotalAmountsUnapply
+Source: codeunit/Codeunit12.txt
+- codeunit/Codeunit12.txt:4801 [data_or_transaction] `SETRANGE("Dimension Set ID");`
+- codeunit/Codeunit12.txt:4802 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit12.txt:4803 [branch] `REPEAT`
+- codeunit/Codeunit12.txt:4810 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 12 / CreateGLEntriesForTotalAmounts
+Source: codeunit/Codeunit12.txt
+- codeunit/Codeunit12.txt:4823 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit12.txt:4824 [branch] `REPEAT`
+- codeunit/Codeunit12.txt:4825 [branch] `IF (Amount <> 0) OR ("Amount (ACY)" <> 0) AND (AddCurrencyCode <> '') THEN BEGIN`
+- codeunit/Codeunit12.txt:4830 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit12.txt:4833 [branch] `IF NOT GLEntryInserted AND LedgEntryInserted THEN`
+
+### Codeunit 12 / CreateGLEntryForTotalAmounts
+Source: codeunit/Codeunit12.txt
+
+### Codeunit 12 / SetAddCurrForUnapplication
+Source: codeunit/Codeunit12.txt
+- codeunit/Codeunit12.txt:4859 [branch] `ELSE`
+
+### Codeunit 12 / GetAppliedAmountFromBuffers
+Source: codeunit/Codeunit12.txt
+
+### Codeunit 12 / Fn_CalcAddCurrFactor
+Source: codeunit/Codeunit12.txt
+- codeunit/Codeunit12.txt:4878 [branch] `IF Denominator = 0 THEN`
+- codeunit/Codeunit12.txt:4881 [branch] `IF Numerator <> 0 THEN`
+- codeunit/Codeunit12.txt:4883 [branch] `ELSE`
+- codeunit/Codeunit12.txt:4884 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN`
+- codeunit/Codeunit12.txt:4886 [branch] `ELSE`
+
+### Codeunit 12 / TransferCommentLine
+Source: codeunit/Codeunit12.txt
+- codeunit/Codeunit12.txt:4899 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Journal Template Name","Journal Template Name");`
+- codeunit/Codeunit12.txt:4900 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Journal Batch Name","Journal Batch Name");`
+- codeunit/Codeunit12.txt:4901 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit12.txt:4902 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit12.txt:4903 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document Line No.","Line No.");`
+- codeunit/Codeunit12.txt:4904 [branch] `IF lRec_GenJnlLine_Comment.FINDSET THEN`
+- codeunit/Codeunit12.txt:4905 [branch] `REPEAT`
+- codeunit/Codeunit12.txt:4917 [branch] `UNTIL lRec_GenJnlLine_Comment.NEXT = 0;`
+- codeunit/Codeunit12.txt:4919 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Journal Template Name","Journal Template Name");`
+- codeunit/Codeunit12.txt:4920 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Journal Batch Name","Journal Batch Name");`
+- codeunit/Codeunit12.txt:4921 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit12.txt:4922 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit12.txt:4923 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document Line No.","Line No.");`
+
+### Codeunit 22 / RunWithCheck
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:137 [branch] `IF NOT PostItemJnlLine THEN`
+- codeunit/Codeunit22.txt:140 [branch] `WHILE SplitJnlLine(ItemJnlLine,PostItemJnlLine) DO`
+- codeunit/Codeunit22.txt:141 [branch] `IF PostItemJnlLine THEN`
+
+### Codeunit 22 / Code
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:151 [branch] `IF EmptyLine AND NOT Correction AND NOT Adjustment THEN`
+- codeunit/Codeunit22.txt:152 [branch] `IF NOT IsValueEntryForDeletedItem THEN`
+- codeunit/Codeunit22.txt:160 [branch] `IF "Document Date" = 0D THEN`
+- codeunit/Codeunit22.txt:163 [branch] `IF ItemLedgEntryNo = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:165 [branch] `IF GlobalItemLedgEntry.FINDLAST THEN`
+- codeunit/Codeunit22.txt:171 [branch] `IF "Document Type" = "Document Type"::"Transfer Receipt" THEN`
+- codeunit/Codeunit22.txt:173 [branch] `ELSE`
+- codeunit/Codeunit22.txt:179 [branch] `IF NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)  THEN //ari add 26 feb 16`
+- codeunit/Codeunit22.txt:182 [branch] `{IF "Document Type" = "Document Type"::"Transfer Receipt" THEN`
+- codeunit/Codeunit22.txt:184 [branch] `ELSE`
+- codeunit/Codeunit22.txt:187 [branch] `IF NOT ("Source Code" IN ['RECLASSJNL','WHRCLSSJNL']) THEN   //17 maret 17 -ari`
+- codeunit/Codeunit22.txt:189 [branch] `IF "Document Type" = "Document Type"::"Transfer Receipt" THEN`
+- codeunit/Codeunit22.txt:191 [branch] `ELSE`
+- codeunit/Codeunit22.txt:199 [branch] `IF ValueEntryNo = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:201 [branch] `IF GlobalValueEntry.FINDLAST THEN`
+- codeunit/Codeunit22.txt:205 [branch] `IF NOT CalledFromAdjustment THEN`
+- codeunit/Codeunit22.txt:215 [branch] `IF Correction THEN`
+- codeunit/Codeunit22.txt:223 [branch] `CASE "Entry Type" OF`
+- codeunit/Codeunit22.txt:225 [data_or_transaction] `TESTFIELD("Order Type","Order Type"::Assembly);`
+- codeunit/Codeunit22.txt:227 [data_or_transaction] `TESTFIELD("Order Type","Order Type"::Production);`
+- codeunit/Codeunit22.txt:229 [data_or_transaction] `TESTFIELD("Order No.");`
+- codeunit/Codeunit22.txt:230 [branch] `IF IsAssemblyOutputLine THEN`
+- codeunit/Codeunit22.txt:231 [data_or_transaction] `TESTFIELD("Order Line No.",0)`
+- codeunit/Codeunit22.txt:232 [branch] `ELSE`
+- codeunit/Codeunit22.txt:233 [data_or_transaction] `TESTFIELD("Order Line No.");`
+- codeunit/Codeunit22.txt:241 [branch] `IF "Qty. per Unit of Measure" = 0 THEN`
+- codeunit/Codeunit22.txt:243 [branch] `IF "Qty. per Cap. Unit of Measure" = 0 THEN`
+- codeunit/Codeunit22.txt:246 [state_assignment] `Quantity := "Quantity (Base)";`
+- codeunit/Codeunit22.txt:259 [branch] `ELSE`
+- codeunit/Codeunit22.txt:276 [branch] `CASE TRUE OF`
+- codeunit/Codeunit22.txt:293 [branch] `IF Subcontracting THEN`
+- codeunit/Codeunit22.txt:295 [branch] `ELSE`
+
+### Codeunit 22 / PostConsumption
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:313 [data_or_transaction] `ItemJnlLine.TESTFIELD("Order Type",ItemJnlLine."Order Type"::Production);`
+- codeunit/Codeunit22.txt:315 [data_or_transaction] `SETRANGE(Status,Status::Released);`
+- codeunit/Codeunit22.txt:316 [data_or_transaction] `SETRANGE("Prod. Order No.",ItemJnlLine."Order No.");`
+- codeunit/Codeunit22.txt:317 [data_or_transaction] `SETRANGE("Prod. Order Line No.",ItemJnlLine."Order Line No.");`
+- codeunit/Codeunit22.txt:318 [data_or_transaction] `SETRANGE("Item No.",ItemJnlLine."Item No.");`
+- codeunit/Codeunit22.txt:319 [branch] `IF ItemJnlLine."Prod. Order Comp. Line No." <> 0 THEN`
+- codeunit/Codeunit22.txt:320 [data_or_transaction] `SETRANGE("Line No.",ItemJnlLine."Prod. Order Comp. Line No.");`
+- codeunit/Codeunit22.txt:325 [branch] `IF FINDSET THEN BEGIN`
+- codeunit/Codeunit22.txt:326 [branch] `IF ((ItemJnlLine."Serial No." <> '') OR (ItemJnlLine."Lot No." <> '')) AND NOT BlockRetrieveIT THEN`
+- codeunit/Codeunit22.txt:330 [branch] `IF UseItemTrackingApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:331 [data_or_transaction] `TempHandlingSpecification.SETRANGE("Serial No.",ItemJnlLine."Serial No.");`
+- codeunit/Codeunit22.txt:332 [data_or_transaction] `TempHandlingSpecification.SETRANGE("Lot No.",ItemJnlLine."Lot No.");`
+- codeunit/Codeunit22.txt:334 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:335 [branch] `IF ReservationExists(ItemJnlLine) THEN BEGIN`
+- codeunit/Codeunit22.txt:336 [branch] `IF SNRequired AND (ItemJnlLine."Serial No." = '') THEN`
+- codeunit/Codeunit22.txt:337 [data_or_transaction] `ERROR(SerialNoRequiredErr,ItemJnlLine."Item No.");`
+- codeunit/Codeunit22.txt:338 [branch] `IF LotRequired AND (ItemJnlLine."Lot No." = '') THEN`
+- codeunit/Codeunit22.txt:339 [data_or_transaction] `ERROR(LotNoRequiredErr,ItemJnlLine."Item No.");`
+- codeunit/Codeunit22.txt:342 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:343 [branch] `IF UseItemTrackingApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:344 [data_or_transaction] `TempHandlingSpecification.SETRANGE("Source Ref. No.","Line No.");`
+- codeunit/Codeunit22.txt:345 [branch] `IF LastLoop THEN BEGIN`
+- codeunit/Codeunit22.txt:347 [branch] `IF TempHandlingSpecification.FINDSET THEN`
+- codeunit/Codeunit22.txt:348 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:351 [branch] `UNTIL TempHandlingSpecification.NEXT = 0;`
+- codeunit/Codeunit22.txt:352 [branch] `IF RemQtyToPostThisLine * RemQtyToPost < 0 THEN`
+- codeunit/Codeunit22.txt:353 [data_or_transaction] `ERROR(Text001); // Assertion: Test signing`
+- codeunit/Codeunit22.txt:354 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:355 [branch] `IF TempHandlingSpecification.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit22.txt:358 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:359 [data_or_transaction] `TempHandlingSpecification.SETRANGE("Serial No.");`
+- codeunit/Codeunit22.txt:360 [data_or_transaction] `TempHandlingSpecification.SETRANGE("Lot No.");`
+- codeunit/Codeunit22.txt:366 [branch] `IF RemQtyToPostThisLine > RemQtyToPost THEN`
+- codeunit/Codeunit22.txt:368 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:374 [data_or_transaction] `CALCFIELDS("Act. Consumption (Qty)");`
+- codeunit/Codeunit22.txt:377 [branch] `IF (NewRemainingQty * "Expected Qty. (Base)") < 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:380 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:381 [branch] `IF ("Remaining Qty. (Base)" * "Expected Qty. (Base)") >= 0 THEN`
+- codeunit/Codeunit22.txt:383 [branch] `ELSE`
+- codeunit/Codeunit22.txt:390 [branch] `IF QtyToPost <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:393 [branch] `IF ProdOrderCompModified THEN`
+- codeunit/Codeunit22.txt:395 [branch] `ELSE`
+- codeunit/Codeunit22.txt:399 [branch] `IF UseItemTrackingApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:400 [branch] `IF NEXT = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:406 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:409 [branch] `UNTIL EndLoop OR (RemQtyToPost = 0);`
+- codeunit/Codeunit22.txt:412 [branch] `IF RemQtyToPost <> 0 THEN`
+
+### Codeunit 22 / PostOutput
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:436 [branch] `IF "Stop Time" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:438 [branch] `IF OnlyStopTime THEN`
+- codeunit/Codeunit22.txt:442 [branch] `IF OutputValuePosting THEN BEGIN`
+- codeunit/Codeunit22.txt:447 [branch] `IF Subcontracting THEN`
+- codeunit/Codeunit22.txt:449 [branch] `ELSE`
+- codeunit/Codeunit22.txt:452 [branch] `IF Item.GET("Item No.") THEN`
+- codeunit/Codeunit22.txt:453 [branch] `IF NOT CalledFromAdjustment THEN`
+- codeunit/Codeunit22.txt:454 [data_or_transaction] `Item.TESTFIELD("Inventory Value Zero",FALSE);`
+- codeunit/Codeunit22.txt:456 [branch] `IF "Item Shpt. Entry No." <> 0 THEN`
+- codeunit/Codeunit22.txt:458 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:459 [data_or_transaction] `TESTFIELD("Order Type","Order Type"::Production);`
+- codeunit/Codeunit22.txt:461 [data_or_transaction] `ProdOrder.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:467 [data_or_transaction] `ProdOrderRtngLine.SETRANGE(Status,ProdOrderRtngLine.Status::Released);`
+- codeunit/Codeunit22.txt:468 [data_or_transaction] `ProdOrderRtngLine.SETRANGE("Prod. Order No.","Order No.");`
+- codeunit/Codeunit22.txt:469 [data_or_transaction] `ProdOrderRtngLine.SETRANGE("Routing Reference No.","Routing Reference No.");`
+- codeunit/Codeunit22.txt:470 [data_or_transaction] `ProdOrderRtngLine.SETRANGE("Routing No.","Routing No.");`
+- codeunit/Codeunit22.txt:471 [branch] `IF ProdOrderRtngLine.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit22.txt:472 [data_or_transaction] `TESTFIELD("Operation No.");`
+- codeunit/Codeunit22.txt:473 [data_or_transaction] `TESTFIELD("No.");`
+- codeunit/Codeunit22.txt:475 [branch] `IF Type = Type::"Machine Center" THEN BEGIN`
+- codeunit/Codeunit22.txt:477 [data_or_transaction] `MachCenter.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:480 [data_or_transaction] `WorkCenter.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:485 [branch] `IF "Operation No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:489 [branch] `IF Finished THEN`
+- codeunit/Codeunit22.txt:491 [branch] `ELSE`
+- codeunit/Codeunit22.txt:495 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:498 [branch] `IF Subcontracting THEN`
+- codeunit/Codeunit22.txt:500 [branch] `ELSE`
+- codeunit/Codeunit22.txt:511 [branch] `IF LastOperation AND ("Output Quantity" <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:513 [branch] `IF ("Output Quantity" < 0) AND NOT Adjustment THEN BEGIN`
+- codeunit/Codeunit22.txt:514 [data_or_transaction] `TESTFIELD("Applies-to Entry");`
+- codeunit/Codeunit22.txt:516 [data_or_transaction] `TESTFIELD("Lot No.",ItemLedgerEntry."Lot No.");`
+- codeunit/Codeunit22.txt:517 [data_or_transaction] `TESTFIELD("Serial No.",ItemLedgerEntry."Serial No.");`
+- codeunit/Codeunit22.txt:520 [data_or_transaction] `MfgItem.TESTFIELD("Gen. Prod. Posting Group");`
+- codeunit/Codeunit22.txt:521 [branch] `IF MfgSKU.GET(ProdOrderLine."Location Code",ProdOrderLine."Item No.",ProdOrderLine."Variant Code") THEN`
+- codeunit/Codeunit22.txt:523 [branch] `ELSE`
+- codeunit/Codeunit22.txt:529 [branch] `IF "Output Quantity (Base)" * ProdOrderLine."Remaining Qty. (Base)" <= 0 THEN`
+- codeunit/Codeunit22.txt:531 [branch] `ELSE`
+- codeunit/Codeunit22.txt:532 [branch] `IF NOT CalledFromInvtPutawayPick THEN`
+- codeunit/Codeunit22.txt:537 [branch] `IF Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick) THEN BEGIN`
+- codeunit/Codeunit22.txt:543 [branch] `IF Subcontracting THEN BEGIN`
+- codeunit/Codeunit22.txt:551 [branch] `IF Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick) THEN`
+
+### Codeunit 22 / PostItem
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:561 [branch] `IF "Item Shpt. Entry No." <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:566 [branch] `IF Item.GET("Item No.") THEN BEGIN`
+- codeunit/Codeunit22.txt:567 [branch] `IF NOT CalledFromAdjustment THEN`
+- codeunit/Codeunit22.txt:568 [data_or_transaction] `Item.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:572 [branch] `IF ("Inventory Posting Group" = '') AND (Item.Type = Item.Type::Inventory) THEN BEGIN`
+- codeunit/Codeunit22.txt:573 [data_or_transaction] `Item.TESTFIELD("Inventory Posting Group");`
+- codeunit/Codeunit22.txt:583 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:586 [branch] `IF "Job Contract Entry No." <> 0 THEN`
+- codeunit/Codeunit22.txt:589 [branch] `IF Item."Costing Method" = Item."Costing Method"::Standard THEN BEGIN`
+- codeunit/Codeunit22.txt:607 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:611 [branch] `IF "Value Entry Type" = "Value Entry Type"::"Direct Cost" THEN`
+- codeunit/Codeunit22.txt:613 [branch] `ELSE`
+- codeunit/Codeunit22.txt:619 [branch] `IF (Quantity <> 0) OR ("Invoiced Quantity" <> 0) THEN`
+
+### Codeunit 22 / InsertConsumpEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:631 [state_assignment] `Quantity := QtyBase;`
+- codeunit/Codeunit22.txt:636 [branch] `IF ModifyProdOrderComp THEN BEGIN`
+- codeunit/Codeunit22.txt:637 [branch] `IF NOT CalledFromInvtPutawayPick THEN`
+- codeunit/Codeunit22.txt:642 [branch] `IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN`
+- codeunit/Codeunit22.txt:644 [branch] `IF Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick) THEN BEGIN`
+- codeunit/Codeunit22.txt:653 [branch] `IF PostWhseJnlLine THEN`
+
+### Codeunit 22 / CalcCapQty
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:662 [branch] `IF "Unit Cost Calculation" = "Unit Cost Calculation"::Time THEN BEGIN`
+- codeunit/Codeunit22.txt:663 [branch] `IF MfgSetup."Cost Incl. Setup" THEN`
+- codeunit/Codeunit22.txt:665 [branch] `ELSE`
+- codeunit/Codeunit22.txt:667 [branch] `END ELSE`
+
+### Codeunit 22 / CalcDirAndIndirCostAmts
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / ApplyCapNeed
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:691 [data_or_transaction] `ProdOrderCapNeed.SETRANGE(Status,ProdOrderCapNeed.Status::Released);`
+- codeunit/Codeunit22.txt:692 [data_or_transaction] `ProdOrderCapNeed.SETRANGE("Prod. Order No.","Order No.");`
+- codeunit/Codeunit22.txt:693 [data_or_transaction] `ProdOrderCapNeed.SETRANGE("Requested Only",FALSE);`
+- codeunit/Codeunit22.txt:694 [data_or_transaction] `ProdOrderCapNeed.SETRANGE("Routing No.","Routing No.");`
+- codeunit/Codeunit22.txt:695 [data_or_transaction] `ProdOrderCapNeed.SETRANGE("Routing Reference No.","Routing Reference No.");`
+- codeunit/Codeunit22.txt:696 [data_or_transaction] `ProdOrderCapNeed.SETRANGE("Operation No.","Operation No.");`
+- codeunit/Codeunit22.txt:698 [branch] `IF Finished THEN`
+- codeunit/Codeunit22.txt:699 [data_or_transaction] `ProdOrderCapNeed.MODIFYALL("Allocated Time",0)`
+- codeunit/Codeunit22.txt:700 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:701 [branch] `IF PostedSetupTime <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:702 [data_or_transaction] `ProdOrderCapNeed.SETRANGE("Time Type",ProdOrderCapNeed."Time Type"::Setup);`
+- codeunit/Codeunit22.txt:703 [branch] `IF ProdOrderCapNeed.FINDSET THEN`
+- codeunit/Codeunit22.txt:704 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:705 [branch] `IF ProdOrderCapNeed."Allocated Time" > PostedSetupTime THEN`
+- codeunit/Codeunit22.txt:707 [branch] `ELSE`
+- codeunit/Codeunit22.txt:713 [branch] `UNTIL (ProdOrderCapNeed.NEXT = 0) OR (PostedSetupTime = 0);`
+- codeunit/Codeunit22.txt:716 [branch] `IF PostedRunTime <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:717 [data_or_transaction] `ProdOrderCapNeed.SETRANGE("Time Type",ProdOrderCapNeed."Time Type"::Run);`
+- codeunit/Codeunit22.txt:718 [branch] `IF ProdOrderCapNeed.FINDSET THEN`
+- codeunit/Codeunit22.txt:719 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:720 [branch] `IF ProdOrderCapNeed."Allocated Time" > PostedRunTime THEN`
+- codeunit/Codeunit22.txt:722 [branch] `ELSE`
+- codeunit/Codeunit22.txt:728 [branch] `UNTIL (ProdOrderCapNeed.NEXT = 0) OR (PostedRunTime = 0);`
+
+### Codeunit 22 / UpdateProdOrderLine
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:739 [branch] `IF ItemJnlLine."Output Quantity (Base)" > "Remaining Qty. (Base)" THEN`
+- codeunit/Codeunit22.txt:743 [branch] `IF "Finished Qty. (Base)" < 0 THEN`
+- codeunit/Codeunit22.txt:746 [branch] `IF "Remaining Qty. (Base)" < 0 THEN`
+- codeunit/Codeunit22.txt:751 [branch] `IF ReTrack THEN BEGIN`
+
+### Codeunit 22 / InsertCapLedgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:762 [branch] `IF CapLedgEntryNo = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:764 [branch] `IF CapLedgEntry.FINDLAST THEN`
+- codeunit/Codeunit22.txt:781 [state_assignment] `CapLedgEntry.Quantity := Qty;`
+- codeunit/Codeunit22.txt:789 [branch] `IF "Unit Cost Calculation" = "Unit Cost Calculation"::Time THEN BEGIN`
+
+### Codeunit 22 / InsertCapValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:837 [branch] `IF (InvdQty = 0) AND (AdjdCost = 0) THEN`
+- codeunit/Codeunit22.txt:867 [branch] `IF Type = Type::Resource THEN`
+- codeunit/Codeunit22.txt:868 [data_or_transaction] `TESTFIELD("Inventory Posting Group",'')`
+- codeunit/Codeunit22.txt:869 [branch] `ELSE`
+- codeunit/Codeunit22.txt:870 [data_or_transaction] `TESTFIELD("Inventory Posting Group");`
+- codeunit/Codeunit22.txt:879 [branch] `IF ValueEntry."Expected Cost" OR ("Invoice No." = '') THEN`
+- codeunit/Codeunit22.txt:881 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:903 [branch] `IF InvtPost.BufferInvtPosting(ValueEntry) THEN`
+- codeunit/Codeunit22.txt:912 [branch] `IF Item."Item Tracking Code" <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:921 [branch] `IF Subcontracting THEN`
+- codeunit/Codeunit22.txt:923 [branch] `ELSE`
+
+### Codeunit 22 / ItemQtyPosting
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:933 [branch] `IF Quantity <> "Invoiced Quantity" THEN`
+- codeunit/Codeunit22.txt:934 [data_or_transaction] `TESTFIELD("Invoiced Quantity",0);`
+- codeunit/Codeunit22.txt:935 [data_or_transaction] `TESTFIELD("Item Shpt. Entry No.",0);`
+- codeunit/Codeunit22.txt:940 [branch] `IF Item.Type = Item.Type::Inventory THEN BEGIN`
+- codeunit/Codeunit22.txt:943 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:948 [branch] `IF GlobalItemLedgEntry."Entry Type" = GlobalItemLedgEntry."Entry Type"::Transfer THEN`
+- codeunit/Codeunit22.txt:951 [branch] `IF GlobalItemLedgEntry.Quantity > 0 THEN`
+- codeunit/Codeunit22.txt:952 [branch] `IF GlobalItemLedgEntry."Entry Type" <> GlobalItemLedgEntry."Entry Type"::Transfer THEN`
+- codeunit/Codeunit22.txt:960 [branch] `IF ("Entry Type" = "Entry Type"::Transfer) AND AverageTransfer THEN`
+- codeunit/Codeunit22.txt:963 [branch] `IF "Entry Type" IN ["Entry Type"::"Assembly Output","Entry Type"::"Assembly Consumption"] THEN`
+- codeunit/Codeunit22.txt:966 [branch] `IF (NOT "Phys. Inventory") OR (Quantity <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:968 [branch] `IF GlobalItemLedgEntry.Positive THEN`
+
+### Codeunit 22 / ItemValuePosting
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:984 [branch] `IF (Quantity = 0) AND ("Invoiced Quantity" <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:989 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:990 [branch] `IF (GlobalValueEntry."Valued Quantity" < 0) AND ("Entry Type" <> "Entry Type"::Transfer) THEN`
+- codeunit/Codeunit22.txt:991 [branch] `IF Item."Costing Method" = Item."Costing Method"::Average THEN`
+- codeunit/Codeunit22.txt:1001 [branch] `IF ("Value Entry Type" <> "Value Entry Type"::Rounding) AND (NOT Adjustment) THEN BEGIN`
+- codeunit/Codeunit22.txt:1002 [branch] `IF GlobalItemLedgEntry.Positive THEN`
+- codeunit/Codeunit22.txt:1018 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1019 [branch] `IF IsBalanceExpectedCostFromRev(ItemJnlLine) THEN`
+
+### Codeunit 22 / FlushOperation
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1054 [branch] `IF ItemJnlLine."Operation No." = '' THEN`
+- codeunit/Codeunit22.txt:1061 [branch] `IF TempSplitItemJnlLine.FINDSET THEN`
+- codeunit/Codeunit22.txt:1062 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1065 [branch] `UNTIL TempSplitItemJnlLine.NEXT = 0;`
+- codeunit/Codeunit22.txt:1078 [branch] `IF ProdOrderRtngLine."Routing Link Code" <> '' THEN`
+- codeunit/Codeunit22.txt:1081 [data_or_transaction] `SETRANGE("Flushing Method","Flushing Method"::Forward,"Flushing Method"::"Pick + Backward");`
+- codeunit/Codeunit22.txt:1082 [data_or_transaction] `SETRANGE("Routing Link Code",ProdOrderRtngLine."Routing Link Code");`
+- codeunit/Codeunit22.txt:1083 [data_or_transaction] `SETRANGE(Status,Status::Released);`
+- codeunit/Codeunit22.txt:1084 [data_or_transaction] `SETRANGE("Prod. Order No.",OldItemJnlLine."Order No.");`
+- codeunit/Codeunit22.txt:1085 [data_or_transaction] `SETRANGE("Prod. Order Line No.",OldItemJnlLine."Order Line No.");`
+- codeunit/Codeunit22.txt:1086 [branch] `IF FINDSET THEN BEGIN`
+- codeunit/Codeunit22.txt:1088 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1093 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit22.txt:1101 [branch] `IF OldTempSplitItemJnlLine.FINDSET THEN`
+- codeunit/Codeunit22.txt:1102 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1105 [branch] `UNTIL OldTempSplitItemJnlLine.NEXT = 0;`
+
+### Codeunit 22 / PostFlushedConsump
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1122 [data_or_transaction] `CompItem.TESTFIELD("Rounding Precision");`
+- codeunit/Codeunit22.txt:1129 [branch] `ELSE`
+- codeunit/Codeunit22.txt:1133 [branch] `IF QtyToPost = 0 THEN`
+- codeunit/Codeunit22.txt:1140 [data_or_transaction] `VALIDATE("Posting Date",PostingDate);`
+- codeunit/Codeunit22.txt:1145 [data_or_transaction] `VALIDATE("Order Line No.",ProdOrderLine."Line No.");`
+- codeunit/Codeunit22.txt:1146 [data_or_transaction] `VALIDATE("Item No.",ProdOrderComp."Item No.");`
+- codeunit/Codeunit22.txt:1147 [data_or_transaction] `VALIDATE("Prod. Order Comp. Line No.",ProdOrderComp."Line No.");`
+- codeunit/Codeunit22.txt:1148 [data_or_transaction] `VALIDATE("Unit of Measure Code",ProdOrderComp."Unit of Measure Code");`
+- codeunit/Codeunit22.txt:1150 [data_or_transaction] `VALIDATE(Quantity,QtyToPost);`
+- codeunit/Codeunit22.txt:1151 [data_or_transaction] `VALIDATE("Unit Cost",ProdOrderComp."Unit Cost");`
+- codeunit/Codeunit22.txt:1162 [branch] `IF TempTrackingSpecification.FINDSET THEN`
+- codeunit/Codeunit22.txt:1163 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1166 [branch] `UNTIL TempTrackingSpecification.NEXT = 0;`
+- codeunit/Codeunit22.txt:1170 [branch] `WHILE SplitJnlLine(ItemJnlLine,PostItemJnlLine2) DO BEGIN`
+- codeunit/Codeunit22.txt:1171 [branch] `IF SNRequired AND ("Serial No." = '') THEN`
+- codeunit/Codeunit22.txt:1172 [data_or_transaction] `ERROR(SerialNoRequiredErr,"Item No.");`
+- codeunit/Codeunit22.txt:1173 [branch] `IF LotRequired AND ("Lot No." = '') THEN`
+- codeunit/Codeunit22.txt:1174 [data_or_transaction] `ERROR(LotNoRequiredErr,"Item No.");`
+- codeunit/Codeunit22.txt:1176 [branch] `IF NOT DimsAreTaken THEN BEGIN`
+- codeunit/Codeunit22.txt:1182 [state_assignment] `Quantity := "Quantity (Base)";`
+- codeunit/Codeunit22.txt:1197 [branch] `IF OldTempTrackingSpecification.FINDSET THEN`
+- codeunit/Codeunit22.txt:1198 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1201 [branch] `UNTIL OldTempTrackingSpecification.NEXT = 0;`
+
+### Codeunit 22 / UpdateUnitCost
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1211 [branch] `IF ("Valued Quantity" > 0) AND NOT ("Expected Cost" OR ItemJnlLine.Adjustment) THEN BEGIN`
+- codeunit/Codeunit22.txt:1213 [branch] `IF NOT Item.FIND THEN`
+- codeunit/Codeunit22.txt:1231 [branch] `IF "Drop Shipment" THEN BEGIN`
+- codeunit/Codeunit22.txt:1232 [branch] `IF LastDirectCost <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1238 [branch] `END ELSE BEGIN`
+
+### Codeunit 22 / UnApply
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1254 [branch] `IF NOT InventoryPeriod.IsValidDate(Application."Posting Date") THEN`
+- codeunit/Codeunit22.txt:1261 [branch] `IF Application."Item Ledger Entry No." = Application."Inbound Item Entry No." THEN`
+- codeunit/Codeunit22.txt:1262 [branch] `IF ItemLedgEntry1.Correction THEN`
+- codeunit/Codeunit22.txt:1263 [data_or_transaction] `ERROR(Text025);`
+- codeunit/Codeunit22.txt:1264 [branch] `IF Application."Item Ledger Entry No." = Application."Outbound Item Entry No." THEN`
+- codeunit/Codeunit22.txt:1265 [branch] `IF ItemLedgEntry2.Correction THEN`
+- codeunit/Codeunit22.txt:1266 [data_or_transaction] `ERROR(Text025);`
+- codeunit/Codeunit22.txt:1268 [branch] `IF ItemLedgEntry1."Drop Shipment" AND ItemLedgEntry2."Drop Shipment" THEN`
+- codeunit/Codeunit22.txt:1269 [data_or_transaction] `ERROR(Text024);`
+- codeunit/Codeunit22.txt:1271 [branch] `IF ItemLedgEntry2."Entry Type" = ItemLedgEntry2."Entry Type"::Transfer THEN`
+- codeunit/Codeunit22.txt:1272 [data_or_transaction] `ERROR(Text023);`
+- codeunit/Codeunit22.txt:1274 [data_or_transaction] `Application.TESTFIELD("Transferred-from Entry No.",0);`
+- codeunit/Codeunit22.txt:1280 [branch] `IF ItemLedgEntry1."Applies-to Entry" = ItemLedgEntry2."Entry No." THEN`
+- codeunit/Codeunit22.txt:1283 [branch] `IF ItemLedgEntry2."Applies-to Entry" = ItemLedgEntry1."Entry No." THEN`
+- codeunit/Codeunit22.txt:1287 [branch] `IF NOT Application.CostApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:1295 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1297 [branch] `IF ABS(ItemLedgEntry2."Shipped Qty. Not Returned") > ABS(ItemLedgEntry2.Quantity) THEN`
+- codeunit/Codeunit22.txt:1302 [branch] `IF Application.Quantity > 0 THEN`
+- codeunit/Codeunit22.txt:1303 [branch] `IF NOT ZeroApplication(Application."Item Ledger Entry No.") THEN`
+- codeunit/Codeunit22.txt:1310 [branch] `IF Item."Costing Method" = Item."Costing Method"::Average THEN`
+- codeunit/Codeunit22.txt:1311 [branch] `IF Application.Fixed THEN`
+- codeunit/Codeunit22.txt:1316 [branch] `IF Application."Outbound Item Entry No." <> 0 THEN`
+- codeunit/Codeunit22.txt:1321 [branch] `IF Valuationdate = 0D THEN`
+- codeunit/Codeunit22.txt:1323 [branch] `ELSE`
+
+### Codeunit 22 / ReApply
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1342 [branch] `IF NOT InventoryPeriod.IsValidDate(ItemLedgEntry."Posting Date") THEN`
+- codeunit/Codeunit22.txt:1352 [branch] `IF ApplyWith <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1354 [branch] `IF ItemLedgEntry2.Quantity > 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1368 [branch] `IF (ItemLedgEntry."Remaining Quantity" <> 0) AND (ItemLedgEntry2."Remaining Quantity" <> 0) THEN`
+- codeunit/Codeunit22.txt:1370 [branch] `IF CostApplication THEN`
+- codeunit/Codeunit22.txt:1372 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:1374 [branch] `IF ApplyWith = ItemLedgEntry2."Entry No." THEN`
+- codeunit/Codeunit22.txt:1376 [branch] `ELSE`
+- codeunit/Codeunit22.txt:1388 [branch] `IF ItemApplnEntry.Fixed AND (ItemApplnEntry.CostReceiver <> 0) THEN`
+- codeunit/Codeunit22.txt:1389 [branch] `IF Item.GET(ItemLedgEntry."Item No.") THEN`
+- codeunit/Codeunit22.txt:1390 [branch] `IF Item."Costing Method" = Item."Costing Method"::Average THEN`
+- codeunit/Codeunit22.txt:1392 [branch] `END ELSE BEGIN  // ApplyWith is 0`
+
+### Codeunit 22 / CostApply
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1411 [branch] `IF ItemLedgEntry.Quantity > 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1415 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:1419 [branch] `IF NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry) THEN BEGIN`
+
+### Codeunit 22 / ZeroApplication
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1441 [data_or_transaction] `Application.SETRANGE("Item Ledger Entry No.",EntryNo);`
+- codeunit/Codeunit22.txt:1442 [data_or_transaction] `Application.SETRANGE("Inbound Item Entry No.",EntryNo);`
+- codeunit/Codeunit22.txt:1443 [data_or_transaction] `Application.SETRANGE("Outbound Item Entry No.",0);`
+
+### Codeunit 22 / ApplyItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1471 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1472 [data_or_transaction] `ItemJnlLine.CALCFIELDS("Reserved Qty. (Base)");`
+- codeunit/Codeunit22.txt:1473 [branch] `IF ItemJnlLine."Assemble to Order" THEN BEGIN`
+- codeunit/Codeunit22.txt:1474 [data_or_transaction] `ItemJnlLine.TESTFIELD("Reserved Qty. (Base)");`
+- codeunit/Codeunit22.txt:1475 [data_or_transaction] `ItemJnlLine.TESTFIELD("Applies-to Entry");`
+- codeunit/Codeunit22.txt:1476 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:1477 [branch] `IF ItemJnlLine."Reserved Qty. (Base)" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1478 [branch] `IF ItemLedgEntry."Applies-to Entry" <> 0 THEN`
+- codeunit/Codeunit22.txt:1483 [branch] `IF NOT CausedByTransfer AND NOT PostponeReservationHandling THEN BEGIN`
+- codeunit/Codeunit22.txt:1484 [branch] `IF Item."Costing Method" = Item."Costing Method"::Specific THEN`
+- codeunit/Codeunit22.txt:1485 [data_or_transaction] `ItemJnlLine.TESTFIELD("Serial No.");`
+- codeunit/Codeunit22.txt:1487 [branch] `IF FirstReservation THEN BEGIN`
+- codeunit/Codeunit22.txt:1493 [data_or_transaction] `ReservEntry.SETRANGE("Reservation Status",ReservEntry."Reservation Status"::Reservation);`
+- codeunit/Codeunit22.txt:1499 [branch] `IF NOT UseReservationApplication THEN BEGIN // No reservations exist`
+- codeunit/Codeunit22.txt:1500 [data_or_transaction] `ReservEntry.SETRANGE(`
+- codeunit/Codeunit22.txt:1503 [branch] `IF ReservEntry.FINDSET THEN`
+- codeunit/Codeunit22.txt:1504 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1506 [branch] `UNTIL ReservEntry.NEXT = 0;`
+- codeunit/Codeunit22.txt:1510 [branch] `IF UseReservationApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:1512 [branch] `IF ReservEntry2."Source Type" <> DATABASE::"Item Ledger Entry" THEN`
+- codeunit/Codeunit22.txt:1513 [branch] `IF ItemLedgEntry.Quantity < 0 THEN`
+- codeunit/Codeunit22.txt:1514 [data_or_transaction] `ERROR(Text003,ReservEntry."Item No.");`
+- codeunit/Codeunit22.txt:1516 [branch] `IF ItemLedgEntry.Quantity < 0 THEN`
+- codeunit/Codeunit22.txt:1517 [branch] `IF OldItemLedgEntry."Remaining Quantity" < ReservEntry2."Quantity (Base)" THEN`
+- codeunit/Codeunit22.txt:1518 [data_or_transaction] `ERROR(Text003,ReservEntry2."Item No.");`
+- codeunit/Codeunit22.txt:1520 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Item No.",ItemJnlLine."Item No.");`
+- codeunit/Codeunit22.txt:1521 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Variant Code",ItemJnlLine."Variant Code");`
+- codeunit/Codeunit22.txt:1522 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Location Code",ItemJnlLine."Location Code");`
+- codeunit/Codeunit22.txt:1524 [data_or_transaction] `OldItemLedgEntry.CALCFIELDS("Reserved Quantity");`
+- codeunit/Codeunit22.txt:1525 [data_or_transaction] `ItemJnlLine.CALCFIELDS("Reserved Qty. (Base)");`
+- codeunit/Codeunit22.txt:1528 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:1531 [branch] `IF StartApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:1532 [data_or_transaction] `ItemLedgEntry.CALCFIELDS("Reserved Quantity");`
+- codeunit/Codeunit22.txt:1533 [branch] `IF ItemLedgEntry."Applies-to Entry" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1534 [branch] `IF FirstApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:1537 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Item No.",ItemLedgEntry."Item No.");`
+- codeunit/Codeunit22.txt:1538 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Variant Code",ItemLedgEntry."Variant Code");`
+- codeunit/Codeunit22.txt:1540 [data_or_transaction] `OldItemLedgEntry.TESTFIELD(Positive,NOT ItemLedgEntry.Positive);`
+- codeunit/Codeunit22.txt:1541 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Location Code",ItemLedgEntry."Location Code");`
+- codeunit/Codeunit22.txt:1542 [branch] `IF Location.GET(ItemLedgEntry."Location Code") THEN`
+- codeunit/Codeunit22.txt:1543 [branch] `IF Location."Use As In-Transit" THEN BEGIN`
+- codeunit/Codeunit22.txt:1544 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Order Type",OldItemLedgEntry."Order Type"::Transfer);`
+- codeunit/Codeunit22.txt:1545 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Order No.",ItemLedgEntry."Order No.");`
+- codeunit/Codeunit22.txt:1548 [branch] `IF ItemTrackingCode."SN Specific Tracking" OR ItemLedgEntry."Drop Shipment" THEN`
+- codeunit/Codeunit22.txt:1549 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Serial No.",ItemLedgEntry."Serial No.");`
+- codeunit/Codeunit22.txt:1550 [branch] `IF ItemTrackingCode."Lot Specific Tracking" OR ItemLedgEntry."Drop Shipment" THEN`
+- codeunit/Codeunit22.txt:1551 [data_or_transaction] `OldItemLedgEntry.TESTFIELD("Lot No.",ItemLedgEntry."Lot No.");`
+- codeunit/Codeunit22.txt:1560 [branch] `IF NOT MoveApplication(ItemLedgEntry,OldItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:1563 [branch] `ELSE`
+- codeunit/Codeunit22.txt:1564 [data_or_transaction] `OldItemLedgEntry.TESTFIELD(Open,TRUE);`
+- codeunit/Codeunit22.txt:1567 [data_or_transaction] `OldItemLedgEntry.CALCFIELDS("Reserved Quantity");`
+- codeunit/Codeunit22.txt:1570 [branch] `IF ABS(OldItemLedgEntry."Remaining Quantity") <= ABS(OldItemLedgEntry."Reserved Quantity") THEN`
+- codeunit/Codeunit22.txt:1576 [branch] `IF NOT AllowProdApplication(OldItemLedgEntry,ItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:1577 [data_or_transaction] `ERROR(`
+- codeunit/Codeunit22.txt:1583 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:1585 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1586 [branch] `IF FirstApplication THEN BEGIN`
+- codeunit/Codeunit22.txt:1590 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Item No.",ItemLedgEntry."Item No.");`
+- codeunit/Codeunit22.txt:1591 [data_or_transaction] `ItemLedgEntry2.SETRANGE(Open,TRUE);`
+- codeunit/Codeunit22.txt:1592 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Variant Code",ItemLedgEntry."Variant Code");`
+- codeunit/Codeunit22.txt:1593 [data_or_transaction] `ItemLedgEntry2.SETRANGE(Positive,NOT ItemLedgEntry.Positive);`
+- codeunit/Codeunit22.txt:1594 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Location Code",ItemLedgEntry."Location Code");`
+- codeunit/Codeunit22.txt:1596 [branch] `IF ItemLedgEntry."Job Purchase" THEN BEGIN`
+- codeunit/Codeunit22.txt:1597 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Job No.",ItemLedgEntry."Job No.");`
+- codeunit/Codeunit22.txt:1598 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Job Task No.",ItemLedgEntry."Job Task No.");`
+- codeunit/Codeunit22.txt:1599 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Document Type",ItemLedgEntry."Document Type");`
+- codeunit/Codeunit22.txt:1600 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Document No.",ItemLedgEntry."Document No.");`
+- codeunit/Codeunit22.txt:1603 [branch] `IF ItemTrackingCode."SN Specific Tracking" THEN`
+- codeunit/Codeunit22.txt:1604 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Serial No.",ItemLedgEntry."Serial No.");`
+- codeunit/Codeunit22.txt:1605 [branch] `IF ItemTrackingCode."Lot Specific Tracking" THEN`
+- codeunit/Codeunit22.txt:1606 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Lot No.",ItemLedgEntry."Lot No.");`
+- codeunit/Codeunit22.txt:1608 [branch] `IF Location.GET(ItemLedgEntry."Location Code") THEN`
+- codeunit/Codeunit22.txt:1609 [branch] `IF Location."Use As In-Transit" THEN BEGIN`
+- codeunit/Codeunit22.txt:1610 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Order Type",ItemLedgEntry."Order Type"::Transfer);`
+- codeunit/Codeunit22.txt:1611 [data_or_transaction] `ItemLedgEntry2.SETRANGE("Order No.",ItemLedgEntry."Order No.");`
+- codeunit/Codeunit22.txt:1614 [branch] `IF Item."Costing Method" = Item."Costing Method"::LIFO THEN`
+- codeunit/Codeunit22.txt:1616 [branch] `ELSE`
+- codeunit/Codeunit22.txt:1618 [data_or_transaction, branch] `IF NOT ItemLedgEntry2.FIND(EntryFindMethod) THEN`
+- codeunit/Codeunit22.txt:1620 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:1621 [branch] `CASE EntryFindMethod OF`
+- codeunit/Codeunit22.txt:1623 [branch] `IF ItemLedgEntry2.NEXT = 0 THEN`
+- codeunit/Codeunit22.txt:1626 [data_or_transaction, branch] `IF ItemLedgEntry2.NEXT(-1) = 0 THEN`
+- codeunit/Codeunit22.txt:1632 [data_or_transaction] `OldItemLedgEntry.CALCFIELDS("Reserved Quantity");`
+- codeunit/Codeunit22.txt:1638 [branch] `ELSE`
+- codeunit/Codeunit22.txt:1641 [branch] `IF ItemLedgEntry."Entry Type" = ItemLedgEntry."Entry Type"::Transfer THEN`
+- codeunit/Codeunit22.txt:1642 [branch] `IF (OldItemLedgEntry."Entry No." > ItemLedgEntry."Entry No.") AND NOT ItemLedgEntry.Positive THEN`
+- codeunit/Codeunit22.txt:1647 [branch] `IF NOT AllowProdApplication(OldItemLedgEntry,ItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:1649 [branch] `IF ItemJnlLine."Applies-from Entry" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1651 [branch] `IF ItemApplnEntry.CheckIsCyclicalLoop(AppliesFromItemLedgEntry,OldItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:1656 [branch] `IF AppliedQty <> 0 THEN`
+- codeunit/Codeunit22.txt:1657 [branch] `IF ItemLedgEntry.Positive THEN BEGIN`
+- codeunit/Codeunit22.txt:1658 [branch] `IF ItemApplnEntry.CheckIsCyclicalLoop(ItemLedgEntry,OldItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:1660 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:1661 [branch] `IF ItemApplnEntry.CheckIsCyclicalLoop(OldItemLedgEntry,ItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:1664 [branch] `IF AppliedQty <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1670 [data_or_transaction] `OldValueEntry.SETRANGE("Item Ledger Entry No.",OldItemLedgEntry."Entry No.");`
+- codeunit/Codeunit22.txt:1671 [data_or_transaction, branch] `IF OldValueEntry.FIND('-') THEN`
+- codeunit/Codeunit22.txt:1672 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:1673 [branch] `IF OldValueEntry."Valued By Average Cost" THEN BEGIN`
+- codeunit/Codeunit22.txt:1677 [branch] `UNTIL OldValueEntry.NEXT = 0;`
+- codeunit/Codeunit22.txt:1683 [branch] `IF ItemLedgEntry.Positive THEN BEGIN`
+- codeunit/Codeunit22.txt:1684 [branch] `IF ItemLedgEntry."Posting Date" >= OldItemLedgEntry."Posting Date" THEN`
+- codeunit/Codeunit22.txt:1688 [branch] `ELSE`
+- codeunit/Codeunit22.txt:1693 [branch] `IF ItemApplnEntry."Cost Application" THEN`
+- codeunit/Codeunit22.txt:1695 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1699 [branch] `IF ItemLedgEntry."Posting Date" > OldItemLedgEntry."Expiration Date" THEN`
+- codeunit/Codeunit22.txt:1709 [branch] `IF ItemApplnEntry."Cost Application" THEN`
+- codeunit/Codeunit22.txt:1723 [branch] `IF ItemLedgEntry."Completely Invoiced" THEN`
+- codeunit/Codeunit22.txt:1725 [branch] `IF AverageTransfer THEN`
+- codeunit/Codeunit22.txt:1727 [branch] `ELSE`
+- codeunit/Codeunit22.txt:1734 [data_or_transaction] `ItemLedgEntry.CALCFIELDS("Reserved Quantity");`
+- codeunit/Codeunit22.txt:1735 [branch] `IF ItemLedgEntry."Remaining Quantity" + ItemLedgEntry."Reserved Quantity" = 0 THEN`
+- codeunit/Codeunit22.txt:1738 [branch] `UNTIL FALSE;`
+
+### Codeunit 22 / EnsureValueEntryLoaded
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1744 [data_or_transaction] `ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntry."Entry No.");`
+- codeunit/Codeunit22.txt:1745 [data_or_transaction, branch] `IF ValueEntry.FIND('-') THEN;`
+
+### Codeunit 22 / AllowProdApplication
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / InsertTransferEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1767 [state_assignment] `NewItemLedgEntry.Quantity := -AppliedQty;`
+- codeunit/Codeunit22.txt:1783 [branch] `IF Item."Item Tracking Code" <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:1791 [branch] `IF AverageTransfer THEN BEGIN`
+- codeunit/Codeunit22.txt:1796 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1803 [branch] `IF NewItemLedgEntry.Quantity > 0 THEN`
+
+### Codeunit 22 / InitItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1843 [branch] `IF ItemJnlLineOrigin."Applies-to Entry" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1845 [branch] `IF ("Lot No." <> '') AND ("Lot No." = Rec_ILE."Lot No.") THEN`
+- codeunit/Codeunit22.txt:1853 [branch] `IF ("Entry Type" = "Entry Type"::Transfer) AND ("New Location Code" <> '') THEN BEGIN`
+- codeunit/Codeunit22.txt:1854 [branch] `IF NewLocation.Code <> "New Location Code" THEN`
+- codeunit/Codeunit22.txt:1864 [branch] `IF ItemLedgEntry.Description = Item.Description THEN`
+- codeunit/Codeunit22.txt:1893 [branch] `IF "Posted Transfer Receipt No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:1906 [state_assignment] `ItemLedgEntry.Quantity := -Quantity;`
+- codeunit/Codeunit22.txt:1908 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1909 [state_assignment] `ItemLedgEntry.Quantity := Quantity;`
+- codeunit/Codeunit22.txt:1912 [branch] `IF (ItemLedgEntry.Quantity < 0) AND ("Entry Type" <> "Entry Type"::Transfer) THEN`
+
+### Codeunit 22 / InsertItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1920 [branch] `IF ItemLedgEntry.Open THEN BEGIN`
+- codeunit/Codeunit22.txt:1928 [data_or_transaction] `ERROR(Text018,"Serial No.","Lot No.","Item No.","Variant Code");`
+- codeunit/Codeunit22.txt:1930 [branch] `IF ItemTrackingCode."SN Specific Tracking" THEN BEGIN`
+- codeunit/Codeunit22.txt:1931 [branch] `IF ItemLedgEntry.Quantity > 0 THEN`
+- codeunit/Codeunit22.txt:1932 [branch] `IF "Entry Type" = "Entry Type"::Transfer THEN BEGIN`
+- codeunit/Codeunit22.txt:1933 [branch] `IF ItemTrackingMgt.FindInInventory("Item No.","Variant Code","New Serial No.") THEN`
+- codeunit/Codeunit22.txt:1934 [data_or_transaction] `ERROR(Text014,"New Serial No.");`
+- codeunit/Codeunit22.txt:1935 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1936 [branch] `IF ItemTrackingMgt.FindInInventory("Item No.","Variant Code","Serial No.") THEN`
+- codeunit/Codeunit22.txt:1937 [data_or_transaction] `ERROR(Text014,"Serial No.");`
+- codeunit/Codeunit22.txt:1940 [branch] `IF NOT (ItemLedgEntry.Quantity IN [-1,0,1]) THEN`
+- codeunit/Codeunit22.txt:1941 [data_or_transaction] `ERROR(Text033);`
+- codeunit/Codeunit22.txt:1944 [branch] `IF ("Document Type" <> "Document Type"::"Purchase Return Shipment") AND ("Job No." = '') THEN BEGIN`
+- codeunit/Codeunit22.txt:1948 [data_or_transaction] `ERROR(Text012,ItemLedgEntry."Item No.");`
+- codeunit/Codeunit22.txt:1952 [branch] `IF TransferItem THEN BEGIN`
+- codeunit/Codeunit22.txt:1956 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:1972 [branch] `IF "Entry Type" = "Entry Type"::Consumption THEN`
+- codeunit/Codeunit22.txt:1975 [branch] `IF "Job No." <> '' THEN BEGIN`
+
+### Codeunit 22 / InsertItemReg
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:1991 [branch] `IF ItemReg."No." = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:1993 [branch] `IF ItemReg.FINDLAST THEN`
+- codeunit/Codeunit22.txt:1995 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2011 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2016 [branch] `IF ItemLedgEntryNo > ItemReg."To Entry No." THEN`
+- codeunit/Codeunit22.txt:2023 [branch] `IF PhysInvtEntryNo > ItemReg."To Phys. Inventory Entry No." THEN`
+- codeunit/Codeunit22.txt:2030 [branch] `IF ValueEntryNo > ItemReg."To Value Entry No." THEN`
+- codeunit/Codeunit22.txt:2036 [branch] `IF CapLedgEntryNo > ItemReg."To Capacity Entry No." THEN`
+
+### Codeunit 22 / InsertPhysInventoryEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2049 [branch] `IF PhysInvtEntryNo = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:2051 [branch] `IF PhysInvtLedgEntry.FINDLAST THEN`
+- codeunit/Codeunit22.txt:2079 [branch] `IF PhysInvtLedgEntry.Description = Item.Description THEN`
+- codeunit/Codeunit22.txt:2084 [state_assignment] `PhysInvtLedgEntry.Quantity := Quantity;`
+
+### Codeunit 22 / PostInventoryToGL
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2104 [branch] `IF CalledFromAdjustment AND NOT PostToGL THEN`
+- codeunit/Codeunit22.txt:2107 [branch] `IF InvtPost.BufferInvtPosting(ValueEntry) THEN`
+- codeunit/Codeunit22.txt:2110 [branch] `IF "Expected Cost" THEN BEGIN`
+- codeunit/Codeunit22.txt:2113 [branch] `IF InvtPost.BufferInvtPosting(ValueEntry) THEN`
+
+### Codeunit 22 / SetValueEntry
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / InsertApplEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2134 [branch] `IF Item.Type = Item.Type::Service THEN`
+- codeunit/Codeunit22.txt:2137 [branch] `IF ItemApplnEntryNo = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:2140 [branch] `IF ItemApplnEntry.FINDLAST THEN BEGIN`
+- codeunit/Codeunit22.txt:2145 [branch] `IF ItemApplHistoryEntry.FINDLAST THEN`
+- codeunit/Codeunit22.txt:2146 [branch] `IF ItemApplHistoryEntry."Entry No." > ItemApplnEntryNo THEN`
+- codeunit/Codeunit22.txt:2149 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2153 [branch] `IF Quantity < 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:2155 [data_or_transaction] `OldItemApplnEntry.SETRANGE("Inbound Item Entry No.",InboundItemEntry);`
+- codeunit/Codeunit22.txt:2156 [data_or_transaction] `OldItemApplnEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:2157 [data_or_transaction] `OldItemApplnEntry.SETRANGE("Outbound Item Entry No.",OutboundItemEntry);`
+- codeunit/Codeunit22.txt:2158 [branch] `IF OldItemApplnEntry.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit22.txt:2160 [state_assignment] `ItemApplnEntry.Quantity := ItemApplnEntry.Quantity + Quantity;`
+- codeunit/Codeunit22.txt:2168 [branch] `IF NOT ItemApplnEntryExists THEN BEGIN`
+- codeunit/Codeunit22.txt:2176 [state_assignment] `ItemApplnEntry.Quantity := Quantity;`
+- codeunit/Codeunit22.txt:2180 [branch] `IF AverageTransfer THEN BEGIN`
+- codeunit/Codeunit22.txt:2181 [branch] `IF (Quantity > 0) OR (ItemJnlLine."Document Type" = ItemJnlLine."Document Type"::"Transfer Receipt") THEN`
+- codeunit/Codeunit22.txt:2183 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:2184 [branch] `CASE TRUE OF`
+- codeunit/Codeunit22.txt:2194 [branch] `ELSE`
+
+### Codeunit 22 / UpdateItemApplnEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2212 [data_or_transaction] `SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:2213 [data_or_transaction] `SETRANGE("Output Completely Invd. Date",0D);`
+- codeunit/Codeunit22.txt:2214 [branch] `IF NOT ISEMPTY THEN`
+- codeunit/Codeunit22.txt:2215 [data_or_transaction] `MODIFYALL("Output Completely Invd. Date",PostingDate);`
+
+### Codeunit 22 / GetOutputComplInvcdDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2224 [branch] `IF Quantity > 0 THEN`
+- codeunit/Codeunit22.txt:2226 [branch] `IF OutbndItemLedgEntry.GET("Outbound Item Entry No.") THEN`
+- codeunit/Codeunit22.txt:2227 [branch] `IF OutbndItemLedgEntry."Completely Invoiced" THEN`
+
+### Codeunit 22 / InitValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2243 [branch] `IF "Value Entry Type" = "Value Entry Type"::Variance THEN`
+- codeunit/Codeunit22.txt:2254 [branch] `IF "Partial Revaluation" THEN`
+- codeunit/Codeunit22.txt:2270 [branch] `IF ValueEntry.Inventoriable AND ("Item Charge No." = '') THEN`
+- codeunit/Codeunit22.txt:2274 [branch] `CASE TRUE OF`
+- codeunit/Codeunit22.txt:2280 [branch] `IF "Posting Date" < DirCostValueEntry."Valuation Date" THEN`
+- codeunit/Codeunit22.txt:2282 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2286 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2290 [branch] `IF Description = Item.Description THEN`
+- codeunit/Codeunit22.txt:2292 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2297 [branch] `IF ("Value Entry Type" = "Value Entry Type"::"Direct Cost") AND ("Item Charge No." = '') THEN`
+- codeunit/Codeunit22.txt:2299 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2316 [branch] `IF "Job No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:2320 [branch] `IF "Invoiced Quantity" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:2330 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2336 [branch] `IF ValueEntry."Expected Cost" OR ("Invoice No." = '') THEN`
+- codeunit/Codeunit22.txt:2338 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:2349 [branch] `IF Adjustment THEN BEGIN`
+- codeunit/Codeunit22.txt:2355 [branch] `IF "Value Entry Type" <> "Value Entry Type"::Rounding THEN BEGIN`
+- codeunit/Codeunit22.txt:2361 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2363 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN`
+- codeunit/Codeunit22.txt:2372 [branch] `IF Item."Costing Method" = Item."Costing Method"::Standard THEN`
+- codeunit/Codeunit22.txt:2385 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN`
+- codeunit/Codeunit22.txt:2389 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:2390 [branch] `IF NOT Adjustment THEN`
+- codeunit/Codeunit22.txt:2392 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:2403 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2408 [branch] `IF (ValueEntry."Entry Type" <> ValueEntry."Entry Type"::Revaluation) AND NOT Adjustment THEN`
+- codeunit/Codeunit22.txt:2419 [branch] `IF ValueEntry."Item Ledger Entry Type" = ValueEntry."Item Ledger Entry Type"::Transfer THEN`
+- codeunit/Codeunit22.txt:2421 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2424 [branch] `IF "Value Entry Type" <> "Value Entry Type"::Rounding THEN BEGIN`
+- codeunit/Codeunit22.txt:2429 [branch] `IF NOT Adjustment THEN`
+- codeunit/Codeunit22.txt:2442 [branch] `CASE TRUE OF`
+- codeunit/Codeunit22.txt:2457 [branch] `IF NOT Adjustment AND ("Value Entry Type" = "Value Entry Type"::"Direct Cost") THEN`
+- codeunit/Codeunit22.txt:2458 [branch] `CASE "Entry Type" OF`
+- codeunit/Codeunit22.txt:2469 [branch] `IF NOT Adjustment THEN`
+- codeunit/Codeunit22.txt:2470 [branch] `CASE "Entry Type" OF`
+- codeunit/Codeunit22.txt:2480 [branch] `IF "Entry Type" = "Entry Type"::Sale THEN BEGIN`
+- codeunit/Codeunit22.txt:2482 [branch] `IF Item.Type = Item.Type::Service THEN BEGIN`
+- codeunit/Codeunit22.txt:2485 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2489 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2490 [branch] `IF "Entry Type" = "Entry Type"::Purchase THEN`
+
+### Codeunit 22 / CalcOutboundCostAmt
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2503 [branch] `IF ItemJnlLine."Item Charge No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:2505 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN`
+- codeunit/Codeunit22.txt:2507 [branch] `END ELSE BEGIN`
+
+### Codeunit 22 / InsertValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2521 [branch] `IF TransferItem THEN BEGIN`
+- codeunit/Codeunit22.txt:2525 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2533 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2541 [branch] `IF ValueEntry."Entry Type" = ValueEntry."Entry Type"::Rounding THEN BEGIN`
+- codeunit/Codeunit22.txt:2549 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2550 [branch] `IF IsFirstValueEntry(ValueEntry."Item Ledger Entry No.") THEN`
+- codeunit/Codeunit22.txt:2552 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2554 [branch] `IF ValueEntry."Cost per Unit" = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:2559 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2564 [branch] `IF "Source Currency Code" = GLSetup."Additional Reporting Currency" THEN`
+- codeunit/Codeunit22.txt:2565 [branch] `IF ValueEntry."Expected Cost" THEN`
+- codeunit/Codeunit22.txt:2568 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2569 [branch] `IF ValueEntry."Entry Type" = ValueEntry."Entry Type"::Revaluation THEN`
+- codeunit/Codeunit22.txt:2573 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2577 [branch] `IF UpdateItemLedgEntry(ValueEntry,ItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:2586 [branch] `IF ValueEntry."Invoiced Quantity" = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:2587 [branch] `IF InvdValueEntry.GET(ValueEntry."Applies-to Entry") THEN`
+- codeunit/Codeunit22.txt:2589 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2591 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:2605 [branch] `IF ValueEntry.Inventoriable THEN`
+- codeunit/Codeunit22.txt:2616 [branch] `IF Item."Item Tracking Code" <> '' THEN BEGIN`
+
+### Codeunit 22 / InsertOHValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2626 [branch] `IF Item."Inventory Value Zero" THEN`
+- codeunit/Codeunit22.txt:2649 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN`
+
+### Codeunit 22 / InsertVarValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2658 [branch] `IF (NOT ValueEntry.Inventoriable) OR Item."Inventory Value Zero" THEN`
+- codeunit/Codeunit22.txt:2660 [branch] `IF (VarianceAmount = 0) AND (VarianceAmountACY = 0) THEN`
+- codeunit/Codeunit22.txt:2682 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:2687 [branch] `ELSE`
+
+### Codeunit 22 / UpdateItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2708 [branch] `IF ValueEntry.Inventoriable AND (NOT ItemJnlLine.Adjustment OR ("Entry Type" = "Entry Type"::"Assembly Output")) THEN`
+- codeunit/Codeunit22.txt:2722 [branch] `IF ValueEntry."Invoiced Quantity" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:2724 [branch] `IF ABS("Invoiced Quantity") > ABS(Quantity) THEN`
+- codeunit/Codeunit22.txt:2725 [data_or_transaction] `ERROR(Text030,"Entry No.");`
+- codeunit/Codeunit22.txt:2738 [branch] `IF "Last Invoice Date" < ValueEntry."Posting Date" THEN BEGIN`
+- codeunit/Codeunit22.txt:2743 [branch] `IF ItemJnlLine."Applies-from Entry" <> 0 THEN`
+- codeunit/Codeunit22.txt:2747 [branch] `IF (ValueEntry."Source Code" = SourceCodeSetup."Adjust Cost") AND NOT "Applied Entry to Adjust" THEN`
+
+### Codeunit 22 / UpdateAvgCostAdjmtEntryPoint
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / UpdateOutboundItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2781 [branch] `IF Quantity > 0 THEN`
+- codeunit/Codeunit22.txt:2783 [branch] `IF GlobalItemLedgEntry.Quantity < 0 THEN`
+- codeunit/Codeunit22.txt:2787 [branch] `IF "Shipped Qty. Not Returned" > 0 THEN`
+
+### Codeunit 22 / InitTransValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2806 [branch] `IF AverageTransfer THEN BEGIN`
+- codeunit/Codeunit22.txt:2815 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2825 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN`
+
+### Codeunit 22 / ValuateAppliedAvgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2847 [branch] `IF (ItemJnlLine.Quantity = 0) AND (ItemJnlLine."Invoiced Quantity" <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:2850 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:2853 [branch] `IF Item."Inventory Value Zero" THEN BEGIN`
+- codeunit/Codeunit22.txt:2856 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2857 [branch] `IF "Item Ledger Entry Type" = "Item Ledger Entry Type"::Transfer THEN BEGIN`
+- codeunit/Codeunit22.txt:2858 [branch] `IF SKUExists AND (InvtSetup."Average Cost Calc. Type" <> InvtSetup."Average Cost Calc. Type"::Item) THEN`
+- codeunit/Codeunit22.txt:2860 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2862 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:2865 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:2870 [branch] `ELSE`
+- codeunit/Codeunit22.txt:2880 [branch] `IF "Expected Cost" THEN BEGIN`
+- codeunit/Codeunit22.txt:2883 [branch] `END ELSE BEGIN`
+
+### Codeunit 22 / CalcAdjustedCost
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2900 [data_or_transaction] `SETRANGE("Item Ledger Entry No.",PosItemLedgEntry."Entry No.");`
+- codeunit/Codeunit22.txt:2902 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:2903 [branch] `IF "Partial Revaluation" THEN BEGIN`
+- codeunit/Codeunit22.txt:2908 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2913 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / GetMaxValuationDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2926 [data_or_transaction] `ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgerEntry."Entry No.");`
+- codeunit/Codeunit22.txt:2927 [data_or_transaction] `ValueEntry.SETRANGE("Entry Type",ValueEntry."Entry Type"::Revaluation);`
+- codeunit/Codeunit22.txt:2928 [branch] `IF NOT ValueEntry.FINDLAST THEN BEGIN`
+- codeunit/Codeunit22.txt:2929 [data_or_transaction] `ValueEntry.SETRANGE("Entry Type");`
+
+### Codeunit 22 / GetValuationDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2941 [data_or_transaction] `OldValueEntry.SETRANGE("Item Ledger Entry No.","Entry No.");`
+- codeunit/Codeunit22.txt:2942 [data_or_transaction] `OldValueEntry.SETRANGE("Entry Type",OldValueEntry."Entry Type"::Revaluation);`
+- codeunit/Codeunit22.txt:2943 [branch] `IF NOT OldValueEntry.FINDLAST THEN BEGIN`
+- codeunit/Codeunit22.txt:2944 [data_or_transaction] `OldValueEntry.SETRANGE("Entry Type");`
+- codeunit/Codeunit22.txt:2947 [branch] `IF Positive THEN BEGIN`
+- codeunit/Codeunit22.txt:2956 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2963 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:2964 [branch] `IF OldValueEntry."Valuation Date" < ValueEntry."Valuation Date" THEN BEGIN`
+- codeunit/Codeunit22.txt:2966 [data_or_transaction] `OldValueEntry.MODIFYALL("Valuation Date",ValueEntry."Valuation Date");`
+
+### Codeunit 22 / UpdateLinkedValuationDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:2977 [branch] `IF FromInbound THEN BEGIN`
+- codeunit/Codeunit22.txt:2979 [data_or_transaction] `SETRANGE("Inbound Item Entry No.",FromItemledgEntryNo);`
+- codeunit/Codeunit22.txt:2980 [data_or_transaction] `SETFILTER("Outbound Item Entry No.",'<>%1',0);`
+- codeunit/Codeunit22.txt:2981 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:2983 [data_or_transaction] `SETRANGE("Outbound Item Entry No.",FromItemledgEntryNo);`
+- codeunit/Codeunit22.txt:2985 [data_or_transaction] `SETFILTER("Item Ledger Entry No.",'<>%1',FromItemledgEntryNo);`
+- codeunit/Codeunit22.txt:2986 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit22.txt:2987 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:2988 [branch] `IF FromInbound OR ("Inbound Item Entry No." <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:2990 [branch] `IF DirCostValueEntry."Valuation Date" < FromValuationDate THEN BEGIN`
+- codeunit/Codeunit22.txt:2995 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / UpdateLinkedValuationUnapply
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3005 [branch] `IF FromInbound THEN BEGIN`
+- codeunit/Codeunit22.txt:3007 [data_or_transaction] `SETRANGE("Inbound Item Entry No.",FromItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3008 [data_or_transaction] `SETFILTER("Outbound Item Entry No.",'<>%1',0);`
+- codeunit/Codeunit22.txt:3009 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3011 [data_or_transaction] `SETRANGE("Outbound Item Entry No.",FromItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3013 [data_or_transaction] `SETFILTER("Item Ledger Entry No.",'<>%1',FromItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3014 [data_or_transaction, branch] `IF FIND('-') THEN`
+- codeunit/Codeunit22.txt:3015 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3016 [branch] `IF FromInbound OR ("Inbound Item Entry No." <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:3018 [branch] `IF DirCostValueEntry."Valuation Date" < FromValuationDate THEN BEGIN`
+- codeunit/Codeunit22.txt:3022 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:3025 [branch] `IF FromValuationDate < DirCostValueEntry."Valuation Date" THEN BEGIN`
+- codeunit/Codeunit22.txt:3031 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / UpdateValuationDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3040 [data_or_transaction] `ToValueEntry2.SETRANGE("Item Ledger Entry No.",FromItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3041 [data_or_transaction] `ToValueEntry2.FIND('-');`
+- codeunit/Codeunit22.txt:3042 [branch] `IF FromInbound THEN BEGIN`
+- codeunit/Codeunit22.txt:3043 [branch] `IF ToValueEntry2."Valuation Date" < FromValuationDate THEN`
+- codeunit/Codeunit22.txt:3044 [data_or_transaction] `ToValueEntry2.MODIFYALL("Valuation Date",FromValuationDate);`
+- codeunit/Codeunit22.txt:3045 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:3046 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3047 [branch] `IF ToValueEntry2."Entry Type" = ToValueEntry2."Entry Type"::Revaluation THEN BEGIN`
+- codeunit/Codeunit22.txt:3048 [branch] `IF ToValueEntry2."Valuation Date" < FromValuationDate THEN BEGIN`
+- codeunit/Codeunit22.txt:3052 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3056 [branch] `UNTIL ToValueEntry2.NEXT = 0;`
+
+### Codeunit 22 / CreateItemJNLLinefromEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3064 [state_assignment] `Quantity := Signed(NewQuantity);`
+
+### Codeunit 22 / GetAppliedFromValues
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3077 [data_or_transaction] `SETRANGE("Item Ledger Entry No.",ItemJnlLine."Applies-from Entry");`
+- codeunit/Codeunit22.txt:3078 [data_or_transaction] `SETRANGE("Entry Type","Entry Type"::Revaluation);`
+- codeunit/Codeunit22.txt:3079 [branch] `IF NOT FINDLAST THEN BEGIN`
+- codeunit/Codeunit22.txt:3080 [data_or_transaction] `SETRANGE("Entry Type");`
+- codeunit/Codeunit22.txt:3084 [branch] `IF "Valuation Date" > ValueEntry."Posting Date" THEN`
+- codeunit/Codeunit22.txt:3086 [branch] `ELSE`
+
+### Codeunit 22 / RoundAmtValueEntry
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / RetrieveCostPerUnit
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3117 [branch] `IF SKUExists THEN`
+
+### Codeunit 22 / RetrieveCostPerUnitACY
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3136 [branch] `IF ("Value Entry Type" = "Value Entry Type"::Revaluation) AND ItemLedgerEntry.GET("Applies-to Entry") THEN`
+- codeunit/Codeunit22.txt:3138 [branch] `ELSE`
+
+### Codeunit 22 / CalcCostPerUnit
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3154 [branch] `IF IsACY THEN`
+- codeunit/Codeunit22.txt:3156 [branch] `ELSE`
+- codeunit/Codeunit22.txt:3159 [branch] `IF Quantity <> 0 THEN`
+
+### Codeunit 22 / CalcPosShares
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3169 [branch] `IF Expected THEN BEGIN`
+- codeunit/Codeunit22.txt:3175 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3182 [branch] `IF CalcPurchVar THEN`
+- codeunit/Codeunit22.txt:3184 [branch] `ELSE BEGIN`
+- codeunit/Codeunit22.txt:3190 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN`
+
+### Codeunit 22 / CalcPurchCorrShares
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3215 [data_or_transaction] `OldValueEntry.SETRANGE("Item Ledger Entry No.","Applies-to Entry");`
+- codeunit/Codeunit22.txt:3216 [data_or_transaction] `OldValueEntry.SETRANGE("Entry Type",OldValueEntry."Entry Type"::"Indirect Cost");`
+- codeunit/Codeunit22.txt:3217 [branch] `IF OldValueEntry.FINDSET THEN`
+- codeunit/Codeunit22.txt:3218 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3219 [branch] `IF NOT OldValueEntry."Partial Revaluation" THEN BEGIN`
+- codeunit/Codeunit22.txt:3223 [branch] `UNTIL OldValueEntry.NEXT = 0;`
+- codeunit/Codeunit22.txt:3224 [branch] `IF (CostAmt <> 0) OR (CostAmtACY <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:3232 [branch] `IF Item."Costing Method" = Item."Costing Method"::Standard THEN BEGIN`
+- codeunit/Codeunit22.txt:3235 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3239 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:3240 [branch] `IF Item."Costing Method" = Item."Costing Method"::Standard THEN BEGIN`
+- codeunit/Codeunit22.txt:3241 [data_or_transaction] `OldValueEntry.SETRANGE("Entry Type",OldValueEntry."Entry Type"::Variance);`
+
+### Codeunit 22 / GetLastDirectCostValEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3251 [branch] `IF ItemLedgEntryNo = DirCostValueEntry."Item Ledger Entry No." THEN`
+- codeunit/Codeunit22.txt:3255 [data_or_transaction] `DirCostValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3256 [data_or_transaction] `DirCostValueEntry.SETRANGE("Entry Type",DirCostValueEntry."Entry Type"::"Direct Cost");`
+- codeunit/Codeunit22.txt:3257 [data_or_transaction] `DirCostValueEntry.SETFILTER("Item Charge No.",'%1','');`
+- codeunit/Codeunit22.txt:3259 [data_or_transaction] `DirCostValueEntry.SETRANGE("Item Charge No.");`
+- codeunit/Codeunit22.txt:3260 [branch] `IF NOT Found THEN`
+
+### Codeunit 22 / IsFirstValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3269 [data_or_transaction] `ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);`
+
+### Codeunit 22 / CalcExpectedCost
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3284 [data_or_transaction] `SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3285 [data_or_transaction] `SETFILTER("Entry Type",'<>%1',"Entry Type"::Revaluation);`
+- codeunit/Codeunit22.txt:3286 [branch] `IF FINDSET AND "Expected Cost" THEN`
+- codeunit/Codeunit22.txt:3287 [branch] `IF CalcReminder THEN BEGIN`
+- codeunit/Codeunit22.txt:3293 [branch] `IF NOT CalledFromAdjustment THEN BEGIN`
+- codeunit/Codeunit22.txt:3297 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:3303 [branch] `IF NOT CalledFromAdjustment THEN BEGIN`
+- codeunit/Codeunit22.txt:3307 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3308 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3309 [branch] `IF "Expected Cost" AND NOT Adjustment THEN BEGIN`
+- codeunit/Codeunit22.txt:3312 [branch] `IF NOT CalledFromAdjustment THEN BEGIN`
+- codeunit/Codeunit22.txt:3317 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit22.txt:3322 [branch] `IF NOT CalledFromAdjustment THEN BEGIN`
+
+### Codeunit 22 / CalcExpCostToBalance
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / MoveValEntryDimToValEntryDim
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / AutoTrack
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3348 [branch] `IF Item."Order Tracking Policy" = Item."Order Tracking Policy"::None THEN BEGIN`
+
+### Codeunit 22 / SetPostponeReservationHandling
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / SetupSplitJnlLine
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3391 [branch] `IF Item.GET(ItemJnlLine2."Item No.") THEN BEGIN`
+- codeunit/Codeunit22.txt:3392 [branch] `IF NOT CalledFromAdjustment THEN`
+- codeunit/Codeunit22.txt:3393 [data_or_transaction] `Item.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3394 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:3404 [branch] `IF Item."Costing Method" = Item."Costing Method"::Specific THEN BEGIN`
+- codeunit/Codeunit22.txt:3405 [data_or_transaction] `Item.TESTFIELD("Item Tracking Code");`
+- codeunit/Codeunit22.txt:3406 [data_or_transaction] `ItemTrackingCode.TESTFIELD("SN Specific Tracking",TRUE);`
+- codeunit/Codeunit22.txt:3415 [branch] `ELSE`
+- codeunit/Codeunit22.txt:3422 [branch] `IF DisableItemTracking THEN BEGIN`
+- codeunit/Codeunit22.txt:3423 [branch] `IF NOT TempTrackingSpecification.ISEMPTY THEN`
+- codeunit/Codeunit22.txt:3424 [data_or_transaction] `ERROR(Text021,ItemJnlLine2.FIELDCAPTION("Operation No."),ItemJnlLine2."Operation No.");`
+- codeunit/Codeunit22.txt:3425 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3426 [branch] `IF TempTrackingSpecification.ISEMPTY THEN`
+- codeunit/Codeunit22.txt:3427 [data_or_transaction] `ERROR(Text100);`
+- codeunit/Codeunit22.txt:3428 [data_or_transaction] `ItemJnlLine2.TESTFIELD("Serial No.",'');`
+- codeunit/Codeunit22.txt:3429 [data_or_transaction] `ItemJnlLine2.TESTFIELD("Lot No.",'');`
+- codeunit/Codeunit22.txt:3430 [data_or_transaction] `ItemJnlLine2.TESTFIELD("New Serial No.",'');`
+- codeunit/Codeunit22.txt:3431 [data_or_transaction] `ItemJnlLine2.TESTFIELD("New Lot No.",'');`
+- codeunit/Codeunit22.txt:3433 [branch] `IF FORMAT(ItemTrackingCode."Warranty Date Formula") <> '' THEN`
+- codeunit/Codeunit22.txt:3435 [branch] `IF FORMAT(Item."Expiration Calculation") <> '' THEN`
+- codeunit/Codeunit22.txt:3438 [branch] `IF SignFactor * ItemJnlLine2.Quantity < 0 THEN // Demand`
+- codeunit/Codeunit22.txt:3439 [branch] `IF ItemTrackingCode."SN Specific Tracking" OR ItemTrackingCode."Lot Specific Tracking" THEN`
+- codeunit/Codeunit22.txt:3447 [branch] `IF Invoice THEN`
+- codeunit/Codeunit22.txt:3457 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3458 [branch] `IF ItemTrackingCode."Man. Warranty Date Entry Reqd." THEN`
+- codeunit/Codeunit22.txt:3459 [data_or_transaction] `TempTrackingSpecification.TESTFIELD("Warranty Date");`
+- codeunit/Codeunit22.txt:3464 [branch] `IF TempTrackingSpecification."Warranty Date" = 0D THEN`
+- codeunit/Codeunit22.txt:3471 [branch] `UNTIL TempTrackingSpecification.NEXT = 0;`
+- codeunit/Codeunit22.txt:3473 [branch] `END ELSE BEGIN`
+
+### Codeunit 22 / SplitJnlLine
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3497 [branch] `ELSE`
+- codeunit/Codeunit22.txt:3500 [data_or_transaction] `TempTrackingSpecification.SETRANGE("Serial No.",ItemJnlLine2."Serial No.");`
+- codeunit/Codeunit22.txt:3501 [data_or_transaction] `TempTrackingSpecification.SETRANGE("Lot No.",ItemJnlLine2."Lot No.");`
+- codeunit/Codeunit22.txt:3502 [branch] `IF TempTrackingSpecification.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit22.txt:3505 [data_or_transaction] `ItemJnlLine2.TESTFIELD("Serial No.",TempTrackingSpecification."Serial No.");`
+- codeunit/Codeunit22.txt:3506 [data_or_transaction] `ItemJnlLine2.TESTFIELD("Lot No.",TempTrackingSpecification."Lot No.");`
+- codeunit/Codeunit22.txt:3519 [branch] `IF PostItemJnlLine THEN`
+- codeunit/Codeunit22.txt:3522 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:3523 [branch] `IF (ItemJnlLine2."Item Charge No." = '') AND (ItemJnlLine2."Job No." = '') THEN`
+- codeunit/Codeunit22.txt:3524 [branch] `IF NOT ItemJnlLine2.Correction THEN // Undo quantity posting.`
+- codeunit/Codeunit22.txt:3525 [data_or_transaction] `ERROR(Text011);`
+- codeunit/Codeunit22.txt:3528 [branch] `IF TempSplitItemJnlLine.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit22.txt:3535 [branch] `IF ItemJnlLine."Phys. Inventory" THEN`
+
+### Codeunit 22 / CollectTrackingSpecification
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3546 [branch] `IF TempTrackingSpecification.FINDSET THEN`
+- codeunit/Codeunit22.txt:3547 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3550 [branch] `UNTIL TempTrackingSpecification.NEXT = 0`
+- codeunit/Codeunit22.txt:3551 [branch] `ELSE`
+
+### Codeunit 22 / CollectValueEntryRelation
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3564 [branch] `IF TempValueEntryRelation.FINDSET THEN`
+- codeunit/Codeunit22.txt:3565 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3569 [branch] `UNTIL TempValueEntryRelation.NEXT = 0`
+- codeunit/Codeunit22.txt:3570 [branch] `ELSE`
+
+### Codeunit 22 / CollectItemEntryRelation
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3583 [branch] `IF TempItemEntryRelation.FINDSET THEN`
+- codeunit/Codeunit22.txt:3584 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3587 [branch] `UNTIL TempItemEntryRelation.NEXT = 0`
+- codeunit/Codeunit22.txt:3588 [branch] `ELSE`
+
+### Codeunit 22 / CheckExpirationDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3612 [branch] `IF NOT (EntriesExist OR ExpirationDateChecked) THEN BEGIN`
+- codeunit/Codeunit22.txt:3616 [branch] `IF ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer THEN`
+- codeunit/Codeunit22.txt:3617 [branch] `IF TempTrackingSpecification."Expiration Date" = 0D THEN`
+- codeunit/Codeunit22.txt:3621 [branch] `IF SignFactor * ItemJnlLine2.Quantity > 0 THEN BEGIN        // Only expiration dates on supply.`
+- codeunit/Codeunit22.txt:3622 [branch] `IF NOT (ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer) THEN`
+- codeunit/Codeunit22.txt:3623 [branch] `IF ItemTrackingCode."Man. Expir. Date Entry Reqd." THEN`
+- codeunit/Codeunit22.txt:3624 [branch] `IF NOT TempTrackingSpecification.Correction THEN`
+- codeunit/Codeunit22.txt:3625 [data_or_transaction] `TempTrackingSpecification.TESTFIELD("Expiration Date");`
+- codeunit/Codeunit22.txt:3627 [branch] `IF CalcExpirationDate <> 0D THEN`
+- codeunit/Codeunit22.txt:3628 [branch] `IF ExistingExpirationDate <> 0D THEN`
+- codeunit/Codeunit22.txt:3631 [branch] `IF ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer THEN`
+- codeunit/Codeunit22.txt:3632 [branch] `IF TempTrackingSpecification."New Expiration Date" = 0D THEN`
+- codeunit/Codeunit22.txt:3635 [branch] `IF TempTrackingSpecification."Expiration Date" = 0D THEN`
+- codeunit/Codeunit22.txt:3638 [branch] `IF EntriesExist THEN`
+- codeunit/Codeunit22.txt:3639 [data_or_transaction] `TempTrackingSpecification.TESTFIELD("Expiration Date",ExistingExpirationDate);`
+- codeunit/Codeunit22.txt:3640 [branch] `END ELSE BEGIN  // Demand`
+- codeunit/Codeunit22.txt:3641 [branch] `IF ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer THEN BEGIN`
+- codeunit/Codeunit22.txt:3653 [branch] `IF TempTrackingSpecification."New Expiration Date" = 0D THEN`
+- codeunit/Codeunit22.txt:3660 [branch] `IF TempTrackingSpecification."New Serial No." <> '' THEN`
+- codeunit/Codeunit22.txt:3662 [branch] `ELSE`
+- codeunit/Codeunit22.txt:3667 [data_or_transaction] `TempTrackingSpecification.TESTFIELD("New Expiration Date",ExistingExpirationDate);`
+- codeunit/Codeunit22.txt:3677 [branch] `IF ItemTrackingCode."Man. Expir. Date Entry Reqd." THEN`
+- codeunit/Codeunit22.txt:3678 [data_or_transaction] `TempTrackingSpecification.TESTFIELD("New Expiration Date");`
+
+### Codeunit 22 / GetGLSetup
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3683 [branch] `IF NOT GLSetupRead THEN BEGIN`
+- codeunit/Codeunit22.txt:3685 [branch] `IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:3687 [data_or_transaction] `Currency.TESTFIELD("Unit-Amount Rounding Precision");`
+- codeunit/Codeunit22.txt:3688 [data_or_transaction] `Currency.TESTFIELD("Amount Rounding Precision");`
+
+### Codeunit 22 / GetMfgSetup
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3696 [branch] `IF NOT MfgSetupRead THEN`
+
+### Codeunit 22 / GetInvtSetup
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3703 [branch] `IF NOT InvtSetupRead THEN BEGIN`
+
+### Codeunit 22 / UndoQuantityPosting
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3724 [branch] `IF ItemJnlLine."Applies-to Entry" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:3726 [branch] `IF NOT OldItemLedgEntry.Positive THEN`
+- codeunit/Codeunit22.txt:3728 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:3731 [branch] `IF Item.GET(OldItemLedgEntry."Item No.") THEN BEGIN`
+- codeunit/Codeunit22.txt:3732 [data_or_transaction] `Item.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3743 [data_or_transaction] `OldValueEntry.SETRANGE("Item Ledger Entry No.",OldItemLedgEntry."Entry No.");`
+- codeunit/Codeunit22.txt:3747 [branch] `IF OldValueEntry2.FINDSET THEN`
+- codeunit/Codeunit22.txt:3748 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3749 [branch] `IF OldValueEntry."Entry No." <> OldValueEntry2."Entry No." THEN BEGIN`
+- codeunit/Codeunit22.txt:3753 [branch] `UNTIL OldValueEntry2.NEXT = 0;`
+- codeunit/Codeunit22.txt:3755 [branch] `IF OldItemLedgEntry."Invoiced Quantity" = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:3765 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:3773 [branch] `IF GlobalItemLedgEntry.Quantity > 0 THEN`
+- codeunit/Codeunit22.txt:3777 [branch] `IF NOT ItemJnlLine.IsATOCorrection THEN BEGIN`
+- codeunit/Codeunit22.txt:3785 [branch] `IF NewItemLedgEntry.Positive THEN BEGIN`
+
+### Codeunit 22 / InitCorrItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3798 [branch] `IF ItemLedgEntryNo = 0 THEN`
+- codeunit/Codeunit22.txt:3805 [state_assignment] `NewItemLedgEntry.Quantity := -OldItemLedgEntry.Quantity;`
+- codeunit/Codeunit22.txt:3807 [branch] `IF NewItemLedgEntry.Quantity > 0 THEN`
+- codeunit/Codeunit22.txt:3809 [branch] `ELSE`
+- codeunit/Codeunit22.txt:3818 [branch] `IF OldItemLedgEntry.Positive THEN`
+- codeunit/Codeunit22.txt:3820 [branch] `ELSE`
+- codeunit/Codeunit22.txt:3824 [branch] `IF NewItemLedgEntry."Item Tracking" <> NewItemLedgEntry."Item Tracking"::None THEN`
+
+### Codeunit 22 / UpdateOldItemLedgEntry
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / InsertCorrValueEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3855 [branch] `IF NOT NewValueEntry."Expected Cost" THEN BEGIN`
+- codeunit/Codeunit22.txt:3858 [branch] `IF QtyToShip = 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:3861 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3867 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3884 [branch] `IF NewValueEntry.Inventoriable THEN`
+
+### Codeunit 22 / UpdateOrigAppliedFromEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3903 [data_or_transaction] `ItemApplEntry.SETRANGE("Outbound Item Entry No.",OldItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3904 [data_or_transaction] `ItemApplEntry.SETFILTER("Item Ledger Entry No.",'<>%1',OldItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:3905 [branch] `IF ItemApplEntry.FINDSET THEN`
+- codeunit/Codeunit22.txt:3906 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:3913 [branch] `UNTIL ItemApplEntry.NEXT = 0;`
+
+### Codeunit 22 / GetLocation
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3918 [branch] `IF LocationCode = '' THEN`
+- codeunit/Codeunit22.txt:3920 [branch] `ELSE`
+- codeunit/Codeunit22.txt:3921 [branch] `IF Location.Code <> LocationCode THEN`
+
+### Codeunit 22 / CheckItemTracking
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3927 [branch] `IF SNRequired AND (ItemJnlLine."Serial No." = '') THEN`
+- codeunit/Codeunit22.txt:3928 [data_or_transaction] `ERROR(SerialNoRequiredErr,ItemJnlLine."Item No.");`
+- codeunit/Codeunit22.txt:3929 [branch] `IF LotRequired AND (ItemJnlLine."Lot No." = '') THEN`
+- codeunit/Codeunit22.txt:3930 [data_or_transaction] `ERROR(LotNoRequiredErr,ItemJnlLine."Item No.");`
+- codeunit/Codeunit22.txt:3931 [branch] `IF ItemJnlLine."Entry Type" = ItemJnlLine."Entry Type"::Transfer THEN BEGIN`
+- codeunit/Codeunit22.txt:3932 [branch] `IF SNRequired THEN`
+- codeunit/Codeunit22.txt:3933 [data_or_transaction] `ItemJnlLine.TESTFIELD("New Serial No.");`
+- codeunit/Codeunit22.txt:3934 [branch] `IF LotRequired THEN`
+- codeunit/Codeunit22.txt:3935 [data_or_transaction] `ItemJnlLine.TESTFIELD("New Lot No.");`
+
+### Codeunit 22 / CheckItemTrackingInfo
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3944 [branch] `IF SNInfoRequired THEN BEGIN`
+- codeunit/Codeunit22.txt:3947 [data_or_transaction] `SerialNoInfo.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3948 [branch] `IF TrackingSpecification."New Serial No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:3951 [data_or_transaction] `SerialNoInfo.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3953 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3957 [data_or_transaction] `SerialNoInfo.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3958 [branch] `IF TrackingSpecification."New Serial No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:3962 [data_or_transaction] `SerialNoInfo.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3966 [branch] `IF LotInfoRequired THEN BEGIN`
+- codeunit/Codeunit22.txt:3969 [data_or_transaction] `LotNoInfo.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3970 [branch] `IF TrackingSpecification."New Lot No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:3973 [data_or_transaction] `LotNoInfo.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3975 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:3979 [data_or_transaction] `LotNoInfo.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit22.txt:3980 [branch] `IF TrackingSpecification."New Lot No." <> '' THEN BEGIN`
+- codeunit/Codeunit22.txt:3984 [data_or_transaction] `LotNoInfo.TESTFIELD(Blocked,FALSE);`
+
+### Codeunit 22 / InsertTempTrkgSpecification
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:3993 [branch] `IF NOT TempTrackingSpecification.INSERT THEN BEGIN`
+
+### Codeunit 22 / IsNotInternalWhseMovement
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / SetCalledFromInvtPutawayPick
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / SetCalledFromAdjustment
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / NextOperationExist
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / GetPostItemJnlLine
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / UpdateAdjmtProp
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / SetAdjmtProp
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / SetItemAdjmtProp
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4058 [branch] `IF ItemLedgEntryType = ValueEntry."Item Ledger Entry Type"::" " THEN`
+- codeunit/Codeunit22.txt:4060 [branch] `IF Adjustment THEN`
+- codeunit/Codeunit22.txt:4067 [branch] `IF GET(ItemNo) AND ("Allow Online Adjustment" OR "Cost is Adjusted") AND (Type = Type::Inventory) THEN BEGIN`
+- codeunit/Codeunit22.txt:4069 [branch] `IF "Cost is Adjusted" THEN BEGIN`
+- codeunit/Codeunit22.txt:4073 [branch] `IF "Allow Online Adjustment" THEN BEGIN`
+- codeunit/Codeunit22.txt:4074 [branch] `IF "Costing Method" = "Costing Method"::Average THEN`
+- codeunit/Codeunit22.txt:4076 [branch] `ELSE`
+- codeunit/Codeunit22.txt:4080 [branch] `IF ModifyItem THEN`
+
+### Codeunit 22 / SetOrderAdjmtProp
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4104 [branch] `IF GET(OrderType,OrderNo,OrderLineNo) THEN BEGIN`
+- codeunit/Codeunit22.txt:4105 [branch] `IF "Allow Online Adjustment" OR "Cost is Adjusted" THEN BEGIN`
+- codeunit/Codeunit22.txt:4107 [branch] `IF "Cost is Adjusted" THEN BEGIN`
+- codeunit/Codeunit22.txt:4111 [branch] `IF "Allow Online Adjustment" THEN BEGIN`
+- codeunit/Codeunit22.txt:4115 [branch] `IF ModifyOrderAdjmt THEN`
+- codeunit/Codeunit22.txt:4118 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:4119 [branch] `CASE OrderType OF`
+- codeunit/Codeunit22.txt:4128 [branch] `IF OrderLineNo = 0 THEN BEGIN`
+
+### Codeunit 22 / AllowAdjmtOnPosting
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4142 [branch] `CASE "Automatic Cost Adjustment" OF`
+- codeunit/Codeunit22.txt:4155 [branch] `ELSE`
+
+### Codeunit 22 / InsertBalanceExpCostRevEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4167 [branch] `IF GlobalItemLedgEntry.Quantity - (GlobalItemLedgEntry."Invoiced Quantity" - ValueEntry."Invoiced Quantity") = 0 THEN`
+- codeunit/Codeunit22.txt:4171 [data_or_transaction] `SETRANGE("Item Ledger Entry No.",ValueEntry."Item Ledger Entry No.");`
+- codeunit/Codeunit22.txt:4172 [data_or_transaction] `SETRANGE("Entry Type","Entry Type"::Revaluation);`
+- codeunit/Codeunit22.txt:4173 [data_or_transaction] `SETRANGE("Applies-to Entry",0);`
+- codeunit/Codeunit22.txt:4174 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit22.txt:4175 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4177 [branch] `IF (RevExpCostToBalance <> 0) OR (RevExpCostToBalanceACY <> 0) THEN BEGIN`
+- codeunit/Codeunit22.txt:4205 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / IsBalanceExpectedCostFromRev
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / CalcRevExpCostToBalance
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4227 [data_or_transaction] `SETRANGE("Item Ledger Entry No.",ValueEntry."Item Ledger Entry No.");`
+- codeunit/Codeunit22.txt:4228 [branch] `IF GlobalItemLedgEntry.Quantity <> GlobalItemLedgEntry."Invoiced Quantity" THEN BEGIN`
+- codeunit/Codeunit22.txt:4229 [data_or_transaction] `SETRANGE("Entry Type","Entry Type"::"Direct Cost");`
+- codeunit/Codeunit22.txt:4230 [data_or_transaction] `SETFILTER("Entry No.",'<%1',ValueEntry."Entry No.");`
+- codeunit/Codeunit22.txt:4231 [data_or_transaction] `SETRANGE("Item Charge No.",'');`
+- codeunit/Codeunit22.txt:4232 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit22.txt:4233 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4235 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit22.txt:4239 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:4240 [data_or_transaction] `SETRANGE("Entry Type","Entry Type"::Revaluation);`
+- codeunit/Codeunit22.txt:4241 [data_or_transaction] `SETRANGE("Applies-to Entry",ValueEntry."Entry No.");`
+- codeunit/Codeunit22.txt:4242 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit22.txt:4243 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4246 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / IsInterimRevaluation
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / InsertPostValueEntryToGL
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4261 [branch] `IF IsPostToGL(ValueEntry) THEN BEGIN`
+
+### Codeunit 22 / IsPostToGL
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / MoveApplication
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4287 [data_or_transaction] `OldItemLedgEntry.TESTFIELD(Positive,TRUE);`
+- codeunit/Codeunit22.txt:4295 [data_or_transaction] `Application.SETRANGE("Inbound Item Entry No.","Applies-to Entry");`
+- codeunit/Codeunit22.txt:4296 [data_or_transaction] `Application.SETFILTER("Outbound Item Entry No.",'<>0');`
+- codeunit/Codeunit22.txt:4298 [branch] `IF Application.FINDSET THEN BEGIN`
+- codeunit/Codeunit22.txt:4299 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4300 [branch] `IF NOT Application.Fixed THEN BEGIN`
+- codeunit/Codeunit22.txt:4303 [data_or_transaction] `OldItemLedgEntry.CALCFIELDS("Reserved Quantity");`
+- codeunit/Codeunit22.txt:4307 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:4309 [branch] `UNTIL (Application.NEXT = 0) OR Enough;`
+- codeunit/Codeunit22.txt:4310 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:4312 [branch] `IF NOT Enough AND FixedApplication THEN`
+- codeunit/Codeunit22.txt:4313 [data_or_transaction] `ERROR(Text027);`
+
+### Codeunit 22 / CheckApplication
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / CheckApplFromInProduction
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4332 [branch] `IF AppliesFRomEntryNo = 0 THEN`
+- codeunit/Codeunit22.txt:4336 [branch] `IF ("Order Type" = "Order Type"::Production) AND ("Order No." <> '') THEN BEGIN`
+- codeunit/Codeunit22.txt:4338 [branch] `IF NOT AllowProdApplication(OldItemLedgerEntry,GlobalItemLedgEntry) THEN`
+- codeunit/Codeunit22.txt:4339 [data_or_transaction] `ERROR(`
+- codeunit/Codeunit22.txt:4346 [branch] `IF ItemApplnEntry.CheckIsCyclicalLoop(GlobalItemLedgerEntry,OldItemLedgerEntry) THEN`
+- codeunit/Codeunit22.txt:4347 [data_or_transaction] `ERROR(`
+
+### Codeunit 22 / RedoApplications
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4364 [data_or_transaction, branch] `IF TouchedItemLedgerEntries.FIND('-') THEN BEGIN`
+- codeunit/Codeunit22.txt:4370 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4374 [branch] `IF TouchedItemLedgEntry."Remaining Quantity" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:4378 [branch] `UNTIL TouchedItemLedgerEntries.NEXT = 0;`
+- codeunit/Codeunit22.txt:4379 [branch] `IF AnyTouchedEntries THEN`
+
+### Codeunit 22 / UpdateValuedByAverageCost
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4390 [branch] `IF CostItemLedgEntryNo = 0 THEN`
+- codeunit/Codeunit22.txt:4394 [data_or_transaction] `ValueEntry.SETRANGE("Item Ledger Entry No.",CostItemLedgEntryNo);`
+- codeunit/Codeunit22.txt:4395 [data_or_transaction] `ValueEntry.SETRANGE("Valued By Average Cost",NOT ValuedByAverage);`
+- codeunit/Codeunit22.txt:4396 [data_or_transaction] `ValueEntry.MODIFYALL("Valued By Average Cost",ValuedByAverage);`
+
+### Codeunit 22 / CostAdjust
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4411 [branch] `IF Opendate <> 0D THEN`
+
+### Codeunit 22 / TouchEntry
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4424 [branch] `IF NOT TouchedItemLedgerEntries.INSERT THEN ;`
+
+### Codeunit 22 / TouchItemEntryCost
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4438 [branch] `IF NOT IsAdjustment THEN BEGIN`
+
+### Codeunit 22 / AnyTouchedEntries
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4446 [data_or_transaction] `EXIT(TouchedItemLedgerEntries.FIND('-'))`
+
+### Codeunit 22 / GetMaxAppliedValuationdate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4460 [branch] `IF FromInbound THEN BEGIN`
+- codeunit/Codeunit22.txt:4462 [data_or_transaction] `SETRANGE("Inbound Item Entry No.",FromItemledgEntryNo);`
+- codeunit/Codeunit22.txt:4463 [data_or_transaction] `SETFILTER("Outbound Item Entry No.",'<>%1',0);`
+- codeunit/Codeunit22.txt:4464 [data_or_transaction] `SETFILTER(Quantity,'>%1',0);`
+- codeunit/Codeunit22.txt:4465 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:4467 [data_or_transaction] `SETRANGE("Outbound Item Entry No.",FromItemledgEntryNo);`
+- codeunit/Codeunit22.txt:4468 [data_or_transaction] `SETFILTER(Quantity,'<%1',0);`
+- codeunit/Codeunit22.txt:4470 [branch] `IF FINDSET THEN BEGIN`
+- codeunit/Codeunit22.txt:4472 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4473 [branch] `IF FromInbound THEN`
+- codeunit/Codeunit22.txt:4475 [branch] `ELSE`
+- codeunit/Codeunit22.txt:4479 [branch] `UNTIL NEXT = 0`
+
+### Codeunit 22 / Max
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4487 [branch] `IF Date1 > Date2 THEN`
+
+### Codeunit 22 / SetValuationDateAllValueEntrie
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4499 [data_or_transaction] `SETRANGE("Item Ledger Entry No.",ItemLedgerEntryNo);`
+- codeunit/Codeunit22.txt:4500 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit22.txt:4501 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4509 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / SetServUndoConsumption
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / SetProdOrderCompModified
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / InsertCountryCode
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4525 [branch] `IF ItemLedgEntry."Location Code" = '' THEN`
+- codeunit/Codeunit22.txt:4527 [branch] `IF NewItemLedgEntry."Location Code" = '' THEN BEGIN`
+- codeunit/Codeunit22.txt:4530 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit22.txt:4532 [branch] `IF NOT Location."Use As In-Transit" THEN BEGIN`
+- codeunit/Codeunit22.txt:4534 [branch] `IF NOT Location."Use As In-Transit" THEN`
+
+### Codeunit 22 / ReservationPreventsApplication
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4548 [branch] `IF ReservationEntries.FINDFIRST THEN;`
+- codeunit/Codeunit22.txt:4549 [data_or_transaction] `ERROR(`
+
+### Codeunit 22 / CheckItemTrackingOfComp
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4560 [branch] `IF SNRequired THEN`
+- codeunit/Codeunit22.txt:4561 [data_or_transaction] `ItemJnlLine.TESTFIELD("Serial No.",TempHandlingSpecification."Serial No.");`
+- codeunit/Codeunit22.txt:4562 [branch] `IF LotRequired THEN`
+- codeunit/Codeunit22.txt:4563 [data_or_transaction] `ItemJnlLine.TESTFIELD("Lot No.",TempHandlingSpecification."Lot No.");`
+
+### Codeunit 22 / MaxConsumptionValuationDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4573 [data_or_transaction] `SETRANGE("Order Type","Order Type"::Production);`
+- codeunit/Codeunit22.txt:4574 [data_or_transaction] `SETRANGE("Order No.",ProdOrderNo);`
+- codeunit/Codeunit22.txt:4575 [data_or_transaction] `SETRANGE("Item Ledger Entry Type","Item Ledger Entry Type"::Consumption);`
+- codeunit/Codeunit22.txt:4576 [data_or_transaction] `SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit22.txt:4577 [branch] `IF FINDSET THEN`
+- codeunit/Codeunit22.txt:4578 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4583 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / CorrectOutputValuationDate
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4595 [branch] `IF NOT (ItemLedgerEntry."Entry Type" IN [ItemLedgerEntry."Entry Type"::Consumption,ItemLedgerEntry."Entry Type"::Output]) THEN`
+- codeunit/Codeunit22.txt:4598 [branch] `IF ProductionOrder.GET(ProductionOrder.Status::Released,ItemLedgerEntry."Order No.") THEN`
+- codeunit/Codeunit22.txt:4601 [branch] `IF NOT ItemUsedInConsumptionAndOutput(ItemLedgerEntry."Order No.",ItemLedgerEntry."Item No.") THEN`
+- codeunit/Codeunit22.txt:4607 [data_or_transaction] `ValueEntry.SETFILTER("Valuation Date",'<%1',ValuationDate);`
+- codeunit/Codeunit22.txt:4608 [data_or_transaction] `ValueEntry.SETRANGE("Order No.",ItemLedgerEntry."Order No.");`
+- codeunit/Codeunit22.txt:4609 [data_or_transaction] `ValueEntry.SETRANGE("Item Ledger Entry Type",ValueEntry."Item Ledger Entry Type"::Output);`
+- codeunit/Codeunit22.txt:4610 [branch] `IF ValueEntry.FINDSET THEN`
+- codeunit/Codeunit22.txt:4611 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4614 [branch] `UNTIL ValueEntry.NEXT = 0;`
+
+### Codeunit 22 / UpdateOutputEntryAndChain
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4625 [data_or_transaction, branch] `IF TempValueEntry.FIND('-') THEN`
+- codeunit/Codeunit22.txt:4626 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4628 [branch] `IF ValueEntry."Valuation Date" < ValuationDate THEN BEGIN`
+- codeunit/Codeunit22.txt:4629 [branch] `IF ItemLedgerEntryNo <> TempValueEntry."Item Ledger Entry No." THEN BEGIN`
+- codeunit/Codeunit22.txt:4636 [branch] `IF ValueEntry."Entry No." = DirCostValueEntry."Entry No." THEN`
+- codeunit/Codeunit22.txt:4639 [branch] `UNTIL TempValueEntry.NEXT = 0;`
+
+### Codeunit 22 / GetSourceNo
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4644 [branch] `IF ItemJnlLine."Invoice-to Source No." <> '' THEN`
+
+### Codeunit 22 / PostAssemblyResourceConsump
+Source: codeunit/Codeunit22.txt
+
+### Codeunit 22 / InsertAsmItemEntryRelation
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4667 [branch] `IF Item."Item Tracking Code" <> '' THEN BEGIN`
+
+### Codeunit 22 / VerifyInvoicedQty
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4682 [branch] `IF NOT (ItemLedgerEntry."Drop Shipment" AND (ItemLedgerEntry."Entry Type" = ItemLedgerEntry."Entry Type"::Purchase)) THEN`
+- codeunit/Codeunit22.txt:4686 [data_or_transaction] `ItemApplnEntry.SETRANGE("Inbound Item Entry No.",ItemLedgerEntry."Entry No.");`
+- codeunit/Codeunit22.txt:4687 [data_or_transaction] `ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',ItemLedgerEntry."Entry No.");`
+- codeunit/Codeunit22.txt:4688 [branch] `IF ItemApplnEntry.FINDSET THEN BEGIN`
+- codeunit/Codeunit22.txt:4689 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4692 [branch] `UNTIL ItemApplnEntry.NEXT = 0;`
+- codeunit/Codeunit22.txt:4693 [branch] `IF ItemLedgerEntry."Invoiced Quantity" > ABS(TotalInvoicedQty) THEN BEGIN`
+- codeunit/Codeunit22.txt:4695 [branch] `IF ItemLedgerEntry."Item Tracking" = ItemLedgerEntry."Item Tracking"::None THEN`
+- codeunit/Codeunit22.txt:4696 [data_or_transaction] `ERROR(Text032,ItemLedgerEntry."Item No.",SalesShipmentHeader."Order No.");`
+- codeunit/Codeunit22.txt:4697 [data_or_transaction] `ERROR(`
+
+### Codeunit 22 / TransReserveFromJobPlanningLine
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4708 [data_or_transaction] `JobPlanningLine.SETRANGE("Job Contract Entry No.",FromJobContractEntryNo);`
+- codeunit/Codeunit22.txt:4711 [branch] `IF JobPlanningLine."Remaining Qty. (Base)" >= ToItemJnlLine."Quantity (Base)" THEN`
+- codeunit/Codeunit22.txt:4713 [branch] `ELSE`
+
+### Codeunit 22 / ItemUsedInConsumptionAndOutput
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4723 [data_or_transaction] `SETRANGE("Order Type","Order Type"::Production);`
+- codeunit/Codeunit22.txt:4724 [data_or_transaction] `SETRANGE("Order No.",ProdOrderNo);`
+- codeunit/Codeunit22.txt:4725 [data_or_transaction] `SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit22.txt:4726 [data_or_transaction] `SETRANGE("Item Ledger Entry Type","Item Ledger Entry Type"::Consumption);`
+- codeunit/Codeunit22.txt:4727 [branch] `IF ISEMPTY THEN`
+- codeunit/Codeunit22.txt:4730 [data_or_transaction] `SETRANGE("Item Ledger Entry Type","Item Ledger Entry Type"::Output);`
+
+### Codeunit 22 / SetupTempSplitItemJnlLine
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4741 [state_assignment] `Quantity := SignFactor * TempTrackingSpecification."Qty. to Handle";`
+- codeunit/Codeunit22.txt:4742 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit22.txt:4747 [branch] `IF ItemJnlLine2."Output Quantity" <> 0 THEN BEGIN`
+- codeunit/Codeunit22.txt:4752 [branch] `IF ItemJnlLine2."Phys. Inventory" THEN`
+- codeunit/Codeunit22.txt:4756 [branch] `IF FloatingFactor < 1 THEN BEGIN`
+- codeunit/Codeunit22.txt:4775 [branch] `END ELSE BEGIN // the last record`
+- codeunit/Codeunit22.txt:4781 [branch] `IF ROUND("Unit Amount" * Quantity,GLSetup."Amount Rounding Precision") <> Amount THEN`
+- codeunit/Codeunit22.txt:4782 [branch] `IF "Unit Amount" = "Unit Cost" THEN BEGIN`
+- codeunit/Codeunit22.txt:4786 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:4796 [branch] `IF NOT PostItemJnlLine THEN`
+- codeunit/Codeunit22.txt:4806 [branch] `IF TempTrackingSpecification.Correction OR "Drop Shipment" OR IsServUndoConsumption THEN`
+- codeunit/Codeunit22.txt:4808 [branch] `ELSE`
+
+### Codeunit 22 / ReservationExists
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4821 [data_or_transaction] `SETRANGE("Source ID",ItemJnlLine."Order No.");`
+- codeunit/Codeunit22.txt:4822 [branch] `IF ItemJnlLine."Prod. Order Comp. Line No." <> 0 THEN`
+- codeunit/Codeunit22.txt:4823 [data_or_transaction] `SETRANGE("Source Ref. No.",ItemJnlLine."Prod. Order Comp. Line No.");`
+- codeunit/Codeunit22.txt:4824 [data_or_transaction] `SETRANGE("Source Type",DATABASE::"Prod. Order Component");`
+- codeunit/Codeunit22.txt:4825 [data_or_transaction] `SETRANGE("Source Subtype",ProductionOrder.Status::Released);`
+- codeunit/Codeunit22.txt:4826 [data_or_transaction] `SETRANGE("Source Batch Name",'');`
+- codeunit/Codeunit22.txt:4827 [data_or_transaction] `SETRANGE("Source Prod. Order Line",ItemJnlLine."Order Line No.");`
+- codeunit/Codeunit22.txt:4828 [data_or_transaction] `SETFILTER("Qty. to Handle (Base)",'<>0');`
+
+### Codeunit 22 / VerifyTouchedOnInventory
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4839 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4842 [branch] `UNTIL NEXT = 0;`
+
+### Codeunit 22 / InsertOwnership
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4852 [branch] `IF NOT Location.Ownership THEN EXIT;`
+- codeunit/Codeunit22.txt:4856 [branch] `IF NOT ("Source Code" IN ['INVTADJMT','INVTPCOST']) AND ("Quantity (Base)" <> 0) THEN`
+- codeunit/Codeunit22.txt:4860 [branch] `IF Ownership.FINDLAST THEN`
+- codeunit/Codeunit22.txt:4872 [branch] `IF ("Entry Type" <> "Entry Type"::Transfer) THEN`
+- codeunit/Codeunit22.txt:4881 [branch] `IF Dec_RemainingQty < "Quantity (Base)" THEN`
+- codeunit/Codeunit22.txt:4882 [data_or_transaction] `ERROR(Text50000, Dec_RemainingQty, "Quantity (Base)")`
+- codeunit/Codeunit22.txt:4883 [branch] `ELSE`
+- codeunit/Codeunit22.txt:4885 [state_assignment] `Ownership.Quantity := -"Quantity (Base)";`
+- codeunit/Codeunit22.txt:4886 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:4887 [state_assignment] `Ownership.Quantity := "Quantity (Base)";`
+- codeunit/Codeunit22.txt:4889 [branch] `ELSE`
+- codeunit/Codeunit22.txt:4891 [branch] `IF "Document Type" = "Document Type"::"Transfer Shipment" THEN BEGIN`
+- codeunit/Codeunit22.txt:4894 [branch] `IF Dec_RemainingQty < "Quantity (Base)" THEN`
+- codeunit/Codeunit22.txt:4895 [data_or_transaction] `ERROR(Text50000, Dec_RemainingQty, "Quantity (Base)")`
+- codeunit/Codeunit22.txt:4896 [branch] `ELSE`
+- codeunit/Codeunit22.txt:4898 [state_assignment] `Ownership.Quantity := -"Quantity (Base)";`
+- codeunit/Codeunit22.txt:4899 [branch] `END ELSE`
+- codeunit/Codeunit22.txt:4900 [state_assignment] `Ownership.Quantity := "Quantity (Base)";`
+- codeunit/Codeunit22.txt:4906 [branch] `IF "Document Type" = "Document Type"::"Transfer Receipt" THEN`
+- codeunit/Codeunit22.txt:4908 [branch] `ELSE`
+
+### Codeunit 22 / CheckRemainingQty
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4924 [data_or_transaction] `Rec_OLE.SETRANGE("Item No.", Cod_Item);`
+- codeunit/Codeunit22.txt:4925 [data_or_transaction] `Rec_OLE.SETRANGE("Location Code", Cod_Location);`
+- codeunit/Codeunit22.txt:4926 [data_or_transaction] `Rec_OLE.SETRANGE(Owner, Cod_Owner);`
+- codeunit/Codeunit22.txt:4927 [branch] `IF Rec_OLE.FINDSET THEN BEGIN`
+- codeunit/Codeunit22.txt:4930 [branch] `END ELSE`
+
+### Codeunit 22 / CopyCommentLines
+Source: codeunit/Codeunit22.txt
+- codeunit/Codeunit22.txt:4940 [data_or_transaction] `InvtCommentLine.SETRANGE("Document Type",FromDocumentType);`
+- codeunit/Codeunit22.txt:4941 [data_or_transaction] `InvtCommentLine.SETRANGE("No.",FromNumber);`
+- codeunit/Codeunit22.txt:4942 [data_or_transaction, branch] `IF InvtCommentLine.FIND('-') THEN`
+- codeunit/Codeunit22.txt:4943 [branch] `REPEAT`
+- codeunit/Codeunit22.txt:4948 [branch] `UNTIL InvtCommentLine.NEXT = 0;`
+
 ## Cross-object and local dispatch edges
 - Page 42:472 → Page 42.CheckZoneCode (local)
 - Page 42:776 → Page 42.CheckDeptMAS (local)
@@ -5322,20 +6788,252 @@ Source: codeunit/Codeunit12.txt
 - Codeunit 12:4688 → Codeunit 12.InitGLEntry (local)
 - Codeunit 12:4697 → Codeunit 12.CreateGLEntryBalAcc (local)
 - Codeunit 12:4700 → Codeunit 12.InitGLEntry (local)
+- Codeunit 12:4808 → Codeunit 12.CreateGLEntry (local)
+- Codeunit 12:4827 → Codeunit 12.CreateGLEntryForTotalAmounts (local)
+- Codeunit 12:4834 → Codeunit 12.CreateGLEntryForTotalAmounts (local)
+- Codeunit 12:4841 → Codeunit 12.HandleDtldAdjustment (local)
+- Codeunit 12:4844 → Codeunit 12.UpdateGLEntryNo (local)
+- Codeunit 12:4845 → Codeunit 12.InsertGLEntry (local)
+- Codeunit 12:4860 → Codeunit 12.CalcAddCurrForUnapplication (local)
+- Codeunit 12:4871 → Codeunit 12.ABSMax (local)
+- Codeunit 12:4872 → Codeunit 12.ABSMin (local)
+- Codeunit 12:4885 → Codeunit 12.CalcLCYToAddCurr (local)
+- Codeunit 22:136 → Codeunit 22.SetupSplitJnlLine (local)
+- Codeunit 22:138 → Codeunit 22.IsNotInternalWhseMovement (local)
+- Codeunit 22:140 → Codeunit 22.SplitJnlLine (local)
+- Codeunit 22:144 → Codeunit 22.CorrectOutputValuationDate (local)
+- Codeunit 22:172 → Codeunit 22.InsertOwnership (local)
+- Codeunit 22:174 → Codeunit 22.InsertOwnership (local)
+- Codeunit 22:183 → Codeunit 22.InsertOwnership (local)
+- Codeunit 22:185 → Codeunit 22.InsertOwnership (local)
+- Codeunit 22:190 → Codeunit 22.InsertOwnership (local)
+- Codeunit 22:192 → Codeunit 22.InsertOwnership (local)
+- Codeunit 22:335 → Codeunit 22.ReservationExists (local)
+- Codeunit 22:349 → Codeunit 22.CheckItemTrackingOfComp (local)
+- Codeunit 22:362 → Codeunit 22.CheckItemTrackingOfComp (local)
+- Codeunit 22:394 → Codeunit 22.InsertConsumpEntry (local)
+- Codeunit 22:396 → Codeunit 22.InsertConsumpEntry (local)
+- Codeunit 22:413 → Codeunit 22.InsertConsumpEntry (local)
+- Codeunit 22:437 → Codeunit 22.InsertCapLedgEntry (local)
+- Codeunit 22:482 → Codeunit 22.ApplyCapNeed (local)
+- Codeunit 22:493 → Codeunit 22.NextOperationExist (local)
+- Codeunit 22:499 → Codeunit 22.InsertCapLedgEntry (local)
+- Codeunit 22:501 → Codeunit 22.InsertCapLedgEntry (local)
+- Codeunit 22:503 → Codeunit 22.FlushOperation (local)
+- Codeunit 22:506 → Codeunit 22.CalcDirAndIndirCostAmts (local)
+- Codeunit 22:508 → Codeunit 22.InsertCapValueEntry (local)
+- Codeunit 22:509 → Codeunit 22.InsertCapValueEntry (local)
+- Codeunit 22:536 → Codeunit 22.GetLocation (local)
+- Codeunit 22:550 → Codeunit 22.UpdateProdOrderLine (local)
+- Codeunit 22:587 → Codeunit 22.TransReserveFromJobPlanningLine (local)
+- Codeunit 22:615 → Codeunit 22.CorrectOutputValuationDate (local)
+- Codeunit 22:616 → Codeunit 22.InitValueEntry (local)
+- Codeunit 22:622 → Codeunit 22.UpdateUnitCost (local)
+- Codeunit 22:643 → Codeunit 22.GetLocation (local)
+- Codeunit 22:828 → Codeunit 22.InsertItemReg (local)
+- Codeunit 22:855 → Codeunit 22.GetSourceNo (local)
+- Codeunit 22:862 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:864 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:877 → Codeunit 22.GetSourceNo (local)
+- Codeunit 22:908 → Codeunit 22.UpdateAdjmtProp (local)
+- Codeunit 22:910 → Codeunit 22.InsertItemReg (local)
+- Codeunit 22:911 → Codeunit 22.InsertPostValueEntryToGL (local)
+- Codeunit 22:937 → Codeunit 22.InitItemLedgEntry (local)
+- Codeunit 22:938 → Codeunit 22.InitValueEntry (local)
+- Codeunit 22:956 → Codeunit 22.ApplyItemLedgEntry (local)
+- Codeunit 22:957 → Codeunit 22.CheckApplFromInProduction (local)
+- Codeunit 22:958 → Codeunit 22.AutoTrack (local)
+- Codeunit 22:961 → Codeunit 22.InsertTransferEntry (local)
+- Codeunit 22:964 → Codeunit 22.InsertAsmItemEntryRelation (local)
+- Codeunit 22:967 → Codeunit 22.InsertItemLedgEntry (local)
+- Codeunit 22:969 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:988 → Codeunit 22.ValuateAppliedAvgEntry (local)
+- Codeunit 22:992 → Codeunit 22.ValuateAppliedAvgEntry (local)
+- Codeunit 22:996 → Codeunit 22.InsertValueEntry (local)
+- Codeunit 22:1008 → Codeunit 22.InsertOHValueEntry (local)
+- Codeunit 22:1013 → Codeunit 22.InsertVarValueEntry (local)
+- Codeunit 22:1019 → Codeunit 22.IsBalanceExpectedCostFromRev (local)
+- Codeunit 22:1020 → Codeunit 22.InsertBalanceExpCostRevEntry (local)
+- Codeunit 22:1026 → Codeunit 22.InsertOHValueEntry (local)
+- Codeunit 22:1034 → Codeunit 22.InsertVarValueEntry (local)
+- Codeunit 22:1039 → Codeunit 22.UpdateItemApplnEntry (local)
+- Codeunit 22:1089 → Codeunit 22.PostFlushedConsump (local)
+- Codeunit 22:1169 → Codeunit 22.SetupSplitJnlLine (local)
+- Codeunit 22:1170 → Codeunit 22.SplitJnlLine (local)
+- Codeunit 22:1303 → Codeunit 22.ZeroApplication (local)
+- Codeunit 22:1304 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:1312 → Codeunit 22.UpdateValuedByAverageCost (local)
+- Codeunit 22:1315 → Codeunit 22.TouchEntry (local)
+- Codeunit 22:1317 → Codeunit 22.TouchEntry (local)
+- Codeunit 22:1320 → Codeunit 22.GetMaxAppliedValuationdate (local)
+- Codeunit 22:1324 → Codeunit 22.Max (local)
+- Codeunit 22:1326 → Codeunit 22.SetValuationDateAllValueEntrie (local)
+- Codeunit 22:1328 → Codeunit 22.UpdateLinkedValuationUnapply (local)
+- Codeunit 22:1371 → Codeunit 22.CostApply (local)
+- Codeunit 22:1373 → Codeunit 22.CreateItemJNLLinefromEntry (local)
+- Codeunit 22:1380 → Codeunit 22.ApplyItemLedgEntry (local)
+- Codeunit 22:1381 → Codeunit 22.TouchItemEntryCost (local)
+- Codeunit 22:1383 → Codeunit 22.EnsureValueEntryLoaded (local)
+- Codeunit 22:1384 → Codeunit 22.GetValuationDate (local)
+- Codeunit 22:1385 → Codeunit 22.UpdateLinkedValuationDate (local)
+- Codeunit 22:1391 → Codeunit 22.UpdateValuedByAverageCost (local)
+- Codeunit 22:1394 → Codeunit 22.CreateItemJNLLinefromEntry (local)
+- Codeunit 22:1397 → Codeunit 22.ApplyItemLedgEntry (local)
+- Codeunit 22:1398 → Codeunit 22.TouchItemEntryCost (local)
+- Codeunit 22:1400 → Codeunit 22.EnsureValueEntryLoaded (local)
+- Codeunit 22:1401 → Codeunit 22.GetValuationDate (local)
+- Codeunit 22:1402 → Codeunit 22.UpdateLinkedValuationDate (local)
+- Codeunit 22:1420 → Codeunit 22.CreateItemJNLLinefromEntry (local)
+- Codeunit 22:1421 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:1425 → Codeunit 22.UpdateOutboundItemLedgEntry (local)
+- Codeunit 22:1427 → Codeunit 22.EnsureValueEntryLoaded (local)
+- Codeunit 22:1429 → Codeunit 22.GetAppliedFromValues (local)
+- Codeunit 22:1430 → Codeunit 22.SetValuationDateAllValueEntrie (local)
+- Codeunit 22:1431 → Codeunit 22.UpdateLinkedValuationDate (local)
+- Codeunit 22:1432 → Codeunit 22.TouchItemEntryCost (local)
+- Codeunit 22:1560 → Codeunit 22.MoveApplication (local)
+- Codeunit 22:1568 → Codeunit 22.CheckApplication (local)
+- Codeunit 22:1571 → Codeunit 22.ReservationPreventsApplication (local)
+- Codeunit 22:1576 → Codeunit 22.AllowProdApplication (local)
+- Codeunit 22:1647 → Codeunit 22.AllowProdApplication (local)
+- Codeunit 22:1685 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:1689 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:1705 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:1714 → Codeunit 22.AutoTrack (local)
+- Codeunit 22:1716 → Codeunit 22.EnsureValueEntryLoaded (local)
+- Codeunit 22:1717 → Codeunit 22.GetValuationDate (local)
+- Codeunit 22:1728 → Codeunit 22.InsertTransferEntry (local)
+- Codeunit 22:1764 → Codeunit 22.InitItemLedgEntry (local)
+- Codeunit 22:1776 → Codeunit 22.InsertCountryCode (local)
+- Codeunit 22:1789 → Codeunit 22.InitTransValueEntry (local)
+- Codeunit 22:1792 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:1797 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:1807 → Codeunit 22.ApplyItemLedgEntry (local)
+- Codeunit 22:1808 → Codeunit 22.AutoTrack (local)
+- Codeunit 22:1810 → Codeunit 22.InsertItemLedgEntry (local)
+- Codeunit 22:1811 → Codeunit 22.InsertValueEntry (local)
+- Codeunit 22:1813 → Codeunit 22.UpdateUnitCost (local)
+- Codeunit 22:1895 → Codeunit 22.CopyCommentLines (local)
+- Codeunit 22:1984 → Codeunit 22.InsertItemReg (local)
+- Codeunit 22:2097 → Codeunit 22.InsertItemReg (local)
+- Codeunit 22:2111 → Codeunit 22.SetValueEntry (local)
+- Codeunit 22:2115 → Codeunit 22.SetValueEntry (local)
+- Codeunit 22:2178 → Codeunit 22.GetOutputComplInvcdDate (local)
+- Codeunit 22:2269 → Codeunit 22.GetLastDirectCostValEntry (local)
+- Codeunit 22:2285 → Codeunit 22.GetAppliedFromValues (local)
+- Codeunit 22:2296 → Codeunit 22.GetSourceNo (local)
+- Codeunit 22:2364 → Codeunit 22.RetrieveCostPerUnitACY (local)
+- Codeunit 22:2374 → Codeunit 22.CalcPosShares (local)
+- Codeunit 22:2383 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2387 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2391 → Codeunit 22.CalcOutboundCostAmt (local)
+- Codeunit 22:2401 → Codeunit 22.CalcPurchCorrShares (local)
+- Codeunit 22:2497 → Codeunit 22.RoundAmtValueEntry (local)
+- Codeunit 22:2530 → Codeunit 22.GetLastDirectCostValEntry (local)
+- Codeunit 22:2532 → Codeunit 22.MoveValEntryDimToValEntryDim (local)
+- Codeunit 22:2539 → Codeunit 22.RoundAmtValueEntry (local)
+- Codeunit 22:2550 → Codeunit 22.IsFirstValueEntry (local)
+- Codeunit 22:2556 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2558 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2567 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2571 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2575 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2577 → Codeunit 22.UpdateItemLedgEntry (local)
+- Codeunit 22:2593 → Codeunit 22.CalcExpectedCost (local)
+- Codeunit 22:2606 → Codeunit 22.PostInventoryToGL (local)
+- Codeunit 22:2612 → Codeunit 22.UpdateAdjmtProp (local)
+- Codeunit 22:2614 → Codeunit 22.InsertItemReg (local)
+- Codeunit 22:2615 → Codeunit 22.InsertPostValueEntryToGL (local)
+- Codeunit 22:2653 → Codeunit 22.InsertValueEntry (local)
+- Codeunit 22:2693 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2695 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:2697 → Codeunit 22.InsertValueEntry (local)
+- Codeunit 22:2709 → Codeunit 22.UpdateAvgCostAdjmtEntryPoint (local)
+- Codeunit 22:2726 → Codeunit 22.VerifyInvoicedQty (local)
+- Codeunit 22:2744 → Codeunit 22.UpdateOutboundItemLedgEntry (local)
+- Codeunit 22:2771 → Codeunit 22.UpdateValuationDate (local)
+- Codeunit 22:2801 → Codeunit 22.InitValueEntry (local)
+- Codeunit 22:2807 → Codeunit 22.ValuateAppliedAvgEntry (local)
+- Codeunit 22:2816 → Codeunit 22.CalcAdjustedCost (local)
+- Codeunit 22:2848 → Codeunit 22.GetLastDirectCostValEntry (local)
+- Codeunit 22:2952 → Codeunit 22.SetValuationDateAllValueEntrie (local)
+- Codeunit 22:2958 → Codeunit 22.SetValuationDateAllValueEntrie (local)
+- Codeunit 22:2965 → Codeunit 22.UpdateAvgCostAdjmtEntryPoint (local)
+- Codeunit 22:2967 → Codeunit 22.UpdateLinkedValuationDate (local)
+- Codeunit 22:2989 → Codeunit 22.GetLastDirectCostValEntry (local)
+- Codeunit 22:2991 → Codeunit 22.UpdateValuationDate (local)
+- Codeunit 22:3017 → Codeunit 22.GetLastDirectCostValEntry (local)
+- Codeunit 22:3019 → Codeunit 22.UpdateValuationDate (local)
+- Codeunit 22:3024 → Codeunit 22.GetMaxAppliedValuationdate (local)
+- Codeunit 22:3026 → Codeunit 22.UpdateValuationDate (local)
+- Codeunit 22:3319 → Codeunit 22.CalcExpCostToBalance (local)
+- Codeunit 22:3321 → Codeunit 22.CalcExpCostToBalance (local)
+- Codeunit 22:3324 → Codeunit 22.CalcExpCostToBalance (local)
+- Codeunit 22:3326 → Codeunit 22.CalcExpCostToBalance (local)
+- Codeunit 22:3461 → Codeunit 22.CheckExpirationDate (local)
+- Codeunit 22:3462 → Codeunit 22.CheckItemTrackingInfo (local)
+- Codeunit 22:3469 → Codeunit 22.SetupTempSplitItemJnlLine (local)
+- Codeunit 22:3521 → Codeunit 22.InsertTempTrkgSpecification (local)
+- Codeunit 22:3738 → Codeunit 22.InitCorrItemLedgEntry (local)
+- Codeunit 22:3739 → Codeunit 22.InsertItemReg (local)
+- Codeunit 22:3756 → Codeunit 22.InsertCorrValueEntry (local)
+- Codeunit 22:3759 → Codeunit 22.InsertCorrValueEntry (local)
+- Codeunit 22:3762 → Codeunit 22.InsertCorrValueEntry (local)
+- Codeunit 22:3766 → Codeunit 22.InsertCorrValueEntry (local)
+- Codeunit 22:3770 → Codeunit 22.UpdateOldItemLedgEntry (local)
+- Codeunit 22:3771 → Codeunit 22.UpdateItemApplnEntry (local)
+- Codeunit 22:3778 → Codeunit 22.ApplyItemLedgEntry (local)
+- Codeunit 22:3779 → Codeunit 22.AutoTrack (local)
+- Codeunit 22:3783 → Codeunit 22.UpdateAdjmtProp (local)
+- Codeunit 22:3786 → Codeunit 22.UpdateOrigAppliedFromEntry (local)
+- Codeunit 22:3787 → Codeunit 22.InsertApplEntry (local)
+- Codeunit 22:3885 → Codeunit 22.PostInventoryToGL (local)
+- Codeunit 22:3891 → Codeunit 22.UpdateAdjmtProp (local)
+- Codeunit 22:3893 → Codeunit 22.InsertItemReg (local)
+- Codeunit 22:3894 → Codeunit 22.InsertPostValueEntryToGL (local)
+- Codeunit 22:4042 → Codeunit 22.SetAdjmtProp (local)
+- Codeunit 22:4048 → Codeunit 22.SetItemAdjmtProp (local)
+- Codeunit 22:4049 → Codeunit 22.SetOrderAdjmtProp (local)
+- Codeunit 22:4075 → Codeunit 22.AllowAdjmtOnPosting (local)
+- Codeunit 22:4077 → Codeunit 22.AllowAdjmtOnPosting (local)
+- Codeunit 22:4112 → Codeunit 22.AllowAdjmtOnPosting (local)
+- Codeunit 22:4176 → Codeunit 22.CalcRevExpCostToBalance (local)
+- Codeunit 22:4189 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:4190 → Codeunit 22.CalcCostPerUnit (local)
+- Codeunit 22:4203 → Codeunit 22.InsertValueEntry (local)
+- Codeunit 22:4261 → Codeunit 22.IsPostToGL (local)
+- Codeunit 22:4301 → Codeunit 22.UnApply (local)
+- Codeunit 22:4338 → Codeunit 22.AllowProdApplication (local)
+- Codeunit 22:4375 → Codeunit 22.ReApply (local)
+- Codeunit 22:4434 → Codeunit 22.SetAdjmtProp (local)
+- Codeunit 22:4439 → Codeunit 22.EnsureValueEntryLoaded (local)
+- Codeunit 22:4477 → Codeunit 22.GetMaxValuationDate (local)
+- Codeunit 22:4478 → Codeunit 22.Max (local)
+- Codeunit 22:4601 → Codeunit 22.ItemUsedInConsumptionAndOutput (local)
+- Codeunit 22:4604 → Codeunit 22.MaxConsumptionValuationDate (local)
+- Codeunit 22:4616 → Codeunit 22.UpdateOutputEntryAndChain (local)
+- Codeunit 22:4631 → Codeunit 22.UpdateLinkedValuationDate (local)
+- Codeunit 22:4656 → Codeunit 22.InsertCapLedgEntry (local)
+- Codeunit 22:4657 → Codeunit 22.CalcDirAndIndirCostAmts (local)
+- Codeunit 22:4659 → Codeunit 22.InsertCapValueEntry (local)
+- Codeunit 22:4660 → Codeunit 22.InsertCapValueEntry (local)
+- Codeunit 22:4851 → Codeunit 22.GetLocation (local)
+- Codeunit 22:4880 → Codeunit 22.CheckRemainingQty (local)
+- Codeunit 22:4893 → Codeunit 22.CheckRemainingQty (local)
 
 ## Source traversal limitations
-- Traversal truncated: true
+- Traversal truncated: false
 - Unresolved targets: 0
 - Discovered procedures in loaded objects: 482
-- Visited procedures: 344
-- Pending nodes at cap: 216
+- Visited procedures: 482
+- Pending nodes at cap: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
-- Source nodes visited: 350
-- Source call edges: 698
-- Source statements: 3447
+- Source nodes visited: 488
+- Source call edges: 930
+- Source statements: 4499
 - Unresolved source nodes: 0
 - Discovered procedures: 482
-- Visited procedures: 344
-- Pending at cap: 216
+- Visited procedures: 482
+- Pending at cap: 0

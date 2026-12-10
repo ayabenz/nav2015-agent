@@ -37,7 +37,7 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~0.5 Validate baseline with focused tests/checks without launching full candidate retrace.~~
 
 ## Stage 1 — P0 Sales Order to Cash
-- [ ] 1.1 Sales Order creation/validation, dimensions, responsibility center, approval/release.
+- [x] ~~1.1 Sales Order creation/validation, dimensions, responsibility center, approval/release.~~ Verified source-static Page42 → Codeunit 414 release/reopen callsites, approval gates and persisted statuses; CI #48549971253 (32/32). Approval-management internals remain Stage 8.1 follow-up.
 - [ ] 1.2 Direct Sales-Post Codeunit 80 branches: ship, invoice, ship-and-invoice, credit-related paths where applicable.
 - [ ] 1.3 Warehouse Shipment/Pick/WMS path, shipment posting and handoff to Sales-Post.
 - [ ] 1.4 Item tracking, reservations, availability, item/warehouse/financial ledger and document-number effects.

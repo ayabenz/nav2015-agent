@@ -206,7 +206,7 @@
     {
       "id": 6,
       "name": "Purchase Return",
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 3,
       "commit_sha": null,
@@ -251,13 +251,13 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "Stage6 pending",
-    "last_commit_sha": "12d62fc36849bdf439993b6d3daa32799a014737",
+    "active_subtask": "6.1–6.3 combined discovery",
+    "last_commit_sha": "b22cf8a659c905a498c36355c0ab3005540b37e9",
     "last_workflow_run_id": 48579426587,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Stage6 Purchase Return, follow root plan.",
+  "next_action": "Read purchase return CI source witnesses, verify anchors and publish Stage6.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

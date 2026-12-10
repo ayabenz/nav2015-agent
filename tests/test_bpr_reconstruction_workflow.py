@@ -1572,6 +1572,22 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("STAGE3_ITEM", member, lines[0], repr(hits[:95]))
                 self.assertTrue(lines)
 
+    def test_stage3_item_ledger_writer_context(self):
+        """Inspect Item Ledger Entry persistence and physical inventory posting branches."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, terms in {
+                "codeunit/Codeunit22.txt": ("itemledgentry.insert", "globalitemledgentry.insert", "insertitemledgentry", "insertitemledgentry(", "itemledgentry.modify", "valueentry.insert", "insertownership", "phys. inventory", "itemledgentry", "ownership.insert"),
+                "codeunit/Codeunit21.txt": ("owner", "phys. inventory", "entry type", "qty. (phys. inventory)"),
+                "codeunit/Codeunit23.txt": ("itemjnlpostline.runwithcheck", "phys. inventory", "commit;"),
+                "report/Report790.txt": ('"phys. inventory" := true', '"qty. (phys. inventory)"', 'validate("entry type"'),
+                "page/Page40.txt": ("codeunit.run", "itemjnlpost", "post", "reservation"),
+            }.items():
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                hits=[(n,line.strip()) for n,line in enumerate(lines,1) if any(t in line.lower() for t in terms)]
+                print("STAGE3_ITEM_WRITER",member,repr(hits[:110]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

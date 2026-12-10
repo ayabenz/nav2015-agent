@@ -93,19 +93,3 @@ Stages 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10. Parallelize independent 
 
 ## Historical records
 Completed historical execution records: docs/archive/completed-execution-2026-12-10/. Do not treat archived checklists as active. This root plan is the active workstream.
-
-
-## Added scope — Frequently used Datascrip business processes (2026-12-10)
-This scope extends, not replaces, Stages 1–10. Priority is provisional until measured against actual Datascrip usage; source-only reconstruction is not runtime proof.
-- [ ] BP-1 Inventory and deduplicate existing reconstructions and source-backed candidate families. Preserve reports/datascrip/business_process as canonical; do not duplicate under docs.
-- [ ] BP-2 P0 Sales Order to Cash: complete direct and warehouse posting branches and verify Codeunit 80, 82, 5763.
-- [ ] BP-3 P0 Purchase to Pay: receipt, invoice, payment and alternative posting paths.
-- [ ] BP-4 P0 Inventory and Warehouse: picks, put-away, transfer, adjustments and inventory ledger.
-- [ ] BP-5 P0 Sales Return: receipt, credit memo, ledger effects.
-- [ ] BP-6 P0 P2B/Ownership: discover exact business meaning from source, starting Codeunit 50100 P2B Management, Codeunit 50051 Custom WMS Management and Page 50062 P2B Approval; trace related tables, approvals, status transitions, posting, reversal and effects. Do not assume P2B means Process to Billing.
-- [ ] BP-7 P1 Purchase Return, General Journal Posting, Settlement, Item Tracking and Costing.
-- [ ] BP-8 P2 Approval/Release, Pricing, Period Closing.
-- [ ] BP-9 Index these process families into artifact-first MCP discovery with terminology aliases and provenance checks.
-- [ ] BP-10 Validate targeted source references, uncovered branches, missing evidence, stale artifact behavior, and MCP natural-language answers.
-
-Acceptance for each reconstructed process: explicit entry points and alternative branches; source-linked procedure call paths; validation/error branches; writes and posting effects; unresolved references; source identity and coverage status (complete/partial/unverified). Existing candidate inventory and fingerprints must remain reusable. Reconstruct only missing or demonstrably incomplete paths.

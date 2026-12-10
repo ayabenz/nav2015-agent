@@ -689,6 +689,44 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                         )
                         print(f"STATIC_LEDGER_INSERT {path} Table {table}: {typed_witnesses[table][:6]}")
 
+    def test_sales_order_release_state_machine_original_source(self):
+        """Guard against missing release/reopen transitions and custom validation witnesses."""
+        root = Path(__file__).resolve().parents[1]
+        witnesses = {
+            "codeunit/Codeunit414.txt": {
+                80: 'TESTFIELD("Sell-to Customer No.");',
+                83: 'TESTFIELD("Payment Terms Code");',
+                84: 'TESTFIELD("Salesperson Code");',
+                85: 'TESTFIELD("Responsibility Center");',
+                86: 'TESTFIELD("Location Code");',
+                141: 'SalesLine.TESTFIELD("Location Code");',
+                161: 'Status := Status::"Pending Prepayment";',
+                162: 'MODIFY(TRUE);',
+                174: 'Status := Status::Released;',
+                184: 'MODIFY(TRUE);',
+                210: 'IF Status = Status::Open THEN',
+                212: 'Status := Status::Open;',
+                221: 'MODIFY(TRUE);',
+                236: 'MAS JKT',
+                245: 'ERROR',
+                249: 'TestSalesPrepayment',
+                255: 'COMMIT;',
+                260: 'CheckApprSalesDocument',
+                265: 'CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesHeader);',
+                273: 'ApprovalEntry.SETFILTER',
+                276: 'ApprovalEntry.Status::Approved',
+                283: 'CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesHeader)',
+                295: 'CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesHeader);',
+                305: 'CheckApprSalesDocument',
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for source, anchors in witnesses.items():
+                lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, fragment in anchors.items():
+                    with self.subTest(source=source, line=line_no):
+                        self.assertIn(fragment, lines[line_no - 1])
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

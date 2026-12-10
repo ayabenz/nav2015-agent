@@ -1,5 +1,6 @@
 import argparse, hashlib, json, re, zipfile
 from pathlib import Path
+from bpr_source_reconstruction import extract as extract_source, markdown as source_markdown
 
 ROOT=Path("reports/datascrip/business_process")
 PROCESSES={
@@ -55,7 +56,7 @@ def reconstruct(root=ROOT,archive=Path("data/input/datascrip/datascrip.zip"),mod
             path=typ.lower()+"/"+typ+num+".txt"
             statements=[line.strip() for line in data.decode().splitlines() if 12<=len(line.strip())<=200 and re.search(r"\b(CALL|INSERT|MODIFY|DELETE|COMMIT|ERROR|posting|shipment|validation|reservation|ledger|branch|condition)\b",line,re.I)][:12]
             verified.append((obj,rel,rec["report_sha256"],sources.get(path.lower()),statements))
-        fp=sha(encode({"key":key,"zip":zip_sha,"source":source,"global":global_fp,"analysis":analysis_fp,"candidates":[(v[0],v[2]) for v in verified],"missing":missing,"version":1}))
+        fp=sha(encode({"key":key,"zip":zip_sha,"source":source,"global":global_fp,"analysis":analysis_fp,"candidates":[(v[0],v[2]) for v in verified],"missing":missing,"version":2}))
         out=root/"reconstructed"/(key+".md")
         prev=results.get(key,{})
         if mode=="incremental" and prev.get("fingerprint")==fp and out.is_file() and sha(out.read_bytes())==prev.get("output_sha256"):continue
@@ -64,9 +65,12 @@ def reconstruct(root=ROOT,archive=Path("data/input/datascrip/datascrip.zip"),mod
             lines+=["","### "+obj,"Candidate: "+rel,"Source object: "+str(path or "MISSING"),"Candidate SHA256: "+checksum,"Trace excerpts (not yet source-line verified):"]
             lines+=["- "+s for s in statements] or ["- No relevant excerpt."]
         lines+=["","## Gaps","Missing candidates: "+(", ".join(missing) if missing else "none"),"Branch semantics, ledger effects, document state changes, COMMIT and error paths require original C/AL source-line review.","Static traces do not prove runtime execution.",""]
+        source_evidence=extract_source(archive,PROCESSES[key],max_nodes=180,max_lines=900)
+        lines+=source_markdown(source_evidence)
+        lines+=["## Coverage metrics","- Source nodes visited: "+str(source_evidence["visited"]),"- Source call edges: "+str(len(source_evidence["edges"])),"- Source statements: "+str(sum(len(n["statements"]) for n in source_evidence["nodes"])),"- Unresolved source nodes: "+str(len(source_evidence["unresolved"])),""]
         data="\n".join(lines).encode()
         save(out,data)
-        results[key]={"fingerprint":fp,"output":str(out),"output_sha256":sha(data),"status":"partial","candidate_count":len(verified),"missing":missing}
+        results[key]={"fingerprint":fp,"output":str(out),"output_sha256":sha(data),"status":("source_traced_with_gaps" if source_evidence["truncated"] or source_evidence["unresolved"] or missing else "source_traced"),"source_nodes":source_evidence["visited"],"source_edges":len(source_evidence["edges"]),"candidate_count":len(verified),"missing":missing}
         changed.append(key)
     save(state_file,encode({"schema_version":1,"source_sha":source,"source_zip_sha256":zip_sha,"global_analysis_fingerprint":global_fp,"analysis_fingerprint":analysis_fp,"processes":results}))
     print(json.dumps({"changed":changed,"skipped":[k for k in ([process] if process else PROCESSES) if k not in changed]}))

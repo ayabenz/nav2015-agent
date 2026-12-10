@@ -247,7 +247,8 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                  "target_procedure":effect.get("procedure") if edge["resolution"]!="local" else edge["to"].rsplit(".",1)[-1],
                  "guard_chain":edge.get("branch_context_chain",[]),
                  "guard_status":edge.get("path_context_status","unavailable"),
-                 "provenance":"static_callsite_to_source_effect_not_execution"}
+                 "provenance":("static_callee_source_effect_not_execution" if edge["resolution"]=="local"
+                               else "static_target_object_inventory_not_entrypoint_or_execution")}
                 for effect in effects if effect.get("table")]
         total_procedures=sum(len(item["procedures"]) for item in parsed.values() if item)
         visited_procedures=sum(1 for item in nodes if item["procedure"] is not None)
@@ -284,7 +285,7 @@ def markdown(evidence):
             out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
                        " -> "+effect["table"]+"."+effect["operation"]+
                        " [guards: "+(guards or effect["guard_status"])+"]"+
-                       " (target source line "+str(effect["source_line"])+", static only)")
+                       " (target source line "+str(effect["source_line"])+", "+effect["provenance"]+")")
     out.append("")
     out+=["## Callsite path conditions (static branch containment only)"]
     for edge in evidence["edges"]:

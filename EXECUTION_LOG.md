@@ -503,3 +503,5 @@ Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchor
 - Stage4 inventory 74/74 CI 48573564760; entry contract 75/75 CI 48575240336. Combined posting/ledger/reversal test ad2bd788; acceptance pending.
 
 - Stage4 static reconstruction completed 4/4; CI 48575816144 76/76 (7.909s); corrected failed anchor in 80507069. Report 8ffa7808. Static limitations documented; no fingerprint change. Next Stage5.
+
+- Stage5 started combined P2B source discovery 37ef986; CI pending, no fingerprint changes.

@@ -1619,6 +1619,27 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage4_sales_return_source_inventory(self):
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            targets = {"table/Table36.txt","table/Table37.txt","codeunit/Codeunit80.txt","codeunit/Codeunit81.txt","codeunit/Codeunit82.txt","codeunit/Codeunit5760.txt","codeunit/Codeunit5763.txt","codeunit/Codeunit22.txt","codeunit/Codeunit12.txt","table/Table6660.txt","table/Table6661.txt","table/Table114.txt","table/Table115.txt"}
+            for member in archive.namelist():
+                if not member.lower().endswith(".txt"):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                if not lines:
+                    continue
+                if member not in targets and not (member.startswith("page/") and any(t in lines[0].lower() for t in ("sales return","sales credit memo","return receipt"))):
+                    continue
+                hits = [(n,line.strip()) for n,line in enumerate(lines,1)
+                        if any(t in line.lower() for t in ("return order","return receipt","return qty","credit memo","checkdept","responsibility center","approval","authorize","commit;","sales-post","returnreceipt","salescrmemo","appl.-from item entry","exact cost reversing"))]
+                print("STAGE4_OBJECT",member,lines[0],len(hits))
+                for n,line in hits[:160]:
+                    print("STAGE4_ANCHOR",member,n,line)
+            for member in targets:
+                self.assertIn(member,archive.namelist())
+
     def test_stage3_custom_wms_callers_and_transaction_context(self):
         root = Path(__file__).resolve().parents[1]
         anchors = {

@@ -5,7 +5,82 @@ import sqlite3
 from pathlib import Path
 
 
-from .object_resolver import discover
+from .object_resolver import discover, normalize
+
+
+
+_BEHAVIOR = {
+    "wms": {"warehouse", "shipment", "wms"},
+    "warehouse": {"warehouse", "shipment"},
+    "posting": {"post", "posting"},
+    "post": {"post", "posting"},
+    "shipment": {"shipment", "ship"},
+    "inventory": {"inventory", "item", "stock"},
+    "journal": {"journal", "ledger"},
+    "sales": {"sales", "customer"},
+    "purchase": {"purchase", "vendor"},
+}
+
+
+def _behavior_candidates(company: str, query: str, data_dir: str,
+                         object_type: str | None, limit: int) -> list[dict]:
+    """Bounded, source-anchored read-only CALL fallback for opaque names."""
+    words = set(normalize(query).split())
+    terms = set()
+    for word in words:
+        terms.update(_BEHAVIOR.get(word, ()))
+    if not terms:
+        return []
+    root = Path(data_dir)
+    search_path = root / "search" / company / "search.db"
+    graph_path = root / "depgraph" / company / "depgraph.db"
+    if not search_path.is_file() or not graph_path.is_file():
+        return []
+    def uri(path):
+        return "file:" + path.resolve().as_posix() + "?mode=ro"
+    try:
+        with sqlite3.connect(uri(search_path), uri=True) as db, sqlite3.connect(
+            uri(graph_path), uri=True
+        ) as graph:
+            symbols = db.execute(
+                "SELECT kind,name,object_type,object_id,object_name,source_file,line "
+                "FROM symbols WHERE kind IN ('object','procedure','trigger') "
+                "ORDER BY object_type,object_id,kind,name LIMIT 50000"
+            ).fetchall()
+            edges = graph.execute(
+                "SELECT src,dst FROM edges WHERE kind='CALL' "
+                "ORDER BY src,dst LIMIT 10000"
+            ).fetchall()
+    except sqlite3.DatabaseError:
+        return []
+    by_identity = {}
+    for kind, name, typ, oid, object_name, source_file, line in symbols:
+        if object_type and typ.casefold() != object_type.casefold():
+            continue
+        if not source_file:
+            continue
+        identity = f"{typ} {oid}" + (f".{name}" if kind == "procedure" else "")
+        by_identity[identity] = (kind, name, typ, oid, object_name, source_file, line)
+    results = {}
+    for src, dst in edges:
+        if src not in by_identity or not (set(normalize(dst).split()) & terms):
+            continue
+        kind, name, typ, oid, obj_name, source_file, line = by_identity[src]
+        results.setdefault(src, {
+            "identity": src, "object_identity": f"{typ} {oid}",
+            "name": name, "object_name": obj_name, "kind": kind,
+            "score": 45, "match_reason": "indexed_call_behavior",
+            "source_file": source_file, "line": line,
+            "behavior_evidence": {"destination": dst, "relation": "CALL",
+                                  "runtime_executed": False},
+            "provenance": {"origin": "indexed_source", "scope": company,
+                           "version": "1", "validated": True,
+                           "source_file": source_file, "line": line,
+                           "alias_origin": "indexed_call_behavior"},
+        })
+        if len(results) >= limit:
+            break
+    return list(results.values())
 
 
 def discover_business_process(company: str, query: str, data_dir: str = "data",
@@ -18,8 +93,13 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
     limit = max(1, min(int(limit), 50))
     matches = discover(company, query, data_dir=data_dir, limit=50, object_type=object_type)
     if matches["status"] != "found":
-        return {"status": matches["status"], "query": query, "candidates": [],
-                "evidence_policy": "indexed_source_only"}
+        behavior = _behavior_candidates(company, query, data_dir, object_type, limit)
+        if behavior:
+            matches = {"status": "found", "candidates": behavior,
+                       "ambiguous": len(behavior) > 1}
+        else:
+            return {"status": matches["status"], "query": query, "candidates": [],
+                    "evidence_policy": "indexed_source_only"}
     path = Path(data_dir) / "depgraph" / company / "depgraph.db"
     graph_available = path.is_file()
     graph = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True) if graph_available else None
@@ -54,7 +134,7 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
             # Confidence reflects evidence quality, not execution probability.
             # A missing graph cannot justify high-confidence flow claims.
             score = int(item["score"])
-            has_graph_evidence = bool(record["callers"] or record["callees"] or record["table_usage"])
+            has_graph_evidence = bool(record["callers"] or record["callees"] or record["table_usage"] or item.get("behavior_evidence"))
             record["confidence"] = (
                 "high" if score >= 90 and has_graph_evidence
                 else "medium" if score >= 75 or has_graph_evidence

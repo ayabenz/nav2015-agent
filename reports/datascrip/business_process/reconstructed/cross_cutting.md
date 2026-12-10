@@ -2730,6 +2730,61 @@ Source: codeunit/Codeunit80.txt
 ### Codeunit 80 / SetInvBayangan
 Source: codeunit/Codeunit80.txt
 
+### Codeunit 60 / object scope
+Source: codeunit/Codeunit60.txt
+- codeunit/Codeunit60.txt:19 [branch] `IF GET(SalesLine."Document Type",SalesLine."Document No.",SalesLine."Line No.") THEN;`
+- codeunit/Codeunit60.txt:47 [data_or_transaction] `SalesHeader.TESTFIELD("Customer Posting Group");`
+- codeunit/Codeunit60.txt:51 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit60.txt:52 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit60.txt:53 [data_or_transaction] `SalesLine2.SETRANGE("System-Created Entry",TRUE);`
+- codeunit/Codeunit60.txt:54 [data_or_transaction] `SalesLine2.SETRANGE(Type,SalesLine2.Type::"G/L Account");`
+- codeunit/Codeunit60.txt:55 [data_or_transaction] `SalesLine2.SETRANGE("No.",CustPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit60.txt:56 [data_or_transaction, branch] `IF SalesLine2.FINDSET(TRUE,FALSE) THEN`
+- codeunit/Codeunit60.txt:57 [branch] `REPEAT`
+- codeunit/Codeunit60.txt:58 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",0);`
+- codeunit/Codeunit60.txt:62 [branch] `UNTIL SalesLine2.NEXT = 0;`
+- codeunit/Codeunit60.txt:65 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit60.txt:66 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit60.txt:67 [data_or_transaction] `SalesLine2.SETFILTER(Type,'<>0');`
+- codeunit/Codeunit60.txt:68 [branch] `IF SalesLine2.FINDFIRST THEN;`
+- codeunit/Codeunit60.txt:77 [branch] `IF NOT TemporaryHeader THEN`
+- codeunit/Codeunit60.txt:80 [branch] `IF SalesHeader."Posting Date" = 0D THEN`
+- codeunit/Codeunit60.txt:82 [branch] `ELSE`
+- codeunit/Codeunit60.txt:88 [branch] `IF CustInvDisc."Service Charge" <> 0 THEN BEGIN`
+- codeunit/Codeunit60.txt:89 [data_or_transaction] `CustPostingGr.TESTFIELD("Service Charge Acc.");`
+- codeunit/Codeunit60.txt:90 [branch] `IF SalesHeader."Currency Code" = '' THEN`
+- codeunit/Codeunit60.txt:92 [branch] `ELSE`
+- codeunit/Codeunit60.txt:94 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit60.txt:96 [branch] `IF NOT TempServiceChargeLine.ISEMPTY THEN BEGIN`
+- codeunit/Codeunit60.txt:99 [branch] `IF SalesHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit60.txt:100 [data_or_transaction] `SalesLine2.VALIDATE(`
+- codeunit/Codeunit60.txt:105 [branch] `ELSE`
+- codeunit/Codeunit60.txt:106 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");`
+- codeunit/Codeunit60.txt:108 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit60.txt:110 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit60.txt:111 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit60.txt:114 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit60.txt:119 [data_or_transaction] `SalesLine2.VALIDATE("No.",CustPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit60.txt:121 [data_or_transaction] `SalesLine2.VALIDATE(Quantity,1);`
+- codeunit/Codeunit60.txt:125 [data_or_transaction] `SalesLine2.VALIDATE("Return Qty. to Receive",SalesLine2.Quantity)`
+- codeunit/Codeunit60.txt:126 [branch] `ELSE`
+- codeunit/Codeunit60.txt:127 [data_or_transaction] `SalesLine2.VALIDATE("Qty. to Ship",SalesLine2.Quantity);`
+- codeunit/Codeunit60.txt:128 [branch] `IF SalesHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit60.txt:129 [data_or_transaction] `SalesLine2.VALIDATE(`
+- codeunit/Codeunit60.txt:134 [branch] `ELSE`
+- codeunit/Codeunit60.txt:135 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");`
+- codeunit/Codeunit60.txt:139 [branch] `END ELSE`
+- codeunit/Codeunit60.txt:140 [data_or_transaction, branch] `IF TempServiceChargeLine.FINDSET(FALSE,FALSE) THEN`
+- codeunit/Codeunit60.txt:141 [branch] `REPEAT`
+- codeunit/Codeunit60.txt:142 [branch] `IF (TempServiceChargeLine."Shipment No." = '') AND (TempServiceChargeLine."Qty. Shipped Not Invoiced" = 0) THEN BEGIN`
+- codeunit/Codeunit60.txt:144 [data_or_transaction] `SalesLine2.DELETE(TRUE);`
+- codeunit/Codeunit60.txt:146 [branch] `UNTIL TempServiceChargeLine.NEXT = 0;`
+- codeunit/Codeunit60.txt:148 [branch] `IF CustInvDiscRecExists(SalesHeader."Invoice Disc. Code") THEN BEGIN`
+- codeunit/Codeunit60.txt:149 [branch] `IF InvDiscBase <> ChargeBase THEN`
+- codeunit/Codeunit60.txt:155 [branch] `IF NOT TemporaryHeader THEN`
+- codeunit/Codeunit60.txt:173 [data_or_transaction] `CustInvDisc.SETRANGE(Code,InvDiscCode);`
+- codeunit/Codeunit60.txt:195 [branch] `IF NOT SalesSetup."Calc. Inv. Discount" THEN`
+
 ### Codeunit 90 / SetPostingDate
 Source: codeunit/Codeunit90.txt
 
@@ -3908,6 +3963,429 @@ Source: codeunit/Codeunit90.txt
 - codeunit/Codeunit90.txt:6379 [data_or_transaction] `CekPurchLine.SETRANGE("Receipt No.",'');`
 - codeunit/Codeunit90.txt:6381 [branch] `IF(UPPERCASE(USERID) = 'DATASCRIP\ARI_FERDIAN') THEN BEGIN`
 
+### Codeunit 70 / object scope
+Source: codeunit/Codeunit70.txt
+- codeunit/Codeunit70.txt:48 [data_or_transaction] `PurchHeader.TESTFIELD("Vendor Posting Group");`
+- codeunit/Codeunit70.txt:52 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit70.txt:53 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit70.txt:54 [data_or_transaction] `PurchLine2.SETFILTER(Type,'<>0');`
+- codeunit/Codeunit70.txt:55 [data_or_transaction] `PurchLine2.SETRANGE("System-Created Entry",TRUE);`
+- codeunit/Codeunit70.txt:56 [data_or_transaction] `PurchLine2.SETRANGE(Type,PurchLine2.Type::"G/L Account");`
+- codeunit/Codeunit70.txt:57 [data_or_transaction] `PurchLine2.SETRANGE("No.",VendPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit70.txt:58 [data_or_transaction, branch] `IF PurchLine2.FINDSET(TRUE,FALSE) THEN`
+- codeunit/Codeunit70.txt:59 [branch] `REPEAT`
+- codeunit/Codeunit70.txt:60 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",0);`
+- codeunit/Codeunit70.txt:64 [branch] `UNTIL PurchLine2.NEXT = 0;`
+- codeunit/Codeunit70.txt:67 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit70.txt:68 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit70.txt:69 [data_or_transaction] `PurchLine2.SETFILTER(Type,'<>0');`
+- codeunit/Codeunit70.txt:70 [data_or_transaction, branch] `IF PurchLine2.FIND('-') THEN;`
+- codeunit/Codeunit70.txt:79 [branch] `IF NOT TemporaryHeader THEN`
+- codeunit/Codeunit70.txt:82 [branch] `IF PurchHeader."Posting Date" = 0D THEN`
+- codeunit/Codeunit70.txt:84 [branch] `ELSE`
+- codeunit/Codeunit70.txt:90 [branch] `IF VendInvDisc."Service Charge" <> 0 THEN BEGIN`
+- codeunit/Codeunit70.txt:91 [data_or_transaction] `VendPostingGr.TESTFIELD("Service Charge Acc.");`
+- codeunit/Codeunit70.txt:92 [branch] `IF PurchHeader."Currency Code" = '' THEN`
+- codeunit/Codeunit70.txt:94 [branch] `ELSE`
+- codeunit/Codeunit70.txt:96 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit70.txt:98 [branch] `IF NOT TempServiceChargeLine.ISEMPTY THEN BEGIN`
+- codeunit/Codeunit70.txt:101 [branch] `IF PurchHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit70.txt:102 [data_or_transaction] `PurchLine2.VALIDATE(`
+- codeunit/Codeunit70.txt:107 [branch] `ELSE`
+- codeunit/Codeunit70.txt:108 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");`
+- codeunit/Codeunit70.txt:110 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit70.txt:112 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit70.txt:113 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit70.txt:114 [data_or_transaction] `PurchLine2.FIND('+');`
+- codeunit/Codeunit70.txt:116 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit70.txt:120 [data_or_transaction] `PurchLine2.VALIDATE("No.",VendPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit70.txt:122 [data_or_transaction] `PurchLine2.VALIDATE(Quantity,1);`
+- codeunit/Codeunit70.txt:126 [data_or_transaction] `PurchLine2.VALIDATE("Return Qty. to Ship",PurchLine2.Quantity)`
+- codeunit/Codeunit70.txt:127 [branch] `ELSE`
+- codeunit/Codeunit70.txt:128 [data_or_transaction] `PurchLine2.VALIDATE("Qty. to Receive",PurchLine2.Quantity);`
+- codeunit/Codeunit70.txt:129 [branch] `IF PurchHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit70.txt:130 [data_or_transaction] `PurchLine2.VALIDATE(`
+- codeunit/Codeunit70.txt:135 [branch] `ELSE`
+- codeunit/Codeunit70.txt:136 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");`
+- codeunit/Codeunit70.txt:141 [branch] `END ELSE`
+- codeunit/Codeunit70.txt:142 [data_or_transaction, branch] `IF TempServiceChargeLine.FINDSET(FALSE,FALSE) THEN`
+- codeunit/Codeunit70.txt:143 [branch] `REPEAT`
+- codeunit/Codeunit70.txt:144 [branch] `IF (TempServiceChargeLine."Receipt No." = '') AND (TempServiceChargeLine."Qty. Rcd. Not Invoiced (Base)" = 0) THEN BEGIN`
+- codeunit/Codeunit70.txt:146 [data_or_transaction] `PurchLine2.DELETE(TRUE);`
+- codeunit/Codeunit70.txt:148 [branch] `UNTIL TempServiceChargeLine.NEXT = 0;`
+- codeunit/Codeunit70.txt:150 [branch] `IF VendInvDiscRecExists(PurchHeader."Invoice Disc. Code") THEN BEGIN`
+- codeunit/Codeunit70.txt:151 [branch] `IF InvDiscBase <> ChargeBase THEN`
+- codeunit/Codeunit70.txt:157 [branch] `IF NOT TemporaryHeader THEN`
+- codeunit/Codeunit70.txt:174 [data_or_transaction] `VendInvDisc.SETRANGE(Code,InvDiscCode);`
+- codeunit/Codeunit70.txt:183 [branch] `IF NOT PurchSetup."Calc. Inv. Discount" THEN`
+
+### Codeunit 7301 / object scope
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:42 [branch] `IF ("Qty. (Absolute)" = 0) AND ("Qty. (Base)" = 0) AND (NOT "Phys. Inventory") THEN`
+- codeunit/Codeunit7301.txt:45 [branch] `IF WhseEntryNo = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:47 [branch] `IF GlobalWhseEntry.FINDLAST THEN`
+- codeunit/Codeunit7301.txt:51 [branch] `IF "From Bin Code" <> '' THEN BEGIN`
+- codeunit/Codeunit7301.txt:53 [branch] `IF "To Bin Code" <> '' THEN BEGIN`
+- codeunit/Codeunit7301.txt:58 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:78 [branch] `IF "Entry Type" <> "Entry Type"::Movement THEN BEGIN`
+- codeunit/Codeunit7301.txt:79 [branch] `IF Sign >= 0 THEN`
+- codeunit/Codeunit7301.txt:81 [branch] `ELSE`
+- codeunit/Codeunit7301.txt:83 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:99 [branch] `IF Location."Directed Put-away and Pick" THEN BEGIN`
+- codeunit/Codeunit7301.txt:100 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute)" * Sign;`
+- codeunit/Codeunit7301.txt:103 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:104 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;`
+- codeunit/Codeunit7301.txt:127 [branch] `IF OnMovement AND ("Entry Type" = "Entry Type"::Movement) THEN BEGIN`
+- codeunit/Codeunit7301.txt:128 [branch] `IF "New Serial No." <> '' THEN`
+- codeunit/Codeunit7301.txt:130 [branch] `IF "New Lot No." <> '' THEN`
+- codeunit/Codeunit7301.txt:132 [branch] `IF ("New Expiration Date" <> "Expiration Date") AND (WhseEntry."Entry Type" = WhseEntry."Entry Type"::Movement) THEN`
+- codeunit/Codeunit7301.txt:142 [branch] `IF Sign > 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:143 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN BEGIN`
+- codeunit/Codeunit7301.txt:148 [branch] `ELSE`
+- codeunit/Codeunit7301.txt:149 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN`
+- codeunit/Codeunit7301.txt:152 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:153 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN`
+- codeunit/Codeunit7301.txt:171 [branch] `IF WhseLNRequired THEN`
+- codeunit/Codeunit7301.txt:172 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter","Lot No.");`
+- codeunit/Codeunit7301.txt:173 [branch] `IF WhseSNRequired THEN`
+- codeunit/Codeunit7301.txt:174 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter","Serial No.");`
+- codeunit/Codeunit7301.txt:176 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)","Positive Adjmt. Qty. (Base)","Put-away Quantity (Base)");`
+- codeunit/Codeunit7301.txt:177 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:180 [data_or_transaction] `WhseEntry2.SETRANGE("Item No.","Item No.");`
+- codeunit/Codeunit7301.txt:181 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
+- codeunit/Codeunit7301.txt:182 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
+- codeunit/Codeunit7301.txt:183 [data_or_transaction] `WhseEntry2.SETRANGE("Variant Code","Variant Code");`
+- codeunit/Codeunit7301.txt:184 [data_or_transaction] `WhseEntry2.SETRANGE("Unit of Measure Code","Unit of Measure Code");`
+- codeunit/Codeunit7301.txt:185 [branch] `IF WhseLNRequired THEN`
+- codeunit/Codeunit7301.txt:186 [data_or_transaction] `WhseEntry2.SETRANGE("Lot No.","Lot No.");`
+- codeunit/Codeunit7301.txt:187 [branch] `IF WhseSNRequired THEN`
+- codeunit/Codeunit7301.txt:188 [data_or_transaction] `WhseEntry2.SETRANGE("Serial No.","Serial No.");`
+- codeunit/Codeunit7301.txt:192 [branch] `IF WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0 THEN`
+- codeunit/Codeunit7301.txt:195 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter");`
+- codeunit/Codeunit7301.txt:196 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter");`
+- codeunit/Codeunit7301.txt:197 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)");`
+- codeunit/Codeunit7301.txt:198 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN`
+- codeunit/Codeunit7301.txt:204 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:205 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" < 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:206 [data_or_transaction] `FromBinContent.CALCFIELDS(Quantity);`
+- codeunit/Codeunit7301.txt:207 [branch] `IF FromBinContent.Quantity + Quantity = 0 THEN`
+- codeunit/Codeunit7301.txt:209 [branch] `ELSE`
+- codeunit/Codeunit7301.txt:228 [state_assignment] `WhseJnlLine2.Quantity := 0;`
+- codeunit/Codeunit7301.txt:230 [branch] `IF WhseEntry2."Qty. (Base)" > ABS("Qty. (Base)") THEN BEGIN`
+- codeunit/Codeunit7301.txt:233 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:258 [branch] `IF ItemTrackingCode.GET(Item."Item Tracking Code") THEN`
+- codeunit/Codeunit7301.txt:264 [branch] `IF WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") THEN`
+- codeunit/Codeunit7301.txt:265 [data_or_transaction] `ERROR(Text001,"Serial No.");`
+- codeunit/Codeunit7301.txt:270 [data_or_transaction] `TESTFIELD("Expiration Date");`
+- codeunit/Codeunit7301.txt:272 [branch] `IF (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) THEN`
+- codeunit/Codeunit7301.txt:273 [data_or_transaction] `TESTFIELD("Expiration Date",ExistingExpDate)`
+- codeunit/Codeunit7301.txt:278 [branch] `IF Quantity > 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:279 [branch] `IF Bin.Empty THEN BEGIN`
+- codeunit/Codeunit7301.txt:283 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:285 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
+- codeunit/Codeunit7301.txt:286 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
+- codeunit/Codeunit7301.txt:288 [branch] `IF WhseEntry2."Qty. (Base)" = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:289 [branch] `IF NOT Bin.Empty THEN BEGIN`
+- codeunit/Codeunit7301.txt:293 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:294 [branch] `IF Bin.Empty THEN BEGIN`
+- codeunit/Codeunit7301.txt:324 [branch] `IF WhseIntegrationMgt.IsOpenShopFloorBin("Location Code","Bin Code") THEN BEGIN`
+- codeunit/Codeunit7301.txt:327 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:329 [branch] `IF NOT Location."Directed Put-away and Pick" THEN BEGIN`
+- codeunit/Codeunit7301.txt:330 [branch] `IF WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code") THEN BEGIN`
+- codeunit/Codeunit7301.txt:331 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN BEGIN`
+- codeunit/Codeunit7301.txt:335 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:355 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
+- codeunit/Codeunit7301.txt:356 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
+- codeunit/Codeunit7301.txt:357 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit7301.txt:358 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
+- codeunit/Codeunit7301.txt:359 [branch] `IF BinContent.FINDFIRST THEN`
+- codeunit/Codeunit7301.txt:360 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
+- codeunit/Codeunit7301.txt:365 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
+- codeunit/Codeunit7301.txt:366 [data_or_transaction] `BinContent2.SETRANGE("Location Code",LocationCode);`
+- codeunit/Codeunit7301.txt:367 [data_or_transaction] `BinContent2.SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit7301.txt:368 [data_or_transaction] `BinContent2.SETRANGE("Variant Code",VariantCode);`
+- codeunit/Codeunit7301.txt:369 [data_or_transaction] `BinContent2.SETRANGE("Bin Code",BinCode);`
+- codeunit/Codeunit7301.txt:381 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
+- codeunit/Codeunit7301.txt:382 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
+- codeunit/Codeunit7301.txt:383 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit7301.txt:384 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
+- codeunit/Codeunit7301.txt:385 [branch] `IF BinContent.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit7301.txt:394 [branch] `IF WhseReg."No." = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:396 [data_or_transaction, branch] `IF WhseReg.FIND('+') THEN`
+- codeunit/Codeunit7301.txt:398 [branch] `ELSE`
+- codeunit/Codeunit7301.txt:408 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:413 [branch] `IF WhseEntryNo > WhseReg."To Entry No." THEN`
+- codeunit/Codeunit7301.txt:429 [branch] `IF Location.Code <> LocationCode THEN`
+- codeunit/Codeunit7301.txt:436 [branch] `IF Item.Description = Description2 THEN`
+- codeunit/Codeunit7301.txt:443 [branch] `IF Item."No." <> ItemNo THEN`
+
+### Codeunit 60 / CalculateInvoiceDiscount
+Source: codeunit/Codeunit60.txt
+- codeunit/Codeunit60.txt:47 [data_or_transaction] `SalesHeader.TESTFIELD("Customer Posting Group");`
+- codeunit/Codeunit60.txt:51 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit60.txt:52 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit60.txt:53 [data_or_transaction] `SalesLine2.SETRANGE("System-Created Entry",TRUE);`
+- codeunit/Codeunit60.txt:54 [data_or_transaction] `SalesLine2.SETRANGE(Type,SalesLine2.Type::"G/L Account");`
+- codeunit/Codeunit60.txt:55 [data_or_transaction] `SalesLine2.SETRANGE("No.",CustPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit60.txt:56 [data_or_transaction, branch] `IF SalesLine2.FINDSET(TRUE,FALSE) THEN`
+- codeunit/Codeunit60.txt:57 [branch] `REPEAT`
+- codeunit/Codeunit60.txt:58 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",0);`
+- codeunit/Codeunit60.txt:62 [branch] `UNTIL SalesLine2.NEXT = 0;`
+- codeunit/Codeunit60.txt:65 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit60.txt:66 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit60.txt:67 [data_or_transaction] `SalesLine2.SETFILTER(Type,'<>0');`
+- codeunit/Codeunit60.txt:68 [branch] `IF SalesLine2.FINDFIRST THEN;`
+- codeunit/Codeunit60.txt:77 [branch] `IF NOT TemporaryHeader THEN`
+- codeunit/Codeunit60.txt:80 [branch] `IF SalesHeader."Posting Date" = 0D THEN`
+- codeunit/Codeunit60.txt:82 [branch] `ELSE`
+- codeunit/Codeunit60.txt:88 [branch] `IF CustInvDisc."Service Charge" <> 0 THEN BEGIN`
+- codeunit/Codeunit60.txt:89 [data_or_transaction] `CustPostingGr.TESTFIELD("Service Charge Acc.");`
+- codeunit/Codeunit60.txt:90 [branch] `IF SalesHeader."Currency Code" = '' THEN`
+- codeunit/Codeunit60.txt:92 [branch] `ELSE`
+- codeunit/Codeunit60.txt:94 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit60.txt:96 [branch] `IF NOT TempServiceChargeLine.ISEMPTY THEN BEGIN`
+- codeunit/Codeunit60.txt:99 [branch] `IF SalesHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit60.txt:100 [data_or_transaction] `SalesLine2.VALIDATE(`
+- codeunit/Codeunit60.txt:105 [branch] `ELSE`
+- codeunit/Codeunit60.txt:106 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");`
+- codeunit/Codeunit60.txt:108 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit60.txt:110 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit60.txt:111 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit60.txt:114 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit60.txt:119 [data_or_transaction] `SalesLine2.VALIDATE("No.",CustPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit60.txt:121 [data_or_transaction] `SalesLine2.VALIDATE(Quantity,1);`
+- codeunit/Codeunit60.txt:125 [data_or_transaction] `SalesLine2.VALIDATE("Return Qty. to Receive",SalesLine2.Quantity)`
+- codeunit/Codeunit60.txt:126 [branch] `ELSE`
+- codeunit/Codeunit60.txt:127 [data_or_transaction] `SalesLine2.VALIDATE("Qty. to Ship",SalesLine2.Quantity);`
+- codeunit/Codeunit60.txt:128 [branch] `IF SalesHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit60.txt:129 [data_or_transaction] `SalesLine2.VALIDATE(`
+- codeunit/Codeunit60.txt:134 [branch] `ELSE`
+- codeunit/Codeunit60.txt:135 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");`
+- codeunit/Codeunit60.txt:139 [branch] `END ELSE`
+- codeunit/Codeunit60.txt:140 [data_or_transaction, branch] `IF TempServiceChargeLine.FINDSET(FALSE,FALSE) THEN`
+- codeunit/Codeunit60.txt:141 [branch] `REPEAT`
+- codeunit/Codeunit60.txt:142 [branch] `IF (TempServiceChargeLine."Shipment No." = '') AND (TempServiceChargeLine."Qty. Shipped Not Invoiced" = 0) THEN BEGIN`
+- codeunit/Codeunit60.txt:144 [data_or_transaction] `SalesLine2.DELETE(TRUE);`
+- codeunit/Codeunit60.txt:146 [branch] `UNTIL TempServiceChargeLine.NEXT = 0;`
+- codeunit/Codeunit60.txt:148 [branch] `IF CustInvDiscRecExists(SalesHeader."Invoice Disc. Code") THEN BEGIN`
+- codeunit/Codeunit60.txt:149 [branch] `IF InvDiscBase <> ChargeBase THEN`
+- codeunit/Codeunit60.txt:155 [branch] `IF NOT TemporaryHeader THEN`
+
+### Codeunit 60 / CustInvDiscRecExists
+Source: codeunit/Codeunit60.txt
+- codeunit/Codeunit60.txt:173 [data_or_transaction] `CustInvDisc.SETRANGE(Code,InvDiscCode);`
+
+### Codeunit 60 / CalculateWithSalesHeader
+Source: codeunit/Codeunit60.txt
+
+### Codeunit 60 / CalculateIncDiscForHeader
+Source: codeunit/Codeunit60.txt
+- codeunit/Codeunit60.txt:195 [branch] `IF NOT SalesSetup."Calc. Inv. Discount" THEN`
+
+### Codeunit 70 / CalculateInvoiceDiscount
+Source: codeunit/Codeunit70.txt
+- codeunit/Codeunit70.txt:48 [data_or_transaction] `PurchHeader.TESTFIELD("Vendor Posting Group");`
+- codeunit/Codeunit70.txt:52 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit70.txt:53 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit70.txt:54 [data_or_transaction] `PurchLine2.SETFILTER(Type,'<>0');`
+- codeunit/Codeunit70.txt:55 [data_or_transaction] `PurchLine2.SETRANGE("System-Created Entry",TRUE);`
+- codeunit/Codeunit70.txt:56 [data_or_transaction] `PurchLine2.SETRANGE(Type,PurchLine2.Type::"G/L Account");`
+- codeunit/Codeunit70.txt:57 [data_or_transaction] `PurchLine2.SETRANGE("No.",VendPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit70.txt:58 [data_or_transaction, branch] `IF PurchLine2.FINDSET(TRUE,FALSE) THEN`
+- codeunit/Codeunit70.txt:59 [branch] `REPEAT`
+- codeunit/Codeunit70.txt:60 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",0);`
+- codeunit/Codeunit70.txt:64 [branch] `UNTIL PurchLine2.NEXT = 0;`
+- codeunit/Codeunit70.txt:67 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit70.txt:68 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit70.txt:69 [data_or_transaction] `PurchLine2.SETFILTER(Type,'<>0');`
+- codeunit/Codeunit70.txt:70 [data_or_transaction, branch] `IF PurchLine2.FIND('-') THEN;`
+- codeunit/Codeunit70.txt:79 [branch] `IF NOT TemporaryHeader THEN`
+- codeunit/Codeunit70.txt:82 [branch] `IF PurchHeader."Posting Date" = 0D THEN`
+- codeunit/Codeunit70.txt:84 [branch] `ELSE`
+- codeunit/Codeunit70.txt:90 [branch] `IF VendInvDisc."Service Charge" <> 0 THEN BEGIN`
+- codeunit/Codeunit70.txt:91 [data_or_transaction] `VendPostingGr.TESTFIELD("Service Charge Acc.");`
+- codeunit/Codeunit70.txt:92 [branch] `IF PurchHeader."Currency Code" = '' THEN`
+- codeunit/Codeunit70.txt:94 [branch] `ELSE`
+- codeunit/Codeunit70.txt:96 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit70.txt:98 [branch] `IF NOT TempServiceChargeLine.ISEMPTY THEN BEGIN`
+- codeunit/Codeunit70.txt:101 [branch] `IF PurchHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit70.txt:102 [data_or_transaction] `PurchLine2.VALIDATE(`
+- codeunit/Codeunit70.txt:107 [branch] `ELSE`
+- codeunit/Codeunit70.txt:108 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");`
+- codeunit/Codeunit70.txt:110 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit70.txt:112 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit70.txt:113 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
+- codeunit/Codeunit70.txt:114 [data_or_transaction] `PurchLine2.FIND('+');`
+- codeunit/Codeunit70.txt:116 [branch] `IF TemporaryHeader THEN`
+- codeunit/Codeunit70.txt:120 [data_or_transaction] `PurchLine2.VALIDATE("No.",VendPostingGr."Service Charge Acc.");`
+- codeunit/Codeunit70.txt:122 [data_or_transaction] `PurchLine2.VALIDATE(Quantity,1);`
+- codeunit/Codeunit70.txt:126 [data_or_transaction] `PurchLine2.VALIDATE("Return Qty. to Ship",PurchLine2.Quantity)`
+- codeunit/Codeunit70.txt:127 [branch] `ELSE`
+- codeunit/Codeunit70.txt:128 [data_or_transaction] `PurchLine2.VALIDATE("Qty. to Receive",PurchLine2.Quantity);`
+- codeunit/Codeunit70.txt:129 [branch] `IF PurchHeader."Prices Including VAT" THEN`
+- codeunit/Codeunit70.txt:130 [data_or_transaction] `PurchLine2.VALIDATE(`
+- codeunit/Codeunit70.txt:135 [branch] `ELSE`
+- codeunit/Codeunit70.txt:136 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");`
+- codeunit/Codeunit70.txt:141 [branch] `END ELSE`
+- codeunit/Codeunit70.txt:142 [data_or_transaction, branch] `IF TempServiceChargeLine.FINDSET(FALSE,FALSE) THEN`
+- codeunit/Codeunit70.txt:143 [branch] `REPEAT`
+- codeunit/Codeunit70.txt:144 [branch] `IF (TempServiceChargeLine."Receipt No." = '') AND (TempServiceChargeLine."Qty. Rcd. Not Invoiced (Base)" = 0) THEN BEGIN`
+- codeunit/Codeunit70.txt:146 [data_or_transaction] `PurchLine2.DELETE(TRUE);`
+- codeunit/Codeunit70.txt:148 [branch] `UNTIL TempServiceChargeLine.NEXT = 0;`
+- codeunit/Codeunit70.txt:150 [branch] `IF VendInvDiscRecExists(PurchHeader."Invoice Disc. Code") THEN BEGIN`
+- codeunit/Codeunit70.txt:151 [branch] `IF InvDiscBase <> ChargeBase THEN`
+- codeunit/Codeunit70.txt:157 [branch] `IF NOT TemporaryHeader THEN`
+
+### Codeunit 70 / VendInvDiscRecExists
+Source: codeunit/Codeunit70.txt
+- codeunit/Codeunit70.txt:174 [data_or_transaction] `VendInvDisc.SETRANGE(Code,InvDiscCode);`
+
+### Codeunit 70 / CalculateIncDiscForHeader
+Source: codeunit/Codeunit70.txt
+- codeunit/Codeunit70.txt:183 [branch] `IF NOT PurchSetup."Calc. Inv. Discount" THEN`
+
+### Codeunit 7301 / Code
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:42 [branch] `IF ("Qty. (Absolute)" = 0) AND ("Qty. (Base)" = 0) AND (NOT "Phys. Inventory") THEN`
+- codeunit/Codeunit7301.txt:45 [branch] `IF WhseEntryNo = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:47 [branch] `IF GlobalWhseEntry.FINDLAST THEN`
+- codeunit/Codeunit7301.txt:51 [branch] `IF "From Bin Code" <> '' THEN BEGIN`
+- codeunit/Codeunit7301.txt:53 [branch] `IF "To Bin Code" <> '' THEN BEGIN`
+- codeunit/Codeunit7301.txt:58 [branch] `END ELSE`
+
+### Codeunit 7301 / InitWhseEntry
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:78 [branch] `IF "Entry Type" <> "Entry Type"::Movement THEN BEGIN`
+- codeunit/Codeunit7301.txt:79 [branch] `IF Sign >= 0 THEN`
+- codeunit/Codeunit7301.txt:81 [branch] `ELSE`
+- codeunit/Codeunit7301.txt:83 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:99 [branch] `IF Location."Directed Put-away and Pick" THEN BEGIN`
+- codeunit/Codeunit7301.txt:100 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute)" * Sign;`
+- codeunit/Codeunit7301.txt:103 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:104 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;`
+- codeunit/Codeunit7301.txt:127 [branch] `IF OnMovement AND ("Entry Type" = "Entry Type"::Movement) THEN BEGIN`
+- codeunit/Codeunit7301.txt:128 [branch] `IF "New Serial No." <> '' THEN`
+- codeunit/Codeunit7301.txt:130 [branch] `IF "New Lot No." <> '' THEN`
+- codeunit/Codeunit7301.txt:132 [branch] `IF ("New Expiration Date" <> "Expiration Date") AND (WhseEntry."Entry Type" = WhseEntry."Entry Type"::Movement) THEN`
+- codeunit/Codeunit7301.txt:142 [branch] `IF Sign > 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:143 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN BEGIN`
+- codeunit/Codeunit7301.txt:148 [branch] `ELSE`
+- codeunit/Codeunit7301.txt:149 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN`
+- codeunit/Codeunit7301.txt:152 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:153 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN`
+
+### Codeunit 7301 / DeleteFromBinContent
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:171 [branch] `IF WhseLNRequired THEN`
+- codeunit/Codeunit7301.txt:172 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter","Lot No.");`
+- codeunit/Codeunit7301.txt:173 [branch] `IF WhseSNRequired THEN`
+- codeunit/Codeunit7301.txt:174 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter","Serial No.");`
+- codeunit/Codeunit7301.txt:176 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)","Positive Adjmt. Qty. (Base)","Put-away Quantity (Base)");`
+- codeunit/Codeunit7301.txt:177 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:180 [data_or_transaction] `WhseEntry2.SETRANGE("Item No.","Item No.");`
+- codeunit/Codeunit7301.txt:181 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
+- codeunit/Codeunit7301.txt:182 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
+- codeunit/Codeunit7301.txt:183 [data_or_transaction] `WhseEntry2.SETRANGE("Variant Code","Variant Code");`
+- codeunit/Codeunit7301.txt:184 [data_or_transaction] `WhseEntry2.SETRANGE("Unit of Measure Code","Unit of Measure Code");`
+- codeunit/Codeunit7301.txt:185 [branch] `IF WhseLNRequired THEN`
+- codeunit/Codeunit7301.txt:186 [data_or_transaction] `WhseEntry2.SETRANGE("Lot No.","Lot No.");`
+- codeunit/Codeunit7301.txt:187 [branch] `IF WhseSNRequired THEN`
+- codeunit/Codeunit7301.txt:188 [data_or_transaction] `WhseEntry2.SETRANGE("Serial No.","Serial No.");`
+- codeunit/Codeunit7301.txt:192 [branch] `IF WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0 THEN`
+- codeunit/Codeunit7301.txt:195 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter");`
+- codeunit/Codeunit7301.txt:196 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter");`
+- codeunit/Codeunit7301.txt:197 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)");`
+- codeunit/Codeunit7301.txt:198 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN`
+- codeunit/Codeunit7301.txt:204 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:205 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" < 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:206 [data_or_transaction] `FromBinContent.CALCFIELDS(Quantity);`
+- codeunit/Codeunit7301.txt:207 [branch] `IF FromBinContent.Quantity + Quantity = 0 THEN`
+- codeunit/Codeunit7301.txt:209 [branch] `ELSE`
+
+### Codeunit 7301 / RegisterRoundResidual
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:228 [state_assignment] `WhseJnlLine2.Quantity := 0;`
+- codeunit/Codeunit7301.txt:230 [branch] `IF WhseEntry2."Qty. (Base)" > ABS("Qty. (Base)") THEN BEGIN`
+- codeunit/Codeunit7301.txt:233 [branch] `END ELSE BEGIN`
+
+### Codeunit 7301 / InsertWhseEntry
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:258 [branch] `IF ItemTrackingCode.GET(Item."Item Tracking Code") THEN`
+- codeunit/Codeunit7301.txt:264 [branch] `IF WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") THEN`
+- codeunit/Codeunit7301.txt:265 [data_or_transaction] `ERROR(Text001,"Serial No.");`
+- codeunit/Codeunit7301.txt:270 [data_or_transaction] `TESTFIELD("Expiration Date");`
+- codeunit/Codeunit7301.txt:272 [branch] `IF (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) THEN`
+- codeunit/Codeunit7301.txt:273 [data_or_transaction] `TESTFIELD("Expiration Date",ExistingExpDate)`
+- codeunit/Codeunit7301.txt:278 [branch] `IF Quantity > 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:279 [branch] `IF Bin.Empty THEN BEGIN`
+- codeunit/Codeunit7301.txt:283 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:285 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
+- codeunit/Codeunit7301.txt:286 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
+- codeunit/Codeunit7301.txt:288 [branch] `IF WhseEntry2."Qty. (Base)" = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:289 [branch] `IF NOT Bin.Empty THEN BEGIN`
+- codeunit/Codeunit7301.txt:293 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:294 [branch] `IF Bin.Empty THEN BEGIN`
+
+### Codeunit 7301 / InsertToBinContent
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:324 [branch] `IF WhseIntegrationMgt.IsOpenShopFloorBin("Location Code","Bin Code") THEN BEGIN`
+- codeunit/Codeunit7301.txt:327 [branch] `END ELSE`
+- codeunit/Codeunit7301.txt:329 [branch] `IF NOT Location."Directed Put-away and Pick" THEN BEGIN`
+- codeunit/Codeunit7301.txt:330 [branch] `IF WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code") THEN BEGIN`
+- codeunit/Codeunit7301.txt:331 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN BEGIN`
+- codeunit/Codeunit7301.txt:335 [branch] `END ELSE`
+
+### Codeunit 7301 / UpdateDefaultBinContent
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:355 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
+- codeunit/Codeunit7301.txt:356 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
+- codeunit/Codeunit7301.txt:357 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit7301.txt:358 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
+- codeunit/Codeunit7301.txt:359 [branch] `IF BinContent.FINDFIRST THEN`
+- codeunit/Codeunit7301.txt:360 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
+- codeunit/Codeunit7301.txt:365 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
+- codeunit/Codeunit7301.txt:366 [data_or_transaction] `BinContent2.SETRANGE("Location Code",LocationCode);`
+- codeunit/Codeunit7301.txt:367 [data_or_transaction] `BinContent2.SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit7301.txt:368 [data_or_transaction] `BinContent2.SETRANGE("Variant Code",VariantCode);`
+- codeunit/Codeunit7301.txt:369 [data_or_transaction] `BinContent2.SETRANGE("Bin Code",BinCode);`
+
+### Codeunit 7301 / DeleteDefaultBinContent
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:381 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
+- codeunit/Codeunit7301.txt:382 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
+- codeunit/Codeunit7301.txt:383 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
+- codeunit/Codeunit7301.txt:384 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
+- codeunit/Codeunit7301.txt:385 [branch] `IF BinContent.FINDFIRST THEN BEGIN`
+
+### Codeunit 7301 / InsertWhseReg
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:394 [branch] `IF WhseReg."No." = 0 THEN BEGIN`
+- codeunit/Codeunit7301.txt:396 [data_or_transaction, branch] `IF WhseReg.FIND('+') THEN`
+- codeunit/Codeunit7301.txt:398 [branch] `ELSE`
+- codeunit/Codeunit7301.txt:408 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7301.txt:413 [branch] `IF WhseEntryNo > WhseReg."To Entry No." THEN`
+
+### Codeunit 7301 / GetBin
+Source: codeunit/Codeunit7301.txt
+
+### Codeunit 7301 / GetLocation
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:429 [branch] `IF Location.Code <> LocationCode THEN`
+
+### Codeunit 7301 / GetItemDescription
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:436 [branch] `IF Item.Description = Description2 THEN`
+
+### Codeunit 7301 / GetItem
+Source: codeunit/Codeunit7301.txt
+- codeunit/Codeunit7301.txt:443 [branch] `IF Item."No." <> ItemNo THEN`
+
+### Codeunit 7301 / SetWhseRegister
+Source: codeunit/Codeunit7301.txt
+
+### Codeunit 7301 / GetWhseRegister
+Source: codeunit/Codeunit7301.txt
+
 ## Cross-object and local dispatch edges
 - Page 42:472 → Page 42.CheckZoneCode (local)
 - Page 42:776 → Page 42.CheckDeptMAS (local)
@@ -3929,6 +4407,7 @@ Source: codeunit/Codeunit90.txt
 - Codeunit 80:282 → Codeunit 80.InitProgressWindow (local)
 - Codeunit 80:398 → Codeunit 80.SendEmailFP (local)
 - Codeunit 80:419 → "Release Purchase Document" (symbolic_unresolved)
+- Codeunit 80:454 → Codeunit 60 (typed_variable)
 - Codeunit 80:461 → Codeunit 80.AuthorizeCreditCard (local)
 - Codeunit 80:668 → Codeunit 80.CopyExternalDocumentLine (local)
 - Codeunit 80:670 → Codeunit 80.CopyExternalDocumentLine (local)
@@ -3961,6 +4440,7 @@ Source: codeunit/Codeunit90.txt
 - Codeunit 90:300 → Codeunit 90.CheckWarehouse (local)
 - Codeunit 90:339 → Codeunit 90.InitProgressWindow (local)
 - Codeunit 90:397 → "Release Sales Document" (symbolic_unresolved)
+- Codeunit 90:425 → Codeunit 70 (typed_variable)
 - Codeunit 90:438 → "Release Purchase Document" (symbolic_unresolved)
 - Codeunit 90:556 → Codeunit 90.CheckGudangWMS (local)
 - Codeunit 90:570 → Codeunit 90.CopyCommentLines (local)
@@ -4010,6 +4490,7 @@ Source: codeunit/Codeunit90.txt
 - Codeunit 80:2835 → Codeunit 80.ShouldPostWhseJnlLine (local)
 - Codeunit 80:2836 → Codeunit 80.CreateWhseJnlLine (local)
 - Codeunit 80:2845 → Codeunit 80.TransferReservToItemJnlLine (local)
+- Codeunit 80:2878 → Codeunit 7301 (typed_variable)
 - Codeunit 80:2893 → Codeunit 80.GetItemChargeLine (local)
 - Codeunit 80:2899 → Codeunit 80.PostItemChargePerOrder (local)
 - Codeunit 80:2913 → Codeunit 80.GetLocation (local)
@@ -4121,6 +4602,10 @@ Source: codeunit/Codeunit90.txt
 - Codeunit 80:7813 → Codeunit 80.ValidateQuantity (local)
 - Codeunit 80:7813 → Codeunit 80.SendEmailFP (local)
 - Codeunit 80:7813 → Codeunit 80.CopyExternalDocumentLine (local)
+- Codeunit 60:17 → Codeunit 60.CalculateInvoiceDiscount (local)
+- Codeunit 60:148 → Codeunit 60.CustInvDiscRecExists (local)
+- Codeunit 60:185 → Codeunit 60.CalculateInvoiceDiscount (local)
+- Codeunit 60:200 → Codeunit 60.CalculateInvoiceDiscount (local)
 - Codeunit 90:2315 → Codeunit 90.CalcBaseQty (local)
 - Codeunit 90:2316 → Codeunit 90.CalcBaseQty (local)
 - Codeunit 90:2350 → Codeunit 90.GetLocation (local)
@@ -4128,7 +4613,9 @@ Source: codeunit/Codeunit90.txt
 - Codeunit 90:2390 → Codeunit 90.PostItemJrnlLineJobConsumption (local)
 - Codeunit 90:2427 → Codeunit 90.PostItemJrnlLineJobConsumption (local)
 - Codeunit 90:2440 → Codeunit 90.CreatePositiveEntry (local)
+- Codeunit 90:2441 → Codeunit 7301 (typed_variable)
 - Codeunit 90:2442 → Codeunit 90.RevertWarehouseEntry (local)
+- Codeunit 90:2443 → Codeunit 7301 (typed_variable)
 - Codeunit 90:2458 → Codeunit 90.GetItemChargeLine (local)
 - Codeunit 90:2464 → Codeunit 90.PostItemChargePerOrder (local)
 - Codeunit 90:2496 → Codeunit 90.CalcQtyToInvoice (local)
@@ -4227,26 +4714,55 @@ Source: codeunit/Codeunit90.txt
 - Codeunit 90:5612 → Codeunit 90.Increment (local)
 - Codeunit 90:5841 → Codeunit 90.AdjustInvLineWith100PctPrepmt (local)
 - Codeunit 90:5932 → Codeunit 90.GetNextItemLedgEntryNo (local)
+- Codeunit 90:6067 → Codeunit 7301 (typed_variable)
 - Codeunit 90:6175 → Codeunit 90.GetCountryRegionCode (local)
 - Codeunit 90:6181 → Codeunit 90.GetCountryRegionCode (local)
 - Codeunit 90:6229 → Codeunit 90.InsertTempSKU (local)
+- Codeunit 70:20 → Codeunit 70.CalculateInvoiceDiscount (local)
+- Codeunit 70:150 → Codeunit 70.VendInvDiscRecExists (local)
+- Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
+- Codeunit 7301:44 → Codeunit 7301.GetLocation (local)
+- Codeunit 7301:52 → Codeunit 7301.InitWhseEntry (local)
+- Codeunit 7301:54 → Codeunit 7301.InsertWhseEntry (local)
+- Codeunit 7301:56 → Codeunit 7301.InitWhseEntry (local)
+- Codeunit 7301:59 → Codeunit 7301.InitWhseEntry (local)
+- Codeunit 7301:61 → Codeunit 7301.InsertWhseEntry (local)
+- Codeunit 7301:94 → Codeunit 7301.GetBin (local)
+- Codeunit 7301:98 → Codeunit 7301.GetItemDescription (local)
+- Codeunit 7301:147 → Codeunit 7301.InsertToBinContent (local)
+- Codeunit 7301:150 → Codeunit 7301.UpdateDefaultBinContent (local)
+- Codeunit 7301:154 → Codeunit 7301.DeleteFromBinContent (local)
+- Codeunit 7301:193 → Codeunit 7301.RegisterRoundResidual (local)
+- Codeunit 7301:227 → Codeunit 7301.GetBin (local)
+- Codeunit 7301:243 → Codeunit 7301 (typed_variable)
+- Codeunit 7301:257 → Codeunit 7301.GetItem (local)
+- Codeunit 7301:277 → Codeunit 7301.InsertWhseReg (local)
+- Codeunit 7301:309 → Codeunit 7301.GetBin (local)
+- Codeunit 7301:332 → Codeunit 7301.DeleteDefaultBinContent (local)
+- Codeunit 7301:435 → Codeunit 7301.GetItem (local)
+- Codeunit 60:148 → Codeunit 60.CustInvDiscRecExists (local)
+- Codeunit 60:185 → Codeunit 60.CalculateInvoiceDiscount (local)
+- Codeunit 60:200 → Codeunit 60.CalculateInvoiceDiscount (local)
+- Codeunit 70:150 → Codeunit 70.VendInvDiscRecExists (local)
+- Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
+- Codeunit 7301:243 → Codeunit 7301 (typed_variable)
 
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
-- Discovered procedures in loaded objects: 292
-- Visited procedures: 292
+- Discovered procedures in loaded objects: 314
+- Visited procedures: 314
 - Pending nodes at cap: 0
-- Source statements line-verified: 2951
+- Source statements line-verified: 3354
 - Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
-- Source nodes visited: 295
-- Source call edges: 321
-- Source statements: 2951
+- Source nodes visited: 320
+- Source call edges: 359
+- Source statements: 3354
 - Unresolved source nodes: 0
-- Discovered procedures: 292
-- Visited procedures: 292
+- Discovered procedures: 314
+- Visited procedures: 314
 - Pending at cap: 0
-- Source lines verified: 2951
+- Source lines verified: 3354

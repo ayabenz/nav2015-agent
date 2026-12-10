@@ -1632,6 +1632,19 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage9_source_identity_and_freshness(self):
+        root=Path(__file__).resolve().parents[1]
+        reports=root/"reports/datascrip/business_process"
+        archive=(root/"data/input/datascrip/datascrip.zip").read_bytes()
+        blob=hashlib.sha1(("blob %d"%len(archive)).encode()+b"\x00"+archive).hexdigest()
+        self.assertEqual(blob,"7264aa4b9c93a48d8a076349be4081e6f3ba4a60")
+        manifest=json.loads((reports/"candidate_manifest.json").read_text())
+        self.assertEqual(manifest["source_sha"],"5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d")
+        self.assertEqual(manifest["global_analysis_fingerprint"],"9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607")
+        self.assertEqual(manifest["analysis_fingerprint"],"dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f")
+        print("STAGE9_SOURCE",blob,hashlib.sha256(archive).hexdigest())
+
     def test_stage9_canonical_catalog(self):
         root=Path(__file__).resolve().parents[1]/"reports/datascrip/business_process"
         import re

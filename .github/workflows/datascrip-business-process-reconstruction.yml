@@ -1,6 +1,13 @@
 name: Datascrip Business Process Reconstruction
 
 on:
+  push:
+    branches: [datascrip]
+    paths:
+      - '.github/workflows/datascrip-business-process-reconstruction.yml'
+      - 'scripts/workflows/reconstruct_business_process.py'
+      - 'scripts/workflows/bpr_source_reconstruction.py'
+      - 'tests/test_bpr_reconstruction_workflow.py'
   workflow_dispatch:
     inputs:
       mode:
@@ -40,8 +47,8 @@ jobs:
         run: python -m unittest discover -s tests -p test_bpr_reconstruction_workflow.py -v
       - name: Reconstruct candidate-backed process reports
         env:
-          MODE: ${{ inputs.mode }}
-          PROCESS: ${{ inputs.process }}
+          MODE: ${{ inputs.mode || 'incremental' }}
+          PROCESS: ${{ inputs.process || '' }}
         shell: bash
         run: |
           set -euo pipefail

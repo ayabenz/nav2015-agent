@@ -1196,6 +1196,42 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("PURCHASE_INVOICE_LEDGER", member, repr(hits[:100]))
                 self.assertTrue(lines)
 
+    def test_purchase_invoice_source_static_branch_contract(self):
+        """Assert source evidence for guarded invoice creation, receipt matching, and ledgers."""
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "codeunit/Codeunit90.txt": {
+                326: '"Qty. to Invoice"', 327: '"Qty. to Invoice (Base)"',
+                565: "PurchRcptHeader.INSERT", 623: "Insert invoice",
+                624: "IF Invoice THEN", 625: '"Document Type"::Order',
+                659: "PurchInvHeader.INSERT", 1007: '"Qty. Rcd. Not Invoiced"',
+                1232: "PurchRcptLine.INSERT", 1583: "GenJnlPostLine.RunWithCheck",
+                1639: "GenJnlPostLine.RunWithCheck", 1697: '"Quantity Invoiced"',
+                1759: "PurchRcptLine.GET", 2399: "ItemJnlPostLine.RunWithCheck",
+                6261: "PurchInvLine.INSERT",
+            },
+            "codeunit/Codeunit12.txt": {
+                189: "PostVend", 925: "VendLedgEntry.INSERT",
+                1248: "GlobalGLEntry.INSERT",
+            },
+            "codeunit/Codeunit22.txt": {
+                1982: "ItemLedgEntry.INSERT", 2608: "ValueEntry.INSERT",
+            },
+            "codeunit/Codeunit5760.txt": {
+                340: '"Purchase Order"', 341: "PurchHeader.Receive := TRUE",
+                346: "PurchHeader.Invoice := TRUE",
+                355: '"Receipt Posting Policy"',
+                358: "IF PurchPost.RUN(PurchHeader) THEN",
+                363: "PurchPost.RUN(PurchHeader)",
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, lines_expected in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, expected in lines_expected.items():
+                    with self.subTest(member=member, line=line_no):
+                        self.assertIn(expected.lower(), lines[line_no - 1].lower())
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

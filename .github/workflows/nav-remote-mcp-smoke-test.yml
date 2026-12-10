@@ -65,6 +65,13 @@ jobs:
           MCP_REPORT_PATH: all-tools-report.txt
         run: python3 tests/test_remote_mcp.py
 
+      - name: Validate Stage9 real Sales-Post and WMS discovery
+        if: steps.critical.outcome == 'success'
+        env:
+          MCP_TOOL_SCOPE: stage9
+          MCP_REPORT_PATH: stage9-business-report.txt
+        run: python3 tests/test_remote_mcp.py
+
       - name: Upload MCP smoke test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -73,6 +80,7 @@ jobs:
           path: |
             critical-tools-report.txt
             all-tools-report.txt
+            stage9-business-report.txt
           if-no-files-found: warn
           retention-days: 14
 

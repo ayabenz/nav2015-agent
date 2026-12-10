@@ -319,3 +319,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Evidence commit: 4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4.
 - Typed persistent INSERT and full pick registration remain unverified; no focused workflow run performed and no runtime NAV execution claimed.
 - Stage 1 remains 0/6 accepted; candidate fingerprint and existing tracing untouched.
+
+## 2026-12-10 — Stage 1 focused ZIP regression added
+- Commit af0c5656eddab3d0491d3895b0bb8842494eff70 adds a focused original-ZIP source witness regression for Codeunit 414/22/12/5763, checking exact source line predicates and transitions.
+- All new source witnesses matched existing generated Sales Order report excerpts on manual static comparison.
+- Push-event workflow lookup immediately after commit returned no runs; CI success not claimed. No 785-candidate retrace or fingerprint changes.
+- Stage 1 acceptance remains 0/6 pending CI and full source-level paths.

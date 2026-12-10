@@ -158,3 +158,20 @@ The generated source register identifies the target of Codeunit 414 `CODEUNIT.RU
 - `codeunit/Codeunit414.txt:210-221`: `Reopen` sets `Status::Open` and persists with `MODIFY(TRUE)`.
 
 **Still unresolved for 1.1:** Page 42 action-to-414 routing, full branch predicates including comment-block context and complete approval/reopen authorization. Source-only analysis cannot prove a NAV runtime transition. The remaining 1.2–1.6 acceptance items are not affected by these findings.
+
+## Stage 1 inventory posting and warehouse item-tracking gates (static source register)
+
+The following references extend the earlier Codeunit 80/22/12/5763 call-chain inventory. They distinguish **a procedure's presence** from **a proven persistent insert**: the generated reconstruction's filtered event register does not itself expose the INSERT statements inside all named insert procedures, so no ledger insertion is asserted as executed.
+
+| Object and source line | Evidence | Interpretation / remaining verification |
+| --- | --- | --- |
+| `Codeunit22.txt:1920-1941` | `InsertItemLedgEntry` includes open-entry and serial-specific checks, with errors at 1928, 1934, 1937 and 1941. | Item Ledger Entry posting is subject to serial/lot validation; need actual INSERT and typed record binding from unfiltered original source. |
+| `Codeunit22.txt:2521-2587` | `InsertValueEntry` branches for transfer, rounding, first value entry, expected cost, revaluation and zero invoiced quantity. | Value Entry path is conditional, not necessarily one entry per posted Sales Line. Need actual INSERT and callsite proof. |
+| `Codeunit12.txt:795-854` | `PostCust` checks Customer Posting Group, payment tolerance, currency factor and detailed ledger conditions. | Customer ledger posting can be gated; do not infer persistent Customer Ledger Entry INSERT from procedure name alone. |
+| `Codeunit12.txt:1404-1423` | `InsertGLEntry` tests G/L Account No. and rounding before downstream handling. | G/L ledger write path requires unfiltered INSERT witness and call chain. |
+| `Codeunit5763.txt:85-95` | Warehouse shipment checks Require Pick, Complete shipping advice, mandatory bin, ownership and Assemble-to-Order completion. | Shipping readiness differs by location and shipment policy. |
+| `Codeunit5763.txt:857-878` | `CheckItemTrkgPicked` checks whether warehouse serial/lot tracking is required and filters Reservation Entry by source document/line, serial and lot. | Tracking validation connects warehouse shipment to reservations, but does not alone establish the complete pick registration state machine. |
+| `Codeunit5763.txt:592-667` | `CreatePostedShptHeader` branches on Create Posted Header and copies warehouse comments. | Need explicit typed posted warehouse header INSERT evidence. |
+| `Codeunit5763.txt:675-686` | `CreatePostedShptLine` transfers warehouse line fields, sets Quantity from Qty. to Ship and branches on Source Document. | Need explicit posted warehouse line INSERT and update order. |
+
+**Evidence limitations:** These are source-line witnesses in `reconstructed/sales_order.md`, not new runtime tests. They narrow 1.3/1.4/1.5 but do not complete 1.2–1.6. Next verification must extract unfiltered source from `data/input/datascrip/datascrip.zip` inside a focused workflow, assert typed INSERT targets and verify callsite/guard edges, without rerunning 785 candidate traces.

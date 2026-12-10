@@ -411,3 +411,10 @@
 - Added independent search-index, depgraph-index and discovery fingerprints in scripts/verify_inventory_fingerprint.py; candidate tracing still invalidates for parser/ingest and other actual analyzer inputs.
 - Audited entrypoint_tracing.py, trace_interprocedural.py, recursive_dispatch.py, global_analysis_parallel.py, invocation_graph.py: no direct depgraph/search index imports or database reads in those paths. A future trace engine dependency on graph must explicitly join its fingerprint.
 - Removed verifier-only edits from automatic expensive analysis dispatch; CI tests still run. Added regression test for exact legacy hash equivalence and isolation. CI push 48447908777 pending at checkpoint.
+
+## 2026-12-10 — Stage 4 real Datascrip discovery indexing and behavior retrieval
+- Added `nav_ai.analysis.search index --company datascrip --incremental` CLI and regression for stale legacy symbols; focused analysis run 48448388011 SUCCESS.
+- Added independent `datascrip-discovery-index-smoke.yml` using actual `data/input/datascrip/datascrip.zip`, without candidate tracing. First run 48448476333 failed due to missing pandas; installed only parser dependencies and reran.
+- Real source revealed 48 XMLport/MenuSuite symbols were discarded on the second pass because header type spelling differed from parser canonical type (`XMLport` vs `Xmlport`, `MenuSuite` vs `Menusuite`). Fixed key canonicalization with `.title()` and added regression. Run 48448804581 SUCCESS: 4696 objects, 20293 procedures, 818 objects with IDs >= 50000; 0 untracked symbols; second incremental pass 0 changed / 0 removed / 0 skipped. Focused analysis run 48448834194 SUCCESS.
+- Expanded behavior-first discovery with explicit VALIDATE/DELETE/RENAME; first focused run 48448995448 failed because DELETE/RENAME were missing from behavior vocabulary gate; fixed and reran focused discovery run 48449094278 SUCCESS.
+- All changes preserve independent discovery/indexer fingerprints; no candidate retracing. Next: deliver real index artifact to MCP runtime and verify actual Datascrip query evidence against graph; remaining Stage 4 acceptance criteria are not yet fully verified.

@@ -58,6 +58,17 @@ def create_server() -> MCPServer:
         return search_reconstructions(query, results_dir, limit)
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def retrieve_business_evidence(
+        query: str,
+        results_dir: str = "reports/datascrip/business_process",
+        limit: int = 3,
+        max_chars: int = 2400,
+    ) -> dict[str, Any]:
+        """For Datascrip business questions, return canonical checksum-verified evidence, provenance, source pointers and unresolved gaps BEFORE source inspection or tracing. Does not execute tracing."""
+        from .reconstruction_retrieval import retrieve_business_evidence as retrieve
+        return retrieve(query, results_dir, limit, max_chars)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(
         results_dir: str = "reports/datascrip/business_process",
     ) -> dict[str, Any]:

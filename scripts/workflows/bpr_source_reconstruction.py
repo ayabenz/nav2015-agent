@@ -106,10 +106,13 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 end=starts[index+1][0] if index+1<len(starts) else len(lines)
                 body_start=next((i for i in range(start,end) if re.match(r"^\\s*BEGIN\\b",lines[i],re.I)),end)
                 local_records={}
+                local_codeunits={}
                 for declaration in lines[start:body_start]:
+                    codeunit_match=VARIABLE_DECL.match(declaration)
+                    if codeunit_match:local_codeunits[codeunit_match.group(1).lower()]=codeunit_match.group(2)
                     match=RECORD_DECL.match(declaration)
                     if match:local_records[(match.group(1) or match.group(2)).lower()]=match.group(3)
-                procedures[proc.lower()]={"name":proc,"start":start,"end":end,"local_records":local_records}
+                procedures[proc.lower()]={"name":proc,"start":start,"end":end,"local_records":local_records,"local_codeunits":local_codeunits}
             parsed[oid]={"path":actual,"lines":lines,"procedures":procedures,"variable_codeunits":variable_codeunits,"variable_records":variable_records}
             return parsed[oid]
         queue=deque((oid,None,0) for oid in object_ids)
@@ -135,7 +138,10 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 for info in obj["procedures"].values():
                     queue.append((oid,info["name"],depth+1))
             declarations=dict(obj["variable_records"])
-            if proc:declarations.update(selected["local_records"])
+            codeunit_declarations=dict(obj["variable_codeunits"])
+            if proc:
+                declarations.update(selected["local_records"])
+                codeunit_declarations.update(selected["local_codeunits"])
             implicit_table=oid.split()[1] if oid.startswith("Table ") else None
             statements=[]
             for start,end,scope in ranges:
@@ -158,7 +164,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                             edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":m.group(2).strip(),"resolution":"symbolic_unresolved"})
                     for m in VARIABLE_RUN.finditer(line):
                         var=m.group(1)
-                        target_id=obj["variable_codeunits"].get(var.lower())
+                        target_id=codeunit_declarations.get(var.lower())
                         if target_id:
                             target="Codeunit "+target_id
                             edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":target,"resolution":"typed_variable"})

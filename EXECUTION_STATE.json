@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Record/table lineage: explicit typed Record receivers verified; local/implicit Rec and cross-procedure lineage pending",
-    "last_commit_sha": "03e4c9216128286b642bc59271ee0f4d237f9ed6",
-    "last_workflow_run_id": 48485354299
+    "active_subtask": "Record/table lineage: global and procedure-local Record scope plus Table Rec verified; cross-procedure and Page Rec unresolved",
+    "last_commit_sha": "ab5f4161a3debd0ff3d841df7e02ae7cb39deaaa",
+    "last_workflow_run_id": 48485898916
   },
   "existing_reports": [],
-  "next_action": "Extend record scope resolution for local variables and implicit Rec, then verify ledger causality and posting narrative. Do not mark process stages complete without acceptance verification.",
+  "next_action": "Implement cross-procedure record lineage and ledger effect provenance, with tests; retain BPR-only fingerprint isolation.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 13,
-    "workflow_run_id": 48485354299,
+    "fingerprint_version": 14,
+    "workflow_run_id": 48485898916,
     "conclusion": "success",
-    "scope": "explicit typed Record variable operations; source-line verified"
+    "scope": "global/local Record scope and Table Rec"
   }
 }

@@ -216,3 +216,42 @@ def test_behavior_first_explicit_validate_delete_rename(tmp_path):
         assert result["status"] == "found"
         assert result["candidates"][0]["behavior_evidence"]["operation"] == expected
         assert result["candidates"][0]["behavior_evidence"]["operation_specificity"] == "explicit"
+
+
+def test_explicit_operation_evidence_ranks_above_generic_name_match(tmp_path):
+    """Action-specific indexed evidence outranks a misleading object name."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", [
+            ("procedure", "Insert", "Codeunit", 60001, "Generic", "codeunit/Codeunit60001.txt", 10),
+            ("procedure", "XQ7", "Codeunit", 60002, "Opaque", "codeunit/Codeunit60002.txt", 20),
+        ])
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.execute("INSERT INTO table_usage VALUES ('Codeunit 60002.XQ7','Codeunit 60002','Table 36','INSERT',1)")
+    result = discover_business_process("datascrip", "insert", str(tmp_path))
+    assert result["candidates"][0]["identity"] == "Codeunit 60002.XQ7"
+    assert result["candidates"][0]["behavior_evidence"]["operation_specificity"] == "explicit"
+
+
+def test_name_and_graph_evidence_are_fused(tmp_path):
+    """A symbol found by name must not lose its explicit graph provenance."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.execute("INSERT INTO symbols VALUES ('procedure','Insert','Codeunit',60001,'Generic','codeunit/Codeunit60001.txt',10)")
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.execute("INSERT INTO table_usage VALUES ('Codeunit 60001.Insert','Codeunit 60001','Table 36','INSERT',1)")
+    result = discover_business_process("datascrip", "insert", str(tmp_path))
+    assert result["candidates"][0]["behavior_evidence"]["operation"] == "INSERT"
+    assert result["candidates"][0]["confidence_basis"]["graph_evidence"] is True

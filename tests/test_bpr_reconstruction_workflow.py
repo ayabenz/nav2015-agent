@@ -707,7 +707,7 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 210: 'IF Status = Status::Open THEN',
                 212: 'Status := Status::Open;',
                 221: 'MODIFY(TRUE);',
-                236: 'MAS JKT',
+                236: 'IF "End User Information" =',
                 245: 'ERROR',
                 249: 'TestSalesPrepayment',
                 255: 'COMMIT;',

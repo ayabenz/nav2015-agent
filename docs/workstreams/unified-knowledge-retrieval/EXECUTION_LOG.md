@@ -37,3 +37,11 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Added tests/test_process_reconstruction_reader.py for valid, missing, tampered, path-swap, unknown process and truncated content cases.
 - Commits a240589, f7753c1, ac22fa6, dce96a0. No candidate fingerprint edits.
 - VALIDATION PENDING: no GitHub Actions run triggered by these commits; do not claim success. Deployment has not yet been proven to contain BPR artifacts; reader fails closed if missing.
+
+## 2026-12-10 — Focused CI and real published artifact integration
+- Added .github/workflows/mcp-reconstruction-reader-tests.yml, focused pytest reader regressions and source-level MCP registration check; no candidate retracing.
+- Initial focused run 48494836439 SUCCESS.
+- Fixed producer-relative output path resolution for standalone artifact mounts, regression run 48494925988 SUCCESS.
+- Confirmed published files exist in datascrip: reports/datascrip/business_process/reconstruction_state.json and reconstructed/sales_order.md.
+- Added real repository artifact integration test; run 48495018465 SUCCESS; NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92.
+- Still pending: actual MCP deployment rollout, tool discovery in Claude, canonical sales_order_posting_reconstruction.md location, and live query behavior.

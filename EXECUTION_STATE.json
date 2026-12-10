@@ -256,13 +256,13 @@
   },
   "checkpoint": {
     "active_stage": 7,
-    "active_subtask": "7.1–7.5 combined source discovery",
-    "last_commit_sha": "2271e5ee2d3d5e3c8b2d23be62338121cee13a55",
-    "last_workflow_run_id": 48581562736,
+    "active_subtask": "7.1–7.5 focused anchor validation",
+    "last_commit_sha": "e6ddc24f136960c0cbc40ec9b76348a741171b39",
+    "last_workflow_run_id": 48581973403,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Read Stage7 FIN_SOURCE CI witnesses and verify focused anchors.",
+  "next_action": "Verify focused CI e6ddc24, publish stage7 evidence and close plan.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

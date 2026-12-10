@@ -52,11 +52,11 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
         )), key=str.casefold)
         # A source object path is a pointer to inspect, not proof of source-line coverage.
         source_paths = sorted(set(re.findall(
-            r"(?m)^Source object:\s*((?:codeunit|page|table|report|xmlport|query)/[A-Za-z0-9_.-]+\\.txt)\s*$",
+            r"(?m)^Source object:\s*((?:codeunit|page|table|report|xmlport|query)/[A-Za-z0-9_.-]+\.txt)\s*$",
             body, flags=re.IGNORECASE,
         )))
         candidate_paths = sorted(set(re.findall(
-            r"(?m)^Candidate:\s*(candidates/[A-Za-z0-9_.-]+\\.md)\s*$", body,
+            r"(?m)^Candidate:\s*(candidates/[A-Za-z0-9_.-]+\.md)\s*$", body,
         )))
         sections.append({"heading": heading, "line_start": start + 1, "line_end": end,
                          "body": body, "object_references": references,

@@ -79,6 +79,21 @@ jobs:
           expected=f'{custom_type} {custom_id}'
           print('CUSTOM_OBJECT_DISCOVERY',custom_name,expected,custom['status'])
           assert any(c['object_identity']==expected and c['source_file'] and c['line']>0 for c in custom['candidates'])
+          from nav_ai.object_resolver import discover
+          with sqlite3.connect('data/search/datascrip/search.db') as db:
+              for object_type in ('Page', 'Report', 'Codeunit', 'XMLport'):
+                  row=db.execute("SELECT object_id FROM symbols WHERE kind='object' AND lower(object_type)=lower(?) ORDER BY object_id LIMIT 1",(object_type,)).fetchone()
+                  assert row, f'Missing indexed object type {object_type}'
+                  result=discover_business_process('datascrip',f'{object_type} {row[0]}',object_type=object_type)
+                  assert result['status']=='found' and result['candidates'][0]['source_file']
+                  print('ENTRYPOINT_OBJECT_TYPE',object_type,result['candidates'][0]['identity'])
+              for kind in ('procedure', 'trigger'):
+                  row=db.execute("SELECT name,object_type,object_id FROM symbols WHERE kind=? AND length(name)>=5 ORDER BY object_id LIMIT 1",(kind,)).fetchone()
+                  assert row, f'Missing indexed {kind} source evidence'
+                  name,typ,oid=row
+                  result=discover('datascrip',name,kind=kind,object_type=typ,limit=50)
+                  assert any(c['object_identity']==f'{typ} {oid}' and c['source_file'] for c in result['candidates']),f'Missing {kind} evidence'
+                  print('ENTRYPOINT_SYMBOL_KIND',kind,typ,oid,name)
           missing=discover_business_process('datascrip', 'zzqv_undiscoverable_932871')
           assert missing['status'] != 'found' and not missing['candidates'], 'Unrelated query must not invent source evidence'
           PY

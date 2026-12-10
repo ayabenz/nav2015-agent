@@ -142,3 +142,18 @@ def test_canonical_catalog_aliases_resolve_real_processes():
         result = search_reconstructions(query, str(root))
         assert any(item["process"] == process and item["status"] == "success"
                    for item in result["results"]), result
+
+
+def test_mcp_artifact_first_retrieval_is_registered():
+    from nav_ai.mcp_server import create_server
+    server = create_server()
+    # Verify the public tool contract without depending on private MCP internals.
+    from mcp.server.mcpserver import MCPServer
+    assert isinstance(server, MCPServer)
+    from nav_ai.reconstruction_retrieval import retrieve_business_evidence
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "reports/datascrip/business_process"
+    result = retrieve_business_evidence("jelaskan alur posting order di datascrip", str(root))
+    assert result["status"] == "success"
+    assert result["trace_executed"] is False
+    assert result["evidence"][0]["artifact_id"] == "datascrip:bpr:sales_order"

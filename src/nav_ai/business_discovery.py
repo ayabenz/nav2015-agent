@@ -23,6 +23,7 @@ _BEHAVIOR = {
     "sales": {"sales", "customer"},
     "purchase": {"purchase", "vendor"},
     "validation": {"validate", "validation"},
+    "validate": {"validate", "validation"},
     "insert": {"insert"},
     "modify": {"modify"},
     "write": {"write"},
@@ -108,7 +109,7 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
     # READ/WRITE edges from the source dependency index are useful even when
     # custom procedure names contain no recognizable business vocabulary.
     # These are static operations, not proof that a branch executes.
-    action = words & {"insert", "modify", "write", "read", "validation"}
+    action = words & {"insert", "modify", "write", "read", "validation", "validate", "delete", "rename"}
     if action:
         try:
             with sqlite3.connect(uri(graph_path), uri=True) as graph:
@@ -124,7 +125,7 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
             operation = str(usage).casefold()
             # A generic WRITE edge cannot establish INSERT, MODIFY or VALIDATE.
             # Require an explicit indexed operation for those precise verbs.
-            requested = {"validation": "validate", "insert": "insert",
+            requested = {"validation": "validate", "validate": "validate", "delete": "delete", "rename": "rename", "insert": "insert",
                          "modify": "modify", "read": "read", "write": "write"}
             if not any(operation == verb or (word == "write" and operation in {"insert", "modify"})
                        for word, verb in requested.items() if word in action):

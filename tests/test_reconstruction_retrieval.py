@@ -122,3 +122,21 @@ def test_provenance_conflict_is_fail_closed(tmp_path, monkeypatch):
     assert result["status"] == "unresolved"
     assert result["evidence"] == []
     assert {x["status"] for x in result["diagnostics"]} == {"artifact_conflict"}
+
+
+def test_section_digest_mismatch_fails_closed(tmp_path, monkeypatch):
+    from nav_ai import reconstruction_retrieval
+    root, _ = _fixture(tmp_path, "# Sales Order\nPosting order")
+    original = reconstruction_retrieval.search_reconstruction_sections
+
+    def changed(*args, **kwargs):
+        result = original(*args, **kwargs)
+        result["artifact_sha256"] = "0" * 64
+        return result
+
+    monkeypatch.setattr(reconstruction_retrieval, "search_reconstruction_sections", changed)
+    result = retrieve_business_evidence("posting order", str(root))
+    assert result["status"] == "unresolved"
+    assert result["evidence"] == []
+    assert result["diagnostics"][0]["reason"] == "section_digest_mismatch"
+    assert result["trace_executed"] is False

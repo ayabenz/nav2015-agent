@@ -60,7 +60,7 @@ def reconstruct(root=ROOT,archive=Path("data/input/datascrip/datascrip.zip"),mod
         out=root/"reconstructed"/(key+".md")
         prev=results.get(key,{})
         if mode=="incremental" and prev.get("fingerprint")==fp and out.is_file() and sha(out.read_bytes())==prev.get("output_sha256"):continue
-        lines=["# "+key.replace("_"," ").title(),"","Status: PARTIAL STATIC RECONSTRUCTION; source-line verification required.","","## Provenance","Source commit: "+source,"Source ZIP SHA256: "+zip_sha,"Global fingerprint: "+global_fp,"Candidate fingerprint: "+analysis_fp,"","## Candidate evidence"]
+        lines=["# "+key.replace("_"," ").title(),"","Status: PARTIAL SOURCE-LEVEL RECONSTRUCTION; full control-flow coverage and runtime verification pending.","","## Provenance","Source commit: "+source,"Source ZIP SHA256: "+zip_sha,"Global fingerprint: "+global_fp,"Candidate fingerprint: "+analysis_fp,"","## Candidate evidence"]
         for obj,rel,checksum,path,statements in verified:
             lines+=["","### "+obj,"Candidate: "+rel,"Source object: "+str(path or "MISSING"),"Candidate SHA256: "+checksum,"Trace excerpts (not yet source-line verified):"]
             lines+=["- "+s for s in statements] or ["- No relevant excerpt."]
@@ -70,7 +70,7 @@ def reconstruct(root=ROOT,archive=Path("data/input/datascrip/datascrip.zip"),mod
         lines+=["## Coverage metrics","- Source nodes visited: "+str(source_evidence["visited"]),"- Source call edges: "+str(len(source_evidence["edges"])),"- Source statements: "+str(sum(len(n["statements"]) for n in source_evidence["nodes"])),"- Unresolved source nodes: "+str(len(source_evidence["unresolved"])),""]
         data="\n".join(lines).encode()
         save(out,data)
-        results[key]={"fingerprint":fp,"output":str(out),"output_sha256":sha(data),"status":("source_traced_with_gaps" if source_evidence["truncated"] or source_evidence["unresolved"] or missing else "source_traced"),"source_nodes":source_evidence["visited"],"source_edges":len(source_evidence["edges"]),"candidate_count":len(verified),"missing":missing}
+        results[key]={"fingerprint":fp,"output":str(out),"output_sha256":sha(data),"status":("partial_source_traced_with_gaps" if source_evidence["truncated"] or source_evidence["unresolved"] or missing else "partial_source_traced"),"source_nodes":source_evidence["visited"],"source_edges":len(source_evidence["edges"]),"candidate_count":len(verified),"missing":missing}
         changed.append(key)
     save(state_file,encode({"schema_version":1,"source_sha":source,"source_zip_sha256":zip_sha,"global_analysis_fingerprint":global_fp,"analysis_fingerprint":analysis_fp,"processes":results}))
     print(json.dumps({"changed":changed,"skipped":[k for k in ([process] if process else PROCESSES) if k not in changed]}))

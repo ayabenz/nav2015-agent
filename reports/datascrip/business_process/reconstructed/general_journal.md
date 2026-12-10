@@ -3721,6 +3721,11 @@ Source: codeunit/Codeunit7301.txt
               ,"Entry Type"::Consumption])] (static containment, satisfiability unknown)
 - Codeunit 22:4893 -> Codeunit 22.CheckRemainingQty [(if_false: ("Entry Type" <> "Entry Type"::Transfer)) AND (if_true: "Document Type" = "Document Type"::"Transfer Shipment")] (static containment, satisfiability unknown)
 
+## Cross-object OnRun entrypoint source (static, not transitive reachability)
+- Codeunit 22:552 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 22:654 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 
 ## Local callsite to callee record effects (static evidence only)

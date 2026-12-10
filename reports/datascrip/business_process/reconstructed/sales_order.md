@@ -9523,6 +9523,30 @@ Source: codeunit/Codeunit70.txt
 - Codeunit 90:2443 -> Codeunit 7301 [(if_true: PostWhseJnlLine) AND (if_true: RevertWarehouseEntry(TempWhseJnlLine2,"Job No.",PostJobConsumptionBeforePurch))] (static containment, satisfiability unknown)
 - Codeunit 5704:693 -> Codeunit 7301 [ambiguous branch association]
 
+## Cross-object OnRun entrypoint source (static, not transitive reachability)
+- Codeunit 80:454 -> Codeunit 60 [OnRun: not_found_or_unverified]
+- Codeunit 80:2878 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 5763:189 -> Codeunit 414 [OnRun: not_found_or_unverified]
+- Codeunit 5763:235 -> Codeunit 415 [OnRun: not_found_or_unverified]
+- Codeunit 5763:305 -> Codeunit 416 [OnRun: not_found_or_unverified]
+- Codeunit 5763:385 -> Codeunit 80 [OnRun: not_found_or_unverified]
+- Codeunit 5763:390 -> Codeunit 80 [OnRun: not_found_or_unverified]
+- Codeunit 5763:420 -> Codeunit 90 [OnRun: not_found_or_unverified]
+- Codeunit 5763:425 -> Codeunit 90 [OnRun: not_found_or_unverified]
+- Codeunit 5763:449 -> Codeunit 5704 [OnRun: not_found_or_unverified]
+- Codeunit 5763:454 -> Codeunit 5704 [OnRun: not_found_or_unverified]
+- Codeunit 5763:472 -> Codeunit 5980 [OnRun: not_found_or_unverified]
+- Codeunit 5763:477 -> Codeunit 5980 [OnRun: not_found_or_unverified]
+- Codeunit 5763:735 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 22:552 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 22:654 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:425 -> Codeunit 70 [OnRun: not_found_or_unverified]
+- Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:2441 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:2443 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:6067 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 5704:693 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
 - Codeunit 5763:385 -> Codeunit 80.postitemchargeperorder -> Table 37.TESTFIELD (target line 2934, inventory only)

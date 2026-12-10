@@ -4658,6 +4658,15 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 60:148 -> Codeunit 60.CustInvDiscRecExists [ambiguous branch association]
 - Codeunit 70:150 -> Codeunit 70.VendInvDiscRecExists [ambiguous branch association]
 
+## Cross-object OnRun entrypoint source (static, not transitive reachability)
+- Codeunit 80:454 -> Codeunit 60 [OnRun: not_found_or_unverified]
+- Codeunit 90:425 -> Codeunit 70 [OnRun: not_found_or_unverified]
+- Codeunit 80:2878 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:2441 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:2443 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:6067 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
 - Codeunit 90:425 -> Codeunit 70.calculateinvoicediscount -> Table 93.TESTFIELD (target line 91, inventory only)

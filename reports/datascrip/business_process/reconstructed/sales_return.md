@@ -5546,6 +5546,28 @@ Source: codeunit/Codeunit241.txt
 - Codeunit 90:2443 -> Codeunit 7301 [(if_true: PostWhseJnlLine) AND (if_true: RevertWarehouseEntry(TempWhseJnlLine2,"Job No.",PostJobConsumptionBeforePurch))] (static containment, satisfiability unknown)
 - Codeunit 5705:812 -> Codeunit 7301 [ambiguous branch association]
 
+## Cross-object OnRun entrypoint source (static, not transitive reachability)
+- Codeunit 80:454 -> Codeunit 60 [OnRun: not_found_or_unverified]
+- Codeunit 80:2878 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 5760:169 -> Codeunit 415 [OnRun: not_found_or_unverified]
+- Codeunit 5760:187 -> Codeunit 414 [OnRun: not_found_or_unverified]
+- Codeunit 5760:358 -> Codeunit 90 [OnRun: not_found_or_unverified]
+- Codeunit 5760:363 -> Codeunit 90 [OnRun: not_found_or_unverified]
+- Codeunit 5760:381 -> Codeunit 80 [OnRun: not_found_or_unverified]
+- Codeunit 5760:386 -> Codeunit 80 [OnRun: not_found_or_unverified]
+- Codeunit 5760:400 -> Codeunit 5705 [OnRun: not_found_or_unverified]
+- Codeunit 5760:405 -> Codeunit 5705 [OnRun: not_found_or_unverified]
+- Codeunit 5760:589 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 5760:765 -> Codeunit 7313 [OnRun: not_found_or_unverified]
+- Codeunit 90:425 -> Codeunit 70 [OnRun: not_found_or_unverified]
+- Codeunit 5705:378 -> Codeunit 241 [OnRun: not_found_or_unverified]
+- Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:2441 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:2443 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 90:6067 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 5705:812 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+- Codeunit 241:60 -> Codeunit 23 [OnRun: not_found_or_unverified]
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
 - Codeunit 5760:358 -> Codeunit 90.postitemchargeperorder -> Table 39.TESTFIELD (target line 2486, inventory only)

@@ -2376,6 +2376,8 @@ Source: page/Page50062.txt
 - Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder [(case_arm: "Posting To" = "Posting To"::"Transfer Order") AND (if_false: LocationWMS("From Location") AND LocationWMS("To Location") AND ("From Location"="To Location"))] (static containment, satisfiability unknown)
 - Codeunit 50100:3733 -> Codeunit 50100.PostingLoan [(case_arm: "Posting To" = "Posting To"::Loan)] (static containment, satisfiability unknown)
 
+## Cross-object OnRun entrypoint source (static, not transitive reachability)
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 
 ## Local callsite to callee record effects (static evidence only)

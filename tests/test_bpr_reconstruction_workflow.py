@@ -1151,6 +1151,29 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("PURCHASE_RECEIPT_INVOICE_DISPATCH", member, repr(hits[:125]))
                 self.assertTrue(hits)
 
+    def test_purchase_posted_warehouse_receipt_line_writer_and_branch_context(self):
+        """Find Table7319 actual writer across all C/AL and inspect WMS PO branch guards."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in archive.namelist():
+                if not member.lower().endswith(".txt") or not member.lower().startswith(("codeunit/", "table/")):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                if not lines:
+                    continue
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if ("postedwhsercptline.insert" in line.lower()
+                            or "postedwhsercptline.insert(" in line.lower()
+                            or ("record 7319" in line.lower() and member.lower().startswith("codeunit/"))
+                            or "postedwhsercptline := " in line.lower())]
+                if hits:
+                    print("PURCHASE_POSTED_WHSE_LINE_WRITERS", member, repr(hits[:50]))
+            for member, start, stop in (("codeunit/Codeunit5760.txt", 320, 373),
+                                         ("codeunit/Codeunit90.txt", 550, 685),
+                                         ("codeunit/Codeunit5760.txt", 515, 566)):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                print("PURCHASE_POSTED_WHSE_BRANCH", member, start, repr([(n, lines[n-1].strip()) for n in range(start, min(stop,len(lines))+1)]))
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

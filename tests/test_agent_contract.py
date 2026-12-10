@@ -424,3 +424,27 @@ def test_stage6_missing_index_has_typed_remediation_and_legacy_error(tmp_path):
     err = caught.value.as_error()
     assert err["code"] == "INDEX_UNAVAILABLE"
     assert "symbol index" in err["remediation"]
+
+
+@pytest.mark.parametrize("tool", sorted(agent_contract._RESOLVABLE_TARGET_TOOLS))
+def test_stage7_all_target_tools_fail_closed_on_unindexed_names(tmp_path, tool):
+    """M7.2/M7.3: every target-taking adapter must refuse fabricated identities."""
+    data_dir = _indexes(tmp_path)
+    args = {"company": "demo", "data_dir": str(data_dir)}
+    args["query" if tool == "search_object_source" else "target"] = "Totally Unknown Custom Object"
+    with pytest.raises(agent_contract.MissingTargetError) as captured:
+        agent_contract.call_tool(tool, args)
+    error = captured.value.as_error()
+    assert error["code"] == "NOT_FOUND"
+    assert error["candidates"] == []
+    assert error["retryable"] is False
+
+
+@pytest.mark.parametrize("tool", sorted(agent_contract._RESOLVABLE_TARGET_TOOLS))
+def test_stage7_all_target_tools_reject_malformed_names(tmp_path, tool):
+    """M7.3: malformed input is never accepted as a name or source identity."""
+    data_dir = _indexes(tmp_path)
+    args = {"company": "demo", "data_dir": str(data_dir)}
+    args["query" if tool == "search_object_source" else "target"] = "Sales Post; DROP TABLE symbols"
+    with pytest.raises(agent_contract.ToolContractError, match="Invalid target"):
+        agent_contract.call_tool(tool, args)

@@ -149,7 +149,8 @@
         48562477876,
         48562953299,
         48563088702,
-        48563218453
+        48563218453,
+        48563466876
       ],
       "evidence": [
         "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending.",
@@ -157,7 +158,8 @@
         "Stage3.2 initial source inventory CI 48561660334 63/63: Page5740, Table5740/5741, CU5704/5705, WMS CU5760/5763, custom Loan/P2B/Ownership; evidence 071c46a, in-transit ledger and posted writes pending.",
         "Stage3.2 accepted CI 48562121537 64/64, 48562257378 65/65: CU5704/5705 posted transfer 5744–5747, in-transit journal CU22, WMS 5760/5763, COMMIT and partial quantity; evidence 3431b85 plan 511e61d.",
         "Stage3.3 initial CI 48562477876 66/66: Page40 adjustment-only UI, Table83 entry types, CU21 owner/physical checks, CU23 batch→CU22, Report790 count, CU22 value writer; evidence a38cfde; acceptance pending.",
-        "Stage3.3 accepted 69/69 CI 48563218453; CU22 ItemLedgEntry.INSERT 1982, ValueEntry.INSERT 906, Ownership.INSERT 4911 with source/qty gates, Report790 physical count, CU21 physical delta checks; evidence f557855 plan 7efc0fe."
+        "Stage3.3 accepted 69/69 CI 48563218453; CU22 ItemLedgEntry.INSERT 1982, ValueEntry.INSERT 906, Ownership.INSERT 4911 with source/qty gates, Report790 physical count, CU21 physical delta checks; evidence f557855 plan 7efc0fe.",
+        "Stage3.4 inventory CI 48563466876 70/70: Table337 reservation, Table336 tracking guards, CU99000845 transfer reservations, CU6500 tracking, Table50035 owner ledger; evidence 6738b6d; acceptance pending."
       ]
     },
     {
@@ -228,13 +230,13 @@
   },
   "checkpoint": {
     "active_stage": 3,
-    "active_subtask": "3.4 Reservations, item tracking, ownership and ledger consistency",
-    "last_commit_sha": "7efc0fe091e4dbe08b0cebc49bcc47f8235a8cf4",
-    "last_workflow_run_id": 48563218453,
+    "active_subtask": "3.4 reservation persistence/consumption, serial/lot remaining quantity and ownership consistency exact assertions",
+    "last_commit_sha": "6738b6d9a996d06ac1418b6c479464871f178460",
+    "last_workflow_run_id": 48563466876,
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Stage3.3 accepted 69/69. Stage3.4 trace Table337/336/6507 reservations and tracking, CU99000845/6500, CU22 application/ownership and reconciliation, add source ZIP assertions.",
+  "next_action": "Stage3.4 initial CI 48563466876 70/70. Locate actual Reservation Entry INSERT/DELETE, CU22 tracking and item application link; assert original ZIP anchors, then accept Stage3.4.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

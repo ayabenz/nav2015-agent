@@ -250,10 +250,10 @@ Acceptance: green affected suites, baseline/fingerprint invariants preserved.
 Acceptance: matching deployed SHA, live authenticated smoke and protected secrets.
 
 ### Master stage 9 — Real Business Scenario Validation (6)
-- [ ] M9.1 Resolve Sales-Post by name, not manually supplied Codeunit 80.
-- [ ] M9.2 Verify canonical identity against actual Datascrip source/index.
-- [ ] M9.3 Read object source with provenance.
-- [ ] M9.4 Retrieve callees and cross-object dependencies without name-format errors.
+- [x] M9.1 Resolve Sales-Post by name, not manually supplied Codeunit 80.
+- [x] M9.2 Verify canonical identity against actual Datascrip source/index.
+- [x] M9.3 Read object source with provenance.
+- [x] M9.4 Retrieve callees and cross-object dependencies without name-format errors.
 - [ ] M9.5 Bounded recursive trace with evidence and checkpoint reuse.
 - [ ] M9.6 Answer 'Jelaskan alur posting order gudang WMS' via discovered real standard/custom entrypoints, citations and uncertainty.
 Acceptance: end-to-end real MCP client scenario without user-provided object IDs.

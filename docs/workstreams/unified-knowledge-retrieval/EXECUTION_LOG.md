@@ -61,3 +61,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Added test_http_artifact_first_sales_order_tools_list_and_call to tests/test_mcp_http.py. Uses actual create_http_app with configured bearer token, JSON-RPC initialize, tools/list, tools/call for committed Sales Order artifact, checksum, static-only and truncation assertions.
 - Focused workflow runs reader tests plus actual stdio and authenticated local HTTP MCP protocol tests; run 48511521516 SUCCESS at 7ecd0b94b768d7500d8e185ce20b53843c9dfc48.
 - CI verifies application behavior, not a network call to Railway production. Production authenticated tool invocation and Claude natural-language behavior remain open.
+
+## 2026-12-10 — Deterministic BPR artifact registry
+- Created src/nav_ai/reconstruction_registry.py; canonical datascrip:bpr:<process> IDs, sorted inventory, digest/source provenance, per-item missing/tampered diagnostics, bounded offset pagination and digest recheck.
+- Exposed MCP list_reconstruction_artifacts and get_reconstruction_artifact; updated exact stdio tool contract and added tests/test_reconstruction_registry.py.
+- Focused run 48511976814 SUCCESS at commit 6ec4e461d8d0912205a2195a9e7d5ae8f5c7cfc1; NAV Agent Tests run 48511976991 still active at checkpoint.
+- Registry producer/version/generated_at and semantic source freshness checks remain to be completed; no candidate fingerprint edits.

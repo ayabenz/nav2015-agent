@@ -236,7 +236,10 @@ jobs:
                 if (!diffUncertain) {
                   candidateInputs = changedFiles.filter(path => candidatePaths.has(path));
                   analysisInputs = changedFiles.filter(path =>
-                    path.startsWith('src/nav_ai/analysis/') ||
+                    (path.startsWith('src/nav_ai/analysis/') && ![
+                      'src/nav_ai/analysis/search.py',
+                      'src/nav_ai/analysis/depgraph.py'
+                    ].includes(path)) ||
                     path === 'src/nav_ai/cli.py' ||
                     [
                       'scripts/nav_source_object_cache.py',

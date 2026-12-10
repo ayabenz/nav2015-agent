@@ -72,3 +72,15 @@ def test_repo_relative_output_in_standalone_artifact_mount(tmp_path):
     )
     state_path.write_text(json.dumps(state))
     assert read_reconstruction("sales_order", str(root))["status"] == "success"
+
+
+def test_repository_published_sales_order_artifact_is_readable():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "reports" / "datascrip" / "business_process"
+    result = read_reconstruction("sales_order", str(root), max_chars=2000)
+    assert result["status"] == "success", result
+    assert result["content"].startswith("# Sales Order")
+    assert result["runtime_verified"] is False
+    assert result["total_chars"] > 2000
+    assert result["truncated"] is True
+    assert result["artifact_sha256"]

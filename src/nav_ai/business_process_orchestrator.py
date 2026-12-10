@@ -13,6 +13,7 @@ from .reconstruction_index import indexed_sections
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
 _COMMIT = re.compile(r"(?i)\bCOMMIT\b")
+_MUTATION = re.compile(r"(?i)\\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE)\\b|:=")
 _LEDGER = re.compile(r"(?i)\b(?:ledger|value entry|G/L entry|item entry|customer entry|vendor entry)\b")
 
 
@@ -87,7 +88,7 @@ def orchestrate_business_process(
                 continue
             observations = []
             for line in body.splitlines():
-                if _BRANCH.search(line) or _COMMIT.search(line) or _LEDGER.search(line):
+                if _BRANCH.search(line) or _COMMIT.search(line) or _LEDGER.search(line) or _MUTATION.search(line):
                     observations.append(line.strip()[:300])
                     if len(observations) == 6:
                         break
@@ -102,6 +103,7 @@ def orchestrate_business_process(
                     "conditional_branch_mentioned": bool(_BRANCH.search(body)),
                     "transaction_boundary_mentioned": bool(_COMMIT.search(body)),
                     "ledger_effect_mentioned": bool(_LEDGER.search(body)),
+                    "data_mutation_mentioned": bool(_MUTATION.search(body)),
                     "ledger_effect_verified": False,
                     "source_inspection": [],
                     "evidence_class": "canonical_static_report",

@@ -2,7 +2,7 @@
 Date: 2026-12-10
 Repository: ayabenz/nav2015-agent
 Target branch: datascrip
-Status: IN PROGRESS — Stage 3 retrieval acceptance verified in CI; Stage 4 active
+Status: IN PROGRESS — Stage 3 retrieval acceptance verified in CI; Stage 4 verified; Stage 5 active
 Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
 Known gap: Claude did not consult sales_order_posting_reconstruction.md and trace_process timed out. File location and actual MCP accessibility remain unverified; do not assume the artifact exists at repository root.
@@ -39,11 +39,11 @@ Acceptance: deterministic registry, tamper/missing/stale tests, no candidate fin
 Acceptance: natural-language query retrieves the reconstruction if accessible, with exact artifact identity; no unrelated retracing. VERIFIED: focused CI 48529678160 against checked-in Sales Order artifact. Source pointers are indexed, but C/AL source-line verification remains a Stage 6 gate; do not imply source lines are verified.
 
 ## Stage 4 — Artifact-first Retrieval
-- [ ] 4.1 Implement retrieval priority: verified process reconstruction -> compatible analysis artifacts -> source -> targeted trace.
-- [ ] 4.2 Return evidence snippets, provenance, freshness, confidence classification (verified/inferred/unresolved), and coverage gaps.
-- [ ] 4.3 Detect conflicting/stale reconstructions; do not silently prefer newer timestamps over semantic proof.
-- [ ] 4.4 Implement graceful missing-artifact fallback with actionable diagnostics.
-Acceptance: warm query avoids tracing where sufficient verified evidence exists; no unsupported completeness claims.
+- [x] 4.1 Implement retrieval priority: verified process reconstruction -> compatible analysis artifacts -> source -> targeted trace.
+- [x] 4.2 Return evidence snippets, provenance, freshness, confidence classification (verified/inferred/unresolved), and coverage gaps.
+- [x] 4.3 Detect conflicting/stale reconstructions; do not silently prefer newer timestamps over semantic proof.
+- [x] 4.4 Implement graceful missing-artifact fallback with actionable diagnostics.
+Acceptance: warm query avoids tracing where sufficient verified evidence exists; no unsupported completeness claims. VERIFIED: focused MCP CI 48530244799 at a076800ff87c6362377c3ecb02d6dc86da33b42e. Stage 4 returns ordered fallback recommendations without executing analysis/source/tracing; automated fallback orchestration belongs to Stage 5/8.
 
 ## Stage 5 — Business Process Orchestrator
 - [ ] 5.1 Discover multiple entry points and distinguish direct posting, warehouse, batch, and custom variants from actual source.

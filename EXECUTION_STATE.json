@@ -57,7 +57,8 @@
         "Sales-Post OnRun shipping/receiving, posted-number and tax invoice branches, Codeunit80 COMMIT at 440/459, ArchiveUnpostedOrder and PostItemJnlLine tracking temp insert, cross-process Release Purchase Document; focused workflow 48535400221 SUCCESS at 7d65b326d94f71f5d3ac71f2c8cc098a369ea3bb.",
         "Verified Page42 ActionPostInvoiceClick BUMN 10m tax code thresholds, quantity/incentive/approval gates, Codeunit80 CheckDim header/line mismatch and CheckWarehouse directed put-away; workflow 48537946597 SUCCESS at 1a996f98e0e3f8a68506b2c1f9417526a70714b2.",
         "Codeunit414 PerformManualRelease/Reopen source-line register expanded at e8ca078e2e196229be08fdba854cb69306751a84; no new CI run, source-to-UI dispatch not yet verified.",
-        "Codeunit414 OnRun release validation, dimension checks, Pending Prepayment and Released persisted status witnesses documented at commit 32981900bc0d5f165c44df4765cbb6b402eb36c5."
+        "Codeunit414 OnRun release validation, dimension checks, Pending Prepayment and Released persisted status witnesses documented at commit 32981900bc0d5f165c44df4765cbb6b402eb36c5.",
+        "Inventory posting, serial/lot guards, customer/G/L preconditions and warehouse shipment tracking witnesses documented in evidence register, commit 4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4; no new test run."
       ]
     },
     {
@@ -148,12 +149,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1 Page42 release/reopen UI callsites and approval predicates; 1.2-1.5 typed writes, WMS and transaction boundaries",
-    "last_commit_sha": "32981900bc0d5f165c44df4765cbb6b402eb36c5",
+    "active_subtask": "1.2-1.5 typed persistent INSERT witnesses and warehouse pick lifecycle from original source",
+    "last_commit_sha": "4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4",
     "last_workflow_run_id": 48537946597
   },
   "existing_reports": [],
-  "next_action": "Validate Page42 action-to-414 and source comment-block context; then trace Codeunit80 posted header INSERT and Codeunit12/22 ledger INSERT from original ZIP and add focused regression tests.",
+  "next_action": "Add focused source ZIP extraction/assertions for Codeunit 80/12/22/5763 and Page42/414; verify source lines, typed INSERT, and full pick registration edges. Do not claim completion until focused CI passes.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

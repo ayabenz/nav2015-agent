@@ -24,6 +24,8 @@ def test_missing_artifact_diagnostic(tmp_path):
     assert result["trace_required"] is True
     assert result["trace_executed"] is False
     assert result["diagnostics"][0]["status"] == "artifact_unavailable"
+    assert result["fallback_priority"] == ["compatible_analysis_artifacts", "source_object_inspection", "bounded_targeted_trace"]
+    assert result["fallback_executed"] is False
 
 
 def test_stale_source_fails_closed(tmp_path):
@@ -89,3 +91,34 @@ def test_missing_query_does_not_trace(tmp_path):
     assert result["status"] == "unresolved"
     assert result["trace_executed"] is False
     assert result["evidence"] == []
+
+
+def test_provenance_conflict_is_fail_closed(tmp_path, monkeypatch):
+    import hashlib
+    from nav_ai import reconstruction_registry
+    root, _ = _fixture(tmp_path, "# Sales Order\n## Posting order\nSales posting.\n")
+    warehouse = "# Warehouse\n## WMS posting\nWarehouse shipment posting.\n"
+    (root / "reconstructed" / "warehouse.md").write_text(warehouse)
+    state_path = root / "reconstruction_state.json"
+    state = json.loads(state_path.read_text())
+    state["processes"]["warehouse"] = {
+        "fingerprint": "e" * 64,
+        "output": str(root / "reconstructed" / "warehouse.md"),
+        "output_sha256": hashlib.sha256(warehouse.encode()).hexdigest(),
+        "status": "partial_source_traced",
+    }
+    state_path.write_text(json.dumps(state))
+    original = reconstruction_registry.get_reconstruction_artifact
+
+    def conflicting_identity(artifact_id, *args, **kwargs):
+        result = original(artifact_id, *args, **kwargs)
+        if artifact_id == "datascrip:bpr:warehouse" and result["status"] == "success":
+            result["source_sha"] = "f" * 40
+        return result
+
+    monkeypatch.setattr(reconstruction_registry, "get_reconstruction_artifact",
+                        conflicting_identity)
+    result = retrieve_business_evidence("posting order WMS", str(root))
+    assert result["status"] == "unresolved"
+    assert result["evidence"] == []
+    assert {x["status"] for x in result["diagnostics"]} == {"artifact_conflict"}

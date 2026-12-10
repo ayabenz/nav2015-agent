@@ -467,3 +467,9 @@
 - No candidate tracing workflow was triggered by Stage5 changes; existing baseline 785 candidates retained. The CI did not regenerate or independently recount the candidate inventory; Stage10 final audit will verify it again.
 - Limitations: worker-thread deadline uses Python tracing hooks; native blocking calls may exceed timeout until control returns to Python. Recursive static graph evidence does not prove runtime execution.
 - EXECUTION_PLAN.md M5.1–M5.6 all [x]; EXECUTION_STATE.json master 42/69 verified (60%). Next Stage 6 — Structured Errors & AI Guidance.
+
+## 2026-12-10 — Stage 6 structured error and context guidance in progress
+- Implemented source-index missing and unknown-name typed MCP tool outcomes with remediation; ambiguous-name outcomes retain legacy AMBIGUOUS_NAV_TARGET code and add type AMBIGUOUS_TARGET plus requires_clarification.
+- Added focused regression tests for missing index, unknown name, and ambiguous target.
+- get_datascrip_context now exposes actual indexed object count/discovery readiness and explicit static-evidence limitations; guides business-first discovery.
+- Commits 011e2e7a, 38739db4, fe60277b. NAV Agent Tests run 48455457160 in progress at checkpoint. Stage 6 acceptance not yet verified; M6.2 source-backed typo suggestions and INVALID_TARGET classification remain.

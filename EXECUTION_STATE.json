@@ -237,11 +237,16 @@
       "id": 8,
       "name": "Cross-cutting processes",
       "status": "in_progress",
-      "checked": 0,
+      "checked": 3,
       "total": 5,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "46f8fe25c5e1f1784f8c9768b6af26b119d98462",
+      "workflow_run_ids": [
+        48582709857,
+        48603547414
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/cross_cutting_stage8_evidence.md"
+      ]
     },
     {
       "id": 9,
@@ -255,19 +260,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 40,
+    "verified_subtasks": 43,
     "total_subtasks": 51,
-    "percent": 78.43
+    "percent": 84.31
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.1–8.5 combined source discovery",
-    "last_commit_sha": "c497dc212c7413eca601860359ab9d60fd47b654",
-    "last_workflow_run_id": 48582259562,
+    "active_subtask": "8.3 inventory period close and 8.4 remaining custom inventory triage",
+    "last_commit_sha": "6cef840bfdada89b414ee7a6c89dbd7c640d5bd4",
+    "last_workflow_run_id": 48603547414,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Read cross-cutting CI source witnesses, classify custom processes by evidence, verify anchors.",
+  "next_action": "Trace inventory period close and classify remaining custom inventory with source references; verify before closing Stage8.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

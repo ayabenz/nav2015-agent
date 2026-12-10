@@ -29,19 +29,19 @@ def create_server() -> MCPServer:
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
-        """Search indexed NAV symbols and return source locations."""
+        """Search indexed NAV symbols and source locations; use to find canonical object/procedure identities before tracing."""
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_business_process(company: str, query: str, data_dir: str = "data",
                                   candidate_results_dir: str | None = None) -> dict[str, Any]:
-        """Discover source-backed NAV business process entrypoints and graph evidence."""
+        """Start here for WMS, posting, sales, inventory or unknown custom NAV business questions. Return ranked source-backed entrypoints, graph evidence and limitations before tracing."""
         return invoke("discover_business_process", {"company": company, "query": query, "data_dir": data_dir,
                                                     **({"candidate_results_dir": candidate_results_dir} if candidate_results_dir else {})})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
-        """Get indexed metadata and dependencies for one NAV object."""
+        """Get NAV object metadata by canonical identity or source-indexed name; use discover_business_process first if object is unknown. Ambiguous names require clarification."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
@@ -107,14 +107,16 @@ def create_server() -> MCPServer:
                                 max_depth: int = 5, max_nodes: int = 5000,
                                 analyze_conditions: bool = False, include_source: bool = False,
                                 resolve_object_dispatch: bool = True,
-                                reuse_checkpoint: bool = True, max_chars: int = 16000) -> dict[str, Any]:
-        """Incrementally trace static NAV calls with bounded dispatch and checkpoint reuse."""
+                                reuse_checkpoint: bool = True, max_chars: int = 16000,
+                                timeout_seconds: int = 60) -> dict[str, Any]:
+        """Trace source-backed NAV CALL edges with depth/node/time budgets and checkpoint reuse. Use discover_business_process first for unknown business names; static evidence is not runtime execution."""
         return invoke("trace_process_recursive", {
             "company": company, "target": target, "data_dir": data_dir,
             "max_depth": max_depth, "max_nodes": max_nodes,
             "analyze_conditions": analyze_conditions, "include_source": include_source,
             "resolve_object_dispatch": resolve_object_dispatch,
-            "reuse_checkpoint": reuse_checkpoint, "max_chars": max_chars})
+            "reuse_checkpoint": reuse_checkpoint, "max_chars": max_chars,
+            "timeout_seconds": timeout_seconds})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_object_source(company: str, query: str, data_dir: str = "data",

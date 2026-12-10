@@ -67,12 +67,16 @@ def _bounded_trace(trace, *, include_source, max_chars):
         "dispatch_evidence_count": len(trace.get("dispatch_evidence", [])),
         "call_edges_count": len(trace.get("call_edges", [])),
         "call_edges": trace.get("call_edges", [])[:24],
+        "entrypoint_source_unavailable": trace.get("entrypoint_source_unavailable", False),
     }
     if include_source:
         result["source_evidence"] = trace.get("dispatch_evidence", [])[:12]
+        if trace.get("entrypoint_source"):
+            result["entrypoint_source"] = trace["entrypoint_source"]
     serialized = json.dumps(result, ensure_ascii=False, default=str)
     if len(serialized) > max_chars:
         result.pop("source_evidence", None)
+        result.pop("entrypoint_source", None)
         result["source_evidence_omitted"] = True
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
         result.pop("call_edges", None)
@@ -106,6 +110,25 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
             result["recursive_checkpoint_reused"] = False
             result["recursive_traversal_zero_work"] = False
     result["start"] = target
+    if include_source:
+        # Resolve the exact original object, not a graph-only inferred node.
+        # The excerpt is explicitly static source evidence, never execution.
+        object_target = target.split(".", 1)[0]
+        try:
+            source = _resolve_object(data_dir, company, object_target)
+            source_lines = source["object_text"].splitlines()
+            result["entrypoint_source"] = {
+                "object_identity": object_target,
+                "source_file": source["source_file"],
+                "source_sha256": source["source_sha256"],
+                "line_start": source["object_line_start"],
+                "line_end": source["object_line_end"],
+                "snippet_line_start": source["object_line_start"],
+                "snippet": "\\n".join(source_lines[:16])[:1200],
+                "runtime_executed": False,
+            }
+        except (FileNotFoundError, ValueError, OSError, KeyError):
+            result["entrypoint_source_unavailable"] = True
     return _bounded_trace(result, include_source=include_source, max_chars=max_chars)
 
 

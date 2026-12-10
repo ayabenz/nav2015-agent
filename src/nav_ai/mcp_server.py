@@ -69,6 +69,21 @@ def create_server() -> MCPServer:
         return retrieve(query, results_dir, limit, max_chars)
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def orchestrate_business_process(
+        query: str,
+        results_dir: str = "reports/datascrip/business_process",
+        company: str | None = None,
+        data_dir: str = "data",
+        inspect_source: bool = False,
+        max_steps: int = 8,
+        max_source_reads: int = 2,
+    ) -> dict[str, Any]:
+        """Compose canonical RBP process phases, conditional branch/transaction/ledger mentions and bounded original NAV source inspections. Static evidence; no automatic tracing."""
+        from .business_process_orchestrator import orchestrate_business_process as orchestrate
+        return orchestrate(query, results_dir, company, data_dir, inspect_source,
+                           max_steps, max_source_reads)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(
         results_dir: str = "reports/datascrip/business_process",
     ) -> dict[str, Any]:

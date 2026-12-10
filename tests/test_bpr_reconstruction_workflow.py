@@ -1588,6 +1588,16 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("STAGE3_ITEM_WRITER",member,repr(hits[:110]))
                 self.assertTrue(lines)
 
+    def test_stage3_item_ledger_insert_procedure_inventory(self):
+        """Inspect the actual InsertItemLedgEntry body, not only its callsite."""
+        root=Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            lines=archive.read("codeunit/Codeunit22.txt").decode("utf-8-sig",errors="replace").splitlines()
+            hits=[i for i,line in enumerate(lines,1) if "PROCEDURE InsertItemLedgEntry@" in line or "PROCEDURE InsertOwnership@" in line or "PROCEDURE InsertValueEntry@" in line]
+            for n in hits:
+                print("STAGE3_INSERT_PROC",n,repr([(i,lines[i-1].strip()) for i in range(n,min(n+75,len(lines)+1))]))
+            self.assertGreaterEqual(len(hits),2)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

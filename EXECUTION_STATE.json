@@ -13,7 +13,7 @@
     "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
     "candidate_inventory_expected": 785,
     "candidate_inventory_reused": true,
-    "source_archive_access": "tracked ZIP verified by Git tree; content not decompressed",
+    "source_archive_access": "Git blob verified identical at current HEAD and manifest source commit; internal ZIP member inspection pending",
     "runtime_validation_available": false
   },
   "stages": [
@@ -21,7 +21,7 @@
       "id": 0,
       "name": "Inventory and provenance baseline",
       "status": "in_progress",
-      "checked": 2,
+      "checked": 3,
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [],
@@ -55,7 +55,7 @@
       "name": "Inventory and Warehouse",
       "status": "pending",
       "checked": 0,
-      "total": 4,
+      "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [],
       "evidence": []
@@ -65,7 +65,7 @@
       "name": "Sales Return",
       "status": "pending",
       "checked": 0,
-      "total": 7,
+      "total": 4,
       "commit_sha": null,
       "workflow_run_ids": [],
       "evidence": []
@@ -75,7 +75,7 @@
       "name": "P2B and Ownership",
       "status": "pending",
       "checked": 0,
-      "total": 3,
+      "total": 7,
       "commit_sha": null,
       "workflow_run_ids": [],
       "evidence": []
@@ -85,7 +85,7 @@
       "name": "Purchase Return",
       "status": "pending",
       "checked": 0,
-      "total": 5,
+      "total": 3,
       "commit_sha": null,
       "workflow_run_ids": [],
       "evidence": []
@@ -122,22 +122,22 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 2,
+    "verified_subtasks": 3,
     "total_subtasks": 51,
-    "percent": 3.92
+    "percent": 5.88
   },
   "checkpoint": {
     "active_stage": 0,
-    "active_subtask": "0.1 archive source identity; 0.3 SHA-256 report verification; 0.5 focused tests",
-    "last_commit_sha": "456bf743df1e20dd57fe0d61eb41ee38ea8b7e40",
+    "active_subtask": "0.3 C/AL source-line and report SHA256 verification; 0.5 focused tests",
+    "last_commit_sha": "53ca5f41410e983970a5acf43bad4287cce41bc8",
     "last_workflow_run_id": null
   },
   "existing_reports": [],
-  "next_action": "Verify ZIP archive checksum and candidate report SHA256 from actual bytes, reconcile batch state; then run focused tests. No retrace.",
+  "next_action": "Verify candidate report SHA256 and C/AL source lines via a runner with archive access; run focused automated tests. Do not rerun candidate tracing.",
   "blockers": [
-    "ZIP contents/source SHA not independently verified",
-    "Candidate report SHA256 not rehashed",
-    "batch_state.json complete=false despite manifest 785/785"
+    "Archive binary cannot be decompressed through current GitHub text connector; current archive Git identity verified",
+    "Candidate report SHA256 has not been independently rehashed",
+    "batch_state complete=false reflects an unstarted parallel batch state while candidate manifest is complete; lifecycle reconciliation still pending"
   ],
   "invariants": {
     "mcp_tracking_isolated": true,

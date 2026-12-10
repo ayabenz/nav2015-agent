@@ -38,7 +38,7 @@
       "id": 1,
       "name": "Sales Order to Cash",
       "status": "in_progress",
-      "checked": 3,
+      "checked": 4,
       "total": 6,
       "commit_sha": "1a996f98e0e3f8a68506b2c1f9417526a70714b2",
       "workflow_run_ids": [
@@ -60,7 +60,9 @@
         48552036476,
         48552259955,
         48552402407,
-        48552994649
+        48552994649,
+        48553930433,
+        48554090830
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -85,7 +87,8 @@
         "Stage1.3 Warehouse Pick registration Codeunit7307:39-40,109,281,312-317; Warehouse shipment print wrapper 5765:23,41 -> Codeunit5763 -> SalesPost. CI 48551368460 36/36; evidence 9155176. Registered pick->shipment key linkage remains open.",
         "Stage1.3 completed registered Warehouse Activity Line INSERT 7307:383, WhseShptLine.GET key 7307:549, QtyPicked/QtyToShip/MODIFY 7307:550-568, shipment 5763:537-543,677-685, SalesPost 5763:385; CI 48552036476 37/37. Evidence 389b12f, plan d0dfaaf.",
         "Stage1.4 Codeunit80 typed ItemJnlPostLine CU22/GenJnlPostLine CU12 and downstream ledger INSERTs CI 48552259955 38/38; TrackingSpecification non-temporary MODIFY/INSERT 80:5151/5153 and serial/lot journal transfer 2734-2736 CI 48552402407 39/39; evidence 77f6f92,45ca515. ReservationEntry INSERT not proven.",
-        "CI 48552994649 40/40; Codeunit80 COMMIT 440/459/2292/2443; Codeunit5763 COMMIT 114/129; Codeunit414 COMMIT 255 then ERROR 257; Stage1.5 failure/partial posting matrix 116121f. ReservationEntry persistent INSERT not yet verified."
+        "CI 48552994649 40/40; Codeunit80 COMMIT 440/459/2292/2443; Codeunit5763 COMMIT 114/129; Codeunit414 COMMIT 255 then ERROR 257; Stage1.5 failure/partial posting matrix 116121f. ReservationEntry persistent INSERT not yet verified.",
+        "Stage1.4 source-static accepted: Table337 non-temp reservation writers CU6502:334/341/356, CU5706:326/358, CU6500:767/823 etc; no unconditional CU80 creation. CI 48553930433 41/41; evidence 9d12f2f; plan 221d607. Stage1.5 focused transaction regression CI 48554090830 42/42; evidence dfdcb38."
       ]
     },
     {
@@ -170,19 +173,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 8,
+    "verified_subtasks": 9,
     "total_subtasks": 51,
-    "percent": 15.7
+    "percent": 17.6
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.4 reservation management persistent Table337 write owner; 1.5 post-commit error classification and partial posting",
-    "last_commit_sha": "116121f2065750465104b0e8bd967ba5a48314de",
-    "last_workflow_run_id": 48552994649,
+    "active_subtask": "1.5 complete integrated source-cited Sales Order reconstruction and branch-specific failure state",
+    "last_commit_sha": "dfdcb38f6a31ed4a10c00994889e786d7ab21097",
+    "last_workflow_run_id": 48554090830,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "CI 48552994649 passed 40/40. Stage1.5 transaction/partial posting matrix documented 116121f. Continue cross-object persistent Reservation Entry Table337 writer/owner verification for 1.4 and wrapper-specific post-commit error semantics for 1.5, then 1.6 final regression.",
+  "next_action": "Stage1.4 accepted: Table337 persisted writer ownership identified (CU6502/5706/6500), source-static ledger and tracking lineage; plan commit 221d607. Stage1.5 COMMIT/ERROR focused regression 42/42 CI 48554090830; integrate full business narrative and per-branch failure semantics into primary reconstruction artifact, then 1.6 final focused consistency.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

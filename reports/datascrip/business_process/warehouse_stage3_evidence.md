@@ -78,3 +78,14 @@ CI [48562953299](https://github.com/ayabenz/nav2015-agent/actions/runs/485629532
 - **Transaction caveat:** Codeunit23 `COMMIT` `:100/:189/:197`; do not assert unconditional rollback across the entire journal batch. Source-static acceptance does not constitute NAV runtime posting test.
 
 **Stage3.3 accepted** on CI 48563218453 (69/69). Stage3.4 next.
+
+## Stage3.4 — Reservations, item tracking, ownership and ledger consistency (in progress)
+
+Initial original-ZIP CI [48563466876](https://github.com/ayabenz/nav2015-agent/actions/runs/48563466876) **70/70** tests, job `149211754249`. Inventory only; not yet source-contract acceptance.
+
+- **Table337 Reservation Entry** stores `Quantity (Base)` `:32-35`, `Reservation Status` `:40`, `Source Type` `:47`, `Binding` `:97`, `Item Tracking` `:129`, and serial/lot indexed keys `:141-149`. Its `SetTracking` uses Codeunit6500 `:270`. Reservation and item tracking are not interchangeable: both source link and quantities matter.
+- **Table336 Tracking Specification** enforces handled quantity not exceeding tracked quantity `:25-31`, WMS tracking consistency `:31/:61`, serial/lot match against Item Ledger Entry `:90-91`, and remaining quantity guard `:106-107`. For serial numbers, base quantity is constrained to -1/0/1 `:332-339`.
+- **Codeunit99000845 Reservation Management** `SetCalcReservEntry` transfers tracking fields to reservation `:111-119`; `SetTransferLine` maps Transfer Line source `:468-491` with outbound and inbound locations. Reserved quantities are subtracted from outstanding/remaining quantity in branch-specific logic `:618-673`.
+- **Codeunit6500 Item Tracking Management** converts Reservation Entry into Tracking Specification `:84-91`, inserts Tracking Specification `:94-102`, and derives serial/lot tracking requirements by entry type and inbound/outbound direction `:115-157`.
+- **Table50035 Ownership Ledger Entry** has owner dimension `:23`, location `:25`, Item Ledger Entry reference `:37`, source/document type options `:32/:41`, and indexed sum by item/location/owner `:53-55`. Codeunit22 `InsertOwnership` `:4846-4911` is the actual writer, with source and remaining-owner quantity gates.
+- **Open:** focused exact source assertions for reservation/serial/lot/owner reconciliation; identify and validate reservation persistence and posting consumption, and distinguish consistency predicates from unconditional guarantees. Do not mark Stage3.4 complete yet.

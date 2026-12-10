@@ -52,7 +52,7 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~2.5 Focused regression and evidence validation.~~ Original ZIP regression, plan/evidence consistency and source anchor assertions; CI #48560571392 (59/59), after correcting test-only regex.
 
 ## Stage 3 — P0 Inventory and Warehouse
-- [ ] 3.1 Warehouse setup/location/bins, pick, shipment, receipt and put-away.
+- [x] ~~3.1 Warehouse setup/location/bins, pick, shipment, receipt and put-away.~~ Table14/7354/5766 setup and access, CU7307 pick/put-away registration, CU5760/5763→CU90/80 source posting and CU7313 put-away; CI #48561408094 (62/62), source-static.
 - [ ] 3.2 Transfer Orders: create, ship, in-transit, receive, direct vs WMS.
 - [ ] 3.3 Item Journals: positive/negative adjustment, reclassification, counting and posting.
 - [ ] 3.4 Reservations, item tracking, ownership and ledger consistency.

@@ -274,3 +274,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Focused GitHub workflow 48531179280 SUCCESS. Job reconstruct: Focused unit tests SUCCESS; Reconstruct candidate-backed process reports SUCCESS; Publish verified outputs only SUCCESS; Archive diagnostics SUCCESS.
 - Root Stage 0 now 5/5 complete; overall 5/51 (9.80%); Stage 1 Sales Order to Cash active. Static source verification does not establish NAV runtime execution or full business flow coverage.
 - No candidate/global analysis fingerprint change or candidate retrace; BPR incremental workflow reused artifacts where compatible.
+
+## 2026-12-10 — Stage 1 Sales Order source-anchored investigation
+- Created reports/datascrip/business_process/sales_order_stage1_evidence.md with source-anchored Page42 entry/validation, Codeunit80 posting date/item branches, Codeunit82 posting selection/COMMIT and Codeunit5763 warehouse validation; explicit unknown approval, cross-object dispatch, ledger and runtime outcomes.
+- Added focused test verifying source anchors in reconstructed/sales_order.md and explicit uncertainty; workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2.
+- Stage 1 remains 0/6 checked: 1.1 cannot be closed without approval/release callsite evidence; Stage 0 remains 5/5. No candidate retracing or fingerprint modifications.

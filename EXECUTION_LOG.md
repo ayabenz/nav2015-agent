@@ -395,3 +395,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Focused original source CI 48552994649 SUCCESS 40/40, job 149174656667. Codeunit80 COMMIT 440/459/2292/2443, Codeunit5763 COMMIT 114/129, Codeunit414 COMMIT 255 then ERROR 257; additional dimension/return reference errors inventoried.
 - Documented source-static failure, partial posting and transaction segmentation matrix in evidence commit 116121f. Do not infer full rollback after COMMIT.
 - Stage1.4 persistent Reservation Entry ownership and Stage1.5 wrapper-specific post-commit outcomes remain unaccepted; stage still 3/6. No analyzer/source/fingerprint changes.
+
+## 2026-12-10 — Stage1.4 accepted; Stage1.5 source-static boundary regression
+- CI 48553930433 SUCCESS 41/41 tests; identified non-temporary Table337 Reservation Entry writer ownership CU6502, CU5706, CU6500 and other reservation managers. Conditional nature explicitly documented in evidence 9d12f2f.
+- Stage1.4 checked in root plan at 221d607. Stage1 now 4/6, project 9/51 (17.6%).
+- CI 48554090830 SUCCESS 42/42 tests; explicit COMMIT-before-ERROR and Sales-Post/Whse transaction sites protected by source-static regression, evidence dfdcb38.
+- Stage1.5 remains open until integrated complete source-cited process narrative and branch-specific post-COMMIT failure outcomes. Stage1.6 final consistency still pending.

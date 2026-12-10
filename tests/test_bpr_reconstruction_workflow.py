@@ -727,6 +727,18 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(source=source, line=line_no):
                         self.assertIn(fragment, lines[line_no - 1])
 
+    def test_sales_order_ui_release_dispatch_inventory(self):
+        """Inventory actual Page 42 release/approval callsites; do not infer routing."""
+        import re
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for source in ("page/Page42.txt", "codeunit/Codeunit414.txt"):
+                lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
+                matches = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                           if re.search(r'PerformManualRelease|PerformManualReopen|ReleaseSalesDoc|Release Sales Document|ApprovalMgt\\.|ApprovalManagement\\.|CODEUNIT\\.RUN\\(CODEUNIT::"Release Sales Document"', line, re.I)]
+                self.assertTrue(matches, source)
+                print("RELEASE_ROUTING_SOURCE", source, repr(matches[:90]))
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

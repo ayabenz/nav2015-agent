@@ -131,3 +131,16 @@ The **Page 42 / ActionPostInvoiceClick** action differs from Ship. Its observed 
 ### Provenance and interpretation
 
 The citation-integrity test validates emitted source excerpts against the original ZIP; it does not establish that every procedure is reachable on every action. In particular, **posting is not necessarily a single atomic transaction** because the source includes multiple explicit COMMIT sites in Codeunit 80 and Codeunit 5763. The exact state surviving an error requires per-path analysis. This register must not be presented as a completed process while typed ledger inserts, release/reopen and the full warehouse pick lifecycle remain unverified.
+
+## Stage 1 continuation — Codeunit 414 release/reopen and approval evidence
+
+Evidence below is taken from the existing generated `reconstructed/sales_order.md` source-line register. The register's source excerpts were previously checked against the original ZIP in focused CI; this update does **not** independently prove the UI-to-Codeunit 414 callsite or execution of every branch.
+
+- `codeunit/Codeunit414.txt:236-245` (`PerformManualRelease`): for Responsibility Center `MAS JKT` or `KPC DAERAH`, Item Category prefix `103` requires End User Information, otherwise raises an error.
+- `codeunit/Codeunit414.txt:249-257`: prepayment and payment checks; Order payment branch assigns `Pending Prepayment`, contains explicit `COMMIT` at line 255, and then raises an error at 257. This is a potential durable intermediate state; no blanket rollback claim is valid.
+- `codeunit/Codeunit414.txt:260-295`: `CheckApprSalesDocument`, approval-entry status filtering (Rejected/Canceled excluded), `ApprovedOnly`/approval-limit gate and multiple explicit `CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesHeader)` sites at 265, 283 and 295. The target's own state mutation and all caller paths still require proof.
+- `codeunit/Codeunit414.txt:210-222` (`Reopen`): checks Open state, assigns `Status::Open`, and invokes `MODIFY(TRUE)` at line 221. Reopen behavior depends on document-type branches.
+- `codeunit/Codeunit414.txt:305-312` (`PerformManualReopen`): approval-dependent status CASE and error gate; complete branch interpretation requires original enclosing source.
+- `codeunit/Codeunit414.txt:354-375`: Assemble-to-Order release/reopen companion routines; `ReleaseATOs` dispatches `Release Assembly Document` for matching Sales Lines.
+
+**Acceptance impact:** This resolves important source locations for 1.1 but does not close 1.1 until Page 42 release/reopen actions, Codeunit 414 OnRun/typed callsites, downstream status writes and complete authorization branches are verified. No other Stage 1 subtask is marked complete by this addition.

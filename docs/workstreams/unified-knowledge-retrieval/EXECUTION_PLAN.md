@@ -2,7 +2,7 @@
 Date: 2026-12-10
 Repository: ayabenz/nav2015-agent
 Target branch: datascrip
-Status: PLANNED — implementation not started
+Status: IN PROGRESS — Stage 3 retrieval acceptance verified in CI; Stage 4 active
 Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
 Known gap: Claude did not consult sales_order_posting_reconstruction.md and trace_process timed out. File location and actual MCP accessibility remain unverified; do not assume the artifact exists at repository root.
@@ -32,11 +32,11 @@ Acceptance: evidence-based gap matrix; reproducible failure or explicit non-repr
 Acceptance: deterministic registry, tamper/missing/stale tests, no candidate fingerprint change.
 
 ## Stage 3 — Business Knowledge Index
-- [ ] 3.1 Index reconstruction titles, headings, entities, object/procedure references and source citations.
-- [ ] 3.2 Integrate terminology aliases and custom names with contextual ambiguity handling.
-- [ ] 3.3 Link queries such as posting order, sales order posting, shipment posting to relevant artifacts and alternate paths.
-- [ ] 3.4 Add incremental digest-bound indexing, pagination and bounded result ranking.
-Acceptance: natural-language query retrieves the reconstruction if accessible, with exact artifact identity; no unrelated retracing.
+- [x] 3.1 Index reconstruction titles, headings, entities, object/procedure references and source citations.
+- [x] 3.2 Integrate terminology aliases and custom names with contextual ambiguity handling.
+- [x] 3.3 Link queries such as posting order, sales order posting, shipment posting to relevant artifacts and alternate paths.
+- [x] 3.4 Add incremental digest-bound indexing, pagination and bounded result ranking.
+Acceptance: natural-language query retrieves the reconstruction if accessible, with exact artifact identity; no unrelated retracing. VERIFIED: focused CI 48529678160 against checked-in Sales Order artifact. Source pointers are indexed, but C/AL source-line verification remains a Stage 6 gate; do not imply source lines are verified.
 
 ## Stage 4 — Artifact-first Retrieval
 - [ ] 4.1 Implement retrieval priority: verified process reconstruction -> compatible analysis artifacts -> source -> targeted trace.

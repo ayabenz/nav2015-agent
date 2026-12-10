@@ -30,8 +30,14 @@ def read_reconstruction(process: str, results_dir: str = "reports/datascrip/busi
         expected = (root / "reconstructed" / (process + ".md")).resolve()
         declared = Path(item.get("output", ""))
         if not declared.is_absolute():
-            declared = Path.cwd() / declared
-        # Existing producer persists repo-relative paths; accept only exact expected path.
+            # The producer writes repo-relative paths, while deployment may
+            # mount just the BPR artifact directory at an arbitrary location.
+            prefix = ("reports", "datascrip", "business_process")
+            if declared.parts[:len(prefix)] == prefix:
+                declared = root / Path(*declared.parts[len(prefix):])
+            else:
+                declared = root / declared
+        # Accept only the exact expected report; never trust arbitrary paths.
         if declared.resolve() != expected:
             return {"status": "artifact_invalid", "process": process, "reason": "unexpected_output_path"}
         data = expected.read_bytes()

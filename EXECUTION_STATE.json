@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Static cross-object inventory provenance corrected; Sales Order runtime-path and ledger causality remain unverified",
-    "last_commit_sha": "87ec5d7f92add93189f41d43d8c5ec86feee2514",
-    "last_workflow_run_id": 48489841741
+    "active_subtask": "Codeunit.RUN OnRun direct source effects verified; transitive local calls and actual Sales Order source path acceptance pending",
+    "last_commit_sha": "17df3e8442e9899dced6fb03e1f3d091f85834fe",
+    "last_workflow_run_id": 48490408146
   },
   "existing_reports": [],
-  "next_action": "Identify and source-verify Codeunit.RUN entrypoints and reachable procedure chains; complete Sales Order acceptance without overclaiming ledger execution.",
+  "next_action": "Extend OnRun entrypoint with bounded, source-verified local call reachability and explicit unresolved/truncated status; validate Sales Order against real Datascrip C/AL.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 22,
-    "workflow_run_id": 48489841741,
+    "fingerprint_version": 23,
+    "workflow_run_id": 48490408146,
     "conclusion": "success",
-    "scope": "explicit static callee vs cross-object inventory evidence tiers"
+    "scope": "Codeunit.RUN OnRun entrypoint source inventory separation"
   }
 }

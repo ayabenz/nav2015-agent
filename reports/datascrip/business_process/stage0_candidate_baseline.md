@@ -3,7 +3,7 @@
 ## Scope and source
 - Original archive: `data/input/datascrip/datascrip.zip` (Git blob `7264aa4b9c93a48d8a076349be4081e6f3ba4a60`, 13,974,879 bytes). The archive is **preserved** and was not decompressed in this audit.
 - Canonical reusable candidate evidence: `candidate_manifest.json`, `candidate_inventory_summary.json`, `candidates/*.md`.
-- Manifest source identity: `5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d`.
+- Manifest source commit: `5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d`; verified this SHA resolves to an existing Git commit (2026-12-09). This does **not** verify that current ZIP bytes match the commit's source archive.
 - Global Analysis fingerprint: `9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607`.
 - Candidate analysis fingerprint: `dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f`.
 - 785 manifest candidates, all marked completed and generated; all 785 corresponding Markdown reports are tracked. For every candidate, source SHA and both fingerprints match the manifest; no missing report path.
@@ -13,6 +13,7 @@
 | Check | Observed result |
 |---|---|
 | Manifest and summary identity fields (source SHA, fingerprints, totals) | PASS |
+| Manifest source SHA resolves to Git commit | PASS |
 | 785 candidate entries marked completed | PASS |
 | Every candidate references manifest-matching source SHA and fingerprints | PASS |
 | All 785 candidate report paths exist in Git tree | PASS |

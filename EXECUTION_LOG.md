@@ -374,3 +374,11 @@
 - Latest full NAV Agent Tests 48435101602 in progress; M3.1–M3.5 pending green CI. Candidate inventory 785/785, source fingerprints, and incremental checkpoints remain untouched.
 
 - Master Stage 3 acceptance FINAL: NAV Agent Tests 48435101602 SUCCESS on SHA e2f35ec5be84bb9dd12e60025cfe16d48e216543, 667 passed and 2 skipped in 335.03 seconds. Cross-tool canonical/named parity, source audit, source search, recursive trace/checkpoint, object/procedure names, specialist delegation, stdio and HTTP JSON-RPC verified. Earlier focused 48434941396 failed on test-only expectation/fixture collision; corrected e2f35ec5 and all focused cases passed within the full suite. CI reported 'no NAV analysis inputs changed. Skipping all downstream analysis workflows.' M3.1–M3.5 VERIFIED (5/5, 100%). Source ZIP, 785 candidate manifest and fingerprints untouched. Master plan now 23/69 verified (33%); next Master Stage 4.
+
+
+## 2026-12-10 — Master Stage 4 started
+- Audited exact M4.1–M4.13 acceptance criteria and existing src/nav_ai/business_discovery.py, business_process_analysis.py and focused stage6 discovery tests.
+- Identified that existing discovery is symbol-name-first, uses indexed graph caller/callee/table usage, but does not yet fuse candidate inventory or provide behavior-first retrieval for opaque custom objects, C/AL behavior index or isolated incremental fingerprint. These remain pending.
+- Implemented M4.11 confidence and confidence_basis on every source-backed business candidate, explicitly separating indexed name score, graph evidence, and runtime_executed=false (8b2c9ed4, d6ef7e9d).
+- Added focused confidence/graph-missing regression test in tests/test_business_discovery_stage6.py (4f82686d). Focused run 48436698056 and full run 48436697953 queued; no M4 task verified before successful CI.
+- No source archive, analyzer, candidate inventory, or fingerprint changes.

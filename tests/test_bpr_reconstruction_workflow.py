@@ -1295,6 +1295,23 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("VENDOR_PERSISTENCE", member, repr(hits[:130]))
                 self.assertTrue(lines)
 
+    def test_vendor_detailed_entry_writer_source_context(self):
+        """Inspect persistent vendor detailed ledger insert, bank and partial settlement context."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, windows in {
+                "codeunit/Codeunit12.txt": [(900, 934), (960, 975), (2308, 2355),
+                    (2835, 2905), (3080, 3140), (3768, 3860), (4092, 4135)],
+                "codeunit/Codeunit17.txt": [(285, 355), (489, 515)],
+                "page/Page256.txt": [(235, 270), (300, 345)],
+            }.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for start, end in windows:
+                    snippet = " | ".join(f"{n}:{lines[n-1].strip()}" for n in range(start, end+1)
+                                       if lines[n-1].strip())
+                    print("VENDOR_WRITER_CONTEXT", member, f"{start}-{end}", snippet[:10500])
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

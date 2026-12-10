@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 47,
-    "percent": 68,
+    "verified_tasks": 51,
+    "percent": 73,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1346,23 +1346,29 @@
       {
         "id": "M7.1",
         "title": "Unit-test normalization, aliases, ranking and ambiguity.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_object_resolver.py covers NAV normalization, Sales-Post, Gen. Journal Line, WMS aliases, typo fallback, ranking and ambiguity; NAV Agent Tests 48457710850 SUCCESS and 48458442142 SUCCESS."
+        ]
       },
       {
         "id": "M7.2",
         "title": "Integration-test every affected target-taking MCP tool.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_agent_contract.py Stage3 target-tool parity and Stage7 parametrized 14-tool fail-closed matrix; NAV Agent Tests 48458442142 SUCCESS, 84 passed."
+        ]
       },
       {
         "id": "M7.3",
         "title": "Cover canonical, names, procedures, custom, typos, aliases, ambiguous and absent inputs.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_object_resolver.py canonical, alias, typo, custom, ambiguous; tests/test_agent_contract.py missing-index, missing-target, source-backed candidates and 14-tool invalid inputs; NAV Agent Tests 48458442142 SUCCESS, 84 passed."
+        ]
       },
       {
         "id": "M7.4",
@@ -1374,9 +1380,11 @@
       {
         "id": "M7.5",
         "title": "Verify stdio/HTTP JSON-RPC, auth failures and backward compatibility.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_mcp_server.py stdio, tests/test_mcp_http.py JSON-RPC auth failures, initialize/tools/list and named target; Stage6 transport isError backward-compat; NAV Agent Tests 48457710850 SUCCESS; Recursive Tracing Regression 48457710875 focused MCP stage SUCCESS."
+        ]
       },
       {
         "id": "M7.6",
@@ -1681,12 +1689,13 @@
       "M7.2/M7.3 integration matrix authored for 14 target-taking MCP tools; missing and malformed names"
     ],
     "pending": [
-      "Verify focused CI",
-      "Check unit alias/ranking coverage",
-      "Verify stdio/HTTP auth, JSON-RPC and backward compatibility",
-      "Verify checkpoint/evidence and fingerprint invariants",
-      "Run integration CI then close M7.1–M7.6"
+      "M7.4 broad checkpoint/evidence regression final status",
+      "M7.6 focused then integration CI final success and fingerprint invariants"
     ],
-    "note": "No candidate retracing or fingerprint modification."
+    "note": "No candidate retracing or fingerprint modification.",
+    "verified": 4,
+    "total": 6,
+    "focused_result": "SUCCESS 84 passed",
+    "next_action": "Inspect recursive regression 48457710875; close M7.4/M7.6 after successful complete CI"
   }
 }

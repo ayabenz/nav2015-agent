@@ -66,7 +66,8 @@
         "Focused CI run 48543189948 succeeded: 28 tests, including test_sales_order_release_and_warehouse_source_witnesses ... ok; ZIP source-line witnesses verified, not runtime posting.",
         "Added typed INSERT source inventory test for Table 32/5802/17/21 in original ZIP, commit f0c2b2a; workflow pending.",
         "CI run 48545677472 passed 29 tests; original ZIP typed ledger INSERT receiver witnesses: Codeunit22 Table32 lines 1982/3822, Table5802 906/2608/3887; Codeunit12 Table17 line1248, Table21 line845. Evidence commit 3fd122b.",
-        "CI 48548173116 passed 30 tests; 24 exact Codeunit414 release/reopen original ZIP source witnesses. Page42 UI action routing still open."
+        "CI 48548173116 passed 30 tests; 24 exact Codeunit414 release/reopen original ZIP source witnesses. Page42 UI action routing still open.",
+        "Stage1.1 release/approval decision table with Page42 approval request/cancel, Codeunit414 manual release, persisted Released/Open/Pending Prepayment, approval-entry filters, COMMIT/ERROR documented at febcc3d; CI 48548173116 30/30."
       ]
     },
     {
@@ -157,13 +158,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1 Page42 release/reopen action->Codeunit414 dispatch verification",
-    "last_commit_sha": "2ce79ab9cc2e8eea40bb9a24b5346542e877a266",
+    "active_subtask": "1.1 UI action->manual release/reopen binding and approval-management implementation",
+    "last_commit_sha": "febcc3d53f09a0528c21adf1563564b449e1b510",
     "last_workflow_run_id": 48548173116,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "CI 48548173116 success 30/30, including 24 release source witnesses. Verify Page42 action triggers/callsites and complete authorization branches; then mark 1.1 if complete.",
+  "next_action": "Reconstructed full source-static release decision table at febcc3d; verify Page42 action->PerformManualRelease/Reopen and ApprovalMgt transitions from original ZIP, then close 1.1. Do not substitute more isolated line tests.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

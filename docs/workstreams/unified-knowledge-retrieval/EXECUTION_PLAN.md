@@ -90,3 +90,6 @@ Acceptance: all checks green and verified with commit SHA/workflow IDs; otherwis
 
 ## Execution order
 Stages 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10. Parallelize independent tests only when safe. No completion percentage based on unchecked tasks.
+
+## Historical records
+Completed historical execution records: docs/archive/completed-execution-2026-12-10/. Do not treat archived checklists as active. This root plan is the active workstream.

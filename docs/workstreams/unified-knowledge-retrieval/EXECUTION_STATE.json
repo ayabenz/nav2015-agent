@@ -83,16 +83,24 @@
     },
     {
       "id": 4,
-      "status": "in_progress",
-      "checked": 0,
+      "status": "completed",
+      "checked": 4,
       "total": 4,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "a076800ff87c6362377c3ecb02d6dc86da33b42e",
+      "workflow_run_ids": [
+        48530083147,
+        48530167787,
+        48530244799
+      ],
+      "evidence": [
+        "Implemented artifact-first retrieve_business_evidence with checksum-verified snippets, provenance fields, freshness, conservative evidence classification, coverage gaps, explicit fallback ordering and no automatic trace.",
+        "Focused tests cover real Sales Order artifact, warm path, missing/tampered/stale identity, cross-artifact provenance conflict, warehouse ambiguity, and unknown query. MCP Reconstruction Reader Tests 48530244799 SUCCESS at a076800ff87c6362377c3ecb02d6dc86da33b42e.",
+        "Fallback stages are recommended but not automatically executed; Stage 5/8 will orchestrate analysis/source/targeted trace. No runtime or C/AL source-line verification claimed."
+      ]
     },
     {
       "id": 5,
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 4,
       "commit_sha": null,
@@ -148,17 +156,17 @@
     }
   ],
   "progress": {
-    "verified_stages": 1,
+    "verified_stages": 2,
     "total_stages": 10,
-    "percent": 10
+    "percent": 20
   },
   "checkpoint": {
-    "active_stage": 4,
-    "active_subtask": "4.1 Artifact-first retrieval priority and safe fallback",
-    "last_verified_commit_sha": "8ff5adfac711eb0231fbdc76f18de516b768523b",
-    "last_workflow_run_id": 48529678160
+    "active_stage": 5,
+    "active_subtask": "5.1 Discover entry points and direct/warehouse/custom posting variants",
+    "last_verified_commit_sha": "a076800ff87c6362377c3ecb02d6dc86da33b42e",
+    "last_workflow_run_id": 48530244799
   },
-  "next_action": "Implement Stage 4 artifact-first retrieval with explicit evidence classes and graceful unavailable/stale diagnostics; focused tests before MCP integration.",
+  "next_action": "Stage 5: compose existing resolver, graph, source reader and artifact retrieval into business process orchestration with source-backed steps and bounded tracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

@@ -1,0 +1,50 @@
+"""Digest-bound in-memory section index for published BPR reports.
+
+No persistent index is written: a changed artifact digest invalidates the cache.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import OrderedDict
+from pathlib import Path
+
+from .reconstruction_registry import get_reconstruction_artifact
+
+_CACHE: OrderedDict[tuple[str, str], tuple[dict, ...]] = OrderedDict()
+_MAX_CACHED_ARTIFACTS = 8
+
+
+def indexed_sections(artifact_id: str, results_dir: str) -> dict:
+    verified = get_reconstruction_artifact(artifact_id, results_dir, 1000)
+    if verified["status"] != "success":
+        return verified
+    key = (str(Path(results_dir).resolve()), artifact_id)
+    digest = verified["artifact_sha256"]
+    cached = _CACHE.get(key)
+    if cached is not None and cached[0]["digest"] == digest:
+        _CACHE.move_to_end(key)
+        return {"status": "success", "artifact_sha256": digest,
+                "source_sha": verified["source_sha"], "sections": cached[1:],
+                "cache_hit": True}
+    path = Path(results_dir) / "reconstructed" / (verified["process"] + ".md")
+    try:
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            return {"status": "artifact_invalid", "reason": "checksum_mismatch"}
+        lines = data.decode("utf-8").splitlines(keepends=True)
+    except (OSError, UnicodeError):
+        return {"status": "artifact_invalid", "reason": "read_failed"}
+    headings = [(i, line.strip()) for i, line in enumerate(lines) if re.match(r"^#{1,6} ", line)]
+    sections = []
+    for n, (start, heading) in enumerate(headings):
+        end = headings[n + 1][0] if n + 1 < len(headings) else len(lines)
+        sections.append({"heading": heading, "line_start": start + 1, "line_end": end,
+                         "body": "".join(lines[start:end])})
+    _CACHE[key] = ({"digest": digest}, *sections)
+    _CACHE.move_to_end(key)
+    while len(_CACHE) > _MAX_CACHED_ARTIFACTS:
+        _CACHE.popitem(last=False)
+    return {"status": "success", "artifact_sha256": digest,
+            "source_sha": verified["source_sha"], "sections": tuple(sections),
+            "cache_hit": False}

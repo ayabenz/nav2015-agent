@@ -106,3 +106,6 @@ Completed historical execution records: docs/archive/completed-execution-2026-12
 Stage 1.2 verification: run 48612585933 success; detailed lifecycle inventory ea4a67d; search index provision verified.
 
 Stage 1 audit closed (5/5): historical artifact provenance recovered; current canonical evidence compared; production invocation remains Stage 10 gate. Next: Stage 2 remaining registry gate.
+
+## Active artifact policy — user decision
+Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current source-cited evidence registers and integrated narratives as active evidence; generated reconstructions/candidates supplementary. Historical sales_order_posting_reconstruction.md excluded from active retrieval and fallback. Validate current source identity and digest; no retracing solely for registration. Implement and verify in Stage 2/3.5/4.5.

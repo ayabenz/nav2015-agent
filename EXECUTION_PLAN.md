@@ -45,7 +45,7 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~1.6 Focused regression and consistency validation.~~ Original ZIP source anchor assertions, integrated narrative and canonical link, 43/43 tests CI #48556139516. NAV runtime verification remains outside source-static acceptance.
 
 ## Stage 2 — P0 Purchase to Pay
-- [ ] 2.1 Purchase Order entry, release, approval, vendor/dimension validations.
+- [x] ~~2.1 Purchase Order entry, release, approval, vendor/dimension validations.~~ Page50→CU50104 persisted Approval Now and CU415 release/reopen, Table38/39 vendor/owner/dimension guards; CI #48557492177 (47/47).
 - [ ] 2.2 Direct and warehouse receipt, put-away and inbound WMS variants.
 - [ ] 2.3 Purchase invoice posting, receipt/invoice separation, item/value/vendor/G/L ledger effects.
 - [ ] 2.4 Vendor payment and application/settlement, exceptions, reversals and source citations.

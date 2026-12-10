@@ -43,6 +43,15 @@ def create_server() -> MCPServer:
                                                     **({"candidate_results_dir": candidate_results_dir} if candidate_results_dir else {})})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def analyze_business_process(company: str, query: str, data_dir: str = "data",
+                                 max_depth: int = 3, max_nodes: int = 100,
+                                 limit: int = 5) -> dict[str, Any]:
+        """Analyze bounded static CALL flow and table usage for source-backed business entrypoints; never claim runtime execution."""
+        return invoke("analyze_business_process", {"company": company, "query": query,
+                                                   "data_dir": data_dir, "max_depth": max_depth,
+                                                   "max_nodes": max_nodes, "limit": limit})
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get NAV object metadata by canonical identity or source-indexed name; use discover_business_process first if object is unknown. Ambiguous names require clarification."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})

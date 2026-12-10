@@ -179,3 +179,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Fixed MCP stdio tool-list contract after run 48630033454 failed (45 passed, 1 failed); corrected in 99973d7. Added focused orchestrator CI coverage and fair allocation for ambiguous Sales Order/WMS.
 - MCP focused 48630430051 SUCCESS; graph composition 48630595602 SUCCESS; final MCP 48630802177 SUCCESS and NAV Agent Tests 48630801888 SUCCESS at 8bda432.
 - Stage 5 completed as bounded static orchestration. Original C/AL source-line verification, typed ledger write proof, runtime execution and authenticated Claude production consumption NOT claimed; these remain Stage 6/9/10. Candidate fingerprint untouched; no retracing.
+
+## 2026-12-11 — Stage 6 provenance and source citation work in progress
+- Implemented independent retrieval-index digest from canonical artifact digest and section metadata at 1c11962; candidate semantic/source fingerprints remain untouched. Added focused tests at 6960f75 and CI path filters at 27bab99; run 48659499166 was in progress when last checked.
+- Added bounded original ZIP member and cited line-span existence checks at 270b799, with regression tests at 4377d34. This verifies only existence of line spans, NOT the semantic content of C/AL statements or execution of ledger writes.
+- Stage 6 remains active pending focused CI and stronger per-claim source proof. No candidate retracing or full suite requested.

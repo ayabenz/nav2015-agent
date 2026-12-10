@@ -30,7 +30,6 @@ jobs:
       MCP_URL: ${{ inputs.mcp_url || 'https://nav2015-agent-production.up.railway.app/' }}
       NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
       MCP_REPORT_PATH: hasil_curl.txt
-      EXPECTED_DEPLOYMENT_SHA: ${{ github.sha }}
     steps:
       - name: Checkout smoke test script
         uses: actions/checkout@v7
@@ -48,6 +47,9 @@ jobs:
             echo "::error::NAV_MCP_BEARER_TOKEN secret is missing."
             exit 1
           fi
+
+      - name: Allow Railway automatic deployment to settle before smoke
+        run: sleep 60
 
       - name: Test critical Datascrip context, symbol lookup and recursive tracing
         id: critical

@@ -135,3 +135,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Fixed bare COMMIT; recognition in semantic classification and statement capture (commit c912dfa85ebf4f19329a87c5a4d3576bc57bcdaa).
 - Workflow 48484021629 completed SUCCESS. BPR-only fingerprint version 9; candidate/global/analysis fingerprints unchanged.
 - Remaining: branch-aware CFG and record-specific ledger posting relationships.
+
+## 2026-12-10 — Source-order evidence links separated from dispatch edges
+- Added source_order_only edges between adjacent semantic source observations in a procedure, explicitly not CFG/runtime reachability edges; omitted from call-edge report section and counted separately.
+- Added regression test verifying source-order edge classification and report caveat.
+- BPR-only fingerprint version 10, candidate/global/analysis fingerprints unchanged.
+- Focused BPR workflow 48484315821 completed SUCCESS on commit b872430ccfc131c1a8cb106aba6dcbe75c9b3ad6.
+- Remaining: actual branch-aware CFG, source-scope accuracy, record-type lineage and posting semantics. No full NAV suite required.

@@ -104,3 +104,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - First focused run 48520003782 FAILED because the regex was double-escaped; corrected the raw regex without suppressing tests.
 - Focused run 48520151734 SUCCESS at commit 409d4be32a4416ac7049fc0ea79bc2b14882dea4; no NAV Agent full suite triggered by retrieval-only changes.
 - Remaining: procedure/source-line citation indexing, ambiguity handling, live production MCP and Claude end-to-end verification.
+
+## 2026-12-10 — Procedure reference indexing
+- Added explicit PROCEDURE Name() reference extraction in digest-bound reconstruction index and exact object/procedure mention boosts in ranked section search.
+- Focused run 48521720720 FAILED on over-escaped procedure regex; fixed at 6228e262156eddbe2e87233325d421c796fad445.
+- Focused MCP Reconstruction Reader Tests 48521875574 SUCCESS. No NAV full suite or candidate retrace.
+- Remaining Stage 3: source citation extraction, contextual ambiguity handling and complete acceptance verification; then Stage 4.

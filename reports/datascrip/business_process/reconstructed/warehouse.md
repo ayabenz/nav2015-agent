@@ -2043,6 +2043,83 @@ Source: codeunit/Codeunit7313.txt
 - Codeunit 7313 / MakeCrossDockPutAway: IF=8, CASE=0, diagnostics=[]
 - Codeunit 7313 / IsFloatingBin: IF=2, CASE=0, diagnostics=[]
 
+## Guarded ledger/record effects (static provenance, not execution)
+- Codeunit 7307:110 -> Codeunit 7307.CreateRegActivLine -> Table 7345.VALIDATE [guards: (if_true: WhseActivLine.FIND('-'))] (target source line 374, static only)
+- Codeunit 7307:147 -> Codeunit 7307.UpdateWhseDocHeader -> Table 7320.VALIDATE [guards: (if_true: LastLine OR
+               (OldWhseActivLine."Whse. Document Type" <> WhseActivLine."Whse. Document Type") OR
+               (OldWhseActivLine."Whse. Document No." <> WhseActivLine."Whse. Document No.") OR
+               (OldWhseActivLine."Action Type" <> WhseActivLine."Action Type"))] (target source line 458, static only)
+- Codeunit 7307:147 -> Codeunit 7307.UpdateWhseDocHeader -> Table 7325.MODIFYALL [guards: (if_true: LastLine OR
+               (OldWhseActivLine."Whse. Document Type" <> WhseActivLine."Whse. Document Type") OR
+               (OldWhseActivLine."Whse. Document No." <> WhseActivLine."Whse. Document No.") OR
+               (OldWhseActivLine."Action Type" <> WhseActivLine."Action Type"))] (target source line 528, static only)
+- Codeunit 7307:147 -> Codeunit 7307.UpdateWhseDocHeader -> Table 7325.MODIFYALL [guards: (if_true: LastLine OR
+               (OldWhseActivLine."Whse. Document Type" <> WhseActivLine."Whse. Document Type") OR
+               (OldWhseActivLine."Whse. Document No." <> WhseActivLine."Whse. Document No.") OR
+               (OldWhseActivLine."Action Type" <> WhseActivLine."Action Type"))] (target source line 539, static only)
+- Codeunit 7307:401 -> Codeunit 7307.UpdateWhseShptLine -> Table 7321.VALIDATE [guards: ambiguous_same_line_or_overlapping_branches] (target source line 565, static only)
+- Codeunit 7307:408 -> Codeunit 7307.UpdateWhseIntPickLine -> Table 7334.VALIDATE [guards: ambiguous_same_line_or_overlapping_branches] (target source line 608, static only)
+- Codeunit 7307:436 -> Codeunit 7307.UpdateWhseIntPutAwayLine -> Table 7332.VALIDATE [guards: ambiguous_same_line_or_overlapping_branches] (target source line 633, static only)
+- Codeunit 7307:1644 -> Codeunit 7307.CheckItemTrackingInfoBlocked -> Table 6504.TESTFIELD [guards: (if_true: ((WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::Pick) OR
+                (WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Pick") OR
+                (WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Movement")) AND
+               (WhseActivL)] (target source line 1590, static only)
+- Codeunit 7307:1644 -> Codeunit 7307.CheckItemTrackingInfoBlocked -> Table 6505.TESTFIELD [guards: (if_true: ((WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::Pick) OR
+                (WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Pick") OR
+                (WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Movement")) AND
+               (WhseActivL)] (target source line 1594, static only)
+- Codeunit 5763:132 -> Codeunit 5763.PostSourceDocument -> Table 36.VALIDATE [guards: no_enclosing_branch_identified] (target source line 361, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 37.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 926, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 37.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 931, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 37.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 938, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 37.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 940, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 900.MODIFY [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 955, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 37.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 974, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 37.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 976, static only)
+- Codeunit 5763:324 -> Codeunit 5763.HandleSalesLine -> Table 37.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Sales Line")] (target source line 977, static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine -> Table 39.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line")] (target source line 1001, static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine -> Table 39.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line")] (target source line 1003, static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine -> Table 39.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line")] (target source line 1010, static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine -> Table 39.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line")] (target source line 1012, static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine -> Table 39.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line")] (target source line 1035, static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine -> Table 39.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line")] (target source line 1037, static only)
+- Codeunit 5763:326 -> Codeunit 5763.HandlePurchaseLine -> Table 39.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Purchase Line")] (target source line 1038, static only)
+- Codeunit 5763:328 -> Codeunit 5763.HandleTransferLine -> Table 5741.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Transfer Line")] (target source line 1061, static only)
+- Codeunit 5763:328 -> Codeunit 5763.HandleTransferLine -> Table 5741.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Transfer Line")] (target source line 1076, static only)
+- Codeunit 5763:328 -> Codeunit 5763.HandleTransferLine -> Table 5741.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Transfer Line")] (target source line 1077, static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine -> Table 5902.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line")] (target source line 1101, static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine -> Table 5902.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line")] (target source line 1104, static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine -> Table 5902.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line")] (target source line 1105, static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine -> Table 5902.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line")] (target source line 1126, static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine -> Table 5902.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line")] (target source line 1127, static only)
+- Codeunit 5763:330 -> Codeunit 5763.HandleServiceLine -> Table 5902.VALIDATE [guards: (case_arm: WhseShptLine2."Source Type" = DATABASE::"Service Line")] (target source line 1128, static only)
+- Codeunit 5763:399 -> Codeunit 5763.PrintReport -> Table 77.TESTFIELD [guards: ambiguous_same_line_or_overlapping_branches] (target source line 504, static only)
+- Codeunit 5763:403 -> Codeunit 5763.PrintReport -> Table 77.TESTFIELD [guards: (case_arm: "Source Type" = DATABASE::"Sales Line") AND (if_true: Print) AND (if_true: "Source Document" = "Source Document"::"Sales Order") AND (if_true: Invoice)] (target source line 504, static only)
+- Codeunit 5763:434 -> Codeunit 5763.PrintReport -> Table 77.TESTFIELD [guards: ambiguous_same_line_or_overlapping_branches] (target source line 504, static only)
+- Codeunit 5763:438 -> Codeunit 5763.PrintReport -> Table 77.TESTFIELD [guards: (case_arm: "Source Type" = DATABASE::"Purchase Line") AND (if_true: Print) AND (if_true: "Source Document" = "Source Document"::"Purchase Return Order") AND (if_true: Invoice)] (target source line 504, static only)
+- Codeunit 5763:485 -> Codeunit 5763.PrintReport -> Table 77.TESTFIELD [guards: ambiguous_same_line_or_overlapping_branches] (target source line 504, static only)
+- Codeunit 5763:489 -> Codeunit 5763.PrintReport -> Table 77.TESTFIELD [guards: (case_arm: "Source Type" = DATABASE::"Service Line") AND (if_true: Print) AND (if_true: "Source Document" = "Source Document"::"Service Order") AND (if_true: Invoice)] (target source line 504, static only)
+- Codeunit 5763:1235 -> Codeunit 5763.code -> Table 7320.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 105, static only)
+- Codeunit 5763:1235 -> Codeunit 5763.code -> Table 7320.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 107, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 238, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 242, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 252, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 256, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 273, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 277, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 287, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 291, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 5741.VALIDATE [guards: no_enclosing_branch_identified] (target source line 307, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 5741.VALIDATE [guards: no_enclosing_branch_identified] (target source line 315, static only)
+- Codeunit 5760:434 -> Codeunit 5760.PostUpdatePenerimaan -> Table 50032.VALIDATE [guards: no_enclosing_branch_identified] (target source line 826, static only)
+- Codeunit 5760:434 -> Codeunit 5760.PostUpdatePenerimaan -> Table 50032.VALIDATE [guards: no_enclosing_branch_identified] (target source line 827, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5767.VALIDATE [guards: no_enclosing_branch_identified] (target source line 332, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5767.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 345, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5766.VALIDATE [guards: no_enclosing_branch_identified] (target source line 390, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5766.INSERT [guards: no_enclosing_branch_identified] (target source line 397, static only)
+- Codeunit 50051:69 -> Codeunit 50051.CekPostOwnTransfer -> Table 14.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 168, static only)
+- Codeunit 50051:596 -> Codeunit 50051.ValidateOwnerField -> Table 14.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 234, static only)
+
 ## Callsite path conditions (static branch containment only)
 - Codeunit 7307:103 -> Codeunit 7307.CreateRegActivHeader [(if_true: WhseActivLine.FIND('-'))] (static containment, satisfiability unknown)
 - Codeunit 7307:106 -> Codeunit 7307.UpdateWindow [(if_true: WhseActivLine.FIND('-'))] (static containment, satisfiability unknown)

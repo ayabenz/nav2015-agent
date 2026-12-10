@@ -2775,6 +2775,48 @@ Source: codeunit/Codeunit7313.txt
 - Codeunit 7313 / MakeCrossDockPutAway: IF=8, CASE=0, diagnostics=[]
 - Codeunit 7313 / IsFloatingBin: IF=2, CASE=0, diagnostics=[]
 
+## Guarded ledger/record effects (static provenance, not execution)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> Table 252.TESTFIELD [guards: unavailable] (target source line 5467, static only)
+- Codeunit 80:213 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD [guards: unavailable] (target source line 4586, static only)
+- Codeunit 80:213 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD [guards: unavailable] (target source line 4587, static only)
+- Codeunit 80:213 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD [guards: unavailable] (target source line 4594, static only)
+- Codeunit 80:255 -> Codeunit 80.CheckWarehouse -> Table 14.TESTFIELD [guards: unavailable] (target source line 4849, static only)
+- Codeunit 80:272 -> Codeunit 80.CheckWarehouse -> Table 14.TESTFIELD [guards: unavailable] (target source line 4849, static only)
+- Codeunit 80:454 -> Codeunit 60 -> Table 92.TESTFIELD [guards: unavailable] (target source line 89, static only)
+- Codeunit 80:972 -> Codeunit 80.PostJobContractLine -> Table 37.TESTFIELD [guards: unavailable] (target source line 5872, static only)
+- Codeunit 80:972 -> Codeunit 80.PostJobContractLine -> Table 37.TESTFIELD [guards: unavailable] (target source line 5874, static only)
+- Codeunit 80:972 -> Codeunit 80.PostJobContractLine -> Table 37.TESTFIELD [guards: unavailable] (target source line 5875, static only)
+- Codeunit 80:2899 -> Codeunit 80.PostItemChargePerOrder -> Table 37.TESTFIELD [guards: (if_true: NOT JobContractLine) AND (if_true: (Type = Type::Item) AND SalesHeader.Invoice) AND (if_true: (ItemChargeSalesLine."Qty. to Invoice" <> 0) OR
+                   (ABS(ItemChargeSalesLine."Qty. Assigned") < ABS(ItemChargeSalesLine."Quantity Invoiced")))] (target source line 2934, static only)
+- Codeunit 80:2899 -> Codeunit 80.PostItemChargePerOrder -> Table 37.TESTFIELD [guards: (if_true: NOT JobContractLine) AND (if_true: (Type = Type::Item) AND SalesHeader.Invoice) AND (if_true: (ItemChargeSalesLine."Qty. to Invoice" <> 0) OR
+                   (ABS(ItemChargeSalesLine."Qty. Assigned") < ABS(ItemChargeSalesLine."Quantity Invoiced")))] (target source line 2935, static only)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> Table 252.TESTFIELD [guards: (if_true: QtyType = QtyType::Invoicing)] (target source line 5467, static only)
+- Codeunit 80:3955 -> Codeunit 80.InvoiceRounding -> Table 4.TESTFIELD [guards: (if_false: RoundingLineInserted) AND (if_true: LastLineRetrieved AND SalesSetup."Invoice Rounding")] (target source line 3759, static only)
+- Codeunit 80:3955 -> Codeunit 80.InvoiceRounding -> Table 92.TESTFIELD [guards: (if_false: RoundingLineInserted) AND (if_true: LastLineRetrieved AND SalesSetup."Invoice Rounding")] (target source line 3770, static only)
+- Codeunit 80:4090 -> Codeunit 80.TestDeleteHeader -> Table 242.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 3998, static only)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD [guards: (if_true: QtyLeftToAssign)] (target source line 4586, static only)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD [guards: (if_true: QtyLeftToAssign)] (target source line 4587, static only)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD [guards: (if_true: QtyLeftToAssign)] (target source line 4594, static only)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> Table 92.TESTFIELD [guards: unavailable] (target source line 89, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 238, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 242, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 252, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 39.VALIDATE [guards: no_enclosing_branch_identified] (target source line 256, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 273, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 277, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 287, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 37.VALIDATE [guards: no_enclosing_branch_identified] (target source line 291, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 5741.VALIDATE [guards: no_enclosing_branch_identified] (target source line 307, static only)
+- Codeunit 5760:106 -> Codeunit 5760.InitSourceDocumentLines -> Table 5741.VALIDATE [guards: no_enclosing_branch_identified] (target source line 315, static only)
+- Codeunit 5760:434 -> Codeunit 5760.PostUpdatePenerimaan -> Table 50032.VALIDATE [guards: no_enclosing_branch_identified] (target source line 826, static only)
+- Codeunit 5760:434 -> Codeunit 5760.PostUpdatePenerimaan -> Table 50032.VALIDATE [guards: no_enclosing_branch_identified] (target source line 827, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5767.VALIDATE [guards: no_enclosing_branch_identified] (target source line 332, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5767.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 345, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5766.VALIDATE [guards: no_enclosing_branch_identified] (target source line 390, static only)
+- Codeunit 5760:765 -> Codeunit 7313 -> Table 5766.INSERT [guards: no_enclosing_branch_identified] (target source line 397, static only)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> Table 92.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 89, static only)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> Table 92.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 89, static only)
+
 ## Callsite path conditions (static branch containment only)
 - Codeunit 80:2835 -> Codeunit 80.ShouldPostWhseJnlLine [ambiguous branch association]
 - Codeunit 80:2836 -> Codeunit 80.CreateWhseJnlLine [ambiguous branch association]

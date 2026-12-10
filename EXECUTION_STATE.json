@@ -786,7 +786,8 @@
         "title": "Expose MCP business analysis tool",
         "status": "pending",
         "verified": false,
-        "implementation_status": "committed_unverified"
+        "implementation_status": "focused_mcp_passed_broad_regression_pending",
+        "workflow_run_id": 48470493425
       },
       {
         "id": "7.6",
@@ -817,11 +818,11 @@
       "Preserve all fingerprints and 785 candidates",
       "Read-only index queries; no candidate retracing"
     ],
-    "next_action": "MCP contract, stdio registration and HTTP JSON-RPC test added; no GitHub Actions push run found. Execute focused pytest for tests/test_agent_contract.py, tests/test_mcp_server.py, tests/test_mcp_http.py; verify real Datascrip and production smoke before marking 7.5-7.8 verified. Latest observed Railway SUCCESS deployment was at afc4ba98 (pre ad9a1f32).",
+    "next_action": "NAV Agent Tests 48470493425 SUCCESS (48 focused MCP passed, no downstream analysis triggered); broad regression 48470493405 still in progress at focused checkpoint/evidence step. Await conclusion and validate contract tests, real Datascrip, authenticated production smoke before closing Stage7.",
     "last_checkpoint": {
-      "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00",
-      "workflow_run_id": 48423888941,
-      "verified": true
+      "commit_sha": "ad9a1f3234ff539004173bcdc2ac18b8ceef3023",
+      "workflow_run_id": 48470493425,
+      "verified": false
     },
     "last_implementation_commit": "ad9a1f3234ff539004173bcdc2ac18b8ceef3023"
   },

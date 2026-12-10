@@ -220,9 +220,9 @@ Stage 4 checklist: **13/13 VERIFIED**. Real Datascrip source+graph+785-candidate
 - [x] M5.2 Trace source-backed procedure and cross-object edges.
 - [x] M5.3 Attach object/file, line range, source SHA and relevant snippets.
 - [x] M5.4 Enforce max_depth/max_nodes/max_chars, cycles and timeouts.
-- [ ] M5.5 Verify valid checkpoint reuse, zero-work repetition and incremental depth/node extension.
-- [ ] M5.6 Verify candidate inventory, fingerprints and checkpoint compatibility.
-Stage 5 checklist: **4/6 verified** via focused MCP CI 48454213296. Pending checkpoint reuse and candidate/fingerprint compatibility evidence from Recursive Tracing Regression 48454213642. Worker-thread timeout uses cooperative Python trace hooks; blocking native calls may overrun until returning.\nAcceptance: deterministic bounded traces without unnecessary candidate rerun.
+- [x] M5.5 Verify valid checkpoint reuse, zero-work repetition and incremental depth/node extension.
+- [x] M5.6 Verify candidate inventory, fingerprints and checkpoint compatibility.
+Stage 5 checklist: **6/6 VERIFIED**. Recursive Tracing Regression 48454213642 SUCCESS: 78 focused MCP, 36 checkpoint/evidence, 586 other tests passed, 2 skipped. Candidate baseline 785 preserved without retracing; timeout in worker threads uses cooperative Python trace hooks, so native blocking calls may overrun until return.
 
 ### Master stage 6 — Structured Errors & AI Guidance (5)
 - [ ] M6.1 Typed INVALID_TARGET/NOT_FOUND/AMBIGUOUS_TARGET/INDEX_UNAVAILABLE errors with remediation.

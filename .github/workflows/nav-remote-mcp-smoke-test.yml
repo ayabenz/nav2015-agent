@@ -85,3 +85,4 @@ jobs:
           retention-days: 14
 
 # Stage8: trigger existing authenticated production smoke checks using GitHub Actions secrets.
+# Stage10 final authenticated production acceptance: source-backed Sales-Post, checkpoint reuse, warehouse receipt/shipment evidence.

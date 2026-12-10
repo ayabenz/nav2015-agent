@@ -187,6 +187,11 @@ class ToolContractError(ValueError):
                 "retryable": False}
 
 
+class IndexUnavailableError(ToolContractError):
+    code = "INDEX_UNAVAILABLE"
+    remediation = "Build the source-backed symbol index before resolving noncanonical names."
+
+
 class MissingTargetError(ToolContractError):
     code = "NOT_FOUND"
     remediation = "Select a source-backed candidate or use discover_business_process."
@@ -391,7 +396,7 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
         raise ToolContractError("Invalid target: canonical NAV identity or indexed NAV name required.")
     index = Path(data_dir) / "search" / company / "search.db"
     if not index.is_file():
-        return arguments
+        raise IndexUnavailableError("Canonical NAV identity required; symbol index unavailable for name resolution.")
     kind = ("procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"}
             else "object" if name in {"get_object_details", "get_object_source", "audit_object", "get_table_usage", "search_object_source"}
             else None)

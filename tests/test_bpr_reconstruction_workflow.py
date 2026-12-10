@@ -1621,6 +1621,29 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage4_return_posting_contract_and_context(self):
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "page/Page6630.txt": {377:"CreateFromSalesReturnOrder",411:"Sales-Post (Y/N) Ship",424:"Sales-Post (Y/N) Invoice",780:'Responsibility Center'},
+            "codeunit/Codeunit50081.txt": {56:"Receive := TRUE",57:"Invoice := FALSE",100:"SalesPost.RUN"},
+            "codeunit/Codeunit50082.txt": {48:"Receive := FALSE",49:"Invoice := TRUE",58:"SalesPost.RUN"},
+            "codeunit/Codeunit80.txt": {206:"Return Qty. Received",871:"SalesCrMemoHeader.INSERT",1588:"SalesCrMemoLine.INSERT",1647:"CollectValueEntryRelation"},
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, checks in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for n, fragment in checks.items():
+                    self.assertIn(fragment.lower(),lines[n-1].lower())
+            for member in ("codeunit/Codeunit80.txt","codeunit/Codeunit5751.txt","codeunit/Codeunit5760.txt","codeunit/Codeunit439.txt","codeunit/Codeunit50081.txt","codeunit/Codeunit50082.txt","codeunit/Codeunit12.txt","codeunit/Codeunit22.txt","table/Table37.txt","table/Table6661.txt"):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                proc = ""
+                for n,line in enumerate(lines,1):
+                    if "PROCEDURE " in line:
+                        proc=line.strip().split("@")[0]
+                    if any(t in line.lower() for t in ("returnrcptheader.insert","returnrcptline.insert","returnreceiptheader.insert","returnreceiptline.insert","salescrmemoheader.insert","salescrmemoline.insert","genjnlpostline.run","itemjnlpostline.run","custledgerentry.insert","gle ntry.insert".replace(" ",""),"gledgentry.insert","valueentry.insert","itemledgentry.insert","exact cost reversing","appl.-from item entry","createfromsalesreturnorder","prepostapprovalchecksales","salespost.run","commit;","undo return receipt","return qty. to receive","return qty. received","salespost.setwhse","salespost.run","codeunit::\"sales-post\"")):
+                        print("RETURN_POST_CONTEXT",member,n,proc,repr(lines[max(0,n-3):n+2]))
+
     def test_stage4_return_entry_contract(self):
         root = Path(__file__).resolve().parents[1]
         anchors = {

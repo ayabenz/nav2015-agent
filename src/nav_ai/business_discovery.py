@@ -25,6 +25,8 @@ _BEHAVIOR = {
     "validation": {"validate", "validation"},
     "insert": {"insert"},
     "modify": {"modify"},
+    "write": {"write"},
+    "read": {"read"},
 }
 
 

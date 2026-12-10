@@ -207,7 +207,7 @@ def test_master_stage4_candidate_manifest_fusion_is_optional_and_source_anchored
     (root / "candidate_manifest.json").write_text(json.dumps(manifest))
     partial = discover_business_process(
         "datascrip", "sales posting", str(tmp_path), candidate_results_dir=str(root))
-    assert partial["candidate_inventory"]["status"] == "incomplete"
+    assert partial["candidate_inventory"]["status"] == "unavailable"  # Invalid coverage counters fail closed.
     assert "candidate_evidence" not in partial["candidates"][0]
 
 

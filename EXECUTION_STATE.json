@@ -826,7 +826,7 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 65,
+    "verified_tasks": 66,
     "percent": 89,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
@@ -1493,9 +1493,11 @@
       {
         "id": "M9.6",
         "title": "Answer 'Jelaskan alur posting order gudang WMS' via discovered real standard/custom entrypoints, citations and uncertainty.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Authenticated Railway run 48466608559 SUCCESS, artifact 16362614462 actual source read: Whse.-Post Shipment Codeunit 5763 datascrip.zip!/codeunit/Codeunit5763.txt:1-110 OnRun lines 16-22 WhseShptLine.COPY(Rec) -> Code -> CheckDeptMAS; Whse.-Post Receipt Codeunit 5760 datascrip.zip!/codeunit/Codeunit5760.txt:1-110 OnRun lines 16-20 WhseRcptLine.COPY(Rec) -> Code. find_callees shipment confirms Codeunit 5763.Code and CheckDeptMAS. Source-driven warehouse posting discovery is ambiguous receipt vs shipment; WMS order-specific custom route not proven; static evidence and uncertainty documented in docs/DATASCRIP_WMS_SOURCE_EVIDENCE.md commit 59cc3d8."
+        ]
       },
       {
         "id": "M10.1",
@@ -1737,15 +1739,13 @@
     "next_action": "Stage9 real business scenario WMS posting; do not confuse static source evidence with runtime."
   },
   "stage9_audit": {
-    "status": "in_progress",
-    "verified": 5,
+    "status": "verified",
+    "verified": 6,
     "total": 6,
     "run_id": 48461671235,
     "head_sha": "ecaa0052badce85e05bad70c61f322dc002b1d06",
     "scope": "authenticated source-backed Sales-Post object discovery, identity, source, callees and WMS posting discovery",
-    "pending": [
-      "M9.6 source-backed WMS warehouse posting flow with explicit receipt vs shipment distinction and uncertainty"
-    ],
+    "pending": [],
     "next_action": "Review run 48461671235 and report; correct source/index errors before marking acceptance",
     "fingerprints": "unchanged; no candidate retracing",
     "production_run_id": 48461671235,
@@ -1780,7 +1780,16 @@
       "candidate": "Codeunit 1012.Code",
       "evidence": "CALL Codeunit 1012.PostWhseJnlLine",
       "note": "static CALL evidence only, does not establish actual WMS order posting route"
-    }
+    },
+    "final_run_id": 48466608559,
+    "final_artifact_id": 16362614462,
+    "wms_evidence_doc": "docs/DATASCRIP_WMS_SOURCE_EVIDENCE.md",
+    "wms_outbound": "Codeunit 5763 Whse.-Post Shipment, OnRun -> Code -> CheckDeptMAS",
+    "wms_inbound": "Codeunit 5760 Whse.-Post Receipt, OnRun -> Code",
+    "limitations": [
+      "Static source/graph only; no runtime transaction executed",
+      "Cannot uniquely select inbound/outbound or a custom WMS order route from broad user phrase"
+    ]
   },
   "stage10_audit": {
     "status": "in_progress",

@@ -153,12 +153,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.4 typed ledger INSERT inventory regression CI pending",
-    "last_commit_sha": "f0c2b2a11cc3acb0413641bdec47450075c8c705",
-    "last_workflow_run_id": 48543189948
+    "active_subtask": "1.4 typed ledger INSERT original-ZIP focused regression rerun after regex fix",
+    "last_commit_sha": "dbc03d812455b1947912de35c2e55d1d0637f10b",
+    "last_workflow_run_id": 48543189948,
+    "last_failed_workflow_run_id": 48545579024
   },
   "existing_reports": [],
-  "next_action": "Poll push workflow for f0c2b2a; inspect typed ledger INSERT candidates Table 32/5802 in Codeunit22 and Table 17/21 in Codeunit12. Repair failing assertions if actual source differs; then extend proof to WMS and posted documents.",
+  "next_action": "Poll workflow for dbc03d8; prior run 48545579024 failed due Python regex double escapes (not source evidence), fixed in dbc03d8. Inspect source-specific assertions after rerun.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

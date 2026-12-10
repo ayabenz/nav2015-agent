@@ -150,3 +150,23 @@ def test_stage5_trace_timeout_is_bounded_and_restores_signal(monkeypatch, tmp_pa
             time.sleep(2)
     assert signal.getsignal(signal.SIGALRM) is before
     assert signal.getitimer(signal.ITIMER_REAL)[0] == 0
+
+
+def test_stage5_threaded_transport_deadline_and_cleanup():
+    import concurrent.futures
+    import sys
+    import time
+    from nav_ai.mcp_recursive import _trace_timeout
+    def run():
+        original = sys.gettrace()
+        try:
+            with _trace_timeout(1):
+                end = time.monotonic() + 3
+                counter = 0
+                while time.monotonic() < end:
+                    counter += 1
+        except TimeoutError:
+            return sys.gettrace() is original
+        return False
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+        assert executor.submit(run).result(timeout=6)

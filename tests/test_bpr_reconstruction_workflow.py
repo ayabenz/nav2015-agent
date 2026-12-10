@@ -1134,6 +1134,23 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     if "PostedWhseRcptLine.INSERT" in line or '"Qty. Put Away (Base)"' in line or "PostedWhseRcptLine.MODIFY" in line:
                         print("PURCHASE_WHSE_PERSISTENCE", member, n, line.strip())
 
+    def test_purchase_posted_receipt_line_insert_and_invoice_dispatch_inventory(self):
+        """Find posted warehouse receipt line INSERT owner and purchase invoice ledger callsites."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("codeunit/Codeunit90.txt", "codeunit/Codeunit5760.txt"):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in
+                               ("postedwhsercptline.insert", "postedwhsercptline.modify",
+                                "purchrcptheader.insert", "purchrcptline.insert",
+                                "purchinvheader.insert", "purchinvline.insert",
+                                "vendledgentry.insert", "itemjnlpostline.runwithcheck",
+                                "genjnlpostline.runwithcheck", "genjnlpostline.",
+                                "itemjnlpostline.", "invoice := ", "receive := "))]
+                print("PURCHASE_RECEIPT_INVOICE_DISPATCH", member, repr(hits[:125]))
+                self.assertTrue(hits)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

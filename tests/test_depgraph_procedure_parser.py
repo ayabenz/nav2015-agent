@@ -117,3 +117,44 @@ def test_validate_is_explicit_behavior_not_implicit_write():
            if table == "Table 36" and count}
     assert "VALIDATE" in ops
     assert "WRITE" not in ops
+
+
+def test_incremental_symbol_index_reuses_unchanged_objects(tmp_path):
+    import sqlite3
+    from nav_ai.analysis.search import update_index_incremental
+    source = tmp_path / "source"
+    source.mkdir()
+    first = source / "Codeunit9184.txt"
+    second = source / "Codeunit9185.txt"
+    template = """OBJECT Codeunit {id} {name}
+{{
+  OBJECT-PROPERTIES
+  {{
+  }}
+  PROPERTIES
+  {{
+  }}
+  CODE
+  {{
+  }}
+}}
+"""
+    first.write_text(template.format(id=9184, name="First"))
+    second.write_text(template.format(id=9185, name="Second"))
+    db_path = tmp_path / "search.db"
+    changed, removed, errors = update_index_incremental([source], db_path)
+    assert (changed, removed, errors) == (2, 0, [])
+    with sqlite3.connect(db_path) as db:
+        db.execute("UPDATE symbols SET detail='keep-marker' WHERE object_id=9184")
+        db.commit()
+    changed, removed, errors = update_index_incremental([source], db_path)
+    assert (changed, removed, errors) == (0, 0, [])
+    second.write_text(template.format(id=9185, name="Renamed"))
+    changed, removed, errors = update_index_incremental([source], db_path)
+    assert (changed, removed, errors) == (1, 0, [])
+    with sqlite3.connect(db_path) as db:
+        assert db.execute("SELECT detail FROM symbols WHERE object_id=9184").fetchone()[0] == "keep-marker"
+        assert db.execute("SELECT object_name FROM symbols WHERE object_id=9185").fetchone()[0] == "Renamed"
+    second.unlink()
+    changed, removed, errors = update_index_incremental([source], db_path)
+    assert (changed, removed, errors) == (0, 1, [])

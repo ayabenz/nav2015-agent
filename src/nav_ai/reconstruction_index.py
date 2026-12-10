@@ -47,7 +47,7 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
         )), key=str.casefold)
         # Procedure names are indexed only when explicitly labeled in the report.
         procedures = sorted(set(re.findall(
-            r"\\b(?:PROCEDURE|Procedure|procedure)\\s+([A-Za-z_][A-Za-z_0-9]*)\\s*\\(",
+            r"\b(?:PROCEDURE|Procedure|procedure)\s+([A-Za-z_][A-Za-z_0-9]*)\s*\(",
             body,
         )), key=str.casefold)
         sections.append({"heading": heading, "line_start": start + 1, "line_end": end,

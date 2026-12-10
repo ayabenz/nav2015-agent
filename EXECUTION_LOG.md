@@ -102,3 +102,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - BPR-only commit 02e633947c17339f5d7d0be37c65f8c75a923065 triggered only Datascrip Business Process Reconstruction run 48482561178; no NAV Agent Tests run observed for that commit, confirming path exclusion.
 - Previous source coverage: sales_order 344/482 discovered procedures (216 queued), purchase_order 346/407 (135 queued); both truncated by 350-node cap.
 - Raised BPR traversal cap to 1200 and incremented BPR-only fingerprint version 4 to 5. Candidate source/global/analysis fingerprints unchanged. New run in_progress at last check.
+
+## 2026-12-10 — Full discovered-procedure coverage and source-line evidence gate
+- BPR run 48482561178 SUCCESS; sales_order 482/482 procedures, purchase_order 407/407 procedures; all eight processes pending_nodes=0.
+- These metrics cover procedures in loaded source objects only, not all possible runtime dispatch targets; status remains partial.
+- Added verification of every emitted C/AL statement against exact line number and text in ZIP source. Publication fails on mismatch; source_lines_verified included in report and state.
+- BPR-only fingerprint advanced to version 6. Focused workflow 48482673668 triggered; result pending at last check. NAV full suite not triggered for BPR-only code.

@@ -150,3 +150,24 @@ def test_explicit_indexed_insert_and_modify_are_distinct(tmp_path):
     for result in (inserted, modified):
         assert result["candidates"][0]["behavior_evidence"]["operation_specificity"] == "explicit"
         assert result["candidates"][0]["behavior_evidence"]["runtime_executed"] is False
+
+
+def test_discovery_fingerprint_tracks_graph_changes_without_candidate_mutation(tmp_path):
+    """M4.13: graph changes invalidate discovery, candidate artifacts do not."""
+    from nav_ai.business_discovery import discovery_index_fingerprint
+    graph_dir = tmp_path / "depgraph" / "datascrip"
+    graph_dir.mkdir(parents=True)
+    graph_path = graph_dir / "depgraph.db"
+    with sqlite3.connect(graph_path) as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("INSERT INTO edges VALUES ('Codeunit 1.X','Codeunit 2.Y','CALL',1)")
+    before = discovery_index_fingerprint("datascrip", str(tmp_path))
+    assert before["artifacts"]["dependency_graph"] is not None
+    with sqlite3.connect(graph_path) as db:
+        db.execute("INSERT INTO edges VALUES ('Codeunit 1.X','Codeunit 3.Z','CALL',1)")
+    after = discovery_index_fingerprint("datascrip", str(tmp_path))
+    assert before["fingerprint"] != after["fingerprint"]
+    assert before["artifacts"]["symbols"] == after["artifacts"]["symbols"]
+    assert after["candidate_fingerprint_modified"] is False
+    (tmp_path / "candidate_manifest.json").write_text("changed candidate metadata")
+    assert discovery_index_fingerprint("datascrip", str(tmp_path)) == after

@@ -407,3 +407,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Original ZIP source anchor and canonical narrative/link consistency test CI 48556139516 SUCCESS 43/43, job 149185762996.
 - Root plan 1.5 and 1.6 accepted at e463f40; Stage1 6/6, project 11/51 (21.6%). Source-static only; no NAV runtime execution claim.
 - Next Stage2.1 Purchase Order entry, release/approval, vendor/dimension validations. No source/analyzer/fingerprint changes.
+
+## 2026-12-10 — Stage2.1 Purchase Order started; canonical regeneration regression repaired
+- CI 48556336988 failed: generated reconstructed/sales_order.md no longer retained manually inserted narrative link after workflow regeneration. Root cause: generated report is not a stable place for manually maintained content.
+- Fixed regression to verify standalone source-cited narrative and stable evidence-register link (commits 6fb9b11, cfe8556, 447a215); CI 48556537305 SUCCESS 44/44, job 149187188405.
+- Stage2.1 source inventory identifies Page50 release Codeunit415 at 190/195, reopen 241/243, custom approval and Codeunit439 approval paths, vendor/RC/dimension fields. Evidence 7bd5268. Stage2.1 not yet accepted.

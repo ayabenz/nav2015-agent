@@ -93,3 +93,27 @@ def test_source_scanner_indexes_precise_mutations_without_losing_write():
     assert {"INSERT", "MODIFY", "DELETE", "WRITE"} <= ops
     assert "RENAME" not in ops
     assert "DELETEALL" not in ops
+
+
+def test_validate_is_explicit_behavior_not_implicit_write():
+    from nav_ai.analysis.depgraph import Index, scan
+    block = '''OBJECT Codeunit 9183 "Validate Fixture"
+{
+  CODE
+  {
+    VAR
+      SalesHeader@1 : Record 36;
+    PROCEDURE X2()
+    BEGIN
+      SalesHeader.VALIDATE("Document Type");
+    END;
+  }
+}
+'''
+    objects = {("Codeunit", 9183): block,
+               ("Table", 36): "OBJECT Table 36 Sales Header\n{\n}\n"}
+    _, usage = scan(("Codeunit", 9183), block, Index(objects))
+    ops = {op for (_, table, op), count in usage.items()
+           if table == "Table 36" and count}
+    assert "VALIDATE" in ops
+    assert "WRITE" not in ops

@@ -215,8 +215,25 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
                 "discovery_index": index_identity}
     known = {item["identity"] for item in matches.get("candidates", [])}
     merged = list(matches.get("candidates", []))
-    merged.extend(item for item in behavior if item["identity"] not in known)
-    merged.sort(key=lambda item: (-item["score"], item["identity"]))
+    # Preserve the resolver's name ranking, but attach independently indexed
+    # behavior evidence when both retrieval paths identify the same symbol.
+    for item in behavior:
+        if item["identity"] in known:
+            existing = next(row for row in merged if row["identity"] == item["identity"])
+            existing.setdefault("behavior_evidence", item["behavior_evidence"])
+        else:
+            merged.append(item)
+    # Explicit C/AL operation evidence is stronger than a generic graph edge
+    # for action-only requests, even when procedure names are opaque.
+    action_only = bool(set(normalize(query).split()) & {
+        "insert", "modify", "delete", "rename", "validate", "validation", "read", "write"
+    })
+    def rank(item: dict) -> tuple:
+        evidence = item.get("behavior_evidence", {})
+        specificity = evidence.get("operation_specificity")
+        return (-int(action_only and specificity == "explicit"),
+                -item["score"], item["identity"])
+    merged.sort(key=rank)
     matches = {"status": "found", "candidates": merged,
                "ambiguous": len(merged) > 1 and merged[0]["score"] == merged[1]["score"]}
     path = Path(data_dir) / "depgraph" / company / "depgraph.db"

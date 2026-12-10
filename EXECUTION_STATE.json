@@ -135,10 +135,10 @@
     {
       "id": 3,
       "name": "Inventory and Warehouse",
-      "status": "in_progress",
-      "checked": 4,
+      "status": "completed",
+      "checked": 5,
       "total": 5,
-      "commit_sha": null,
+      "commit_sha": "9f71c77578d55e347189101d94e61ce1214c1202",
       "workflow_run_ids": [
         48560831253,
         48561272323,
@@ -153,7 +153,8 @@
         48563466876,
         48565620669,
         48567946218,
-        48568973917
+        48568973917,
+        48569755041
       ],
       "evidence": [
         "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending.",
@@ -164,7 +165,8 @@
         "Stage3.3 accepted 69/69 CI 48563218453; CU22 ItemLedgEntry.INSERT 1982, ValueEntry.INSERT 906, Ownership.INSERT 4911 with source/qty gates, Report790 physical count, CU21 physical delta checks; evidence f557855 plan 7efc0fe.",
         "Stage3.4 inventory CI 48563466876 70/70: Table337 reservation, Table336 tracking guards, CU99000845 transfer reservations, CU6500 tracking, Table50035 owner ledger; evidence 6738b6d; acceptance pending.",
         "Added original ZIP reservation mutation and CU50051 context extraction test at dfac5aa1b004bd1338351b1191a873d013e87116; CI not yet observed.",
-        "Stage3.4 accepted CI 48568973917 72/72, evidence 27d685e; reservation writes/deletion, application and ownership source guards."
+        "Stage3.4 accepted CI 48568973917 72/72, evidence 27d685e; reservation writes/deletion, application and ownership source guards.",
+        "Stage3.5 accepted 73/73 CI 48569755041; actual WMS calls types 1–6 and explicit commit inventory; static only."
       ]
     },
     {
@@ -241,7 +243,7 @@
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Stage3.5: inspect WMS_CALLER actual calls in CI 48568973917; verify caller posting and transaction boundaries.",
+  "next_action": "Stage4: Sales Return and Credit Memo, follow root EXECUTION_PLAN.md.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

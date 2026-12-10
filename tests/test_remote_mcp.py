@@ -36,7 +36,7 @@ TOOLS = [
     ("trace_process", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
     ("search_object_source", {"company": "datascrip", "query": "Codeunit 12", "limit": 1}),
     ("get_trace_status", {"company": "datascrip", "target": "Codeunit 12"}),
-    ("trace_process_recursive", {"company": "datascrip", "target": "Gen. Jnl.-Post Line", "max_depth": 1, "max_nodes": 15}),
+    ("trace_process_recursive", {"company": "datascrip", "target": "Gen. Jnl.-Post Line", "max_depth": 1, "max_nodes": 100}),
     ("list_specialized_agents", {}),
     ("run_code_intelligence", {"company": "datascrip", "intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
     ("investigate_nav_issue", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12.ABSMax"}),

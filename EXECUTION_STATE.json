@@ -1545,18 +1545,31 @@
   },
   "stage4_audit": {
     "status": "in_progress",
-    "implementation_sha": "bc74fdb9be8a7a269b06208af15add65fe5d0683",
+    "implementation_sha": "b0b4e1c16c62d6a9c995bd76e759bd1698bffb5f",
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
-    "workflow_run_id": 48446541880,
-    "focused_result": "SUCCESS focused analysis tests including per-object incremental symbol-index reuse/change/deletion; full suite skipped",
-    "next_action": "Real Datascrip source-index generation/integration and remaining M4.1–M4.13 verification; do not mark Stage 4 complete.",
+    "workflow_run_id": 48448804581,
+    "focused_result": "SUCCESS focused analysis regression including XMLport/MenuSuite canonical incremental no-op",
+    "next_action": "Integrate real-source search index artifact into MCP runtime, verify source+depgraph discovery queries and remaining M4.1-M4.13; no candidate tracing.",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
     "verified": 0,
     "full_run_id": 48441129805,
     "full_status": "success (pre-M4.13 changes)",
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
     "last_verified_run_id": 48445169618,
-    "source_index_observation": "data/search/datascrip absent from datascrip branch; data/depgraph/datascrip/depgraph.db and data/input/datascrip/datascrip.zip present"
+    "source_index_observation": "data/search/datascrip absent from datascrip branch; data/depgraph/datascrip/depgraph.db and data/input/datascrip/datascrip.zip present",
+    "focused_run_id": 48448834194,
+    "real_source_index": {
+      "workflow_run_id": 48448804581,
+      "status": "success",
+      "objects": 4696,
+      "procedures": 20293,
+      "custom_objects_by_id": 818,
+      "first_pass_changed": 4696,
+      "second_pass_changed": 0,
+      "second_pass_removed": 0,
+      "untracked_identities": 0,
+      "artifact": "datascrip-discovery-symbol-index"
+    }
   },
   "fingerprint_isolation": {
     "status": "verified",

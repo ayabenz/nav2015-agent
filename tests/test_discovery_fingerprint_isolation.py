@@ -29,7 +29,7 @@ def test_published_candidate_fingerprint_unchanged_by_discovery_indexer(monkeypa
     spec = importlib.util.spec_from_file_location("fingerprint_contract", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    paths = ["src/nav_ai/analysis/parser.py", "src/nav_ai/analysis/search.py",
+    paths = [*module.SOURCE_PATHS, "src/nav_ai/analysis/parser.py", "src/nav_ai/analysis/search.py",
              "src/nav_ai/analysis/depgraph.py", "pyproject.toml"]
     blobs = {path: ("f" * 40) for path in paths}
     blobs.update(module.DISCOVERY_COMPATIBILITY_BLOBS)

@@ -38,15 +38,29 @@ def conditional_structure(lines, start, end):
     source="\n".join(lines[begin:end])
     result=analyze_control_flow(source,line_offset=begin)
     counts={"if":0,"case":0}
+    branch_spans=[]
+    def record_branch(body, predicate, branch_kind, decision_line):
+        if not isinstance(body,dict):return
+        first,last=body.get("line_start"),body.get("line_end")
+        if isinstance(first,int) and isinstance(last,int):
+            branch_spans.append({"decision_line":decision_line,"branch":branch_kind,
+                                 "predicate":predicate[:300],"line_start":first,"line_end":last})
     def walk(value):
         if isinstance(value,dict):
             if value.get("type") in counts:counts[value["type"]]+=1
+            if value.get("type")=="if":
+                record_branch(value.get("true_branch"),value.get("condition",""),"if_true",value.get("line_start"))
+                record_branch(value.get("false_branch"),value.get("condition",""),"if_false",value.get("line_start"))
+            elif value.get("type")=="case":
+                for arm in value.get("arms",[]):
+                    record_branch(arm.get("body"),value.get("expression","")+" = "+arm.get("labels",""),"case_arm",value.get("line_start"))
+                record_branch(value.get("default"),value.get("expression",""),"case_else",value.get("line_start"))
             for item in value.values():walk(item)
         elif isinstance(value,list):
             for item in value:walk(item)
     walk(result["nodes"])
     return {"if_count":counts["if"],"case_count":counts["case"],
-            "diagnostics":result["diagnostics"],"structure":"static_ast"}
+            "diagnostics":result["diagnostics"],"branch_spans":branch_spans,"structure":"static_ast"}
 def extract(archive, object_ids, max_nodes=250, max_lines=1200):
     with zipfile.ZipFile(archive) as z:
         entries={n.lower():n for n in z.namelist()}
@@ -136,6 +150,12 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 edges.append({"from":oid,"from_procedure":scope,"line":earlier["line"],
                               "to":oid+":"+str(later["line"]),"resolution":"source_order_only"})
             control_flow=conditional_structure(obj["lines"],ranges[0][0],ranges[0][1]) if proc else None
+            if control_flow and control_flow.get("branch_spans"):
+                for statement in statements:
+                    candidates=[span for span in control_flow["branch_spans"]
+                                if span["line_start"]<=statement["line"]<=span["line_end"]]
+                    if candidates:
+                        statement["branch_context"]=min(candidates,key=lambda span:span["line_end"]-span["line_start"])
             nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"control_flow":control_flow,"source_line_count":len(obj["lines"])})
         total_procedures=sum(len(item["procedures"]) for item in parsed.values() if item)
         visited_procedures=sum(1 for item in nodes if item["procedure"] is not None)
@@ -164,6 +184,14 @@ def markdown(evidence):
         cfg=node.get("control_flow")
         if cfg and (cfg["if_count"] or cfg["case_count"] or cfg["diagnostics"]):
             out.append("- "+node["object"]+" / "+str(node["procedure"])+": IF="+str(cfg["if_count"])+", CASE="+str(cfg["case_count"])+", diagnostics="+str(cfg["diagnostics"][:3]))
+    out.append("")
+    out+=["## Branch-associated source effects (static containment, not executed paths)"]
+    for node in evidence["nodes"]:
+        if not node["procedure"]:continue
+        for statement in node["statements"]:
+            context=statement.get("branch_context")
+            if not context or not any(x in statement["semantic"] for x in ("validation","record_insert","record_update","record_delete","transaction_boundary","state_transition")):continue
+            out.append("- "+node["source"]+":"+str(statement["line"])+" ["+context["branch"]+" @"+str(context["decision_line"])+"] "+context["predicate"][:100]+" => "+statement["text"][:140])
     out.append("")
     out+=["## Procedure-local source order (not runtime execution order)"]
     for node in evidence["nodes"]:

@@ -206,12 +206,17 @@
     {
       "id": 6,
       "name": "Purchase Return",
-      "status": "in_progress",
-      "checked": 0,
+      "status": "completed",
+      "checked": 3,
       "total": 3,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "f3d4a255ef89e97a2654092c49c8ed4defaff941",
+      "workflow_run_ids": [
+        48581041937,
+        48581562736
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/purchase_return_stage6_evidence.md; 80/80 static tests; CU5814 undo source witness."
+      ]
     },
     {
       "id": 7,
@@ -245,19 +250,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 32,
+    "verified_subtasks": 35,
     "total_subtasks": 51,
-    "percent": 62.75
+    "percent": 68.63
   },
   "checkpoint": {
-    "active_stage": 6,
-    "active_subtask": "6.1–6.3 combined discovery",
-    "last_commit_sha": "b22cf8a659c905a498c36355c0ab3005540b37e9",
-    "last_workflow_run_id": 48579426587,
+    "active_stage": 7,
+    "active_subtask": "Stage7 pending",
+    "last_commit_sha": "00157f4bfc1682b5a2aba607f41f569a8b9959c4",
+    "last_workflow_run_id": 48581562736,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Read purchase return CI source witnesses, verify anchors and publish Stage6.",
+  "next_action": "Stage7 General Journal, Settlement and Costing, follow root plan.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

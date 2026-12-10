@@ -50,12 +50,16 @@
     },
     {
       "id": 3,
-      "status": "pending",
-      "checked": 0,
+      "status": "in_progress",
+      "checked": 1,
       "total": 4,
       "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "workflow_run_ids": [
+        48514516396
+      ],
+      "evidence": [
+        "Conservative query-to-artifact search_business_knowledge routes 'jelaskan alur posting order di datascrip' to verified sales_order and distinguishes WMS warehouse; focused CI 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2."
+      ]
     },
     {
       "id": 4,
@@ -129,12 +133,12 @@
     "percent": 0
   },
   "checkpoint": {
-    "active_stage": 2,
-    "active_subtask": "Prove source freshness against deployed active source and run production authenticated tools/call; start business knowledge index",
-    "last_verified_commit_sha": "883823082f9b0c39cca00419b04136ab9730b9e4",
-    "last_workflow_run_id": 48513145012
+    "active_stage": 3,
+    "active_subtask": "Expand heading/source citation indexing, alias disambiguation and digest-bound incremental search; production authenticated MCP and Claude verification",
+    "last_verified_commit_sha": "f07a0caaa3c2532b9f589bafc73de72b03dc38c2",
+    "last_workflow_run_id": 48514516396
   },
-  "next_action": "Implement source-identity compatibility check and query-to-artifact knowledge routing; verify production deployment and live tool calls.",
+  "next_action": "Index report headings/source citations with bounded ranking, verify deployed source ZIP freshness and live authenticated Railway tools/call; validate Claude answer.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

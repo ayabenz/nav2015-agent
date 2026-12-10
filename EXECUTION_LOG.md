@@ -70,3 +70,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added tests/test_bpr_reconstruction_workflow.py: incremental skip, full rebuild, checksum tampering rejection, fingerprint rejection, ZIP path traversal rejection.
 - Commits: 2374b47f5245b67b84a23dc12bf7711914739dc9, 90c427af4bbdc0367e73663fc60c5a878cb1b07e, 489aa412d3315ffbc6647e7532559d3973d145cd.
 - Validation: implementation created and test file added; workflow NOT dispatched, unit tests NOT run, generated process reports NOT yet verified. Connector lacks workflow_dispatch action. No claims of completion.
+
+## 2026-12-10 — Source-level reconstruction implementation and first CI run
+- Added scripts/workflows/bpr_source_reconstruction.py: read original C/AL object members from ZIP, collect numbered source statements for branches, data mutations, transaction boundaries and field assignments, resolve bounded local and numeric Codeunit calls; unresolved symbolic targets explicitly recorded.
+- Integrated source traversal and coverage metrics into per-process reconstructed reports; fingerprint version advanced only for BPR reconstruction (candidate analysis fingerprint unchanged).
+- Updated focused regression tests for source-level status; workflow now auto-triggers on its own implementation/test changes, not on generated reports.
+- First triggered workflow: 48479849730 (queued then in_progress), commit f3cbad3ad1131eacd8b3abbe3b2fa858c7ecf058. NAV Agent Tests also triggered as 48479849801 by existing repo configuration.
+- Runtime verification remains out of scope. Source reconstruction is bounded and does not yet prove complete branch/variable-dispatch coverage. CI outcome pending; do not mark validation complete.

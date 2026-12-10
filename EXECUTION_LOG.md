@@ -460,3 +460,10 @@
 - Added per-thread Python trace deadline for stdio/HTTP worker threads and POSIX SIGALRM for main thread, with timeout mechanism explicitly reported. This bounds Python tracing work; blocking native calls may overrun the deadline until they return.
 - Initial threaded deadline regression 48454108915 FAILED because `sys.settrace` does not trace the currently executing caller frame; corrected test to enter a nested Python function, matching real recursive trace execution.
 - Latest focused MCP regression on run 48454213642 SUCCESS; full checkpoint/evidence regression and remaining suite still in progress at checkpoint. NAV Agent Tests 48454213296 SUCCESS (focused MCP).
+
+## 2026-12-10 — Master Stage 5 complete, 6/6 VERIFIED
+- Recursive Tracing Regression GitHub Actions run 48454213642 completed SUCCESS at commit bdc6836724b41918bde0a331a1c326284d881a20. Focused MCP recursive/transport: 78 passed in 5.51s; checkpoint and cross-candidate evidence: 36 passed in 284.25s; remaining regression: 586 passed, 2 skipped in 40.21s. Total 700 passed, 2 skipped.
+- M5.1–M5.4 previously verified against source-grounded resolver, graph dispatch, bounded source SHA/line snippet and timeout tests. M5.5–M5.6 now verified via successful checkpoint reuse/integrity/extension, semantic fingerprint tests and full suite.
+- No candidate tracing workflow was triggered by Stage5 changes; existing baseline 785 candidates retained. The CI did not regenerate or independently recount the candidate inventory; Stage10 final audit will verify it again.
+- Limitations: worker-thread deadline uses Python tracing hooks; native blocking calls may exceed timeout until control returns to Python. Recursive static graph evidence does not prove runtime execution.
+- EXECUTION_PLAN.md M5.1–M5.6 all [x]; EXECUTION_STATE.json master 42/69 verified (60%). Next Stage 6 — Structured Errors & AI Guidance.

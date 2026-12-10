@@ -73,12 +73,13 @@ def search_reconstruction_sections(
         body = section["body"]
         score = sum(3 if token in heading.casefold() else 1 if token in body.casefold() else 0 for token in tokens)
         if score:
-            sections.append((score, section["line_start"], section["line_end"], heading, body))
+            sections.append((score, section["line_start"], section["line_end"], heading, body, section["object_references"]))
     sections.sort(key=lambda item: (-item[0], item[1]))
     results = [{"heading": heading, "line_start": start, "line_end": end,
                 "score": score, "excerpt": body[:max_chars],
-                "truncated": len(body) > max_chars}
-               for score, start, end, heading, body in sections[:limit]]
+                "truncated": len(body) > max_chars,
+                "object_references": references}
+               for score, start, end, heading, body, references in sections[:limit]]
     return {"status": "success", "artifact_id": artifact_id,
             "artifact_sha256": indexed["artifact_sha256"],
             "source_sha": indexed["source_sha"], "cache_hit": indexed["cache_hit"],

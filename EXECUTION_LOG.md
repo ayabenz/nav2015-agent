@@ -444,3 +444,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48559286680 SUCCESS 53/53 source-anchor assertions, CI 48559410669 SUCCESS 54/54, job 149197361811.
 - CU91/92 direct Receive/Invoice combinations; CU5760 custom WMS Receive+Invoice; CU90 posted receipt/invoice and receipt matching; CU12 vendor/G-L and CU22 item/value ledger; CU90/CU5760 explicit COMMIT and error gates. Evidence 4e8ae8f; plan 2b324df.
 - Stage2 3/5; project 14/51 (27.5%). Next Stage2.4 vendor payments/application/settlement/reversals. No source/analyzer/fingerprint changes.
+
+## 2026-12-10 — Stage2.4 vendor payment, application and reversal
+- CI 48559668047 SUCCESS 55/55, job 149198281098.
+- Page256 Payment Journal and CU225 journal application, CU13 batch→CU12 PostVend; CU227 posted application/unapply; CU367 void and CU17 reversal source-static evidence f12a7e2.
+- Detailed Vendor Ledger Entry Table380 persistence, bank ledger and partial/full application remain active. Stage2 3/5, project 14/51 (27.5%). No source/analyzer/fingerprint changes.

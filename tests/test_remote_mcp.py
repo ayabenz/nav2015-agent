@@ -23,6 +23,7 @@ TOOLS = [
     ("get_datascrip_context", {}),
     ("search_symbols", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
     ("discover_business_process", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
+    ("analyze_business_process", {"company": "datascrip", "query": "Sales-Post", "max_depth": 1, "max_nodes": 100, "limit": 2}),
     ("get_object_details", {"company": "datascrip", "target": "Gen. Jnl.-Post Line"}),
     ("get_procedure_details", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
     ("get_object_source", {"company": "datascrip", "target": "Codeunit 12", "start_line": 1, "end_line": 35, "max_chars": 1000}),
@@ -47,6 +48,13 @@ TOOLS = [
 TOOL_SCOPE = os.environ.get("MCP_TOOL_SCOPE", "all").strip().lower()
 if TOOL_SCOPE == "critical":
     SELECTED_TOOLS = [item for item in TOOLS if item[0] in {"get_datascrip_context", "search_symbols", "trace_process_recursive"}]
+elif TOOL_SCOPE == "stage7":
+    SELECTED_TOOLS = [
+        ("analyze_business_process", {"company": "datascrip", "query": "Sales-Post",
+                                      "max_depth": 1, "max_nodes": 100, "limit": 2}),
+        ("analyze_business_process", {"company": "datascrip", "query": "Whse.-Post Shipment",
+                                      "max_depth": 1, "max_nodes": 100, "limit": 2}),
+    ]
 elif TOOL_SCOPE == "stage9":
     SELECTED_TOOLS = [
         ("discover_business_process", {"company": "datascrip", "query": "Sales-Post"}),
@@ -64,7 +72,7 @@ elif TOOL_SCOPE == "stage9":
 elif TOOL_SCOPE == "all":
     SELECTED_TOOLS = TOOLS
 else:
-    raise ValueError("MCP_TOOL_SCOPE must be critical, stage9 or all")
+    raise ValueError("MCP_TOOL_SCOPE must be critical, stage7, stage9 or all")
 
 lines: list[str] = []
 passed = 0
@@ -288,6 +296,25 @@ def main() -> int:
                 or not evidence.get("counts", {}).get("procedures")
             ):
                 error_reason = "Object audit is missing source provenance or procedure inventory"
+
+        if not error_reason and name == "analyze_business_process":
+            envelope = parsed["result"].get("structuredContent", {})
+            evidence = envelope.get("result", {}) if isinstance(envelope, dict) else {}
+            processes = evidence.get("processes", []) if isinstance(evidence, dict) else []
+            if envelope.get("status") != "success" or evidence.get("status") != "found":
+                error_reason = "Business process analysis did not resolve a real Datascrip process"
+            elif evidence.get("runtime_executed") is not False or evidence.get("evidence_policy") != "indexed_source_only":
+                error_reason = "Business process analysis incorrectly asserts runtime evidence"
+            elif not processes or not all(
+                isinstance(p.get("source_evidence"), dict)
+                and p["source_evidence"].get("file")
+                and isinstance(p["source_evidence"].get("line"), int)
+                and p["source_evidence"]["line"] > 0
+                and isinstance(p.get("steps"), list)
+                and p.get("visited_count", 0) <= arguments.get("max_nodes", 100)
+                for p in processes
+            ):
+                error_reason = "Business process analysis lacks source provenance or bounded traversal"
 
         if not error_reason and name == "discover_business_process":
             envelope = parsed["result"].get("structuredContent", {})

@@ -266,13 +266,13 @@
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.3 inventory period close and 8.4 remaining custom inventory triage",
-    "last_commit_sha": "6cef840bfdada89b414ee7a6c89dbd7c640d5bd4",
+    "active_subtask": "8.3 and 8.4 inventory close and full custom triage CI",
+    "last_commit_sha": "783aee3f9c8b7fba7f1085eaa9a288db8030a024",
     "last_workflow_run_id": 48603547414,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Trace inventory period close and classify remaining custom inventory with source references; verify before closing Stage8.",
+  "next_action": "Read CLOSE_SOURCE and CUSTOM_TRIAGE results; validate closing and publish complete inventory classification.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

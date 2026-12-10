@@ -128,16 +128,15 @@
   },
   "checkpoint": {
     "active_stage": 0,
-    "active_subtask": "0.3 C/AL source-line and report SHA256 verification; 0.5 focused tests",
-    "last_commit_sha": "53ca5f41410e983970a5acf43bad4287cce41bc8",
+    "active_subtask": "0.5 run focused workflow tests; workflow implemented but not dispatched",
+    "last_commit_sha": "489aa412d3315ffbc6647e7532559d3973d145cd",
     "last_workflow_run_id": null
   },
   "existing_reports": [],
-  "next_action": "Verify candidate report SHA256 and C/AL source lines via a runner with archive access; run focused automated tests. Do not rerun candidate tracing.",
+  "next_action": "Dispatch .github/workflows/datascrip-business-process-reconstruction.yml with mode=selected,process=sales_order; verify focused tests and generated partial report, then full incremental run. Dispatch action not exposed by connected GitHub tools.",
   "blockers": [
-    "Archive binary cannot be decompressed through current GitHub text connector; current archive Git identity verified",
-    "Candidate report SHA256 has not been independently rehashed",
-    "batch_state complete=false reflects an unstarted parallel batch state while candidate manifest is complete; lifecycle reconciliation still pending"
+    "GitHub connector does not expose workflow_dispatch action; new workflow has not run",
+    "Generated reports are partial evidence inventories, not complete source-line verified business process narratives"
   ],
   "invariants": {
     "mcp_tracking_isolated": true,

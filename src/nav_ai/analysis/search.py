@@ -8,7 +8,7 @@ nav-search find --id 50076                         # object id, field id or vari
 Kinds: object, field, procedure, variable, trigger. Lines are absolute line numbers in the source file.
 """
 from __future__ import annotations
-import argparse, sqlite3, sys, zipfile
+import argparse, hashlib, inspect, sqlite3, sys, zipfile
 from pathlib import Path
 from . import semantic_diff as n
 from .parser import parse_nav_text
@@ -89,8 +89,8 @@ def update_index_incremental(inputs, db_path):
     fingerprint is read or modified. Input order follows build_index semantics.
     Returns (changed_objects, removed_objects, skipped_errors).
     """
-    import hashlib
     db_path = Path(db_path)
+    indexer_digest = hashlib.sha256((INCREMENTAL_INDEX_VERSION + inspect.getsource(parse_nav_text) + inspect.getsource(symbols_of)).encode("utf-8")).hexdigest()
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)
     try:
@@ -113,7 +113,7 @@ def update_index_incremental(inputs, db_path):
                     skipped.append(f"Unrecognized object header: {name}")
                     continue
                 key = (header.group(1), int(header.group(2)))
-                digest = hashlib.sha256((INCREMENTAL_INDEX_VERSION + "\\0" + str(parse_nav_text.__code__.co_code) + "\\0" + name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")).hexdigest()
+                digest = hashlib.sha256((indexer_digest + "\\0" + name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")).hexdigest()
                 incoming[key] = (digest, name, first_line, block)
         previous = {
             (typ, oid): digest for typ, oid, digest in db.execute(

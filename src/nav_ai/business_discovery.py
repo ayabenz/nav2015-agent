@@ -4,6 +4,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from .object_resolver import normalize
+
 from .object_resolver import discover
 
 
@@ -50,6 +52,21 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
                 record["table_usage"] = [{"table": n, "operation": usage, "count": count}
                                          for n, usage, count in rows]
                 record["entrypoint"] = record["entrypoint"] and not record["callers"]
+            # Confidence reflects evidence quality, not execution probability.
+            # A missing graph cannot justify high-confidence flow claims.
+            score = int(item["score"])
+            has_graph_evidence = bool(record["callers"] or record["callees"] or record["table_usage"])
+            record["confidence"] = (
+                "high" if score >= 90 and has_graph_evidence
+                else "medium" if score >= 75 or has_graph_evidence
+                else "low"
+            )
+            record["confidence_basis"] = {
+                "name_score": score,
+                "source_indexed": True,
+                "graph_evidence": has_graph_evidence,
+                "runtime_executed": False,
+            }
             candidates.append(record)
     finally:
         if graph:

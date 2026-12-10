@@ -161,109 +161,109 @@ Do not change analyzer fingerprints, candidate registry, or run candidate tracin
 Source: user-provided `EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt` v1.0 (2026-12-10). This is an **additive acceptance overlay**, not a renumbering or invalidation of previously verified workstreams. Original Stage 7 Intelligent Business Process Analysis Engine remains active (4/8 verified). All 69 master tasks are initially `needs_evidence_review` or `gap_pending` until independently mapped to code, tests and production evidence. Do not interpret prior stage numbers as matching this document.
 
 ### Master stage 1 — Contract, source and baseline audit (5/5 VERIFIED)
-- M1.1 Inventory every MCP target/object/procedure/business query tool, schemas and entry points.
-- M1.2 Verify source ZIP layout, search/symbol index, dependency graph, inventory and production readiness.
-- M1.3 Audit canonical validation, ToolContractError and MCP JSON-RPC propagation.
-- M1.4 Document compatibility, envelopes, error codes, auth and deployment contracts.
-- M1.5 Reproduce Sales-Post failures and capture 785-candidate fingerprints/checkpoint baseline.
+- [x] M1.1 Inventory every MCP target/object/procedure/business query tool, schemas and entry points.
+- [x] M1.2 Verify source ZIP layout, search/symbol index, dependency graph, inventory and production readiness.
+- [x] M1.3 Audit canonical validation, ToolContractError and MCP JSON-RPC propagation.
+- [x] M1.4 Document compatibility, envelopes, error codes, auth and deployment contracts.
+- [x] M1.5 Reproduce Sales-Post failures and capture 785-candidate fingerprints/checkpoint baseline.
 Acceptance: documented call graph and reproducible focused tests, without data/fingerprint mutation.
 Evidence: docs/datascrip-mcp-stage1-contract.md; tests/test_agent_contract.py, tests/test_mcp_server.py, tests/test_mcp_http.py; NAV Agent Tests 48425512360 SUCCESS (626 passed, 2 skipped, 334.13s); candidate manifest/summary 785/785, fingerprint identity preserved. All M1.1–M1.5 VERIFIED.
 
 ### Master stage 2 — Universal Object Resolver (6/6 VERIFIED)
-- M2.1 Resolve existing canonical object IDs.
-- M2.2 Resolve exact standard/custom names using source index.
-- M2.3 Distinguish object and object.procedure targets.
-- M2.4 Normalize case, whitespace, punctuation, dash and dot, retaining display identity.
-- M2.5 Return ranked source-backed candidates and explicit ambiguity.
-- M2.6 Test real Datascrip canonical, custom, absent and name fixtures.
+- [x] M2.1 Resolve existing canonical object IDs.
+- [x] M2.2 Resolve exact standard/custom names using source index.
+- [x] M2.3 Distinguish object and object.procedure targets.
+- [x] M2.4 Normalize case, whitespace, punctuation, dash and dot, retaining display identity.
+- [x] M2.5 Return ranked source-backed candidates and explicit ambiguity.
+- [x] M2.6 Test real Datascrip canonical, custom, absent and name fixtures.
 Acceptance: shared deterministic source-backed resolver, no per-request ZIP scan.
 Evidence: src/nav_ai/object_resolver.py; tests/test_object_resolver.py and tests/test_object_resolver_datascrip.py; focused CI 48428315441 SUCCESS (37 passed); NAV Agent Tests 48428315415 SUCCESS (630 passed, 2 skipped). Qualified procedure lookup and duplicate-symbol ambiguity safeguards verified. M2.1–M2.6 VERIFIED.
 
 ### Master stage 2A — NAV Terminology & Alias Resolution (7/7 VERIFIED)
-- M2A.1 Normalize punctuation, separators and token boundaries.
-- M2A.2 Expand curated NAV abbreviations (Gen., Jnl., Whse., Purch., etc.).
-- M2A.3 Track provenance, scope, version and validation for custom/source-derived/curated aliases.
-- M2A.4 Bounded fuzzy matching with deterministic tie-breakers and typo safeguards.
-- M2A.5 Rank posting/journal/UI intent using object, procedure and graph evidence.
-- M2A.6 Disambiguate one-to-many General Journal aliases without silent mapping.
-- M2A.7 Regress Sales Post, General Journal, Whse. Shipment and custom aliases.
+- [x] M2A.1 Normalize punctuation, separators and token boundaries.
+- [x] M2A.2 Expand curated NAV abbreviations (Gen., Jnl., Whse., Purch., etc.).
+- [x] M2A.3 Track provenance, scope, version and validation for custom/source-derived/curated aliases.
+- [x] M2A.4 Bounded fuzzy matching with deterministic tie-breakers and typo safeguards.
+- [x] M2A.5 Rank posting/journal/UI intent using object, procedure and graph evidence.
+- [x] M2A.6 Disambiguate one-to-many General Journal aliases without silent mapping.
+- [x] M2A.7 Regress Sales Post, General Journal, Whse. Shipment and custom aliases.
 Acceptance: source-backed normalized results or explicit ambiguity.
 Evidence: src/nav_ai/object_resolver.py normalization, source-backed alias provenance, bounded fuzzy/intent and read-only graph evidence; tests/test_object_resolver.py; focused CI 48433154637 SUCCESS (44 passed); full NAV Agent Tests 48433154551 SUCCESS (637 passed, 2 skipped). M2A.1–M2A.7 VERIFIED. Graph evidence is static-only, never runtime execution; candidate inventory/fingerprints unchanged.
 
 ### Master stage 3 — Resolver Integration Across MCP Tools (5/5 VERIFIED)
-- M3.1 Integrate get_object_source, get_procedure_source, audit_object.
-- M3.2 Integrate find_callers, find_callees, analyze_impact.
-- M3.3 Integrate trace_process, trace_process_recursive.
-- M3.4 Integrate object/procedure details, conditions, table usage and all remaining target tools.
-- M3.5 Normalize resolution metadata, ambiguity/errors and canonical compatibility.
+- [x] M3.1 Integrate get_object_source, get_procedure_source, audit_object.
+- [x] M3.2 Integrate find_callers, find_callees, analyze_impact.
+- [x] M3.3 Integrate trace_process, trace_process_recursive.
+- [x] M3.4 Integrate object/procedure details, conditions, table usage and all remaining target tools.
+- [x] M3.5 Normalize resolution metadata, ambiguity/errors and canonical compatibility.
 Acceptance: identical inputs resolve consistently, no generic UnexpectedToolError for ordinary unresolved names.
 Evidence: docs/datascrip-mcp-stage3-resolver-integration.md; src/nav_ai/agent_contract.py and src/nav_ai/agent_tools.py; tests/test_agent_contract.py, tests/test_agent_tools.py, tests/test_mcp_server.py and tests/test_mcp_http.py; NAV Agent Tests 48435101602 SUCCESS (667 passed, 2 skipped). M3.1–M3.5 VERIFIED. Earlier focused 48434941396 failed on subsequently corrected test-only expectations; all tests green in full suite. No downstream NAV analysis workflow dispatched.
 
-### Master stage 4 — Intelligent Business Process Discovery (13)
-- M4.1 Discover WMS, posting, warehouse, sales and inventory requests.
-- M4.2 Fuse symbol index, candidate inventory, source references and dependency graph.
-- M4.3 Identify Page/Report/Codeunit/XMLport/trigger/procedure entry points with evidence.
-- M4.4 Rank by relevance, domain, evidence strength and intended action.
-- M4.5 Return canonical identity, source location, evidence and explanation.
-- M4.6 Expose discover_business_process through MCP.
-- M4.7 Discover unknown custom objects throughout actual Datascrip source.
-- M4.8 Index C/AL procedure/trigger behavior (posting, validation, INSERT/MODIFY, document flow, event calls).
-- M4.9 Discover cross-object semantic relationships from actual call/dependency edges.
-- M4.10 Expand business synonyms and Datascrip-specific terminology.
-- M4.11 Provide traceable evidence strength and explicit confidence/uncertainty.
-- M4.12 Behavior-first retrieval and graph expansion for opaque custom names.
-- M4.13 Incremental discovery-index updates, isolated fingerprints and correct source/indexer invalidation.
+**Checklist policy:** [x] = acceptance verified with recorded evidence; [ ] = pending or not yet independently verified. Implemented code alone does not qualify as complete. Master progress is calculated from verified tasks in `EXECUTION_STATE.json`, not historical workstream status.\n\n### Master stage 4 — Intelligent Business Process Discovery (13)
+- [ ] M4.1 Discover WMS, posting, warehouse, sales and inventory requests.
+- [ ] M4.2 Fuse symbol index, candidate inventory, source references and dependency graph.
+- [ ] M4.3 Identify Page/Report/Codeunit/XMLport/trigger/procedure entry points with evidence.
+- [ ] M4.4 Rank by relevance, domain, evidence strength and intended action.
+- [ ] M4.5 Return canonical identity, source location, evidence and explanation.
+- [ ] M4.6 Expose discover_business_process through MCP.
+- [ ] M4.7 Discover unknown custom objects throughout actual Datascrip source.
+- [ ] M4.8 Index C/AL procedure/trigger behavior (posting, validation, INSERT/MODIFY, document flow, event calls).
+- [ ] M4.9 Discover cross-object semantic relationships from actual call/dependency edges.
+- [ ] M4.10 Expand business synonyms and Datascrip-specific terminology.
+- [ ] M4.11 Provide traceable evidence strength and explicit confidence/uncertainty.
+- [ ] M4.12 Behavior-first retrieval and graph expansion for opaque custom names.
+- [ ] M4.13 Incremental discovery-index updates, isolated fingerprints and correct source/indexer invalidation.
 Acceptance: source-grounded business entrypoints without user IDs or unrelated candidate retracing.
 
 ### Master stage 5 — Intelligent Recursive Tracing (6)
-- M5.1 Resolve canonical entry point and optional procedure before tracing.
-- M5.2 Trace source-backed procedure and cross-object edges.
-- M5.3 Attach object/file, line range, source SHA and relevant snippets.
-- M5.4 Enforce max_depth/max_nodes/max_chars, cycles and timeouts.
-- M5.5 Verify valid checkpoint reuse, zero-work repetition and incremental depth/node extension.
-- M5.6 Verify candidate inventory, fingerprints and checkpoint compatibility.
+- [ ] M5.1 Resolve canonical entry point and optional procedure before tracing.
+- [ ] M5.2 Trace source-backed procedure and cross-object edges.
+- [ ] M5.3 Attach object/file, line range, source SHA and relevant snippets.
+- [ ] M5.4 Enforce max_depth/max_nodes/max_chars, cycles and timeouts.
+- [ ] M5.5 Verify valid checkpoint reuse, zero-work repetition and incremental depth/node extension.
+- [ ] M5.6 Verify candidate inventory, fingerprints and checkpoint compatibility.
 Acceptance: deterministic bounded traces without unnecessary candidate rerun.
 
 ### Master stage 6 — Structured Errors & AI Guidance (5)
-- M6.1 Typed INVALID_TARGET/NOT_FOUND/AMBIGUOUS_TARGET/INDEX_UNAVAILABLE errors with remediation.
-- M6.2 Nearest source-backed candidates on missing targets where safe.
-- M6.3 Ranked candidates and clarification requirements for ambiguous inputs.
-- M6.4 MCP schemas/descriptions guiding alias/name/business discovery before tracing.
-- M6.5 get_datascrip_context dataset readiness, real examples and limitations.
+- [ ] M6.1 Typed INVALID_TARGET/NOT_FOUND/AMBIGUOUS_TARGET/INDEX_UNAVAILABLE errors with remediation.
+- [ ] M6.2 Nearest source-backed candidates on missing targets where safe.
+- [ ] M6.3 Ranked candidates and clarification requirements for ambiguous inputs.
+- [ ] M6.4 MCP schemas/descriptions guiding alias/name/business discovery before tracing.
+- [ ] M6.5 get_datascrip_context dataset readiness, real examples and limitations.
 Acceptance: actionable structured outcomes rather than opaque errors.
 
 ### Master stage 7 — Automated Regression & Integration (6)
-- M7.1 Unit-test normalization, aliases, ranking and ambiguity.
-- M7.2 Integration-test every affected target-taking MCP tool.
-- M7.3 Cover canonical, names, procedures, custom, typos, aliases, ambiguous and absent inputs.
-- M7.4 Verify recursive evidence, budgets, incremental extension and checkpoint reuse.
-- M7.5 Verify stdio/HTTP JSON-RPC, auth failures and backward compatibility.
-- M7.6 Focused then integration CI with passing run IDs and runtime evidence.
+- [ ] M7.1 Unit-test normalization, aliases, ranking and ambiguity.
+- [ ] M7.2 Integration-test every affected target-taking MCP tool.
+- [ ] M7.3 Cover canonical, names, procedures, custom, typos, aliases, ambiguous and absent inputs.
+- [ ] M7.4 Verify recursive evidence, budgets, incremental extension and checkpoint reuse.
+- [ ] M7.5 Verify stdio/HTTP JSON-RPC, auth failures and backward compatibility.
+- [ ] M7.6 Focused then integration CI with passing run IDs and runtime evidence.
 Acceptance: green affected suites, baseline/fingerprint invariants preserved.
 
 ### Master stage 8 — Railway Production Deployment (5)
-- M8.1 Build image with committed source, graph and valid indexes.
-- M8.2 Deploy approved changes to Railway nav2015-agent.
-- M8.3 Verify startup, authenticated initialize, tools/list and discovery registration.
-- M8.4 Authenticated name/alias resolution and trace smoke calls.
-- M8.5 Review runtime logs, failures, latency and resources; fix regressions.
+- [ ] M8.1 Build image with committed source, graph and valid indexes.
+- [ ] M8.2 Deploy approved changes to Railway nav2015-agent.
+- [ ] M8.3 Verify startup, authenticated initialize, tools/list and discovery registration.
+- [ ] M8.4 Authenticated name/alias resolution and trace smoke calls.
+- [ ] M8.5 Review runtime logs, failures, latency and resources; fix regressions.
 Acceptance: matching deployed SHA, live authenticated smoke and protected secrets.
 
 ### Master stage 9 — Real Business Scenario Validation (6)
-- M9.1 Resolve Sales-Post by name, not manually supplied Codeunit 80.
-- M9.2 Verify canonical identity against actual Datascrip source/index.
-- M9.3 Read object source with provenance.
-- M9.4 Retrieve callees and cross-object dependencies without name-format errors.
-- M9.5 Bounded recursive trace with evidence and checkpoint reuse.
-- M9.6 Answer 'Jelaskan alur posting order gudang WMS' via discovered real standard/custom entrypoints, citations and uncertainty.
+- [ ] M9.1 Resolve Sales-Post by name, not manually supplied Codeunit 80.
+- [ ] M9.2 Verify canonical identity against actual Datascrip source/index.
+- [ ] M9.3 Read object source with provenance.
+- [ ] M9.4 Retrieve callees and cross-object dependencies without name-format errors.
+- [ ] M9.5 Bounded recursive trace with evidence and checkpoint reuse.
+- [ ] M9.6 Answer 'Jelaskan alur posting order gudang WMS' via discovered real standard/custom entrypoints, citations and uncertainty.
 Acceptance: end-to-end real MCP client scenario without user-provided object IDs.
 
 ### Master stage 10 — Final Audit & Closeout (5)
-- M10.1 Verify all acceptance criteria and critical blockers.
-- M10.2 Confirm 785-candidate baseline or document justified invalidation.
-- M10.3 Finalize alias provenance, MCP examples and troubleshooting.
-- M10.4 Finalize plan/state/log with evidence, SHA, workflow IDs.
-- M10.5 Final authenticated production smoke and verified completion report.
+- [ ] M10.1 Verify all acceptance criteria and critical blockers.
+- [ ] M10.2 Confirm 785-candidate baseline or document justified invalidation.
+- [ ] M10.3 Finalize alias provenance, MCP examples and troubleshooting.
+- [ ] M10.4 Finalize plan/state/log with evidence, SHA, workflow IDs.
+- [ ] M10.5 Final authenticated production smoke and verified completion report.
 Acceptance: reproducible CI, production, data integrity and end-to-end business correctness.
 
 ### Integration into active Stage 7 and follow-on execution

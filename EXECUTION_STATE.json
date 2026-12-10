@@ -817,13 +817,13 @@
       "Preserve all fingerprints and 785 candidates",
       "Read-only index queries; no candidate retracing"
     ],
-    "next_action": "Stage 7.5 implementation committed (c8fa91f9) but CI and transport verification not yet available; run focused contract/stdio/HTTP tests, then real Datascrip evidence, regression and authenticated production smoke. Do not mark verified without results.",
+    "next_action": "MCP contract, stdio registration and HTTP JSON-RPC test added; no GitHub Actions push run found. Execute focused pytest for tests/test_agent_contract.py, tests/test_mcp_server.py, tests/test_mcp_http.py; verify real Datascrip and production smoke before marking 7.5-7.8 verified. Latest observed Railway SUCCESS deployment was at afc4ba98 (pre ad9a1f32).",
     "last_checkpoint": {
       "commit_sha": "d5ea486fe6f1a59d6e66006aafea0681159d9e00",
       "workflow_run_id": 48423888941,
       "verified": true
     },
-    "last_implementation_commit": "c8fa91f9c729e76b44deffbe1d12461ba432b70b"
+    "last_implementation_commit": "ad9a1f3234ff539004173bcdc2ac18b8ceef3023"
   },
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",

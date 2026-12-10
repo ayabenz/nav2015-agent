@@ -650,6 +650,45 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                         self.assertLessEqual(number, len(lines))
                         self.assertIn(expected, lines[number - 1])
 
+
+    def test_sales_order_ledger_insert_receiver_inventory(self):
+        """Inventory typed ledger writes from original ZIP; report candidates, not reachability."""
+        import re
+        root = Path(__file__).resolve().parents[1]
+        targets = {
+            "codeunit/Codeunit22.txt": {"32", "5802"},
+            "codeunit/Codeunit12.txt": {"17", "21"},
+        }
+        declaration = re.compile(
+            r'^\\s*(?:"([^"]+)"|([A-Za-z_][\\w]*))@\\d+\\s*:\\s*Record\\s+(\\d+)\\s*;',
+            re.IGNORECASE,
+        )
+        insert = re.compile(
+            r'(?:"([^"]+)"|([A-Za-z_][\\w]*))\\s*\\.\\s*INSERT\\s*(?:\\(|;)',
+            re.IGNORECASE,
+        )
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for path, expected_tables in targets.items():
+                lines = archive.read(path).decode("utf-8-sig", errors="replace").splitlines()
+                declarations = {}
+                for line in lines:
+                    m = declaration.match(line)
+                    if m:
+                        declarations.setdefault((m.group(1) or m.group(2)).lower(), set()).add(m.group(3))
+                typed_witnesses = {}
+                for number, line in enumerate(lines, 1):
+                    for match in insert.finditer(line):
+                        receiver = (match.group(1) or match.group(2)).lower()
+                        for table in declarations.get(receiver, set()):
+                            typed_witnesses.setdefault(table, []).append((number, receiver))
+                for table in expected_tables:
+                    with self.subTest(source=path, table=table):
+                        self.assertTrue(
+                            typed_witnesses.get(table),
+                            f"Missing typed INSERT candidate for Table {table} in {path}",
+                        )
+                        print(f"STATIC_LEDGER_INSERT {path} Table {table}: {typed_witnesses[table][:6]}")
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

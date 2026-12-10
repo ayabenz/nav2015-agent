@@ -468,3 +468,7 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48561272323 SUCCESS 61/61 source context; CI 48561408094 SUCCESS 62/62 source assertions, job 149204449171.
 - Table14 location settings, Table7354 Bin Zone/Bin Type, Table5766 access, CU5760/5763 warehouse source posting, CU7307 pick and put-away registration, CU7313 activity creation verified source-static. Corrected Cross-Docking vs Directed Put-away and Pick predicate in evidence 5081cfa. Plan d3b7b8a.
 - Stage3 1/5, project 17/51 (33.3%). Next Stage3.2 Transfer Orders. Source/analyzer/fingerprint unchanged.
+
+## 2026-12-10 — Stage3.2 Transfer Orders initial inventory
+- CI 48561660334 SUCCESS 63/63, job 149205341313. Page5740 Transfer Order warehouse creation actions, Table5740 location/loan/ownership, CU5704 shipment and CU5705 receipt, WMS CU5760/5763 declarations, early COMMIT. Evidence 071c46a.
+- Stage3.2 remains active pending persistent posted writes, CU22 in-transit ledger and actual WMS transfer CASE assertions. Stage3 1/5; project 17/51 (33.3%).

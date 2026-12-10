@@ -1645,5 +1645,17 @@
     "total": 6,
     "remaining": [],
     "note": "Python worker-thread timeout is cooperative at Python trace events; native blocking calls may overrun until returning."
+  },
+  "stage6_audit": {
+    "status": "in_progress",
+    "implementation_sha": "fe60277b6cd686c586205964b3d5a236af8a105a",
+    "changes": [
+      "typed NOT_FOUND and INDEX_UNAVAILABLE errors",
+      "ambiguous target remediation with legacy code preserved",
+      "Datascrip readiness and business discovery guidance",
+      "three new focused regression cases"
+    ],
+    "verification": "pending CI",
+    "next_action": "Run focused tests, implement source-backed typo suggestions and invalid-target classification, validate MCP guidance, then check M6.1–M6.5"
   }
 }

@@ -1174,6 +1174,28 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
                 print("PURCHASE_POSTED_WHSE_BRANCH", member, start, repr([(n, lines[n-1].strip()) for n in range(start, min(stop,len(lines))+1)]))
 
+    def test_purchase_invoice_ledger_dispatch_and_posted_documents(self):
+        """Inspect purchase receipt/invoice ledger and vendor entry receiver callsites."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("codeunit/Codeunit90.txt", "codeunit/Codeunit12.txt",
+                           "codeunit/Codeunit22.txt", "table/Table25.txt",
+                           "table/Table17.txt", "table/Table5802.txt"):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in
+                               ("vendledgentry.insert", "globalglentry.insert",
+                                "valueentry.insert", "itemledgentry.insert",
+                                "purchinvline.insert", "purchinvheader.insert",
+                                "purchrcptline.insert", "purchrcptheader.insert",
+                                "postvend", "genjnlpostline.runwithcheck",
+                                "itemjnlpostline.runwithcheck", "insertvendledg",
+                                "insertgle", "insertvalueentry",
+                                "qty. rcd. not invoiced", "qty. to invoice",
+                                "receipt no.", "invoice := "))]
+                print("PURCHASE_INVOICE_LEDGER", member, repr(hits[:100]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

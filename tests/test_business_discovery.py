@@ -356,3 +356,22 @@ def test_master_stage4_document_and_event_call_behavior(tmp_path):
         assert candidate["behavior_evidence"]["relation"] == "CALL"
         assert candidate["behavior_evidence"]["runtime_executed"] is False
         assert candidate["source_evidence"]["line"] > 0
+
+
+def test_stage9_wms_query_does_not_misidentify_generic_posting_call(tmp_path):
+    """A generic posting CALL is not sufficient evidence of warehouse WMS."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.execute("INSERT INTO symbols VALUES ('procedure','RunCheck','Codeunit',11,'Gen. Jnl.-Check Line','codeunit/Codeunit11.txt',49)")
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.execute("INSERT INTO edges VALUES ('Codeunit 11.RunCheck','Codeunit 80.Post','CALL',1)")
+    result = discover_business_process("datascrip", "posting order gudang WMS", str(tmp_path))
+    assert result["status"] == "insufficient_evidence"
+    assert result["candidates"] == []
+    assert "Generic posting" in result["limitations"]

@@ -166,3 +166,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - 7dd39a1 / 8ee06c4 runs 48629198924 / 48629222601 SUCCESS: canonical registry aliases and real evidence regression.
 - d82c4c4 / e85d861 runs 48629421015 / 48629537152 SUCCESS: reject section digest mismatch, no automatic trace.
 - Stage 2 registry listing and bounded fetch verified; Stage 3.5 remaining catalog entry-point and multi-process acceptance; Stage 4.5 remaining canonical retrieval regression and fallback compatibility. No production verification. No candidate retrace requested.
+
+## 2026-12-11 — Canonical registry and retrieval gates closed
+- Stage 2 canonical registry, source archive digest cache, and integrated narrative verified: focused run 48628596086 SUCCESS at 821c462.
+- Stage 3.5 canonical PROCESS_REGISTRY alias discovery verified: runs 48629198924 and 48629222601 SUCCESS at 7dd39a1 and 8ee06c4.
+- Stage 4.5 digest-consistent artifact-first retrieval and fail-closed mismatch regression verified: runs 48629421015 and 48629537152 SUCCESS at d82c4c4 and e85d861.
+- Stages 2/3/4 closed; Stage 5 active. No source or candidate fingerprint modifications; no candidate retrace. Production Claude behavior still unverified.

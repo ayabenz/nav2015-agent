@@ -473,3 +473,8 @@
 - Added focused regression tests for missing index, unknown name, and ambiguous target.
 - get_datascrip_context now exposes actual indexed object count/discovery readiness and explicit static-evidence limitations; guides business-first discovery.
 - Commits 011e2e7a, 38739db4, fe60277b. NAV Agent Tests run 48455457160 in progress at checkpoint. Stage 6 acceptance not yet verified; M6.2 source-backed typo suggestions and INVALID_TARGET classification remain.
+
+## 2026-12-10 — Stage6 CI failure and compatibility repair
+- NAV Agent Tests run 48455457160 FAILED: 6 regressions (697 passed, 2 skipped). Root cause: changing legacy missing-index and missing-name ToolContractError into structured envelopes broke MCP stdio/HTTP `isError` semantics and canonical validation.
+- Repaired resolver to preserve legacy strict canonical validation when index absent and raise ToolContractError for unresolved names; retained ambiguous target ranked candidates and explicit requires_clarification, and Datascrip readiness guidance. Removed unsafe name-prefix special casing. Added updated focused compatibility tests.
+- Current implementation commit ecfc45bd; focused/full CI rerun pending. Stage6 M6.1/M6.2 remain incomplete: typed INDEX_UNAVAILABLE/NOT_FOUND and source-backed nearest suggestions must be introduced without changing transport error behavior. No candidate tracing.

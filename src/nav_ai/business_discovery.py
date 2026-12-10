@@ -23,8 +23,8 @@ _BEHAVIOR = {
     "sales": {"sales", "customer"},
     "purchase": {"purchase", "vendor"},
     "validation": {"validate", "validation"},
-    "insert": {"insert", "write"},
-    "modify": {"modify", "write"},
+    "insert": {"insert"},
+    "modify": {"modify"},
 }
 
 
@@ -120,8 +120,12 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
             if src not in by_identity:
                 continue
             operation = str(usage).casefold()
-            if not (("read" in action and operation == "read") or
-                    (action & {"insert", "modify", "write", "validation"} and operation == "write")):
+            # A generic WRITE edge cannot establish INSERT, MODIFY or VALIDATE.
+            # Require an explicit indexed operation for those precise verbs.
+            requested = {"validation": "validate", "insert": "insert",
+                         "modify": "modify", "read": "read", "write": "write"}
+            if not any(operation == verb or (word == "write" and operation in {"insert", "modify"})
+                       for word, verb in requested.items() if word in action):
                 continue
             kind, name, typ, oid, obj_name, source_file, line = by_identity[src]
             results.setdefault(src, {

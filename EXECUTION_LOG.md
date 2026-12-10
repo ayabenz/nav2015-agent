@@ -492,3 +492,10 @@
 - Existing resolver unit coverage includes NAV punctuation/abbreviations, curated aliases, ranking, custom objects, typos, source-backed ambiguity. Existing target tool parity, stdio/HTTP JSON-RPC, auth failure and backward compatibility tests retained and passing.
 - Recursive Tracing Regression run 48457710875 SUCCESS: 84 focused MCP passed (5.64s), 36 checkpoint/evidence passed (293s), 587 remaining passed and 2 skipped (38.81s). Total 707 passed, 2 skipped. Includes checkpoint integrity/extension/zero-work and fingerprint regression suites.
 - M7.1–M7.6 all verified; master 53/69 (76%). Source/analyzer/candidate fingerprints untouched; existing 785-candidate inventory not retraced. Next Stage8 Railway production deployment.
+
+## 2026-12-10 — Stage8 Railway production inspection (2/5 VERIFIED)
+- Located existing Railway production service nav2015-agent in project captivating-reflection. GitHub source ayabenz/nav2015-agent branch datascrip; production deployment 29fdf99d-9be7-4fc4-b72b-bc10a4da1cec SUCCESS with exact SHA b2edfbe1731f75d293d1de954c02d9b9e6a8622d (Stage7 checkpoint).
+- Verified Dockerfile copies committed source/graph/reports and runs Datascrip search symbol index build from committed ZIP. Railway build completed all 8 Docker steps; image digest sha256:e8ee63c9f010a90283d8375d7add8aea6cc17be030049fb5516902b2405970d2.
+- Railway environment status online, 1/1 replica running, 0 crashed, 0 warnings/critical/recent failures. Startup logs show StreamableHTTP session manager and Uvicorn listening on port 8080. NAV_MCP_BEARER_TOKEN exists by variable name; secret value not accessed.
+- Historical Railway proxy logs contain successful POST / requests but do not establish exact initialize/tools/list/alias/trace smoke. Container curl could not resolve Railway domain. Available Railway connector cannot issue authenticated HTTP requests using sealed token. M8.3–M8.5 remain unverified, pending an authorized authenticated smoke path; do not fabricate success. No redeploy required; no candidate retracing.
+- M8.1/M8.2 verified; master 55/69 (79%).

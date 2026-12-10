@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "NAV OnRun=BEGIN trigger parsing verified; real Datascrip Sales Order source evidence acceptance pending",
-    "last_commit_sha": "fa2d2319db02af44314aafee7880ccfde9202e34",
-    "last_workflow_run_id": 48492310054
+    "active_subtask": "Actual Sales Order BPR artifact audited and unresolved OnRun receivers classified as incomplete; canonical MCP artifact retrieval still pending",
+    "last_commit_sha": "1f91cb19e7fb77216cea9a6af39ee698647d4494",
+    "last_workflow_run_id": 48492860713
   },
   "existing_reports": [],
-  "next_action": "Inspect real Sales Order artifact and Codeunit 80 C/AL for OnRun trigger and callsite evidence; verify end-to-end acceptance rather than synthetic fixtures alone.",
+  "next_action": "Find canonical sales_order_posting_reconstruction.md and MCP retrieval route; validate actual Sales Order business causality and table receiver resolution.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,10 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 26,
-    "workflow_run_id": 48492310054,
+    "fingerprint_version": 27,
+    "workflow_run_id": 48492860713,
     "conclusion": "success",
-    "scope": "NAV OnRun trigger parsing"
+    "scope": "real Datascrip Sales Order artifact unresolved OnRun receiver diagnostics",
+    "artifact_id": 16375737346
   }
 }

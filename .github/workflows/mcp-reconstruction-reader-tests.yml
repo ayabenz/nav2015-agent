@@ -7,6 +7,7 @@ on:
       - 'src/nav_ai/process_reconstruction_reader.py'
       - 'src/nav_ai/reconstruction_registry.py'
       - 'src/nav_ai/reconstruction_search.py'
+      - 'src/nav_ai/reconstruction_index.py'
       - 'src/nav_ai/datascrip_context.py'
       - 'src/nav_ai/mcp_server.py'
       - 'tests/test_process_reconstruction_reader.py'

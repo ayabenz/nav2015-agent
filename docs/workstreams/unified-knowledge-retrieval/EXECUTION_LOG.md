@@ -51,3 +51,8 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Production config uses ayabenz/nav2015-agent branch datascrip, Dockerfile builder; Dockerfile copies reports/ into /app/reports and starts authenticated Streamable HTTP MCP.
 - Railway deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at commit c4a46a65c7386128b220bd17be82bd2748d844d7. Logs show MCP startup and POST / 200 responses.
 - No authenticated tools/list or tools/call inspection yet; HTTP 200 alone does not verify reader invocation or Claude artifact-first behavior. Do not mark end-to-end acceptance complete.
+
+## 2026-12-10 — Actual MCP stdio protocol integration
+- Updated tests/test_mcp_server.py to assert tools/list includes get_business_process_reconstruction and tools/call returns checksum-verified published sales_order report, static-only classification, bounded content, and explicit missing-artifact diagnostics.
+- Focused CI workflow installs MCP dependencies and runs both artifact-reader and real MCP stdio protocol integration tests. Commit ef6c2654abde57660310b8b2529b7f40a8d2986a, workflow 48511156853 SUCCESS.
+- No candidate tracing fingerprint changes. This is stdio verification, NOT authenticated Railway HTTP or Claude behavior verification.

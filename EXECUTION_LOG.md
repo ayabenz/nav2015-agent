@@ -279,3 +279,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Created reports/datascrip/business_process/sales_order_stage1_evidence.md with source-anchored Page42 entry/validation, Codeunit80 posting date/item branches, Codeunit82 posting selection/COMMIT and Codeunit5763 warehouse validation; explicit unknown approval, cross-object dispatch, ledger and runtime outcomes.
 - Added focused test verifying source anchors in reconstructed/sales_order.md and explicit uncertainty; workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2.
 - Stage 1 remains 0/6 checked: 1.1 cannot be closed without approval/release callsite evidence; Stage 0 remains 5/5. No candidate retracing or fingerprint modifications.
+
+## 2026-12-10 — Stage 1 expanded source verification
+- Expanded sales_order_stage1_evidence.md with Page42 ActionPostShipClick prepost approval gate and symbolic Sales-Post (Y/N) Ship dispatch, Codeunit80 Order/Return Order invoice/ship branches, Codeunit82 job queue vs direct Sales-Post and COMMIT, Codeunit5763 pick/bin/ownership checks and two COMMIT sites.
+- Added test_sales_order_stage1_static_evidence_against_original_zip, comparing 30 exact statement lines from published report against real C/AL members in datascrip.zip (Page42, Codeunit80/82/5763).
+- Focused BPR workflow 48532357767 SUCCESS at 5b3d31818774d6d3ed64d5823ac4689c21054dfe. Source content and line numbers are now independently checked for those anchors.
+- Stage 1 remains 0/6: complete action/release state machine, cross-object reachability, ledger writes, error/rollback and full branch coverage are not verified. No source/analysis fingerprint changes or candidate retracing.

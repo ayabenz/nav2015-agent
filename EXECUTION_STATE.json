@@ -101,10 +101,12 @@
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [
-        48556537305
+        48556537305,
+        48557005579
       ],
       "evidence": [
-        "Stage2.1 Page50:195/243 CU415 release/reopen, custom approval 281-317 and Codeunit439 approval 455-466, vendor/RC/dimension fields; CI 48556537305 44/44, evidence 7bd5268."
+        "Stage2.1 Page50:195/243 CU415 release/reopen, custom approval 281-317 and Codeunit439 approval 455-466, vendor/RC/dimension fields; CI 48556537305 44/44, evidence 7bd5268.",
+        "CI 48557005579 45/45; CU415 release/approval/prepayment COMMIT→ERROR, Table38 Buy-from/Pay-to vendor/RC/posting groups, Table39 negative quantity/Location/Owner/CU_CWM.CekQuantity and dimension guards; evidence c07539b."
       ]
     },
     {
@@ -185,13 +187,13 @@
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "2.1 Codeunit415 release/reopen guards and Table38/39 vendor/dimension validations",
-    "last_commit_sha": "7bd5268d135a6639fb8103bef85803a6ca5a2a49",
-    "last_workflow_run_id": 48556537305,
+    "active_subtask": "2.1 custom PO approval status writes, historical Dept guard reachability and end-to-end release state transition",
+    "last_commit_sha": "c07539bfb024eba0f61b181817bc2edddc829b9b",
+    "last_workflow_run_id": 48557005579,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Stage1 remains 6/6 source-static accepted; generated sales_order.md is workflow-overwritten, so stable narrative linked from evidence register cfe8556; corrected regression passed 44/44 CI 48556537305. Stage2.1 Page50 approval/release initial evidence 7bd5268; trace CU415 and Tables38/39 next.",
+  "next_action": "CI 48557005579 45/45 success. Stage2.1 Page50→CU415 release/reopen, Table38 vendor/posting groups/RC, Table39 owner/location/quantity/custom CekQuantity and dimension guards documented c07539b. Verify custom approval status persistence and historical Dept guard, then accept 2.1; continue 2.2 warehouse receipt.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

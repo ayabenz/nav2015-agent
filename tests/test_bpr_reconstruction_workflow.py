@@ -424,7 +424,7 @@ END;
         edge=next(e for e in evidence["edges"] if e["resolution"]=="numeric" and e["to"]=="Codeunit 90")
         self.assertEqual(edge["onrun_local_reachability_status"],"incomplete")
         self.assertTrue(any(g["reason"]=="unresolved_record_receiver" for g in edge["onrun_local_reachability_gaps"]))
-        section=markdown(evidence).split("## OnRun bounded local-call effects")[1].split("## Cross-object dispatch")[0]
+        section="\n".join(markdown(evidence)).split("## OnRun bounded local-call effects")[1].split("## Cross-object dispatch")[0]
         self.assertNotIn("None.INSERT",section)
 
     def test_candidate_tamper_fails_closed(self):

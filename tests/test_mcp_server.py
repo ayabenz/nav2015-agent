@@ -66,7 +66,9 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert not reconstruction.is_error
                 artifact = reconstruction.structured_content
                 assert artifact["status"] == "success", artifact
-                assert artifact["content"].startswith("# Sales Order")
+                assert artifact["content"].startswith("# Stage 1 — Sales Order to Cash: source-backed evidence register")
+                assert artifact["evidence_class"] == "canonical_source_evidence"
+                assert artifact["uri"] == "sales_order_stage1_evidence.md"
                 assert artifact["runtime_verified"] is False
                 assert artifact["truncated"] is True
                 assert artifact["artifact_sha256"]

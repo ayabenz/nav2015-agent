@@ -298,7 +298,9 @@ def test_http_artifact_first_sales_order_tools_list_and_call(monkeypatch):
         assert not payload.get("isError", False), payload
         artifact = payload["structuredContent"]
         assert artifact["status"] == "success", artifact
-        assert artifact["content"].startswith("# Sales Order")
+        assert artifact["content"].startswith("# Stage 1 — Sales Order to Cash: source-backed evidence register")
+        assert artifact["evidence_class"] == "canonical_source_evidence"
+        assert artifact["uri"] == "sales_order_stage1_evidence.md"
         assert artifact["artifact_sha256"]
         assert artifact["runtime_verified"] is False
         assert artifact["truncated"] is True

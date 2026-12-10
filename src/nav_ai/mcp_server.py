@@ -36,6 +36,16 @@ def create_server() -> MCPServer:
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_business_process_reconstruction(
+        process: str = "sales_order",
+        results_dir: str = "reports/datascrip/business_process",
+        max_chars: int = 24000,
+    ) -> dict[str, Any]:
+        """Read verified, persisted source-backed business process reconstruction FIRST for posting-order questions. Returns explicit unavailable/invalid status rather than silently tracing. Static evidence is not runtime proof."""
+        from .process_reconstruction_reader import read_reconstruction
+        return read_reconstruction(process, results_dir, max_chars)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_business_process(company: str, query: str, data_dir: str = "data",
                                   candidate_results_dir: str | None = None) -> dict[str, Any]:
         """Start here for WMS, posting, sales, inventory or unknown custom NAV business questions. Return ranked source-backed entrypoints, graph evidence and limitations before tracing."""

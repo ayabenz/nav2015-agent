@@ -16,6 +16,14 @@ def _canonical(process, root):
         for key in ('source_sha', 'source_zip_sha256', 'analysis_fingerprint'):
             if not m.get(key) or m[key] != state.get(key):
                 return {'status': 'artifact_stale', 'reason': key + '_mismatch'}
+        # Repository deployments must verify the actual source archive, not just metadata.
+        repo = root.resolve().parents[2] if len(root.resolve().parents) >= 3 else None
+        if repo is not None and (repo / 'pyproject.toml').is_file():
+            archive = repo / 'data/input/datascrip/datascrip.zip'
+            with archive.open('rb') as stream:
+                actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+            if actual != m['source_zip_sha256']:
+                return {'status': 'artifact_stale', 'reason': 'source_archive_checksum_mismatch'}
         item = m['artifacts'][process]
         path = root / item['path']
         if path.resolve().parent != root.resolve() or path.name == 'sales_order_posting_reconstruction.md':

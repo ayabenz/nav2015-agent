@@ -203,3 +203,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Focused regression for IF Ready THEN PostLedger() -> GLEntry.INSERT(TRUE), Table 17.
 - BPR-only fingerprint v19; workflow 48488045033 SUCCESS on commit 498011221b14f9387e930f282227a425fbf6720f.
 - Remaining: MCP canonical report retrieval, end-to-end path and ledger causality validation, process-specific acceptance.
+
+## 2026-12-10 — Cross-object guard propagation regression
+- Added focused regression for IF Ready THEN typed Codeunit 90 RUN -> Table 17 INSERT inventory.
+- Verified guard chain and static-only provenance; workflow 48488531971 SUCCESS for 0ac2d179df5b4d747cce6e8a44f2042c96998428.
+- No engine change or fingerprint bump; no full NAV suite or candidate retrace.
+- Confirmed MCP unified-knowledge-retrieval plan/state is separate and currently planned, not verified; BPR reports exist but MCP consumption not established.

@@ -118,13 +118,19 @@
     },
     {
       "id": 5,
-      "status": "in_progress",
-      "checked": 0,
+      "status": "completed",
+      "checked": 5,
       "total": 5,
-      "commit_sha": null,
-      "workflow_run_ids": [],
+      "commit_sha": "8bda432918862da9f580060c5bc374af08bf6ff4",
+      "workflow_run_ids": [
+        48630430051,
+        48630595602,
+        48630802177,
+        48630801888
+      ],
       "evidence": [
-        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
+        "Canonical-first MCP orchestrator composes artifact phases, source pointer citations, conditional mutation/transaction/ledger observations and explicit unresolved claims. Optional source inspection uses existing get_object_source, discover_business_process and bounded analyze_business_process; no tracing. Ambiguous Sales Order/WMS both retained. Focused MCP CI 48630802177 SUCCESS and NAV Agent CI 48630801888 SUCCESS at 8bda432. C/AL source-line proof and per-claim typed writes remain Stage 6/9, never asserted verified."
       ]
     },
     {
@@ -180,20 +186,20 @@
     }
   ],
   "progress": {
-    "verified_stages": 4,
+    "verified_stages": 5,
     "total_stages": 10,
-    "percent": 40,
-    "verified_subtasks": 19,
+    "percent": 50,
+    "verified_subtasks": 24,
     "total_subtasks": 47,
-    "subtask_percent": 40
+    "subtask_percent": 51
   },
   "checkpoint": {
-    "active_stage": 5,
-    "active_subtask": "5.1 discover entry points and distinguish direct/warehouse/custom variants",
-    "last_verified_commit_sha": "e85d861aeb15f1c6beabea9aecbdfb64660146d0",
-    "last_workflow_run_id": 48629537152
+    "active_stage": 6,
+    "active_subtask": "6.1 source, semantic candidate, artifact and retrieval-index identity separation",
+    "last_verified_commit_sha": "8bda432918862da9f580060c5bc374af08bf6ff4",
+    "last_workflow_run_id": 48630802177
   },
-  "next_action": "Implement Stage 5 orchestration using verified canonical evidence and existing source readers; focused tests first.",
+  "next_action": "Stage 6: verify source-line references and typed writes against original C/AL, selective invalidation and cold/warm equivalence. Production Claude still unverified.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

@@ -1628,6 +1628,23 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage8_cross_cutting_source(self):
+        root=Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member in ("codeunit/Codeunit439.txt","codeunit/Codeunit414.txt","codeunit/Codeunit415.txt","codeunit/Codeunit7000.txt","codeunit/Codeunit7010.txt","table/Table36.txt","table/Table37.txt","table/Table38.txt","table/Table39.txt","table/Table98.txt","table/Table50.txt","report/Report94.txt","codeunit/Codeunit17.txt"):
+                self.assertIn(member,archive.namelist())
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                print("CROSS_OBJECT",member,lines[0])
+                for n,line in enumerate(lines,1):
+                    if any(x in line.lower() for x in ("procedure ","commit;","error(","approval","vat amount","line discount","invoice discount","allow posting","closed","reversal","release","responsibility center")):
+                        print("CROSS_SOURCE",member,n,line.strip())
+            for member in archive.namelist():
+                if member.startswith(("codeunit/","page/","report/","table/")) and member.endswith(".txt"):
+                    lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                    if lines and len(lines[0].split())>3 and lines[0].split()[2].isdigit() and 50000<=int(lines[0].split()[2])<100000:
+                        print("CUSTOM_OBJECT",member,lines[0])
+
     def test_stage7_finance_costing_anchors(self):
         root=Path(__file__).resolve().parents[1]
         anchors={"codeunit/Codeunit11.txt":{49:"RunCheck",351:"CheckDimIDComb",367:"CheckDimValuePosting",424:"SalesDocAlreadyExistsErr",434:"PurchDocAlreadyExistsErr"},"codeunit/Codeunit13.txt":{381:"RunWithCheck",472:"CheckBalance",517:"CheckAddExchRateBalance",464:"COMMIT;"},"codeunit/Codeunit12.txt":{845:"CustLedgEntry.INSERT",925:"VendLedgEntry.INSERT",1248:"INSERT",2452:"CustPostApplyCustLedgEntry",2963:"VendPostApplyVendLedgEntry",3621:"UnapplyCustLedgEntry",3768:"UnapplyVendLedgEntry"},"codeunit/Codeunit226.txt":{34:"Apply",118:"COMMIT;",259:"UnapplyAllPostedAfterThisEntryErr",337:"CannotApplyClosedEntriesErr"},"codeunit/Codeunit227.txt":{34:"Apply",118:"COMMIT;",184:"UnapplyPostedAfterThisEntryErr"},"codeunit/Codeunit5895.txt":{83:"MakeMultiLevelAdjmt",203:"AdjustItemAppliedCost",929:"AdjustItemAvgCost",1720:"RunWithCheck"},"codeunit/Codeunit5802.txt":{122:"Expected Cost Posted to G/L",125:"Cost Posted to G/L",885:"RunWithCheck",1010:"Expected Cost Posted to G/L"},"codeunit/Codeunit22.txt":{1982:"ItemLedgEntry.INSERT",2608:"INSERT",4911:"Ownership.INSERT"},"codeunit/Codeunit99000830.txt":{124:"ReservEntry.INSERT",159:"Serial No."},"codeunit/Codeunit99000845.txt":{1971:"DELETE;"}}

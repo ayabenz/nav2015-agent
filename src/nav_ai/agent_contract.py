@@ -373,7 +373,9 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
         raise ToolContractError("Invalid target: canonical NAV identity or indexed NAV name required.")
     index = Path(data_dir) / "search" / company / "search.db"
     if not index.is_file():
-        raise TargetResolutionError("INDEX_UNAVAILABLE", target, [], "Build the Datascrip symbol index before resolving names.")
+        if target.casefold().startswith(("sales ", "gen. ", "general ", "warehouse ", "wms ")):
+            raise TargetResolutionError("INDEX_UNAVAILABLE", target, [], "Build the Datascrip symbol index before resolving names.")
+        return arguments
     kind = ("procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"}
             else "object" if name in {"get_object_details", "get_object_source", "audit_object", "get_table_usage", "search_object_source"}
             else None)
@@ -383,7 +385,7 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     candidates = result.get("candidates", [])
     if not candidates:
         suggestions = []
-        raise TargetResolutionError("NOT_FOUND", target, suggestions, "Use search_symbols or discover_business_process to locate a source-backed identity.")
+        raise ToolContractError(f"NAV target {target!r} not found in indexed source. Use search_symbols or discover_business_process.")
     if result.get("ambiguous"):
         options = [{"identity": item["identity"], "name": item["name"],
                     "score": item["score"], "source_file": item["source_file"]}

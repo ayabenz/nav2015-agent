@@ -30,3 +30,10 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Tested likely repository paths sales_order_posting_reconstruction.md, docs/sales_order_posting_reconstruction.md, and reports/datascrip/business_process/sales_order_posting_reconstruction.md: all 404 on datascrip. This does NOT prove absence elsewhere (CI artifacts/deployment).
 - Verified reconstructed/sales_order.md exists in successful BPR GitHub Actions artifact; artifact availability to running MCP is not established.
 - Next: add artifact registry/reader with verified provenance and explicit missing/stale responses, then expose artifact-first MCP tool and test with actual deployment paths.
+
+## 2026-12-10 — Artifact-first MCP reader implementation
+- Created src/nav_ai/process_reconstruction_reader.py with allowlisted process names, state+report checksum verification, exact expected path, bounded content, source/fingerprint provenance, static-only evidence and explicit missing/invalid statuses.
+- Registered MCP tool get_business_process_reconstruction in src/nav_ai/mcp_server.py; intended as first call for posting-order questions, not a runtime claim.
+- Added tests/test_process_reconstruction_reader.py for valid, missing, tampered, path-swap, unknown process and truncated content cases.
+- Commits a240589, f7753c1, ac22fa6, dce96a0. No candidate fingerprint edits.
+- VALIDATION PENDING: no GitHub Actions run triggered by these commits; do not claim success. Deployment has not yet been proven to contain BPR artifacts; reader fails closed if missing.

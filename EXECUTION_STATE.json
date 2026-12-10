@@ -1528,16 +1528,16 @@
       "verified": 0,
       "total": 13,
       "implemented": [
-        "M4.11 explicit source/graph evidence confidence in business_discovery.py"
+        "M4.11 confidence_basis source/graph/runtime distinction",
+        "M4.12 initial bounded read-only behavior fallback via source-indexed CALL relationships",
+        "M4.9 partial graph-linked custom procedure discovery"
       ],
-      "pending": [
-        "M4.1–M4.10",
-        "M4.12–M4.13"
-      ],
-      "focused_run_id": 48436698056,
-      "full_run_id": 48436697953,
-      "verification": "queued",
-      "next_action": "Verify focused CI; build behavior-first C/AL index and incremental isolated fingerprint without touching candidate manifest."
+      "focused_run_id": 48437972973,
+      "focused_result": "SUCCESS 48 passed",
+      "full_run_id": 48437972968,
+      "full_status": "pending",
+      "fix_commit": "00c0a03bec96dc85c515b11cfc64bad27cbcbffc",
+      "next_action": "Verify full regression; implement C/AL behavior index, candidate/source/graph fusion, and isolated incremental discovery fingerprint. Do not mark M4 tasks complete without full acceptance."
     }
   }
 }

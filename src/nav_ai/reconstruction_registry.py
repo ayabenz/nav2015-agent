@@ -37,7 +37,7 @@ def _read_registered(process, results_dir):
     return read_reconstruction(process, results_dir, 1000)
 
 
-def _canonical(process, root):
+def _canonical(process, root, narrative=False):
     manifest = root / 'canonical_evidence_manifest.json'
     try:
         m = json.loads(manifest.read_text(encoding='utf-8'))
@@ -57,8 +57,13 @@ def _canonical(process, root):
         item = m['artifacts'].get(process)
         if item is None:
             return {'status': 'artifact_unavailable', 'reason': 'canonical_process_missing'}
+        if narrative:
+            item = item.get('narrative')
+            if item is None:
+                return {'status': 'artifact_unavailable', 'reason': 'canonical_narrative_missing'}
         path = root / item['path']
-        if path.resolve().parent != root.resolve() or path.name == 'sales_order_posting_reconstruction.md':
+        expected_parent = root / 'reconstructed' if narrative else root
+        if path.resolve().parent != expected_parent.resolve() or (narrative and path.name != process + '_process_narrative.md') or path.name == 'sales_order_posting_reconstruction.md':
             return {'status': 'artifact_invalid', 'reason': 'unexpected_output_path'}
         data = path.read_bytes()
         blob = hashlib.sha1(b'blob ' + str(len(data)).encode() + bytes([0]) + data).hexdigest()
@@ -71,7 +76,7 @@ def _canonical(process, root):
                 'analysis_fingerprint': m['analysis_fingerprint'], 'process_fingerprint': None,
                 'schema_version': 1, 'producer': 'canonical_evidence_manifest.json', 'generated_at': None,
                 'freshness': 'manifest_state_identity_matched', 'coverage_status': 'static_evidence',
-                'runtime_verified': False, 'total_chars': len(content), 'evidence_class': 'canonical_source_evidence'}
+                'runtime_verified': False, 'total_chars': len(content), 'evidence_class': 'canonical_integrated_narrative' if narrative else 'canonical_source_evidence'}
     except FileNotFoundError:
         return {'status': 'artifact_unavailable', 'reason': 'canonical_file_missing'}
     except (ValueError, TypeError, KeyError, OSError, AttributeError):
@@ -107,6 +112,9 @@ def list_reconstructions(results_dir: str = "reports/datascrip/business_process"
             })
         else:
             artifact["reason"] = result.get("reason")
+        narrative = _canonical(process, Path(results_dir), narrative=True)
+        if narrative["status"] == "success":
+            artifact["related_artifacts"] = [{"artifact_id": f"datascrip:bpr:{process}:narrative", "uri": narrative["uri"], "digest_sha256": narrative["artifact_sha256"], "type": "canonical_integrated_narrative"}]
         artifacts.append(artifact)
     return {"status": "success", "registry_version": 1,
             "artifacts": artifacts, "verified_count": sum(a["status"] == "success" for a in artifacts)}
@@ -118,6 +126,9 @@ def get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/da
     if not isinstance(artifact_id, str) or not artifact_id.startswith("datascrip:bpr:"):
         return {"status": "invalid_artifact_id"}
     process = artifact_id[len("datascrip:bpr:"):]
+    narrative = process.endswith(":narrative")
+    if narrative:
+        process = process.removesuffix(":narrative")
     if process not in KNOWN_PROCESSES:
         return {"status": "invalid_artifact_id"}
     if type(offset) is not int or offset < 0:
@@ -127,7 +138,7 @@ def get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/da
     # The existing reader verifies the complete file digest before returning
     # bounded content. For offsets, verify via the reader then slice from the
     # same artifact after the reader's validation; recheck digest to avoid TOCTOU.
-    result = _read_registered(process, results_dir)
+    result = _canonical(process, Path(results_dir), narrative=True) if narrative else _read_registered(process, results_dir)
     if result["status"] != "success":
         return result
     import hashlib

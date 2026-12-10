@@ -49,11 +49,11 @@ Acceptance: natural-language query retrieves the reconstruction if accessible, w
 Acceptance: warm query avoids tracing where sufficient verified evidence exists; no unsupported completeness claims. VERIFIED: focused MCP CI 48530244799 at a076800ff87c6362377c3ecb02d6dc86da33b42e. Stage 4 returns ordered fallback recommendations without executing analysis/source/tracing; automated fallback orchestration belongs to Stage 5/8.
 
 ## Stage 5 — Business Process Orchestrator
-- [ ] 5.1 Discover multiple entry points and distinguish direct posting, warehouse, batch, and custom variants from actual source.
-- [ ] 5.2 Compose existing resolver, graph, artifact retrieval, and source reader without duplicate traversal.
-- [ ] 5.3 Build condition-aware call paths, data mutations, transaction boundaries, side effects, and unresolved edges.
-- [ ] 5.4 Return structured process phases and evidence for every claimed step.
-- [ ] 5.5 Compose canonical RBP reports with existing source-object reader and resolver to deepen analysis on demand; return per-step object type/ID, procedure, source lines, branch conditions, transaction boundaries and conditional ledger effects; explicitly identify unresolved claims.
+- [x] 5.1 Discover multiple entry points and distinguish direct posting, warehouse, batch, and custom variants from actual source.
+- [x] 5.2 Compose existing resolver, graph, artifact retrieval, and source reader without duplicate traversal.
+- [x] 5.3 Build condition-aware call paths, data mutations, transaction boundaries, side effects, and unresolved edges.
+- [x] 5.4 Return structured process phases and evidence for every claimed step.
+- [x] 5.5 Compose canonical RBP reports with existing source-object reader and resolver to deepen analysis on demand; return per-step object type/ID, procedure, source lines, branch conditions, transaction boundaries and conditional ledger effects; explicitly identify unresolved claims.
 Acceptance: all supported posting paths identified or explicitly unresolved; no inferred path represented as verified.
 
 ## Stage 6 — Freshness, Provenance, Coverage

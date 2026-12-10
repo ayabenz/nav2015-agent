@@ -170,3 +170,61 @@ def test_master_stage4_legacy_graph_fails_soft_with_source_evidence(tmp_path):
     assert result["graph_status"] == "unavailable"
     assert result["candidates"][0]["graph_status"] == "unavailable"
     assert result["candidates"][0]["source_evidence"]["line"] == 31
+
+
+def test_master_stage4_candidate_manifest_fusion_is_optional_and_source_anchored(tmp_path):
+    import json
+    _indexed_case(tmp_path)
+    root = tmp_path / "candidate-results"
+    root.mkdir()
+    manifest = {
+        "schema_version": 1, "total_candidate_count": 1,
+        "completed_candidate_count": 1, "remaining_candidate_count": 0,
+        "source_sha": "source-1", "analysis_fingerprint": "analysis-1",
+        "global_analysis_fingerprint": "global-1",
+        "candidates": {
+            "Codeunit 80": {
+                "candidate_id": "Codeunit 80", "status": "completed",
+                "source_sha": "source-1", "analysis_fingerprint": "analysis-1",
+                "global_analysis_fingerprint": "global-1",
+                "domain": "sales", "role_hint": "posting_or_transaction_candidate",
+                "evidence_class": "source_dependency_evidence",
+            }
+        },
+    }
+    (root / "candidate_manifest.json").write_text(json.dumps(manifest))
+    result = discover_business_process(
+        "datascrip", "sales posting", str(tmp_path), candidate_results_dir=str(root))
+    assert result["candidate_inventory"]["status"] == "validated"
+    candidate = result["candidates"][0]
+    assert candidate["candidate_evidence"]["candidate_id"] == "Codeunit 80"
+    assert candidate["candidate_evidence"]["domain"] == "sales"
+    assert candidate["candidate_evidence"]["runtime_executed"] is False
+    assert "candidate_evidence" not in discover_business_process(
+        "datascrip", "sales posting", str(tmp_path))["candidates"][0]
+    manifest["completed_candidate_count"] = 0
+    manifest["remaining_candidate_count"] = 1
+    (root / "candidate_manifest.json").write_text(json.dumps(manifest))
+    partial = discover_business_process(
+        "datascrip", "sales posting", str(tmp_path), candidate_results_dir=str(root))
+    assert partial["candidate_inventory"]["status"] == "incomplete"
+    assert "candidate_evidence" not in partial["candidates"][0]
+
+
+def test_master_stage4_candidate_manifest_does_not_fabricate_source_objects(tmp_path):
+    import json
+    _indexed_case(tmp_path)
+    root = tmp_path / "candidate-results"
+    root.mkdir()
+    manifest = {
+        "total_candidate_count": 1, "completed_candidate_count": 1,
+        "remaining_candidate_count": 0,
+        "candidates": {"Codeunit 99999": {
+            "candidate_id": "Codeunit 99999", "status": "completed",
+            "candidate_name": "OpaqueCustom"}},
+    }
+    (root / "candidate_manifest.json").write_text(json.dumps(manifest))
+    result = discover_business_process(
+        "datascrip", "OpaqueCustom", str(tmp_path), candidate_results_dir=str(root))
+    assert result["status"] == "not_found"
+    assert result["candidates"] == []

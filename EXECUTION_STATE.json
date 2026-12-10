@@ -172,17 +172,20 @@
     {
       "id": 4,
       "name": "Sales Return",
-      "status": "in_progress",
-      "checked": 0,
+      "status": "completed",
+      "checked": 4,
       "total": 4,
-      "commit_sha": null,
+      "commit_sha": "80507069f16db71a84e8719668ad8f70bdc7f478",
       "workflow_run_ids": [
         48573564760,
-        48575240336
+        48575240336,
+        48575528642,
+        48575816144
       ],
       "evidence": [
         "Original ZIP sales return source inventory test added b5382727083842e724d26dbe02baf604b5b2a8ef; CI pending.",
-        "75/75 CI 48575240336; Page6630 custom receive/invoice wrappers CU50081/50082; authorization context extracted; combined remaining source test ad2bd788."
+        "75/75 CI 48575240336; Page6630 custom receive/invoice wrappers CU50081/50082; authorization context extracted; combined remaining source test ad2bd788.",
+        "Static source reconstruction report reports/datascrip/business_process/sales_return_stage4_evidence.md; CI 76/76; runtime and custom approval enforcement limitations documented."
       ]
     },
     {
@@ -237,19 +240,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 21,
+    "verified_subtasks": 25,
     "total_subtasks": 51,
-    "percent": 41.18
+    "percent": 49.02
   },
   "checkpoint": {
-    "active_stage": 4,
-    "active_subtask": "4.1 Return Order entry, validation and authorization",
-    "last_commit_sha": "ad2bd7885109b2d6e5f2fda0f41ede57650950a5",
-    "last_workflow_run_id": 48575240336,
-    "last_failed_workflow_run_id": 48567946218
+    "active_stage": 5,
+    "active_subtask": "Stage5 pending",
+    "last_commit_sha": "8ffa7808b015e1e418ba691ff1e90cbd592d7782",
+    "last_workflow_run_id": 48575816144,
+    "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Inspect combined CI ad2bd7885109b2d6e5f2fda0f41ede57650950a5; resolve exact posting/authorization/ledger/reversal anchors and complete Stage4 together.",
+  "next_action": "Stage5 P2B and Ownership, follow root plan.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

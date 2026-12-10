@@ -110,3 +110,13 @@ def test_related_warehouse_posting_paths_are_not_silently_merged(tmp_path):
     result = search_reconstructions("posting order lewat WMS", str(root))
     assert result["related_paths"] == ["sales_order", "warehouse"]
     assert result["ambiguous"] is True
+
+
+def test_report_source_object_pointer_is_not_source_line_proof(tmp_path):
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root, _ = _fixture(tmp_path, "# Sales Order\n## Candidate evidence\n### Codeunit 80\nCandidate: candidates/Codeunit_80.md\nSource object: codeunit/Codeunit80.txt\nTrace excerpts (not yet source-line verified):\n")
+    result = search_reconstruction_sections("Codeunit 80", results_dir=str(root))
+    section = next(item for item in result["results"] if item["heading"] == "### Codeunit 80")
+    assert section["source_object_paths"] == ["codeunit/Codeunit80.txt"]
+    assert section["candidate_paths"] == ["candidates/Codeunit_80.md"]
+    assert section["source_line_verified"] is False

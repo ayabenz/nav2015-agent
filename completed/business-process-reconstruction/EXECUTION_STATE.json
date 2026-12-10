@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "workstream": "datascrip-complete-business-process-reconstruction",
+  "branch": "datascrip",
+  "status": "in_progress",
+  "created_at": "2026-12-10",
+  "updated_at": "2026-12-10",
+  "scope": "Business process reconstruction only; MCP development tracked at docs/workstreams/unified-knowledge-retrieval/",
+  "canonical_reports_dir": "reports/datascrip/business_process",
+  "baseline": {
+    "source_commit_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d (verified existing Git commit; ZIP content digest pending)",
+    "global_analysis_fingerprint": "9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607",
+    "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
+    "candidate_inventory_expected": 785,
+    "candidate_inventory_reused": true,
+    "source_archive_access": "Git blob verified identical at current HEAD and manifest source commit; internal ZIP member inspection pending",
+    "runtime_validation_available": false
+  },
+  "stages": [
+    {
+      "id": 0,
+      "name": "Inventory and provenance baseline",
+      "status": "completed",
+      "checked": 5,
+      "total": 5,
+      "commit_sha": "fae74103f35eef9b5981e57d57006401a38cf99b",
+      "workflow_run_ids": [
+        48479849730,
+        48531179280
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/stage0_candidate_baseline.md",
+        "reports/datascrip/business_process/PROCESS_REGISTRY.md",
+        "Focused BPR workflow 48531179280 SUCCESS: real ZIP CRC and safe member names, Codeunit80/Page42 source access, SHA256 checks for all 785 candidate reports, manifest-summary fingerprints and published source-line verification receipts."
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Sales Order to Cash",
+      "status": "completed",
+      "checked": 6,
+      "total": 6,
+      "commit_sha": "1a996f98e0e3f8a68506b2c1f9417526a70714b2",
+      "workflow_run_ids": [
+        48531649798,
+        48532357767,
+        48532710583,
+        48533016341,
+        48535400221,
+        48537946597,
+        48543189948,
+        48545677472,
+        48548173116,
+        48549880920,
+        48549971253,
+        48550316952,
+        48550665510,
+        48551144296,
+        48551368460,
+        48552036476,
+        48552259955,
+        48552402407,
+        48552994649,
+        48553930433,
+        48554090830,
+        48556139516
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
+        "30 exact source-line text assertions against original datascrip.zip for Page42, Codeunit80, Codeunit82, Codeunit5763; focused BPR workflow 48532357767 SUCCESS at 5b3d31818774d6d3ed64d5823ac4689c21054dfe. Expanded stage1 evidence on approval precheck, direct ship/invoice branches and WMS COMMIT boundaries. Full path and ledger coverage remain open.",
+        "Expanded original ZIP source-line assertion coverage for WMS PostSourceDocument SalesPost.RUN callsite, Codeunit80 item-journal branches, Codeunit22 item/value entry number setup and Codeunit12 journal validation; focused workflow 48532710583 SUCCESS at a8b43e7b213244f378174b8f67be9d5b69572ce4.",
+        "All emitted Sales Order report C/AL source statements (not just sampled anchors) compared to original ZIP members by object path, line number and excerpt content; focused BPR workflow 48533016341 SUCCESS at 4f9455312c54c093bdc0512936381e3515161b9f. This validates citation integrity, not full business-path reachability.",
+        "Sales-Post OnRun shipping/receiving, posted-number and tax invoice branches, Codeunit80 COMMIT at 440/459, ArchiveUnpostedOrder and PostItemJnlLine tracking temp insert, cross-process Release Purchase Document; focused workflow 48535400221 SUCCESS at 7d65b326d94f71f5d3ac71f2c8cc098a369ea3bb.",
+        "Verified Page42 ActionPostInvoiceClick BUMN 10m tax code thresholds, quantity/incentive/approval gates, Codeunit80 CheckDim header/line mismatch and CheckWarehouse directed put-away; workflow 48537946597 SUCCESS at 1a996f98e0e3f8a68506b2c1f9417526a70714b2.",
+        "Codeunit414 PerformManualRelease/Reopen source-line register expanded at e8ca078e2e196229be08fdba854cb69306751a84; no new CI run, source-to-UI dispatch not yet verified.",
+        "Codeunit414 OnRun release validation, dimension checks, Pending Prepayment and Released persisted status witnesses documented at commit 32981900bc0d5f165c44df4765cbb6b402eb36c5.",
+        "Inventory posting, serial/lot guards, customer/G/L preconditions and warehouse shipment tracking witnesses documented in evidence register, commit 4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4; no new test run.",
+        "Focused real-ZIP source witness regression added in tests/test_bpr_reconstruction_workflow.py at af0c5656eddab3d0491d3895b0bb8842494eff70; static report excerpts checked; CI result pending.",
+        "Focused CI run 48543189948 succeeded: 28 tests, including test_sales_order_release_and_warehouse_source_witnesses ... ok; ZIP source-line witnesses verified, not runtime posting.",
+        "Added typed INSERT source inventory test for Table 32/5802/17/21 in original ZIP, commit f0c2b2a; workflow pending.",
+        "CI run 48545677472 passed 29 tests; original ZIP typed ledger INSERT receiver witnesses: Codeunit22 Table32 lines 1982/3822, Table5802 906/2608/3887; Codeunit12 Table17 line1248, Table21 line845. Evidence commit 3fd122b.",
+        "CI 48548173116 passed 30 tests; 24 exact Codeunit414 release/reopen original ZIP source witnesses. Page42 UI action routing still open.",
+        "Stage1.1 release/approval decision table with Page42 approval request/cancel, Codeunit414 manual release, persisted Released/Open/Pending Prepayment, approval-entry filters, COMMIT/ERROR documented at febcc3d; CI 48548173116 30/30.",
+        "Stage1.1 source-static accepted: Page42 typed Codeunit414 receiver declarations at 331/523 and manual release/reopen callsites 512/525, target procedures 414:227/300, status writes 174/184 and 212/221. CI run 48549971253 passed 32/32. Evidence 7b92d18, plan b0b99a8.",
+        "Stage1.2 direct posting branch matrix (Order ship/invoice/both, Return receive/invoice, Credit Memo, tax, number series, COMMIT) fdb5d50; original ZIP focused run 48550316952 passed 33/33; persistence/wrapper dispatch outstanding.",
+        "Codeunit80 persistent posted document INSERT inventory: shipment 656/1430, invoice 832/1525, credit 871/1588, return 756/1512; custom wrapper IDs 50081 ship, 50082 invoice, 50084 print invoice. Focused CI 48550665510 34/34; docs db51ccc.",
+        "Stage1.2 completed: custom Codeunit50081 Ship true Invoice false -> SalesPost.RUN line100; 50082 Ship false Invoice true -> RUN line58; 50084 combined -> RUN line84; Codeunit80 persistent writes. CI 48551144296 35/35. Evidence e7138ba, plan 5963f0f. Stage1.3 initial WMS handoff evidence 88a2257.",
+        "Stage1.3 Warehouse Pick registration Codeunit7307:39-40,109,281,312-317; Warehouse shipment print wrapper 5765:23,41 -> Codeunit5763 -> SalesPost. CI 48551368460 36/36; evidence 9155176. Registered pick->shipment key linkage remains open.",
+        "Stage1.3 completed registered Warehouse Activity Line INSERT 7307:383, WhseShptLine.GET key 7307:549, QtyPicked/QtyToShip/MODIFY 7307:550-568, shipment 5763:537-543,677-685, SalesPost 5763:385; CI 48552036476 37/37. Evidence 389b12f, plan d0dfaaf.",
+        "Stage1.4 Codeunit80 typed ItemJnlPostLine CU22/GenJnlPostLine CU12 and downstream ledger INSERTs CI 48552259955 38/38; TrackingSpecification non-temporary MODIFY/INSERT 80:5151/5153 and serial/lot journal transfer 2734-2736 CI 48552402407 39/39; evidence 77f6f92,45ca515. ReservationEntry INSERT not proven.",
+        "CI 48552994649 40/40; Codeunit80 COMMIT 440/459/2292/2443; Codeunit5763 COMMIT 114/129; Codeunit414 COMMIT 255 then ERROR 257; Stage1.5 failure/partial posting matrix 116121f. ReservationEntry persistent INSERT not yet verified.",
+        "Stage1.4 source-static accepted: Table337 non-temp reservation writers CU6502:334/341/356, CU5706:326/358, CU6500:767/823 etc; no unconditional CU80 creation. CI 48553930433 41/41; evidence 9d12f2f; plan 221d607. Stage1.5 focused transaction regression CI 48554090830 42/42; evidence dfdcb38.",
+        "Stage1.5 integrated human-readable source-cited process narrative be5d12b, canonical sales_order.md link c8485d1; Stage1.6 43/43 tests source anchors/narrative/link CI 48556139516; plan e463f40. Stage1 6/6 source-static complete."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Purchase to Pay",
+      "status": "completed",
+      "checked": 5,
+      "total": 5,
+      "commit_sha": "fddeac956700ceb90f66b69ad2bc432bc30dc485",
+      "workflow_run_ids": [
+        48556537305,
+        48557005579,
+        48557377264,
+        48557492177,
+        48557900959,
+        48558015272,
+        48558204701,
+        48558463713,
+        48558687255,
+        48559286680,
+        48559410669,
+        48559668047,
+        48559974210,
+        48560092307,
+        48560224242,
+        48560458056,
+        48560571392
+      ],
+      "evidence": [
+        "Stage2.1 Page50:195/243 CU415 release/reopen, custom approval 281-317 and Codeunit439 approval 455-466, vendor/RC/dimension fields; CI 48556537305 44/44, evidence 7bd5268.",
+        "CI 48557005579 45/45; CU415 release/approval/prepayment COMMIT→ERROR, Table38 Buy-from/Pay-to vendor/RC/posting groups, Table39 negative quantity/Location/Owner/CU_CWM.CekQuantity and dimension guards; evidence c07539b.",
+        "Stage2.1 accepted: Page50→CU50104 persisted Approval Now via PurchHdr.MODIFY 90/115/305/335, CU415 release/reopen/CheckDept and Table38/39 validation, CI 48557492177 47/47; evidence 1023c12, plan 3516fc5. Stage2.2 CU5761/5762→5760→CU90 initial path.",
+        "Stage2.2 CI 48557900959 48/48 and 48558015272 49/49: CU5760 posted receipt header INSERT :500, put-away CU7313.RUN :765, CU7307 posted line QtyPutAway MODIFY :588. CI 48558204701 50/50 critical custom CU5760 Receive TRUE :341 Invoice TRUE :346 → CU90, CU90 posted receipt/invoice writes; evidence cbfb9f9,6fd7c19. Exact PostedWhseRcptLine INSERT owner pending.",
+        "Stage2.2 accepted: CU5760 WITH-scoped PostedWhseRcptLine Table7319 INSERT :547, WMS receipt posting policy guarded CU90.RUN, custom Receive/Invoice TRUE, CU7313 put-away/CU7307 registered qty; CI 48558463713 51/51, evidence 60525ae plan 32234e6.",
+        "Stage2.3 CI 48558687255 52/52: CU90 purchase posted receipt/invoice, Qty Rcd Not Invoiced/Receipt No matching, CU12 VendLedgEntry and GL, CU22 Item/Value ledger; evidence 616a25c; branch guards remain.",
+        "Stage2.3 accepted: CI 48559286680 53/53 source anchors; 48559410669 54/54 direct CU91/92 posting, WMS CU5760 Receive+Invoice, CU90 receipt/invoice matching, CU12 vendor/G-L, CU22 item/value ledger, explicit COMMIT/error boundaries; evidence 4e8ae8f plan 2b324df.",
+        "Stage2.4 initial CI 48559668047 55/55: Page256→CU225 journal apply; CU13→CU12 vendor ledger, CU227 posted apply/unapply, CU367 check void, CU17 reversal; evidence f12a7e2; detailed vendor ledger writer pending.",
+        "Stage2.4 accepted: CI 48559974210 56/56, 48560092307 57/57, 48560224242 58/58; Page256→CU225/13/12, persistent Table25/271/380, partial/full application, CU227 unapply, CU17 reversal; evidence 28b6b3a, plan af498625.",
+        "Stage2.5 accepted: initial CI 48560458056 failed due to test regex escaping, fixed commit 85e37651; CI 48560571392 SUCCESS 59/59 source ZIP, plan/evidence consistency. Evidence 28b4e56, plan fddeac9. Stage2 complete source-static."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Inventory and Warehouse",
+      "status": "completed",
+      "checked": 5,
+      "total": 5,
+      "commit_sha": "9f71c77578d55e347189101d94e61ce1214c1202",
+      "workflow_run_ids": [
+        48560831253,
+        48561272323,
+        48561408094,
+        48561660334,
+        48562121537,
+        48562257378,
+        48562477876,
+        48562953299,
+        48563088702,
+        48563218453,
+        48563466876,
+        48565620669,
+        48567946218,
+        48568973917,
+        48569755041
+      ],
+      "evidence": [
+        "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending.",
+        "Stage3.1 accepted: original-ZIP context CI 48561272323 61/61 and assertions CI 48561408094 62/62; Table14/7354/5766 setup gates, CU5760/5763 posting policies, CU7307 pick and posted receipt qty, CU7313 put-away; corrected Cross-Docking predicate; evidence 5081cfa, plan d3b7b8a.",
+        "Stage3.2 initial source inventory CI 48561660334 63/63: Page5740, Table5740/5741, CU5704/5705, WMS CU5760/5763, custom Loan/P2B/Ownership; evidence 071c46a, in-transit ledger and posted writes pending.",
+        "Stage3.2 accepted CI 48562121537 64/64, 48562257378 65/65: CU5704/5705 posted transfer 5744–5747, in-transit journal CU22, WMS 5760/5763, COMMIT and partial quantity; evidence 3431b85 plan 511e61d.",
+        "Stage3.3 initial CI 48562477876 66/66: Page40 adjustment-only UI, Table83 entry types, CU21 owner/physical checks, CU23 batch→CU22, Report790 count, CU22 value writer; evidence a38cfde; acceptance pending.",
+        "Stage3.3 accepted 69/69 CI 48563218453; CU22 ItemLedgEntry.INSERT 1982, ValueEntry.INSERT 906, Ownership.INSERT 4911 with source/qty gates, Report790 physical count, CU21 physical delta checks; evidence f557855 plan 7efc0fe.",
+        "Stage3.4 inventory CI 48563466876 70/70: Table337 reservation, Table336 tracking guards, CU99000845 transfer reservations, CU6500 tracking, Table50035 owner ledger; evidence 6738b6d; acceptance pending.",
+        "Added original ZIP reservation mutation and CU50051 context extraction test at dfac5aa1b004bd1338351b1191a873d013e87116; CI not yet observed.",
+        "Stage3.4 accepted CI 48568973917 72/72, evidence 27d685e; reservation writes/deletion, application and ownership source guards.",
+        "Stage3.5 accepted 73/73 CI 48569755041; actual WMS calls types 1–6 and explicit commit inventory; static only."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Sales Return",
+      "status": "completed",
+      "checked": 4,
+      "total": 4,
+      "commit_sha": "80507069f16db71a84e8719668ad8f70bdc7f478",
+      "workflow_run_ids": [
+        48573564760,
+        48575240336,
+        48575528642,
+        48575816144
+      ],
+      "evidence": [
+        "Original ZIP sales return source inventory test added b5382727083842e724d26dbe02baf604b5b2a8ef; CI pending.",
+        "75/75 CI 48575240336; Page6630 custom receive/invoice wrappers CU50081/50082; authorization context extracted; combined remaining source test ad2bd788.",
+        "Static source reconstruction report reports/datascrip/business_process/sales_return_stage4_evidence.md; CI 76/76; runtime and custom approval enforcement limitations documented."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "P2B and Ownership",
+      "status": "completed",
+      "checked": 7,
+      "total": 7,
+      "commit_sha": "d3ad5b1bbd51ea0e4d16f4eb0e37445bf0f1cf2d",
+      "workflow_run_ids": [
+        48578969980,
+        48579426587
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/p2b_stage5_evidence.md; 78/78 static tests; acronym expansion not evidenced, runtime limitations documented."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Purchase Return",
+      "status": "completed",
+      "checked": 3,
+      "total": 3,
+      "commit_sha": "f3d4a255ef89e97a2654092c49c8ed4defaff941",
+      "workflow_run_ids": [
+        48581041937,
+        48581562736
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/purchase_return_stage6_evidence.md; 80/80 static tests; CU5814 undo source witness."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "General Journal, Settlement and Costing",
+      "status": "completed",
+      "checked": 5,
+      "total": 5,
+      "commit_sha": "e6ddc24f136960c0cbc40ec9b76348a741171b39",
+      "workflow_run_ids": [
+        48581973403,
+        48582259562
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/finance_costing_stage7_evidence.md; 82/82 static tests."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Cross-cutting processes",
+      "status": "completed",
+      "checked": 5,
+      "total": 5,
+      "commit_sha": "783aee3f9c8b7fba7f1085eaa9a288db8030a024",
+      "workflow_run_ids": [
+        48582709857,
+        48603547414,
+        48604211033
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/cross_cutting_stage8_evidence.md",
+        "reports/datascrip/business_process/custom_inventory_stage8_triage.md; 527 objects; 85/85 tests"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Cross-process verification and publication",
+      "status": "completed",
+      "checked": 6,
+      "total": 6,
+      "commit_sha": "a597e6040496094d7b78d0ed19b8e38d05983b6e",
+      "workflow_run_ids": [
+        48605582607,
+        48606100047
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/PROCESS_REGISTRY.md",
+        "reports/datascrip/business_process/INDEX.md",
+        "reports/datascrip/business_process/FINAL_COVERAGE_AND_MCP_HANDOFF.md",
+        "87/87 focused tests and incremental integration success; source-static only"
+      ]
+    }
+  ],
+  "progress": {
+    "verified_subtasks": 51,
+    "total_subtasks": 51,
+    "percent": 100
+  },
+  "checkpoint": {
+    "active_stage": null,
+    "active_subtask": "RBP static scope completed",
+    "last_commit_sha": "072a1629bfb4506bd5b58d3a63580fc9f7f352b1",
+    "last_workflow_run_id": 48606100047,
+    "last_failed_workflow_run_id": 48575528642
+  },
+  "existing_reports": [],
+  "next_action": "RBP complete within static scope; separate MCP integration workstream may consume canonical catalog. Runtime gaps retained.",
+  "blockers": [
+    "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
+  ],
+  "invariants": {
+    "mcp_tracking_isolated": true,
+    "no_unnecessary_candidate_retrace": true,
+    "focused_tests_first": true,
+    "source_citations_required": true,
+    "static_not_runtime": true
+  },
+  "reset": {
+    "date": "2026-12-10",
+    "removed_report_files": 7,
+    "reason": "Only historical business-process reconstruction narratives removed; candidate traces and inventory preserved",
+    "source_archive_preserved": true,
+    "restored_candidate_files": 785,
+    "restored_inventory_files": 6
+  },
+  "latest_bpr_engine": {
+    "fingerprint_version": 27,
+    "workflow_run_id": 48492860713,
+    "conclusion": "success",
+    "scope": "real Datascrip Sales Order artifact unresolved OnRun receiver diagnostics",
+    "artifact_id": 16375737346
+  },
+  "execution_priority": "ROOT_EXECUTION_PLAN.md"
+}

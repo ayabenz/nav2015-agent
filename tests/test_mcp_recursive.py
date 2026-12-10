@@ -100,3 +100,32 @@ def test_recursive_mcp_real_fixture_source_and_checkpoint_status(tmp_path):
     assert checkpoint_status["status"] == "success", checkpoint_status["error"]
     assert checkpoint_status["result"]["available"] is True
     assert checkpoint_status["result"]["visited_count"] >= 1
+
+
+def test_stage5_recursive_trace_entrypoint_provenance_and_reuse(tmp_path):
+    """M5.3/M5.5: bounded original source evidence survives zero-work reuse."""
+    from .test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    source = data_dir / "input" / "demo" / "Codeunit80.txt"
+    source.write_text(
+        "OBJECT Codeunit 80 Demo\\n{\\n CODE\\n {\\n PROCEDURE PostItemJnlLine();\\n"
+        " BEGIN\\n END;\\n }\\n}\\n", encoding="utf-8")
+    params = {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
+              "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5,
+              "include_source": True}
+    first = call_tool("trace_process_recursive", params)
+    assert first["status"] == "success", first["error"]
+    evidence = first["result"]["entrypoint_source"]
+    assert evidence["source_sha256"]
+    assert evidence["line_start"] <= evidence["line_end"]
+    assert "OBJECT Codeunit 80 Demo" in evidence["snippet"]
+    assert evidence["runtime_executed"] is False
+    repeated = call_tool("trace_process_recursive", params)
+    assert repeated["status"] == "success", repeated["error"]
+    assert repeated["result"]["recursive_checkpoint_reused"]
+    assert repeated["result"]["recursive_traversal_zero_work"]
+    assert repeated["result"]["entrypoint_source"]["source_sha256"] == evidence["source_sha256"]
+    status = call_tool("get_trace_status", {"company": "demo",
+        "target": params["target"], "data_dir": str(data_dir)})
+    assert status["status"] == "success"
+    assert status["result"]["available"]

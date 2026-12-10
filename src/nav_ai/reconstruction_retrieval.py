@@ -95,11 +95,15 @@ def retrieve_business_evidence(
                                 "next_step": "revalidate_source_and_analysis"} for x in evidence)
             evidence = []
     status = "success" if evidence else "unresolved"
+    fallback_priority = ["compatible_analysis_artifacts", "source_object_inspection",
+                         "bounded_targeted_trace"]
     return {"status": status, "query": query, "evidence": evidence,
             "diagnostics": diagnostics, "ambiguous": discovery["ambiguous"],
             "related_paths": discovery["related_paths"],
             "trace_executed": False,
             "trace_required": not bool(evidence),
+            "fallback_priority": fallback_priority if not evidence else [],
+            "fallback_executed": False,
             "next_step": ("read_verified_report_then_inspect_source_gaps" if evidence
                           else "discover_business_process_then_inspect_source_before_targeted_trace"),
             "evidence_policy": "static_reconstruction_not_runtime_proof"}

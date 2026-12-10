@@ -196,6 +196,7 @@ def test_depgraph_scanner_emits_precise_cal_mutation_and_legacy_write():
 
 
 def test_behavior_first_explicit_validate_delete_rename(tmp_path):
+    """Behavior lookup must accept explicit verbs even with opaque names."""
     from nav_ai.business_discovery import discover_business_process
     search = tmp_path / "search" / "datascrip"
     search.mkdir(parents=True)

@@ -63,6 +63,10 @@ END;
         self.assertTrue(any(n["procedure"]=="RunPosting" for n in evidence["nodes"]))
         self.assertEqual(evidence["invalid_evidence_count"],0)
         self.assertGreater(evidence["source_lines_checked"],0)
+        from bpr_source_reconstruction import markdown
+        report="\n".join(markdown(evidence))
+        self.assertIn("Procedure-local source order",report)
+        self.assertLess(report.index("TESTFIELD"),report.index("COMMIT"))
 
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")

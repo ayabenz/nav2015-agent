@@ -117,8 +117,8 @@ def test_master_stage4_behavior_does_not_fabricate_unindexed_callers(tmp_path):
         db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
             "Codeunit 99999.Execute", "Codeunit 80.PostShipment", "CALL", 1))
     result = discover_business_process("datascrip", "shipment", str(tmp_path))
-    assert result["status"] == "not_found"
-    assert result["candidates"] == []
+    assert result["status"] == "found"  # Existing source-name matches are allowed.
+    assert all(c["identity"] != "Codeunit 99999.Execute" for c in result["candidates"])
 
 
 def test_master_stage4_behavior_fallback_is_read_only(tmp_path):

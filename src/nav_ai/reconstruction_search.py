@@ -60,37 +60,27 @@ def search_reconstruction_sections(
         return {"status": "invalid_limit"}
     if type(max_chars) is not int or not 1000 <= max_chars <= 10000:
         return {"status": "invalid_limit"}
-    verified = get_reconstruction_artifact(artifact_id, results_dir, 1000)
-    if verified["status"] != "success":
-        return verified
-    import hashlib
-    from pathlib import Path
-    path = Path(results_dir) / "reconstructed" / (verified["process"] + ".md")
-    try:
-        data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != verified["artifact_sha256"]:
-            return {"status": "artifact_invalid", "reason": "checksum_mismatch"}
-        content = data.decode("utf-8")
-    except (OSError, UnicodeError):
-        return {"status": "artifact_invalid", "reason": "read_failed"}
+    from .reconstruction_index import indexed_sections
+    indexed = indexed_sections(artifact_id, results_dir)
+    if indexed["status"] != "success":
+        return indexed
     tokens = [x for x in re.findall(r"\w+", query.casefold()) if len(x) >= 3]
     if not tokens:
         return {"status": "invalid_query"}
-    lines = content.splitlines(keepends=True)
-    headings = [(i, line.strip()) for i, line in enumerate(lines) if re.match(r"^#{1,6} ", line)]
     sections = []
-    for n, (start, heading) in enumerate(headings):
-        end = headings[n + 1][0] if n + 1 < len(headings) else len(lines)
-        body = "".join(lines[start:end])
+    for section in indexed["sections"]:
+        heading = section["heading"]
+        body = section["body"]
         score = sum(3 if token in heading.casefold() else 1 if token in body.casefold() else 0 for token in tokens)
         if score:
-            sections.append((score, start, end, heading, body))
+            sections.append((score, section["line_start"], section["line_end"], heading, body))
     sections.sort(key=lambda item: (-item[0], item[1]))
-    results = [{"heading": heading, "line_start": start + 1, "line_end": end,
+    results = [{"heading": heading, "line_start": start, "line_end": end,
                 "score": score, "excerpt": body[:max_chars],
                 "truncated": len(body) > max_chars}
                for score, start, end, heading, body in sections[:limit]]
     return {"status": "success", "artifact_id": artifact_id,
-            "artifact_sha256": verified["artifact_sha256"],
-            "source_sha": verified["source_sha"], "runtime_verified": False,
+            "artifact_sha256": indexed["artifact_sha256"],
+            "source_sha": indexed["source_sha"], "cache_hit": indexed["cache_hit"],
+            "runtime_verified": False,
             "results": results, "total_matches": len(sections)}

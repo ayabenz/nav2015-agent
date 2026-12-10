@@ -61,7 +61,8 @@
         "Codeunit414 OnRun release validation, dimension checks, Pending Prepayment and Released persisted status witnesses documented at commit 32981900bc0d5f165c44df4765cbb6b402eb36c5.",
         "Inventory posting, serial/lot guards, customer/G/L preconditions and warehouse shipment tracking witnesses documented in evidence register, commit 4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4; no new test run.",
         "Focused real-ZIP source witness regression added in tests/test_bpr_reconstruction_workflow.py at af0c5656eddab3d0491d3895b0bb8842494eff70; static report excerpts checked; CI result pending.",
-        "Focused CI run 48543189948 succeeded: 28 tests, including test_sales_order_release_and_warehouse_source_witnesses ... ok; ZIP source-line witnesses verified, not runtime posting."
+        "Focused CI run 48543189948 succeeded: 28 tests, including test_sales_order_release_and_warehouse_source_witnesses ... ok; ZIP source-line witnesses verified, not runtime posting.",
+        "Added typed INSERT source inventory test for Table 32/5802/17/21 in original ZIP, commit f0c2b2a; workflow pending."
       ]
     },
     {
@@ -152,12 +153,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1-1.5 complete path reconstruction: Page42 release actions, typed ledger INSERT, WMS pick registration",
-    "last_commit_sha": "af0c5656eddab3d0491d3895b0bb8842494eff70",
+    "active_subtask": "1.4 typed ledger INSERT inventory regression CI pending",
+    "last_commit_sha": "f0c2b2a11cc3acb0413641bdec47450075c8c705",
     "last_workflow_run_id": 48543189948
   },
   "existing_reports": [],
-  "next_action": "Focused 28-test suite passed run 48543189948. Continue unfiltered C/AL proof of Page42->414, Codeunit80/12/22 typed INSERT and warehouse pick lifecycle; no stage checklist item yet fully complete.",
+  "next_action": "Poll push workflow for f0c2b2a; inspect typed ledger INSERT candidates Table 32/5802 in Codeunit22 and Table 17/21 in Codeunit12. Repair failing assertions if actual source differs; then extend proof to WMS and posted documents.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

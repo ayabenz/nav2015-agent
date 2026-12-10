@@ -61,3 +61,31 @@ def test_real_sales_order_evidence_has_provenance_and_no_runtime_claim():
     assert result["evidence"][0]["artifact_sha256"]
     assert result["evidence"][0]["confidence"] == "verified_report_inferred_business_flow"
     assert result["evidence"][0]["unresolved"]
+
+
+def test_conflicting_verified_reports_are_not_merged(tmp_path):
+    import hashlib
+    root, _ = _fixture(tmp_path, "# Sales Order\n## Posting order\nSales posting.\n")
+    warehouse = "# Warehouse\n## WMS posting\nWarehouse shipment posting.\n"
+    (root / "reconstructed" / "warehouse.md").write_text(warehouse)
+    state_path = root / "reconstruction_state.json"
+    state = json.loads(state_path.read_text())
+    state["processes"]["warehouse"] = {
+        "fingerprint": "e" * 64,
+        "output": str(root / "reconstructed" / "warehouse.md"),
+        "output_sha256": hashlib.sha256(warehouse.encode()).hexdigest(),
+        "status": "partial_source_traced",
+    }
+    state_path.write_text(json.dumps(state))
+    result = retrieve_business_evidence("posting order WMS", str(root))
+    assert result["status"] == "success"
+    assert {item["process"] for item in result["evidence"]} == {"sales_order", "warehouse"}
+    assert result["ambiguous"] is True
+    assert result["related_paths"] == ["sales_order", "warehouse"]
+
+
+def test_missing_query_does_not_trace(tmp_path):
+    result = retrieve_business_evidence("unknown private workflow", str(tmp_path))
+    assert result["status"] == "unresolved"
+    assert result["trace_executed"] is False
+    assert result["evidence"] == []

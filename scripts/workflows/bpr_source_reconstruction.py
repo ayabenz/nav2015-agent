@@ -228,6 +228,21 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             if len(target)!=2:continue
             edge["callee_record_effects"]=procedure_effects.get((target[0],target[1].lower()),[])
             edge["effect_provenance"]="static_callee_source_only"
+        # Correlate the caller's static guards with the callee's source effects.
+        # Do not infer that any guarded call was executed or committed.
+        for edge in edges:
+            effects=(edge.get("callee_record_effects") if edge["resolution"]=="local"
+                     else edge.get("target_record_effects") if edge["resolution"] in ("numeric","typed_variable")
+                     else None)
+            if effects is None:continue
+            edge["guarded_record_effects"]=[
+                {"table":effect["table"],"operation":effect["operation"],
+                 "source_line":effect["line"],
+                 "target_procedure":effect.get("procedure") if edge["resolution"]!="local" else edge["to"].rsplit(".",1)[-1],
+                 "guard_chain":edge.get("branch_context_chain",[]),
+                 "guard_status":edge.get("path_context_status","unavailable"),
+                 "provenance":"static_callsite_to_source_effect_not_execution"}
+                for effect in effects if effect.get("table")]
         total_procedures=sum(len(item["procedures"]) for item in parsed.values() if item)
         visited_procedures=sum(1 for item in nodes if item["procedure"] is not None)
         pending=[{"object":oid,"procedure":proc} for oid,proc,_ in queue if (oid,proc.lower() if proc else None) not in seen]
@@ -255,6 +270,15 @@ def markdown(evidence):
         cfg=node.get("control_flow")
         if cfg and (cfg["if_count"] or cfg["case_count"] or cfg["diagnostics"]):
             out.append("- "+node["object"]+" / "+str(node["procedure"])+": IF="+str(cfg["if_count"])+", CASE="+str(cfg["case_count"])+", diagnostics="+str(cfg["diagnostics"][:3]))
+    out.append("")
+    out+=["## Guarded ledger/record effects (static provenance, not execution)"]
+    for edge in evidence["edges"]:
+        for effect in edge.get("guarded_record_effects",[]):
+            guards=" AND ".join("("+s["branch"]+": "+s["predicate"]+")" for s in effect["guard_chain"])
+            out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
+                       " -> "+effect["table"]+"."+effect["operation"]+
+                       " [guards: "+(guards or effect["guard_status"])+"]"+
+                       " (target source line "+str(effect["source_line"])+", static only)")
     out.append("")
     out+=["## Callsite path conditions (static branch containment only)"]
     for edge in evidence["edges"]:

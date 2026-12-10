@@ -253,28 +253,36 @@
     {
       "id": 9,
       "name": "Cross-process verification and publication",
-      "status": "in_progress",
-      "checked": 0,
+      "status": "completed",
+      "checked": 6,
       "total": 6,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "a597e6040496094d7b78d0ed19b8e38d05983b6e",
+      "workflow_run_ids": [
+        48605582607,
+        48606100047
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/PROCESS_REGISTRY.md",
+        "reports/datascrip/business_process/INDEX.md",
+        "reports/datascrip/business_process/FINAL_COVERAGE_AND_MCP_HANDOFF.md",
+        "87/87 focused tests and incremental integration success; source-static only"
+      ]
     }
   ],
   "progress": {
-    "verified_subtasks": 45,
+    "verified_subtasks": 51,
     "total_subtasks": 51,
-    "percent": 88.24
+    "percent": 100
   },
   "checkpoint": {
-    "active_stage": 9,
-    "active_subtask": "9.1–9.4 canonical registry and provenance validation",
-    "last_commit_sha": "218a896667e73509d0b1da776e9ce6cc677155d5",
-    "last_workflow_run_id": 48604211033,
+    "active_stage": null,
+    "active_subtask": "RBP static scope completed",
+    "last_commit_sha": "072a1629bfb4506bd5b58d3a63580fc9f7f352b1",
+    "last_workflow_run_id": 48606100047,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Verify catalog CI; audit source identity freshness and publish coverage gap handoff.",
+  "next_action": "RBP complete within static scope; separate MCP integration workstream may consume canonical catalog. Runtime gaps retained.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -177,6 +177,24 @@ TOOLS = {item["name"]: item for item in TOOL_DEFINITIONS}
 
 class ToolContractError(ValueError):
     """Invalid tool name or arguments supplied at the public contract boundary."""
+    code = "INVALID_TARGET"
+    remediation = "Use a canonical NAV identity or discover indexed source-backed names."
+    candidates: tuple = ()
+
+    def as_error(self) -> dict[str, Any]:
+        return {"code": self.code, "message": str(self),
+                "remediation": self.remediation, "candidates": list(self.candidates),
+                "retryable": False}
+
+
+class MissingTargetError(ToolContractError):
+    code = "NOT_FOUND"
+    remediation = "Select a source-backed candidate or use discover_business_process."
+
+    def __init__(self, target: str, candidates: list[dict[str, Any]]):
+        self.candidates = tuple(candidates[:5])
+        super().__init__(f"NAV target {target!r} not found in indexed source. "
+                         "Use search_symbols or discover_business_process.")
 
 
 def list_tools() -> list[dict[str, Any]]:
@@ -382,7 +400,21 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
                       kind=kind, object_type=object_type)
     candidates = result.get("candidates", [])
     if not candidates:
-        raise ToolContractError(f"NAV target {target!r} not found in indexed source. Use search_symbols or discover_business_process.")
+        # Search for near matches using the same source-backed resolver; do not
+        # invent identities or trust names not present in the symbol index.
+        words = [w for w in re.findall(r"[A-Za-z0-9]+", target) if len(w) >= 3]
+        nearest = []
+        for word in words[:3]:
+            matches = discover(company, word, data_dir=data_dir, limit=10,
+                               kind=kind, object_type=object_type).get("candidates", [])
+            for item in matches:
+                if item.get("source_file") and item.get("identity") not in {c["identity"] for c in nearest}:
+                    nearest.append({"identity": item["identity"], "name": item["name"],
+                                    "source_file": item["source_file"], "line": item["line"],
+                                    "score": item["score"]})
+                if len(nearest) >= 5:
+                    break
+        raise MissingTargetError(target, nearest)
     if result.get("ambiguous"):
         options = [{"identity": item["identity"], "name": item["name"],
                     "score": item["score"], "source_file": item["source_file"]}

@@ -365,3 +365,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Reconstructed document-type/flag decision matrix in sales_order_stage1_evidence.md, commit fdb5d5065413cd149e0271ed5a0cb2b7d4263e24: Order Ship/Invoice/Both, Return Receive/Invoice, Credit Memo, custom tax/number series, warehouse bypass, COMMIT sites.
 - Focused original-ZIP regression added at ec3262d0e46ee8492ab6cbd4df74f0a22c60ec63; workflow 48550316952 SUCCESS, 33/33 tests in 1.154s, job 149165255940.
 - Stage 1.2 remains open: typed posted document INSERT and named wrapper dispatch are not verified. Stage 1 remains 1/6; do not claim full reconstruction.
+
+## 2026-12-10 — Stage 1.2 posted-document writes and wrapper identity
+- CI 48550665510 SUCCESS 34/34 tests, job 149166481451, source ZIP inventory Codeunit80 posted Sales Shipment/Invoice/Credit Memo/Return Receipt header and line INSERT locations.
+- Resolved custom posting wrapper source headers: Codeunit50081 Ship, Codeunit50082 Invoice, Codeunit50084 Print Invoice; standard Codeunit81/82 distinct.
+- Evidence db51ccc7 documents typed INSERT lines and limits; 1.2 remains open pending actual wrapper→Codeunit80 OnRun callsites.

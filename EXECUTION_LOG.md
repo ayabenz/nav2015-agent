@@ -459,3 +459,7 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48560458056 FAILED due to test-only regex escaping in new evidence consistency check. Fixed via commit 85e37651. CI 48560571392 SUCCESS 59/59, job 149201476311.
 - Stage2 evidence register status verified source-static (28b4e56), root checklist 2.5 checked (fddeac9). Stage2 5/5; project 16/51 (31.4%).
 - Active Stage3.1 Warehouse setup/location/bins, pick/shipment/receipt/put-away. No NAV runtime posting proof; no source/analyzer/fingerprint modifications.
+
+## 2026-12-10 — Stage3.1 initial warehouse inventory
+- CI 48560831253 SUCCESS 60/60, job 149202394037. Table14 location settings, Table7354 bin/zone, Table5766/5767 activity types, CU5760 receipt, CU5763 shipment, CU7307 pick, CU7313 put-away, CU50051 custom WMS; evidence 6a26741.
+- Table7355 not in source ZIP; do not assume object. Stage3.1 remains active for focused assertions and error/COMMIT boundaries. Stage2 complete; project 16/51 (31.4%).

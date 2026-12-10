@@ -497,3 +497,5 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchors. Stage3.5 remains open; static source evidence only.
 
 - Stage3.5 accepted CI 48569755041 (73/73, 8.721s), commit 9f71c77. Stage3 complete 5/5; next Stage4. No fingerprint change or retracing. Static evidence only.
+
+- Stage4 started; original ZIP sales return inventory test b5382727083842e724d26dbe02baf604b5b2a8ef. Corrected stale aggregate progress/checkpoint to 21/51 (41.18%), active Stage4.1. CI pending.

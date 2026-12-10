@@ -1,6 +1,6 @@
 # Stage 2 — Purchase to Pay source-backed evidence register
 
-Status: IN PROGRESS. Original Datascrip NAV 2015 C/AL ZIP; source-static only.
+Status: STAGE 2 VERIFIED SOURCE-STATIC (2.1–2.5). Original Datascrip NAV 2015 C/AL ZIP; NAV runtime posting not tested.
 
 ## Stage 2.1 Purchase Order entry, approval and release — initial anchors
 
@@ -135,3 +135,10 @@ Original-ZIP focused CI [48559974210](https://github.com/ayabenz/nav2015-agent/a
 **Reversal:** `Codeunit17.ReverseVendLedgEntry` `:285-355` inserts reversed vendor ledger `:328`, creates reversed detailed vendor entry `:349`, then calls `ApplyVendLedgEntryByReversal` `:352-355`. That function sets `Open := FALSE` and modifies vendor ledger `:493-501`, then inserts application detailed ledger `:503-511`. Bank ledger reversal modifies the bank entry at `17:388/394`. This is distinct from unapply and CheckManagement check void.
 
 **Scope and evidence:** These are static C/AL control-flow and persistent-write proofs from Datascrip ZIP, not runtime NAV posting tests. Stage2.4 is accepted based on verified entrypoint, guards, vendor/bank/detail writes, conditional settlement, unapply and reversal.
+
+## Stage 2.5 — Focused regression and consistency acceptance
+
+- Source-based regression [48560458056](https://github.com/ayabenz/nav2015-agent/actions/runs/48560458056) **FAILED 59 tests** due to a test-only regex over-escaping bug in the new plan-check assertion. This was not a NAV source, analyzer or business-process failure.
+- Corrected the test to use a literal checked-plan-line comparison at commit `85e37651db40827029a50435f8906825f8609a67`. Re-run [48560571392](https://github.com/ayabenz/nav2015-agent/actions/runs/48560571392), job `149201476311`, **SUCCESS 59/59**.
+- Regression asserts each completed 2.1–2.4 checklist line, source evidence headings, core source object references, original ZIP object membership, ledger/transaction terminology, and the latest Stage2.4 source-assertion workflow provenance. Existing original-ZIP tests cover source gates and C/AL writes.
+- **Stage2 accepted as verified static reconstruction**, not live NAV transaction execution. Stage3 Inventory and Warehouse is next.

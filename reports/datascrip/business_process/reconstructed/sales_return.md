@@ -2502,6 +2502,9 @@ Source: codeunit/Codeunit5760.txt
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
+- Discovered procedures in loaded objects: 172
+- Visited procedures: 172
+- Pending nodes at cap: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
@@ -2509,3 +2512,6 @@ Source: codeunit/Codeunit5760.txt
 - Source call edges: 187
 - Source statements: 1734
 - Unresolved source nodes: 0
+- Discovered procedures: 172
+- Visited procedures: 172
+- Pending at cap: 0

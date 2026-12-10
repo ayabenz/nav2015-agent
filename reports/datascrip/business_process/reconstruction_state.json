@@ -4,83 +4,107 @@
   "processes": {
     "cross_cutting": {
       "candidate_count": 3,
-      "fingerprint": "3f2ece10e9c0f63ff639e8cafd03be5ae6db3fa5e4735fc225f614dc1b78bde2",
+      "discovered_procedures": 292,
+      "fingerprint": "be32cf85c98881f8e87f981c7e48dd76f0c32d1f13190b1fa84160aa12e2f669",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/cross_cutting.md",
-      "output_sha256": "24cd606635f8687df9ea81468e65344e0532f9f04c4e4ac10828c92972863fdd",
+      "output_sha256": "eb9119a4b43be84185d0a71f1dafc85b122cba5370825350cbac0b4b0dbf0223",
+      "pending_nodes": 0,
       "source_edges": 321,
       "source_nodes": 295,
-      "status": "partial_source_traced"
+      "status": "partial_source_traced",
+      "visited_procedures": 292
     },
     "general_journal": {
       "candidate_count": 2,
-      "fingerprint": "faeaac90b609771d2721040476b440570dfa8fd7dcfa10709dcf52a987052f70",
+      "discovered_procedures": 269,
+      "fingerprint": "5e1b575cb91bffbb2adfd11742273a71eb5f37153496028ecc0b4cb223401981",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/general_journal.md",
-      "output_sha256": "e1f2ca1dc3e426abb6fefcfb3d9dc32134eb682def31f8a2c9cd885a54600b9c",
+      "output_sha256": "9822a2513758302b9b190a99113d4171ead5ebb7acb739f149035b8f0f50a65a",
+      "pending_nodes": 0,
       "source_edges": 693,
       "source_nodes": 271,
-      "status": "partial_source_traced"
+      "status": "partial_source_traced",
+      "visited_procedures": 269
     },
     "p2b": {
       "candidate_count": 3,
-      "fingerprint": "d227f4bc34d48bd69feebfdd2d52bc31d3722165bcaeea2d661944dfd1b76260",
+      "discovered_procedures": 127,
+      "fingerprint": "0b249b0eaba356614de07594777f28b8ba056ec1fa32225907524397b9b5f3dd",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/p2b.md",
-      "output_sha256": "df50248db92e63902be636cb64b07887014161eae1cd4eed2c14664dddf44333",
+      "output_sha256": "eef4ebc959e511777b37d29fc3ddc4133ce015c1e1ef4b3ef7b905015b9253de",
+      "pending_nodes": 0,
       "source_edges": 354,
       "source_nodes": 130,
-      "status": "partial_source_traced"
+      "status": "partial_source_traced",
+      "visited_procedures": 127
     },
     "purchase_order": {
       "candidate_count": 4,
-      "fingerprint": "d86d21c201b7b7f3f92d09c19abe8f3d5f58cbb3a4ae3983a0392d4dae10f9fe",
+      "discovered_procedures": 407,
+      "fingerprint": "793c1b145749cae26078d9cb78b27caeef7ff3d608230b8878eab9602b79d892",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/purchase_order.md",
-      "output_sha256": "23a20e41e15804bb245739dbfc0dbbaada0cf88071f063e1ef661bf77c734631",
+      "output_sha256": "498460ed12278db8adf29cbd2c3ee160eebc6f77b8143ab4639d4a165bf89968",
+      "pending_nodes": 135,
       "source_edges": 835,
       "source_nodes": 350,
-      "status": "partial_source_traced_with_gaps"
+      "status": "partial_source_traced_with_gaps",
+      "visited_procedures": 346
     },
     "purchase_return": {
       "candidate_count": 2,
-      "fingerprint": "d273c85340b76d68a00b8f42027adf5b16f0425dd445204e26b665da5f70ab8e",
+      "discovered_procedures": 146,
+      "fingerprint": "65337c0a5bf859dab2e78970fe4a25f6613a7b7813ae20d1ee3647806890df7d",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/purchase_return.md",
-      "output_sha256": "10304b0d26d9b7f664572deb4e96fa6c7e86e41d09b7ac68d144ad2520035278",
+      "output_sha256": "3d5a8eb4f691366d0b5a0659501f0e1bc06509a23e2d6075b050221855187422",
+      "pending_nodes": 0,
       "source_edges": 204,
       "source_nodes": 148,
-      "status": "partial_source_traced"
+      "status": "partial_source_traced",
+      "visited_procedures": 146
     },
     "sales_order": {
       "candidate_count": 6,
-      "fingerprint": "7786cdf8c1ea19148e49b145258a3980d39d82498128aceb23a3c612b5781dbd",
+      "discovered_procedures": 482,
+      "fingerprint": "4509bfa600a986aabbdef80c78511329e4da95edbf756d8b674b7a329d33977a",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/sales_order.md",
-      "output_sha256": "808f86fe760f3acf5c0de50312bbf560ff5ac994d53bb815c8394a9e2d4ef868",
+      "output_sha256": "59b6d53b9787c92d5ec9685a7fac42794c988f3ee7c69fc5ab80763ee0d92ae1",
+      "pending_nodes": 216,
       "source_edges": 698,
       "source_nodes": 350,
-      "status": "partial_source_traced_with_gaps"
+      "status": "partial_source_traced_with_gaps",
+      "visited_procedures": 344
     },
     "sales_return": {
       "candidate_count": 2,
-      "fingerprint": "9174492a4d4770e14296f79172982db46b9244e039b2c673ceb6dc4c57351632",
+      "discovered_procedures": 172,
+      "fingerprint": "6ff15cc29bee2c7a6537b834806ee8274647298b86c5f8867d4ad32259147917",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/sales_return.md",
-      "output_sha256": "c42c99fbf5f0b755c826f06022c1d2bb280ad04807ea5e9f8fd6c970b36b6f7a",
+      "output_sha256": "0da7a1e90e3228406eb7554a7dbed70989f6b74ce94841075c05323f1e036e68",
+      "pending_nodes": 0,
       "source_edges": 187,
       "source_nodes": 174,
-      "status": "partial_source_traced"
+      "status": "partial_source_traced",
+      "visited_procedures": 172
     },
     "warehouse": {
       "candidate_count": 4,
-      "fingerprint": "becb0425d465d2eb24b66ffb7022c0d776614b0206e90926835227f00d56651d",
+      "discovered_procedures": 114,
+      "fingerprint": "bb89fc50e8c93b341cc41ce0872306ab2093230039565ce9668379c2f60d3b3b",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/warehouse.md",
-      "output_sha256": "a98542988aec6372a39a4526268e5b4eb61432b5c53d56ee355603c85d0dbb36",
+      "output_sha256": "2ca3ace4090360e1dbf465acaaabc74f20a469586d100af23d8f07fee680702a",
+      "pending_nodes": 0,
       "source_edges": 187,
       "source_nodes": 118,
-      "status": "partial_source_traced"
+      "status": "partial_source_traced",
+      "visited_procedures": 114
     }
   },
   "schema_version": 1,

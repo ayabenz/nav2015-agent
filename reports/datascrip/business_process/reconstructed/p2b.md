@@ -2626,6 +2626,9 @@ Source: page/Page50062.txt
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
+- Discovered procedures in loaded objects: 127
+- Visited procedures: 127
+- Pending nodes at cap: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
@@ -2633,3 +2636,6 @@ Source: page/Page50062.txt
 - Source call edges: 354
 - Source statements: 1805
 - Unresolved source nodes: 0
+- Discovered procedures: 127
+- Visited procedures: 127
+- Pending at cap: 0

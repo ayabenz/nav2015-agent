@@ -16,6 +16,7 @@ jobs:
         with:
           sparse-checkout: |
             data/input/datascrip/datascrip.zip
+            data/depgraph/datascrip/depgraph.db
             src
             pyproject.toml
           persist-credentials: false
@@ -46,6 +47,20 @@ jobs:
           custom=db.execute("SELECT COUNT(*) FROM symbols WHERE object_id>=50000 AND kind='object'").fetchone()[0]
           print(dict(objects=objects,procedures=procedures,custom_objects=custom))
           assert objects > 0 and custom > 0, 'Datascrip ZIP was not indexed'
+          PY
+      - name: Discover actual Datascrip business processes against source and graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH=src
+          python - <<'PY'
+          from nav_ai.business_discovery import discover_business_process
+          for query in ('warehouse', 'posting', 'sales', 'inventory', 'insert'):
+              result=discover_business_process('datascrip', query, limit=5)
+              print(query, result['status'], result.get('graph_status'), [(c['identity'],c['confidence'],c['source_file'],c['line']) for c in result['candidates'][:3]])
+              assert result['status']=='found', f'No real-source discovery for {query}'
+              assert result['graph_status']=='available', 'Real dependency graph missing or unreadable'
+              assert all(c['source_file'] and c['line'] > 0 for c in result['candidates'])
           PY
       - uses: actions/upload-artifact@v4
         with:

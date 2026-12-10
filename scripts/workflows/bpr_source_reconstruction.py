@@ -192,6 +192,14 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                              "resolution":op["resolution"]}
                             for s in node["statements"] for op in s["record_operations"]]
                 procedure_effects[(node["object"],node["procedure"].lower())]=operations
+        object_effects={}
+        for (object_id,procedure_name),effects in procedure_effects.items():
+            object_effects.setdefault(object_id,[]).extend(
+                [{"procedure":procedure_name,**effect} for effect in effects])
+        for edge in edges:
+            if edge["resolution"] not in ("numeric","typed_variable"):continue
+            edge["target_record_effects"]=object_effects.get(edge["to"],[])
+            edge["effect_provenance"]="static_target_object_inventory_only"
         for edge in edges:
             if edge["resolution"]!="local":continue
             target=edge["to"].rsplit(".",1)
@@ -225,6 +233,15 @@ def markdown(evidence):
         cfg=node.get("control_flow")
         if cfg and (cfg["if_count"] or cfg["case_count"] or cfg["diagnostics"]):
             out.append("- "+node["object"]+" / "+str(node["procedure"])+": IF="+str(cfg["if_count"])+", CASE="+str(cfg["case_count"])+", diagnostics="+str(cfg["diagnostics"][:3]))
+    out.append("")
+    out+=["## Cross-object dispatch to target record inventory (not proven execution)"]
+    for edge in evidence["edges"]:
+        if edge["resolution"] not in ("numeric","typed_variable"):continue
+        for effect in edge.get("target_record_effects",[]):
+            if not effect["table"]:continue
+            out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
+                       "."+effect["procedure"]+" -> "+effect["table"]+"."+effect["operation"]+
+                       " (target line "+str(effect["line"])+", inventory only)")
     out.append("")
     out+=["## Local callsite to callee record effects (static evidence only)"]
     for edge in evidence["edges"]:

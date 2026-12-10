@@ -155,13 +155,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.2/1.3/1.4 cross-object call-chain reachability, posted document INSERT, WMS Pick registration",
-    "last_commit_sha": "3fd122b3841fa9c4eeecb3a083604482f8b350b3",
+    "active_subtask": "1.1 release/reopen state machine source verification; focused CI 48548173116 queued",
+    "last_commit_sha": "2ce79ab9cc2e8eea40bb9a24b5346542e877a266",
     "last_workflow_run_id": 48545677472,
-    "last_failed_workflow_run_id": 48545579024
+    "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Source-line typed ledger INSERT candidates verified in run 48545677472 (29 tests). Trace guarded Codeunit80 -> 22/12 calls, posted sales header inserts, WMS pick lifecycle and rollback semantics; then accept checklist when fully verified.",
+  "next_action": "Inspect CI 48548173116; original-source witness failure on Codeunit414:236 fixed. Then verify Page42 UI action->414 typed dispatch and complete 1.1 acceptance before marking checklist.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

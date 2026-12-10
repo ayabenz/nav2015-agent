@@ -115,3 +115,19 @@ Static evidence is not equivalent to NAV runtime execution.
 - `codeunit/Codeunit80.txt:2883-2902`: invoice item-charge assignment checks. Ledger posting downstream is not established solely by these lines.
 
 **Additional proof still required:** typed declarations and call receiver binding; source-level INSERT/MODIFY targets for posted shipment/invoice, Item Ledger Entry, Value Entry, Cust. Ledger Entry and G/L Entry; complete approval/release transitions and authorization; reservations and posted number effects; exhaustive transaction-path semantics. This is a partial static reconstruction, not complete Stage 1 acceptance.
+
+## Stage 1: invoice-specific Datascrip controls and dimension enforcement
+
+The **Page 42 / ActionPostInvoiceClick** action differs from Ship. Its observed branch-specific preconditions include:
+
+- `page/Page42.txt:1950-1973`: BUMN VAT Business Posting Group applies a total-value threshold of 10,000,000 and checks Code Transaction `04` for the lower/equal range versus `03` for the greater range. This is a custom Datascrip business rule; threshold interpretation requires the surrounding original expression and currency conversion branch.
+- `page/Page42.txt:1979-1999`: rejects Item and Resource lines with blank No.
+- `page/Page42.txt:2003-2010`: rejects an additional-incentive amount when Qty. to Invoice is zero.
+- `page/Page42.txt:2015-2022`: rejects Qty. to Invoice greater than Quantity Shipped.
+- `page/Page42.txt:2026-2034`: requires Promised Delivery Date, pre-post approval and prepayment/payment checks, then dispatches `Sales-Post (Y/N) Invoice` only on the relevant branch.
+- `codeunit/Codeunit80.txt:4307-4321` (`CheckDim`): compares Sales Header and nonblank-type Sales Line Shortcut Dimension 1 and errors on a mismatch. This is distinct from Page42's blank department check.
+- `codeunit/Codeunit80.txt:4803-4860` (`CheckWarehouse`): item/non-drop-shipment and Directed Put-away and Pick branches, adjustment-bin check and error branch.
+
+### Provenance and interpretation
+
+The citation-integrity test validates emitted source excerpts against the original ZIP; it does not establish that every procedure is reachable on every action. In particular, **posting is not necessarily a single atomic transaction** because the source includes multiple explicit COMMIT sites in Codeunit 80 and Codeunit 5763. The exact state surviving an error requires per-path analysis. This register must not be presented as a completed process while typed ledger inserts, release/reopen and the full warehouse pick lifecycle remain unverified.

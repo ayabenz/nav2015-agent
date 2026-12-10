@@ -225,6 +225,23 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
             existing.setdefault("behavior_evidence", item["behavior_evidence"])
         else:
             merged.append(item)
+    # A multi-intent warehouse/WMS query must have warehouse-specific source
+    # evidence. Generic posting CALLs alone cannot establish a WMS workflow.
+    query_words = set(normalize(query).split())
+    if "wms" in query_words or "warehouse" in query_words or "gudang" in query_words:
+        def warehouse_evidence(item: dict) -> bool:
+            evidence = item.get("behavior_evidence", {})
+            text = " ".join(str(item.get(key, "")) for key in
+                            ("name", "object_name", "identity")) + " " + str(evidence.get("destination", ""))
+            normalized = normalize(text)
+            return any(term in normalized for term in ("wms", "warehouse", "whse", "gudang"))
+        merged = [item for item in merged if warehouse_evidence(item)]
+        if not merged:
+            return {"status": "insufficient_evidence", "query": query,
+                    "ambiguous": False, "candidates": [],
+                    "limitations": "Generic posting CALL edges do not identify a warehouse/WMS entrypoint; narrow the workflow or provide source evidence.",
+                    "evidence_policy": "indexed_source_only",
+                    "discovery_index": index_identity}
     # Explicit C/AL operation evidence is stronger than a generic graph edge
     # for action-only requests, even when procedure names are opaque.
     action_only = bool(set(normalize(query).split()) & {

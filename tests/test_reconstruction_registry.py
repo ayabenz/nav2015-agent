@@ -75,3 +75,37 @@ def test_canonical_registry_preferred_and_fail_closed(tmp_path):
     manifest_path.write_text(json.dumps(manifest))
     evidence.unlink()
     assert get_reconstruction_artifact(aid, str(root))["status"] == "artifact_unavailable"
+
+
+def test_repository_manifest_required_and_archive_cache_invalidates(tmp_path):
+    import hashlib
+    import json
+    root = tmp_path / "reports/datascrip/business_process"
+    root.mkdir(parents=True)
+    (tmp_path / "pyproject.toml").touch()
+    archive = tmp_path / "data/input/datascrip/datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b"source-one")
+    identity = {"source_sha": "a" * 40,
+                "source_zip_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+                "analysis_fingerprint": "b" * 64}
+    (root / "reconstruction_state.json").write_text(json.dumps(identity))
+    aid = "datascrip:bpr:sales_order"
+    assert get_reconstruction_artifact(aid, str(root))["status"] == "artifact_unavailable"
+    evidence = root / "sales_order_stage1_evidence.md"
+    data = b"# Canonical evidence"
+    evidence.write_bytes(data)
+    manifest = dict(identity, schema_version=1, artifacts={"sales_order": {
+        "path": evidence.name, "git_blob_sha": hashlib.sha1(
+            b"blob " + str(len(data)).encode() + bytes([0]) + data).hexdigest()}})
+    manifest_path = root / "canonical_evidence_manifest.json"
+    manifest_path.write_text(json.dumps(manifest))
+    from nav_ai.reconstruction_registry import _archive_digest
+    _archive_digest.cache_clear()
+    assert get_reconstruction_artifact(aid, str(root))["status"] == "success"
+    assert get_reconstruction_artifact(aid, str(root))["status"] == "success"
+    assert _archive_digest.cache_info().hits == 1
+    archive.write_bytes(b"source-two-changed")
+    assert get_reconstruction_artifact(aid, str(root))["reason"] == "source_archive_checksum_mismatch"
+    manifest_path.unlink()
+    assert get_reconstruction_artifact(aid, str(root))["status"] == "artifact_unavailable"

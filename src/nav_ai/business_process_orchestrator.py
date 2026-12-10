@@ -38,6 +38,23 @@ def orchestrate_business_process(
     steps = []
     unresolved = []
     source_reads = 0
+    source_discovery = None
+    graph_analysis = None
+    if inspect_source:
+        from .agent_contract import ToolContractError, call_tool
+        for tool_name, arguments in (
+            ("discover_business_process", {"company": company, "query": query, "data_dir": data_dir}),
+            ("analyze_business_process", {"company": company, "query": query, "data_dir": data_dir,
+                                          "max_depth": 2, "max_nodes": 40, "limit": 3}),
+        ):
+            try:
+                result = call_tool(tool_name, arguments)
+            except (ToolContractError, ValueError, OSError) as exc:
+                result = {"status": "unavailable", "reason": type(exc).__name__}
+            if tool_name == "discover_business_process":
+                source_discovery = result
+            else:
+                graph_analysis = result
     inspected = set()
     for entry in discovery.get("evidence", []):
         artifact_id = entry["artifact_id"]
@@ -120,6 +137,7 @@ def orchestrate_business_process(
         unresolved.append({"reason": "no_verified_canonical_steps"})
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
+            "source_discovery": source_discovery, "graph_analysis": graph_analysis,
             "trace_executed": False, "runtime_verified": False,
             "ambiguous": discovery.get("ambiguous", False),
             "related_paths": discovery.get("related_paths", []),

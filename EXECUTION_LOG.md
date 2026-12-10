@@ -385,3 +385,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48552036476 SUCCESS, 37/37 tests in 1.480s, job 149171309885.
 - Codeunit7307 registered activity INSERT 383, warehouse shipment compound GET key 549, Qty Picked/Qty to Ship derivation and MODIFY 550-568; Codeunit5763 posted warehouse shipment and SalesPost handoff. Evidence 389b12f.
 - Root plan Stage1.3 checked off at d0dfaaf; Stage1 3/6, project 8/51 (15.7%). Next 1.4 tracking/reservation/ledger/numbering.
+
+## 2026-12-10 — Stage 1.4 typed ledgers and tracking persistence
+- CI 48552259955 SUCCESS 38/38; Codeunit80 typed Codeunit22/12 RunWithCheck dispatch and downstream persistent item/value/customer/GL ledger INSERTs.
+- CI 48552402407 SUCCESS 39/39; Codeunit80:2734-2736 serial/lot journal propagation and non-temporary TrackingSpecification MODIFY/INSERT 5151/5153 confirmed.
+- Source-static evidence 77f6f92 and 45ca515; reservation creation not yet established, so Stage1.4 remains open. Stage1 3/6.

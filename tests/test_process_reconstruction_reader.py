@@ -11,10 +11,10 @@ def _fixture(tmp_path, content="# Sales Order\nStatic source only.\n"):
     (root / "reconstructed").mkdir(parents=True)
     output = root / "reconstructed" / "sales_order.md"
     output.write_text(content)
-    state = {"source_sha": "source123", "source_zip_sha256": "zip123",
-             "analysis_fingerprint": "fp123",
+    state = {"schema_version": 1, "source_sha": "a" * 40, "source_zip_sha256": "b" * 64,
+             "analysis_fingerprint": "c" * 64,
              "processes": {"sales_order": {
-                 "output": str(output),
+                 "fingerprint": "d" * 64, "output": str(output),
                  "output_sha256": hashlib.sha256(content.encode()).hexdigest(),
                  "status": "partial_source_traced"}}}
     (root / "reconstruction_state.json").write_text(json.dumps(state))
@@ -26,7 +26,7 @@ def test_verified_reconstruction(tmp_path):
     result = read_reconstruction("sales_order", str(root))
     assert result["status"] == "success"
     assert result["runtime_verified"] is False
-    assert result["source_sha"] == "source123"
+    assert result["source_sha"] == "a" * 40
     assert result["content"].startswith("# Sales Order")
 
 
@@ -84,3 +84,21 @@ def test_repository_published_sales_order_artifact_is_readable():
     assert result["total_chars"] > 2000
     assert result["truncated"] is True
     assert result["artifact_sha256"]
+
+
+def test_missing_source_identity_fails_closed(tmp_path):
+    root, _ = _fixture(tmp_path)
+    state_path = root / "reconstruction_state.json"
+    state = json.loads(state_path.read_text())
+    del state["source_zip_sha256"]
+    state_path.write_text(json.dumps(state))
+    assert read_reconstruction("sales_order", str(root))["reason"] == "missing_source_identity"
+
+
+def test_unsupported_schema_fails_closed(tmp_path):
+    root, _ = _fixture(tmp_path)
+    state_path = root / "reconstruction_state.json"
+    state = json.loads(state_path.read_text())
+    state["schema_version"] = 999
+    state_path.write_text(json.dumps(state))
+    assert read_reconstruction("sales_order", str(root))["reason"] == "unsupported_schema_version"

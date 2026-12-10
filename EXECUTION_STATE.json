@@ -97,7 +97,7 @@
       "id": 2,
       "name": "Purchase to Pay",
       "status": "in_progress",
-      "checked": 2,
+      "checked": 3,
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -109,7 +109,9 @@
         48558015272,
         48558204701,
         48558463713,
-        48558687255
+        48558687255,
+        48559286680,
+        48559410669
       ],
       "evidence": [
         "Stage2.1 Page50:195/243 CU415 release/reopen, custom approval 281-317 and Codeunit439 approval 455-466, vendor/RC/dimension fields; CI 48556537305 44/44, evidence 7bd5268.",
@@ -117,7 +119,8 @@
         "Stage2.1 accepted: Page50→CU50104 persisted Approval Now via PurchHdr.MODIFY 90/115/305/335, CU415 release/reopen/CheckDept and Table38/39 validation, CI 48557492177 47/47; evidence 1023c12, plan 3516fc5. Stage2.2 CU5761/5762→5760→CU90 initial path.",
         "Stage2.2 CI 48557900959 48/48 and 48558015272 49/49: CU5760 posted receipt header INSERT :500, put-away CU7313.RUN :765, CU7307 posted line QtyPutAway MODIFY :588. CI 48558204701 50/50 critical custom CU5760 Receive TRUE :341 Invoice TRUE :346 → CU90, CU90 posted receipt/invoice writes; evidence cbfb9f9,6fd7c19. Exact PostedWhseRcptLine INSERT owner pending.",
         "Stage2.2 accepted: CU5760 WITH-scoped PostedWhseRcptLine Table7319 INSERT :547, WMS receipt posting policy guarded CU90.RUN, custom Receive/Invoice TRUE, CU7313 put-away/CU7307 registered qty; CI 48558463713 51/51, evidence 60525ae plan 32234e6.",
-        "Stage2.3 CI 48558687255 52/52: CU90 purchase posted receipt/invoice, Qty Rcd Not Invoiced/Receipt No matching, CU12 VendLedgEntry and GL, CU22 Item/Value ledger; evidence 616a25c; branch guards remain."
+        "Stage2.3 CI 48558687255 52/52: CU90 purchase posted receipt/invoice, Qty Rcd Not Invoiced/Receipt No matching, CU12 VendLedgEntry and GL, CU22 Item/Value ledger; evidence 616a25c; branch guards remain.",
+        "Stage2.3 accepted: CI 48559286680 53/53 source anchors; 48559410669 54/54 direct CU91/92 posting, WMS CU5760 Receive+Invoice, CU90 receipt/invoice matching, CU12 vendor/G-L, CU22 item/value ledger, explicit COMMIT/error boundaries; evidence 4e8ae8f plan 2b324df."
       ]
     },
     {
@@ -192,19 +195,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 13,
+    "verified_subtasks": 14,
     "total_subtasks": 51,
-    "percent": 25.5
+    "percent": 27.5
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "2.3 focused branch guards for purchase invoice receipt matching, financial and inventory posting",
-    "last_commit_sha": "616a25cc8b7e2ff9886639a0ff0d0af47e8e626c",
-    "last_workflow_run_id": 48558687255,
+    "active_subtask": "2.4 vendor payment, application/settlement, exceptions and reversals",
+    "last_commit_sha": "2b324df1671620d945941020334d45419e025b9a",
+    "last_workflow_run_id": 48559410669,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Stage2.2 accepted; Stage2.3 initial invoice receipt matching and ledger lineage verified CI 48558687255 52/52, evidence 616a25c. Add source-anchor assertions for invoice guards and receipt matching, validate direct-vs-WMS COMMIT/error, finish narrative then accept 2.3 and continue 2.4.",
+  "next_action": "Stage2.3 accepted CI 48559410669 54/54, evidence 4e8ae8f, plan 2b324df. Continue Stage2.4 vendor payment entrypoints, journal CU12 PostVend, Detailed Vendor Ledger Entry application/settlement, unapplies and reversals, then 2.5 regression.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -56,7 +56,7 @@ def reconstruct(root=ROOT,archive=Path("data/input/datascrip/datascrip.zip"),mod
             path=typ.lower()+"/"+typ+num+".txt"
             statements=[line.strip() for line in data.decode().splitlines() if 12<=len(line.strip())<=200 and re.search(r"\b(CALL|INSERT|MODIFY|DELETE|COMMIT|ERROR|posting|shipment|validation|reservation|ledger|branch|condition)\b",line,re.I)][:12]
             verified.append((obj,rel,rec["report_sha256"],sources.get(path.lower()),statements))
-        fp=sha(encode({"key":key,"zip":zip_sha,"source":source,"global":global_fp,"analysis":analysis_fp,"candidates":[(v[0],v[2]) for v in verified],"missing":missing,"version":8}))
+        fp=sha(encode({"key":key,"zip":zip_sha,"source":source,"global":global_fp,"analysis":analysis_fp,"candidates":[(v[0],v[2]) for v in verified],"missing":missing,"version":9}))
         out=root/"reconstructed"/(key+".md")
         prev=results.get(key,{})
         if mode=="incremental" and prev.get("fingerprint")==fp and out.is_file() and sha(out.read_bytes())==prev.get("output_sha256"):continue

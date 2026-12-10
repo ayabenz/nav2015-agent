@@ -142,11 +142,13 @@
       "workflow_run_ids": [
         48560831253,
         48561272323,
-        48561408094
+        48561408094,
+        48561660334
       ],
       "evidence": [
         "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending.",
-        "Stage3.1 accepted: original-ZIP context CI 48561272323 61/61 and assertions CI 48561408094 62/62; Table14/7354/5766 setup gates, CU5760/5763 posting policies, CU7307 pick and posted receipt qty, CU7313 put-away; corrected Cross-Docking predicate; evidence 5081cfa, plan d3b7b8a."
+        "Stage3.1 accepted: original-ZIP context CI 48561272323 61/61 and assertions CI 48561408094 62/62; Table14/7354/5766 setup gates, CU5760/5763 posting policies, CU7307 pick and posted receipt qty, CU7313 put-away; corrected Cross-Docking predicate; evidence 5081cfa, plan d3b7b8a.",
+        "Stage3.2 initial source inventory CI 48561660334 63/63: Page5740, Table5740/5741, CU5704/5705, WMS CU5760/5763, custom Loan/P2B/Ownership; evidence 071c46a, in-transit ledger and posted writes pending."
       ]
     },
     {
@@ -217,13 +219,13 @@
   },
   "checkpoint": {
     "active_stage": 3,
-    "active_subtask": "3.2 Transfer Orders: create, ship, in-transit, receive, direct vs WMS",
-    "last_commit_sha": "d3b7b8a26cdc1c6398a499f616cc34ac9a48ba08",
-    "last_workflow_run_id": 48561408094,
+    "active_subtask": "3.2 verify transfer shipment/receipt posted writes, in-transit item ledger, WMS dispatch and partial quantity",
+    "last_commit_sha": "071c46aee855658415d831dac4d68b541f0c892c",
+    "last_workflow_run_id": 48561660334,
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Stage3.1 accepted 62/62. Reconstruct Stage3.2 transfer orders Page5740/Table5740/5741, Codeunit5704/5705, in-transit and WMS 5760/5763 source paths with original ZIP assertions.",
+  "next_action": "Stage3.2 initial original-ZIP CI 48561660334 63/63. Inspect CU5704/5705 posted INSERT, CU22 in-transit journal postings, CU5760/5763 transfer CASE and page direct posting, then add focused source assertions and accept.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

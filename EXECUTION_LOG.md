@@ -227,3 +227,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Explicitly label cross-object effects as not verified entrypoint or execution; include provenance in generated Markdown.
 - Focused local and cross-object regression updated and passed; BPR-only fingerprint v22, workflow 48489841741 SUCCESS on 87ec5d7f92add93189f41d43d8c5ec86feee2514.
 - Candidate fingerprints unchanged. Next: source-verified Codeunit entrypoint and reachable procedure chain.
+
+## 2026-12-10 — Codeunit.RUN OnRun entrypoint source evidence
+- Identify target Codeunit OnRun procedure separately from full object procedure inventory.
+- Expose direct OnRun record effects with explicit non-transitive, non-execution provenance and report section.
+- Regression verifies Table 17 effect in OnRun does not include unrelated Table 21 effect from Other().
+- BPR-only fingerprint v23; workflow 48490408146 SUCCESS for commit 17df3e8442e9899dced6fb03e1f3d091f85834fe.
+- Next: bounded transitive local procedure reachability and real Sales Order evidence validation.

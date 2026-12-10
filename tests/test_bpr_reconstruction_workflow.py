@@ -1101,6 +1101,39 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("PURCHASE_WHSE_RECEIPT_PUTAWAY", member, lines[0], repr(hits[:135]))
                 self.assertTrue(lines, member)
 
+    def test_purchase_whse_receipt_persisted_line_and_putaway_register_anchors(self):
+        """Regress source-static posted receipt, put-away creation and registration linkage."""
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "codeunit/Codeunit5760.txt": {
+                45: "Codeunit 7313", 96: "COMMIT;", 108: "COMMIT;",
+                111: "PostSourceDocument", 358: "PurchPost.RUN(PurchHeader)",
+                440: '"Qty. Received"', 441: '"Qty. Outstanding"',
+                473: "WhsePutawayRequest.INSERT",
+                477: "CreatePostedRcptHeader", 493: '"Whse. Receipt No."',
+                500: "PostedWhseRcptHeader.INSERT",
+                515: "CreatePostedRcptLine",
+                765: "CreatePutAway.RUN",
+            },
+            "codeunit/Codeunit7307.txt": {
+                345: "RegisteredWhseActivHeader.INSERT",
+                383: "RegisteredWhseActivLine.INSERT",
+                429: "UpdatePostedWhseRcptLine",
+                576: "PostedWhseRcptLine.GET(WhseDocNo,WhseDocLineNo)",
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, expected in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, needle in expected.items():
+                    with self.subTest(member=member, line=line_no):
+                        self.assertIn(needle, lines[line_no - 1])
+            for member in ("codeunit/Codeunit5760.txt", "codeunit/Codeunit7307.txt"):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for n, line in enumerate(lines, 1):
+                    if "PostedWhseRcptLine.INSERT" in line or '"Qty. Put Away (Base)"' in line or "PostedWhseRcptLine.MODIFY" in line:
+                        print("PURCHASE_WHSE_PERSISTENCE", member, n, line.strip())
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

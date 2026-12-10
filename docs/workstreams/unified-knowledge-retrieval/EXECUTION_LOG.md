@@ -98,3 +98,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Select test scope now ignores retrieval-only changes when combined with other components; existing mcp_server.py remains in NAV focused MCP scope. Full suite remains available for scheduled/manual full_suite and critical unclassified changes.
 - Commit a845941a93daff20ee6ed2c6044f976f776717e4; NAV Agent Tests run 48518680888 validated workflow configuration SUCCESS, full test suite SKIPPED and downstream analysis dispatch SKIPPED.
 - No analysis fingerprint or candidate tracing changes.
+
+## 2026-12-10 — NAV object references indexed
+- Extracted explicit Codeunit/Page/Table/Report/XMLport/Query numeric object references from checksum-verified report sections and returned them in search_reconstruction_sections results.
+- First focused run 48520003782 FAILED because the regex was double-escaped; corrected the raw regex without suppressing tests.
+- Focused run 48520151734 SUCCESS at commit 409d4be32a4416ac7049fc0ea79bc2b14882dea4; no NAV Agent full suite triggered by retrieval-only changes.
+- Remaining: procedure/source-line citation indexing, ambiguity handling, live production MCP and Claude end-to-end verification.

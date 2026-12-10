@@ -105,6 +105,12 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                             if name.upper() not in IGNORE and name.lower() in obj["procedures"] and (not proc or name.lower()!=proc.lower()):
                                 edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":oid+"."+name,"resolution":"local"})
                                 queue.append((oid,name,depth+1))
+            # Adjacent source observations are ordered by line, never inferred as CFG edges.
+            # Scope-local only: do not imply that a branch or procedure call was executed.
+            for earlier,later in zip(statements,statements[1:]):
+                if earlier["scope"]!=later["scope"]:continue
+                edges.append({"from":oid,"from_procedure":scope,"line":earlier["line"],
+                              "to":oid+":"+str(later["line"]),"resolution":"source_order_only"})
             nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"source_line_count":len(obj["lines"])})
         total_procedures=sum(len(item["procedures"]) for item in parsed.values() if item)
         visited_procedures=sum(1 for item in nodes if item["procedure"] is not None)
@@ -153,6 +159,8 @@ def markdown(evidence):
     out.append("")
     out+=["## Cross-object and local dispatch edges"]
     for edge in evidence["edges"]:
+        if edge["resolution"]=="source_order_only":continue
         out.append("- "+edge["from"]+":"+str(edge["line"])+" → "+edge["to"]+" ("+edge["resolution"]+")")
-    out+=["","## Source traversal limitations","- Traversal truncated: "+str(evidence["truncated"]).lower(),"- Unresolved targets: "+str(len(evidence["unresolved"])),"- Discovered procedures in loaded objects: "+str(evidence["discovered_procedures"]),"- Visited procedures: "+str(evidence["visited_procedures"]),"- Pending nodes at cap: "+str(evidence["pending_count"]),"- Source statements line-verified: "+str(evidence["source_lines_checked"]),"- Invalid source evidence: "+str(evidence["invalid_evidence_count"]),"- Variable-typed and event-based dispatch may not resolve statically.",""]
+    source_order_count=sum(1 for edge in evidence["edges"] if edge["resolution"]=="source_order_only")
+    out+=["","## Source-order evidence links","- Adjacent source observations (not CFG or runtime reachability): "+str(source_order_count),"","## Source traversal limitations","- Traversal truncated: "+str(evidence["truncated"]).lower(),"- Unresolved targets: "+str(len(evidence["unresolved"])),"- Discovered procedures in loaded objects: "+str(evidence["discovered_procedures"]),"- Visited procedures: "+str(evidence["visited_procedures"]),"- Pending nodes at cap: "+str(evidence["pending_count"]),"- Source statements line-verified: "+str(evidence["source_lines_checked"]),"- Invalid source evidence: "+str(evidence["invalid_evidence_count"]),"- Variable-typed and event-based dispatch may not resolve statically.",""]
     return out

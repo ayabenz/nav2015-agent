@@ -57,6 +57,7 @@ def orchestrate_business_process(
             else:
                 graph_analysis = result
     inspected = set()
+    process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))
     for entry in discovery.get("evidence", []):
         artifact_id = entry["artifact_id"]
         indexed = indexed_sections(artifact_id, results_dir)
@@ -64,8 +65,9 @@ def orchestrate_business_process(
             unresolved.append({"artifact_id": artifact_id, "reason": "artifact_digest_changed"})
             continue
         # Index headings preserve order; avoid treating report prose as proven CFG.
+        process_steps = 0
         for section in indexed["sections"]:
-            if len(steps) >= max_steps:
+            if len(steps) >= max_steps or process_steps >= process_budget:
                 break
             body = section["body"]
             references = []
@@ -129,6 +131,7 @@ def orchestrate_business_process(
                             "target": target, "status": "source_unavailable",
                             "reason": type(exc).__name__, "source_line_verified": False})
             steps.append(step)
+            process_steps += 1
         if len(steps) >= max_steps:
             break
     if len(steps) >= max_steps:

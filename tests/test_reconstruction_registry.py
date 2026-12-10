@@ -1,0 +1,40 @@
+from nav_ai.reconstruction_registry import get_reconstruction_artifact, list_reconstructions
+from tests.test_process_reconstruction_reader import _fixture
+
+
+def test_registry_validates_all_and_has_stable_ids(tmp_path):
+    root, _ = _fixture(tmp_path)
+    result = list_reconstructions(str(root))
+    assert result["registry_version"] == 1
+    assert result["verified_count"] == 1
+    sales = next(a for a in result["artifacts"] if a["process"] == "sales_order")
+    assert sales["artifact_id"] == "datascrip:bpr:sales_order"
+    assert sales["status"] == "success"
+    assert sales["runtime_verified"] is False
+    assert all("content" not in a for a in result["artifacts"])
+
+
+def test_paginated_artifact_reconstructs_original_content(tmp_path):
+    content = "# Sales Order\n" + "abcde" * 700
+    root, _ = _fixture(tmp_path, content)
+    first = get_reconstruction_artifact("datascrip:bpr:sales_order", str(root), 1000)
+    second = get_reconstruction_artifact("datascrip:bpr:sales_order", str(root), 1000, first["next_offset"])
+    third = get_reconstruction_artifact("datascrip:bpr:sales_order", str(root), 1000, second["next_offset"])
+    fourth = get_reconstruction_artifact("datascrip:bpr:sales_order", str(root), 1000, third["next_offset"])
+    assert "".join(x["content"] for x in (first, second, third, fourth)) == content
+    assert fourth["next_offset"] is None
+
+
+def test_registry_tamper_fails_closed(tmp_path):
+    root, path = _fixture(tmp_path)
+    path.write_text("tampered")
+    result = list_reconstructions(str(root))
+    sales = next(a for a in result["artifacts"] if a["process"] == "sales_order")
+    assert sales["status"] == "artifact_invalid"
+    assert sales["reason"] == "checksum_mismatch"
+    assert get_reconstruction_artifact("datascrip:bpr:sales_order", str(root))["status"] == "artifact_invalid"
+
+
+def test_registry_rejects_unknown_ids_and_offsets(tmp_path):
+    assert get_reconstruction_artifact("datascrip:bpr:../secret", str(tmp_path))["status"] == "invalid_artifact_id"
+    assert get_reconstruction_artifact("datascrip:bpr:sales_order", str(tmp_path), offset=-1)["status"] == "invalid_offset"

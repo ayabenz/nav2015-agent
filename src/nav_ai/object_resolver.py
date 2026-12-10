@@ -34,6 +34,10 @@ BUSINESS_ALIASES = {
     "purchase posting": ("purchase post", "purch post"),
     "general journal posting": ("general journal post", "gen jnl post"),
     "warehouse shipment": ("whse shipment",),
+    "warehouse posting": ("warehouse post", "whse post"),
+    "sales shipment posting": ("sales shipment post", "sales post"),
+    "purchase receipt posting": ("purchase receipt post", "purchase post"),
+    "item journal posting": ("item journal post", "item jnl post"),
 }
 STOP_WORDS = {"the", "a", "an", "for", "of", "in", "to"}
 ALIAS_CONTRACT_VERSION = "1"

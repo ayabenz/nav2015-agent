@@ -55,7 +55,8 @@
         "Expanded original ZIP source-line assertion coverage for WMS PostSourceDocument SalesPost.RUN callsite, Codeunit80 item-journal branches, Codeunit22 item/value entry number setup and Codeunit12 journal validation; focused workflow 48532710583 SUCCESS at a8b43e7b213244f378174b8f67be9d5b69572ce4.",
         "All emitted Sales Order report C/AL source statements (not just sampled anchors) compared to original ZIP members by object path, line number and excerpt content; focused BPR workflow 48533016341 SUCCESS at 4f9455312c54c093bdc0512936381e3515161b9f. This validates citation integrity, not full business-path reachability.",
         "Sales-Post OnRun shipping/receiving, posted-number and tax invoice branches, Codeunit80 COMMIT at 440/459, ArchiveUnpostedOrder and PostItemJnlLine tracking temp insert, cross-process Release Purchase Document; focused workflow 48535400221 SUCCESS at 7d65b326d94f71f5d3ac71f2c8cc098a369ea3bb.",
-        "Verified Page42 ActionPostInvoiceClick BUMN 10m tax code thresholds, quantity/incentive/approval gates, Codeunit80 CheckDim header/line mismatch and CheckWarehouse directed put-away; workflow 48537946597 SUCCESS at 1a996f98e0e3f8a68506b2c1f9417526a70714b2."
+        "Verified Page42 ActionPostInvoiceClick BUMN 10m tax code thresholds, quantity/incentive/approval gates, Codeunit80 CheckDim header/line mismatch and CheckWarehouse directed put-away; workflow 48537946597 SUCCESS at 1a996f98e0e3f8a68506b2c1f9417526a70714b2.",
+        "Codeunit414 PerformManualRelease/Reopen source-line register expanded at e8ca078e2e196229be08fdba854cb69306751a84; no new CI run, source-to-UI dispatch not yet verified."
       ]
     },
     {
@@ -146,12 +147,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Release/reopen and typed ledger write paths plus full WMS pick/warehouse status transitions",
-    "last_commit_sha": "1a996f98e0e3f8a68506b2c1f9417526a70714b2",
+    "active_subtask": "Verify Page42->Codeunit414 release/reopen callsites and Codeunit414 target state writes; then typed ledger inserts and WMS lifecycle",
+    "last_commit_sha": "e8ca078e2e196229be08fdba854cb69306751a84",
     "last_workflow_run_id": 48537946597
   },
   "existing_reports": [],
-  "next_action": "Resolve release/reopen callsites and complete typed ledger INSERT/posted-document chain with original C/AL; verify full Stage 1 acceptance; do not close on partial evidence.",
+  "next_action": "Inspect original ZIP for Codeunit414 OnRun and Page42 action callsites; verify typed ledger write chain; add focused assertions and run CI. Stage1 remains 0/6; report-only evidence update not a completed acceptance gate.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

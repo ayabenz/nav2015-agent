@@ -260,6 +260,19 @@ END;
         self.assertTrue(any(e["table"]=="Table 17" and e["guard_chain"] for e in effects))
         self.assertTrue(all(e["provenance"]=="static_callsite_to_source_effect_not_execution" for e in effects))
 
+    def test_case_arm_labels_are_safe_for_static_guard_rendering(self):
+        from unittest.mock import patch
+        from bpr_source_reconstruction import conditional_structure
+        ast={"nodes":[{"type":"case","line_start":3,"expression":"Mode",
+                       "arms":[{"labels":["Ship","Invoice"],
+                                "body":{"type":"block","line_start":4,"line_end":6}}]}],
+             "diagnostics":[]}
+        with patch("nav_ai.analysis.control_flow.analyze_control_flow",return_value=ast):
+            structure=conditional_structure(["BEGIN","CASE Mode OF","END;","DoPost();","END;"],0,5)
+        self.assertEqual(structure["case_count"],1)
+        self.assertIn("Ship",structure["branch_spans"][0]["predicate"])
+        self.assertIn("Invoice",structure["branch_spans"][0]["predicate"])
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

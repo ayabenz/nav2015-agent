@@ -116,3 +116,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Business search returns related_paths for sales_order+warehouse while preserving ambiguous=true and existing caller contract. Fixed wildcard alias regexes for purchase-to-bill and cross-cutting.
 - Focused MCP Reconstruction Reader Tests 48528757675 SUCCESS at e88446e283f2f83b3738c9d9461a8071876848f0. No NAV full suite or candidate retrace.
 - Real C/AL source citation parsing and live source compatibility remain unverified; Stage 3 not closed.
+
+## 2026-12-10 — Real report source pointer provenance
+- Inspected sales_order.md: Source object and Candidate pointers are declared, while trace excerpts explicitly say 'not yet source-line verified'.
+- Added source_object_paths/candidate_paths extraction and source_line_verified=false in section search; pointers are not claimed as C/AL line citations.
+- Focused run 48529125642 FAILED due over-escaped path regex; corrected regex in bd4fd6b4e6ffae34ae71cf912dd40ecbac788bb0; run 48529300328 SUCCESS.
+- Stage 3 real-artifact end-to-end and live source compatibility remain to be verified; no candidate fingerprint changes.

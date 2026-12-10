@@ -47,7 +47,8 @@
         48532710583,
         48533016341,
         48535400221,
-        48537946597
+        48537946597,
+        48543189948
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -59,7 +60,8 @@
         "Codeunit414 PerformManualRelease/Reopen source-line register expanded at e8ca078e2e196229be08fdba854cb69306751a84; no new CI run, source-to-UI dispatch not yet verified.",
         "Codeunit414 OnRun release validation, dimension checks, Pending Prepayment and Released persisted status witnesses documented at commit 32981900bc0d5f165c44df4765cbb6b402eb36c5.",
         "Inventory posting, serial/lot guards, customer/G/L preconditions and warehouse shipment tracking witnesses documented in evidence register, commit 4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4; no new test run.",
-        "Focused real-ZIP source witness regression added in tests/test_bpr_reconstruction_workflow.py at af0c5656eddab3d0491d3895b0bb8842494eff70; static report excerpts checked; CI result pending."
+        "Focused real-ZIP source witness regression added in tests/test_bpr_reconstruction_workflow.py at af0c5656eddab3d0491d3895b0bb8842494eff70; static report excerpts checked; CI result pending.",
+        "Focused CI run 48543189948 succeeded: 28 tests, including test_sales_order_release_and_warehouse_source_witnesses ... ok; ZIP source-line witnesses verified, not runtime posting."
       ]
     },
     {
@@ -150,12 +152,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Run focused ZIP source-witness regression and verify workflow, then typed ledger INSERT and WMS pick state machine",
+    "active_subtask": "1.1-1.5 complete path reconstruction: Page42 release actions, typed ledger INSERT, WMS pick registration",
     "last_commit_sha": "af0c5656eddab3d0491d3895b0bb8842494eff70",
-    "last_workflow_run_id": 48537946597
+    "last_workflow_run_id": 48543189948
   },
   "existing_reports": [],
-  "next_action": "Verify focused CI run for commit af0c565; test newly added real ZIP source witnesses; then implement typed ledger insert and WMS pick lifecycle evidence.",
+  "next_action": "Focused 28-test suite passed run 48543189948. Continue unfiltered C/AL proof of Page42->414, Codeunit80/12/22 typed INSERT and warehouse pick lifecycle; no stage checklist item yet fully complete.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

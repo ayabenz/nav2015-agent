@@ -1557,5 +1557,15 @@
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
     "last_verified_run_id": 48445169618,
     "source_index_observation": "data/search/datascrip absent from datascrip branch; data/depgraph/datascrip/depgraph.db and data/input/datascrip/datascrip.zip present"
+  },
+  "fingerprint_isolation": {
+    "status": "verified",
+    "implementation_sha": "9682c1a5b6827089def91daff6f2e83f97d67663",
+    "test_sha": "ce24f32cb08541b3389efc74f6c6d12ed5a9e310",
+    "workflow_run_id": 48448149461,
+    "result": "SUCCESS 3 focused regression tests; automatic downstream analysis skipped",
+    "compatibility_baseline_commit": "e8b982a8920773d6f396c7bc1077bc740750b4ac",
+    "candidate_fingerprint_policy": "retain legacy search/depgraph blob entries pinned to baseline; discovery indexer edits never invalidate candidate fingerprints",
+    "next_action": "Continue Stage 4 real Datascrip discovery index verification; do not retrace candidates for index-only changes"
   }
 }

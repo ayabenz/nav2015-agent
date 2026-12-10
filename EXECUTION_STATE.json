@@ -20,22 +20,24 @@
     {
       "id": 0,
       "name": "Inventory and provenance baseline",
-      "status": "in_progress",
-      "checked": 3,
+      "status": "completed",
+      "checked": 5,
       "total": 5,
-      "commit_sha": null,
+      "commit_sha": "fae74103f35eef9b5981e57d57006401a38cf99b",
       "workflow_run_ids": [
-        48479849730
+        48479849730,
+        48531179280
       ],
       "evidence": [
         "reports/datascrip/business_process/stage0_candidate_baseline.md",
-        "reports/datascrip/business_process/PROCESS_REGISTRY.md"
+        "reports/datascrip/business_process/PROCESS_REGISTRY.md",
+        "Focused BPR workflow 48531179280 SUCCESS: real ZIP CRC and safe member names, Codeunit80/Page42 source access, SHA256 checks for all 785 candidate reports, manifest-summary fingerprints and published source-line verification receipts."
       ]
     },
     {
       "id": 1,
       "name": "Sales Order to Cash",
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 6,
       "commit_sha": null,
@@ -124,21 +126,20 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 3,
+    "verified_subtasks": 5,
     "total_subtasks": 51,
-    "percent": 5.88
+    "percent": 9.8
   },
   "checkpoint": {
-    "active_stage": 0,
-    "active_subtask": "0.3 Verify original C/AL source-line access and candidate provenance; 0.5 focused validation",
-    "last_commit_sha": "1f91cb19e7fb77216cea9a6af39ee698647d4494",
-    "last_workflow_run_id": 48492860713
+    "active_stage": 1,
+    "active_subtask": "1.1 Sales Order entry/validation/approval/release; source-backed branches and precise citations",
+    "last_commit_sha": "fae74103f35eef9b5981e57d57006401a38cf99b",
+    "last_workflow_run_id": 48531179280
   },
   "existing_reports": [],
-  "next_action": "Run focused BPR source archive/candidate provenance validation; reconcile batch_state complete=false without retracing; then resume Stage 1 Sales Order source-backed causality.",
+  "next_action": "Stage 1 Sales Order to Cash: verify Page 42, Codeunit 80/82/5763, ledger effects and source-backed branch predicates using checked-in reports and original ZIP; no candidate retrace.",
   "blockers": [
-    "Runtime validation unavailable; source-only evidence is not proof of executed posting path.",
-    "Stage 0.3/0.5 source and candidate digest verification not yet independently executed in this session."
+    "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
   "invariants": {
     "mcp_tracking_isolated": true,

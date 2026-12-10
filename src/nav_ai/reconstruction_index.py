@@ -42,7 +42,7 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
         body = "".join(lines[start:end])
         # Extract only explicit NAV object references present in the source-backed report.
         references = sorted(set(re.findall(
-            r"\\b(?:Codeunit|Page|Table|Report|XMLport|Query)\\s*(?:No\\.?\\s*)?#?\\s*\\d{1,6}\\b",
+            r"\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*(?:No\.?\s*)?#?\s*\d{1,6}\b",
             body, flags=re.IGNORECASE,
         )), key=str.casefold)
         sections.append({"heading": heading, "line_start": start + 1, "line_end": end,

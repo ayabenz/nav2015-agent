@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 18,
-    "percent": 26,
+    "verified_tasks": 23,
+    "percent": 33,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1057,37 +1057,65 @@
       {
         "id": "M3.1",
         "title": "Integrate get_object_source, get_procedure_source, audit_object.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py _resolve_named_target for get_object_source, get_procedure_source, audit_object",
+          "tests/test_agent_contract.py test_stage3_named_procedure_source_and_object_audit_parity",
+          "tests/test_mcp_server.py named source roundtrip",
+          "NAV Agent Tests 48435101602 SUCCESS"
+        ]
       },
       {
         "id": "M3.2",
         "title": "Integrate find_callers, find_callees, analyze_impact.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py find_callers/find_callees/analyze_impact shared resolver",
+          "tests/test_agent_contract.py test_stage3_indexed_name_parity_across_agent_tools",
+          "tests/test_agent_contract.py test_stage3_ambiguity_consistent_across_object_tools",
+          "NAV Agent Tests 48435101602 SUCCESS"
+        ]
       },
       {
         "id": "M3.3",
         "title": "Integrate trace_process, trace_process_recursive.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py trace_process/trace_process_recursive/get_trace_status shared resolver",
+          "tests/test_agent_contract.py test_stage3_named_recursive_trace_and_checkpoint_reuse",
+          "tests/test_mcp_server.py named trace-status stdio parity",
+          "tests/test_mcp_http.py named trace-status HTTP parity",
+          "NAV Agent Tests 48435101602 SUCCESS"
+        ]
       },
       {
         "id": "M3.4",
         "title": "Integrate object/procedure details, conditions, table usage and all remaining target tools.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py object/procedure details, condition, table usage, search_object_source indexed name query",
+          "src/nav_ai/agent_tools.py Code Intelligence and Debugging indexed target resolution",
+          "tests/test_agent_tools.py test_stage3_specialists_resolve_source_backed_names and test_stage3_debugging_agent_resolves_named_procedure",
+          "tests/test_agent_contract.py test_stage3_search_object_source_name_resolves_before_dispatch",
+          "NAV Agent Tests 48435101602 SUCCESS"
+        ]
       },
       {
         "id": "M3.5",
         "title": "Normalize resolution metadata, ambiguity/errors and canonical compatibility.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "docs/datascrip-mcp-stage3-resolver-integration.md compatibility and source-provenance routing matrix",
+          "tests/test_agent_contract.py canonical/named envelope parity and AMBIGUOUS_NAV_TARGET fail-closed",
+          "tests/test_mcp_server.py stdio named and ambiguity",
+          "tests/test_mcp_http.py authenticated HTTP JSON-RPC named/canonical parity",
+          "NAV Agent Tests 48435101602 SUCCESS 667 passed, 2 skipped"
+        ]
       },
       {
         "id": "M4.1",
@@ -1437,8 +1465,8 @@
       "M9.5",
       "M9.6"
     ],
-    "current_workstream": "Master Stage 3 — Resolver Integration Across MCP Tools",
-    "next_action": "Audit and implement M3.1–M3.5, run focused then full CI without candidate retracing.",
+    "current_workstream": "Master Stage 4 — Intelligent Business Process Discovery",
+    "next_action": "Audit M4.1–M4.13 source-backed discovery behavior, identify missing behavior-first and incremental index gaps, implement focused tests without changing candidate fingerprints.",
     "invariants": [
       "785 candidates preserved",
       "fingerprints isolated and unchanged unless result-affecting inputs change",
@@ -1482,33 +1510,18 @@
       "next_action": "Master Stage 3 MCP-wide resolver integration audit and implementation; preserve fingerprints and 785 candidate baseline."
     },
     "stage3_audit": {
-      "status": "implementation_pending_verification",
-      "verified": 0,
+      "status": "verified",
+      "verified": 5,
       "total": 5,
-      "implementation_commits": [
-        "87f69fe2",
-        "870ef0a0",
-        "63c12fd1",
-        "c6c01843",
-        "76e609f5",
-        "476758de",
-        "0cf8ccd9",
-        "b0e6d741",
-        "46fd6deb",
-        "e2f35ec5"
-      ],
-      "matrix": "docs/datascrip-mcp-stage3-resolver-integration.md",
-      "scope": [
-        "shared indexed resolver for target and search_object_source query",
-        "Code Intelligence and Debugging indexed targets",
-        "canonical/name parity and fail-closed ambiguity",
-        "stdio and HTTP JSON-RPC parity"
-      ],
-      "focused_previous_run_id": 48434941396,
-      "focused_previous_result": "failed on pre-fix test expectations and fixture collision",
+      "percent": 100,
       "full_run_id": 48435101602,
-      "full_status": "in_progress",
-      "next_action": "Verify full run 48435101602, repair any remaining failures, then independently mark M3.1–M3.5 verified and update plan/log."
+      "full_result": "667 passed, 2 skipped in 335.03s",
+      "tested_sha": "e2f35ec5be84bb9dd12e60025cfe16d48e216543",
+      "transport_tests": "stdio and authenticated HTTP JSON-RPC covered in full suite",
+      "focused_previous_run_id": 48434941396,
+      "focused_previous_result": "failed on pre-fix test fixture/assertion; fixed and all tests passed in full run 48435101602",
+      "downstream_analysis": "skipped, no analysis inputs changed",
+      "next_action": "Master Stage 4 intelligent business discovery audit and implementation."
     }
   }
 }

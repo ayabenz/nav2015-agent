@@ -172,12 +172,14 @@
     {
       "id": 4,
       "name": "Sales Return",
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 4,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "Original ZIP sales return source inventory test added b5382727083842e724d26dbe02baf604b5b2a8ef; CI pending."
+      ]
     },
     {
       "id": 5,
@@ -231,19 +233,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 19,
+    "verified_subtasks": 21,
     "total_subtasks": 51,
-    "percent": 37.3
+    "percent": 41.18
   },
   "checkpoint": {
-    "active_stage": 3,
-    "active_subtask": "3.4 reservation persistence/consumption, serial/lot remaining quantity and ownership consistency exact assertions",
-    "last_commit_sha": "6738b6d9a996d06ac1418b6c479464871f178460",
-    "last_workflow_run_id": 48563466876,
-    "last_failed_workflow_run_id": 48560458056
+    "active_stage": 4,
+    "active_subtask": "4.1 Return Order entry, validation and authorization",
+    "last_commit_sha": "b5382727083842e724d26dbe02baf604b5b2a8ef",
+    "last_workflow_run_id": 48569755041,
+    "last_failed_workflow_run_id": 48567946218
   },
   "existing_reports": [],
-  "next_action": "Stage4: Sales Return and Credit Memo, follow root EXECUTION_PLAN.md.",
+  "next_action": "Inspect CI for b5382727083842e724d26dbe02baf604b5b2a8ef; extract exact return entry/authorization source anchors and assert them.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -415,3 +415,12 @@ def test_stage6_schema_guides_discovery_first():
     assert "business questions" in tools["discover_business_process"]["description"]
     assert "discover_business_process" in tools["get_object_details"]["input_schema"]["properties"]["target"]["description"]
     assert "search_symbols" in tools["get_procedure_details"]["input_schema"]["properties"]["target"]["description"]
+
+
+def test_stage6_missing_index_has_typed_remediation_and_legacy_error(tmp_path):
+    with pytest.raises(agent_contract.IndexUnavailableError, match="canonical NAV identity") as caught:
+        agent_contract.call_tool("get_object_details", {
+            "company": "demo", "target": "Sales Post", "data_dir": str(tmp_path)})
+    err = caught.value.as_error()
+    assert err["code"] == "INDEX_UNAVAILABLE"
+    assert "symbol index" in err["remediation"]

@@ -59,7 +59,7 @@ def test_opaque_custom_procedure_found_by_write_behavior(tmp_path):
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO table_usage VALUES ('Codeunit 60123.XQ7','Codeunit 60123','Table 36','WRITE',1)")
-    result = discover_business_process("datascrip", "insert", str(tmp_path))
+    result = discover_business_process("datascrip", "write", str(tmp_path))
     assert result["status"] == "found"
     entry = result["candidates"][0]
     assert entry["identity"] == "Codeunit 60123.XQ7"
@@ -103,3 +103,22 @@ def test_discovery_fingerprint_isolated_and_selective(tmp_path):
     changed = discovery_index_fingerprint("datascrip", str(tmp_path))
     assert changed["fingerprint"] != indexed["fingerprint"]
     assert changed["artifacts"]["dependency_graph"] is None
+
+
+def test_generic_write_does_not_claim_specific_mutation(tmp_path):
+    """Generic graph WRITE is not evidence of INSERT, MODIFY or VALIDATE."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.execute("INSERT INTO symbols VALUES ('procedure','XQ7','Codeunit',60123,'Opaque','codeunit/Codeunit60123.txt',42)")
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.execute("INSERT INTO table_usage VALUES ('Codeunit 60123.XQ7','Codeunit 60123','Table 36','WRITE',1)")
+    assert discover_business_process("datascrip", "write", str(tmp_path))["status"] == "found"
+    for term in ("insert", "modify", "validation"):
+        result = discover_business_process("datascrip", term, str(tmp_path))
+        assert not any(c["identity"] == "Codeunit 60123.XQ7" for c in result["candidates"])

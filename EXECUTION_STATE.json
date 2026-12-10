@@ -1721,5 +1721,21 @@
     "smoke_result": "SUCCESS: 4/4 critical, 23/23 full, 22 tools",
     "security": "GitHub Actions secret injected; no token disclosed",
     "next_action": "Stage9 real business scenario WMS posting; do not confuse static source evidence with runtime."
+  },
+  "stage9_audit": {
+    "status": "in_progress",
+    "verified": 0,
+    "total": 6,
+    "run_id": 48461671235,
+    "head_sha": "ecaa0052badce85e05bad70c61f322dc002b1d06",
+    "scope": "authenticated source-backed Sales-Post object discovery, identity, source, callees and WMS posting discovery",
+    "pending": [
+      "Inspect Stage9 live report and source evidence",
+      "M9.1–M9.4 verify exact identity and citations",
+      "M9.5 bounded recursive trace and checkpoint reuse",
+      "M9.6 WMS source-backed process explanation"
+    ],
+    "next_action": "Review run 48461671235 and report; correct source/index errors before marking acceptance",
+    "fingerprints": "unchanged; no candidate retracing"
   }
 }

@@ -241,3 +241,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - First workflow 48490658025 FAILED: old cross-object depth cutoff prevented traversal of OnRun's local call. Fixed local traversal bound; workflow 48490793001 SUCCESS for f3a888c1a03d950a7833cd7d665f5b7e78045d76.
 - BPR-only fingerprint v24. No candidate retrace or candidate fingerprint changes.
 - Next: real Datascrip Sales Order source acceptance and bounded coverage diagnostics.
+
+## 2026-12-10 — Entrypoint-scoped traversal coverage diagnostics
+- Added OnRun local traversal gaps: procedure_source_not_visited and local_depth_cap_reached, surfaced in BPR report.
+- Coverage status is scoped to the entrypoint rather than automatically inheriting global traversal truncation.
+- Added regression for max_nodes-limited source procedure; BPR-only fingerprint v25, workflow 48491665202 SUCCESS on 66508a3218aa1b85c0c6b3cf57e2d2ea8169eae5.
+- Candidate fingerprints unchanged. Real Sales Order source evidence acceptance and MCP canonical artifact access remain pending.

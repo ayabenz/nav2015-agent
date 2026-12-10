@@ -480,3 +480,7 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 ## 2026-12-10 — Stage3.3 Item Journals initial inventory
 - CI 48562477876 SUCCESS 66/66, job 149208280294. Page40 adjustment-only UI, Table83 types, CU21 owner guard, CU23→CU22 posting, Report790 physical count adjustment, CU22 value writer. Evidence a38cfde.
 - Stage3.3 active pending Item Ledger Entry persistent writer and focused source assertions; project 18/51 (35.3%).
+
+## 2026-12-10 — Stage3.3 accepted, Stage3.4 reservations active
+- CI 48562953299 67/67, 48563088702 68/68, 48563218453 SUCCESS 69/69, job 149210860456. CU22 actual ItemLedgEntry.INSERT, ValueEntry.INSERT, Ownership.INSERT with source/qty/location gates, Report790 physical count and CU21 checks. Evidence f557855, plan 7efc0fe.
+- Stage3 3/5; project 19/51 (37.3%). Next Stage3.4 reservations, item tracking, ownership and ledger consistency. Source/analyzer/fingerprint unchanged.

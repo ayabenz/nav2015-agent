@@ -1545,14 +1545,16 @@
   },
   "stage4_audit": {
     "status": "in_progress",
-    "implementation_sha": "a70fbd0d965e8248536ca76ae85f1c9fd8cbf9b3",
+    "implementation_sha": "80eff9423d00dbf704e70fdebfc5d94c6eb82860",
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
-    "workflow_run_id": null,
-    "focused_result": "M4.8/M4.12/M4.13 tests committed; new test execution unverified",
-    "next_action": "Run new focused tests for M4.8/M4.12/M4.13, verify actual Datascrip integration and remaining M4.1–M4.13 criteria before marking complete.",
+    "workflow_run_id": 48445169618,
+    "focused_result": "SUCCESS focused discovery and resolver tests; 2 prior failures corrected",
+    "next_action": "M4.8: index explicit C/AL INSERT/MODIFY/VALIDATE from source rather than generic WRITE; M4.13: verify isolated incremental index invalidation on real Datascrip; validate M4.1-M4.13 against actual source.",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
     "verified": 0,
     "full_run_id": 48441129805,
-    "full_status": "success (pre-M4.13 changes)"
+    "full_status": "success (pre-M4.13 changes)",
+    "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
+    "last_verified_run_id": 48445169618
   }
 }

@@ -109,3 +109,21 @@ def test_repository_manifest_required_and_archive_cache_invalidates(tmp_path):
     assert get_reconstruction_artifact(aid, str(root))["reason"] == "source_archive_checksum_mismatch"
     manifest_path.unlink()
     assert get_reconstruction_artifact(aid, str(root))["status"] == "artifact_unavailable"
+
+
+def test_real_integrated_narrative_registered_and_indexed():
+    from pathlib import Path
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root = Path(__file__).resolve().parents[1] / "reports/datascrip/business_process"
+    aid = "datascrip:bpr:sales_order:narrative"
+    result = get_reconstruction_artifact(aid, str(root), 1000)
+    assert result["status"] == "success", result
+    assert result["evidence_class"] == "canonical_integrated_narrative"
+    assert result["uri"] == "reconstructed/sales_order_process_narrative.md"
+    sales = next(a for a in list_reconstructions(str(root))["artifacts"] if a["process"] == "sales_order")
+    assert sales["related_artifacts"][0]["artifact_id"] == aid
+    assert sales["related_artifacts"][0]["digest_sha256"] == result["artifact_sha256"]
+    indexed = search_reconstruction_sections("Codeunit 80", aid, str(root))
+    assert indexed["status"] == "success", indexed
+    assert indexed["artifact_sha256"] == result["artifact_sha256"]
+    assert indexed["results"]

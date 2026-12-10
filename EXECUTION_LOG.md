@@ -476,3 +476,7 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 ## 2026-12-10 — Stage3.2 accepted, Stage3.3 Item Journals active
 - CI 48562121537 SUCCESS 64/64, CI 48562257378 SUCCESS 65/65, job 149207480724. CU5704/5705 persisted posted transfer 5744-5747 and Codeunit22 transfer Item Journal from→in-transit→to; WMS CU5763/5760 dispatch; early COMMIT and partial quantity. Evidence 3431b85, plan 511e61d.
 - Stage3 2/5, project 18/51 (35.3%). Stage3.3 Item Journals next; source/analyzer/fingerprint unchanged.
+
+## 2026-12-10 — Stage3.3 Item Journals initial inventory
+- CI 48562477876 SUCCESS 66/66, job 149208280294. Page40 adjustment-only UI, Table83 types, CU21 owner guard, CU23→CU22 posting, Report790 physical count adjustment, CU22 value writer. Evidence a38cfde.
+- Stage3.3 active pending Item Ledger Entry persistent writer and focused source assertions; project 18/51 (35.3%).

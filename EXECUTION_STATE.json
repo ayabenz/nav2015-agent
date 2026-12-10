@@ -1545,11 +1545,11 @@
   },
   "stage4_audit": {
     "status": "in_progress",
-    "implementation_sha": "b0b4e1c16c62d6a9c995bd76e759bd1698bffb5f",
+    "implementation_sha": "ba2d41483a49ea3aac260958e205d868cc90b615",
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
     "workflow_run_id": 48448804581,
-    "focused_result": "SUCCESS focused analysis regression including XMLport/MenuSuite canonical incremental no-op",
-    "next_action": "Integrate real-source search index artifact into MCP runtime, verify source+depgraph discovery queries and remaining M4.1-M4.13; no candidate tracing.",
+    "focused_result": "SUCCESS focused discovery behavior tests for explicit VALIDATE/DELETE/RENAME; focused analysis 48448834194 SUCCESS",
+    "next_action": "Install/restore real source search index artifact to MCP runtime and run source+graph grounded discovery integration queries; verify all remaining M4.1–M4.13.",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
     "verified": 0,
     "full_run_id": 48441129805,
@@ -1557,7 +1557,7 @@
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
     "last_verified_run_id": 48445169618,
     "source_index_observation": "data/search/datascrip absent from datascrip branch; data/depgraph/datascrip/depgraph.db and data/input/datascrip/datascrip.zip present",
-    "focused_run_id": 48448834194,
+    "focused_run_id": 48449094278,
     "real_source_index": {
       "workflow_run_id": 48448804581,
       "status": "success",

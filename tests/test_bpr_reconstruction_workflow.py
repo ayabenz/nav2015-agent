@@ -735,7 +735,7 @@ class RealDatascripStageZeroTests(unittest.TestCase):
             for source in ("page/Page42.txt", "codeunit/Codeunit414.txt"):
                 lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
                 matches = [(n, line.strip()) for n, line in enumerate(lines, 1)
-                           if re.search(r'PerformManualRelease|PerformManualReopen|ReleaseSalesDoc|Release Sales Document|ApprovalMgt\\.|ApprovalManagement\\.|CODEUNIT\\.RUN\\(CODEUNIT::"Release Sales Document"', line, re.I)]
+                           if any(term in line.lower() for term in ('performmanualrelease', 'performmanualreopen', 'releasesalesdoc', 'release sales document', 'approvalmgt.', 'approvalmanagement.'))]
                 self.assertTrue(matches, source)
                 print("RELEASE_ROUTING_SOURCE", source, repr(matches[:90]))
 

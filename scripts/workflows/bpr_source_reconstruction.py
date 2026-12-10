@@ -8,6 +8,8 @@ CALL = re.compile(r'\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*(\d+)\b|
 EFFECT = re.compile(r'\b(INSERT|INSERTTRUE|MODIFY|MODIFYALL|DELETE|DELETEALL|COMMIT|ERROR|TESTFIELD|VALIDATE|TRANSFERFIELDS|LOCKTABLE|CALCFIELDS|FINDSET|FIND|NEXT|SETRANGE|SETFILTER)\s*\(',re.I)
 BRANCH = re.compile(r'\b(IF\b.*\bTHEN\b|CASE\b.*\bOF\b|ELSE\b|REPEAT\b|UNTIL\b|WHILE\b.*\bDO\b)',re.I)
 ASSIGN = re.compile(r'(?<![<>=])\b(?:Status|Document Type|Posting Date|Quantity|Qty\. to Ship|Qty\. to Invoice)\b\s*:=',re.I)
+VARIABLE_RUN = re.compile(r'\b([A-Za-z_][\w]*)\s*\.\s*RUN(?:MODAL)?\s*\(',re.I)
+VARIABLE_DECL = re.compile(r'^\s*([A-Za-z_][\w]*)@\d+\s*:\s*Codeunit\s+(\d+)\s*;',re.I)
 LOCALCALL = re.compile(r'(?<![\w.])([A-Za-z_][\w]*)\s*\(')
 IGNORE = {"IF","ERROR","TESTFIELD","VALIDATE","INSERT","MODIFY","DELETE","COMMIT","FIND","FINDSET","SETRANGE","SETFILTER","NEXT","COPY","STRSUBSTNO","FORMAT","EVALUATE","EXIT","ROUND","ABS","CALCDATE","MESSAGE","CONFIRM","CODEUNIT"}
 def extract(archive, object_ids, max_nodes=250, max_lines=1200):
@@ -25,6 +27,10 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             if not lines or not OBJECT.match(lines[0]):
                 parsed[oid]=None;return None
             procedures={}
+            variable_codeunits={}
+            for declaration in lines:
+                match=VARIABLE_DECL.match(declaration)
+                if match:variable_codeunits[match.group(1).lower()]=match.group(2)
             starts=[]
             for i,line in enumerate(lines):
                 m=PROC.search(line)
@@ -32,7 +38,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             for index,(start,proc) in enumerate(starts):
                 end=starts[index+1][0] if index+1<len(starts) else len(lines)
                 procedures[proc.lower()]={"name":proc,"start":start,"end":end}
-            parsed[oid]={"path":actual,"lines":lines,"procedures":procedures}
+            parsed[oid]={"path":actual,"lines":lines,"procedures":procedures,"variable_codeunits":variable_codeunits}
             return parsed[oid]
         queue=deque((oid,None,0) for oid in object_ids)
         seen=set();nodes=[];edges=[];missing=[];truncated=False
@@ -75,6 +81,13 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                             if depth<3:queue.append((target,None,depth+1))
                         else:
                             edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":m.group(2).strip(),"resolution":"symbolic_unresolved"})
+                    for m in VARIABLE_RUN.finditer(line):
+                        var=m.group(1)
+                        target_id=obj["variable_codeunits"].get(var.lower())
+                        if target_id:
+                            target="Codeunit "+target_id
+                            edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":target,"resolution":"typed_variable"})
+                            if depth<3:queue.append((target,None,depth+1))
                     if depth<3:
                         for m in LOCALCALL.finditer(line):
                             name=m.group(1)

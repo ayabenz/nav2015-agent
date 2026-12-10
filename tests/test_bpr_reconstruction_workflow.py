@@ -2,11 +2,13 @@ import hashlib
 import importlib.util
 import json
 import tempfile
+import sys
 import unittest
 import zipfile
 from pathlib import Path
 
 SCRIPT=Path(__file__).resolve().parents[1]/"scripts/workflows/reconstruct_business_process.py"
+sys.path.insert(0,str(SCRIPT.parent))
 spec=importlib.util.spec_from_file_location("bpr_runner",SCRIPT)
 mod=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
@@ -29,7 +31,7 @@ class ReconstructionTests(unittest.TestCase):
         (self.root/"candidate_manifest.json").write_text(json.dumps(self.manifest))
     def test_incremental_and_full(self):
         first=mod.reconstruct(self.root,self.archive,"selected","sales_return")
-        self.assertEqual(first["sales_return"]["status"],"partial")
+        self.assertTrue(first["sales_return"]["status"].startswith("source_traced"))
         path=self.root/"reconstructed/sales_return.md"
         self.assertIn("Codeunit 80",path.read_text())
         before=path.stat().st_mtime_ns

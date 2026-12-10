@@ -33,3 +33,26 @@ def test_unavailable_artifact_not_misrepresented_as_verified(tmp_path):
 def test_bad_inputs(tmp_path):
     assert search_reconstructions("", str(tmp_path))["status"] == "invalid_query"
     assert search_reconstructions("posting order", str(tmp_path), limit=0)["status"] == "invalid_limit"
+
+
+def test_section_search_returns_ranked_heading_and_line_evidence(tmp_path):
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root, _ = _fixture(tmp_path, "# Sales Order\nintro\n## Posting\nPosting validates dept code.\n## Warehouse\nWarehouse shipping.\n")
+    result = search_reconstruction_sections("posting dept", results_dir=str(root))
+    assert result["status"] == "success"
+    assert result["results"][0]["heading"] == "## Posting"
+    assert result["results"][0]["line_start"] == 3
+    assert result["runtime_verified"] is False
+
+
+def test_section_search_rejects_tampering(tmp_path):
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root, output = _fixture(tmp_path, "# Sales Order\n## Posting\nvalid\n")
+    output.write_text("# Sales Order\n## Posting\ntampered\n")
+    assert search_reconstruction_sections("posting", results_dir=str(root))["status"] == "artifact_invalid"
+
+
+def test_sales_post_alias_is_normalized(tmp_path):
+    root, _ = _fixture(tmp_path)
+    result = search_reconstructions("Sales-Post", str(root))
+    assert result["results"][0]["process"] == "sales_order"

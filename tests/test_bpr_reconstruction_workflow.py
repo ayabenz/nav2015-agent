@@ -1360,7 +1360,7 @@ class RealDatascripStageZeroTests(unittest.TestCase):
         evidence = (root / "reports/datascrip/business_process/purchase_order_stage2_evidence.md").read_text(encoding="utf-8")
         for number in ("2.1", "2.2", "2.3", "2.4"):
             with self.subTest(subtask=number):
-                self.assertRegex(plan, r"(?m)^- \\[x\\] ~~" + number.replace(".", r"\\.") + r" ")
+                self.assertIn("- [x] ~~" + number + " ", plan)
                 self.assertIn("Stage " + number, evidence)
         for witness in (
             "Codeunit415", "Codeunit90", "Codeunit5760",

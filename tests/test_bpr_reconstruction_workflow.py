@@ -188,6 +188,30 @@ END;
         self.assertEqual(calls[0]["branch_context"]["branch"],"if_true")
         self.assertIn("Callsite path conditions","\\n".join(markdown(evidence)))
 
+    def test_nested_callsite_branch_chain(self):
+        from bpr_source_reconstruction import extract, markdown
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+PROCEDURE Post@1();
+BEGIN
+  IF Ready THEN BEGIN
+    IF HasStock THEN BEGIN
+      PostLedger();
+    END;
+  END;
+END;
+PROCEDURE PostLedger@2();
+BEGIN
+  COMMIT;
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        calls=[e for e in evidence["edges"] if e["resolution"]=="local" and e["to"]=="Codeunit 80.PostLedger"]
+        self.assertTrue(calls)
+        self.assertEqual(calls[0]["path_context_status"],"static_branch_containment")
+        self.assertGreaterEqual(len(calls[0]["branch_context_chain"]),2)
+        self.assertIn("satisfiability unknown","\\n".join(markdown(evidence)))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

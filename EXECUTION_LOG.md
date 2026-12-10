@@ -29,3 +29,11 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Created reports/datascrip/business_process/stage0_provenance_audit.md, commit 8bc18db5bd0d7df84451de78bd3f9bf94b618f77.
 - Tests: metadata inspection only, no automated tests. Archive decompression/hash not verified. No workflow dispatched, no fingerprint code changed, no retrace.
 - Stage 0 active; Stage 1 returned to pending because Stage 0 baseline is prerequisite. Next: verify source archive, candidate report digests and create process registry.
+
+## 2026-12-10 — User-directed clean restart
+- User requested deleting all old business-process reports and restarting from scratch.
+- Removed 798 tracked files under reports/datascrip/business_process/ (including 785 candidate markdown reports and manifest/summary/cache outputs). The deletion is recoverable through Git history.
+- Preserved data/input/datascrip/datascrip.zip, source code, MCP workstream tracking, workflows and all other directories.
+- Reset Stage 0–9 acceptance checkmarks and source/fingerprint claims to unverified; all prior evidence artifacts must be regenerated and validated from original source.
+- No source/analyzer fingerprint algorithms changed; no workflows dispatched or tests run for this repository-only cleanup.
+- Next: Stage 0.1 fresh inventory from original source archive, followed by source-level validation and regeneration of process reports.

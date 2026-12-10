@@ -182,6 +182,24 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                                 if span["line_start"]<=statement["line"]<=span["line_end"]]
                     if candidates:
                         statement["branch_context"]=min(candidates,key=lambda span:span["line_end"]-span["line_start"])
+            # A callsite is associated with a branch only when a single enclosing
+            # source span applies. Multiple spans on one line are ambiguous.
+            if control_flow:
+                for edge in edges:
+                    if edge["from"]!=oid or edge["from_procedure"]!=scope or edge["resolution"]=="source_order_only":
+                        continue
+                    spans=[span for span in control_flow.get("branch_spans",[])
+                           if span["line_start"]<=edge["line"]<=span["line_end"]]
+                    if not spans:
+                        edge["path_context_status"]="no_enclosing_branch_identified"
+                    else:
+                        smallest=min(s["line_end"]-s["line_start"] for s in spans)
+                        narrow=[s for s in spans if s["line_end"]-s["line_start"]==smallest]
+                        if len(narrow)==1 and edge["line"]!=narrow[0]["decision_line"]:
+                            edge["path_context_status"]="static_branch_containment"
+                            edge["branch_context"]=narrow[0]
+                        else:
+                            edge["path_context_status"]="ambiguous_same_line_or_overlapping_branches"
             nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"control_flow":control_flow,"source_line_count":len(obj["lines"])})
         # Cross-procedure provenance is a static callsite-to-callee link only.
         # It never implies that the callee ran or that its effects committed.
@@ -233,6 +251,16 @@ def markdown(evidence):
         cfg=node.get("control_flow")
         if cfg and (cfg["if_count"] or cfg["case_count"] or cfg["diagnostics"]):
             out.append("- "+node["object"]+" / "+str(node["procedure"])+": IF="+str(cfg["if_count"])+", CASE="+str(cfg["case_count"])+", diagnostics="+str(cfg["diagnostics"][:3]))
+    out.append("")
+    out+=["## Callsite path conditions (static branch containment only)"]
+    for edge in evidence["edges"]:
+        if edge.get("branch_context"):
+            branch=edge["branch_context"]
+            out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
+                       " ["+branch["branch"]+": "+branch["predicate"]+"] (static only)")
+        elif edge.get("path_context_status")=="ambiguous_same_line_or_overlapping_branches":
+            out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
+                       " [ambiguous branch association]")
     out.append("")
     out+=["## Cross-object dispatch to target record inventory (not proven execution)"]
     for edge in evidence["edges"]:

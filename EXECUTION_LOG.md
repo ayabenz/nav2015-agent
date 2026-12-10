@@ -370,3 +370,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48550665510 SUCCESS 34/34 tests, job 149166481451, source ZIP inventory Codeunit80 posted Sales Shipment/Invoice/Credit Memo/Return Receipt header and line INSERT locations.
 - Resolved custom posting wrapper source headers: Codeunit50081 Ship, Codeunit50082 Invoice, Codeunit50084 Print Invoice; standard Codeunit81/82 distinct.
 - Evidence db51ccc7 documents typed INSERT lines and limits; 1.2 remains open pending actual wrapper→Codeunit80 OnRun callsites.
+
+## 2026-12-10 — Stage 1.2 completed; Stage 1.3 started
+- CI 48551144296 SUCCESS, 35/35 tests in 1.475s, job 149168180855. Original source confirms Page42 custom wrappers Codeunit50081/50082/50084 assign Ship/Invoice/Receive and call SalesPost.RUN(SalesHeader).
+- Stage1.2 full source-static matrix + persistent posted-document writes accepted, evidence e7138ba, plan 5963f0f. Stage1 2/6, project 7/51 (13.7%).
+- Stage1.3 WMS Codeunit5763 warehouse shipment validation, tracking-picked, COMMIT, PostSourceDocument->SalesPost.RUN documented 88a2257. Upstream registered pick remains open.

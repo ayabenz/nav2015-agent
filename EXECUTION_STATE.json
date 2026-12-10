@@ -1545,16 +1545,17 @@
   },
   "stage4_audit": {
     "status": "in_progress",
-    "implementation_sha": "0eb74a9557aa476b228a7831fdbc6134adec8f83",
+    "implementation_sha": "bc74fdb9be8a7a269b06208af15add65fe5d0683",
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
     "workflow_run_id": 48446172852,
-    "focused_result": "SUCCESS focused analysis tests including VALIDATE not WRITE",
-    "next_action": "Stage 4 still incomplete: build real Datascrip source/graph indexes, implement true incremental discovery indexing and source/indexer invalidation, validate remaining M4.1–M4.13.",
+    "focused_result": "Prior scanner analysis CI 48446172852 SUCCESS; incremental symbol index CI pending",
+    "next_action": "Verify incremental symbol-index tests; build search.db from Datascrip ZIP (not committed in data/search), validate graph compatibility and real-source end-to-end; finish M4.1–M4.13 audit.",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
     "verified": 0,
     "full_run_id": 48441129805,
     "full_status": "success (pre-M4.13 changes)",
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
-    "last_verified_run_id": 48445169618
+    "last_verified_run_id": 48445169618,
+    "source_index_observation": "data/search/datascrip absent from datascrip branch; data/depgraph/datascrip/depgraph.db and data/input/datascrip/datascrip.zip present"
   }
 }

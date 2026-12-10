@@ -20,3 +20,5 @@ Source commit recorded in manifest: 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d. So
 - Condition and assignment evidence: analysis/condition_expression.py, semantic_conditions.py (resolve_condition, enrich_control_flow, resolve_assignment, enrich_assignment_flow), assignment_flow.py (analyze_assignment_flow), trace_interprocedural.py (analyze_trace_call_edges). These are derived on demand, not separately verified persisted indexes.
 - Cycle postprocessing: scripts/postprocessing/recursive_cycles.py (analyze_cycles, analyze_trace, analyze_inventory), dedicated workflow; persisted cycle output not established in Git tree.
 - Original filename unavailable in repository; historical Actions artifact listing empty for candidate run. Do not infer historical file digest or production presence.
+
+- Verification run 48612585933, job 149388660459, commit fcd9222: success, 12 passed; 4696 objects indexed, zero skipped; procedure answered 60.99ms with source evidence; recursive cold/warm 18.94/7.29s. Stage 1.2 verified; original artifact provenance remains open. No production invocation or retracing.

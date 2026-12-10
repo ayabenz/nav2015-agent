@@ -1528,16 +1528,18 @@
       "verified": 0,
       "total": 13,
       "implemented": [
-        "M4.11 confidence_basis source/graph/runtime distinction",
-        "M4.12 initial bounded read-only behavior fallback via source-indexed CALL relationships",
-        "M4.9 partial graph-linked custom procedure discovery"
+        "M4.11 source/graph evidence confidence",
+        "M4.12 initial bounded read-only graph CALL behavior retrieval",
+        "M4.2 partial deterministic source name plus behavior graph fusion",
+        "M4.9 partial graph-linked custom procedure discovery",
+        "graceful missing/legacy depgraph handling"
       ],
-      "focused_run_id": 48437972973,
-      "focused_result": "SUCCESS 48 passed",
-      "full_run_id": 48437972968,
+      "focused_run_id": 48439327338,
+      "focused_result": "SUCCESS 50 passed",
+      "full_run_id": 48439327484,
       "full_status": "pending",
-      "fix_commit": "00c0a03bec96dc85c515b11cfc64bad27cbcbffc",
-      "next_action": "Verify full regression; implement C/AL behavior index, candidate/source/graph fusion, and isolated incremental discovery fingerprint. Do not mark M4 tasks complete without full acceptance."
+      "implementation_sha": "a51c3e84e42e83978a283995d48440ca2fd0d187",
+      "next_action": "Verify full CI 48439327484, then implement C/AL behavior index, candidate/source/graph fusion and isolated incremental fingerprint. Do not mark 13 gates verified prematurely."
     }
   }
 }

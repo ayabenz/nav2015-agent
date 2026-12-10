@@ -29,12 +29,14 @@
     {
       "id": 1,
       "name": "Sales Order to Cash",
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 6,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "reports/datascrip/business_process/sales_order_stage1_evidence_matrix.md"
+      ]
     },
     {
       "id": 2,
@@ -123,9 +125,9 @@
     "percent": 0
   },
   "checkpoint": {
-    "active_stage": 0,
-    "active_subtask": "0.1",
-    "last_commit_sha": "a0e5f24dfc3d0f6b0ebd7aa02b4b4f87c60b6b69",
+    "active_stage": 1,
+    "active_subtask": "1.2 full Codeunit 80 OnRun source verification and 1.6 focused tests pending",
+    "last_commit_sha": "54a2b5664f87c439f701293a22033cd276e4a767",
     "last_workflow_run_id": null
   },
   "existing_reports": [
@@ -150,7 +152,7 @@
       "status": "discovery_index"
     }
   ],
-  "next_action": "Verify source archive/cache, artifact provenance and candidate report fingerprints; build process registry and focused baseline checks.",
+  "next_action": "Access archived C/AL exports, inspect complete Codeunit 80 OnRun and warehouse/direct dispatch, then run focused evidence consistency tests; do not mark Stage 1 complete from reports alone.",
   "blockers": [],
   "invariants": {
     "mcp_tracking_isolated": true,

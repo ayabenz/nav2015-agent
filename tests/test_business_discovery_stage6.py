@@ -87,3 +87,52 @@ def test_master_stage4_confidence_is_explicit_and_evidence_bounded(tmp_path):
     assert item["confidence"] == "medium"
     assert item["confidence_basis"]["graph_evidence"] is False
     assert item["graph_status"] == "missing"
+
+
+def test_master_stage4_opaque_custom_name_discovered_by_indexed_call(tmp_path):
+    _indexed_case(tmp_path)
+    search = tmp_path / "search" / "datascrip" / "search.db"
+    with sqlite3.connect(search) as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", (
+            "procedure", "Execute", "Codeunit", 60055, "XYZ_7",
+            "codeunit/Codeunit60055.txt", 17))
+    graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
+    with sqlite3.connect(graph) as db:
+        db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
+            "Codeunit 60055.Execute", "Codeunit 80.PostShipment", "CALL", 1))
+    result = discover_business_process("datascrip", "shipment", str(tmp_path))
+    assert result["status"] == "found"
+    candidate = next(c for c in result["candidates"] if c["identity"] == "Codeunit 60055.Execute")
+    assert candidate["match_reason"] == "indexed_call_behavior"
+    assert candidate["behavior_evidence"]["destination"] == "Codeunit 80.PostShipment"
+    assert candidate["source_evidence"]["line"] == 17
+    assert candidate["confidence"] == "medium"
+    assert candidate["confidence_basis"]["runtime_executed"] is False
+
+
+def test_master_stage4_behavior_does_not_fabricate_unindexed_callers(tmp_path):
+    _indexed_case(tmp_path)
+    graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
+    with sqlite3.connect(graph) as db:
+        db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
+            "Codeunit 99999.Execute", "Codeunit 80.PostShipment", "CALL", 1))
+    result = discover_business_process("datascrip", "shipment", str(tmp_path))
+    assert result["status"] == "not_found"
+    assert result["candidates"] == []
+
+
+def test_master_stage4_behavior_fallback_is_read_only(tmp_path):
+    _indexed_case(tmp_path)
+    search = tmp_path / "search" / "datascrip" / "search.db"
+    graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
+    with sqlite3.connect(search) as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", (
+            "procedure", "Execute", "Codeunit", 60055, "XYZ_7",
+            "codeunit/Codeunit60055.txt", 17))
+    with sqlite3.connect(graph) as db:
+        db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
+            "Codeunit 60055.Execute", "Codeunit 80.PostShipment", "CALL", 1))
+    before = (search.read_bytes(), graph.read_bytes())
+    first = discover_business_process("datascrip", "shipment", str(tmp_path))
+    assert first == discover_business_process("datascrip", "shipment", str(tmp_path))
+    assert before == (search.read_bytes(), graph.read_bytes())

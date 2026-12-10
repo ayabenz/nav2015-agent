@@ -155,3 +155,8 @@ Historical file reports/datascrip/business_process/sales_order_posting_reconstru
 
 ## Active artifact policy — user decision
 Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current source-cited evidence registers and integrated narratives as active evidence; generated reconstructions/candidates supplementary. Historical sales_order_posting_reconstruction.md excluded from active retrieval and fallback. Validate current source identity and digest; no retracing solely for registration. Implement and verify in Stage 2/3.5/4.5.
+
+## 2026-12-11 — Stage 2 canonical registry checkpoint
+- 635cb3e registry integration; 901b3e3 regression fixture; runs 48614196351 and 48615730018 failed 3/41 due to blob framing, routing and hardcoded index path.
+- 6186f25, 6b387cc, 7b828fc fixed defects; run 48616440264 passed 41/41 in 1.74s.
+- 622dc6e validates actual repository source ZIP; run 48617091918 passed 41/41 in 2.59s. Remaining: cache archive digest, canonical-only MCP direct reader, integrated narrative and catalog. No retracing requested. Production invocation remains unverified.

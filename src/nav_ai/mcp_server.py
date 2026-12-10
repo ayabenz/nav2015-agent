@@ -36,6 +36,25 @@ def create_server() -> MCPServer:
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_reconstruction_artifacts(
+        results_dir: str = "reports/datascrip/business_process",
+    ) -> dict[str, Any]:
+        """List checksum-verified Datascrip business reconstruction artifacts and their provenance without tracing."""
+        from .reconstruction_registry import list_reconstructions
+        return list_reconstructions(results_dir)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_reconstruction_artifact(
+        artifact_id: str,
+        results_dir: str = "reports/datascrip/business_process",
+        max_chars: int = 24000,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """Read a verified business reconstruction artifact by canonical ID with bounded pagination; static source evidence only."""
+        from .reconstruction_registry import get_reconstruction_artifact as fetch
+        return fetch(artifact_id, results_dir, max_chars, offset)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_business_process_reconstruction(
         process: str = "sales_order",
         results_dir: str = "reports/datascrip/business_process",

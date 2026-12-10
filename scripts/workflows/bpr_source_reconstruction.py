@@ -66,7 +66,7 @@ def conditional_structure(lines, start, end):
                 record_branch(value.get("false_branch"),value.get("condition",""),"if_false",value.get("line_start"))
             elif value.get("type")=="case":
                 for arm in value.get("arms",[]):
-                    record_branch(arm.get("body"),value.get("expression","")+" = "+arm.get("labels",""),"case_arm",value.get("line_start"))
+                    record_branch(arm.get("body"),str(value.get("expression") or "")+" = "+(str(arm.get("labels")) if arm.get("labels") is not None else "<unknown labels>"),"case_arm",value.get("line_start"))
                 record_branch(value.get("default"),value.get("expression",""),"case_else",value.get("line_start"))
             for item in value.values():walk(item)
         elif isinstance(value,list):

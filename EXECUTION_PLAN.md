@@ -225,11 +225,11 @@ Stage 4 checklist: **13/13 VERIFIED**. Real Datascrip source+graph+785-candidate
 Stage 5 checklist: **6/6 VERIFIED**. Recursive Tracing Regression 48454213642 SUCCESS: 78 focused MCP, 36 checkpoint/evidence, 586 other tests passed, 2 skipped. Candidate baseline 785 preserved without retracing; timeout in worker threads uses cooperative Python trace hooks, so native blocking calls may overrun until return.
 
 ### Master stage 6 — Structured Errors & AI Guidance (5)
-- [ ] M6.1 Typed INVALID_TARGET/NOT_FOUND/AMBIGUOUS_TARGET/INDEX_UNAVAILABLE errors with remediation.
-- [ ] M6.2 Nearest source-backed candidates on missing targets where safe.
-- [ ] M6.3 Ranked candidates and clarification requirements for ambiguous inputs.
-- [ ] M6.4 MCP schemas/descriptions guiding alias/name/business discovery before tracing.
-- [ ] M6.5 get_datascrip_context dataset readiness, real examples and limitations.
+- [x] M6.1 Typed INVALID_TARGET/NOT_FOUND/AMBIGUOUS_TARGET/INDEX_UNAVAILABLE errors with remediation.
+- [x] M6.2 Nearest source-backed candidates on missing targets where safe.
+- [x] M6.3 Ranked candidates and clarification requirements for ambiguous inputs.
+- [x] M6.4 MCP schemas/descriptions guiding alias/name/business discovery before tracing.
+- [x] M6.5 get_datascrip_context dataset readiness, real examples and limitations.
 Acceptance: actionable structured outcomes rather than opaque errors.
 
 ### Master stage 7 — Automated Regression & Integration (6)

@@ -74,3 +74,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Added regression tests for missing source identity, unsupported schema and explicit provenance.
 - Commit 883823082f9b0c39cca00419b04136ab9730b9e4; focused MCP reader run 48513145012 SUCCESS and NAV Agent Tests 48513145016 SUCCESS.
 - Remaining: verify compatibility with active deployed source, live authenticated Railway tools/call, and Claude artifact-first behavior; no candidate fingerprint changes.
+
+## 2026-12-10 — Business knowledge query routing
+- Added src/nav_ai/reconstruction_search.py and MCP search_business_knowledge(query, results_dir, limit). Conservative Indonesian/English aliases route posting-order to sales_order and WMS/gudang to warehouse, with explicit ambiguity and missing-artifact status; no retracing.
+- Updated get_datascrip_context guidance to read verified reconstructions first and trace only unresolved gaps. Added focused routing tests and stdio tool discovery expectation.
+- Focused MCP workflow 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2. NAV Agent Tests 48514516194 active at checkpoint.
+- Remaining: section-aware digest-bound retrieval, richer aliases, live source freshness, authenticated production Railway invocation, Claude query smoke.

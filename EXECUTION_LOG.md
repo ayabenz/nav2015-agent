@@ -285,3 +285,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added test_sales_order_stage1_static_evidence_against_original_zip, comparing 30 exact statement lines from published report against real C/AL members in datascrip.zip (Page42, Codeunit80/82/5763).
 - Focused BPR workflow 48532357767 SUCCESS at 5b3d31818774d6d3ed64d5823ac4689c21054dfe. Source content and line numbers are now independently checked for those anchors.
 - Stage 1 remains 0/6: complete action/release state machine, cross-object reachability, ledger writes, error/rollback and full branch coverage are not verified. No source/analysis fingerprint changes or candidate retracing.
+
+## 2026-12-10 — Stage 1 full verification continuation: WMS to ledger
+- Expanded source-cited sales_order_stage1_evidence.md with Codeunit5763 PostSourceDocument SalesPost.RUN(SalesHeader) at line 385, alternative source types, Codeunit80 PostItemJnlLine sign and quantity branches, Codeunit22 item/value number initialization and Codeunit12 journal checks.
+- Extended real ZIP line verification tests to Codeunit12 and Codeunit22, plus WMS and item journal callsites. Focused workflow 48532710583 SUCCESS at a8b43e7b213244f378174b8f67be9d5b69572ce4.
+- Stage 1 remains 0/6: source-line assertions do not establish full typed graph, all ledger inserts, release/reopen state transitions or transaction safety. Next checkpoint requires typed receiver and end-to-end ledger proof.
+- No candidate fingerprint changes or candidate retrace.

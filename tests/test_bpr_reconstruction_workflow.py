@@ -326,6 +326,37 @@ END;
         self.assertIn("Table 21",[e["table"] for e in edge["target_record_effects"]])
         self.assertIn("Cross-object OnRun entrypoint source","\\n".join(markdown(evidence)))
 
+    def test_onrun_local_reachability_excludes_unrelated_procedures(self):
+        from bpr_source_reconstruction import extract
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+PROCEDURE Post@1();
+BEGIN
+  CODEUNIT.RUN(90);
+END;
+""")
+            z.writestr("codeunit/Codeunit90.txt", """OBJECT Codeunit 90 Purch.-Post
+  GLEntry@1 : Record 17;
+  OtherEntry@2 : Record 21;
+PROCEDURE OnRun@1();
+BEGIN
+  PostLedger();
+END;
+PROCEDURE PostLedger@2();
+BEGIN
+  GLEntry.INSERT(TRUE);
+END;
+PROCEDURE Unrelated@3();
+BEGIN
+  OtherEntry.INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        edge=next(e for e in evidence["edges"] if e["resolution"]=="numeric" and e["to"]=="Codeunit 90")
+        self.assertEqual(edge["onrun_local_reachability_status"],"bounded_static_local_graph")
+        self.assertEqual([e["table"] for e in edge["onrun_local_reachable_effects"]],["Table 17"])
+        self.assertIn("Table 21",[e["table"] for e in edge["target_record_effects"]])
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

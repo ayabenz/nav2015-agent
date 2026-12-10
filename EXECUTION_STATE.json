@@ -237,7 +237,7 @@
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Inspect focused CI for dfac5aa1b004bd1338351b1191a873d013e87116; extract reservation mutations, item application and CU50051 procedure contexts, then assert exact source anchors. Stage3.4 remains open.",
+  "next_action": "Check CI for 1e6c5df490ef6c5d7e7d9cda64e979547a1647d3; previous run 48567946218 failed three incorrect assignment anchors; fixed. Verify Stage3.4 then inspect actual WMS callers for Stage3.5.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

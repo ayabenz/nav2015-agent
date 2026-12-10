@@ -2367,8 +2367,8 @@ Source: page/Page50062.txt
 - Page 50062 / GetPermissionSkipApprove: IF=1, CASE=0, diagnostics=[]
 
 ## Typed record operations (explicit receivers only)
-- codeunit/Codeunit50051.txt:168 Rec_Location.TESTFIELD => Table 14 (typed_record)
-- codeunit/Codeunit50051.txt:234 tLoc.TESTFIELD => Table 14 (typed_record)
+- codeunit/Codeunit50051.txt:168 Rec_Location.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit50051.txt:234 tLoc.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit50100.txt:1345 LP2BLine.MODIFYALL => Table 50014 (typed_record)
 - codeunit/Codeunit50100.txt:3776 LP2BLine.TESTFIELD => Table 50014 (typed_record)
 - codeunit/Codeunit50100.txt:3811 LTrfHeader.VALIDATE => Table 5740 (typed_record)

@@ -7895,7 +7895,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301:154 → Codeunit 7301.DeleteFromBinContent (local)
 - Codeunit 7301:193 → Codeunit 7301.RegisterRoundResidual (local)
 - Codeunit 7301:227 → Codeunit 7301.GetBin (local)
-- Codeunit 7301:243 → Codeunit 7301 (typed_variable)
 - Codeunit 7301:257 → Codeunit 7301.GetItem (local)
 - Codeunit 7301:277 → Codeunit 7301.InsertWhseReg (local)
 - Codeunit 7301:309 → Codeunit 7301.GetBin (local)
@@ -7906,7 +7905,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 60:200 → Codeunit 60.CalculateInvoiceDiscount (local)
 - Codeunit 70:150 → Codeunit 70.VendInvDiscRecExists (local)
 - Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
-- Codeunit 7301:243 → Codeunit 7301 (typed_variable)
 
 ## Source-order evidence links
 - Adjacent source observations (not CFG or runtime reachability): 3095
@@ -7923,7 +7921,7 @@ Source: codeunit/Codeunit7301.txt
 
 ## Coverage metrics
 - Source nodes visited: 320
-- Source call edges: 3454
+- Source call edges: 3452
 - Source statements: 3363
 - Unresolved source nodes: 0
 - Discovered procedures: 314

@@ -55,7 +55,7 @@ def test_canonical_registry_preferred_and_fail_closed(tmp_path):
     manifest = {k: state[k] for k in ("source_sha", "source_zip_sha256", "analysis_fingerprint")}
     manifest.update(schema_version=1, artifacts={"sales_order": {
         "path": evidence.name, "git_blob_sha": hashlib.sha1(
-            b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()}})
+            b"blob " + str(len(data)).encode() + bytes([0]) + data).hexdigest()}})
     manifest_path = root / "canonical_evidence_manifest.json"
     manifest_path.write_text(json.dumps(manifest))
     aid = "datascrip:bpr:sales_order"

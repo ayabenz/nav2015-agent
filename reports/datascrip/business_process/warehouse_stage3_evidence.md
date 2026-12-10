@@ -52,7 +52,7 @@ CI [48562121537](https://github.com/ayabenz/nav2015-agent/actions/runs/485621215
 
 **Stage3.2 accepted as source-static** with CI 48562257378 65/65. Stage3.3 Item Journals next.
 
-## Stage 3.3 — Item Journals initial source inventory (acceptance pending)
+## Stage 3.3 — Item Journals source-backed reconstruction (accepted)
 
 Original ZIP CI [48562477876](https://github.com/ayabenz/nav2015-agent/actions/runs/48562477876) **66/66**. Focused inventory identified Page40, Table83, Codeunits21/22/23 and Report790.
 
@@ -64,4 +64,17 @@ Original ZIP CI [48562477876](https://github.com/ayabenz/nav2015-agent/actions/r
 - **Report790 Calculate Inventory:** determines positive or negative adjustment from calculated versus physical count `:342-344`, sets `Phys. Inventory := TRUE` `:355`, records `Qty. (Phys. Inventory)` `:354`, and references last Item Ledger Entry `:372-374`. It calculates journal lines; it is **not** itself proof of posting.
 - **Caveat:** Codeunit22 ownership and detailed costing/value-entry rules must be traced by branch; a matching text token is not sufficient proof of actual execution.
 
-**Open Stage3.3:** inspect Codeunit22 actual Item Ledger Entry persistence and physical-inventory posting, assert exact source lines, document exceptions/ownership, then mark accepted.
+**Stage3.3 accepted** after focused assertions of actual Item Ledger/Value Entry and Ownership writers; see acceptance below.
+
+### Stage3.3 — Exact persistent ledger and Ownership writers
+
+CI [48562953299](https://github.com/ayabenz/nav2015-agent/actions/runs/48562953299) **67/67**, [48563088702](https://github.com/ayabenz/nav2015-agent/actions/runs/48563088702) **68/68** and [48563218453](https://github.com/ayabenz/nav2015-agent/actions/runs/48563218453) **69/69** original-ZIP source assertions.
+
+- **Entry:** Page40 Post action calls Codeunit `Item Jnl.-Post` `:275` and Post+Print `:288`. The page restricts Entry Type to Positive/Negative Adjmt. `:44-45`, while Table83 and Codeunit22 support more types through other entry points. Codeunit23 `ItemJnlPostLine.RunWithCheck` `:268/:544` invokes Codeunit22.
+- **Physical count:** Report790 `:342/:344` selects Positive/Negative adjustment, `:354/:355` sets physical count and `Phys. Inventory=TRUE`. Codeunit21 `:420-435` validates physical-versus-calculated delta for both signs; Codeunit22 `:966-968` calls `InsertItemLedgEntry` when non-physical or nonzero Quantity. Thus zero-quantity physical count may skip that item-ledger insert. Do not mistake Calculate Inventory report for posting.
+- **Actual Item Ledger Entry Table32 writer:** Codeunit22 `InsertItemLedgEntry` procedure `:1917` performs serial/lot/reservation checks `:1920-1950`, sets dimension and invoiced flags `:1952-1970`, calls `ItemLedgEntry.UpdateItemTracking` `:1980`, then **`ItemLedgEntry.INSERT` `:1982** and item register `:1984`. Main posting callsite `:967`.
+- **Actual Value Entry Table5802 writer:** Codeunit22 `InsertValueEntry` procedure `:2515` sets dimension/cost fields; `ValueEntry.INSERT` at `:906` is a persistent writer invoked from posting logic `:996`. Value Entry insertion and item-ledger entry insertion are separate effects, with cost/rounding and adjustment branches.
+- **Datascrip Ownership Entry Table50035:** Codeunit21 requires Owner for locations with Ownership `:92-93`. Codeunit22 `InsertOwnership` `:4846` exits if location not Ownership `:4852`; only proceeds for source codes other than `INVTADJMT`/`INVTPCOST` and nonzero base quantity `:4856`; negative adjustment and Transfer Shipment verify remaining owner quantity `:4872-4898`. Transfer Receipt uses item-ledger entry number offset `+2` `:4906-4909`; other types `+1`. The actual **`Ownership.INSERT` is `:4911`**. This is a Datascrip-specific ledger and is not guaranteed for every item journal.
+- **Transaction caveat:** Codeunit23 `COMMIT` `:100/:189/:197`; do not assert unconditional rollback across the entire journal batch. Source-static acceptance does not constitute NAV runtime posting test.
+
+**Stage3.3 accepted** on CI 48563218453 (69/69). Stage3.4 next.

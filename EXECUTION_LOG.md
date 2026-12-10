@@ -20,3 +20,12 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Artifact commit: 54a2b5664f87c439f701293a22033cd276e4a767. State checkpoint commit: 2700ea95b1a6a51550aeedf55b4fd2261ba9f75f.
 - Acceptance: Stage 1 0/6 fully verified; source archive direct verification and focused tests pending. Stage 0 remains 0/5. No workflow dispatched, no candidate retrace, no fingerprint changes.
 - Blockers: complete Codeunit 80 OnRun source and ledger correlation not independently verified. Next: acquire archived source and run focused checks; do not claim completion.
+
+## 2026-12-10 — Stage 0 baseline audit
+- Inspected complete repository tree (1088 paths): source archive data/input/datascrip/datascrip.zip exists; current candidate inventory, manifest, batch state, candidate reports and historical reconstruction reports exist.
+- Current candidate summary/manifest identity: source_sha 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d; global fingerprint 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607; analysis fingerprint dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f; 785/785 candidates completed.
+- Historical sales-order/process-family reports use DIFFERENT source/fingerprints (2290720..., 3d940f..., f226e2...). Treat as stale/unverified against current manifest; do not claim current source compatibility.
+- batch_state.json complete=false conflicts with 785/785 manifest completion; requires reconciliation, not forced rebuild.
+- Created reports/datascrip/business_process/stage0_provenance_audit.md, commit 8bc18db5bd0d7df84451de78bd3f9bf94b618f77.
+- Tests: metadata inspection only, no automated tests. Archive decompression/hash not verified. No workflow dispatched, no fingerprint code changed, no retrace.
+- Stage 0 active; Stage 1 returned to pending because Stage 0 baseline is prerequisite. Next: verify source archive, candidate report digests and create process registry.

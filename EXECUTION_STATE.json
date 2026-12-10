@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Nested static branch callsite chains verified; path satisfiability and ledger causality pending",
-    "last_commit_sha": "ea404960c7736d895acc8b8fe9259ed2e42d8c89",
-    "last_workflow_run_id": 48487742132
+    "active_subtask": "Guarded static callsite-to-callee ledger/record effects verified; MCP report retrieval and end-to-end business path acceptance pending",
+    "last_commit_sha": "498011221b14f9387e930f282227a425fbf6720f",
+    "last_workflow_run_id": 48488045033
   },
   "existing_reports": [],
-  "next_action": "Add path-aware cross-object provenance and evidence-backed ledger effects; validate MCP canonical business report retrieval and all acceptance criteria.",
+  "next_action": "Verify MCP canonical report retrieval before answering Sales Order posting; expand path-aware ledger causality and validate each business process.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 18,
-    "workflow_run_id": 48487742132,
+    "fingerprint_version": 19,
+    "workflow_run_id": 48488045033,
     "conclusion": "success",
-    "scope": "nested static IF/CASE callsite containment chain"
+    "scope": "guarded callsite-to-callee Record effects static provenance"
   }
 }

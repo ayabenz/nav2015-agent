@@ -527,3 +527,11 @@
 - Final authenticated Railway MCP smoke GitHub Actions run 48467303495 SUCCESS at tested SHA `e3f1b4b3256312decc0f9fb2da7eccc988b66c36`. Railway deployment `e0a994f5-04a7-4c03-ac88-80caed0aa868` SUCCESS at the same exact SHA. Artifact 16363807069 downloaded and inspected: critical 4/4 PASS, full catalog 23/23 PASS (22 tools + tools/list), Stage9 business 12/12 PASS, 0 failures. No secret disclosure.
 - Stage9 6/6 and Stage10 5/5 verified; all 69 master acceptance tasks checked in EXECUTION_PLAN.md and EXECUTION_STATE.json. Datascrip candidate manifest 785 total, 785 completed, 0 remaining, unchanged source SHA and analysis/global fingerprints. Checkpoint reuse true with zero work on repeated Sales-Post depth0 request. Warehouse outbound vs inbound source-backed paths and custom WMS uncertainty documented.
 - Closing commits only change plan/state/log and may trigger Railway auto-deploy of a newer SHA; final authenticated smoke is tied specifically to the tested production SHA above, not an untested future metadata-only deploy. No candidate retracing performed.
+
+
+### 2026-12-10 — Stage 7.5 MCP analysis integration checkpoint
+- Branch `datascrip`: `e9572525` added bounded `analyze_business_process` tool contract; `ba584e22` registered stdio/HTTP MCP handler.
+- `9e619e0e` and `bf4a5a2e` updated focused contract and MCP registration tests.
+- `c8fa91f9` fixed integer bounds validation for max_depth, max_nodes and limit (reject booleans).
+- GitHub Actions commit-run lookup returned no push workflow runs for latest commit; focused/integration/production tests **not yet verified**. Stage 7 remains 4/8 verified, 7.5 committed but pending tests.
+- Candidate baseline 785 and analysis fingerprints untouched; no tracing requested.

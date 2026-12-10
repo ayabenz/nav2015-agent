@@ -63,7 +63,12 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
         by_identity[identity] = (kind, name, typ, oid, object_name, source_file, line)
     results = {}
     for src, dst in edges:
-        if src not in by_identity or not (set(normalize(dst).split()) & terms):
+        destination = normalize(dst)
+        # C/AL procedure identifiers often concatenate verbs and nouns
+        # (PostShipment, PostItemJnlLine); require meaningful >=4-char terms.
+        if src not in by_identity or not any(
+            len(term) >= 4 and term in destination for term in terms
+        ):
             continue
         kind, name, typ, oid, obj_name, source_file, line = by_identity[src]
         results.setdefault(src, {

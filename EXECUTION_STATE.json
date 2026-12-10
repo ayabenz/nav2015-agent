@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 55,
-    "percent": 79,
+    "verified_tasks": 58,
+    "percent": 84,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1421,23 +1421,29 @@
       {
         "id": "M8.3",
         "title": "Verify startup, authenticated initialize, tools/list and discovery registration.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Authenticated GitHub Actions Railway smoke run 48460877479 attempt1 SUCCESS; initialize, tools/list and discovery registered; critical 4/4 checks PASS; all-tools 23/23 checks PASS. GitHub Actions NAV_MCP_BEARER_TOKEN secret used without disclosure."
+        ]
       },
       {
         "id": "M8.4",
         "title": "Authenticated name/alias resolution and trace smoke calls.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Authenticated production run 48460877479 SUCCESS with real source-indexed alias Gen. Jnl.-Post Line in get_object_details; canonical Codeunit 12.ABSMax recursive trace max_depth=1/max_nodes=50; all 22 MCP tools passed; deployed SHA 222231fb068fcb54b6f208bc7612d195f9b8ceae."
+        ]
       },
       {
         "id": "M8.5",
         "title": "Review runtime logs, failures, latency and resources; fix regressions.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Railway service online, 1/1 running, 0 crashes/warnings/critical/recent failures; CPU current 0.5493549, average 0.111745335; memory current 0.1443 GB, average 0.1470 GB. Authenticated run 48460877479 passed 4 critical and 23 full checks; earlier 502 during overlapping rollout resolved with 60s settle; object root budget 15/100 insufficient, switched to bounded procedure trace 50."
+        ]
       },
       {
         "id": "M9.1",
@@ -1704,34 +1710,16 @@
     "notes": "Regression run head SHA 888233d23 includes Stage6 MCP changes; Stage7 test-only additions separately passed at 48458442142. No candidate retracing."
   },
   "stage8_audit": {
-    "status": "in_progress",
-    "verified": 2,
+    "status": "verified",
+    "verified": 5,
     "total": 5,
     "project_id": "aef54bff-13b8-4e79-a3f2-71d13557010c",
-    "environment_id": "de699456-3058-43af-a356-def7c48477ef",
     "service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
-    "deployment_id": "29fdf99d-9be7-4fc4-b72b-bc10a4da1cec",
-    "deployed_sha": "b2edfbe1731f75d293d1de954c02d9b9e6a8622d",
-    "deployment_status": "SUCCESS, 1/1 replica running, 0 warnings, 0 critical, 0 recent failures",
-    "runtime_log": "Uvicorn listening 0.0.0.0:8080; application startup complete",
-    "auth_secret": "NAV_MCP_BEARER_TOKEN exists; value not accessed",
-    "http_logs": "Historical POST / HTTP 200 observed; cannot attribute to exact authenticated smoke operations",
-    "pending": [
-      "M8.3 authenticated initialize, tools/list and discovery registration",
-      "M8.4 authenticated Sales-Post alias/name and trace smoke",
-      "M8.5 authenticated latency/resource review and real smoke logs"
-    ],
-    "blocker": null,
-    "smoke_workflow_run_id": 48459818447,
-    "smoke_workflow_sha": "7e0615f81379c3743c790f23a6724d053f1a5463",
-    "smoke_status": "in_progress; GitHub Actions secret validated, critical tool smoke in progress",
-    "smoke_method": "Existing .github/workflows/nav-remote-mcp-smoke-test.yml triggered by workflow-only commit; secret remains inside GitHub Actions, not exposed",
-    "metrics": {
-      "cpu_current": 0.04517446666666667,
-      "cpu_max": 0.28159748333333334,
-      "memory_gb_current": 0.229448485,
-      "memory_gb_max": 0.554273374
-    },
-    "next_action": "Wait for run 48459818447; inspect logs/artifacts, fix actual failures, then verify M8.3-M8.5"
+    "deployment_id": "3932414a-f31c-45a4-9548-0a0bae7b883a",
+    "deployed_sha": "222231fb068fcb54b6f208bc7612d195f9b8ceae",
+    "smoke_run_id": 48460877479,
+    "smoke_result": "SUCCESS: 4/4 critical, 23/23 full, 22 tools",
+    "security": "GitHub Actions secret injected; no token disclosed",
+    "next_action": "Stage9 real business scenario WMS posting; do not confuse static source evidence with runtime."
   }
 }

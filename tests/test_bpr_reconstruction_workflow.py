@@ -1627,6 +1627,21 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage7_finance_costing_anchors(self):
+        root=Path(__file__).resolve().parents[1]
+        anchors={"codeunit/Codeunit11.txt":{49:"RunCheck",351:"CheckDimIDComb",367:"CheckDimValuePosting",424:"SalesDocAlreadyExistsErr",434:"PurchDocAlreadyExistsErr"},"codeunit/Codeunit13.txt":{381:"RunWithCheck",472:"CheckBalance",517:"CheckAddExchRateBalance",464:"COMMIT;"},"codeunit/Codeunit12.txt":{845:"CustLedgEntry.INSERT",925:"VendLedgEntry.INSERT",1248:"INSERT",2452:"CustPostApplyCustLedgEntry",2963:"VendPostApplyVendLedgEntry",3621:"UnapplyCustLedgEntry",3768:"UnapplyVendLedgEntry"},"codeunit/Codeunit226.txt":{34:"Apply",118:"COMMIT;",259:"UnapplyAllPostedAfterThisEntryErr",337:"CannotApplyClosedEntriesErr"},"codeunit/Codeunit227.txt":{34:"Apply",118:"COMMIT;",184:"UnapplyPostedAfterThisEntryErr"},"codeunit/Codeunit5895.txt":{83:"MakeMultiLevelAdjmt",203:"AdjustItemAppliedCost",929:"AdjustItemAvgCost",1720:"RunWithCheck"},"codeunit/Codeunit5802.txt":{122:"Expected Cost Posted to G/L",125:"Cost Posted to G/L",885:"RunWithCheck",1010:"Expected Cost Posted to G/L"},"codeunit/Codeunit22.txt":{1982:"ItemLedgEntry.INSERT",2608:"INSERT",4911:"Ownership.INSERT"},"codeunit/Codeunit99000830.txt":{124:"ReservEntry.INSERT",159:"Serial No."},"codeunit/Codeunit99000845.txt":{1971:"DELETE;"}}
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member,checks in anchors.items():
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                for n,fragment in checks.items():
+                    self.assertIn(fragment.lower(),lines[n-1].lower(),(member,n))
+            for member,ranges in {"codeunit/Codeunit5802.txt":[(1000,1030)],"codeunit/Codeunit13.txt":[(472,525)],"codeunit/Codeunit12.txt":[(800,850),(880,930)],"report/Report795.txt":[(1,120)]}.items():
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                for start,end in ranges:
+                    for n in range(start,min(end,len(lines))+1):
+                        print("FIN_EXACT",member,n,lines[n-1].strip())
+
     def test_stage7_finance_costing_source(self):
         root=Path(__file__).resolve().parents[1]
         with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:

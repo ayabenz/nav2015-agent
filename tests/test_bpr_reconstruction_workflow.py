@@ -1629,6 +1629,26 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage8_cross_cutting_anchors(self):
+        root=Path(__file__).resolve().parents[1]
+        anchors={"codeunit/Codeunit439.txt":{79:"SendSalesApprovalRequest",197:"SendPurchaseApprovalRequest",938:"ApproveApprovalRequest",992:"RejectApprovalRequest",1089:"PrePostApprovalCheck",1114:"MoveApprvalEntryToPosted"},"codeunit/Codeunit414.txt":{111:"DIM DEPARTMENT",116:"DIM AREA",120:"DIM PRODUCTGROUP",124:"DIM SLSPERSON",245:"End User Information"},"codeunit/Codeunit7010.txt":{561:"GetPurchLinePrice",607:"GetPurchLineLineDisc"},"report/Report94.txt":{457:"ValidateEndDate",494:"HandleGenJnlLine",589:"IsInvtPeriodClosed"},"codeunit/Codeunit17.txt":{34:"Reverse",210:"ReverseCustLedgEntry",285:"ReverseVendLedgEntry",399:"ReverseVAT",514:"CheckDimComb"}}
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member,checks in anchors.items():
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                for n,fragment in checks.items():
+                    self.assertIn(fragment.lower(),lines[n-1].lower(),(member,n))
+            ids=(50000,50002,50085,50104,50105,50106,50107)
+            for member in archive.namelist():
+                if not member.endswith(".txt"): continue
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                if not lines: continue
+                for n,line in enumerate(lines,1):
+                    if member in ["codeunit/Codeunit%d.txt"%x for x in ids] and any(k in line.lower() for k in ("procedure ",".insert",".modify","error(","commit;","runwithcheck")):
+                        print("CUSTOM_BODY",member,n,line.strip())
+                    elif any(("Codeunit %d;"%x) in line or ("Codeunit %d "%x) in line for x in ids):
+                        print("CUSTOM_REF",member,n,line.strip())
+
     def test_stage8_cross_cutting_source(self):
         root=Path(__file__).resolve().parents[1]
         with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:

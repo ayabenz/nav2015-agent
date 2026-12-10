@@ -55,8 +55,25 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "find_callers", "find_callees", "analyze_impact", "get_table_usage",
                     "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
                     "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
-                    "get_datascrip_context",
+                    "get_datascrip_context", "get_business_process_reconstruction",
                 }
+                reconstruction = await session.call_tool(
+                    "get_business_process_reconstruction",
+                    {"process": "sales_order", "max_chars": 1200},
+                )
+                assert not reconstruction.is_error
+                artifact = reconstruction.structured_content
+                assert artifact["status"] == "success", artifact
+                assert artifact["content"].startswith("# Sales Order")
+                assert artifact["runtime_verified"] is False
+                assert artifact["truncated"] is True
+                assert artifact["artifact_sha256"]
+                missing = await session.call_tool(
+                    "get_business_process_reconstruction",
+                    {"process": "sales_order", "results_dir": str(tmp_path / "missing")},
+                )
+                assert not missing.is_error
+                assert missing.structured_content["status"] == "artifact_unavailable"
                 search = next(tool for tool in listed.tools if tool.name == "search_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
                 assert "company" in search.input_schema["properties"]

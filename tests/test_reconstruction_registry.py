@@ -42,3 +42,36 @@ def test_registry_tamper_fails_closed(tmp_path):
 def test_registry_rejects_unknown_ids_and_offsets(tmp_path):
     assert get_reconstruction_artifact("datascrip:bpr:../secret", str(tmp_path))["status"] == "invalid_artifact_id"
     assert get_reconstruction_artifact("datascrip:bpr:sales_order", str(tmp_path), offset=-1)["status"] == "invalid_offset"
+
+
+def test_canonical_registry_preferred_and_fail_closed(tmp_path):
+    import hashlib
+    import json
+    root, _ = _fixture(tmp_path)
+    state = json.loads((root / "reconstruction_state.json").read_text())
+    data = b"# Canonical evidence\n" + b"abcde" * 700
+    evidence = root / "sales_order_stage1_evidence.md"
+    evidence.write_bytes(data)
+    manifest = {k: state[k] for k in ("source_sha", "source_zip_sha256", "analysis_fingerprint")}
+    manifest.update(schema_version=1, artifacts={"sales_order": {
+        "path": evidence.name, "git_blob_sha": hashlib.sha1(
+            b"blob " + str(len(data)).encode() + b"\\0" + data).hexdigest()}})
+    manifest_path = root / "canonical_evidence_manifest.json"
+    manifest_path.write_text(json.dumps(manifest))
+    aid = "datascrip:bpr:sales_order"
+    result = get_reconstruction_artifact(aid, str(root), 1000)
+    assert result["status"] == "success"
+    assert result["evidence_class"] == "canonical_source_evidence"
+    assert result["content"] == data.decode()[:1000]
+    assert get_reconstruction_artifact(aid, str(root), 1000, 1000)["content"] == data.decode()[1000:2000]
+    assert list_reconstructions(str(root))["verified_count"] == 1
+    evidence.write_bytes(b"tampered")
+    assert get_reconstruction_artifact(aid, str(root))["reason"] == "checksum_mismatch"
+    evidence.write_bytes(data)
+    manifest["source_sha"] = "0" * 40
+    manifest_path.write_text(json.dumps(manifest))
+    assert get_reconstruction_artifact(aid, str(root))["status"] == "artifact_stale"
+    manifest["source_sha"] = state["source_sha"]
+    manifest_path.write_text(json.dumps(manifest))
+    evidence.unlink()
+    assert get_reconstruction_artifact(aid, str(root))["status"] == "artifact_unavailable"

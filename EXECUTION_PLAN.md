@@ -26,10 +26,10 @@ Evidence: reports/datascrip/business_process/UKR_STAGE1_AUDIT.md; CI 48609429702
 Acceptance: evidence-based gap matrix; reproducible failure or explicit non-reproducible explanation; artifact provenance verified.
 
 ## Stage 2 — Unified Artifact Registry
-- [ ] 2.1 Define canonical artifact IDs, type, producer, version, source/semantic fingerprint, digest, coverage, generated_at and URI.
-- [ ] 2.2 Register existing persisted artifacts without copying or re-running tracing.
-- [ ] 2.3 Validate existence, digest, scope, source compatibility and access before serving.
-- [ ] 2.4 Expose artifact listing, bounded fetch, and structured missing/stale diagnostics.
+- [x] 2.1 Define canonical artifact IDs, type, producer, version, source/semantic fingerprint, digest, coverage, generated_at and URI.
+- [x] 2.2 Register existing persisted artifacts without copying or re-running tracing.
+- [x] 2.3 Validate existence, digest, scope, source compatibility and access before serving.
+- [x] 2.4 Expose artifact listing, bounded fetch, and structured missing/stale diagnostics.
 Acceptance: deterministic registry, tamper/missing/stale tests, no candidate fingerprint change.
 
 ## Stage 3 — Business Knowledge Index
@@ -37,7 +37,7 @@ Acceptance: deterministic registry, tamper/missing/stale tests, no candidate fin
 - [x] 3.2 Integrate terminology aliases and custom names with contextual ambiguity handling.
 - [x] 3.3 Link queries such as posting order, sales order posting, shipment posting to relevant artifacts and alternate paths.
 - [x] 3.4 Add incremental digest-bound indexing, pagination and bounded result ranking.
-- [ ] 3.5 Integrate the completed RBP canonical catalog (INDEX.md, PROCESS_REGISTRY.md, canonical_evidence_manifest.json) into business-question discovery; resolve standard NAV and custom Datascrip terminology to relevant canonical reports, including ambiguous and multi-process queries. Preserve prior Stage 3 acceptance evidence; verify this new integration separately.
+- [x] 3.5 Integrate the completed RBP canonical catalog (INDEX.md, PROCESS_REGISTRY.md, canonical_evidence_manifest.json) into business-question discovery; resolve standard NAV and custom Datascrip terminology to relevant canonical reports, including ambiguous and multi-process queries. Preserve prior Stage 3 acceptance evidence; verify this new integration separately.
 Acceptance: natural-language query retrieves the reconstruction if accessible, with exact artifact identity; no unrelated retracing. VERIFIED: focused CI 48529678160 against checked-in Sales Order artifact. Source pointers are indexed, but C/AL source-line verification remains a Stage 6 gate; do not imply source lines are verified.
 
 ## Stage 4 — Artifact-first Retrieval
@@ -45,7 +45,7 @@ Acceptance: natural-language query retrieves the reconstruction if accessible, w
 - [x] 4.2 Return evidence snippets, provenance, freshness, confidence classification (verified/inferred/unresolved), and coverage gaps.
 - [x] 4.3 Detect conflicting/stale reconstructions; do not silently prefer newer timestamps over semantic proof.
 - [x] 4.4 Implement graceful missing-artifact fallback with actionable diagnostics.
-- [ ] 4.5 Prefer provenance-validated canonical RBP evidence over generated reconstructed drafts; verify manifest identity and report digest, reject stale/tampered evidence, and use compatible analysis/source fallback without retracing.
+- [x] 4.5 Prefer provenance-validated canonical RBP evidence over generated reconstructed drafts; verify manifest identity and report digest, reject stale/tampered evidence, and use compatible analysis/source fallback without retracing.
 Acceptance: warm query avoids tracing where sufficient verified evidence exists; no unsupported completeness claims. VERIFIED: focused MCP CI 48530244799 at a076800ff87c6362377c3ecb02d6dc86da33b42e. Stage 4 returns ordered fallback recommendations without executing analysis/source/tracing; automated fallback orchestration belongs to Stage 5/8.
 
 ## Stage 5 — Business Process Orchestrator

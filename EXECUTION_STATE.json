@@ -784,10 +784,11 @@
       {
         "id": "7.5",
         "title": "Expose MCP business analysis tool",
-        "status": "pending",
-        "verified": false,
-        "implementation_status": "focused_mcp_passed_broad_regression_pending",
-        "workflow_run_id": 48470493425
+        "status": "verified",
+        "verified": true,
+        "implementation_status": "verified",
+        "workflow_run_id": 48470493405,
+        "commit_sha": "ad9a1f3234ff539004173bcdc2ac18b8ceef3023"
       },
       {
         "id": "7.6",
@@ -809,20 +810,20 @@
       }
     ],
     "progress": {
-      "verified_subtasks": 4,
+      "verified_subtasks": 5,
       "total_subtasks": 8,
-      "percent": 50
+      "percent": 62.5
     },
     "constraints": [
       "Never claim runtime execution from static edges",
       "Preserve all fingerprints and 785 candidates",
       "Read-only index queries; no candidate retracing"
     ],
-    "next_action": "NAV Agent Tests 48470493425 SUCCESS (48 focused MCP passed, no downstream analysis triggered); broad regression 48470493405 still in progress at focused checkpoint/evidence step. Await conclusion and validate contract tests, real Datascrip, authenticated production smoke before closing Stage7.",
+    "next_action": "Stage 7.5 verified: NAV Agent Tests 48470493425 48 passed; regression 48470493405 113+36+588 passed, 2 skipped. Stage7.6 requires real Datascrip source-backed tests; 7.7 authenticated production smoke; 7.8 audit. Preserve candidate baseline/fingerprints.",
     "last_checkpoint": {
       "commit_sha": "ad9a1f3234ff539004173bcdc2ac18b8ceef3023",
-      "workflow_run_id": 48470493425,
-      "verified": false
+      "workflow_run_id": 48470493405,
+      "verified": true
     },
     "last_implementation_commit": "ad9a1f3234ff539004173bcdc2ac18b8ceef3023"
   },

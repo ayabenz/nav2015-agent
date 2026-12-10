@@ -119,6 +119,7 @@ _RECURSIVE_PROPERTIES = {
     "max_depth": {"type": "integer", "minimum": 0, "maximum": 20, "default": 5},
     "max_nodes": {"type": "integer", "minimum": 1, "maximum": 10000, "default": 5000},
     "max_chars": {"type": "integer", "minimum": 1000, "maximum": 16000, "default": 16000},
+    "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 300, "default": 60},
     "analyze_conditions": {"type": "boolean", "default": False},
     "include_source": {"type": "boolean", "default": False},
     "resolve_object_dispatch": {"type": "boolean", "default": True},
@@ -414,7 +415,7 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
             result = getattr(mcp_recursive, name)(**params)
             return {"contract_version": CONTRACT_VERSION, "tool_name": name,
                     "status": "success", "result": result, "error": None}
-        except (FileNotFoundError, ValueError, OSError, sqlite3.Error, KeyError) as exc:
+        except (FileNotFoundError, ValueError, TimeoutError, OSError, sqlite3.Error, KeyError) as exc:
             return {"contract_version": CONTRACT_VERSION, "tool_name": name,
                     "status": "error", "result": None,
                     "error": {"code": "RECURSIVE_TRACE_UNAVAILABLE", "message": str(exc),

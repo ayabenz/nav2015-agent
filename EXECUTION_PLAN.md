@@ -30,11 +30,11 @@ Reconstruct business processes in NAV 2015 Datascrip from actual C/AL object exp
 A process is **verified static reconstruction** only when all applicable criteria are met; runtime validation is a separate optional evidence tier.
 
 ## Stage 0 — Inventory and provenance baseline (P0)
-- [x] 0.1 Confirm branch HEAD, artifact registry, source archive/cache, report and candidate paths, source/analysis fingerprints and coverage metrics.
-- [x] 0.2 Inventory existing Sales Order, Warehouse, process-family and P2B reports; classify complete/partial/heuristic/stale.
-- [x] 0.3 Identify original C/AL source access for each object and evidence line; verify candidate artifact provenance.
-- [x] 0.4 Establish process registry with priorities, source anchors, dependencies, aliases, artifact links and gap statuses.
-- [x] 0.5 Validate baseline with focused tests/checks without launching full candidate retrace.
+- [x] ~~0.1 Confirm branch HEAD, artifact registry, source archive/cache, report and candidate paths, source/analysis fingerprints and coverage metrics.~~
+- [x] ~~0.2 Inventory existing Sales Order, Warehouse, process-family and P2B reports; classify complete/partial/heuristic/stale.~~
+- [x] ~~0.3 Identify original C/AL source access for each object and evidence line; verify candidate artifact provenance.~~
+- [x] ~~0.4 Establish process registry with priorities, source anchors, dependencies, aliases, artifact links and gap statuses.~~
+- [x] ~~0.5 Validate baseline with focused tests/checks without launching full candidate retrace.~~
 
 ## Stage 1 — P0 Sales Order to Cash
 - [ ] 1.1 Sales Order creation/validation, dimensions, responsibility center, approval/release.

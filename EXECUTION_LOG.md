@@ -449,3 +449,9 @@
 - Real Datascrip source+graph+candidate fusion run 48452428412 SUCCESS: 785 validated candidate results, Codeunit 103 source-backed candidate evidence attached; Page 1, Report 1, Codeunit 1, Xmlport 1, procedure Codeunit 1.CompanyOpen and trigger Codeunit 1.OnRun; 14 source-verified cross-object relations, custom Codeunit 50000, negative-query fail closed, second incremental index pass zero changes.
 - NAV Agent Tests run 48452428377 SUCCESS: 697 passed, 2 skipped in 214.33s. CI explicitly skipped downstream analysis because no NAV analysis inputs changed; no candidate tracing.
 - Master Stage 4 M4.1–M4.13 checked with task-specific evidence in EXECUTION_STATE.json and EXECUTION_PLAN.md. Master 36/69 verified (52%). Stage 4 complete; proceed to master Stage 5. Remaining broader production deployment and end-to-end acceptance are separate master stages, not part of Stage 4.
+
+## 2026-12-10 — Stage 5 recursive trace provenance and timeout compatibility
+- Added original source object identity, SHA256, object line range and bounded static source excerpt to `trace_process_recursive(include_source=true)`; preserves max_chars omission semantics. Added regression for checkpoint zero-work reuse and identical source SHA.
+- Added `timeout_seconds` MCP schema (1–300, default 60), POSIX main-thread wall-clock deadline, timer restoration and explicit `timeout_enforced` response field. Threaded stdio/HTTP transports cannot use Python SIGALRM; they retain depth/node bounds and explicitly report `timeout_enforced=false` rather than claiming a wall-clock guarantee.
+- Recursive Tracing Regression run 48453933334 FAILED: 2 stdio/HTTP regressions due to main-thread-only SIGALRM restriction. Fixed transport compatibility in commit 828b4049; rerun pending.
+- Stage 5 not yet closed: require successful rerun and decide whether thread-safe hard timeout is necessary for M5.4 acceptance. No candidate retracing requested.

@@ -1617,5 +1617,14 @@
     "compatibility_baseline_commit": "e8b982a8920773d6f396c7bc1077bc740750b4ac",
     "candidate_fingerprint_policy": "retain legacy search/depgraph blob entries pinned to baseline; discovery indexer edits never invalidate candidate fingerprints",
     "next_action": "Continue Stage 4 real Datascrip discovery index verification; do not retrace candidates for index-only changes"
+  },
+  "stage5_audit": {
+    "status": "in_progress",
+    "implementation_sha": "bdc6836724b41918bde0a331a1c326284d881a20",
+    "focused_mcp_run_id": 48454213296,
+    "recursive_regression_run_id": 48454213642,
+    "focused_mcp_result": "SUCCESS",
+    "recursive_regression_result": "in_progress: focused MCP passed; checkpoint/evidence suite running",
+    "next_action": "Wait for 48454213642, repair any failed regression, then verify M5.1–M5.6 and update master checklist; preserve candidate fingerprints"
   }
 }

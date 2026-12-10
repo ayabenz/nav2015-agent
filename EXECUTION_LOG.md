@@ -209,3 +209,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Verified guard chain and static-only provenance; workflow 48488531971 SUCCESS for 0ac2d179df5b4d747cce6e8a44f2042c96998428.
 - No engine change or fingerprint bump; no full NAV suite or candidate retrace.
 - Confirmed MCP unified-knowledge-retrieval plan/state is separate and currently planned, not verified; BPR reports exist but MCP consumption not established.
+
+## 2026-12-10 — CASE branch label type safety
+- Normalized CASE arm labels to a string for static branch predicate rendering; avoids TypeError when analyzer returns a list.
+- Added focused synthetic AST regression for multiple CASE labels.
+- BPR fingerprint v20; workflow 48488912266 SUCCESS on commit 445eb21d8084dc8c14a42b26818cef9d2335587a.
+- Candidate fingerprints untouched. End-to-end Sales Order acceptance and MCP retrieval remain pending.

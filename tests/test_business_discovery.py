@@ -193,3 +193,25 @@ def test_depgraph_scanner_emits_precise_cal_mutation_and_legacy_write():
     operations = {op for (src, table, op), count in usage.items()
                   if table == "Table 36" and count > 0}
     assert {"WRITE", "INSERT", "MODIFY"} <= operations
+
+
+def test_behavior_first_explicit_validate_delete_rename(tmp_path):
+    from nav_ai.business_discovery import discover_business_process
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.execute("INSERT INTO symbols VALUES ('procedure','XQ7','Codeunit',60123,'Opaque','codeunit/Codeunit60123.txt',42)")
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.executemany("INSERT INTO table_usage VALUES ('Codeunit 60123.XQ7','Codeunit 60123','Table 36',?,1)",
+                       [("VALIDATE",), ("DELETE",), ("RENAME",)])
+    for query, expected in [("validate", "VALIDATE"), ("validation", "VALIDATE"),
+                            ("delete", "DELETE"), ("rename", "RENAME")]:
+        result = discover_business_process("datascrip", query, str(tmp_path))
+        assert result["status"] == "found"
+        assert result["candidates"][0]["behavior_evidence"]["operation"] == expected
+        assert result["candidates"][0]["behavior_evidence"]["operation_specificity"] == "explicit"

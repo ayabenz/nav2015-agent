@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "workstream": "unified-knowledge-retrieval-business-process-orchestration",
+  "branch": "datascrip",
+  "status": "in_progress",
+  "created_at": "2026-12-10",
+  "updated_at": "2026-12-10",
+  "baseline": {
+    "source": "Prior execution plan/state in datascrip; verify live baseline before edits",
+    "candidate_count_expected": 785,
+    "candidate_fingerprint": "41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9",
+    "fingerprint_verified_in_this_workstream": false
+  },
+  "stages": [
+    {
+      "id": 1,
+      "status": "in_progress",
+      "checked": 0,
+      "total": 5,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": [
+        "Inspected MCP tool contract; canonical artifact path not found at three checked locations; BPR artifact exists in Actions, deployment access unverified."
+      ]
+    },
+    {
+      "id": 2,
+      "status": "in_progress",
+      "checked": 3,
+      "total": 4,
+      "commit_sha": "032379753dc512df0874bb048b9419fa5a7b8c92",
+      "workflow_run_ids": [
+        48495018465,
+        48495018330,
+        48511156853,
+        48511521516,
+        48511976814,
+        48513145012,
+        48513145016
+      ],
+      "evidence": [
+        "Implemented checksum-validated reconstruction reader and MCP get_business_process_reconstruction; focused tests committed but not yet run.",
+        "Focused reader workflow 48495018465 SUCCESS and NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92; checked-in Sales Order artifact passed SHA-256 integration read.",
+        "Railway production captivating-reflection/nav2015-agent configured datascrip Dockerfile; deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at c4a46a65c7386128b220bd17be82bd2748d844d7; logs show server startup and POST / 200; Dockerfile COPY reports/ ./reports/.",
+        "Actual MCP stdio tools/list and tools/call for published Sales Order artifact verified by focused workflow 48511156853 SUCCESS at ef6c2654abde57660310b8b2529b7f40a8d2986a.",
+        "Authenticated HTTP JSON-RPC tools/list and tools/call passed against actual create_http_app in CI run 48511521516 SUCCESS, commit 7ecd0b94b768d7500d8e185ce20b53843c9dfc48.",
+        "Registry tools list_reconstruction_artifacts/get_reconstruction_artifact added; deterministic IDs, SHA-256, provenance, pagination, tamper tests verified by focused run 48511976814 SUCCESS at 6ec4e461d8d0912205a2195a9e7d5ae8f5c7cfc1.",
+        "Schema v1, source SHA, source ZIP digest, analysis/process fingerprints validated; producer and unknown generated_at/freshness explicitly exposed; CI reader 48513145012 and NAV 48513145016 SUCCESS at 883823082f9b0c39cca00419b04136ab9730b9e4."
+      ]
+    },
+    {
+      "id": 3,
+      "status": "completed",
+      "checked": 4,
+      "total": 4,
+      "commit_sha": "8ff5adfac711eb0231fbdc76f18de516b768523b",
+      "workflow_run_ids": [
+        48514516396,
+        48516154704,
+        48516154764,
+        48517466407,
+        48518680888,
+        48520003782,
+        48520151734,
+        48521720720,
+        48521875574,
+        48528757675,
+        48529125642,
+        48529300328,
+        48529678160
+      ],
+      "evidence": [
+        "Conservative query-to-artifact search_business_knowledge routes 'jelaskan alur posting order di datascrip' to verified sales_order and distinguishes WMS warehouse; focused CI 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2.",
+        "Digest-verified heading/line-number section search and Sales-Post alias normalization passed focused CI 48516154704 and NAV Agent Tests 48516154764 at 729049626be41f382323eaeaee14f0818a57b13f. Repaired earlier NAV regression from missing discover_business_process fallback guidance.",
+        "Digest-bound in-memory heading index caches at most eight verified artifacts; cache hit and digest invalidation tested in MCP focused workflow 48517466407 SUCCESS at b389e859f4dce2d2dc12c5af38591c25916278a6.",
+        "CI trigger optimization a845941a93daff20ee6ed2c6044f976f776717e4 verified by NAV run 48518680888 SUCCESS: config validation passed; full test suite and downstream analysis dispatch skipped.",
+        "Explicit NAV object references (Codeunit/Page/Table/Report/XMLport/Query) indexed from checksum-verified report sections. Initial regex escaping regression failed focused run 48520003782; corrected at 409d4be32a4416ac7049fc0ea79bc2b14882dea4; focused run 48520151734 SUCCESS. No NAV full suite triggered.",
+        "Explicit procedure declarations and exact object/procedure query ranking implemented; first focused CI 48521720720 failed on escaped procedure regex, fixed at 6228e262156eddbe2e87233325d421c796fad445, focused CI 48521875574 SUCCESS.",
+        "Match-centered bounded excerpts now expose precise report excerpt line range and explicit citation_type (report, not source C/AL); WMS/sales_order related paths surfaced without breaking ambiguous flag. Focused MCP run 48528757675 SUCCESS at e88446e283f2f83b3738c9d9461a8071876848f0.",
+        "Inspected real reports/datascrip/business_process/reconstructed/sales_order.md: candidate and source object paths exist but trace excerpts explicitly not source-line verified. Indexed declared candidate/source paths as unverified pointers. First focused run 48529125642 failed regex escaping; corrected at bd4fd6b4e6ffae34ae71cf912dd40ecbac788bb0; focused run 48529300328 SUCCESS.",
+        "Exact Indonesian query verified against checked-in real Sales Order reconstruction, checksum-validated registry fetch, indexed Codeunit 80 evidence and source_line_verified=false; focused MCP CI 48529678160 SUCCESS at 8ff5adfac711eb0231fbdc76f18de516b768523b. Actual source C/AL line proof remains Stage 6."
+      ]
+    },
+    {
+      "id": 4,
+      "status": "completed",
+      "checked": 4,
+      "total": 4,
+      "commit_sha": "a076800ff87c6362377c3ecb02d6dc86da33b42e",
+      "workflow_run_ids": [
+        48530083147,
+        48530167787,
+        48530244799
+      ],
+      "evidence": [
+        "Implemented artifact-first retrieve_business_evidence with checksum-verified snippets, provenance fields, freshness, conservative evidence classification, coverage gaps, explicit fallback ordering and no automatic trace.",
+        "Focused tests cover real Sales Order artifact, warm path, missing/tampered/stale identity, cross-artifact provenance conflict, warehouse ambiguity, and unknown query. MCP Reconstruction Reader Tests 48530244799 SUCCESS at a076800ff87c6362377c3ecb02d6dc86da33b42e.",
+        "Fallback stages are recommended but not automatically executed; Stage 5/8 will orchestrate analysis/source/targeted trace. No runtime or C/AL source-line verification claimed."
+      ]
+    },
+    {
+      "id": 5,
+      "status": "in_progress",
+      "checked": 0,
+      "total": 4,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 6,
+      "status": "pending",
+      "checked": 0,
+      "total": 4,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 7,
+      "status": "in_progress",
+      "checked": 0,
+      "total": 4,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": [
+        "Backward-compatible MCP get_business_process_reconstruction registered; actual stdio and authenticated local HTTP tools/list/tools/call tested in CI. Production invocation not yet verified."
+      ]
+    },
+    {
+      "id": 8,
+      "status": "pending",
+      "checked": 0,
+      "total": 4,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 9,
+      "status": "pending",
+      "checked": 0,
+      "total": 5,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    },
+    {
+      "id": 10,
+      "status": "pending",
+      "checked": 0,
+      "total": 4,
+      "commit_sha": null,
+      "workflow_run_ids": [],
+      "evidence": []
+    }
+  ],
+  "progress": {
+    "verified_stages": 2,
+    "total_stages": 10,
+    "percent": 20
+  },
+  "checkpoint": {
+    "active_stage": 5,
+    "active_subtask": "5.1 Discover entry points and direct/warehouse/custom posting variants",
+    "last_verified_commit_sha": "a076800ff87c6362377c3ecb02d6dc86da33b42e",
+    "last_workflow_run_id": 48530244799
+  },
+  "next_action": "Stage 5: compose existing resolver, graph, source reader and artifact retrieval into business process orchestration with source-backed steps and bounded tracing.",
+  "blockers": [
+    "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
+    "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."
+  ],
+  "invariants": {
+    "no_candidate_retrace_for_retrieval_only": true,
+    "focused_tests_first": true,
+    "artifact_first": true,
+    "fail_closed": true
+  }
+}

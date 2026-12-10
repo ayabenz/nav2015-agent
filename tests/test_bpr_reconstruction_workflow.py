@@ -258,7 +258,7 @@ END;
         self.assertTrue(calls)
         effects=calls[0]["guarded_record_effects"]
         self.assertTrue(any(e["table"]=="Table 17" and e["guard_chain"] for e in effects))
-        self.assertTrue(all(e["provenance"]=="static_callsite_to_source_effect_not_execution" for e in effects))
+        self.assertTrue(all(e["provenance"]=="static_target_object_inventory_not_entrypoint_or_execution" for e in effects))
 
     def test_case_arm_labels_are_safe_for_static_guard_rendering(self):
         from unittest.mock import patch

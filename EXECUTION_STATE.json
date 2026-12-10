@@ -38,7 +38,7 @@
       "id": 1,
       "name": "Sales Order to Cash",
       "status": "in_progress",
-      "checked": 1,
+      "checked": 2,
       "total": 6,
       "commit_sha": "1a996f98e0e3f8a68506b2c1f9417526a70714b2",
       "workflow_run_ids": [
@@ -54,7 +54,8 @@
         48549880920,
         48549971253,
         48550316952,
-        48550665510
+        48550665510,
+        48551144296
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -74,7 +75,8 @@
         "Stage1.1 release/approval decision table with Page42 approval request/cancel, Codeunit414 manual release, persisted Released/Open/Pending Prepayment, approval-entry filters, COMMIT/ERROR documented at febcc3d; CI 48548173116 30/30.",
         "Stage1.1 source-static accepted: Page42 typed Codeunit414 receiver declarations at 331/523 and manual release/reopen callsites 512/525, target procedures 414:227/300, status writes 174/184 and 212/221. CI run 48549971253 passed 32/32. Evidence 7b92d18, plan b0b99a8.",
         "Stage1.2 direct posting branch matrix (Order ship/invoice/both, Return receive/invoice, Credit Memo, tax, number series, COMMIT) fdb5d50; original ZIP focused run 48550316952 passed 33/33; persistence/wrapper dispatch outstanding.",
-        "Codeunit80 persistent posted document INSERT inventory: shipment 656/1430, invoice 832/1525, credit 871/1588, return 756/1512; custom wrapper IDs 50081 ship, 50082 invoice, 50084 print invoice. Focused CI 48550665510 34/34; docs db51ccc."
+        "Codeunit80 persistent posted document INSERT inventory: shipment 656/1430, invoice 832/1525, credit 871/1588, return 756/1512; custom wrapper IDs 50081 ship, 50082 invoice, 50084 print invoice. Focused CI 48550665510 34/34; docs db51ccc.",
+        "Stage1.2 completed: custom Codeunit50081 Ship true Invoice false -> SalesPost.RUN line100; 50082 Ship false Invoice true -> RUN line58; 50084 combined -> RUN line84; Codeunit80 persistent writes. CI 48551144296 35/35. Evidence e7138ba, plan 5963f0f. Stage1.3 initial WMS handoff evidence 88a2257."
       ]
     },
     {
@@ -159,19 +161,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 6,
+    "verified_subtasks": 7,
     "total_subtasks": 51,
-    "percent": 11.8
+    "percent": 13.7
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.2 verify Codeunit50081/50082 wrapper OnRun -> Codeunit80 dispatch and posting persistence branches",
-    "last_commit_sha": "db51ccc7c4b582260963f64e964900f3b61eae9f",
-    "last_workflow_run_id": 48550665510,
+    "active_subtask": "1.3 Warehouse Activity Pick/registered pick upstream chain and posted warehouse persistence",
+    "last_commit_sha": "88a2257d1d30b0799028a7ce5dbe1c1721c62d0d",
+    "last_workflow_run_id": 48551144296,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Original ZIP CI 48550665510 34/34 success. Posted document header/line INSERTs and custom wrapper IDs documented db51ccc. Next verify 50081/50082 OnRun->80 callsite; then 1.3 WMS lifecycle and remaining gates.",
+  "next_action": "Stage1.2 completed at 5963f0f with 35/35 CI run 48551144296. Stage1.3 Warehouse Shipment->SalesPost and picked tracking documented 88a2257; trace upstream Warehouse Pick registration and posted shipment persistence, then 1.4–1.6.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

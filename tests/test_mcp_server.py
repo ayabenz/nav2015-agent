@@ -56,6 +56,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
                     "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
                     "get_datascrip_context", "get_business_process_reconstruction",
+                    "list_reconstruction_artifacts", "get_reconstruction_artifact",
                 }
                 reconstruction = await session.call_tool(
                     "get_business_process_reconstruction",

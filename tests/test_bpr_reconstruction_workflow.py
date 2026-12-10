@@ -969,6 +969,40 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(codeunit=codeunit, line=line_no):
                         self.assertIn(fragment, lines[line_no - 1])
 
+    def test_sales_order_integrated_narrative_and_source_anchors(self):
+        """Validate human-readable reconstruction and its cited source locations."""
+        root = Path(__file__).resolve().parents[1]
+        narrative_path = root / "reports/datascrip/business_process/reconstructed/sales_order_process_narrative.md"
+        canonical_path = root / "reports/datascrip/business_process/reconstructed/sales_order.md"
+        narrative = narrative_path.read_text(encoding="utf-8")
+        canonical = canonical_path.read_text(encoding="utf-8")
+        self.assertIn("[Sales Order posting process narrative](sales_order_process_narrative.md)", canonical)
+        for section in ("## End-to-end flow and branch choices", "## Failure/rollback and conditional persistence",
+                        "Reservation ownership", "Partial posting", "Proof boundary"):
+            with self.subTest(section=section):
+                self.assertIn(section, narrative)
+        expected = {
+            "page/Page42.txt": {512: "PerformManualRelease(Rec)", 2034: "Sales-Post (Y/N) Invoice",
+                               2137: "Sales-Post (Y/N) Ship"},
+            "codeunit/Codeunit50081.txt": {100: "SalesPost.RUN(SalesHeader)"},
+            "codeunit/Codeunit50082.txt": {58: "SalesPost.RUN(SalesHeader)"},
+            "codeunit/Codeunit50084.txt": {84: "SalesPost.RUN(SalesHeader)"},
+            "codeunit/Codeunit7307.txt": {549: "WhseShptLine.GET", 568: "WhseShptLine.MODIFY"},
+            "codeunit/Codeunit5763.txt": {385: "SalesPost.RUN(SalesHeader)"},
+            "codeunit/Codeunit80.txt": {656: "SalesShptHeader.INSERT", 832: "SalesInvHeader.INSERT",
+                                        871: "SalesCrMemoHeader.INSERT", 5153: "TrackingSpecification.INSERT"},
+            "codeunit/Codeunit22.txt": {1982: "ItemLedgEntry.INSERT", 2608: "ValueEntry.INSERT"},
+            "codeunit/Codeunit12.txt": {845: "CustLedgEntry.INSERT", 1248: "GlobalGLEntry.INSERT"},
+            "codeunit/Codeunit6502.txt": {334: "ReservEntry.DELETE", 341: "ReservEntry.MODIFY",
+                                          356: "ReservEntry.INSERT"},
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for path, anchors in expected.items():
+                lines = archive.read(path).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, fragment in anchors.items():
+                    with self.subTest(path=path, line=line_no):
+                        self.assertIn(fragment, lines[line_no - 1])
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

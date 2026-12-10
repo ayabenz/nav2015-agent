@@ -85,7 +85,7 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
         })
         if len(results) >= limit:
             break
-    return list(results.values())
+    return sorted(results.values(), key=lambda item: item["identity"])
 
 
 def discover_business_process(company: str, query: str, data_dir: str = "data",
@@ -97,18 +97,28 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
     """
     limit = max(1, min(int(limit), 50))
     matches = discover(company, query, data_dir=data_dir, limit=50, object_type=object_type)
-    behavior = _behavior_candidates(company, query, data_dir, object_type, limit)
+    behavior = _behavior_candidates(company, query, data_dir, object_type, 50)
     if matches["status"] != "found" and not behavior:
         return {"status": matches["status"], "query": query, "candidates": [],
                 "evidence_policy": "indexed_source_only"}
     known = {item["identity"] for item in matches.get("candidates", [])}
     merged = list(matches.get("candidates", []))
     merged.extend(item for item in behavior if item["identity"] not in known)
+    merged.sort(key=lambda item: (-item["score"], item["identity"]))
     matches = {"status": "found", "candidates": merged,
-               "ambiguous": matches.get("ambiguous", False)}
+               "ambiguous": len(merged) > 1 and merged[0]["score"] == merged[1]["score"]}
     path = Path(data_dir) / "depgraph" / company / "depgraph.db"
     graph_available = path.is_file()
-    graph = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True) if graph_available else None
+    graph = None
+    if graph_available:
+        try:
+            graph = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+            graph.execute("SELECT 1 FROM edges LIMIT 1")
+            graph.execute("SELECT 1 FROM table_usage LIMIT 1")
+        except sqlite3.DatabaseError:
+            if graph:
+                graph.close()
+            graph = None
     candidates = []
     try:
         for item in matches["candidates"]:
@@ -119,7 +129,7 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
                 "source_evidence": {"file": item["source_file"], "line": item["line"]},
                 "entrypoint": item["kind"] in {"procedure", "trigger"},
                 "callers": [], "callees": [], "table_usage": [],
-                "graph_status": "available" if graph else "missing",
+                "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
             }
             if graph:
                 for direction, key in (("dst", "callers"), ("src", "callees")):
@@ -159,7 +169,7 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
     return {
         "status": "found", "query": query, "ambiguous": matches["ambiguous"],
         "candidates": candidates[:limit], "total_ranked": len(matches["candidates"]),
-        "graph_status": "available" if graph_available else "missing",
+        "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
         "evidence_policy": "indexed_source_only",
         "limitations": "Static references only; graph edges do not prove runtime execution.",
     }

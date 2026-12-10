@@ -57,3 +57,13 @@ Focused original ZIP CI [48557900959](https://github.com/ayabenz/nav2015-agent/a
 - **Direct versus WMS:** Codeunit90 branches on `WhseReceive/WhseShip/InvtPickPutaway` at `:279-299`; warehouse receipt uses Codeunit5760 and may create put-away. A purchase receipt without warehouse handling does **not** imply the posted warehouse receipt and activity documents exist.
 
 **Stage2.2 source-static acceptance:** WMS source→purchase posting, posted receipt header/source key, line creation, conditional put-away, registered activity → posted receipt quantity/status linkage, and direct-versus-WMS distinctions verified. Remaining exact posted line `INSERT` receiver location is a targeted detail, not an assumption.
+
+## Stage 2.2/2.3 — Critical Datascrip warehouse receipt invoice coupling
+
+Original ZIP CI [48558204701](https://github.com/ayabenz/nav2015-agent/actions/runs/48558204701) passed 50/50 and exposed a **custom behavior that must override generic NAV assumptions**: `Codeunit5760:341` sets `PurchHeader.Receive := TRUE` and `:346` sets `PurchHeader.Invoice := TRUE` (with commented-out `//PurchHeader.Invoice := FALSE` at `:345`) before the `PurchPost.RUN(PurchHeader)` call at `:358/363`. This means the **warehouse receipt Purchase Order branch requests receive-and-invoice**, not necessarily receipt-only. The resulting posted invoice is conditional on Codeunit90 validation and transaction success; it must not be described as universally completed.
+
+Codeunit90 itself has distinct receive/invoice flag combinations at `:163-172` and `:241-257`, writes `PurchRcptHeader.INSERT` at `:565` and `PurchRcptLine.INSERT` at `:1232`, and `PurchInvHeader.INSERT` at `:659` with invoice line writes `PurchInvLine.INSERT` at `:6261`. `Codeunit90:1583/1639` invokes `GenJnlPostLine.RunWithCheck`; `:2399/2555/2588/2607/3066` invokes `ItemJnlPostLine.RunWithCheck`. Separate `:3961-4001` posted-document INSERTs may belong to copying/special paths and must not be conflated with normal posting without branch inspection.
+
+**Corrections to process interpretation:** A WMS receipt is not automatically only a physical receipt in this Datascrip customization. It may trigger financial invoicing as part of the same source posting dispatch. The distinction between *requested flags*, *persisted posted documents*, and *successful transaction completion* is essential. The put-away registration is a separate subsequent warehouse activity.
+
+The earlier Stage2.2 evidence did not establish the exact `PostedWhseRcptLine.INSERT` site; the inventory confirms creation and downstream `MODIFY` but not that receiver line. It remains an explicit trace gap, not an asserted direct INSERT.

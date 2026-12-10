@@ -24,7 +24,9 @@
       "checked": 3,
       "total": 5,
       "commit_sha": null,
-      "workflow_run_ids": [],
+      "workflow_run_ids": [
+        48479849730
+      ],
       "evidence": [
         "reports/datascrip/business_process/stage0_candidate_baseline.md",
         "reports/datascrip/business_process/PROCESS_REGISTRY.md"
@@ -128,15 +130,14 @@
   },
   "checkpoint": {
     "active_stage": 0,
-    "active_subtask": "0.5 run focused workflow tests; workflow implemented but not dispatched",
-    "last_commit_sha": "489aa412d3315ffbc6647e7532559d3973d145cd",
+    "active_subtask": "0.5 BPR source-level workflow running; check run 48479849730 and focused tests",
+    "last_commit_sha": "f3cbad3ad1131eacd8b3abbe3b2fa858c7ecf058",
     "last_workflow_run_id": null
   },
   "existing_reports": [],
-  "next_action": "Dispatch .github/workflows/datascrip-business-process-reconstruction.yml with mode=selected,process=sales_order; verify focused tests and generated partial report, then full incremental run. Dispatch action not exposed by connected GitHub tools.",
+  "next_action": "Inspect run 48479849730, fix focused test failures, verify source-level reports; then expand semantic coverage. Runtime analysis deferred.",
   "blockers": [
-    "GitHub connector does not expose workflow_dispatch action; new workflow has not run",
-    "Generated reports are partial evidence inventories, not complete source-line verified business process narratives"
+    "Source-level workflow run 48479849730 not yet completed; results unverified"
   ],
   "invariants": {
     "mcp_tracking_isolated": true,

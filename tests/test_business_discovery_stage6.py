@@ -136,3 +136,37 @@ def test_master_stage4_behavior_fallback_is_read_only(tmp_path):
     first = discover_business_process("datascrip", "shipment", str(tmp_path))
     assert first == discover_business_process("datascrip", "shipment", str(tmp_path))
     assert before == (search.read_bytes(), graph.read_bytes())
+
+
+def test_master_stage4_fusion_ranks_name_above_behavior_independent_of_edge_order(tmp_path):
+    _indexed_case(tmp_path)
+    search = tmp_path / "search" / "datascrip" / "search.db"
+    with sqlite3.connect(search) as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", (
+            "procedure", "Execute", "Codeunit", 60055, "XYZ_7",
+            "codeunit/Codeunit60055.txt", 17))
+    graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
+    with sqlite3.connect(graph) as db:
+        db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
+            "Codeunit 60055.Execute", "Codeunit 80.PostShipment", "CALL", 1))
+    result = discover_business_process("datascrip", "shipment", str(tmp_path), limit=20)
+    assert result["status"] == "found"
+    names = [c["identity"] for c in result["candidates"]]
+    assert "Codeunit 60055.Execute" in names
+    assert "Codeunit 60010.PostShipment" in names
+    assert result["candidates"][0]["score"] >= result["candidates"][-1]["score"]
+    assert result["total_ranked"] == len(names)
+    assert result == discover_business_process("datascrip", "shipment", str(tmp_path), limit=20)
+
+
+def test_master_stage4_legacy_graph_fails_soft_with_source_evidence(tmp_path):
+    _indexed_case(tmp_path)
+    graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
+    graph.unlink()
+    with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE legacy(id INT)")
+    result = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    assert result["status"] == "found"
+    assert result["graph_status"] == "unavailable"
+    assert result["candidates"][0]["graph_status"] == "unavailable"
+    assert result["candidates"][0]["source_evidence"]["line"] == 31

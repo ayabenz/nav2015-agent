@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "Run focused pytest in accessible CI, verify behavior-first discovery and fingerprint, then implement selective index rebuild on source/indexer changes and real Datascrip integration.",
+  "next_action": "Run new focused tests for M4.8/M4.12/M4.13, verify actual Datascrip integration and remaining M4.1–M4.13 criteria before marking complete.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -1548,9 +1548,11 @@
     "implementation_sha": "a70fbd0d965e8248536ca76ae85f1c9fd8cbf9b3",
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
     "workflow_run_id": null,
-    "focused_result": "NOT RUN: no workflow run observed; local git unavailable (DNS)",
-    "next_action": "Run focused pytest in accessible CI, verify behavior-first discovery and fingerprint, then implement selective index rebuild on source/indexer changes and real Datascrip integration.",
+    "focused_result": "M4.8/M4.12/M4.13 tests committed; new test execution unverified",
+    "next_action": "Run new focused tests for M4.8/M4.12/M4.13, verify actual Datascrip integration and remaining M4.1–M4.13 criteria before marking complete.",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
-    "verified": 0
+    "verified": 0,
+    "full_run_id": 48441129805,
+    "full_status": "success (pre-M4.13 changes)"
   }
 }

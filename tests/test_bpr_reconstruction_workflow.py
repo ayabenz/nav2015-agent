@@ -1312,6 +1312,47 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     print("VENDOR_WRITER_CONTEXT", member, f"{start}-{end}", snippet[:10500])
                 self.assertTrue(lines)
 
+    def test_vendor_payment_persistence_application_and_reversal_contract(self):
+        """Assert persistent writes and source-guarded settlement against original ZIP."""
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "page/Page256.txt": {
+                253: "RunObject=Codeunit 225", 315: 'CODEUNIT.RUN(CODEUNIT::"Gen. Jnl.-Post"',
+                311: "Department Code 434, harus isi Area Code.",
+            },
+            "codeunit/Codeunit12.txt": {
+                918: "ApplyVendLedgEntry(", 925: "VendLedgEntry.INSERT",
+                971: "BankAccLedgEntry.INSERT",
+                2310: "InsertDtldVendLedgEntry", 2321: "INSERT(TRUE)",
+                2857: '"Amount to Apply" = 0',
+                2861: '"Applies-to Doc. No."',
+                2863: '"Apply to Oldest"',
+                2878: "Payment", 2886: "PostApply(",
+                2896: "OldVendLedgEntry.MODIFY",
+                3099: "PostDtldVendLedgEntries",
+                3108: '"Account Type"::Vendor',
+                3123: "InsertDtldVendLedgEntry(",
+                3806: '"Entry Type"::Application',
+                3847: "InsertDtldVendLedgEntryUnapply(",
+                4106: "Unapplied := TRUE", 4111: "INSERT",
+            },
+            "codeunit/Codeunit17.txt": {
+                328: "INSERT", 349: "NewDtldVendLedgEntry.INSERT(TRUE)",
+                500: "Open := FALSE", 511: "NewDtldVendLedgEntry.INSERT(TRUE)",
+            },
+            "codeunit/Codeunit227.txt": {
+                112: "GenJnlPostLine.VendPostApplyVendLedgEntry",
+                289: "GenJnlPostLine.UnapplyVendLedgEntry",
+                327: "CannotUnapplyInReversalErr",
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, expected_lines in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, expected in expected_lines.items():
+                    with self.subTest(member=member, line=line_no):
+                        self.assertIn(expected.lower(), lines[line_no-1].lower())
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

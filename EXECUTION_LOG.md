@@ -360,3 +360,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added durable typed call-chain regression; run 48549971253 SUCCESS, 32/32 tests in 1.290s, job 149164043680.
 - Updated evidence 7b92d18 and checked off root plan Stage1.1 b0b99a8; stage now 1/6, project 6/51 (11.8%).
 - Approval-management internal transitions remain explicit cross-cutting Stage8.1 gap, not a runtime-success claim. Next 1.2 direct posting.
+
+## 2026-12-10 — Stage 1.2 direct posting branch matrix
+- Reconstructed document-type/flag decision matrix in sales_order_stage1_evidence.md, commit fdb5d5065413cd149e0271ed5a0cb2b7d4263e24: Order Ship/Invoice/Both, Return Receive/Invoice, Credit Memo, custom tax/number series, warehouse bypass, COMMIT sites.
+- Focused original-ZIP regression added at ec3262d0e46ee8492ab6cbd4df74f0a22c60ec63; workflow 48550316952 SUCCESS, 33/33 tests in 1.154s, job 149165255940.
+- Stage 1.2 remains open: typed posted document INSERT and named wrapper dispatch are not verified. Stage 1 remains 1/6; do not claim full reconstruction.

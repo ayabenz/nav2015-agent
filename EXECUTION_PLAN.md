@@ -244,9 +244,9 @@ Acceptance: green affected suites, baseline/fingerprint invariants preserved.
 ### Master stage 8 — Railway Production Deployment (5)
 - [x] M8.1 Build image with committed source, graph and valid indexes.
 - [x] M8.2 Deploy approved changes to Railway nav2015-agent.
-- [ ] M8.3 Verify startup, authenticated initialize, tools/list and discovery registration.
-- [ ] M8.4 Authenticated name/alias resolution and trace smoke calls.
-- [ ] M8.5 Review runtime logs, failures, latency and resources; fix regressions.
+- [x] M8.3 Verify startup, authenticated initialize, tools/list and discovery registration.
+- [x] M8.4 Authenticated name/alias resolution and trace smoke calls.
+- [x] M8.5 Review runtime logs, failures, latency and resources; fix regressions.
 Acceptance: matching deployed SHA, live authenticated smoke and protected secrets.
 
 ### Master stage 9 — Real Business Scenario Validation (6)

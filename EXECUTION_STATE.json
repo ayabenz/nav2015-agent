@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 42,
-    "percent": 60,
+    "verified_tasks": 47,
+    "percent": 68,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1301,37 +1301,47 @@
       {
         "id": "M6.1",
         "title": "Typed INVALID_TARGET/NOT_FOUND/AMBIGUOUS_TARGET/INDEX_UNAVAILABLE errors with remediation.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Typed ToolContractError subclasses INVALID_TARGET, INDEX_UNAVAILABLE, NOT_FOUND with remediation/candidates and MCP invalid-params isError preserved; ambiguous envelope retains legacy AMBIGUOUS_NAV_TARGET plus type AMBIGUOUS_TARGET; NAV Agent Tests 48457710850 SUCCESS, 48457451543 SUCCESS."
+        ]
       },
       {
         "id": "M6.2",
         "title": "Nearest source-backed candidates on missing targets where safe.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py nearest candidates are derived only from indexed source symbols with source_file, line, identity; tests/test_agent_contract.py test_stage6_missing_name_error_is_typed_with_source_backed_nearest; NAV Agent Tests 48457451543 SUCCESS."
+        ]
       },
       {
         "id": "M6.3",
         "title": "Ranked candidates and clarification requirements for ambiguous inputs.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Ambiguous indexed names return ranked canonical identities, scores, source file, requires_clarification=true; tests/test_agent_contract.py ambiguity, MCP stdio/HTTP regression; NAV Agent Tests 48457710850 SUCCESS."
+        ]
       },
       {
         "id": "M6.4",
         "title": "MCP schemas/descriptions guiding alias/name/business discovery before tracing.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py tool descriptions and target schema guide discovery_business_process and search_symbols; src/nav_ai/mcp_server.py registered descriptions guide discovery first and expose timeout_seconds; tests/test_agent_contract.py schema regression; NAV Agent Tests 48457710850 SUCCESS."
+        ]
       },
       {
         "id": "M6.5",
         "title": "get_datascrip_context dataset readiness, real examples and limitations.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/datascrip_context.py reports actual symbol index object count, source/graph readiness, limitations, examples, business-first guidance; tests/test_datascrip_context.py test_stage6_context_readiness_uses_actual_source_index; NAV Agent Tests 48457564446 SUCCESS (3 changed tests)."
+        ]
       },
       {
         "id": "M7.1",
@@ -1647,12 +1657,19 @@
     "note": "Python worker-thread timeout is cooperative at Python trace events; native blocking calls may overrun until returning."
   },
   "stage6_audit": {
-    "status": "in_progress",
-    "implementation_sha": "ecfc45bd1fad89fd127a3450c74ad34cd2f7a402",
-    "failed_run_id": 48455457160,
-    "failed_result": "6 failures from breaking legacy ToolContractError/isError semantics",
-    "repair_commit": "ecfc45bd1fad89fd127a3450c74ad34cd2f7a402",
-    "verification": "pending rerun",
-    "next_action": "Verify repaired CI; implement typed not-found and index errors at transport boundary preserving isError and add source-backed suggestions; validate M6.1-M6.5"
+    "status": "verified",
+    "verified": 5,
+    "total": 5,
+    "implementation_sha": "888233d23a5884bbcbda09200958556a8924bee6",
+    "focused_run_id": 48457710850,
+    "focused_result": "SUCCESS",
+    "full_baseline_run_id": 48457451543,
+    "full_baseline_result": "SUCCESS",
+    "context_run_id": 48457564446,
+    "context_result": "SUCCESS",
+    "regression_run_id": 48457710875,
+    "regression_result": "in_progress (Stage5 broad regression; Stage6 focused CI passed)",
+    "notes": "Invalid params remain MCP isError=true, with typed JSON metadata in error message; ambiguous target remains structured envelope with legacy code. No candidate retracing.",
+    "next_action": "Proceed Stage7 regression automation after Stage6 acceptance."
   }
 }

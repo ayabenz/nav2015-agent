@@ -60,6 +60,9 @@ Source: codeunit/Codeunit12.txt
 ### Codeunit 22 / object scope
 Source: codeunit/Codeunit22.txt
 
+### Codeunit 12 / OnRun
+Source: codeunit/Codeunit12.txt
+
 ### Codeunit 12 / GetGLReg
 Source: codeunit/Codeunit12.txt
 
@@ -1234,6 +1237,9 @@ Source: codeunit/Codeunit12.txt
 - codeunit/Codeunit12.txt:4921 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document Type","Document Type");`
 - codeunit/Codeunit12.txt:4922 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document No.","Document No.");`
 - codeunit/Codeunit12.txt:4923 [data_or_transaction] `lRec_GenJnlLine_Comment.SETRANGE("Document Line No.","Line No.");`
+
+### Codeunit 22 / OnRun
+Source: codeunit/Codeunit22.txt
 
 ### Codeunit 22 / RunWithCheck
 Source: codeunit/Codeunit22.txt
@@ -2652,152 +2658,8 @@ Source: codeunit/Codeunit22.txt
 - codeunit/Codeunit22.txt:4943 [branch] `REPEAT`
 - codeunit/Codeunit22.txt:4948 [branch] `UNTIL InvtCommentLine.NEXT = 0;`
 
-### Codeunit 7301 / object scope
-Source: codeunit/Codeunit7301.txt
-
-### Codeunit 7301 / Code
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:42 [branch] `IF ("Qty. (Absolute)" = 0) AND ("Qty. (Base)" = 0) AND (NOT "Phys. Inventory") THEN`
-- codeunit/Codeunit7301.txt:45 [branch] `IF WhseEntryNo = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:47 [branch] `IF GlobalWhseEntry.FINDLAST THEN`
-- codeunit/Codeunit7301.txt:51 [branch] `IF "From Bin Code" <> '' THEN BEGIN`
-- codeunit/Codeunit7301.txt:53 [branch] `IF "To Bin Code" <> '' THEN BEGIN`
-- codeunit/Codeunit7301.txt:58 [branch] `END ELSE`
-
-### Codeunit 7301 / InitWhseEntry
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:78 [branch] `IF "Entry Type" <> "Entry Type"::Movement THEN BEGIN`
-- codeunit/Codeunit7301.txt:79 [branch] `IF Sign >= 0 THEN`
-- codeunit/Codeunit7301.txt:81 [branch] `ELSE`
-- codeunit/Codeunit7301.txt:83 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:99 [branch] `IF Location."Directed Put-away and Pick" THEN BEGIN`
-- codeunit/Codeunit7301.txt:100 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute)" * Sign;`
-- codeunit/Codeunit7301.txt:103 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:104 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;`
-- codeunit/Codeunit7301.txt:127 [branch] `IF OnMovement AND ("Entry Type" = "Entry Type"::Movement) THEN BEGIN`
-- codeunit/Codeunit7301.txt:128 [branch] `IF "New Serial No." <> '' THEN`
-- codeunit/Codeunit7301.txt:130 [branch] `IF "New Lot No." <> '' THEN`
-- codeunit/Codeunit7301.txt:132 [branch] `IF ("New Expiration Date" <> "Expiration Date") AND (WhseEntry."Entry Type" = WhseEntry."Entry Type"::Movement) THEN`
-- codeunit/Codeunit7301.txt:142 [branch] `IF Sign > 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:143 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN BEGIN`
-- codeunit/Codeunit7301.txt:148 [branch] `ELSE`
-- codeunit/Codeunit7301.txt:149 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN`
-- codeunit/Codeunit7301.txt:152 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:153 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN`
-
-### Codeunit 7301 / DeleteFromBinContent
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:171 [branch] `IF WhseLNRequired THEN`
-- codeunit/Codeunit7301.txt:172 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter","Lot No.");`
-- codeunit/Codeunit7301.txt:173 [branch] `IF WhseSNRequired THEN`
-- codeunit/Codeunit7301.txt:174 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter","Serial No.");`
-- codeunit/Codeunit7301.txt:176 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)","Positive Adjmt. Qty. (Base)","Put-away Quantity (Base)");`
-- codeunit/Codeunit7301.txt:177 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:180 [data_or_transaction] `WhseEntry2.SETRANGE("Item No.","Item No.");`
-- codeunit/Codeunit7301.txt:181 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
-- codeunit/Codeunit7301.txt:182 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
-- codeunit/Codeunit7301.txt:183 [data_or_transaction] `WhseEntry2.SETRANGE("Variant Code","Variant Code");`
-- codeunit/Codeunit7301.txt:184 [data_or_transaction] `WhseEntry2.SETRANGE("Unit of Measure Code","Unit of Measure Code");`
-- codeunit/Codeunit7301.txt:185 [branch] `IF WhseLNRequired THEN`
-- codeunit/Codeunit7301.txt:186 [data_or_transaction] `WhseEntry2.SETRANGE("Lot No.","Lot No.");`
-- codeunit/Codeunit7301.txt:187 [branch] `IF WhseSNRequired THEN`
-- codeunit/Codeunit7301.txt:188 [data_or_transaction] `WhseEntry2.SETRANGE("Serial No.","Serial No.");`
-- codeunit/Codeunit7301.txt:192 [branch] `IF WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0 THEN`
-- codeunit/Codeunit7301.txt:195 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter");`
-- codeunit/Codeunit7301.txt:196 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter");`
-- codeunit/Codeunit7301.txt:197 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)");`
-- codeunit/Codeunit7301.txt:198 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN`
-- codeunit/Codeunit7301.txt:204 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:205 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" < 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:206 [data_or_transaction] `FromBinContent.CALCFIELDS(Quantity);`
-- codeunit/Codeunit7301.txt:207 [branch] `IF FromBinContent.Quantity + Quantity = 0 THEN`
-- codeunit/Codeunit7301.txt:209 [branch] `ELSE`
-
-### Codeunit 7301 / RegisterRoundResidual
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:228 [state_assignment] `WhseJnlLine2.Quantity := 0;`
-- codeunit/Codeunit7301.txt:230 [branch] `IF WhseEntry2."Qty. (Base)" > ABS("Qty. (Base)") THEN BEGIN`
-- codeunit/Codeunit7301.txt:233 [branch] `END ELSE BEGIN`
-
-### Codeunit 7301 / InsertWhseEntry
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:258 [branch] `IF ItemTrackingCode.GET(Item."Item Tracking Code") THEN`
-- codeunit/Codeunit7301.txt:264 [branch] `IF WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") THEN`
-- codeunit/Codeunit7301.txt:265 [data_or_transaction] `ERROR(Text001,"Serial No.");`
-- codeunit/Codeunit7301.txt:270 [data_or_transaction] `TESTFIELD("Expiration Date");`
-- codeunit/Codeunit7301.txt:272 [branch] `IF (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) THEN`
-- codeunit/Codeunit7301.txt:273 [data_or_transaction] `TESTFIELD("Expiration Date",ExistingExpDate)`
-- codeunit/Codeunit7301.txt:278 [branch] `IF Quantity > 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:279 [branch] `IF Bin.Empty THEN BEGIN`
-- codeunit/Codeunit7301.txt:283 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:285 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
-- codeunit/Codeunit7301.txt:286 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
-- codeunit/Codeunit7301.txt:288 [branch] `IF WhseEntry2."Qty. (Base)" = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:289 [branch] `IF NOT Bin.Empty THEN BEGIN`
-- codeunit/Codeunit7301.txt:293 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:294 [branch] `IF Bin.Empty THEN BEGIN`
-
-### Codeunit 7301 / InsertToBinContent
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:324 [branch] `IF WhseIntegrationMgt.IsOpenShopFloorBin("Location Code","Bin Code") THEN BEGIN`
-- codeunit/Codeunit7301.txt:327 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:329 [branch] `IF NOT Location."Directed Put-away and Pick" THEN BEGIN`
-- codeunit/Codeunit7301.txt:330 [branch] `IF WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code") THEN BEGIN`
-- codeunit/Codeunit7301.txt:331 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN BEGIN`
-- codeunit/Codeunit7301.txt:335 [branch] `END ELSE`
-
-### Codeunit 7301 / UpdateDefaultBinContent
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:355 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
-- codeunit/Codeunit7301.txt:356 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
-- codeunit/Codeunit7301.txt:357 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
-- codeunit/Codeunit7301.txt:358 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
-- codeunit/Codeunit7301.txt:359 [branch] `IF BinContent.FINDFIRST THEN`
-- codeunit/Codeunit7301.txt:360 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
-- codeunit/Codeunit7301.txt:365 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
-- codeunit/Codeunit7301.txt:366 [data_or_transaction] `BinContent2.SETRANGE("Location Code",LocationCode);`
-- codeunit/Codeunit7301.txt:367 [data_or_transaction] `BinContent2.SETRANGE("Item No.",ItemNo);`
-- codeunit/Codeunit7301.txt:368 [data_or_transaction] `BinContent2.SETRANGE("Variant Code",VariantCode);`
-- codeunit/Codeunit7301.txt:369 [data_or_transaction] `BinContent2.SETRANGE("Bin Code",BinCode);`
-
-### Codeunit 7301 / DeleteDefaultBinContent
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:381 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
-- codeunit/Codeunit7301.txt:382 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
-- codeunit/Codeunit7301.txt:383 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
-- codeunit/Codeunit7301.txt:384 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
-- codeunit/Codeunit7301.txt:385 [branch] `IF BinContent.FINDFIRST THEN BEGIN`
-
-### Codeunit 7301 / InsertWhseReg
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:394 [branch] `IF WhseReg."No." = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:396 [data_or_transaction, branch] `IF WhseReg.FIND('+') THEN`
-- codeunit/Codeunit7301.txt:398 [branch] `ELSE`
-- codeunit/Codeunit7301.txt:408 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:413 [branch] `IF WhseEntryNo > WhseReg."To Entry No." THEN`
-
-### Codeunit 7301 / GetBin
-Source: codeunit/Codeunit7301.txt
-
-### Codeunit 7301 / GetLocation
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:429 [branch] `IF Location.Code <> LocationCode THEN`
-
-### Codeunit 7301 / GetItemDescription
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:436 [branch] `IF Item.Description = Description2 THEN`
-
-### Codeunit 7301 / GetItem
-Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:443 [branch] `IF Item."No." <> ItemNo THEN`
-
-### Codeunit 7301 / SetWhseRegister
-Source: codeunit/Codeunit7301.txt
-
-### Codeunit 7301 / GetWhseRegister
-Source: codeunit/Codeunit7301.txt
-
 ## Conditional structure (static AST, not runtime reachability)
+- Codeunit 12 / OnRun: IF=0, CASE=0, diagnostics=['procedure_body_not_found']
 - Codeunit 12 / Code: IF=9, CASE=1, diagnostics=[]
 - Codeunit 12 / InitAmounts: IF=4, CASE=0, diagnostics=[]
 - Codeunit 12 / InitVAT: IF=11, CASE=4, diagnostics=[]
@@ -2895,6 +2757,7 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 12 / GetAppliedAmountFromBuffers: IF=1, CASE=0, diagnostics=[]
 - Codeunit 12 / Fn_CalcAddCurrFactor: IF=3, CASE=0, diagnostics=[]
 - Codeunit 12 / TransferCommentLine: IF=1, CASE=0, diagnostics=[]
+- Codeunit 22 / OnRun: IF=0, CASE=0, diagnostics=['procedure_body_not_found']
 - Codeunit 22 / RunWithCheck: IF=1, CASE=0, diagnostics=[]
 - Codeunit 22 / Code: IF=18, CASE=2, diagnostics=[]
 - Codeunit 22 / PostConsumption: IF=19, CASE=0, diagnostics=[]
@@ -2995,19 +2858,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22 / InsertOwnership: IF=8, CASE=0, diagnostics=[]
 - Codeunit 22 / CheckRemainingQty: IF=1, CASE=0, diagnostics=[]
 - Codeunit 22 / CopyCommentLines: IF=1, CASE=0, diagnostics=[]
-- Codeunit 7301 / Code: IF=4, CASE=0, diagnostics=[]
-- Codeunit 7301 / InitWhseEntry: IF=12, CASE=0, diagnostics=[]
-- Codeunit 7301 / DeleteFromBinContent: IF=10, CASE=0, diagnostics=[]
-- Codeunit 7301 / RegisterRoundResidual: IF=1, CASE=0, diagnostics=[]
-- Codeunit 7301 / InsertWhseEntry: IF=10, CASE=0, diagnostics=[]
-- Codeunit 7301 / InsertToBinContent: IF=4, CASE=0, diagnostics=[]
-- Codeunit 7301 / UpdateDefaultBinContent: IF=3, CASE=0, diagnostics=[]
-- Codeunit 7301 / DeleteDefaultBinContent: IF=1, CASE=0, diagnostics=[]
-- Codeunit 7301 / InsertWhseReg: IF=3, CASE=0, diagnostics=[]
-- Codeunit 7301 / GetBin: IF=1, CASE=0, diagnostics=[]
-- Codeunit 7301 / GetLocation: IF=1, CASE=0, diagnostics=[]
-- Codeunit 7301 / GetItemDescription: IF=1, CASE=0, diagnostics=[]
-- Codeunit 7301 / GetItem: IF=1, CASE=0, diagnostics=[]
 
 ## Guarded ledger/record effects (static provenance, not execution)
 - Codeunit 12:135 -> Codeunit 12.InitAmounts -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 211, static_callee_source_effect_not_execution)
@@ -3028,12 +2878,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 12:1088 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD [guards: (if_true: "Original General Journal Line")] (target source line 1352, static_callee_source_effect_not_execution)
 - Codeunit 12:1091 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD [guards: (if_false: "Original General Journal Line")] (target source line 1351, static_callee_source_effect_not_execution)
 - Codeunit 12:1091 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD [guards: (if_false: "Original General Journal Line")] (target source line 1352, static_callee_source_effect_not_execution)
-- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4372, static_callee_source_effect_not_execution)
-- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4373, static_callee_source_effect_not_execution)
-- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4374, static_callee_source_effect_not_execution)
-- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4372, static_callee_source_effect_not_execution)
-- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4373, static_callee_source_effect_not_execution)
-- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4374, static_callee_source_effect_not_execution)
 - Codeunit 12:1381 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD [guards: (if_true: UseAmtAddCurr)] (target source line 1351, static_callee_source_effect_not_execution)
 - Codeunit 12:1381 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD [guards: (if_true: UseAmtAddCurr)] (target source line 1352, static_callee_source_effect_not_execution)
 - Codeunit 12:1383 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD [guards: (if_false: UseAmtAddCurr)] (target source line 1351, static_callee_source_effect_not_execution)
@@ -3067,8 +2911,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 12:3246 -> Codeunit 12.PostDtldVendVATAdjustment -> Table 325.TESTFIELD [guards: (case_arm: "Entry Type" = "Entry Type"::"Payment Discount (VAT Adjustment)",
           "Entry Type"::"Payment Tolerance (VAT Adjustment)",
           "Entry Type"::"Payment Discount Tolerance (VAT Adjustment)") AND (if_true: Unapply)] (target source line 3371, static_callee_source_effect_not_execution)
-- Codeunit 12:3682 -> Codeunit 12.PostUnapply -> Table 254.TESTFIELD [guards: (if_true: DtldCustLedgEntry."Transaction No." <> 0)] (target source line 4001, static_callee_source_effect_not_execution)
-- Codeunit 12:3829 -> Codeunit 12.PostUnapply -> Table 254.TESTFIELD [guards: (if_true: DtldVendLedgEntry."Transaction No." <> 0)] (target source line 4001, static_callee_source_effect_not_execution)
 - Codeunit 12:3934 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4041, static_callee_source_effect_not_execution)
 - Codeunit 12:3956 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4041, static_callee_source_effect_not_execution)
 - Codeunit 12:3996 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD [guards: (if_true: VATEntry.FINDSET) AND (if_true: VATEntry."Unrealized VAT Entry No." <> 0) AND (if_false: VATPostingSetup."VAT Calculation Type" IN
@@ -3092,87 +2934,13 @@ Source: codeunit/Codeunit7301.txt
          ((AdjAmount[ArrayIndex] <> 0) OR (AdjAmount[ArrayIndex + 1] <> 0)) AND
          ((TotalAmountLCY + AdjAmount[ArrayIndex] <> 0) OR (TotalAmountAddCurr + AdjAmount[ArrayIndex + 1] <> 0)))] (target source line 1352, static_callee_source_effect_not_execution)
 - Codeunit 12:4860 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 4041, static_callee_source_effect_not_execution)
-- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 3393, static_callee_source_effect_not_execution)
-- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 3405, static_callee_source_effect_not_execution)
-- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> Table 6502.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 3406, static_callee_source_effect_not_execution)
-- Codeunit 22:349 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD [guards: (if_true: FINDSET) AND (if_true: LastLoop) AND (if_true: TempHandlingSpecification.FINDSET)] (target source line 4561, static_callee_source_effect_not_execution)
-- Codeunit 22:349 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD [guards: (if_true: FINDSET) AND (if_true: LastLoop) AND (if_true: TempHandlingSpecification.FINDSET)] (target source line 4563, static_callee_source_effect_not_execution)
-- Codeunit 22:362 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD [guards: (if_true: FINDSET) AND (if_false: LastLoop) AND (if_false: TempHandlingSpecification.FINDFIRST)] (target source line 4561, static_callee_source_effect_not_execution)
-- Codeunit 22:362 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD [guards: (if_true: FINDSET) AND (if_false: LastLoop) AND (if_false: TempHandlingSpecification.FINDFIRST)] (target source line 4563, static_callee_source_effect_not_execution)
 - Codeunit 22:482 -> Codeunit 22.ApplyCapNeed -> Table 5410.MODIFYALL [guards: (if_false: "Item Shpt. Entry No." <> 0) AND (if_true: ProdOrderRtngLine.FINDFIRST)] (target source line 699, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1474, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1475, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1485, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1520, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1521, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1522, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1537, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1538, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1540, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1541, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1544, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1545, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1549, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1551, static_callee_source_effect_not_execution)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1564, static_callee_source_effect_not_execution)
 - Codeunit 22:1089 -> Codeunit 22.PostFlushedConsump -> Table 27.TESTFIELD [guards: (if_true: FINDSET)] (target source line 1122, static_callee_source_effect_not_execution)
-- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 3393, static_callee_source_effect_not_execution)
-- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 3405, static_callee_source_effect_not_execution)
-- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> Table 6502.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 3406, static_callee_source_effect_not_execution)
 - Codeunit 22:1312 -> Codeunit 22.UpdateValuedByAverageCost -> Table 5802.MODIFYALL [guards: (if_true: Item."Costing Method" = Item."Costing Method"::Average) AND (if_true: Application.Fixed)] (target source line 4396, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1474, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1475, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1485, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1520, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1521, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1522, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1537, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1538, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1540, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1541, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1544, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1545, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1549, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1551, static_callee_source_effect_not_execution)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 1564, static_callee_source_effect_not_execution)
 - Codeunit 22:1384 -> Codeunit 22.GetValuationDate -> Table 5802.MODIFYALL [guards: (if_true: ApplyWith <> 0) AND (if_false: CostApplication)] (target source line 2966, static_callee_source_effect_not_execution)
 - Codeunit 22:1391 -> Codeunit 22.UpdateValuedByAverageCost -> Table 5802.MODIFYALL [guards: (if_true: ApplyWith <> 0) AND (if_true: ItemApplnEntry.Fixed AND (ItemApplnEntry.CostReceiver <> 0)) AND (if_true: Item.GET(ItemLedgEntry."Item No.")) AND (if_true: Item."Costing Method" = Item."Costing Method"::Average)] (target source line 4396, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1474, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1475, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1485, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1520, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1521, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1522, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1537, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1538, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1540, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1541, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1544, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1545, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1549, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1551, static_callee_source_effect_not_execution)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_false: ApplyWith <> 0)] (target source line 1564, static_callee_source_effect_not_execution)
 - Codeunit 22:1401 -> Codeunit 22.GetValuationDate -> Table 5802.MODIFYALL [guards: (if_false: ApplyWith <> 0)] (target source line 2966, static_callee_source_effect_not_execution)
-- Codeunit 22:1560 -> Codeunit 22.MoveApplication -> Table 32.TESTFIELD [guards: (if_true: StartApplication) AND (if_true: ItemLedgEntry."Applies-to Entry" <> 0) AND (if_true: FirstApplication) AND (if_true: NOT (OldItemLedgEntry.Open AND
-                       (ABS(OldItemLedgEntry."Remaining Quantity" - OldItemLedgEntry."Reserved Quantity") >=
-                        ABS(ItemLedgEntry."Remaining Quantity" - ItemLedgEntry."Reserved Quantity")))) AND (if_true: (ABS(OldItemLedgEntry."Remaining Quantity" - OldItemLedgEntry."Reserved Quantity") <=
-                     ABS(ItemLedgEntry."Remaining Quantity" - ItemLedgEntry."Reserved Quantity")))] (target source line 4287, static_callee_source_effect_not_execution)
 - Codeunit 22:1717 -> Codeunit 22.GetValuationDate -> Table 5802.MODIFYALL [guards: no_enclosing_branch_identified] (target source line 2966, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1474, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1475, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1485, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1520, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1521, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1522, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1537, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1538, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1540, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1541, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1544, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1545, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1549, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1551, static_callee_source_effect_not_execution)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: no_enclosing_branch_identified] (target source line 1564, static_callee_source_effect_not_execution)
 - Codeunit 22:2771 -> Codeunit 22.UpdateValuationDate -> Table 5802.MODIFYALL [guards: no_enclosing_branch_identified] (target source line 3044, static_callee_source_effect_not_execution)
 - Codeunit 22:2991 -> Codeunit 22.UpdateValuationDate -> Table 5802.MODIFYALL [guards: (if_true: DirCostValueEntry."Valuation Date" < FromValuationDate)] (target source line 3044, static_callee_source_effect_not_execution)
 - Codeunit 22:3019 -> Codeunit 22.UpdateValuationDate -> Table 5802.MODIFYALL [guards: (if_true: DirCostValueEntry."Valuation Date" < FromValuationDate)] (target source line 3044, static_callee_source_effect_not_execution)
@@ -3201,21 +2969,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:3462 -> Codeunit 22.CheckItemTrackingInfo -> Table 6505.TESTFIELD [guards: (if_true: NOT ItemJnlLine2.Correction AND
          (ItemJnlLine2."Quantity (Base)" <> 0) AND
          ItemTrackingMgt.RetrieveItemTracking(ItemJnlLine2,TempTrackingSpecification)) AND (if_false: DisableItemTracking)] (target source line 3984, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1474, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1475, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1485, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1520, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1521, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1522, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1537, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1538, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1540, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1541, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1544, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1545, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1549, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1551, static_callee_source_effect_not_execution)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD [guards: (if_true: NOT ItemJnlLine.IsATOCorrection)] (target source line 1564, static_callee_source_effect_not_execution)
 
 ## Callsite path conditions (static branch containment only)
 - Codeunit 12:154 -> Codeunit 12.StartPosting [(if_true: NextEntryNo = 0)] (static containment, satisfiability unknown)
@@ -3515,7 +3268,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:503 -> Codeunit 22.FlushOperation [(if_false: "Item Shpt. Entry No." <> 0)] (static containment, satisfiability unknown)
 - Codeunit 22:536 -> Codeunit 22.GetLocation [(if_true: LastOperation AND ("Output Quantity" <> 0))] (static containment, satisfiability unknown)
 - Codeunit 22:550 -> Codeunit 22.UpdateProdOrderLine [(if_true: LastOperation AND ("Output Quantity" <> 0))] (static containment, satisfiability unknown)
-- Codeunit 22:552 -> Codeunit 7301 [(if_true: LastOperation AND ("Output Quantity" <> 0)) AND (if_true: Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick))] (static containment, satisfiability unknown)
 - Codeunit 22:587 -> Codeunit 22.TransReserveFromJobPlanningLine [(if_true: "Job Contract Entry No." <> 0)] (static containment, satisfiability unknown)
 - Codeunit 22:615 -> Codeunit 22.CorrectOutputValuationDate [(if_false: (Quantity <> 0) AND
            ("Item Charge No." = '') AND
@@ -3528,7 +3280,6 @@ Source: codeunit/Codeunit7301.txt
            NOT Adjustment) AND (if_true: ("Invoiced Quantity" <> 0) OR Adjustment OR
              IsInterimRevaluation)] (static containment, satisfiability unknown)
 - Codeunit 22:643 -> Codeunit 22.GetLocation [(if_true: "Value Entry Type" <> "Value Entry Type"::Revaluation)] (static containment, satisfiability unknown)
-- Codeunit 22:654 -> Codeunit 7301 [(if_true: PostWhseJnlLine)] (static containment, satisfiability unknown)
 - Codeunit 22:961 -> Codeunit 22.InsertTransferEntry [(if_true: ("Entry Type" = "Entry Type"::Transfer) AND AverageTransfer)] (static containment, satisfiability unknown)
 - Codeunit 22:964 -> Codeunit 22.InsertAsmItemEntryRelation [(if_true: "Entry Type" IN ["Entry Type"::"Assembly Output","Entry Type"::"Assembly Consumption"])] (static containment, satisfiability unknown)
 - Codeunit 22:967 -> Codeunit 22.InsertItemLedgEntry [(if_true: (NOT "Phys. Inventory") OR (Quantity <> 0))] (static containment, satisfiability unknown)
@@ -3720,27 +3471,10 @@ Source: codeunit/Codeunit7301.txt
               ,"Entry Type"::"Negative Adjmt."
               ,"Entry Type"::Consumption])] (static containment, satisfiability unknown)
 - Codeunit 22:4893 -> Codeunit 22.CheckRemainingQty [(if_false: ("Entry Type" <> "Entry Type"::Transfer)) AND (if_true: "Document Type" = "Document Type"::"Transfer Shipment")] (static containment, satisfiability unknown)
-- Codeunit 7301:52 -> Codeunit 7301.InitWhseEntry [(if_true: "From Bin Code" <> '')] (static containment, satisfiability unknown)
-- Codeunit 7301:54 -> Codeunit 7301.InsertWhseEntry [(if_true: "From Bin Code" <> '') AND (if_true: "To Bin Code" <> '')] (static containment, satisfiability unknown)
-- Codeunit 7301:56 -> Codeunit 7301.InitWhseEntry [(if_true: "From Bin Code" <> '') AND (if_true: "To Bin Code" <> '')] (static containment, satisfiability unknown)
-- Codeunit 7301:59 -> Codeunit 7301.InitWhseEntry [(if_false: "From Bin Code" <> '')] (static containment, satisfiability unknown)
-- Codeunit 7301:147 -> Codeunit 7301.InsertToBinContent [(if_true: Sign > 0) AND (if_true: BinCode <> Location."Adjustment Bin Code") AND (if_true: NOT ToBinContent.GET(
-                 "Location Code",BinCode,"Item No.","Variant Code","Unit of Measure Code"))] (static containment, satisfiability unknown)
-- Codeunit 7301:150 -> Codeunit 7301.UpdateDefaultBinContent [(if_true: Sign > 0) AND (if_true: BinCode <> Location."Adjustment Bin Code") AND (if_false: NOT ToBinContent.GET(
-                 "Location Code",BinCode,"Item No.","Variant Code","Unit of Measure Code")) AND (if_true: Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin")] (static containment, satisfiability unknown)
-- Codeunit 7301:154 -> Codeunit 7301.DeleteFromBinContent [(if_false: Sign > 0) AND (if_true: BinCode <> Location."Adjustment Bin Code")] (static containment, satisfiability unknown)
-- Codeunit 7301:193 -> Codeunit 7301.RegisterRoundResidual [(if_true: FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0) AND (if_true: WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0)] (static containment, satisfiability unknown)
-- Codeunit 7301:332 -> Codeunit 7301.DeleteDefaultBinContent [(if_true: NOT Location."Directed Put-away and Pick") AND (if_true: WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code")) AND (if_true: Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin")] (static containment, satisfiability unknown)
 
 ## Cross-object OnRun entrypoint source (static, not transitive reachability)
-- Codeunit 22:552 -> Codeunit 7301 [OnRun: not_found_or_unverified]
-- Codeunit 22:654 -> Codeunit 7301 [OnRun: not_found_or_unverified]
-- Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
 
 ## OnRun bounded local-call effects (static reachability only)
-- Codeunit 22:552 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
-- Codeunit 22:654 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
-- Codeunit 7301:243 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
 
 ## Cross-object dispatch to target record inventory (not proven execution)
 
@@ -3769,12 +3503,12 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 12:1088 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1352, not executed-path proof)
 - Codeunit 12:1091 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1351, not executed-path proof)
 - Codeunit 12:1091 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1352, not executed-path proof)
-- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD (callee line 4372, not executed-path proof)
-- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD (callee line 4373, not executed-path proof)
-- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD (callee line 4374, not executed-path proof)
-- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD (callee line 4372, not executed-path proof)
-- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD (callee line 4373, not executed-path proof)
-- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> Table 4.TESTFIELD (callee line 4374, not executed-path proof)
+- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> None.TESTFIELD (callee line 4372, not executed-path proof)
+- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> None.TESTFIELD (callee line 4373, not executed-path proof)
+- Codeunit 12:1208 -> Codeunit 12.GetCurrencyExchRate -> None.TESTFIELD (callee line 4374, not executed-path proof)
+- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> None.TESTFIELD (callee line 4372, not executed-path proof)
+- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> None.TESTFIELD (callee line 4373, not executed-path proof)
+- Codeunit 12:1227 -> Codeunit 12.GetCurrencyExchRate -> None.TESTFIELD (callee line 4374, not executed-path proof)
 - Codeunit 12:1381 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1351, not executed-path proof)
 - Codeunit 12:1381 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1352, not executed-path proof)
 - Codeunit 12:1383 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1351, not executed-path proof)
@@ -3802,8 +3536,8 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 12:2874 -> Codeunit 12.PrepareTempVendLedgEntry -> Table 25.TESTFIELD (callee line 3039, not executed-path proof)
 - Codeunit 12:3246 -> Codeunit 12.PostDtldVendVATAdjustment -> Table 325.TESTFIELD (callee line 3364, not executed-path proof)
 - Codeunit 12:3246 -> Codeunit 12.PostDtldVendVATAdjustment -> Table 325.TESTFIELD (callee line 3371, not executed-path proof)
-- Codeunit 12:3682 -> Codeunit 12.PostUnapply -> Table 254.TESTFIELD (callee line 4001, not executed-path proof)
-- Codeunit 12:3829 -> Codeunit 12.PostUnapply -> Table 254.TESTFIELD (callee line 4001, not executed-path proof)
+- Codeunit 12:3682 -> Codeunit 12.PostUnapply -> None.TESTFIELD (callee line 4001, not executed-path proof)
+- Codeunit 12:3829 -> Codeunit 12.PostUnapply -> None.TESTFIELD (callee line 4001, not executed-path proof)
 - Codeunit 12:3934 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD (callee line 4041, not executed-path proof)
 - Codeunit 12:3956 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD (callee line 4041, not executed-path proof)
 - Codeunit 12:3996 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD (callee line 4041, not executed-path proof)
@@ -3813,9 +3547,9 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 12:4700 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1351, not executed-path proof)
 - Codeunit 12:4700 -> Codeunit 12.InitGLEntry -> Table 15.TESTFIELD (callee line 1352, not executed-path proof)
 - Codeunit 12:4860 -> Codeunit 12.CalcAddCurrForUnapplication -> Table 4.TESTFIELD (callee line 4041, not executed-path proof)
-- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD (callee line 3393, not executed-path proof)
-- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD (callee line 3405, not executed-path proof)
-- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> Table 6502.TESTFIELD (callee line 3406, not executed-path proof)
+- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3393, not executed-path proof)
+- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3405, not executed-path proof)
+- Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3406, not executed-path proof)
 - Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3428, not executed-path proof)
 - Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3429, not executed-path proof)
 - Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3430, not executed-path proof)
@@ -3823,30 +3557,30 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:136 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3459, not executed-path proof)
 - Codeunit 22:140 -> Codeunit 22.SplitJnlLine -> None.TESTFIELD (callee line 3505, not executed-path proof)
 - Codeunit 22:140 -> Codeunit 22.SplitJnlLine -> None.TESTFIELD (callee line 3506, not executed-path proof)
-- Codeunit 22:349 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD (callee line 4561, not executed-path proof)
-- Codeunit 22:349 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD (callee line 4563, not executed-path proof)
-- Codeunit 22:362 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD (callee line 4561, not executed-path proof)
-- Codeunit 22:362 -> Codeunit 22.CheckItemTrackingOfComp -> Table 83.TESTFIELD (callee line 4563, not executed-path proof)
+- Codeunit 22:349 -> Codeunit 22.CheckItemTrackingOfComp -> None.TESTFIELD (callee line 4561, not executed-path proof)
+- Codeunit 22:349 -> Codeunit 22.CheckItemTrackingOfComp -> None.TESTFIELD (callee line 4563, not executed-path proof)
+- Codeunit 22:362 -> Codeunit 22.CheckItemTrackingOfComp -> None.TESTFIELD (callee line 4561, not executed-path proof)
+- Codeunit 22:362 -> Codeunit 22.CheckItemTrackingOfComp -> None.TESTFIELD (callee line 4563, not executed-path proof)
 - Codeunit 22:482 -> Codeunit 22.ApplyCapNeed -> Table 5410.MODIFYALL (callee line 699, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1474, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1475, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1485, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1520, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1521, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1522, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1537, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1538, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1540, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1541, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1544, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1545, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1549, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1551, not executed-path proof)
-- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1564, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1474, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1475, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1485, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1520, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1521, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1522, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1537, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1538, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1540, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1541, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1544, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1545, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1549, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1551, not executed-path proof)
+- Codeunit 22:956 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1564, not executed-path proof)
 - Codeunit 22:1089 -> Codeunit 22.PostFlushedConsump -> Table 27.TESTFIELD (callee line 1122, not executed-path proof)
-- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD (callee line 3393, not executed-path proof)
-- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> Table 27.TESTFIELD (callee line 3405, not executed-path proof)
-- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> Table 6502.TESTFIELD (callee line 3406, not executed-path proof)
+- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3393, not executed-path proof)
+- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3405, not executed-path proof)
+- Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3406, not executed-path proof)
 - Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3428, not executed-path proof)
 - Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3429, not executed-path proof)
 - Codeunit 22:1169 -> Codeunit 22.SetupSplitJnlLine -> None.TESTFIELD (callee line 3430, not executed-path proof)
@@ -3855,56 +3589,56 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:1170 -> Codeunit 22.SplitJnlLine -> None.TESTFIELD (callee line 3505, not executed-path proof)
 - Codeunit 22:1170 -> Codeunit 22.SplitJnlLine -> None.TESTFIELD (callee line 3506, not executed-path proof)
 - Codeunit 22:1312 -> Codeunit 22.UpdateValuedByAverageCost -> Table 5802.MODIFYALL (callee line 4396, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1474, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1475, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1485, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1520, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1521, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1522, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1537, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1538, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1540, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1541, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1544, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1545, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1549, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1551, not executed-path proof)
-- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1564, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1474, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1475, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1485, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1520, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1521, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1522, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1537, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1538, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1540, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1541, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1544, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1545, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1549, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1551, not executed-path proof)
+- Codeunit 22:1380 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1564, not executed-path proof)
 - Codeunit 22:1384 -> Codeunit 22.GetValuationDate -> Table 5802.MODIFYALL (callee line 2966, not executed-path proof)
 - Codeunit 22:1391 -> Codeunit 22.UpdateValuedByAverageCost -> Table 5802.MODIFYALL (callee line 4396, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1474, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1475, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1485, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1520, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1521, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1522, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1537, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1538, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1540, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1541, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1544, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1545, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1549, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1551, not executed-path proof)
-- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1564, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1474, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1475, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1485, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1520, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1521, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1522, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1537, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1538, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1540, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1541, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1544, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1545, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1549, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1551, not executed-path proof)
+- Codeunit 22:1397 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1564, not executed-path proof)
 - Codeunit 22:1401 -> Codeunit 22.GetValuationDate -> Table 5802.MODIFYALL (callee line 2966, not executed-path proof)
-- Codeunit 22:1560 -> Codeunit 22.MoveApplication -> Table 32.TESTFIELD (callee line 4287, not executed-path proof)
+- Codeunit 22:1560 -> Codeunit 22.MoveApplication -> None.TESTFIELD (callee line 4287, not executed-path proof)
 - Codeunit 22:1717 -> Codeunit 22.GetValuationDate -> Table 5802.MODIFYALL (callee line 2966, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1474, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1475, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1485, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1520, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1521, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1522, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1537, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1538, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1540, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1541, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1544, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1545, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1549, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1551, not executed-path proof)
-- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1564, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1474, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1475, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1485, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1520, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1521, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1522, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1537, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1538, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1540, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1541, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1544, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1545, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1549, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1551, not executed-path proof)
+- Codeunit 22:1807 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1564, not executed-path proof)
 - Codeunit 22:2771 -> Codeunit 22.UpdateValuationDate -> Table 5802.MODIFYALL (callee line 3044, not executed-path proof)
 - Codeunit 22:2991 -> Codeunit 22.UpdateValuationDate -> Table 5802.MODIFYALL (callee line 3044, not executed-path proof)
 - Codeunit 22:3019 -> Codeunit 22.UpdateValuationDate -> Table 5802.MODIFYALL (callee line 3044, not executed-path proof)
@@ -3921,21 +3655,21 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:3462 -> Codeunit 22.CheckItemTrackingInfo -> Table 6505.TESTFIELD (callee line 3973, not executed-path proof)
 - Codeunit 22:3462 -> Codeunit 22.CheckItemTrackingInfo -> Table 6505.TESTFIELD (callee line 3979, not executed-path proof)
 - Codeunit 22:3462 -> Codeunit 22.CheckItemTrackingInfo -> Table 6505.TESTFIELD (callee line 3984, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1474, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1475, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 83.TESTFIELD (callee line 1485, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1520, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1521, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1522, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1537, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1538, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1540, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1541, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1544, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1545, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1549, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1551, not executed-path proof)
-- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> Table 32.TESTFIELD (callee line 1564, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1474, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1475, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1485, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1520, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1521, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1522, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1537, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1538, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1540, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1541, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1544, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1545, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1549, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1551, not executed-path proof)
+- Codeunit 22:3778 -> Codeunit 22.ApplyItemLedgEntry -> None.TESTFIELD (callee line 1564, not executed-path proof)
 - Codeunit 22:4301 -> Codeunit 22.UnApply -> None.TESTFIELD (callee line 1274, not executed-path proof)
 
 ## Typed record operations (explicit receivers only)
@@ -3967,46 +3701,46 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit12.txt:3806 DtldVendLedgEntry.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit12.txt:3824 DtldVendLedgEntry2.TESTFIELD => Table 380 (typed_record)
 - codeunit/Codeunit12.txt:3845 DtldVendLedgEntry2.TESTFIELD => Table 380 (typed_record)
-- codeunit/Codeunit12.txt:4001 VATEntry.TESTFIELD => Table 254 (typed_record)
+- codeunit/Codeunit12.txt:4001 VATEntry.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit12.txt:4041 AddCurrency.TESTFIELD => Table 4 (typed_record)
 - codeunit/Codeunit12.txt:4346 GLAcc.TESTFIELD => Table 15 (typed_record)
 - codeunit/Codeunit12.txt:4347 GLAcc.TESTFIELD => Table 15 (typed_record)
-- codeunit/Codeunit12.txt:4372 AddCurrency.TESTFIELD => Table 4 (typed_record)
-- codeunit/Codeunit12.txt:4373 AddCurrency.TESTFIELD => Table 4 (typed_record)
-- codeunit/Codeunit12.txt:4374 AddCurrency.TESTFIELD => Table 4 (typed_record)
+- codeunit/Codeunit12.txt:4372 AddCurrency.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit12.txt:4373 AddCurrency.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit12.txt:4374 AddCurrency.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit12.txt:4579 GenJnlLine.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit12.txt:4591 GenJnlLine.TESTFIELD => None (unresolved_record_receiver)
-- codeunit/Codeunit22.txt:313 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
-- codeunit/Codeunit22.txt:454 Item.TESTFIELD => Table 27 (typed_record)
+- codeunit/Codeunit22.txt:313 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:454 Item.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:461 ProdOrder.TESTFIELD => Table 5405 (typed_record)
 - codeunit/Codeunit22.txt:477 MachCenter.TESTFIELD => Table 99000758 (typed_record)
 - codeunit/Codeunit22.txt:480 WorkCenter.TESTFIELD => Table 99000754 (typed_record)
 - codeunit/Codeunit22.txt:520 MfgItem.TESTFIELD => Table 27 (typed_record)
-- codeunit/Codeunit22.txt:568 Item.TESTFIELD => Table 27 (typed_record)
-- codeunit/Codeunit22.txt:573 Item.TESTFIELD => Table 27 (typed_record)
+- codeunit/Codeunit22.txt:568 Item.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:573 Item.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:699 ProdOrderCapNeed.MODIFYALL => Table 5410 (typed_record)
 - codeunit/Codeunit22.txt:1122 CompItem.TESTFIELD => Table 27 (typed_record)
 - codeunit/Codeunit22.txt:1274 Application.TESTFIELD => None (unresolved_record_receiver)
-- codeunit/Codeunit22.txt:1474 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
-- codeunit/Codeunit22.txt:1475 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
-- codeunit/Codeunit22.txt:1485 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
-- codeunit/Codeunit22.txt:1520 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1521 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1522 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1537 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1538 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1540 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1541 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1544 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1545 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1549 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1551 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
-- codeunit/Codeunit22.txt:1564 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
+- codeunit/Codeunit22.txt:1474 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1475 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1485 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1520 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1521 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1522 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1537 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1538 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1540 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1541 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1544 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1545 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1549 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1551 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:1564 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:2966 OldValueEntry.MODIFYALL => Table 5802 (typed_record)
 - codeunit/Codeunit22.txt:3044 ToValueEntry2.MODIFYALL => Table 5802 (typed_record)
-- codeunit/Codeunit22.txt:3393 Item.TESTFIELD => Table 27 (typed_record)
-- codeunit/Codeunit22.txt:3405 Item.TESTFIELD => Table 27 (typed_record)
-- codeunit/Codeunit22.txt:3406 ItemTrackingCode.TESTFIELD => Table 6502 (typed_record)
+- codeunit/Codeunit22.txt:3393 Item.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:3405 Item.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:3406 ItemTrackingCode.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:3428 ItemJnlLine2.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:3429 ItemJnlLine2.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:3430 ItemJnlLine2.TESTFIELD => None (unresolved_record_receiver)
@@ -4018,11 +3752,11 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit22.txt:3639 TempTrackingSpecification.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:3667 TempTrackingSpecification.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:3678 TempTrackingSpecification.TESTFIELD => None (unresolved_record_receiver)
-- codeunit/Codeunit22.txt:3687 Currency.TESTFIELD => Table 4 (typed_record)
-- codeunit/Codeunit22.txt:3688 Currency.TESTFIELD => Table 4 (typed_record)
-- codeunit/Codeunit22.txt:3732 Item.TESTFIELD => Table 27 (typed_record)
-- codeunit/Codeunit22.txt:3933 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
-- codeunit/Codeunit22.txt:3935 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
+- codeunit/Codeunit22.txt:3687 Currency.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:3688 Currency.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:3732 Item.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:3933 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:3935 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:3947 SerialNoInfo.TESTFIELD => Table 6504 (typed_record)
 - codeunit/Codeunit22.txt:3951 SerialNoInfo.TESTFIELD => Table 6504 (typed_record)
 - codeunit/Codeunit22.txt:3957 SerialNoInfo.TESTFIELD => Table 6504 (typed_record)
@@ -4031,10 +3765,10 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit22.txt:3973 LotNoInfo.TESTFIELD => Table 6505 (typed_record)
 - codeunit/Codeunit22.txt:3979 LotNoInfo.TESTFIELD => Table 6505 (typed_record)
 - codeunit/Codeunit22.txt:3984 LotNoInfo.TESTFIELD => Table 6505 (typed_record)
-- codeunit/Codeunit22.txt:4287 OldItemLedgEntry.TESTFIELD => Table 32 (typed_record)
+- codeunit/Codeunit22.txt:4287 OldItemLedgEntry.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit22.txt:4396 ValueEntry.MODIFYALL => Table 5802 (typed_record)
-- codeunit/Codeunit22.txt:4561 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
-- codeunit/Codeunit22.txt:4563 ItemJnlLine.TESTFIELD => Table 83 (typed_record)
+- codeunit/Codeunit22.txt:4561 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
+- codeunit/Codeunit22.txt:4563 ItemJnlLine.TESTFIELD => None (unresolved_record_receiver)
 
 ## Branch-associated source effects (static containment, not executed paths)
 - codeunit/Codeunit12.txt:314 [case_arm @311] "Gen. Posting Type" = "Gen. Posting Type"::Sale => VATPostingSetup.TESTFIELD("Sales VAT Account");
@@ -4209,11 +3943,6 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit22.txt:4895 [if_true @4894] Dec_RemainingQty < "Quantity (Base)" => ERROR(Text50000, Dec_RemainingQty, "Quantity (Base)")
 - codeunit/Codeunit22.txt:4898 [if_false @4894] Dec_RemainingQty < "Quantity (Base)" => Ownership.Quantity := -"Quantity (Base)";
 - codeunit/Codeunit22.txt:4900 [if_false @4891] "Document Type" = "Document Type"::"Transfer Shipment" => Ownership.Quantity := "Quantity (Base)";
-- codeunit/Codeunit7301.txt:100 [if_true @99] Location."Directed Put-away and Pick" => WhseEntry.Quantity := "Qty. (Absolute)" * Sign;
-- codeunit/Codeunit7301.txt:104 [if_false @99] Location."Directed Put-away and Pick" => WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;
-- codeunit/Codeunit7301.txt:265 [if_true @264] WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") => ERROR(Text001,"Serial No.");
-- codeunit/Codeunit7301.txt:270 [if_true @267] ItemTrackingCode."Man. Expir. Date Entry Reqd." AND ("Entry Type" = "Entry Type"::"Positive Adjmt.") => TESTFIELD("Expiration Date");
-- codeunit/Codeunit7301.txt:273 [if_true @272] (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) => TESTFIELD("Expiration Date",ExistingExpDate)
 
 ## Procedure-local source order (not runtime execution order)
 ### Codeunit 12 / Code
@@ -6204,113 +5933,8 @@ Source: codeunit/Codeunit22.txt
 Source: codeunit/Codeunit22.txt
 - L4942 [conditional_branch] IF InvtCommentLine.FIND('-') THEN
 
-### Codeunit 7301 / Code
-Source: codeunit/Codeunit7301.txt
-- L42 [conditional_branch] IF ("Qty. (Absolute)" = 0) AND ("Qty. (Base)" = 0) AND (NOT "Phys. Inventory") THEN
-- L45 [conditional_branch] IF WhseEntryNo = 0 THEN BEGIN
-- L47 [conditional_branch] IF GlobalWhseEntry.FINDLAST THEN
-- L51 [conditional_branch] IF "From Bin Code" <> '' THEN BEGIN
-- L53 [conditional_branch] IF "To Bin Code" <> '' THEN BEGIN
-- L58 [conditional_branch] END ELSE
-
-### Codeunit 7301 / InitWhseEntry
-Source: codeunit/Codeunit7301.txt
-- L78 [conditional_branch] IF "Entry Type" <> "Entry Type"::Movement THEN BEGIN
-- L79 [conditional_branch] IF Sign >= 0 THEN
-- L81 [conditional_branch] ELSE
-- L83 [conditional_branch] END ELSE
-- L99 [conditional_branch] IF Location."Directed Put-away and Pick" THEN BEGIN
-- L100 [state_transition] WhseEntry.Quantity := "Qty. (Absolute)" * Sign;
-- L103 [conditional_branch] END ELSE BEGIN
-- L104 [state_transition] WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;
-- L127 [conditional_branch] IF OnMovement AND ("Entry Type" = "Entry Type"::Movement) THEN BEGIN
-- L128 [conditional_branch] IF "New Serial No." <> '' THEN
-- L130 [conditional_branch] IF "New Lot No." <> '' THEN
-- L132 [conditional_branch] IF ("New Expiration Date" <> "Expiration Date") AND (WhseEntry."Entry Type" = WhseEntry."Entry Type"::Movement) THEN
-- L142 [conditional_branch] IF Sign > 0 THEN BEGIN
-- L143 [conditional_branch] IF BinCode <> Location."Adjustment Bin Code" THEN BEGIN
-- L148 [conditional_branch] ELSE
-- L149 [conditional_branch] IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN
-- L152 [conditional_branch] END ELSE BEGIN
-- L153 [conditional_branch] IF BinCode <> Location."Adjustment Bin Code" THEN
-
-### Codeunit 7301 / DeleteFromBinContent
-Source: codeunit/Codeunit7301.txt
-- L171 [conditional_branch] IF WhseLNRequired THEN
-- L173 [conditional_branch] IF WhseSNRequired THEN
-- L177 [conditional_branch] IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN BEGIN
-- L185 [conditional_branch] IF WhseLNRequired THEN
-- L187 [conditional_branch] IF WhseSNRequired THEN
-- L192 [conditional_branch] IF WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0 THEN
-- L198 [conditional_branch] IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN
-- L204 [conditional_branch] END ELSE
-- L205 [conditional_branch] IF FromBinContent."Quantity (Base)" + "Qty. (Base)" < 0 THEN BEGIN
-- L207 [conditional_branch] IF FromBinContent.Quantity + Quantity = 0 THEN
-- L209 [conditional_branch] ELSE
-
-### Codeunit 7301 / RegisterRoundResidual
-Source: codeunit/Codeunit7301.txt
-- L228 [state_transition] WhseJnlLine2.Quantity := 0;
-- L230 [conditional_branch] IF WhseEntry2."Qty. (Base)" > ABS("Qty. (Base)") THEN BEGIN
-- L233 [conditional_branch] END ELSE BEGIN
-
-### Codeunit 7301 / InsertWhseEntry
-Source: codeunit/Codeunit7301.txt
-- L258 [conditional_branch] IF ItemTrackingCode.GET(Item."Item Tracking Code") THEN
-- L264 [conditional_branch] IF WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") THEN
-- L265 [validation] ERROR(Text001,"Serial No.");
-- L270 [validation] TESTFIELD("Expiration Date");
-- L272 [conditional_branch] IF (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) THEN
-- L273 [validation] TESTFIELD("Expiration Date",ExistingExpDate)
-- L278 [conditional_branch] IF Quantity > 0 THEN BEGIN
-- L279 [conditional_branch] IF Bin.Empty THEN BEGIN
-- L283 [conditional_branch] END ELSE BEGIN
-- L288 [conditional_branch] IF WhseEntry2."Qty. (Base)" = 0 THEN BEGIN
-- L289 [conditional_branch] IF NOT Bin.Empty THEN BEGIN
-- L293 [conditional_branch] END ELSE
-- L294 [conditional_branch] IF Bin.Empty THEN BEGIN
-
-### Codeunit 7301 / InsertToBinContent
-Source: codeunit/Codeunit7301.txt
-- L324 [conditional_branch] IF WhseIntegrationMgt.IsOpenShopFloorBin("Location Code","Bin Code") THEN BEGIN
-- L327 [conditional_branch] END ELSE
-- L329 [conditional_branch] IF NOT Location."Directed Put-away and Pick" THEN BEGIN
-- L330 [conditional_branch] IF WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code") THEN BEGIN
-- L331 [conditional_branch] IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN BEGIN
-- L335 [conditional_branch] END ELSE
-
-### Codeunit 7301 / UpdateDefaultBinContent
-Source: codeunit/Codeunit7301.txt
-- L359 [conditional_branch] IF BinContent.FINDFIRST THEN
-- L360 [conditional_branch] IF BinContent."Bin Code" <> BinCode THEN BEGIN
-- L365 [conditional_branch] IF BinContent."Bin Code" <> BinCode THEN BEGIN
-
-### Codeunit 7301 / DeleteDefaultBinContent
-Source: codeunit/Codeunit7301.txt
-- L385 [conditional_branch] IF BinContent.FINDFIRST THEN BEGIN
-
-### Codeunit 7301 / InsertWhseReg
-Source: codeunit/Codeunit7301.txt
-- L394 [conditional_branch] IF WhseReg."No." = 0 THEN BEGIN
-- L396 [conditional_branch] IF WhseReg.FIND('+') THEN
-- L398 [conditional_branch] ELSE
-- L408 [conditional_branch] END ELSE BEGIN
-- L413 [conditional_branch] IF WhseEntryNo > WhseReg."To Entry No." THEN
-
-### Codeunit 7301 / GetLocation
-Source: codeunit/Codeunit7301.txt
-- L429 [conditional_branch] IF Location.Code <> LocationCode THEN
-
-### Codeunit 7301 / GetItemDescription
-Source: codeunit/Codeunit7301.txt
-- L436 [conditional_branch] IF Item.Description = Description2 THEN
-
-### Codeunit 7301 / GetItem
-Source: codeunit/Codeunit7301.txt
-- L443 [conditional_branch] IF Item."No." <> ItemNo THEN
-
 ## Semantic evidence summary (static observations, not execution order)
-### Conditional Branch (1218)
+### Conditional Branch (1155)
 - codeunit/Codeunit12.txt:124 IF EmptyLine THEN BEGIN
 - codeunit/Codeunit12.txt:129 IF CheckLine THEN BEGIN
 - codeunit/Codeunit12.txt:130 IF OverrideDimErr THEN
@@ -6381,7 +6005,7 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit22.txt:2966 OldValueEntry.MODIFYALL("Valuation Date",ValueEntry."Valuation Date");
 - codeunit/Codeunit22.txt:3044 ToValueEntry2.MODIFYALL("Valuation Date",FromValuationDate);
 - codeunit/Codeunit22.txt:4396 ValueEntry.MODIFYALL("Valued By Average Cost",ValuedByAverage);
-### State Transition (21)
+### State Transition (18)
 - codeunit/Codeunit12.txt:4335 GLEntry.Quantity := 0;
 - codeunit/Codeunit22.txt:246 Quantity := "Quantity (Base)";
 - codeunit/Codeunit22.txt:631 Quantity := QtyBase;
@@ -6400,10 +6024,7 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit22.txt:4887 Ownership.Quantity := "Quantity (Base)";
 - codeunit/Codeunit22.txt:4898 Ownership.Quantity := -"Quantity (Base)";
 - codeunit/Codeunit22.txt:4900 Ownership.Quantity := "Quantity (Base)";
-- codeunit/Codeunit7301.txt:100 WhseEntry.Quantity := "Qty. (Absolute)" * Sign;
-- codeunit/Codeunit7301.txt:104 WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;
-- codeunit/Codeunit7301.txt:228 WhseJnlLine2.Quantity := 0;
-### Validation (161)
+### Validation (158)
 - codeunit/Codeunit12.txt:211 Currency.TESTFIELD("Amount Rounding Precision");
 - codeunit/Codeunit12.txt:251 TESTFIELD("VAT Calculation Type",VATPostingSetup."VAT Calculation Type");
 - codeunit/Codeunit12.txt:314 VATPostingSetup.TESTFIELD("Sales VAT Account");
@@ -6433,7 +6054,6 @@ Source: codeunit/Codeunit7301.txt
 
 ## Cross-object and local dispatch edges
 - Codeunit 12:29 → Codeunit 12.RunWithCheck (local)
-- Codeunit 22:28 → Codeunit 22.RunWithCheck (local)
 - Codeunit 12:106 → Codeunit 12.Code (local)
 - Codeunit 12:116 → Codeunit 12.Code (local)
 - Codeunit 12:125 → Codeunit 12.InitLastDocDate (local)
@@ -6751,6 +6371,7 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 12:4871 → Codeunit 12.ABSMax (local)
 - Codeunit 12:4872 → Codeunit 12.ABSMin (local)
 - Codeunit 12:4885 → Codeunit 12.CalcLCYToAddCurr (local)
+- Codeunit 22:28 → Codeunit 22.RunWithCheck (local)
 - Codeunit 22:136 → Codeunit 22.SetupSplitJnlLine (local)
 - Codeunit 22:138 → Codeunit 22.IsNotInternalWhseMovement (local)
 - Codeunit 22:140 → Codeunit 22.SplitJnlLine (local)
@@ -6778,13 +6399,11 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:509 → Codeunit 22.InsertCapValueEntry (local)
 - Codeunit 22:536 → Codeunit 22.GetLocation (local)
 - Codeunit 22:550 → Codeunit 22.UpdateProdOrderLine (local)
-- Codeunit 22:552 → Codeunit 7301 (typed_variable)
 - Codeunit 22:587 → Codeunit 22.TransReserveFromJobPlanningLine (local)
 - Codeunit 22:615 → Codeunit 22.CorrectOutputValuationDate (local)
 - Codeunit 22:616 → Codeunit 22.InitValueEntry (local)
 - Codeunit 22:622 → Codeunit 22.UpdateUnitCost (local)
 - Codeunit 22:643 → Codeunit 22.GetLocation (local)
-- Codeunit 22:654 → Codeunit 7301 (typed_variable)
 - Codeunit 22:828 → Codeunit 22.InsertItemReg (local)
 - Codeunit 22:855 → Codeunit 22.GetSourceNo (local)
 - Codeunit 22:862 → Codeunit 22.CalcCostPerUnit (local)
@@ -6975,45 +6594,26 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:4851 → Codeunit 22.GetLocation (local)
 - Codeunit 22:4880 → Codeunit 22.CheckRemainingQty (local)
 - Codeunit 22:4893 → Codeunit 22.CheckRemainingQty (local)
-- Codeunit 7301:44 → Codeunit 7301.GetLocation (local)
-- Codeunit 7301:52 → Codeunit 7301.InitWhseEntry (local)
-- Codeunit 7301:54 → Codeunit 7301.InsertWhseEntry (local)
-- Codeunit 7301:56 → Codeunit 7301.InitWhseEntry (local)
-- Codeunit 7301:59 → Codeunit 7301.InitWhseEntry (local)
-- Codeunit 7301:61 → Codeunit 7301.InsertWhseEntry (local)
-- Codeunit 7301:94 → Codeunit 7301.GetBin (local)
-- Codeunit 7301:98 → Codeunit 7301.GetItemDescription (local)
-- Codeunit 7301:147 → Codeunit 7301.InsertToBinContent (local)
-- Codeunit 7301:150 → Codeunit 7301.UpdateDefaultBinContent (local)
-- Codeunit 7301:154 → Codeunit 7301.DeleteFromBinContent (local)
-- Codeunit 7301:193 → Codeunit 7301.RegisterRoundResidual (local)
-- Codeunit 7301:227 → Codeunit 7301.GetBin (local)
-- Codeunit 7301:243 → Codeunit 7301 (typed_variable)
-- Codeunit 7301:257 → Codeunit 7301.GetItem (local)
-- Codeunit 7301:277 → Codeunit 7301.InsertWhseReg (local)
-- Codeunit 7301:309 → Codeunit 7301.GetBin (local)
-- Codeunit 7301:332 → Codeunit 7301.DeleteDefaultBinContent (local)
-- Codeunit 7301:435 → Codeunit 7301.GetItem (local)
 
 ## Source-order evidence links
-- Adjacent source observations (not CFG or runtime reachability): 1663
+- Adjacent source observations (not CFG or runtime reachability): 1578
 
 ## Source traversal limitations
 - Traversal truncated: false
 - Unresolved targets: 0
-- Discovered procedures in loaded objects: 284
-- Visited procedures: 284
+- Discovered procedures in loaded objects: 271
+- Visited procedures: 271
 - Pending nodes at cap: 0
-- Source statements line-verified: 1882
+- Source statements line-verified: 1785
 - Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
-- Source nodes visited: 287
-- Source call edges: 2225
-- Source statements: 1882
+- Source nodes visited: 273
+- Source call edges: 2119
+- Source statements: 1785
 - Unresolved source nodes: 0
-- Discovered procedures: 284
-- Visited procedures: 284
+- Discovered procedures: 271
+- Visited procedures: 271
 - Pending at cap: 0
-- Source lines verified: 1882
+- Source lines verified: 1785

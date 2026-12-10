@@ -405,3 +405,9 @@
 - Updated candidate fingerprint selection to exclude only search.py and depgraph.py; parser.py, ingest.py and all other analyzer modules remain result-affecting invalidators. Updated automatic downstream dispatch predicate to match.
 - Added regression tests tests/test_discovery_fingerprint_isolation.py. A one-time fingerprint migration is possible because exclusion changes the hashing input set; do not automatically delete existing inventory or launch tracing solely due to this migration. Validate reuse against existing artifact identity and result-producing inputs before any rerun.
 - Source index/graph semantics still require their own index rebuild when indexer changes; this does not imply candidate retracing.
+
+## 2026-12-10 — Preserve published candidate fingerprint; independent discovery identities
+- Added immutable compatibility anchors for discovery indexer blobs search.py (506e28e38488d0f1ee184d3bd257d5f978fbace5) and depgraph.py (6afb0496bc7022eadf6cda9dbf2ad0c94881772a), from commit e8b982a8 immediately before the exclusion change. Candidate/global hash retains original path:blob entries, avoiding an otherwise unnecessary fingerprint migration; only indexer revisions after that boundary are isolated.
+- Added independent search-index, depgraph-index and discovery fingerprints in scripts/verify_inventory_fingerprint.py; candidate tracing still invalidates for parser/ingest and other actual analyzer inputs.
+- Audited entrypoint_tracing.py, trace_interprocedural.py, recursive_dispatch.py, global_analysis_parallel.py, invocation_graph.py: no direct depgraph/search index imports or database reads in those paths. A future trace engine dependency on graph must explicitly join its fingerprint.
+- Removed verifier-only edits from automatic expensive analysis dispatch; CI tests still run. Added regression test for exact legacy hash equivalence and isolation. CI push 48447908777 pending at checkpoint.

@@ -1497,6 +1497,26 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("STAGE3_TRANSFER", member, lines[0], repr(hits[:85]))
                 self.assertTrue(lines)
 
+    def test_stage3_transfer_posting_persistence_context(self):
+        """Inspect posted transfer, in-transit and WMS source dispatch contexts."""
+        root = Path(__file__).resolve().parents[1]
+        members = ("page/Page5740.txt", "table/Table5740.txt",
+                   "codeunit/Codeunit5704.txt", "codeunit/Codeunit5705.txt",
+                   "codeunit/Codeunit5760.txt", "codeunit/Codeunit5763.txt")
+        tokens = ("transshptheader.insert", "transshptline.insert",
+                  "transrcptheader.insert", "transrcptline.insert",
+                  "in-transit", "itemjnlpostline.run", "itemjnlpostline.runwithcheck",
+                  "itemjnlline", "transferpostshipment.run", "transferpostreceipt.run",
+                  "transferpostshipment", "transferpostreceipt", "transline.modify",
+                  "qty. shipped", "qty. received", "commit;", "codeunit.run")
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in members:
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(i, line.strip()) for i, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in tokens)]
+                print("TRANSFER_PERSISTENCE", member, repr(hits[:130]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

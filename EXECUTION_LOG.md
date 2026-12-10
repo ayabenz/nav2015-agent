@@ -401,3 +401,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Stage1.4 checked in root plan at 221d607. Stage1 now 4/6, project 9/51 (17.6%).
 - CI 48554090830 SUCCESS 42/42 tests; explicit COMMIT-before-ERROR and Sales-Post/Whse transaction sites protected by source-static regression, evidence dfdcb38.
 - Stage1.5 remains open until integrated complete source-cited process narrative and branch-specific post-COMMIT failure outcomes. Stage1.6 final consistency still pending.
+
+## 2026-12-10 — Stage1 Sales Order 6/6 completed (source-static); Stage2 active
+- Created integrated source-cited business narrative at reports/datascrip/business_process/reconstructed/sales_order_process_narrative.md (be5d12b) and linked it from canonical reconstructed/sales_order.md (c8485d1).
+- Original ZIP source anchor and canonical narrative/link consistency test CI 48556139516 SUCCESS 43/43, job 149185762996.
+- Root plan 1.5 and 1.6 accepted at e463f40; Stage1 6/6, project 11/51 (21.6%). Source-static only; no NAV runtime execution claim.
+- Next Stage2.1 Purchase Order entry, release/approval, vendor/dimension validations. No source/analyzer/fingerprint changes.

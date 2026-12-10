@@ -362,3 +362,36 @@ def test_stage3_named_procedure_source_and_object_audit_parity(tmp_path):
         actual = agent_contract.call_tool(tool, {**args, "target": named})
         expected = agent_contract.call_tool(tool, {**args, "target": canonical})
         assert actual == expected
+
+
+def test_stage6_missing_index_is_structured_and_actionable(tmp_path):
+    result = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Sales Post", "data_dir": str(tmp_path)})
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "INDEX_UNAVAILABLE"
+    assert "symbol index" in result["error"]["remediation"]
+
+
+def test_stage6_missing_name_is_structured_and_not_fabricated(tmp_path):
+    data_dir = _indexes(tmp_path)
+    result = agent_contract.call_tool("trace_process_recursive", {
+        "company": "demo", "target": "zzunknown_target_001", "data_dir": str(data_dir)})
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "NOT_FOUND"
+    assert result["error"]["candidates"] == []
+    assert "discover_business_process" in result["error"]["remediation"]
+
+
+def test_stage6_ambiguity_has_explicit_clarification(tmp_path):
+    import sqlite3
+    data_dir = _indexes(tmp_path)
+    _add_named_object_symbol(data_dir)
+    with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Sales-Post", 60020, "Page", 60020, "Sales-Post", "",
+                    "Page_60020.txt", 1, 1))
+    result = agent_contract.call_tool("get_object_details", {
+        "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
+    assert result["error"]["type"] == "AMBIGUOUS_TARGET"
+    assert result["error"]["requires_clarification"] is True
+    assert len(result["error"]["candidates"]) >= 2

@@ -1545,11 +1545,11 @@
   },
   "stage4_audit": {
     "status": "in_progress",
-    "implementation_sha": "f2970391deded845e947bc89cdc92316bebc72ca",
+    "implementation_sha": "d5e1c37707badd329abe5928afce5a39ccf0d723",
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
     "workflow_run_id": 48449879907,
-    "focused_result": "SUCCESS actual Datascrip ZIP + committed dependency graph integration smoke; warehouse, posting, sales, inventory, insert queries found with source file/line and available graph",
-    "next_action": "Harden discovery relevance/ranking, cross-object relationship and opaque custom name behavior; ensure MCP runtime deployed and acceptance tests cover M4.1-M4.13.",
+    "focused_result": "pending focused CI for evidence-first operation ranking and graph/name evidence fusion",
+    "next_action": "Verify focused CI, then validate relevance of opaque custom object results and real MCP deployment; preserve candidate fingerprint",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
     "verified": 0,
     "full_run_id": 48441129805,
@@ -1557,7 +1557,7 @@
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
     "last_verified_run_id": 48445169618,
     "source_index_observation": "data/search/datascrip absent from datascrip branch; data/depgraph/datascrip/depgraph.db and data/input/datascrip/datascrip.zip present",
-    "focused_run_id": 48449094278,
+    "focused_run_id": 48450214234,
     "real_source_index": {
       "workflow_run_id": 48448804581,
       "status": "success",

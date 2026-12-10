@@ -247,3 +247,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Coverage status is scoped to the entrypoint rather than automatically inheriting global traversal truncation.
 - Added regression for max_nodes-limited source procedure; BPR-only fingerprint v25, workflow 48491665202 SUCCESS on 66508a3218aa1b85c0c6b3cf57e2d2ea8169eae5.
 - Candidate fingerprints unchanged. Real Sales Order source evidence acceptance and MCP canonical artifact access remain pending.
+
+## 2026-12-10 — NAV OnRun trigger syntax
+- Found that source parser only recognized PROCEDURE declarations; NAV Codeunit OnRun=BEGIN trigger was not treated as an entrypoint.
+- Added OnRun trigger detection and regression verifying Codeunit.RUN -> OnRun -> local procedure Table 17 source effect.
+- First workflow 48492224410 FAILED due to over-escaped regex; corrected and reran workflow 48492310054 SUCCESS at fa2d2319db02af44314aafee7880ccfde9202e34.
+- BPR-only fingerprint v26; candidate tracing fingerprints unchanged.
+- Outstanding: validate actual Datascrip Sales Order C/AL artifact and entrypoint evidence, not only synthetic fixtures.

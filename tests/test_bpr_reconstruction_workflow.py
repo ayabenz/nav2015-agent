@@ -660,11 +660,11 @@ class RealDatascripStageZeroTests(unittest.TestCase):
             "codeunit/Codeunit12.txt": {"17", "21"},
         }
         declaration = re.compile(
-            r'^\\s*(?:"([^"]+)"|([A-Za-z_][\\w]*))@\\d+\\s*:\\s*Record\\s+(\\d+)\\s*;',
+            r'^\s*(?:"([^"]+)"|([A-Za-z_][\w]*))@\d+\s*:\s*Record\s+(\d+)\s*;',
             re.IGNORECASE,
         )
         insert = re.compile(
-            r'(?:"([^"]+)"|([A-Za-z_][\\w]*))\\s*\\.\\s*INSERT\\s*(?:\\(|;)',
+            r'(?:"([^"]+)"|([A-Za-z_][\w]*))\s*\.\s*INSERT\s*(?:\(|;)',
             re.IGNORECASE,
         )
         with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:

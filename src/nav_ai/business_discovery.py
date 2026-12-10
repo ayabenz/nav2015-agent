@@ -1,6 +1,7 @@
 """Source-index-first business process discovery, independent of candidate fingerprints."""
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from pathlib import Path
 
@@ -25,6 +26,41 @@ _BEHAVIOR = {
     "insert": {"insert", "write"},
     "modify": {"modify", "write"},
 }
+
+
+
+def discovery_index_fingerprint(company: str, data_dir: str = "data") -> dict:
+    """Independent, content-derived discovery identity; never candidate fingerprint.
+
+    Hashes only the existing source symbol and dependency graph SQLite files.
+    A source/indexer change must rebuild those upstream indexes before this
+    read-only discovery fingerprint can reflect its semantic effects.
+    """
+    root = Path(data_dir)
+    artifacts = {
+        "symbols": root / "search" / company / "search.db",
+        "dependency_graph": root / "depgraph" / company / "depgraph.db",
+    }
+    identities = {}
+    for label, path in artifacts.items():
+        if not path.is_file():
+            identities[label] = None
+            continue
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        identities[label] = digest.hexdigest()
+    combined = hashlib.sha256()
+    for label, digest in sorted(identities.items()):
+        combined.update(f"{label}:{digest or 'missing'}\\n".encode("ascii"))
+    return {
+        "fingerprint": combined.hexdigest(),
+        "artifacts": identities,
+        "scope": company,
+        "policy": "discovery_indexes_only",
+        "candidate_fingerprint_modified": False,
+    }
 
 
 def _behavior_candidates(company: str, query: str, data_dir: str,
@@ -158,12 +194,14 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
     search/depgraph artifacts invalidates results automatically.
     """
     limit = max(1, min(int(limit), 50))
+    index_identity = discovery_index_fingerprint(company, data_dir)
     inventory, inventory_status = _candidate_inventory(company, candidate_results_dir)
     matches = discover(company, query, data_dir=data_dir, limit=50, object_type=object_type)
     behavior = _behavior_candidates(company, query, data_dir, object_type, 50)
     if matches["status"] != "found" and not behavior:
         return {"status": matches["status"], "query": query, "candidates": [],
-                "evidence_policy": "indexed_source_only"}
+                "evidence_policy": "indexed_source_only",
+                "discovery_index": index_identity}
     known = {item["identity"] for item in matches.get("candidates", [])}
     merged = list(matches.get("candidates", []))
     merged.extend(item for item in behavior if item["identity"] not in known)
@@ -245,5 +283,6 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
         "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
         "evidence_policy": "indexed_source_only",
         "candidate_inventory": inventory_status,
+        "discovery_index": index_identity,
         "limitations": "Static references only; graph edges do not prove runtime execution.",
     }

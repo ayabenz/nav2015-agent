@@ -793,8 +793,10 @@
       {
         "id": "7.6",
         "title": "Focused synthetic and real Datascrip tests",
-        "status": "pending",
-        "verified": false
+        "status": "verified",
+        "verified": true,
+        "workflow_run_id": 48471788537,
+        "commit_sha": "5a0285739c5c18778c877712f9057373ca1dc476"
       },
       {
         "id": "7.7",
@@ -810,16 +812,16 @@
       }
     ],
     "progress": {
-      "verified_subtasks": 5,
+      "verified_subtasks": 6,
       "total_subtasks": 8,
-      "percent": 62.5
+      "percent": 75
     },
     "constraints": [
       "Never claim runtime execution from static edges",
       "Preserve all fingerprints and 785 candidates",
       "Read-only index queries; no candidate retracing"
     ],
-    "next_action": "Stage 7.5 verified: NAV Agent Tests 48470493425 48 passed; regression 48470493405 113+36+588 passed, 2 skipped. Stage7.6 requires real Datascrip source-backed tests; 7.7 authenticated production smoke; 7.8 audit. Preserve candidate baseline/fingerprints.",
+    "next_action": "Stage7.6 verified: authenticated real Datascrip Stage7 smoke run 48471788537 SUCCESS 3/3, all 23 tools 24/24, critical 4/4, Stage9 12/12. Stage7.7 awaiting NAV Agent Tests 48471788530 full suite result; Stage7.8 final audit pending.",
     "last_checkpoint": {
       "commit_sha": "ad9a1f3234ff539004173bcdc2ac18b8ceef3023",
       "workflow_run_id": 48470493405,

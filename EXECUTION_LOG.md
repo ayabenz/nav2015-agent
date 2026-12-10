@@ -147,3 +147,5 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Follow-up 53a2efc run 48609429702 pending: procedure-specific bounded trace. NAV workflow also triggered; inspect dispatch before claiming no downstream work. Original Claude timeout not reproduced.
 
 - Stage 1 follow-up run 48609429702: 12 passed; cold/warm retrieval 18.338/10.241 ms; procedure trace 19.149/7.578 s with 10s requested timeout; procedure details missing search.db. Audit matrix committed 0632905. Stage 1 verified 3/5, overall 14/47. Remaining original artifact provenance and detailed index inventory.
+
+- Verification run 48612585933, job 149388660459, commit fcd9222: success, 12 passed; 4696 objects indexed, zero skipped; procedure answered 60.99ms with source evidence; recursive cold/warm 18.94/7.29s. Stage 1.2 verified; original artifact provenance remains open. No production invocation or retracing.

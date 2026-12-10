@@ -61,3 +61,14 @@ def test_bounded_content(tmp_path):
     assert result["status"] == "success"
     assert result["truncated"] is True
     assert len(result["content"]) == 1000
+
+
+def test_repo_relative_output_in_standalone_artifact_mount(tmp_path):
+    root, _ = _fixture(tmp_path)
+    state_path = root / "reconstruction_state.json"
+    state = json.loads(state_path.read_text())
+    state["processes"]["sales_order"]["output"] = (
+        "reports/datascrip/business_process/reconstructed/sales_order.md"
+    )
+    state_path.write_text(json.dumps(state))
+    assert read_reconstruction("sales_order", str(root))["status"] == "success"

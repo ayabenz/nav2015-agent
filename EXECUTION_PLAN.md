@@ -41,8 +41,8 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~1.2 Direct Sales-Post Codeunit 80 branches: ship, invoice, ship-and-invoice, credit-related paths where applicable.~~ Source-static Page42 → Codeunit50081/50082/50084 → SalesPost.RUN, Codeunit80 posted-document INSERT and transaction guards; CI #48551144296 (35/35).
 - [x] ~~1.3 Warehouse Shipment/Pick/WMS path, shipment posting and handoff to Sales-Post.~~ Registered Pick 7307:377-383,549-568 → shipment 5763:74-79,537-543,677-685 → SalesPost.RUN at 5763:385; CI #48552036476 (37/37).
 - [x] ~~1.4 Item tracking, reservations, availability, item/warehouse/financial ledger and document-number effects.~~ Source-static CU80→CU22/12 ledger writes, serial/lot→TrackingSpecification, warehouse tracking/quantity gates, Table337 reservation writers (conditional, not universal), numbering; CI #48553930433 (41/41).
-- [ ] 1.5 Failure/rollback, partial posting, custom Datascrip checks and complete source-cited reconstruction.
-- [ ] 1.6 Focused regression and consistency validation.
+- [x] ~~1.5 Failure/rollback, partial posting, custom Datascrip checks and complete source-cited reconstruction.~~ Integrated [Sales Order narrative](reports/datascrip/business_process/reconstructed/sales_order_process_narrative.md) linked from canonical report; commit/error matrix and original ZIP source citations, CI #48556139516 (43/43).
+- [x] ~~1.6 Focused regression and consistency validation.~~ Original ZIP source anchor assertions, integrated narrative and canonical link, 43/43 tests CI #48556139516. NAV runtime verification remains outside source-static acceptance.
 
 ## Stage 2 — P0 Purchase to Pay
 - [ ] 2.1 Purchase Order entry, release, approval, vendor/dimension validations.

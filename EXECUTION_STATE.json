@@ -1648,14 +1648,11 @@
   },
   "stage6_audit": {
     "status": "in_progress",
-    "implementation_sha": "fe60277b6cd686c586205964b3d5a236af8a105a",
-    "changes": [
-      "typed NOT_FOUND and INDEX_UNAVAILABLE errors",
-      "ambiguous target remediation with legacy code preserved",
-      "Datascrip readiness and business discovery guidance",
-      "three new focused regression cases"
-    ],
-    "verification": "pending CI",
-    "next_action": "Run focused tests, implement source-backed typo suggestions and invalid-target classification, validate MCP guidance, then check M6.1–M6.5"
+    "implementation_sha": "ecfc45bd1fad89fd127a3450c74ad34cd2f7a402",
+    "failed_run_id": 48455457160,
+    "failed_result": "6 failures from breaking legacy ToolContractError/isError semantics",
+    "repair_commit": "ecfc45bd1fad89fd127a3450c74ad34cd2f7a402",
+    "verification": "pending rerun",
+    "next_action": "Verify repaired CI; implement typed not-found and index errors at transport boundary preserving isError and add source-backed suggestions; validate M6.1-M6.5"
   }
 }

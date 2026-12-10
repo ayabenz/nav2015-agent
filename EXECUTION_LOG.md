@@ -63,3 +63,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Updated Stage 0 checklist to 0.1/0.2/0.4 complete (3/5 = 60%). Corrected per-stage subtask totals in execution state to agree with execution plan (51 overall).
 - Tests: Git metadata/integrity assertions PASS; ZIP extraction, candidate SHA256 rehash, C/AL source-line inspection and focused Python tests NOT RUN (GitHub connector does not expose ZIP binary to local runner; local container cannot resolve github.com).
 - No GitHub workflow dispatched and no analyzer code/fingerprint modified. Stage 0.3 and 0.5 remain open.
+
+## 2026-12-10 — Isolated BPR reconstruction workflow implemented
+- Added scripts/workflows/reconstruct_business_process.py: incremental/selected/full mode, ZIP path safety, per-candidate SHA256 verification, provenance fingerprint validation, per-process deterministic fingerprint/checkpoint, atomic output, partial static evidence reports.
+- Added .github/workflows/datascrip-business-process-reconstruction.yml: manual dispatch, focused unittest, report generation, atomic commit/rebase/push, artifacts, concurrency; no candidate retrace.
+- Added tests/test_bpr_reconstruction_workflow.py: incremental skip, full rebuild, checksum tampering rejection, fingerprint rejection, ZIP path traversal rejection.
+- Commits: 2374b47f5245b67b84a23dc12bf7711914739dc9, 90c427af4bbdc0367e73663fc60c5a878cb1b07e, 489aa412d3315ffbc6647e7532559d3973d145cd.
+- Validation: implementation created and test file added; workflow NOT dispatched, unit tests NOT run, generated process reports NOT yet verified. Connector lacks workflow_dispatch action. No claims of completion.

@@ -71,3 +71,30 @@ Do not infer runtime success or complete control-flow coverage from the static s
 ### Interpretation and non-claims
 
 These references are static source statements present in the checked-in report. The source archive is the authority for exact line contents; a separate regression test checks selected anchors against the original ZIP. The static analyzer can truncate traversal (max_nodes=1200 and max_lines=1200), so this register does not assert full graph reachability, complete ledger effects, or absence of other branches. Stage 1 remains open until the acceptance contract is met.
+
+## Expanded cross-object handoff and ledger observations
+
+### WMS to Sales-Post (verified static callsite)
+
+- `codeunit/Codeunit5763.txt:348-385` (`PostSourceDocument`): dispatch by Source Type; Sales Order-specific branch at line 366; Shipment Posting Policy branch at line 382; **`IF SalesPost.RUN(SalesHeader) THEN` at line 385**. This is a direct variable receiver callsite, not merely a symbolic guess. Resolving the variable's declared Codeunit ID and all assignments remains necessary to establish a complete typed edge.
+- `codeunit/Codeunit5763.txt:417-420`, `:446-449`, `:469-472`: the same routine has separate purchase, transfer and service posting paths. These are alternatives, not Sales Order effects.
+- `codeunit/Codeunit5763.txt:105-114` and `:117-129`: two explicit `COMMIT` sites in warehouse shipment posting. Earlier changes may survive later failure; actual rollback and partial state must be evaluated by path.
+
+### Posting quantity and ledger handoff (verified static statements)
+
+- `codeunit/Codeunit80.txt:2738-2766` (`PostItemJnlLine`): distinct zero-shipped and nonzero-shipped quantity branches, with Return Order/Credit Memo differentiation and conditional invoicing.
+- `codeunit/Codeunit80.txt:2775`: `ItemJnlLine.Quantity := -QtyToBeShipped` sets journal sign in the observed branch; this is **not** a ledger insert.
+- `codeunit/Codeunit22.txt:137-141` (`RunWithCheck`): item-journal posting and splitting loop are conditional.
+- `codeunit/Codeunit22.txt:163-205` (`Code`): Item Ledger Entry and Value Entry number initialization branches; further typed insert evidence is needed.
+- `codeunit/Codeunit12.txt:124-170` (`Code`): journal-line validation and account/balancing branch setup; no inference of G/L or customer ledger insert until typed operations are established.
+
+### Coverage gaps that prevent full acceptance
+
+- **1.1** Release/reopen and approval status transitions not proven as a complete state machine.
+- **1.2** Complete Codeunit 80 ship/invoice document lifecycle and conditional persistence not proven.
+- **1.3** SalesPost variable declaration and all WMS pick/status transitions not proven.
+- **1.4** Item tracking, reservations, customer/value/G/L ledger typed writes, dimensions and numbering still need source-backed mapping.
+- **1.5** All error exits, transaction boundaries and idempotency behavior remain only partially reconstructed.
+- **1.6** Focused source-line tests cover selected evidence, not exhaustive CFG or transaction tests.
+
+Static evidence is not equivalent to NAV runtime execution.

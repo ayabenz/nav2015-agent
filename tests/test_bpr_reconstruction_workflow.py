@@ -1022,6 +1022,22 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("PURCHASE_ORDER_ENTRY_RELEASE", member, lines[0], repr(witnesses[:110]))
                 self.assertTrue(lines, member)
 
+    def test_purchase_release_vendor_dimension_source_inventory(self):
+        """Inspect purchase release, vendor and dimension validation source gates."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, terms in (
+                ("codeunit/Codeunit415.txt", ("performmanualrelease", "performmanualreopen", "testfield", "status :=", "status::", "checkdim", "error(", "commit;")),
+                ("table/Table38.txt", ("buy-from vendor no.", "pay-to vendor no.", "shortcut dimension", "responsibility center", "posting date", "status", "testfield")),
+                ("table/Table39.txt", ("shortcut dimension", "dimension set id", "quantity", "direct unit cost", "buy-from vendor no.", "testfield")),
+                ("page/Page50.txt", ("reqapproval.sendapprove", "updatepurchcommreqapprv", "approval now", "not include approval po", "approval po")),
+            ):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                             if any(term in line.lower() for term in terms)]
+                print("PURCHASE_RELEASE_GATES", member, repr(witnesses[:95]))
+                self.assertTrue(witnesses, member)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

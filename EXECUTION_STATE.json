@@ -40,14 +40,16 @@
       "status": "in_progress",
       "checked": 0,
       "total": 6,
-      "commit_sha": "5b3d31818774d6d3ed64d5823ac4689c21054dfe",
+      "commit_sha": "a8b43e7b213244f378174b8f67be9d5b69572ce4",
       "workflow_run_ids": [
         48531649798,
-        48532357767
+        48532357767,
+        48532710583
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
-        "30 exact source-line text assertions against original datascrip.zip for Page42, Codeunit80, Codeunit82, Codeunit5763; focused BPR workflow 48532357767 SUCCESS at 5b3d31818774d6d3ed64d5823ac4689c21054dfe. Expanded stage1 evidence on approval precheck, direct ship/invoice branches and WMS COMMIT boundaries. Full path and ledger coverage remain open."
+        "30 exact source-line text assertions against original datascrip.zip for Page42, Codeunit80, Codeunit82, Codeunit5763; focused BPR workflow 48532357767 SUCCESS at 5b3d31818774d6d3ed64d5823ac4689c21054dfe. Expanded stage1 evidence on approval precheck, direct ship/invoice branches and WMS COMMIT boundaries. Full path and ledger coverage remain open.",
+        "Expanded original ZIP source-line assertion coverage for WMS PostSourceDocument SalesPost.RUN callsite, Codeunit80 item-journal branches, Codeunit22 item/value entry number setup and Codeunit12 journal validation; focused workflow 48532710583 SUCCESS at a8b43e7b213244f378174b8f67be9d5b69572ce4."
       ]
     },
     {
@@ -138,12 +140,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1–1.5 cross-object reachability, approval/release state machine, full ledger effects and transaction boundaries",
-    "last_commit_sha": "5b3d31818774d6d3ed64d5823ac4689c21054dfe",
-    "last_workflow_run_id": 48532357767
+    "active_subtask": "Complete typed SalesPost receiver and downstream ledger writes, release/reopen, partial posting and all branch coverage",
+    "last_commit_sha": "a8b43e7b213244f378174b8f67be9d5b69572ce4",
+    "last_workflow_run_id": 48532710583
   },
   "existing_reports": [],
-  "next_action": "Continue direct original-source callsite and branch tracing across Page42/Codeunit80/82/5763 plus ledger codeunits 12/22; distinguish static reachability, validate every source citation, and close Stage1 only after all acceptance criteria.",
+  "next_action": "Inspect original C/AL typed variable SalesPost in Codeunit5763 and Codeunit80 to Codeunit12/22 handoffs, typed inserts, reservation/track, approval/release; close Stage1 only when complete evidence criteria and tests pass.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

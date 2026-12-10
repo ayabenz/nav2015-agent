@@ -1623,6 +1623,34 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage5_branch_contracts(self):
+        root=Path(__file__).resolve().parents[1]
+        anchors={
+            "table/Table50013.txt":{121:"Item Journal,Transfer Order,Loan",333:"Open,Release,Cancel,Approve,Close",599:"Status::Open"},
+            "table/Table50056.txt":{38:"Requester,Owner,Confirmation"},
+            "page/Page50062.txt":{98:"P2BManagement.Approved",121:"P2BManagement.Canceled",166:"P2BManagement.Posted",490:"IsSkipApproveLevel"},
+            "codeunit/Codeunit50100.txt":{1044:"Status::Approve",1345:"MODIFYALL(Status",3300:"Status::Release",3312:"IsSkipApproveLevel",3356:"Status::Release",3389:"Status::Cancel",3697:"ERROR",3716:"PostingTransferOrderWMS",3719:"PostingItemJournal",3726:"PostingOwnerTransfer",3728:"PostingTransferOrder",3733:"PostingLoan",3745:"Status::Close",3749:"COMMIT;",3811:"P2B Document No.",3853:"COMMIT;",3933:"DELETEALL",3934:"COMMIT;",3991:"INSERT",4009:"COMMIT;",4113:"DELETEALL",4114:"COMMIT;",4218:"COMMIT;",4223:"//cWMS_Mgt.PostingOwnershipTransfer",4264:"INSERT",4301:"COMMIT;",4392:"INSERT",4441:"COMMIT;",4597:"Comment Line"},
+            "codeunit/Codeunit50051.txt":{69:"CekPostOwnTransfer"},
+            "codeunit/Codeunit22.txt":{4911:"Ownership.INSERT"},
+        }
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member,checks in anchors.items():
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                for n,fragment in checks.items():
+                    self.assertIn(fragment.lower(),lines[n-1].lower(),(member,n))
+            for member,ranges in {
+                "codeunit/Codeunit50100.txt":[(1030,1075),(3707,3736),(4010,4035),(4140,4225)],
+                "codeunit/Codeunit50051.txt":[(1,110),(155,220)],
+                "page/Page50062.txt":[(70,185),(469,493)],
+                "table/Table50013.txt":[(70,125)],
+                "table/Table50014.txt":[(1,100)],
+            }.items():
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                for start,end in ranges:
+                    for n in range(start,min(end,len(lines))+1):
+                        print("P2B_EXACT",member,n,lines[n-1].strip())
+
     def test_stage5_p2b_ownership_source_reconstruction(self):
         root = Path(__file__).resolve().parents[1]
         with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:

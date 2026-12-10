@@ -85,7 +85,18 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
         total_procedures=sum(len(item["procedures"]) for item in parsed.values() if item)
         visited_procedures=sum(1 for item in nodes if item["procedure"] is not None)
         pending=[{"object":oid,"procedure":proc} for oid,proc,_ in queue if (oid,proc.lower() if proc else None) not in seen]
-        return {"nodes":nodes,"edges":edges,"unresolved":missing,"truncated":truncated,"visited":len(seen),"discovered_procedures":total_procedures,"visited_procedures":visited_procedures,"pending_count":len(pending),"pending_preview":pending[:30]}
+        source_lines_checked=0
+        invalid_evidence=[]
+        for node in nodes:
+            obj=parsed[node["object"]]
+            for statement in node["statements"]:
+                source_lines_checked+=1
+                index=statement["line"]-1
+                if index<0 or index>=len(obj["lines"]) or obj["lines"][index].strip()[:400]!=statement["text"]:
+                    invalid_evidence.append({"object":node["object"],"line":statement["line"]})
+        if invalid_evidence:
+            raise ValueError("Source-line evidence mismatch: "+str(invalid_evidence[:5]))
+        return {"nodes":nodes,"edges":edges,"unresolved":missing,"truncated":truncated,"visited":len(seen),"discovered_procedures":total_procedures,"visited_procedures":visited_procedures,"pending_count":len(pending),"pending_preview":pending[:30],"source_lines_checked":source_lines_checked,"invalid_evidence_count":len(invalid_evidence)}
 def markdown(evidence):
     out=["## Source-level reconstruction","Every statement below is anchored to the original C/AL export. Reachability is static, not runtime execution.",""]
     for node in evidence["nodes"]:
@@ -96,5 +107,5 @@ def markdown(evidence):
     out+=["## Cross-object and local dispatch edges"]
     for edge in evidence["edges"]:
         out.append("- "+edge["from"]+":"+str(edge["line"])+" → "+edge["to"]+" ("+edge["resolution"]+")")
-    out+=["","## Source traversal limitations","- Traversal truncated: "+str(evidence["truncated"]).lower(),"- Unresolved targets: "+str(len(evidence["unresolved"])),"- Discovered procedures in loaded objects: "+str(evidence["discovered_procedures"]),"- Visited procedures: "+str(evidence["visited_procedures"]),"- Pending nodes at cap: "+str(evidence["pending_count"]),"- Variable-typed and event-based dispatch may not resolve statically.",""]
+    out+=["","## Source traversal limitations","- Traversal truncated: "+str(evidence["truncated"]).lower(),"- Unresolved targets: "+str(len(evidence["unresolved"])),"- Discovered procedures in loaded objects: "+str(evidence["discovered_procedures"]),"- Visited procedures: "+str(evidence["visited_procedures"]),"- Pending nodes at cap: "+str(evidence["pending_count"]),"- Source statements line-verified: "+str(evidence["source_lines_checked"]),"- Invalid source evidence: "+str(evidence["invalid_evidence_count"]),"- Variable-typed and event-based dispatch may not resolve statically.",""]
     return out

@@ -1,0 +1,797 @@
+# Warehouse
+
+Status: PARTIAL STATIC RECONSTRUCTION; source-line verification required.
+
+## Provenance
+Source commit: 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d
+Source ZIP SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
+Global fingerprint: 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607
+Candidate fingerprint: dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f
+
+## Candidate evidence
+
+### Codeunit 7307
+Candidate: candidates/Codeunit_7307.md
+Source object: codeunit/Codeunit7307.txt
+Candidate SHA256: 7bb0a026b20cdcdd1c9524e8ffd2129cc110bbced11442cc4190d7b7f1ab064a
+Trace excerpts (not yet source-line verified):
+- > transaction commit, or actual business outcome.
+- - Maximum call depth: `5`
+- - CALL edges: `297`
+- - Procedures with condition analysis: `231`
+- | Call edges | 297 |
+- | Unresolved call targets | 0 |
+- | Source effect commit | 4 |
+- | Source effect error | 37 |
+- ## 3. Procedure call paths
+- - Call path: Codeunit 7307.CalcBreakBulkQtyToPlace
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+
+### Codeunit 5763
+Candidate: candidates/Codeunit_5763.md
+Source object: codeunit/Codeunit5763.txt
+Candidate SHA256: 891be590ec19af7acfd3579e7df9c91573a9664c50d1a0c22f0759dc7e42d0b6
+Trace excerpts (not yet source-line verified):
+- > transaction commit, or actual business outcome.
+- - Maximum call depth: `5`
+- - CALL edges: `197`
+- - Procedures with condition analysis: `169`
+- | Call edges | 197 |
+- | Unresolved call targets | 0 |
+- | Source effect commit | 3 |
+- | Source effect error | 37 |
+- ## 3. Procedure call paths
+- - Call path: Codeunit 5763.CheckDeptMAS
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+
+### Codeunit 5760
+Candidate: candidates/Codeunit_5760.md
+Source object: codeunit/Codeunit5760.txt
+Candidate SHA256: d23ee76939d8986dbb6cd01a9108b1faf4123078adfd8407a17481c65f277352
+Trace excerpts (not yet source-line verified):
+- > transaction commit, or actual business outcome.
+- - Maximum call depth: `5`
+- - CALL edges: `123`
+- - Procedures with condition analysis: `103`
+- | Call edges | 123 |
+- | Unresolved call targets | 0 |
+- | Source effect commit | 2 |
+- | Source effect error | 17 |
+- ## 3. Procedure call paths
+- - Call path: Codeunit 5760.Code
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+
+### Codeunit 50051
+Candidate: candidates/Codeunit_50051.md
+Source object: codeunit/Codeunit50051.txt
+Candidate SHA256: 0f1c619bf08fd5bdf6feaf0481641ada2831d242fd7686574c1a110396660ee1
+Trace excerpts (not yet source-line verified):
+- > transaction commit, or actual business outcome.
+- - Maximum call depth: `5`
+- - CALL edges: `12`
+- - Procedures with condition analysis: `25`
+- | Call edges | 12 |
+- | Unresolved call targets | 0 |
+- | Source effect error | 17 |
+- ## 3. Procedure call paths
+- - Call path: Codeunit 50051.AddWmsLog
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+- - Evidence: `Codeunit50051.txt:648` — `AllPurpTbl.INSERT;`
+
+## Gaps
+Missing candidates: none
+Branch semantics, ledger effects, document state changes, COMMIT and error paths require original C/AL source-line review.
+Static traces do not prove runtime execution.
+
+## Source-level reconstruction
+Every statement below is anchored to the original C/AL export. Reachability is static, not runtime execution.
+
+### Codeunit 7307 / object scope
+Source: codeunit/Codeunit7307.txt
+- codeunit/Codeunit7307.txt:81 [data_or_transaction] `WhseActivLine.SETRANGE("Activity Type",WhseActivLine."Activity Type");`
+- codeunit/Codeunit7307.txt:82 [data_or_transaction] `WhseActivLine.SETRANGE("No.",WhseActivLine."No.");`
+- codeunit/Codeunit7307.txt:83 [data_or_transaction] `WhseActivLine.SETFILTER("Qty. to Handle (Base)",'<>0');`
+- codeunit/Codeunit7307.txt:84 [data_or_transaction, branch] `IF NOT WhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:85 [data_or_transaction] `ERROR(Text003);`
+- codeunit/Codeunit7307.txt:102 [data_or_transaction, branch] `IF WhseActivLine.FIND('-') THEN BEGIN`
+- codeunit/Codeunit7307.txt:104 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:108 [branch] `IF Location."Bin Mandatory" THEN`
+- codeunit/Codeunit7307.txt:111 [branch] `UNTIL WhseActivLine.NEXT = 0;`
+- codeunit/Codeunit7307.txt:116 [data_or_transaction, branch] `IF WhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:117 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:118 [branch] `IF Type <> Type::Movement THEN`
+- codeunit/Codeunit7307.txt:120 [branch] `IF WhseActivLine."Qty. Outstanding" = WhseActivLine."Qty. to Handle" THEN`
+- codeunit/Codeunit7307.txt:122 [branch] `ELSE BEGIN`
+- codeunit/Codeunit7307.txt:125 [data_or_transaction] `WhseActivLine.VALIDATE("Qty. Outstanding",QtyDiff);`
+- codeunit/Codeunit7307.txt:126 [branch] `IF WhseActivLine."Qty. Outstanding (Base)" > QtyBaseDiff THEN // round off error- qty same, not base qty`
+- codeunit/Codeunit7307.txt:128 [data_or_transaction] `WhseActivLine.VALIDATE("Qty. to Handle",QtyDiff);`
+- codeunit/Codeunit7307.txt:129 [branch] `IF WhseActivLine."Qty. to Handle (Base)" > QtyBaseDiff THEN // round off error- qty same, not base qty`
+- codeunit/Codeunit7307.txt:131 [branch] `IF HideDialog THEN`
+- codeunit/Codeunit7307.txt:132 [data_or_transaction] `WhseActivLine.VALIDATE("Qty. to Handle",0);`
+- codeunit/Codeunit7307.txt:133 [data_or_transaction] `WhseActivLine.VALIDATE(`
+- codeunit/Codeunit7307.txt:149 [branch] `IF OldWhseActivLine."Action Type" = OldWhseActivLine."Action Type"::Take THEN`
+- codeunit/Codeunit7307.txt:151 [branch] `UNTIL LastLine;`
+- codeunit/Codeunit7307.txt:155 [branch] `IF Location."Bin Mandatory" THEN BEGIN`
+- codeunit/Codeunit7307.txt:161 [data_or_transaction] `WhseActivLine.SETRANGE("Activity Type",Type);`
+- codeunit/Codeunit7307.txt:162 [data_or_transaction] `WhseActivLine.SETRANGE("No.","No.");`
+- codeunit/Codeunit7307.txt:163 [data_or_transaction, branch] `IF WhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:164 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:174 [branch] `UNTIL WhseActivLine.NEXT = 0;`
+- codeunit/Codeunit7307.txt:175 [branch] `IF LineCount = 1 THEN`
+- codeunit/Codeunit7307.txt:179 [data_or_transaction] `WhseActivLine.SETRANGE("Activity Type",Type);`
+- codeunit/Codeunit7307.txt:180 [data_or_transaction] `WhseActivLine.SETRANGE("No.","No.");`
+- codeunit/Codeunit7307.txt:181 [data_or_transaction] `WhseActivLine.SETFILTER("Qty. Outstanding",'<>%1',0);`
+- codeunit/Codeunit7307.txt:182 [data_or_transaction, branch] `IF NOT WhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:183 [data_or_transaction] `DELETE(TRUE)`
+- codeunit/Codeunit7307.txt:184 [branch] `ELSE BEGIN`
+- codeunit/Codeunit7307.txt:188 [branch] `IF NOT HideDialog THEN`
+- codeunit/Codeunit7307.txt:191 [branch] `IF NOT HideDialog THEN`
+- codeunit/Codeunit7307.txt:211 [branch] `IF "Action Type" = "Action Type"::Take THEN BEGIN`
+- codeunit/Codeunit7307.txt:214 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7307.txt:221 [branch] `IF Location."Directed Put-away and Pick" THEN BEGIN`
+- codeunit/Codeunit7307.txt:222 [state_assignment] `WhseJnlLine.Quantity := "Qty. to Handle";`
+- codeunit/Codeunit7307.txt:230 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7307.txt:231 [state_assignment] `WhseJnlLine.Quantity := "Qty. to Handle (Base)";`
+- codeunit/Codeunit7307.txt:246 [branch] `CASE "Activity Type" OF`
+- codeunit/Codeunit7307.txt:274 [branch] `IF "Serial No." <> '' THEN`
+- codeunit/Codeunit7307.txt:275 [data_or_transaction] `TESTFIELD("Qty. per Unit of Measure",1);`
+- codeunit/Codeunit7307.txt:298 [branch] `IF isFromHH THEN`
+- codeunit/Codeunit7307.txt:301 [branch] `IF WhseActivHeader.Type = WhseActivHeader.Type::"Invt. Movement" THEN BEGIN`
+- codeunit/Codeunit7307.txt:303 [data_or_transaction] `RegisteredInvtMovementHdr.TRANSFERFIELDS(WhseActivHeader);`
+- codeunit/Codeunit7307.txt:311 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7307.txt:313 [data_or_transaction] `RegisteredWhseActivHeader.TRANSFERFIELDS(WhseActivHeader);`
+- codeunit/Codeunit7307.txt:338 [branch] `IF RegisteredWhseActivHeader.Finished THEN BEGIN`
+- codeunit/Codeunit7307.txt:352 [data_or_transaction] `WhseCommentLine.SETRANGE("Table Name",TableNameFrom);`
+- codeunit/Codeunit7307.txt:353 [data_or_transaction] `WhseCommentLine.SETRANGE(Type,WhseActivHeader.Type);`
+- codeunit/Codeunit7307.txt:354 [data_or_transaction] `WhseCommentLine.SETRANGE("No.",WhseActivHeader."No.");`
+- codeunit/Codeunit7307.txt:357 [data_or_transaction, branch] `IF WhseCommentLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:358 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:365 [branch] `UNTIL WhseCommentLine.NEXT = 0;`
+- codeunit/Codeunit7307.txt:370 [branch] `IF WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Movement" THEN BEGIN`
+- codeunit/Codeunit7307.txt:372 [data_or_transaction] `RegisteredInvtMovementLine.TRANSFERFIELDS(WhseActivLine);`
+- codeunit/Codeunit7307.txt:374 [data_or_transaction] `RegisteredInvtMovementLine.VALIDATE(Quantity,WhseActivLine."Qty. to Handle");`
+- codeunit/Codeunit7307.txt:376 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7307.txt:378 [data_or_transaction] `RegisteredWhseActivLine.TRANSFERFIELDS(WhseActivLine);`
+- codeunit/Codeunit7307.txt:381 [state_assignment] `RegisteredWhseActivLine.Quantity := WhseActivLine."Qty. to Handle";`
+- codeunit/Codeunit7307.txt:392 [branch] `IF "Original Breakbulk" THEN`
+- codeunit/Codeunit7307.txt:394 [branch] `IF ("Whse. Document Type" = "Whse. Document Type"::Shipment) AND "Assemble to Order" THEN`
+- codeunit/Codeunit7307.txt:396 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:398 [branch] `CASE WhseDocType2 OF`
+- codeunit/Codeunit7307.txt:400 [branch] `IF ("Action Type" <> "Action Type"::Take) AND ("Breakbulk No." = 0) THEN BEGIN`
+- codeunit/Codeunit7307.txt:407 [branch] `IF ("Action Type" <> "Action Type"::Take) AND ("Breakbulk No." = 0) THEN BEGIN`
+- codeunit/Codeunit7307.txt:414 [branch] `IF ("Action Type" <> "Action Type"::Take) AND ("Breakbulk No." = 0) THEN BEGIN`
+- codeunit/Codeunit7307.txt:421 [branch] `IF ("Action Type" <> "Action Type"::Take) AND ("Breakbulk No." = 0) THEN BEGIN`
+- codeunit/Codeunit7307.txt:428 [branch] `IF "Action Type" <> "Action Type"::Place THEN BEGIN`
+- codeunit/Codeunit7307.txt:435 [branch] `IF "Action Type" <> "Action Type"::Take THEN BEGIN`
+- codeunit/Codeunit7307.txt:444 [branch] `IF WhseActivLine."Activity Type" = WhseActivLine."Activity Type"::"Invt. Movement" THEN`
+- codeunit/Codeunit7307.txt:454 [branch] `CASE "Whse. Document Type" OF`
+- codeunit/Codeunit7307.txt:456 [branch] `IF "Action Type" <> "Action Type"::Take THEN BEGIN`
+- codeunit/Codeunit7307.txt:458 [data_or_transaction] `WhseShptHeader.VALIDATE(`
+- codeunit/Codeunit7307.txt:463 [branch] `IF "Action Type" <> "Action Type"::Place THEN BEGIN`
+- codeunit/Codeunit7307.txt:466 [data_or_transaction] `PostedWhseRcptLine.SETRANGE("No.",PostedWhseRcptHeader."No.");`
+- codeunit/Codeunit7307.txt:467 [branch] `IF PostedWhseRcptLine.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit7307.txt:474 [data_or_transaction] `WhsePutAwayRqst.SETRANGE("Document Type",WhsePutAwayRqst."Document Type"::Receipt);`
+- codeunit/Codeunit7307.txt:475 [data_or_transaction] `WhsePutAwayRqst.SETRANGE("Document No.",PostedWhseRcptHeader."No.");`
+- codeunit/Codeunit7307.txt:482 [branch] `IF "Action Type" <> "Action Type"::Take THEN BEGIN`
+- codeunit/Codeunit7307.txt:485 [data_or_transaction] `WhseInternalPickLine.SETRANGE("No.","Whse. Document No.");`
+- codeunit/Codeunit7307.txt:486 [branch] `IF WhseInternalPickLine.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit7307.txt:496 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7307.txt:502 [branch] `IF "Action Type" <> "Action Type"::Take THEN BEGIN`
+- codeunit/Codeunit7307.txt:505 [data_or_transaction] `WhseInternalPutAwayLine.SETRANGE("No.","Whse. Document No.");`
+- codeunit/Codeunit7307.txt:506 [branch] `IF WhseInternalPutAwayLine.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit7307.txt:516 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7307.txt:522 [branch] `IF "Action Type" <> "Action Type"::Take THEN BEGIN`
+- codeunit/Codeunit7307.txt:524 [data_or_transaction] `ProdOrder.CALCFIELDS("Completely Picked");`
+- codeunit/Codeunit7307.txt:525 [branch] `IF ProdOrder."Completely Picked" THEN BEGIN`
+- codeunit/Codeunit7307.txt:526 [data_or_transaction] `WhsePickRqst.SETRANGE("Document Type",WhsePickRqst."Document Type"::Production);`
+- codeunit/Codeunit7307.txt:527 [data_or_transaction] `WhsePickRqst.SETRANGE("Document No.",ProdOrder."No.");`
+- codeunit/Codeunit7307.txt:528 [data_or_transaction] `WhsePickRqst.MODIFYALL("Completely Picked",TRUE);`
+- codeunit/Codeunit7307.txt:534 [branch] `IF "Action Type" <> "Action Type"::Take THEN BEGIN`
+- codeunit/Codeunit7307.txt:536 [branch] `IF AssemblyHeader.CompletelyPicked THEN BEGIN`
+- codeunit/Codeunit7307.txt:537 [data_or_transaction] `WhsePickRqst.SETRANGE("Document Type",WhsePickRqst."Document Type"::Assembly);`
+- codeunit/Codeunit7307.txt:538 [data_or_transaction] `WhsePickRqst.SETRANGE("Document No.",AssemblyHeader."No.");`
+- codeunit/Codeunit7307.txt:539 [data_or_transaction] `WhsePickRqst.MODIFYALL("Completely Picked",TRUE);`
+- codeunit/Codeunit7307.txt:552 [branch] `IF QtyPerUOM = WhseShptLine."Qty. per Unit of Measure" THEN`
+- codeunit/Codeunit7307.txt:554 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:562 [branch] `IF WhseShptLine."Completely Picked" AND (WhseShptLine."Qty. Picked" <> WhseShptLine.Quantity) THEN`
+- codeunit/Codeunit7307.txt:565 [data_or_transaction] `WhseShptLine.VALIDATE("Qty. to Ship",WhseShptLine."Qty. Picked" - WhseShptLine."Qty. Shipped");`
+- codeunit/Codeunit7307.txt:567 [state_assignment] `WhseShptLine.Status := WhseShptLine.CalcStatusShptLine;`
+- codeunit/Codeunit7307.txt:579 [branch] `IF QtyPerUOM = PostedWhseRcptLine."Qty. per Unit of Measure" THEN`
+- codeunit/Codeunit7307.txt:582 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:587 [state_assignment] `PostedWhseRcptLine.Status := PostedWhseRcptLine.GetLineStatus;`
+- codeunit/Codeunit7307.txt:598 [branch] `ELSE BEGIN`
+- codeunit/Codeunit7307.txt:601 [branch] `IF QtyPerUOM = WhseInternalPickLine."Qty. per Unit of Measure" THEN`
+- codeunit/Codeunit7307.txt:604 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:608 [data_or_transaction] `WhseInternalPickLine.VALIDATE(`
+- codeunit/Codeunit7307.txt:610 [state_assignment] `WhseInternalPickLine.Status := WhseInternalPickLine.CalcStatusPickLine;`
+- codeunit/Codeunit7307.txt:622 [branch] `ELSE BEGIN`
+- codeunit/Codeunit7307.txt:625 [branch] `IF QtyPerUOM = WhseInternalPutAwayLine."Qty. per Unit of Measure" THEN`
+- codeunit/Codeunit7307.txt:628 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:633 [data_or_transaction] `WhseInternalPutAwayLine.VALIDATE(`
+- codeunit/Codeunit7307.txt:635 [state_assignment] `WhseInternalPutAwayLine.Status := WhseInternalPutAwayLine.CalcStatusPutAwayLine;`
+- codeunit/Codeunit7307.txt:645 [branch] `IF QtyPerUOM = ProdCompLine."Qty. per Unit of Measure" THEN`
+- codeunit/Codeunit7307.txt:647 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:660 [branch] `IF QtyPerUOM = AssemblyLine."Qty. per Unit of Measure" THEN`
+- codeunit/Codeunit7307.txt:662 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:670 [branch] `IF LocationCode = '' THEN`
+- codeunit/Codeunit7307.txt:672 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:673 [branch] `IF Location.Code <> LocationCode THEN`
+- codeunit/Codeunit7307.txt:682 [branch] `IF NOT ItemUnitOfMeasure.GET(ItemNo,UOMCode) THEN`
+- codeunit/Codeunit7307.txt:693 [branch] `IF Location."Directed Put-away and Pick" THEN`
+- codeunit/Codeunit7307.txt:695 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:711 [branch] `IF "Action Type" = "Action Type"::Take THEN`
+- codeunit/Codeunit7307.txt:729 [data_or_transaction] `SETFILTER("Qty. to Handle (Base)",'>0');`
+- codeunit/Codeunit7307.txt:730 [data_or_transaction, branch] `IF FIND('-') THEN`
+- codeunit/Codeunit7307.txt:731 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:732 [data_or_transaction] `SETRANGE("Qty. to Handle (Base)");`
+- codeunit/Codeunit7307.txt:733 [data_or_transaction] `SETRANGE("Bin Code","Bin Code");`
+- codeunit/Codeunit7307.txt:738 [data_or_transaction] `SETFILTER("Qty. to Handle (Base)",'>0');`
+- codeunit/Codeunit7307.txt:739 [data_or_transaction] `FIND('+');`
+- codeunit/Codeunit7307.txt:740 [data_or_transaction] `SETRANGE("Bin Code");`
+- codeunit/Codeunit7307.txt:741 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit7307.txt:757 [data_or_transaction] `SETFILTER("Qty. to Handle (Base)",'<>0');`
+- codeunit/Codeunit7307.txt:758 [data_or_transaction, branch] `IF FIND('-') THEN`
+- codeunit/Codeunit7307.txt:759 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:760 [branch] `IF "Qty. to Handle (Base)" < 0 THEN BEGIN`
+- codeunit/Codeunit7307.txt:765 [branch] `IF WhseLNRequired THEN`
+- codeunit/Codeunit7307.txt:766 [data_or_transaction] `BinContent.SETRANGE("Lot No. Filter","Lot No.");`
+- codeunit/Codeunit7307.txt:767 [branch] `IF WhseSNRequired THEN`
+- codeunit/Codeunit7307.txt:768 [data_or_transaction] `BinContent.SETRANGE("Serial No. Filter","Serial No.");`
+- codeunit/Codeunit7307.txt:773 [branch] `IF BreakBulkQtyBaseToPlace > 0 THEN`
+- codeunit/Codeunit7307.txt:775 [branch] `ELSE`
+- codeunit/Codeunit7307.txt:777 [branch] `IF AbsQtyToHandleBase <> ABS("Qty. to Handle (Base)") THEN BEGIN`
+- codeunit/Codeunit7307.txt:781 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit7307.txt:785 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit7307.txt:797 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Item No.","Item No.");`
+- codeunit/Codeunit7307.txt:798 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Bin Code","Bin Code");`
+- codeunit/Codeunit7307.txt:799 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Location Code","Location Code");`
+- codeunit/Codeunit7307.txt:800 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Action Type",BreakBulkWhseActivLine."Action Type"::Place);`
+- codeunit/Codeunit7307.txt:801 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Variant Code","Variant Code");`
+- codeunit/Codeunit7307.txt:802 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Unit of Measure Code","Unit of Measure Code");`
+- codeunit/Codeunit7307.txt:803 [data_or_transaction] `BreakBulkWhseActivLine.SETFILTER("Breakbulk No.",'<>0');`
+- codeunit/Codeunit7307.txt:804 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Activity Type",WhseActivHeader.Type);`
+- codeunit/Codeunit7307.txt:805 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Lot No.","Lot No.");`
+- codeunit/Codeunit7307.txt:806 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("Serial No.","Serial No.");`
+- codeunit/Codeunit7307.txt:807 [data_or_transaction] `BreakBulkWhseActivLine.SETRANGE("No.",WhseActivHeader."No.");`
+- codeunit/Codeunit7307.txt:808 [data_or_transaction, branch] `IF BreakBulkWhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:809 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:811 [branch] `UNTIL BreakBulkWhseActivLine.NEXT = 0;`
+- codeunit/Codeunit7307.txt:824 [branch] `IF NOT FromBinContent.Fixed THEN BEGIN`
+- codeunit/Codeunit7307.txt:825 [data_or_transaction] `FromBinContent.CALCFIELDS(`
+- codeunit/Codeunit7307.txt:850 [data_or_transaction, branch] `IF WhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:851 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:853 [branch] `IF NOT (TempWhseActivLine."Action Type" = TempWhseActivLine."Action Type"::Place) THEN`
+- codeunit/Codeunit7307.txt:855 [branch] `UNTIL WhseActivLine.NEXT = 0;`
+- codeunit/Codeunit7307.txt:858 [data_or_transaction, branch] `IF TempWhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:859 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:860 [data_or_transaction] `TempWhseActivLine.SETRANGE("Item No.",TempWhseActivLine."Item No.");`
+- codeunit/Codeunit7307.txt:862 [branch] `IF WhseSNRequired OR WhseLNRequired THEN`
+- codeunit/Codeunit7307.txt:863 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:864 [branch] `IF WhseSNRequired THEN BEGIN`
+- codeunit/Codeunit7307.txt:865 [data_or_transaction] `TempWhseActivLine.TESTFIELD("Serial No.");`
+- codeunit/Codeunit7307.txt:866 [data_or_transaction] `TempWhseActivLine.TESTFIELD("Qty. (Base)",1);`
+- codeunit/Codeunit7307.txt:868 [branch] `IF WhseLNRequired THEN`
+- codeunit/Codeunit7307.txt:869 [data_or_transaction] `TempWhseActivLine.TESTFIELD("Lot No.");`
+- codeunit/Codeunit7307.txt:870 [branch] `UNTIL TempWhseActivLine.NEXT = 0`
+- codeunit/Codeunit7307.txt:871 [branch] `ELSE BEGIN`
+- codeunit/Codeunit7307.txt:872 [data_or_transaction] `TempWhseActivLine.FIND('+');`
+- codeunit/Codeunit7307.txt:875 [data_or_transaction] `TempWhseActivLine.SETRANGE("Item No.");`
+- codeunit/Codeunit7307.txt:876 [branch] `UNTIL TempWhseActivLine.NEXT = 0;`
+- codeunit/Codeunit7307.txt:881 [data_or_transaction] `TempWhseActivLine.SETRANGE("Breakbulk No.",0);`
+- codeunit/Codeunit7307.txt:882 [data_or_transaction, branch] `IF TempWhseActivLine.FIND('-') THEN`
+- codeunit/Codeunit7307.txt:883 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:886 [data_or_transaction] `TempWhseActivLine.SETRANGE("Source Type",TempWhseActivLine."Source Type");`
+- codeunit/Codeunit7307.txt:887 [data_or_transaction] `TempWhseActivLine.SETRANGE("Source Subtype",TempWhseActivLine."Source Subtype");`
+- codeunit/Codeunit7307.txt:888 [data_or_transaction] `TempWhseActivLine.SETRANGE("Source No.",TempWhseActivLine."Source No.");`
+- codeunit/Codeunit7307.txt:889 [data_or_transaction] `TempWhseActivLine.SETRANGE("Source Line No.",TempWhseActivLine."Source Line No.");`
+- codeunit/Codeunit7307.txt:890 [data_or_transaction] `TempWhseActivLine.SETRANGE("Source Subline No.",TempWhseActivLine."Source Subline No.");`
+- codeunit/Codeunit7307.txt:891 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:893 [data_or_transaction] `TempWhseActivLine.SETRANGE("Item No.",TempWhseActivLine."Item No.");`
+- codeunit/Codeunit7307.txt:895 [data_or_transaction] `TempWhseActivLine.SETRANGE("Serial No.",TempWhseActivLine."Serial No.");`
+- codeunit/Codeunit7307.txt:896 [data_or_transaction] `TempWhseActivLine.SETRANGE("Lot No.",TempWhseActivLine."Lot No.");`
+- codeunit/Codeunit7307.txt:898 [branch] `REPEAT`
+- codeunit/Codeunit7307.txt:900 [branch] `UNTIL TempWhseActivLine.NEXT = 0;`
+
+### Codeunit 5763 / object scope
+Source: codeunit/Codeunit5763.txt
+- codeunit/Codeunit5763.txt:73 [data_or_transaction] `SETRANGE("No.","No.");`
+- codeunit/Codeunit5763.txt:74 [data_or_transaction] `SETFILTER("Qty. to Ship",'>0');`
+- codeunit/Codeunit5763.txt:75 [data_or_transaction, branch] `IF FIND('-') THEN`
+- codeunit/Codeunit5763.txt:76 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:77 [data_or_transaction] `TESTFIELD("Unit of Measure Code");`
+- codeunit/Codeunit5763.txt:78 [branch] `IF "Shipping Advice" = "Shipping Advice"::Complete THEN`
+- codeunit/Codeunit5763.txt:79 [data_or_transaction] `TESTFIELD("Qty. (Base)","Qty. to Ship (Base)" + "Qty. Shipped (Base)");`
+- codeunit/Codeunit5763.txt:85 [branch] `IF Location."Require Pick" AND ("Shipping Advice" = "Shipping Advice"::Complete) THEN`
+- codeunit/Codeunit5763.txt:87 [branch] `IF Location."Bin Mandatory" THEN`
+- codeunit/Codeunit5763.txt:88 [data_or_transaction] `TESTFIELD("Bin Code");`
+- codeunit/Codeunit5763.txt:90 [branch] `IF Location.Ownership THEN`
+- codeunit/Codeunit5763.txt:91 [data_or_transaction] `TESTFIELD(Ownership);`
+- codeunit/Codeunit5763.txt:93 [branch] `IF NOT "Assemble to Order" THEN`
+- codeunit/Codeunit5763.txt:94 [branch] `IF NOT FullATOPosted THEN`
+- codeunit/Codeunit5763.txt:95 [data_or_transaction] `ERROR(FullATONotPostedErr,"No.","Line No.");`
+- codeunit/Codeunit5763.txt:96 [branch] `UNTIL NEXT = 0`
+- codeunit/Codeunit5763.txt:97 [branch] `ELSE`
+- codeunit/Codeunit5763.txt:98 [data_or_transaction] `ERROR(Text001);`
+- codeunit/Codeunit5763.txt:105 [data_or_transaction] `WhseShptHeader.TESTFIELD("Posting Date");`
+- codeunit/Codeunit5763.txt:106 [branch] `IF WhseShptHeader."Shipping No." = '' THEN BEGIN`
+- codeunit/Codeunit5763.txt:107 [data_or_transaction] `WhseShptHeader.TESTFIELD("Shipping No. Series");`
+- codeunit/Codeunit5763.txt:117 [data_or_transaction] `FINDSET(TRUE,TRUE);`
+- codeunit/Codeunit5763.txt:118 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:119 [data_or_transaction] `SETRANGE("Source Type","Source Type");`
+- codeunit/Codeunit5763.txt:120 [data_or_transaction] `SETRANGE("Source Subtype","Source Subtype");`
+- codeunit/Codeunit5763.txt:121 [data_or_transaction] `SETRANGE("Source No.","Source No.");`
+- codeunit/Codeunit5763.txt:134 [branch] `IF FINDLAST THEN;`
+- codeunit/Codeunit5763.txt:135 [data_or_transaction] `SETRANGE("Source Type");`
+- codeunit/Codeunit5763.txt:136 [data_or_transaction] `SETRANGE("Source Subtype");`
+- codeunit/Codeunit5763.txt:137 [data_or_transaction] `SETRANGE("Source No.");`
+- codeunit/Codeunit5763.txt:138 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit5763.txt:150 [branch] `CASE "Source Type" OF`
+- codeunit/Codeunit5763.txt:167 [branch] `IF GenJnlCheckLine.DateNotAllowed("Posting Date") THEN`
+- codeunit/Codeunit5763.txt:180 [branch] `CASE "Source Type" OF`
+- codeunit/Codeunit5763.txt:188 [data_or_transaction] `SalesHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");`
+- codeunit/Codeunit5763.txt:224 [branch] `IF ModifyHeader THEN`
+- codeunit/Codeunit5763.txt:234 [data_or_transaction] `PurchHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");`
+- codeunit/Codeunit5763.txt:244 [branch] `IF WhseShptHeader."External Document No." <> '' THEN BEGIN`
+- codeunit/Codeunit5763.txt:254 [branch] `IF ModifyHeader THEN`
+- codeunit/Codeunit5763.txt:263 [data_or_transaction] `TransHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");`
+- codeunit/Codeunit5763.txt:272 [branch] `IF WhseShptHeader."External Document No." <> '' THEN BEGIN`
+- codeunit/Codeunit5763.txt:296 [branch] `IF ModifyHeader THEN`
+- codeunit/Codeunit5763.txt:301 [branch] `IF (ServiceHeader."Posting Date" = 0D) OR (ServiceHeader."Posting Date" <> WhseShptHeader."Posting Date") THEN BEGIN`
+- codeunit/Codeunit5763.txt:304 [data_or_transaction] `ServiceHeader.VALIDATE("Posting Date",WhseShptHeader."Posting Date");`
+- codeunit/Codeunit5763.txt:322 [branch] `CASE WhseShptLine2."Source Type" OF`
+- codeunit/Codeunit5763.txt:332 [data_or_transaction] `WhseShptLine2.SETRANGE("Source Line No.");`
+- codeunit/Codeunit5763.txt:348 [branch] `CASE "Source Type" OF`
+- codeunit/Codeunit5763.txt:353 [branch] `IF CustomProcess THEN`
+- codeunit/Codeunit5763.txt:354 [branch] `IF NOT (CustomPostingDate = 0D) THEN`
+- codeunit/Codeunit5763.txt:358 [branch] `IF SalesHeader.CODJT OR SalesHeader.TTF THEN`
+- codeunit/Codeunit5763.txt:360 [branch] `ELSE BEGIN`
+- codeunit/Codeunit5763.txt:361 [data_or_transaction] `SalesHeader.VALIDATE("Document Date",SalesHeader.SetDocDate(SalesHeader."Document Date",CustomPostingDate));`
+- codeunit/Codeunit5763.txt:366 [branch] `IF "Source Document" = "Source Document"::"Sales Order" THEN`
+- codeunit/Codeunit5763.txt:368 [branch] `ELSE`
+- codeunit/Codeunit5763.txt:382 [branch] `CASE WhseSetup."Shipment Posting Policy" OF`
+- codeunit/Codeunit5763.txt:385 [branch] `IF SalesPost.RUN(SalesHeader) THEN`
+- codeunit/Codeunit5763.txt:395 [branch] `IF Print THEN`
+- codeunit/Codeunit5763.txt:396 [branch] `IF "Source Document" = "Source Document"::"Sales Order" THEN BEGIN`
+- codeunit/Codeunit5763.txt:400 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit5763.txt:410 [branch] `IF "Source Document" = "Source Document"::"Purchase Order" THEN`
+- codeunit/Codeunit5763.txt:412 [branch] `ELSE`
+- codeunit/Codeunit5763.txt:417 [branch] `CASE WhseSetup."Shipment Posting Policy" OF`
+- codeunit/Codeunit5763.txt:420 [branch] `IF PurchPost.RUN(PurchHeader) THEN`
+- codeunit/Codeunit5763.txt:430 [branch] `IF Print THEN`
+- codeunit/Codeunit5763.txt:431 [branch] `IF "Source Document" = "Source Document"::"Purchase Return Order" THEN BEGIN`
+- codeunit/Codeunit5763.txt:435 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit5763.txt:446 [branch] `CASE WhseSetup."Shipment Posting Policy" OF`
+- codeunit/Codeunit5763.txt:449 [branch] `IF TransferPostShipment.RUN(TransHeader) THEN`
+- codeunit/Codeunit5763.txt:459 [branch] `IF Print THEN BEGIN`
+- codeunit/Codeunit5763.txt:469 [branch] `CASE WhseSetup."Shipment Posting Policy" OF`
+- codeunit/Codeunit5763.txt:472 [branch] `IF ServicePost.RUN(ServiceHeader) THEN`
+- codeunit/Codeunit5763.txt:481 [branch] `IF Print THEN`
+- codeunit/Codeunit5763.txt:482 [branch] `IF "Source Document" = "Source Document"::"Service Order" THEN BEGIN`
+- codeunit/Codeunit5763.txt:486 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit5763.txt:501 [data_or_transaction] `ReportSelection.SETRANGE(Usage,ReportUsage);`
+- codeunit/Codeunit5763.txt:502 [data_or_transaction] `ReportSelection.FIND('-');`
+- codeunit/Codeunit5763.txt:503 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:504 [data_or_transaction] `ReportSelection.TESTFIELD("Report ID");`
+- codeunit/Codeunit5763.txt:505 [branch] `CASE ReportUsage OF`
+- codeunit/Codeunit5763.txt:521 [branch] `UNTIL ReportSelection.NEXT = 0;`
+- codeunit/Codeunit5763.txt:534 [data_or_transaction, branch] `IF FIND('-') THEN BEGIN`
+- codeunit/Codeunit5763.txt:535 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:537 [branch] `IF "Qty. Outstanding" = "Qty. to Ship" THEN`
+- codeunit/Codeunit5763.txt:539 [branch] `ELSE BEGIN`
+- codeunit/Codeunit5763.txt:541 [data_or_transaction] `WhseShptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Ship");`
+- codeunit/Codeunit5763.txt:544 [state_assignment] `WhseShptLine2.Status := WhseShptLine2.CalcStatusShptLine;`
+- codeunit/Codeunit5763.txt:547 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit5763.txt:551 [data_or_transaction] `WhseShptLine2.SETRANGE("No.",WhseShptHeaderParam."No.");`
+- codeunit/Codeunit5763.txt:552 [branch] `IF NOT WhseShptLine2.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit5763.txt:555 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5763.txt:557 [branch] `IF WhseShptHeaderParam."Create Posted Header" THEN BEGIN`
+- codeunit/Codeunit5763.txt:571 [branch] `IF CounterSourceDocOK > 0 THEN`
+- codeunit/Codeunit5763.txt:573 [branch] `IF CounterSourceDocOK < CounterSourceDocTotal THEN`
+- codeunit/Codeunit5763.txt:592 [branch] `IF NOT WhseShptHeader."Create Posted Header" THEN BEGIN`
+- codeunit/Codeunit5763.txt:657 [data_or_transaction] `WhseComment.SETRANGE("Table Name",WhseComment."Table Name"::"Whse. Shipment");`
+- codeunit/Codeunit5763.txt:658 [data_or_transaction] `WhseComment.SETRANGE(Type,WhseComment.Type::" ");`
+- codeunit/Codeunit5763.txt:659 [data_or_transaction] `WhseComment.SETRANGE("No.",WhseShptHeader."No.");`
+- codeunit/Codeunit5763.txt:660 [data_or_transaction, branch] `IF WhseComment.FIND('-') THEN`
+- codeunit/Codeunit5763.txt:661 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:667 [branch] `UNTIL WhseComment.NEXT = 0;`
+- codeunit/Codeunit5763.txt:675 [data_or_transaction] `TRANSFERFIELDS(WhseShptLine);`
+- codeunit/Codeunit5763.txt:677 [state_assignment] `Quantity := WhseShptLine."Qty. to Ship";`
+- codeunit/Codeunit5763.txt:679 [branch] `IF WhseShptHeader."Shipment Date" <> 0D THEN`
+- codeunit/Codeunit5763.txt:686 [branch] `CASE "Source Document" OF`
+- codeunit/Codeunit5763.txt:714 [branch] `IF NOT WhseShptLineBuf.FIND THEN BEGIN`
+- codeunit/Codeunit5763.txt:728 [branch] `IF Location."Bin Mandatory" THEN BEGIN`
+- codeunit/Codeunit5763.txt:733 [data_or_transaction, branch] `IF TempWhseJnlLine2.FIND('-') THEN`
+- codeunit/Codeunit5763.txt:734 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:736 [branch] `UNTIL TempWhseJnlLine2.NEXT = 0;`
+- codeunit/Codeunit5763.txt:775 [data_or_transaction] `WhseShptLineRec.SETFILTER(WhseShptLineRec."No.",PostedWhseShptLine."Whse. Shipment No.");`
+- codeunit/Codeunit5763.txt:776 [data_or_transaction] `WhseShptLineRec.SETRANGE(WhseShptLineRec."Line No.",PostedWhseShptLine."Whse Shipment Line No.");`
+- codeunit/Codeunit5763.txt:777 [data_or_transaction, branch] `IF WhseShptLineRec.FIND('-') THEN`
+- codeunit/Codeunit5763.txt:781 [branch] `CASE "Source Document" OF`
+- codeunit/Codeunit5763.txt:826 [branch] `IF NOT ItemUnitOfMeasure.GET(ItemNo,UOMCode) THEN`
+- codeunit/Codeunit5763.txt:832 [branch] `IF LocationCode = '' THEN`
+- codeunit/Codeunit5763.txt:834 [branch] `ELSE`
+- codeunit/Codeunit5763.txt:835 [branch] `IF LocationCode <> Location.Code THEN`
+- codeunit/Codeunit5763.txt:843 [branch] `IF NOT SalesHeader.ISEMPTY THEN BEGIN`
+- codeunit/Codeunit5763.txt:844 [branch] `IF DOPaymentMgt.IsValidPaymentMethod(SalesHeader."Payment Method Code") AND DOPaymentMgt.IsAuthorizationRequired THEN`
+- codeunit/Codeunit5763.txt:857 [branch] `IF WhseShptLine."Assemble to Order" THEN`
+- codeunit/Codeunit5763.txt:860 [branch] `IF NOT (WhseSNRequired OR WhseLNRequired) THEN`
+- codeunit/Codeunit5763.txt:864 [data_or_transaction] `ReservationEntry.SETRANGE("Source ID",WhseShptLine."Source No.");`
+- codeunit/Codeunit5763.txt:865 [data_or_transaction] `ReservationEntry.SETRANGE("Source Ref. No.",WhseShptLine."Source Line No.");`
+- codeunit/Codeunit5763.txt:866 [data_or_transaction] `ReservationEntry.SETRANGE("Source Type",WhseShptLine."Source Type");`
+- codeunit/Codeunit5763.txt:867 [data_or_transaction] `ReservationEntry.SETRANGE("Source Subtype",WhseShptLine."Source Subtype");`
+- codeunit/Codeunit5763.txt:868 [data_or_transaction, branch] `IF ReservationEntry.FIND('-') THEN`
+- codeunit/Codeunit5763.txt:869 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:875 [data_or_transaction] `WhseItemTrkgLine.SETRANGE("Serial No.",ReservationEntry."Serial No.");`
+- codeunit/Codeunit5763.txt:876 [data_or_transaction] `WhseItemTrkgLine.SETRANGE("Lot No.",ReservationEntry."Lot No.");`
+- codeunit/Codeunit5763.txt:877 [data_or_transaction] `WhseItemTrkgLine.SETRANGE("Source Type",DATABASE::"Warehouse Shipment Line");`
+- codeunit/Codeunit5763.txt:878 [data_or_transaction] `WhseItemTrkgLine.SETRANGE("Source ID",WhseShptLine."No.");`
+- codeunit/Codeunit5763.txt:879 [data_or_transaction] `WhseItemTrkgLine.SETRANGE("Source Ref. No.",WhseShptLine."Line No.");`
+- codeunit/Codeunit5763.txt:880 [data_or_transaction, branch] `IF WhseItemTrkgLine.FIND('-') THEN`
+- codeunit/Codeunit5763.txt:881 [branch] `REPEAT`
+- codeunit/Codeunit5763.txt:883 [branch] `UNTIL WhseItemTrkgLine.NEXT = 0;`
+- codeunit/Codeunit5763.txt:884 [branch] `IF QtyPickedBase < ABS(ReservationEntry."Qty. to Handle (Base)") THEN`
+- codeunit/Codeunit5763.txt:885 [data_or_transaction] `ERROR(Text006,`
+- codeunit/Codeunit5763.txt:888 [branch] `UNTIL ReservationEntry.NEXT = 0;`
+
+### Codeunit 5760 / object scope
+Source: codeunit/Codeunit5760.txt
+- codeunit/Codeunit5760.txt:62 [data_or_transaction] `SETRANGE("No.","No.");`
+- codeunit/Codeunit5760.txt:63 [data_or_transaction] `SETFILTER("Qty. to Receive",'>0');`
+- codeunit/Codeunit5760.txt:64 [data_or_transaction, branch] `IF FIND('-') THEN`
+- codeunit/Codeunit5760.txt:65 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:66 [data_or_transaction] `TESTFIELD("Unit of Measure Code");`
+- codeunit/Codeunit5760.txt:69 [branch] `IF WhseRqst."Document Status" <> WhseRqst."Document Status"::Released THEN`
+- codeunit/Codeunit5760.txt:70 [data_or_transaction] `ERROR(Text000,"Source Document","Source No.");`
+- codeunit/Codeunit5760.txt:73 [branch] `IF Rec_Loc.Ownership THEN`
+- codeunit/Codeunit5760.txt:74 [data_or_transaction] `TESTFIELD(Owner);`
+- codeunit/Codeunit5760.txt:76 [branch] `UNTIL NEXT = 0`
+- codeunit/Codeunit5760.txt:77 [branch] `ELSE`
+- codeunit/Codeunit5760.txt:78 [data_or_transaction] `ERROR(Text001);`
+- codeunit/Codeunit5760.txt:86 [data_or_transaction] `WhseRcptHeader.TESTFIELD("Posting Date");`
+- codeunit/Codeunit5760.txt:88 [branch] `IF WhseRcptHeader."Receiving No." = '' THEN BEGIN`
+- codeunit/Codeunit5760.txt:89 [data_or_transaction] `WhseRcptHeader.TESTFIELD("Receiving No. Series");`
+- codeunit/Codeunit5760.txt:99 [data_or_transaction] `FINDSET(TRUE,TRUE);`
+- codeunit/Codeunit5760.txt:100 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:101 [data_or_transaction] `SETRANGE("Source Type","Source Type");`
+- codeunit/Codeunit5760.txt:102 [data_or_transaction] `SETRANGE("Source Subtype","Source Subtype");`
+- codeunit/Codeunit5760.txt:103 [data_or_transaction] `SETRANGE("Source No.","Source No.");`
+- codeunit/Codeunit5760.txt:113 [branch] `IF FINDLAST THEN;`
+- codeunit/Codeunit5760.txt:114 [data_or_transaction] `SETRANGE("Source Type");`
+- codeunit/Codeunit5760.txt:115 [data_or_transaction] `SETRANGE("Source Subtype");`
+- codeunit/Codeunit5760.txt:116 [data_or_transaction] `SETRANGE("Source No.");`
+- codeunit/Codeunit5760.txt:117 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit5760.txt:121 [branch] `IF PutAwayRequired AND NOT Location."Use Put-away Worksheet" THEN`
+- codeunit/Codeunit5760.txt:132 [branch] `CASE "Source Type" OF`
+- codeunit/Codeunit5760.txt:147 [branch] `IF GenJnlCheckLine.DateNotAllowed("Posting Date") THEN`
+- codeunit/Codeunit5760.txt:159 [branch] `CASE "Source Type" OF`
+- codeunit/Codeunit5760.txt:167 [data_or_transaction] `PurchHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");`
+- codeunit/Codeunit5760.txt:172 [branch] `IF WhseRcptHeader."Vendor Shipment No." <> '' THEN BEGIN`
+- codeunit/Codeunit5760.txt:176 [branch] `IF ModifyHeader THEN`
+- codeunit/Codeunit5760.txt:186 [data_or_transaction] `SalesHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");`
+- codeunit/Codeunit5760.txt:190 [branch] `IF WhseRcptHeader."Vendor Shipment No." <> '' THEN BEGIN`
+- codeunit/Codeunit5760.txt:194 [branch] `IF ModifyHeader THEN`
+- codeunit/Codeunit5760.txt:203 [data_or_transaction] `TransHeader.VALIDATE("Posting Date",WhseRcptHeader."Posting Date");`
+- codeunit/Codeunit5760.txt:206 [branch] `IF WhseRcptHeader."Vendor Shipment No." <> '' THEN BEGIN`
+- codeunit/Codeunit5760.txt:210 [branch] `IF ModifyHeader THEN`
+- codeunit/Codeunit5760.txt:226 [branch] `CASE "Source Type" OF`
+- codeunit/Codeunit5760.txt:229 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Source Subtype");`
+- codeunit/Codeunit5760.txt:230 [data_or_transaction] `PurchLine.SETRANGE("Document No.","Source No.");`
+- codeunit/Codeunit5760.txt:231 [data_or_transaction, branch] `IF PurchLine.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:232 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:233 [data_or_transaction] `SETRANGE("Source Line No.",PurchLine."Line No.");`
+- codeunit/Codeunit5760.txt:234 [branch] `IF FINDFIRST THEN BEGIN`
+- codeunit/Codeunit5760.txt:235 [branch] `IF "Source Document" = "Source Document"::"Purchase Order" THEN BEGIN`
+- codeunit/Codeunit5760.txt:237 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:238 [data_or_transaction] `PurchLine.VALIDATE("Qty. to Receive","Qty. to Receive")`
+- codeunit/Codeunit5760.txt:239 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5760.txt:241 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:242 [data_or_transaction] `PurchLine.VALIDATE("Return Qty. to Ship",-"Qty. to Receive");`
+- codeunit/Codeunit5760.txt:244 [branch] `IF PurchLine."Bin Code" <> "Bin Code" THEN BEGIN`
+- codeunit/Codeunit5760.txt:248 [branch] `END ELSE`
+- codeunit/Codeunit5760.txt:249 [branch] `IF "Source Document" = "Source Document"::"Purchase Order" THEN BEGIN`
+- codeunit/Codeunit5760.txt:251 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:252 [data_or_transaction] `PurchLine.VALIDATE("Qty. to Receive",0);`
+- codeunit/Codeunit5760.txt:253 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5760.txt:255 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:256 [data_or_transaction] `PurchLine.VALIDATE("Return Qty. to Ship",0);`
+- codeunit/Codeunit5760.txt:258 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:260 [branch] `UNTIL PurchLine.NEXT = 0;`
+- codeunit/Codeunit5760.txt:264 [data_or_transaction] `SalesLine.SETRANGE("Document Type","Source Subtype");`
+- codeunit/Codeunit5760.txt:265 [data_or_transaction] `SalesLine.SETRANGE("Document No.","Source No.");`
+- codeunit/Codeunit5760.txt:266 [data_or_transaction, branch] `IF SalesLine.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:267 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:268 [data_or_transaction] `SETRANGE("Source Line No.",SalesLine."Line No.");`
+- codeunit/Codeunit5760.txt:269 [branch] `IF FINDFIRST THEN BEGIN`
+- codeunit/Codeunit5760.txt:270 [branch] `IF "Source Document" = "Source Document"::"Sales Order" THEN BEGIN`
+- codeunit/Codeunit5760.txt:272 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:273 [data_or_transaction] `SalesLine.VALIDATE("Qty. to Ship",-"Qty. to Receive");`
+- codeunit/Codeunit5760.txt:274 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5760.txt:276 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:277 [data_or_transaction] `SalesLine.VALIDATE("Return Qty. to Receive","Qty. to Receive");`
+- codeunit/Codeunit5760.txt:279 [branch] `IF SalesLine."Bin Code" <> "Bin Code" THEN BEGIN`
+- codeunit/Codeunit5760.txt:283 [branch] `END ELSE`
+- codeunit/Codeunit5760.txt:284 [branch] `IF "Source Document" = "Source Document"::"Sales Order" THEN BEGIN`
+- codeunit/Codeunit5760.txt:286 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:287 [data_or_transaction] `SalesLine.VALIDATE("Qty. to Ship",0);`
+- codeunit/Codeunit5760.txt:288 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5760.txt:290 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:291 [data_or_transaction] `SalesLine.VALIDATE("Return Qty. to Receive",0);`
+- codeunit/Codeunit5760.txt:293 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:295 [branch] `UNTIL SalesLine.NEXT = 0;`
+- codeunit/Codeunit5760.txt:299 [data_or_transaction] `TransLine.SETRANGE("Document No.","Source No.");`
+- codeunit/Codeunit5760.txt:300 [data_or_transaction] `TransLine.SETRANGE("Derived From Line No.",0);`
+- codeunit/Codeunit5760.txt:301 [data_or_transaction, branch] `IF TransLine.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:302 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:303 [data_or_transaction] `SETRANGE("Source Line No.",TransLine."Line No.");`
+- codeunit/Codeunit5760.txt:304 [branch] `IF FINDFIRST THEN BEGIN`
+- codeunit/Codeunit5760.txt:306 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:307 [data_or_transaction] `TransLine.VALIDATE("Qty. to Receive","Qty. to Receive");`
+- codeunit/Codeunit5760.txt:308 [branch] `IF TransLine."Transfer-To Bin Code" <> "Bin Code" THEN BEGIN`
+- codeunit/Codeunit5760.txt:312 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5760.txt:314 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:315 [data_or_transaction] `TransLine.VALIDATE("Qty. to Receive",0);`
+- codeunit/Codeunit5760.txt:317 [branch] `IF ModifyLine THEN`
+- codeunit/Codeunit5760.txt:319 [branch] `UNTIL TransLine.NEXT = 0;`
+- codeunit/Codeunit5760.txt:322 [data_or_transaction] `SETRANGE("Source Line No.");`
+- codeunit/Codeunit5760.txt:337 [branch] `CASE "Source Type" OF`
+- codeunit/Codeunit5760.txt:340 [branch] `IF "Source Document" = "Source Document"::"Purchase Order" THEN`
+- codeunit/Codeunit5760.txt:342 [branch] `ELSE`
+- codeunit/Codeunit5760.txt:355 [branch] `CASE WhseSetup."Receipt Posting Policy" OF`
+- codeunit/Codeunit5760.txt:358 [branch] `IF PurchPost.RUN(PurchHeader) THEN`
+- codeunit/Codeunit5760.txt:371 [branch] `IF "Source Document" = "Source Document"::"Sales Order" THEN`
+- codeunit/Codeunit5760.txt:373 [branch] `ELSE`
+- codeunit/Codeunit5760.txt:378 [branch] `CASE WhseSetup."Receipt Posting Policy" OF`
+- codeunit/Codeunit5760.txt:381 [branch] `IF SalesPost.RUN(SalesHeader) THEN`
+- codeunit/Codeunit5760.txt:394 [branch] `IF HideValidationDialog THEN`
+- codeunit/Codeunit5760.txt:397 [branch] `CASE WhseSetup."Receipt Posting Policy" OF`
+- codeunit/Codeunit5760.txt:400 [branch] `IF TransferPostReceipt.RUN(TransHeader) THEN`
+- codeunit/Codeunit5760.txt:420 [branch] `IF CounterPutAways > 0 THEN`
+- codeunit/Codeunit5760.txt:431 [data_or_transaction, branch] `IF FIND('-') THEN BEGIN`
+- codeunit/Codeunit5760.txt:432 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:437 [branch] `IF "Qty. Outstanding" = "Qty. to Receive" THEN`
+- codeunit/Codeunit5760.txt:439 [branch] `ELSE BEGIN`
+- codeunit/Codeunit5760.txt:440 [data_or_transaction] `WhseRcptLine2.VALIDATE("Qty. Received","Qty. Received" + "Qty. to Receive");`
+- codeunit/Codeunit5760.txt:441 [data_or_transaction] `WhseRcptLine2.VALIDATE("Qty. Outstanding","Qty. Outstanding" - "Qty. to Receive");`
+- codeunit/Codeunit5760.txt:444 [state_assignment] `WhseRcptLine2.Status := WhseRcptLine2.GetLineStatus;`
+- codeunit/Codeunit5760.txt:447 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit5760.txt:451 [branch] `IF WhseRcptHeader."Create Posted Header" THEN BEGIN`
+- codeunit/Codeunit5760.txt:457 [data_or_transaction] `WhseRcptLine2.SETRANGE("No.",WhseRcptHeader."No.");`
+- codeunit/Codeunit5760.txt:458 [branch] `IF WhseRcptLine2.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit5760.txt:461 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5760.txt:467 [branch] `IF Location."Require Put-away" THEN BEGIN`
+- codeunit/Codeunit5760.txt:473 [branch] `IF WhsePutawayRequest.INSERT THEN;`
+- codeunit/Codeunit5760.txt:485 [branch] `IF NOT WhseRcptHeader."Create Posted Header" THEN BEGIN`
+- codeunit/Codeunit5760.txt:491 [data_or_transaction] `PostedWhseRcptHeader.TRANSFERFIELDS(WhseRcptHeader);`
+- codeunit/Codeunit5760.txt:497 [branch] `IF NOT Location."Require Put-away" THEN`
+- codeunit/Codeunit5760.txt:502 [data_or_transaction] `WhseComment.SETRANGE("Table Name",WhseComment."Table Name"::"Whse. Receipt");`
+- codeunit/Codeunit5760.txt:503 [data_or_transaction] `WhseComment.SETRANGE(Type,WhseComment.Type::" ");`
+- codeunit/Codeunit5760.txt:504 [data_or_transaction] `WhseComment.SETRANGE("No.",WhseRcptHeader."No.");`
+- codeunit/Codeunit5760.txt:505 [data_or_transaction, branch] `IF WhseComment.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:506 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:512 [branch] `UNTIL WhseComment.NEXT = 0;`
+- codeunit/Codeunit5760.txt:520 [data_or_transaction] `TRANSFERFIELDS(WhseRcptLine);`
+- codeunit/Codeunit5760.txt:522 [state_assignment] `Quantity := WhseRcptLine."Qty. to Receive";`
+- codeunit/Codeunit5760.txt:524 [branch] `CASE WhseRcptLine."Source Document" OF`
+- codeunit/Codeunit5760.txt:538 [branch] `IF NOT Location."Require Put-away" THEN BEGIN`
+- codeunit/Codeunit5760.txt:541 [state_assignment] `Status := Status::"Completely Put Away";`
+- codeunit/Codeunit5760.txt:558 [branch] `IF NOT WhseRcptLineBuf.FIND THEN BEGIN`
+- codeunit/Codeunit5760.txt:574 [branch] `IF Location."Bin Mandatory" THEN BEGIN`
+- codeunit/Codeunit5760.txt:587 [data_or_transaction, branch] `IF TempWhseJnlLine2.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:588 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:590 [branch] `UNTIL TempWhseJnlLine2.NEXT = 0;`
+- codeunit/Codeunit5760.txt:599 [branch] `IF ItemEntryRelationCreated THEN BEGIN`
+- codeunit/Codeunit5760.txt:600 [data_or_transaction, branch] `IF TempWhseItemEntryRelation.FIND('-') THEN BEGIN`
+- codeunit/Codeunit5760.txt:601 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:607 [branch] `UNTIL TempWhseItemEntryRelation.NEXT = 0;`
+- codeunit/Codeunit5760.txt:613 [data_or_transaction, branch] `IF TempWhseSplitSpecification.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:614 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:623 [branch] `UNTIL TempWhseSplitSpecification.NEXT = 0;`
+- codeunit/Codeunit5760.txt:653 [branch] `IF Location."Directed Put-away and Pick" THEN BEGIN`
+- codeunit/Codeunit5760.txt:660 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit5760.txt:676 [data_or_transaction] `WhseRcptLineRec.SETFILTER(WhseRcptLineRec."No.",PostedWhseRcptLine."Whse. Receipt No.");`
+- codeunit/Codeunit5760.txt:677 [data_or_transaction] `WhseRcptLineRec.SETRANGE(WhseRcptLineRec."Line No.",PostedWhseRcptLine."Whse Receipt Line No.");`
+- codeunit/Codeunit5760.txt:678 [data_or_transaction, branch] `IF WhseRcptLineRec.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:682 [branch] `CASE "Source Document" OF`
+- codeunit/Codeunit5760.txt:716 [branch] `IF SNRequired THEN`
+- codeunit/Codeunit5760.txt:717 [data_or_transaction] `TESTFIELD("Qty. per Unit of Measure",1);`
+- codeunit/Codeunit5760.txt:737 [data_or_transaction] `PostedWhseRcptLine.SETRANGE("No.",WhseRcptHeader."Receiving No.");`
+- codeunit/Codeunit5760.txt:738 [data_or_transaction, branch] `IF NOT PostedWhseRcptLine.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:741 [data_or_transaction, branch] `IF PostedWhseRcptLine.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:742 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:747 [branch] `IF WhseSNRequired OR WhseLNRequired THEN`
+- codeunit/Codeunit5760.txt:759 [data_or_transaction, branch] `IF TempPostedWhseRcptLine.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:760 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:766 [branch] `UNTIL TempPostedWhseRcptLine.NEXT = 0;`
+- codeunit/Codeunit5760.txt:767 [branch] `UNTIL PostedWhseRcptLine.NEXT = 0;`
+- codeunit/Codeunit5760.txt:768 [branch] `IF GetFirstPutAwayDocument(WhseActivHeader) THEN`
+- codeunit/Codeunit5760.txt:769 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:771 [branch] `UNTIL NOT GetNextPutAwayDocument(WhseActivHeader);`
+- codeunit/Codeunit5760.txt:776 [branch] `IF LocationCode <> Location.Code THEN`
+- codeunit/Codeunit5760.txt:777 [branch] `IF NOT Location.GET(LocationCode) THEN;`
+- codeunit/Codeunit5760.txt:790 [branch] `IF NOT ItemUnitOfMeasure.GET(ItemNo,UOMCode) THEN`
+- codeunit/Codeunit5760.txt:796 [data_or_transaction, branch] `IF ItemEntryRelation.FIND('-') THEN BEGIN`
+- codeunit/Codeunit5760.txt:798 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:800 [data_or_transaction] `TempWhseItemEntryRelation.TRANSFERFIELDS(ItemEntryRelation);`
+- codeunit/Codeunit5760.txt:805 [branch] `UNTIL ItemEntryRelation.NEXT = 0;`
+- codeunit/Codeunit5760.txt:817 [data_or_transaction] `PenerimaanBrgApply.SETFILTER(PenerimaanBrgApply."Whse. Receipt No.", DocNo);`
+- codeunit/Codeunit5760.txt:818 [data_or_transaction] `PenerimaanBrgApply.SETRANGE(PenerimaanBrgApply."Whse. Receipt Line No.", LineNo);`
+- codeunit/Codeunit5760.txt:819 [data_or_transaction, branch] `IF PenerimaanBrgApply.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:820 [branch] `REPEAT`
+- codeunit/Codeunit5760.txt:822 [data_or_transaction] `PenerimaanBrgLine.SETFILTER(PenerimaanBrgLine."No.", PenerimaanBrgApply."Penerimaan No.");`
+- codeunit/Codeunit5760.txt:823 [data_or_transaction] `PenerimaanBrgLine.SETRANGE(PenerimaanBrgLine."Line No.", PenerimaanBrgApply."Penerimaan Line No.");`
+- codeunit/Codeunit5760.txt:824 [data_or_transaction, branch] `IF PenerimaanBrgLine.FIND('-') THEN`
+- codeunit/Codeunit5760.txt:826 [data_or_transaction] `PenerimaanBrgLine.VALIDATE(PenerimaanBrgLine."Qty. Applied", PenerimaanBrgLine."Qty. Applied" + PenerimaanBrgApply."Qty. to Apply");`
+- codeunit/Codeunit5760.txt:827 [data_or_transaction] `PenerimaanBrgLine.VALIDATE(PenerimaanBrgLine."Qty. On Apply", PenerimaanBrgLine."Qty. On Apply" - PenerimaanBrgApply."Qty. to Apply");`
+- codeunit/Codeunit5760.txt:835 [branch] `UNTIL PenerimaanBrgApply.NEXT = 0;`
+
+### Codeunit 50051 / object scope
+Source: codeunit/Codeunit50051.txt
+- codeunit/Codeunit50051.txt:30 [data_or_transaction] `Rec_OwnTransfer.SETRANGE("Journal Batch Name", Cod_CurrentOwnBatchName);`
+- codeunit/Codeunit50051.txt:45 [branch] `IF (Rec_US."Journal Template Filter" <> Rec_US."Journal Template Filter"::" ") THEN`
+- codeunit/Codeunit50051.txt:48 [data_or_transaction] `Rec_OJB.SETRANGE("Journal Template Filter" ,Rec_US."Journal Template Filter");`
+- codeunit/Codeunit50051.txt:52 [branch] `IF Rec_OJB.FINDFIRST THEN`
+- codeunit/Codeunit50051.txt:54 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:69 [branch] `IF NOT CekPostOwnTransfer(Rec_OwnershipTransfer) THEN  //SH1`
+- codeunit/Codeunit50051.txt:72 [branch] `IF NOT DIALOG.CONFIRM(Text50000, TRUE) THEN`
+- codeunit/Codeunit50051.txt:79 [branch] `IF Rec_OLE.FINDLAST THEN`
+- codeunit/Codeunit50051.txt:81 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:87 [branch] `REPEAT`
+- codeunit/Codeunit50051.txt:88 [branch] `IF Quantity <> 0 THEN`
+- codeunit/Codeunit50051.txt:91 [branch] `IF (Txt_DocNo <> "Document No.") THEN`
+- codeunit/Codeunit50051.txt:94 [branch] `IF (Rec_OJB."No. Series" <> '') THEN`
+- codeunit/Codeunit50051.txt:95 [data_or_transaction] `TESTFIELD("Document No.", CU_NSM.GetNextNo(Rec_OJB."No. Series",0D,FALSE));`
+- codeunit/Codeunit50051.txt:98 [branch] `IF "Transfer-from Owner" <> '' THEN BEGIN`
+- codeunit/Codeunit50051.txt:107 [state_assignment] `Rec_OLE.Quantity := -"Quantity (Base)";`
+- codeunit/Codeunit50051.txt:117 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit50051.txt:126 [state_assignment] `Rec_OLE.Quantity := "Quantity (Base)";`
+- codeunit/Codeunit50051.txt:137 [branch] `IF (Rec_OJB."No. Series" <> '') THEN`
+- codeunit/Codeunit50051.txt:140 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit50051.txt:157 [branch] `REPEAT`
+- codeunit/Codeunit50051.txt:160 [data_or_transaction] `TESTFIELD("Item No.");`
+- codeunit/Codeunit50051.txt:161 [data_or_transaction] `TESTFIELD("Posting Date");`
+- codeunit/Codeunit50051.txt:162 [data_or_transaction] `TESTFIELD("Document No.");`
+- codeunit/Codeunit50051.txt:164 [data_or_transaction] `TESTFIELD("Location Code");`
+- codeunit/Codeunit50051.txt:167 [branch] `IF Rec_Location.Ownership THEN`
+- codeunit/Codeunit50051.txt:168 [data_or_transaction] `Rec_Location.TESTFIELD(Ownership,TRUE);`
+- codeunit/Codeunit50051.txt:170 [data_or_transaction] `TESTFIELD(Quantity);`
+- codeunit/Codeunit50051.txt:172 [data_or_transaction] `TESTFIELD(Owner);`
+- codeunit/Codeunit50051.txt:175 [branch] `IF ("Transfer-from Owner" <> '') AND ("Transfer-to Owner" <> '') THEN`
+- codeunit/Codeunit50051.txt:176 [data_or_transaction] `ERROR('Transfer-from Owner dan Transfer-to Owner hanya boleh diisi salah satu.');`
+- codeunit/Codeunit50051.txt:179 [branch] `IF "P2B Document No." <> '' THEN BEGIN`
+- codeunit/Codeunit50051.txt:182 [data_or_transaction] `Rec_OLE.SETRANGE("P2B Doc No.", "P2B Document No.");`
+- codeunit/Codeunit50051.txt:183 [branch] `IF Rec_OLE.FINDFIRST THEN`
+- codeunit/Codeunit50051.txt:184 [data_or_transaction] `ERROR('Ownership Ledger Entry dengan No. P2B %1 sudah pernah diposting.', "P2B Document No.");`
+- codeunit/Codeunit50051.txt:190 [branch] `IF "Transfer-from Owner" <> '' THEN`
+- codeunit/Codeunit50051.txt:192 [branch] `ELSE IF "Transfer-to Owner" <> '' THEN`
+- codeunit/Codeunit50051.txt:196 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Journal Batch Name", "Journal Batch Name");`
+- codeunit/Codeunit50051.txt:197 [data_or_transaction] `Rec_OwnershipTrans.SETFILTER("Line No.", '<>%1', "Line No.");`
+- codeunit/Codeunit50051.txt:198 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Item No.", "Item No.");`
+- codeunit/Codeunit50051.txt:199 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Document No.", "Document No.");`
+- codeunit/Codeunit50051.txt:200 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Posting Date", "Posting Date");`
+- codeunit/Codeunit50051.txt:201 [data_or_transaction] `Rec_OwnershipTrans.SETFILTER("Transfer-from Owner", '<>%1', '');`
+- codeunit/Codeunit50051.txt:202 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Transfer-to Owner", '');`
+- codeunit/Codeunit50051.txt:203 [branch] `IF Rec_OwnershipTrans.FINDSET THEN`
+- codeunit/Codeunit50051.txt:204 [branch] `REPEAT`
+- codeunit/Codeunit50051.txt:206 [branch] `UNTIL Rec_OwnershipTrans.NEXT = 0;`
+- codeunit/Codeunit50051.txt:208 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Transfer-from Owner", '');`
+- codeunit/Codeunit50051.txt:209 [data_or_transaction] `Rec_OwnershipTrans.SETFILTER("Transfer-to Owner", '<>%1', '');`
+- codeunit/Codeunit50051.txt:210 [branch] `IF Rec_OwnershipTrans.FINDSET THEN`
+- codeunit/Codeunit50051.txt:211 [branch] `REPEAT`
+- codeunit/Codeunit50051.txt:213 [branch] `UNTIL Rec_OwnershipTrans.NEXT = 0;`
+- codeunit/Codeunit50051.txt:215 [branch] `IF Dec_QtyFrom <> Dec_QtyTo THEN`
+- codeunit/Codeunit50051.txt:216 [data_or_transaction] `ERROR('Quantity must be Balance for Item %1 Doc No. %2 Posting Date %3',Rec_OwnershipTrans."Item No.",`
+- codeunit/Codeunit50051.txt:219 [branch] `UNTIL NEXT = 0;`
+- codeunit/Codeunit50051.txt:230 [branch] `IF pLocationCode = '' THEN`
+- codeunit/Codeunit50051.txt:231 [data_or_transaction] `ERROR('Location Code cannot be blank');`
+- codeunit/Codeunit50051.txt:234 [data_or_transaction] `tLoc.TESTFIELD(Ownership,TRUE);`
+- codeunit/Codeunit50051.txt:253 [data_or_transaction] `tWRL.SETRANGE("No.", tWRH."No.");`
+- codeunit/Codeunit50051.txt:254 [data_or_transaction, branch] `IF tWRL.FIND('-') THEN`
+- codeunit/Codeunit50051.txt:255 [branch] `REPEAT`
+- codeunit/Codeunit50051.txt:256 [branch] `IF (tWRL."Source Type" = 37) THEN //SALES LINE - RETURN RECEIPT`
+- codeunit/Codeunit50051.txt:259 [data_or_transaction] `tSL.SETRANGE("Document Type", tWRL."Source Subtype");`
+- codeunit/Codeunit50051.txt:260 [data_or_transaction] `tSL.SETRANGE("Document No.", tWRL."Source No.");`
+- codeunit/Codeunit50051.txt:261 [data_or_transaction] `tSL.SETRANGE("Line No.", tWRL."Source Line No.");`
+- codeunit/Codeunit50051.txt:262 [data_or_transaction, branch] `IF tSL.FIND('-') THEN`
+- codeunit/Codeunit50051.txt:264 [branch] `IF (tSL."Appl.-from Item Entry" <> 0) THEN`
+- codeunit/Codeunit50051.txt:267 [branch] `IF (tItem."Item Tracking Code" <> '') THEN`
+- codeunit/Codeunit50051.txt:270 [data_or_transaction] `tILE.SETRANGE("Entry No.", tSL."Appl.-from Item Entry");`
+- codeunit/Codeunit50051.txt:271 [data_or_transaction, branch] `IF tILE.FIND('-') THEN`
+- codeunit/Codeunit50051.txt:273 [branch] `IF (tILE."Lot No." = '') AND (tILE."Expiration Date" = 0D) THEN`
+- codeunit/Codeunit50051.txt:281 [data_or_transaction] `tRE.SETRANGE("Source Type", tWRL."Source Type");`
+- codeunit/Codeunit50051.txt:282 [data_or_transaction] `tRE.SETRANGE("Source Subtype", tWRL."Source Subtype");`
+- codeunit/Codeunit50051.txt:283 [data_or_transaction] `tRE.SETRANGE("Source ID", tWRL."Source No.");`
+- codeunit/Codeunit50051.txt:284 [data_or_transaction] `tRE.SETRANGE("Source Ref. No.", tWRL."Source Line No.");`
+- codeunit/Codeunit50051.txt:285 [data_or_transaction, branch] `IF tRE.FIND('-') THEN`
+- codeunit/Codeunit50051.txt:297 [branch] `UNTIL tWRL.NEXT = 0;`
+- codeunit/Codeunit50051.txt:312 [data_or_transaction] `WhsEmply.SETRANGE("User ID", CurrUserID);`
+- codeunit/Codeunit50051.txt:313 [data_or_transaction, branch] `IF WhsEmply.FINDSET(FALSE,FALSE) THEN`
+- codeunit/Codeunit50051.txt:314 [branch] `REPEAT`
+- codeunit/Codeunit50051.txt:315 [branch] `IF WhsEmply."Location Code" <> '' THEN`
+- codeunit/Codeunit50051.txt:317 [branch] `IF tempInteger > 0 THEN tempText += '|';`
+- codeunit/Codeunit50051.txt:321 [branch] `UNTIL WhsEmply.NEXT = 0;`
+- codeunit/Codeunit50051.txt:372 [branch] `IF tLocation.GET(pLocationCode) THEN; //T30.03`
+- codeunit/Codeunit50051.txt:379 [data_or_transaction] `ERROR('Owner cannot be blank');`
+- codeunit/Codeunit50051.txt:381 [branch] `IF NOT IsLocOwnership THEN`
+- codeunit/Codeunit50051.txt:387 [data_or_transaction] `tItem.SETRANGE("Location Filter", pLocationCode);`
+- codeunit/Codeunit50051.txt:388 [data_or_transaction] `tItem.CALCFIELDS(`
+- codeunit/Codeunit50051.txt:400 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:406 [data_or_transaction] `tItem.SETRANGE("Location Filter", pLocationCode);`
+- codeunit/Codeunit50051.txt:407 [branch] `IF NOT SkipBlankOwner THEN`
+- codeunit/Codeunit50051.txt:408 [data_or_transaction] `tItem.SETRANGE("Owner Filter", pOwner);`
+- codeunit/Codeunit50051.txt:410 [data_or_transaction] `tItem.CALCFIELDS(`
+- codeunit/Codeunit50051.txt:425 [branch] `IF (pTransType = 1) THEN`
+- codeunit/Codeunit50051.txt:431 [branch] `IF (pTransType = 2) THEN`
+- codeunit/Codeunit50051.txt:440 [branch] `IF (pTransType = 3) THEN`
+- codeunit/Codeunit50051.txt:447 [data_or_transaction] `tIJL.SETFILTER("Journal Template Name",'<>%1&<>%2', 'PHYS. INVE', 'REVALUATIO');`
+- codeunit/Codeunit50051.txt:448 [data_or_transaction] `tIJL.SETRANGE("Entry Type", tIJL."Entry Type"::"Negative Adjmt.");`
+- codeunit/Codeunit50051.txt:449 [data_or_transaction] `tIJL.SETRANGE("Item No.", pItemNo);`
+- codeunit/Codeunit50051.txt:450 [data_or_transaction] `tIJL.SETRANGE("Location Code", pLocationCode);`
+- codeunit/Codeunit50051.txt:451 [branch] `IF IsLocOwnership THEN`
+- codeunit/Codeunit50051.txt:452 [branch] `IF NOT SkipBlankOwner THEN`
+- codeunit/Codeunit50051.txt:453 [data_or_transaction] `tIJL.SETRANGE(Owner, pOwner);`
+- codeunit/Codeunit50051.txt:459 [data_or_transaction] `tIJL.SETFILTER("Quantity (Base)",'>0');`
+- codeunit/Codeunit50051.txt:462 [branch] `IF tIJL.FINDFIRST THEN`
+- codeunit/Codeunit50051.txt:464 [branch] `IF tIJL.CALCSUMS("Quantity (Base)") THEN`
+- codeunit/Codeunit50051.txt:468 [branch] `IF (pTransType = 4) THEN`
+- codeunit/Codeunit50051.txt:477 [branch] `IF (pTransType = 5) THEN`
+- codeunit/Codeunit50051.txt:486 [data_or_transaction] `tIUoM.SETRANGE("Item No.", pItemNo);`
+- codeunit/Codeunit50051.txt:487 [data_or_transaction] `tIUoM.SETRANGE(Code, pUoMCode);`
+- codeunit/Codeunit50051.txt:488 [branch] `IF tIUoM.FINDFIRST THEN`
+- codeunit/Codeunit50051.txt:490 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:491 [data_or_transaction] `ERROR('Unit of Measure Code invalid ...');`
+- codeunit/Codeunit50051.txt:495 [data_or_transaction] `tIUoM.SETRANGE("Item No.", pItemNo);`
+- codeunit/Codeunit50051.txt:496 [data_or_transaction] `tIUoM.SETRANGE(Code, pxUoMCode);`
+- codeunit/Codeunit50051.txt:497 [branch] `IF tIUoM.FINDFIRST THEN`
+- codeunit/Codeunit50051.txt:499 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:500 [data_or_transaction] `ERROR('Unit of Measure Code invalid ...');`
+- codeunit/Codeunit50051.txt:506 [branch] `IF (pTransType = 6) THEN`
+- codeunit/Codeunit50051.txt:517 [branch] `IF ((Q_Base - Q_xBase) <= 0) THEN`
+- codeunit/Codeunit50051.txt:530 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:543 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:568 [branch] `IF (tItem."Allow Negative Availability") AND (pTransType = 1) THEN BEGIN`
+- codeunit/Codeunit50051.txt:577 [data_or_transaction] `tItem.CALCFIELDS("Qty. on Purch. Order"); //T37.02`
+- codeunit/Codeunit50051.txt:580 [branch] `IF vQtyAvailable >= 0 THEN`
+- codeunit/Codeunit50051.txt:582 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:598 [data_or_transaction] `tDV.SETRANGE("Dimension Code",'OWNERSHIP');`
+- codeunit/Codeunit50051.txt:599 [branch] `IF PAGE.RUNMODAL(0,tDV) = ACTION::LookupOK THEN`
+- codeunit/Codeunit50051.txt:612 [branch] `IF NOT (tLoc[1].Ownership OR tLoc[2].Ownership) THEN`
+- codeunit/Codeunit50051.txt:613 [data_or_transaction] `ERROR(FORMAT(TxtErr001),pFromLocation, pToLocation);`
+- codeunit/Codeunit50051.txt:628 [data_or_transaction] `AllPurpTbl.SETRANGE(Table_Type, Tipe);`
+- codeunit/Codeunit50051.txt:629 [data_or_transaction] `AllPurpTbl.SETRANGE(Text50_1, DocNo);`
+- codeunit/Codeunit50051.txt:630 [branch] `IF AllPurpTbl.FINDLAST THEN`
+- codeunit/Codeunit50051.txt:670 [branch] `IF NOT (pintSize IN [1,2,3,4,5]) THEN`
+- codeunit/Codeunit50051.txt:671 [data_or_transaction] `ERROR(txcErrorSize);`
+- codeunit/Codeunit50051.txt:676 [branch] `IF pblnCheckDigit THEN BEGIN`
+- codeunit/Codeunit50051.txt:680 [data_or_transaction] `lrecTmpAPT.SETRANGE(Code10_1, FORMAT(pcodBarcode[lintCount1]));`
+- codeunit/Codeunit50051.txt:681 [data_or_transaction] `lrecTmpAPT.FIND('-');`
+- codeunit/Codeunit50051.txt:693 [data_or_transaction] `lrecTmpAPT.SETRANGE(Code10_1, '*');`
+- codeunit/Codeunit50051.txt:694 [data_or_transaction] `lrecTmpAPT.FIND('-');`
+- codeunit/Codeunit50051.txt:707 [data_or_transaction] `lrecTmpAPT.SETFILTER(Code10_1, '=%1', FORMAT(pcodBarcode[lintCount1]));`
+- codeunit/Codeunit50051.txt:708 [data_or_transaction] `lrecTmpAPT.FIND('-');`
+- codeunit/Codeunit50051.txt:718 [data_or_transaction] `lrecTmpAPT.SETRANGE(Code10_1, '*');`
+- codeunit/Codeunit50051.txt:719 [data_or_transaction] `lrecTmpAPT.FIND('-');`
+- codeunit/Codeunit50051.txt:745 [branch] `IF pblnVertical THEN BEGIN`
+- codeunit/Codeunit50051.txt:748 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit50051.txt:782 [branch] `IF pblnVertical THEN BEGIN`
+- codeunit/Codeunit50051.txt:788 [branch] `IF ltxtByte = '1' THEN`
+- codeunit/Codeunit50051.txt:790 [branch] `ELSE`
+- codeunit/Codeunit50051.txt:804 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit50051.txt:809 [branch] `IF ltxtByte = '1' THEN`
+- codeunit/Codeunit50051.txt:811 [branch] `ELSE`
+
+## Cross-object and local dispatch edges
+
+## Source traversal limitations
+- Traversal truncated: false
+- Unresolved targets: 0
+- Variable-typed and event-based dispatch may not resolve statically.
+
+## Coverage metrics
+- Source nodes visited: 4
+- Source call edges: 0
+- Source statements: 681
+- Unresolved source nodes: 0

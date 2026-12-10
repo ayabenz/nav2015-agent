@@ -1,0 +1,734 @@
+# Cross Cutting
+
+Status: PARTIAL STATIC RECONSTRUCTION; source-line verification required.
+
+## Provenance
+Source commit: 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d
+Source ZIP SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
+Global fingerprint: 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607
+Candidate fingerprint: dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f
+
+## Candidate evidence
+
+### Page 42
+Candidate: candidates/Page_42.md
+Source object: page/Page42.txt
+Candidate SHA256: 76827ceae5ffeca904190b8665d3b42ef3f9029c59499937d878ac377e41d117
+Trace excerpts (not yet source-line verified):
+- > transaction commit, or actual business outcome.
+- - Maximum call depth: `5`
+- - CALL edges: `325`
+- - Procedures with condition analysis: `240`
+- | Call edges | 325 |
+- | Unresolved call targets | 0 |
+- | Source effect commit | 12 |
+- | Source effect error | 87 |
+- ## 3. Procedure call paths
+- - Call path: Page 42.ActionPostInvoiceClick
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+
+### Codeunit 80
+Candidate: candidates/Codeunit_80.md
+Source object: codeunit/Codeunit80.txt
+Candidate SHA256: 11d4b2428b5e4c30133be703dd0b069a259d79fb6dd6ad019ed6dfa83cb80ce5
+Trace excerpts (not yet source-line verified):
+- > transaction commit, or actual business outcome.
+- - Maximum call depth: `6`
+- - CALL edges: `2207`
+- - Procedures with condition analysis: `1327`
+- | Call edges | 2207 |
+- | Unresolved call targets | 0 |
+- | Source effect commit | 16 |
+- | Source effect error | 202 |
+- ## 3. Procedure call paths
+- - Call path: Codeunit 80.AdjustFinalInvWith100PctPrepmt
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+
+### Codeunit 90
+Candidate: candidates/Codeunit_90.md
+Source object: codeunit/Codeunit90.txt
+Candidate SHA256: 20f9a55263e657ff08a869ddd4f3e73b009e1231fa9d60f749beb9382bf2bd49
+Trace excerpts (not yet source-line verified):
+- > transaction commit, or actual business outcome.
+- - Maximum call depth: `5`
+- - CALL edges: `1549`
+- - Procedures with condition analysis: `956`
+- | Call edges | 1549 |
+- | Unresolved call targets | 0 |
+- | Source effect commit | 14 |
+- | Source effect error | 164 |
+- ## 3. Procedure call paths
+- - Call path: Codeunit 90.AdjustFinalInvWith100PctPrepmt
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+
+## Gaps
+Missing candidates: none
+Branch semantics, ledger effects, document state changes, COMMIT and error paths require original C/AL source-line review.
+Static traces do not prove runtime execution.
+
+## Source-level reconstruction
+Every statement below is anchored to the original C/AL export. Reachability is static, not runtime execution.
+
+### Page 42 / object scope
+Source: page/Page42.txt
+- page/Page42.txt:29 [branch] `IF (UserMgt.GetSalesFilter() <> '') THEN BEGIN`
+- page/Page42.txt:31 [data_or_transaction] `SETRANGE("Responsibility Center", UserMgt.GetSalesFilter());`
+- page/Page42.txt:32 [data_or_transaction, branch] `IF tmpFlag THEN SETFILTER("Shortcut Dimension 2 Code", UserMgt.GetUserKpcZone);`
+- page/Page42.txt:37 [data_or_transaction] `SETRANGE("Date Filter",0D,WORKDATE - 1);`
+- page/Page42.txt:103 [branch] `IF "Responsibility Center" <> 'KPC DAERAH' THEN`
+- page/Page42.txt:110 [data_or_transaction] `SlsLine.SETRANGE(SlsLine."Document Type", "Document Type");`
+- page/Page42.txt:111 [data_or_transaction] `SlsLine.SETFILTER(SlsLine."Document No.", "No.");`
+- page/Page42.txt:112 [data_or_transaction] `SlsLine.SETFILTER(SlsLine."Quantity Invoiced", '<>%1', 0);`
+- page/Page42.txt:113 [branch] `IF SlsLine.FINDFIRST THEN`
+- page/Page42.txt:153 [branch] `IF Rec_RespCenter."Enable SO Sales Chrg Amt" THEN`
+- page/Page42.txt:155 [branch] `IF Status = Status::Open THEN`
+- page/Page42.txt:161 [branch] `ELSE`
+- page/Page42.txt:162 [branch] `IF Status = Status::Released THEN`
+- page/Page42.txt:169 [branch] `ELSE`
+- page/Page42.txt:178 [data_or_transaction] `SlsLine.SETRANGE(SlsLine."Document Type", "Document Type");`
+- page/Page42.txt:179 [data_or_transaction] `SlsLine.SETFILTER(SlsLine."Document No.", "No.");`
+- page/Page42.txt:180 [data_or_transaction] `SlsLine.SETFILTER(SlsLine."Quantity Invoiced", '<>%1', 0);`
+- page/Page42.txt:181 [branch] `IF SlsLine.FINDFIRST THEN`
+- page/Page42.txt:339 [branch] `IF (IsDtm = TRUE) AND ("Shipment No. DTS Mall ID" = '') THEN`
+- page/Page42.txt:341 [data_or_transaction] `ERROR(TextErr03);`
+- page/Page42.txt:347 [data_or_transaction] `ERROR('Kolom KTP/Passport No. tidak boleh kosong.');`
+- page/Page42.txt:353 [branch] `IF ("VAT Bus. Posting Group" IN['NON PKP','PKP','WAPU','BUMN']) AND ("VAT Registration No." = '') THEN`
+- page/Page42.txt:354 [data_or_transaction] `ERROR('Kolom VAT Registration No. tidak boleh kosong.');`
+- page/Page42.txt:358 [branch] `IF("Dept/Div Beban Ongkir" = '') THEN`
+- page/Page42.txt:359 [data_or_transaction] `ERROR('Maaf, Dept/Div Beban Ongkir masih kosong ');`
+- page/Page42.txt:360 [branch] `IF("Tipe Franco" = "Tipe Franco"::" ") THEN`
+- page/Page42.txt:361 [data_or_transaction] `ERROR('Maaf, Silakan pilih Tipe Franco Tujuan atau Gudang ');`
+- page/Page42.txt:367 [data_or_transaction] `SalesLine.SETRANGE(Type, SalesLine.Type::"G/L Account");`
+- page/Page42.txt:368 [data_or_transaction] `SalesLine.SETRANGE("Document No.", "No.");`
+- page/Page42.txt:369 [branch] `IF SalesLine.FINDFIRST THEN`
+- page/Page42.txt:370 [branch] `REPEAT`
+- page/Page42.txt:371 [branch] `IF (SalesLine."Sales Charge Line Amount" <> 0) OR (SalesLine."Insentif Tambahan Line Amount" <> 0) THEN`
+- page/Page42.txt:372 [data_or_transaction] `ERROR(Text006);`
+- page/Page42.txt:373 [branch] `UNTIL SalesLine.NEXT = 0;`
+- page/Page42.txt:378 [data_or_transaction] `SalesLine.SETFILTER(Type, 'Item|Resource|G/L Account');`
+- page/Page42.txt:379 [data_or_transaction] `SalesLine.SETRANGE(SalesLine."Document No.", "No.");`
+- page/Page42.txt:380 [branch] `IF SalesLine.FINDFIRST THEN REPEAT`
+- page/Page42.txt:382 [branch] `UNTIL SalesLine.NEXT = 0;`
+- page/Page42.txt:383 [branch] `IF (TotalAmountIncludingVAT = 0) THEN`
+- page/Page42.txt:384 [data_or_transaction] `ERROR('Total Amount Incl. VAT tidak boleh 0');`
+- page/Page42.txt:393 [branch] `IF lRec_RespCenter.GET("Responsibility Center") THEN BEGIN`
+- page/Page42.txt:394 [branch] `IF (lRec_RespCenter."Warning Sales Charge") AND ("Sales Charge Amount" = 0) THEN`
+- page/Page42.txt:396 [branch] `IF "No Charge" = FALSE THEN`
+- page/Page42.txt:398 [data_or_transaction] `ERROR('Sales Charge Amount can not be blank.');`
+- page/Page42.txt:403 [branch] `IF "External Doc. Required" THEN`
+- page/Page42.txt:404 [branch] `IF "External Document No." = '' THEN`
+- page/Page42.txt:405 [data_or_transaction] `ERROR('External Document No. harus diisi');`
+- page/Page42.txt:409 [branch] `IF "Promised Delivery Date" <= "Order Date" THEN`
+- page/Page42.txt:410 [data_or_transaction] `ERROR('Promise Delivery Date harus lebih dari Order Date');`
+- page/Page42.txt:412 [branch] `IF "Tipe FP." = "Tipe FP."::" " THEN`
+- page/Page42.txt:413 [data_or_transaction] `ERROR('Tipe FP. harus diisi');`
+- page/Page42.txt:415 [branch] `IF "Salesperson Code" = '' THEN`
+- page/Page42.txt:416 [data_or_transaction] `ERROR('Salesperson Code harus diisi');`
+- page/Page42.txt:418 [branch] `IF "Payment Terms Code" = '' THEN`
+- page/Page42.txt:419 [data_or_transaction] `ERROR('Payment Terms Code harus diisi');`
+- page/Page42.txt:422 [branch] `IF "Ship-to Post Code" = '' THEN`
+- page/Page42.txt:423 [data_or_transaction] `ERROR('Ship-to Post Code harus diisi');`
+- page/Page42.txt:424 [branch] `IF "Shortcut Dimension 1 Code" = '' THEN`
+- page/Page42.txt:425 [data_or_transaction] `ERROR('Department Code harus diisi');`
+- page/Page42.txt:431 [data_or_transaction] `SalesLine.SETRANGE(Type, SalesLine.Type::Item);`
+- page/Page42.txt:432 [data_or_transaction] `SalesLine.SETRANGE(SalesLine."Document No.", "No.");`
+- page/Page42.txt:433 [branch] `IF SalesLine.FINDFIRST THEN REPEAT`
+- page/Page42.txt:434 [branch] `IF SalesLine."Appl.-to Item Entry" = 0 THEN`
+- page/Page42.txt:437 [data_or_transaction] `tItem.SETRANGE("No.",SalesLine."No.");`
+- page/Page42.txt:438 [branch] `IF tItem.FINDFIRST THEN`
+- page/Page42.txt:439 [branch] `IF tItem."BM Apply" THEN`
+- page/Page42.txt:440 [data_or_transaction] `ERROR('"Appl.-to Item Entry" untuk Item No. "%1" harus diisi...', SalesLine."No.")`
+- page/Page42.txt:442 [branch] `ELSE`
+- page/Page42.txt:444 [branch] `UNTIL SalesLine.NEXT = 0;}`
+- page/Page42.txt:446 [branch] `IF "Sell-to Customer No."<>"Bill-to Customer No." THEN`
+- page/Page42.txt:447 [branch] `IF NOT CONFIRM(TextErr02) THEN`
+- page/Page42.txt:450 [branch] `IF ("Order Date" > 022814D) THEN`
+- page/Page42.txt:451 [branch] `IF ("Sell-to Customer No." = '35155') AND ("Shortcut Dimension 1 Code" IN ['364']) THEN`
+- page/Page42.txt:452 [data_or_transaction] `ERROR('MK 35155 tidak bisa digunakan untuk Dept. Code 364');`
+- page/Page42.txt:455 [branch] `IF VATBusinessPostingGroup.GET("VAT Bus. Posting Group") THEN`
+- page/Page42.txt:458 [branch] `IF (VATBusinessPostingGroup."Tax Type"=VATBusinessPostingGroup."Tax Type"::" ")AND("Tax Invoice No. Series"<>'') THEN //AGC`
+- page/Page42.txt:459 [data_or_transaction] `ERROR('"Tax Invoice No. Series" Harus blank..')`
+- page/Page42.txt:461 [branch] `ELSE IF (VATBusinessPostingGroup."Tax Type"<>VATBusinessPostingGroup."Tax Type"::" ")AND("Tax Invoice No. Series"='') //AGC`
+- page/Page42.txt:464 [data_or_transaction] `ERROR('"Tax Invoice No. Series" Harus Diisi..');`
+- page/Page42.txt:466 [branch] `ELSE`
+- page/Page42.txt:467 [data_or_transaction] `ERROR('"VAT Bus. Posting Group" Harus diisi');`
+- page/Page42.txt:474 [data_or_transaction] `TESTFIELD("Tipe FP.");`
+- page/Page42.txt:476 [branch] `IF ((month >= 6) AND (year = 2010)) OR (year > 2010) THEN`
+- page/Page42.txt:478 [branch] `IF NOT Partial AND NOT "Non Partial" THEN`
+- page/Page42.txt:480 [data_or_transaction] `ERROR('Pilih Partial atau Non Partial');`
+- page/Page42.txt:484 [data_or_transaction] `TESTFIELD("Tipe Franco");`
+- page/Page42.txt:487 [branch] `{IF NOT ( vSL."Location Code" = 'PLG') THEN`
+- page/Page42.txt:489 [data_or_transaction] `vSL.SETRANGE(vSL."Document No.","No.");`
+- page/Page42.txt:490 [data_or_transaction] `vSL.SETRANGE(vSL."Document Type","Document Type");`
+- page/Page42.txt:491 [data_or_transaction] `vSL.SETRANGE(vSL."Location Code", "Location Code");`
+- page/Page42.txt:492 [branch] `IF vSL.FINDFIRST THEN`
+- page/Page42.txt:494 [data_or_transaction] `Vsalesperson.SETRANGE(Vsalesperson.Code,"Salesperson Code");`
+- page/Page42.txt:495 [data_or_transaction] `Vsalesperson.SETRANGE(Vsalesperson.Blocked, TRUE );`
+- page/Page42.txt:496 [branch] `IF Vsalesperson.FINDFIRST THEN`
+- page/Page42.txt:497 [data_or_transaction] `ERROR('Status Sales Person '+Vsalesperson.Code+', Blocked');`
+- page/Page42.txt:500 [data_or_transaction] `TESTFIELD("Promised Delivery Date");`
+- page/Page42.txt:502 [branch] `IF ApprovalMgt.TestSalesPrepayment(Rec) THEN`
+- page/Page42.txt:503 [data_or_transaction] `ERROR(STRSUBSTNO(Text001,"Document Type","No."))`
+- page/Page42.txt:504 [branch] `ELSE BEGIN`
+- page/Page42.txt:505 [branch] `IF ApprovalMgt.TestSalesPayment(Rec) THEN BEGIN`
+- page/Page42.txt:506 [branch] `IF NOT CONFIRM(STRSUBSTNO(Text002,"Document Type","No.")) THEN`
+- page/Page42.txt:508 [state_assignment] `Status := Status::"Pending Prepayment";`
+- page/Page42.txt:511 [branch] `END ELSE`
+- page/Page42.txt:549 [branch] `IF NOT ( "Responsibility Center" IN ['DIVISI I','DIV VIII']) THEN`
+- page/Page42.txt:550 [data_or_transaction] `ERROR ('Import hanya untuk Divisi I dan Divisi VIII');`
+- page/Page42.txt:562 [branch] `IF NOT ( "Sell-to Customer No." IN ['35155','07977', '84178']) THEN`
+- page/Page42.txt:563 [data_or_transaction] `ERROR ('Kode Customer bukan 07977 atau 84178 (Group Danamon)');`
+- page/Page42.txt:659 [branch] `IF ApprovalMgt.PrePostApprovalCheck(Rec,PurchaseHeader) THEN`
+- page/Page42.txt:683 [data_or_transaction] `OrderPromisingLine.SETRANGE("Source Type","Document Type");`
+- page/Page42.txt:684 [data_or_transaction] `OrderPromisingLine.SETRANGE("Source ID","No.");`
+- page/Page42.txt:718 [branch] `IF ApprovalMgt.SendSalesApprovalRequest(Rec) THEN;`
+- page/Page42.txt:727 [branch] `IF ApprovalMgt.CancelSalesApprovalRequest(Rec,TRUE,TRUE) THEN;`
+- page/Page42.txt:760 [data_or_transaction, branch] `IF NOT FIND('=><') THEN`
+- page/Page42.txt:785 [data_or_transaction, branch] `IF NOT FIND('=><') THEN`
+- page/Page42.txt:838 [branch] `IF Selection = 1 THEN`
+- page/Page42.txt:840 [branch] `ELSE IF Selection = 2 THEN`
+- page/Page42.txt:867 [branch] `IF tCust.GET("Sell-to Customer No.") THEN`
+- page/Page42.txt:868 [branch] `IF (tCust."VAT Bus. Posting Group" = 'BUMN') THEN BEGIN`
+- page/Page42.txt:870 [data_or_transaction] `tSL.SETRANGE("Document Type", "Document Type");`
+- page/Page42.txt:871 [data_or_transaction] `tSL.SETRANGE("Document No.", "No.");`
+- page/Page42.txt:872 [branch] `IF tSL.FINDFIRST THEN REPEAT`
+- page/Page42.txt:873 [branch] `IF "Currency Factor" <> 0 THEN`
+- page/Page42.txt:875 [branch] `ELSE`
+- page/Page42.txt:877 [branch] `UNTIL tSL.NEXT = 0;`
+- page/Page42.txt:879 [branch] `IF (tmpTotalNilai <= 10000000) THEN BEGIN`
+- page/Page42.txt:880 [branch] `IF "Code Transaction" <> '01' THEN`
+- page/Page42.txt:881 [data_or_transaction] `ERROR(TextErr01,'<=','01');`
+- page/Page42.txt:882 [branch] `END ELSE BEGIN`
+- page/Page42.txt:883 [branch] `IF "Code Transaction" <> '03' THEN`
+- page/Page42.txt:884 [data_or_transaction] `ERROR(TextErr01,'>','03');`
+- page/Page42.txt:888 [branch] `IF ApprovalMgt.PrePostApprovalCheck(Rec,PurchaseHeader) THEN BEGIN`
+- page/Page42.txt:889 [branch] `IF ApprovalMgt.TestSalesPrepayment(Rec) THEN`
+- page/Page42.txt:890 [data_or_transaction] `ERROR(STRSUBSTNO(Text001,"Document Type","No."))`
+- page/Page42.txt:891 [branch] `ELSE BEGIN`
+- page/Page42.txt:892 [branch] `IF ApprovalMgt.TestSalesPayment(Rec) THEN`
+- page/Page42.txt:893 [data_or_transaction] `ERROR(STRSUBSTNO(Text002,"Document Type","No."))`
+- page/Page42.txt:894 [branch] `ELSE`
+- page/Page42.txt:895 [codeunit_dispatch] `CODEUNIT.RUN(CODEUNIT::"Sales-Post + Print Invoice", Rec);`
+
+### Codeunit 80 / object scope
+Source: codeunit/Codeunit80.txt
+- codeunit/Codeunit80.txt:88 [branch] `IF PostingDateExists AND (ReplacePostingDate OR ("Posting Date" = 0D)) THEN BEGIN`
+- codeunit/Codeunit80.txt:90 [data_or_transaction] `VALIDATE("Currency Code");`
+- codeunit/Codeunit80.txt:93 [branch] `IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN`
+- codeunit/Codeunit80.txt:94 [data_or_transaction] `VALIDATE("Document Date",PostingDate);`
+- codeunit/Codeunit80.txt:101 [data_or_transaction] `TESTFIELD("Document Type");`
+- codeunit/Codeunit80.txt:102 [data_or_transaction] `TESTFIELD("Sell-to Customer No.");`
+- codeunit/Codeunit80.txt:103 [data_or_transaction] `TESTFIELD("Bill-to Customer No.");`
+- codeunit/Codeunit80.txt:104 [data_or_transaction] `TESTFIELD("Posting Date");`
+- codeunit/Codeunit80.txt:105 [data_or_transaction] `TESTFIELD("Document Date");`
+- codeunit/Codeunit80.txt:109 [branch] `IF ("Document Type" = "Document Type"::Order) THEN`
+- codeunit/Codeunit80.txt:110 [branch] `IF Invoice AND ("Tipe FP." = "Tipe FP."::Parsial) THEN`
+- codeunit/Codeunit80.txt:111 [data_or_transaction] `TESTFIELD("Completely Shipped",TRUE);`
+- codeunit/Codeunit80.txt:119 [data_or_transaction] `TESTFIELD("Reason Code");`
+- codeunit/Codeunit80.txt:126 [data_or_transaction] `TESTFIELD("Reason Code");    } // tutup code karena tidak ada field "Enable GST (Australia)" di table "General Ledger Setup"`
+- codeunit/Codeunit80.txt:129 [branch] `IF GenJnlCheckLine.DateNotAllowed("Posting Date") THEN`
+- codeunit/Codeunit80.txt:132 [branch] `CASE "Document Type" OF`
+- codeunit/Codeunit80.txt:151 [branch] `IF NOT (Ship OR Invoice OR Receive) THEN`
+- codeunit/Codeunit80.txt:152 [data_or_transaction] `ERROR(`
+- codeunit/Codeunit80.txt:159 [branch] `IF Invoice THEN`
+- codeunit/Codeunit80.txt:170 [branch] `IF "Bill-to Customer No." <> "Sell-to Customer No." THEN`
+- codeunit/Codeunit80.txt:173 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit80.txt:178 [branch] `IF ("Code Transaction" = '') AND ("Tax Invoice No. Series"=SalesSetup."Standard Invoice Tax Nos.") THEN`
+- codeunit/Codeunit80.txt:179 [branch] `IF LCustomer.GET("Sell-to Customer No.") THEN`
+- codeunit/Codeunit80.txt:180 [branch] `IF LCustomer."Transaction Code" <> '' THEN`
+- codeunit/Codeunit80.txt:182 [branch] `ELSE`
+- codeunit/Codeunit80.txt:183 [data_or_transaction] `ERROR('Kode Transaksi Customer No ' + LCustomer."No." + ' belum diisi ...');`
+- codeunit/Codeunit80.txt:189 [data_or_transaction] `SalesLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit80.txt:190 [data_or_transaction] `SalesLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit80.txt:191 [data_or_transaction] `SalesLine.SETFILTER(Quantity,'<>0');`
+- codeunit/Codeunit80.txt:192 [branch] `IF "Document Type" IN ["Document Type"::Order,"Document Type"::"Return Order"] THEN`
+- codeunit/Codeunit80.txt:193 [data_or_transaction] `SalesLine.SETFILTER("Qty. to Invoice",'<>0');`
+- codeunit/Codeunit80.txt:195 [branch] `IF Invoice AND (NOT Ship) AND ("Document Type" = "Document Type"::Order) THEN BEGIN`
+- codeunit/Codeunit80.txt:198 [branch] `REPEAT`
+- codeunit/Codeunit80.txt:200 [branch] `UNTIL Invoice OR (SalesLine.NEXT = 0);`
+- codeunit/Codeunit80.txt:201 [branch] `END ELSE`
+- codeunit/Codeunit80.txt:202 [branch] `IF Invoice AND (NOT Receive) AND ("Document Type" = "Document Type"::"Return Order") THEN BEGIN`
+- codeunit/Codeunit80.txt:205 [branch] `REPEAT`
+- codeunit/Codeunit80.txt:207 [branch] `UNTIL Invoice OR (SalesLine.NEXT = 0);`
+- codeunit/Codeunit80.txt:212 [branch] `IF Invoice THEN`
+- codeunit/Codeunit80.txt:215 [branch] `IF Invoice AND NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) THEN`
+- codeunit/Codeunit80.txt:216 [data_or_transaction] `TESTFIELD("Due Date");`
+- codeunit/Codeunit80.txt:218 [branch] `IF Ship THEN BEGIN`
+- codeunit/Codeunit80.txt:222 [data_or_transaction] `SalesLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit80.txt:223 [data_or_transaction] `SalesLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit80.txt:224 [data_or_transaction] `SalesLine.SETFILTER(Quantity,'<>0');`
+- codeunit/Codeunit80.txt:225 [branch] `IF "Document Type" = "Document Type"::Order THEN`
+- codeunit/Codeunit80.txt:226 [data_or_transaction] `SalesLine.SETFILTER("Qty. to Ship",'<>0');`
+- codeunit/Codeunit80.txt:227 [data_or_transaction] `SalesLine.SETRANGE("Shipment No.",'');`
+- codeunit/Codeunit80.txt:229 [data_or_transaction] `SalesLine.SETFILTER("Qty. to Assemble to Order",'<>0');`
+- codeunit/Codeunit80.txt:230 [branch] `IF SalesLine.FINDSET THEN`
+- codeunit/Codeunit80.txt:231 [branch] `REPEAT`
+- codeunit/Codeunit80.txt:233 [branch] `UNTIL SalesLine.NEXT = 0;`
+- codeunit/Codeunit80.txt:234 [data_or_transaction] `SalesLine.SETRANGE("Qty. to Assemble to Order");`
+- codeunit/Codeunit80.txt:239 [branch] `IF Ship THEN`
+- codeunit/Codeunit80.txt:240 [branch] `REPEAT`
+- codeunit/Codeunit80.txt:241 [branch] `IF (SalesLine.Type = SalesLine.Type::Item) AND (SalesLine."Document Type" <> SalesLine."Document Type"::Invoice) THEN`
+- codeunit/Codeunit80.txt:243 [branch] `IF Ship = FALSE THEN`
+- codeunit/Codeunit80.txt:244 [data_or_transaction] `ERROR('Quantity to ship untuk item ' + SalesLine."No." +`
+- codeunit/Codeunit80.txt:246 [branch] `UNTIL (SalesLine.NEXT = 0) OR (Ship = FALSE);`
+- codeunit/Codeunit80.txt:252 [branch] `IF Ship THEN`
+- codeunit/Codeunit80.txt:254 [branch] `IF Ship AND NOT (WhseShip OR WhseReceive OR InvtPickPutaway) THEN`
+- codeunit/Codeunit80.txt:258 [branch] `IF Receive THEN BEGIN`
+- codeunit/Codeunit80.txt:260 [data_or_transaction] `SalesLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit80.txt:261 [data_or_transaction] `SalesLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit80.txt:262 [data_or_transaction] `SalesLine.SETFILTER(Quantity,'<>0');`
+- codeunit/Codeunit80.txt:263 [data_or_transaction] `SalesLine.SETFILTER("Return Qty. to Receive",'<>0');`
+- codeunit/Codeunit80.txt:264 [data_or_transaction] `SalesLine.SETRANGE("Return Receipt No.",'');`
+- codeunit/Codeunit80.txt:269 [branch] `IF Receive THEN`
+- codeunit/Codeunit80.txt:271 [branch] `IF Receive AND NOT (WhseReceive OR WhseShip OR InvtPickPutaway) THEN`
+- codeunit/Codeunit80.txt:275 [branch] `IF NOT (Ship OR Invoice OR Receive) THEN`
+- codeunit/Codeunit80.txt:276 [branch] `IF NOT OnlyAssgntPosting THEN`
+- codeunit/Codeunit80.txt:277 [data_or_transaction] `ERROR(Text001);`
+- codeunit/Codeunit80.txt:279 [branch] `IF ("Shipping Advice" = "Shipping Advice"::Complete) AND Ship THEN`
+- codeunit/Codeunit80.txt:287 [branch] `IF Ship AND ("Shipping No." = '') THEN`
+- codeunit/Codeunit80.txt:291 [data_or_transaction] `TESTFIELD("Shipping No. Series");`
+- codeunit/Codeunit80.txt:296 [branch] `IF Receive AND ("Return Receipt No." = '') THEN`
+- codeunit/Codeunit80.txt:300 [data_or_transaction] `TESTFIELD("Return Receipt No. Series");`
+- codeunit/Codeunit80.txt:307 [branch] `IF Invoice AND ("Posting No." = '') THEN`
+- codeunit/Codeunit80.txt:309 [branch] `IF ("No. Series" <> '') OR ("Document Type" = "Document Type"::Order) THEN`
+- codeunit/Codeunit80.txt:310 [data_or_transaction] `TESTFIELD("Posting No. Series");`
+- codeunit/Codeunit80.txt:312 [branch] `IF ("No. Series" <> "Posting No. Series") OR ("Document Type" = "Document Type"::Order) THEN`
+- codeunit/Codeunit80.txt:319 [data_or_transaction] `"LSales Header".SETFILTER("Document Type",'%1|%2',"LSales Header"."Document Type"::Invoice,`
+- codeunit/Codeunit80.txt:321 [data_or_transaction] `"LSales Header".SETFILTER("Posting No.",'<>''''');`
+- codeunit/Codeunit80.txt:322 [data_or_transaction] `"LSales Header".SETFILTER("Tax Invoice No.",'<>''''');`
+- codeunit/Codeunit80.txt:323 [data_or_transaction] `"LSales Header".SETFILTER("Tax Invoice No. Series","Tax Invoice No. Series");`
+- codeunit/Codeunit80.txt:325 [branch] `IF "Tax Invoice No. Series" = SalesSetup."Standard Invoice Tax Nos." THEN  //AGC`
+- codeunit/Codeunit80.txt:327 [data_or_transaction] `"LSales Header".SETRANGE("Code Transaction","Code Transaction");`
+- codeunit/Codeunit80.txt:328 [data_or_transaction] `"LSales Header".SETRANGE("Code Status","Code Status");`
+- codeunit/Codeunit80.txt:330 [data_or_transaction, branch] `IF "LSales Header".FIND('-') THEN`
+- codeunit/Codeunit80.txt:335 [branch] `IF "LStarting Date" < "LNo. Series Line"."Starting Date" THEN`
+- codeunit/Codeunit80.txt:337 [data_or_transaction] `"LSales Header".SETFILTER("Posting Date",'%1..%2',"LStarting Date","Posting Date");`
+- codeunit/Codeunit80.txt:338 [data_or_transaction, branch] `IF "LSales Header".FIND('-') THEN`
+- codeunit/Codeunit80.txt:351 [branch] `IF ("Posting No." = '') THEN`
+- codeunit/Codeunit80.txt:356 [branch] `IF (("Document Type" = "Document Type"::Order)OR("Document Type" = "Document Type"::Invoice)) THEN`
+- codeunit/Codeunit80.txt:360 [branch] `IF ("Tax Invoice No. Series"<>'') THEN`
+- codeunit/Codeunit80.txt:365 [branch] `IF "Tax Invoice No. Series" = SalesSetup."Standard Invoice Tax Nos."  THEN //AGC`
+- codeunit/Codeunit80.txt:375 [branch] `ELSE IF Invoice AND ("Posting No." <> '') THEN`
+- codeunit/Codeunit80.txt:381 [branch] `IF ("Tax Invoice No. Series"<>'') THEN`
+- codeunit/Codeunit80.txt:386 [branch] `IF "Tax Invoice No. Series" = SalesSetup."Standard Invoice Tax Nos."  THEN //AGC`
+- codeunit/Codeunit80.txt:397 [branch] `IF ("Tax Invoice No. Series" <> '') AND ("Tax Invoice No." <> '') AND ("Document Type" = "Document Type"::Order) THEN BEGIN`
+- codeunit/Codeunit80.txt:403 [branch] `IF NOT ItemChargeAssgntOnly THEN BEGIN`
+- codeunit/Codeunit80.txt:405 [data_or_transaction] `SalesLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit80.txt:406 [data_or_transaction] `SalesLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit80.txt:407 [data_or_transaction] `SalesLine.SETFILTER("Purch. Order Line No.",'<>0');`
+- codeunit/Codeunit80.txt:408 [branch] `IF NOT SalesLine.ISEMPTY THEN BEGIN`
+- codeunit/Codeunit80.txt:410 [branch] `IF Ship THEN BEGIN`
+- codeunit/Codeunit80.txt:412 [branch] `REPEAT`
+- codeunit/Codeunit80.txt:413 [branch] `IF PurchOrderHeader."No." <> SalesLine."Purchase Order No." THEN BEGIN`
+- codeunit/Codeunit80.txt:417 [data_or_transaction] `PurchOrderHeader.TESTFIELD("Pay-to Vendor No.");`
+- codeunit/Codeunit80.txt:419 [codeunit_dispatch] `CODEUNIT.RUN(CODEUNIT::"Release Purchase Document",PurchOrderHeader);`
+- codeunit/Codeunit80.txt:420 [branch] `IF PurchOrderHeader."Receiving No." = '' THEN BEGIN`
+- codeunit/Codeunit80.txt:421 [data_or_transaction] `PurchOrderHeader.TESTFIELD("Receiving No. Series");`
+- codeunit/Codeunit80.txt:428 [branch] `UNTIL SalesLine.NEXT = 0;`
+- codeunit/Codeunit80.txt:434 [branch] `IF "Code Status" = '' THEN`
+- codeunit/Codeunit80.txt:438 [branch] `IF ModifyHeader THEN BEGIN`
+- codeunit/Codeunit80.txt:448 [data_or_transaction] `SalesLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit80.txt:449 [data_or_transaction] `SalesLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit80.txt:463 [branch] `IF Ship OR Receive THEN`
+- codeunit/Codeunit80.txt:466 [branch] `IF ("Sell-to IC Partner Code" <> '') AND ICPartner.GET("Sell-to IC Partner Code") THEN`
+- codeunit/Codeunit80.txt:467 [data_or_transaction] `ICPartner.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit80.txt:468 [branch] `IF ("Bill-to IC Partner Code" <> '') AND ICPartner.GET("Bill-to IC Partner Code") THEN`
+- codeunit/Codeunit80.txt:469 [data_or_transaction] `ICPartner.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit80.txt:477 [branch] `IF "IC Direction" = "IC Direction"::Incoming THEN BEGIN`
+- codeunit/Codeunit80.txt:478 [data_or_transaction] `ICHandledInboxTransaction.SETRANGE("Document No.","External Document No.");`
+- codeunit/Codeunit80.txt:480 [data_or_transaction] `ICHandledInboxTransaction.SETRANGE("IC Partner Code",Cust."IC Partner Code");`
+- codeunit/Codeunit80.txt:482 [branch] `IF ICHandledInboxTransaction.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit80.txt:483 [state_assignment] `ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;`
+- codeunit/Codeunit80.txt:493 [branch] `IF ("Currency Code" = '') THEN BEGIN`
+- codeunit/Codeunit80.txt:494 [branch] `IF ("Document Type" = "Document Type"::Order) AND Invoice THEN BEGIN`
+- codeunit/Codeunit80.txt:495 [data_or_transaction] `SalesLine_var_new.SETRANGE(SalesLine_var_new."Document Type","Document Type");`
+- codeunit/Codeunit80.txt:496 [data_or_transaction] `SalesLine_var_new.SETRANGE(SalesLine_var_new."Document No.","No.");`
+- codeunit/Codeunit80.txt:497 [branch] `IF SalesLine_var_new.FINDFIRST THEN`
+- codeunit/Codeunit80.txt:499 [branch] `REPEAT`
+- codeunit/Codeunit80.txt:500 [branch] `IF (SalesLine_var_new.Quantity > 0) THEN BEGIN`
+- codeunit/Codeunit80.txt:504 [branch] `UNTIL SalesLine_var_new.NEXT = 0;`
+- codeunit/Codeunit80.txt:510 [branch] `IF ("Document Type" = "Document Type"::Order) AND Invoice THEN BEGIN`
+- codeunit/Codeunit80.txt:511 [branch] `IF (vat_allcalculate > 250000) AND (vat_allcalculate <= 1000000) THEN BEGIN`
+- codeunit/Codeunit80.txt:513 [branch] `END ELSE IF (vat_allcalculate > 1000000) THEN BEGIN`
+- codeunit/Codeunit80.txt:515 [branch] `END ELSE`
+- codeunit/Codeunit80.txt:524 [branch] `IF RECORDLEVELLOCKING THEN BEGIN`
+- codeunit/Codeunit80.txt:525 [branch] `IF WhseReceive THEN`
+- codeunit/Codeunit80.txt:527 [branch] `IF WhseShip THEN`
+- codeunit/Codeunit80.txt:530 [branch] `IF WhseReference <> 0 THEN`
+- codeunit/Codeunit80.txt:538 [branch] `IF GLEntry.FINDLAST THEN;`
+- codeunit/Codeunit80.txt:540 [branch] `IF ("Currency Code" = '') THEN BEGIN`
+- codeunit/Codeunit80.txt:541 [branch] `IF ("Document Type" = "Document Type"::Order) AND Invoice THEN BEGIN`
+- codeunit/Codeunit80.txt:542 [branch] `IF (beamaterai <> 0) THEN BEGIN`
+- codeunit/Codeunit80.txt:543 [data_or_transaction] `GLEntry.VALIDATE(GLEntry.Amount,(GLEntry.Amount + beamaterai));`
+- codeunit/Codeunit80.txt:544 [data_or_transaction] `GLEntry.VALIDATE(GLEntry."Debit Amount",(GLEntry."Debit Amount" + beamaterai));`
+- codeunit/Codeunit80.txt:559 [branch] `IF Ship THEN BEGIN`
+- codeunit/Codeunit80.txt:563 [branch] `IF DropShipOrder THEN BEGIN`
+- codeunit/Codeunit80.txt:570 [data_or_transaction] `SalesShptHeader.TRANSFERFIELDS(SalesHeader);`
+- codeunit/Codeunit80.txt:581 [data_or_transaction] `tCust.SETRANGE("No.", SalesShptHeader."Sell-to Customer No.");`
+- codeunit/Codeunit80.txt:582 [branch] `IF tCust.FINDFIRST THEN`
+- codeunit/Codeunit80.txt:595 [branch] `IF "Document Type" = "Document Type"::Order THEN BEGIN`
+- codeunit/Codeunit80.txt:598 [branch] `IF SalesSetup."Ext. Doc. No. Mandatory" THEN`
+- codeunit/Codeunit80.txt:599 [data_or_transaction] `TESTFIELD("External Document No.");`
+- codeunit/Codeunit80.txt:607 [branch] `IF WhseShip THEN`
+- codeunit/Codeunit80.txt:648 [branch] `IF (SalesHeader.IsDtm = TRUE) THEN BEGIN`
+- codeunit/Codeunit80.txt:667 [branch] `IF WhseShip THEN`
+- codeunit/Codeunit80.txt:669 [branch] `ELSE`
+- codeunit/Codeunit80.txt:676 [branch] `IF SalesSetup."Copy Comments Order to Shpt." THEN BEGIN`
+- codeunit/Codeunit80.txt:678 [branch] `IF WhseShip THEN`
+- codeunit/Codeunit80.txt:682 [data_or_transaction] `tWCL.SETRANGE("Table Name", tWCL."Table Name"::"Whse. Shipment");`
+- codeunit/Codeunit80.txt:683 [data_or_transaction] `tWCL.SETRANGE(Type, tWCL.Type::" ");`
+- codeunit/Codeunit80.txt:684 [data_or_transaction] `tWCL.SETRANGE("No.", TempWhseShptHeader."No.");`
+- codeunit/Codeunit80.txt:685 [data_or_transaction, branch] `IF tWCL.FIND('-') THEN`
+- codeunit/Codeunit80.txt:686 [branch] `REPEAT`
+- codeunit/Codeunit80.txt:698 [branch] `UNTIL tWCL.NEXT = 0;`
+- codeunit/Codeunit80.txt:700 [branch] `ELSE`
+- codeunit/Codeunit80.txt:707 [branch] `IF WhseShip THEN BEGIN`
+- codeunit/Codeunit80.txt:712 [branch] `IF WhseReceive THEN BEGIN`
+- codeunit/Codeunit80.txt:730 [branch] `IF Receive THEN`
+- codeunit/Codeunit80.txt:735 [data_or_transaction] `ReturnRcptHeader.TRANSFERFIELDS(SalesHeader);`
+- codeunit/Codeunit80.txt:737 [branch] `IF "Document Type" = "Document Type"::"Return Order" THEN BEGIN`
+- codeunit/Codeunit80.txt:742 [data_or_transaction] `tPBH.SETFILTER("Whse. Recpt. No.", TempWhseRcptHeader."No.");`
+- codeunit/Codeunit80.txt:743 [branch] `IF tPBH.FINDFIRST THEN`
+- codeunit/Codeunit80.txt:749 [branch] `IF SalesSetup."Ext. Doc. No. Mandatory" THEN`
+- codeunit/Codeunit80.txt:750 [data_or_transaction] `TESTFIELD("External Document No.");`
+- codeunit/Codeunit80.txt:756 [data_or_transaction] `ReturnRcptHeader.INSERT(TRUE);`
+- codeunit/Codeunit80.txt:762 [branch] `IF SalesSetup."Copy Cmts Ret.Ord. to Ret.Rcpt" THEN BEGIN`
+- codeunit/Codeunit80.txt:768 [branch] `IF WhseReceive THEN BEGIN`
+- codeunit/Codeunit80.txt:772 [branch] `IF WhseShip THEN BEGIN`
+- codeunit/Codeunit80.txt:779 [branch] `IF Invoice THEN`
+- codeunit/Codeunit80.txt:780 [branch] `IF "Document Type" IN ["Document Type"::Order,"Document Type"::Invoice] THEN BEGIN`
+- codeunit/Codeunit80.txt:782 [data_or_transaction] `SalesInvHeader.TRANSFERFIELDS(SalesHeader);`
+- codeunit/Codeunit80.txt:786 [branch] `IF (SalesHeader.TTF) OR (SalesHeader.CODJT) THEN`
+- codeunit/Codeunit80.txt:794 [branch] `IF "Document Type" = "Document Type"::Order THEN BEGIN`
+- codeunit/Codeunit80.txt:796 [branch] `IF SalesSetup."Ext. Doc. No. Mandatory" THEN`
+- codeunit/Codeunit80.txt:797 [data_or_transaction] `TESTFIELD("External Document No.");`
+- codeunit/Codeunit80.txt:802 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit80.txt:805 [branch] `IF "Posting No." <> '' THEN BEGIN`
+- codeunit/Codeunit80.txt:817 [branch] `IF Cust.GET("Sell-to Customer No.") AND (Cust."Collector Code"<>'') THEN`
+- codeunit/Codeunit80.txt:822 [branch] `IF Cust."Coordinator Code" <> ''  THEN`
+- codeunit/Codeunit80.txt:840 [branch] `IF SalesSetup."Copy Comments Order to Invoice" THEN BEGIN`
+- codeunit/Codeunit80.txt:849 [branch] `END ELSE BEGIN // Credit Memo`
+- codeunit/Codeunit80.txt:851 [data_or_transaction] `SalesCrMemoHeader.TRANSFERFIELDS(SalesHeader);`
+- codeunit/Codeunit80.txt:852 [branch] `IF "Document Type" = "Document Type"::"Return Order" THEN BEGIN`
+- codeunit/Codeunit80.txt:854 [branch] `IF SalesSetup."Ext. Doc. No. Mandatory" THEN`
+- codeunit/Codeunit80.txt:855 [data_or_transaction] `TESTFIELD("External Document No.");`
+- codeunit/Codeunit80.txt:860 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit80.txt:863 [branch] `IF "Posting No." <> '' THEN BEGIN`
+- codeunit/Codeunit80.txt:877 [branch] `IF SalesSetup."Copy Cmts Ret.Ord. to Cr. Memo" THEN BEGIN`
+
+### Codeunit 90 / object scope
+Source: codeunit/Codeunit90.txt
+- codeunit/Codeunit90.txt:70 [data_or_transaction] `PurchLine.SETFILTER("Document No.", Rec."No.");`
+- codeunit/Codeunit90.txt:71 [branch] `IF PurchLine.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:72 [branch] `REPEAT`
+- codeunit/Codeunit90.txt:73 [branch] `IF PurchLine."Line Discount %" < 0 THEN`
+- codeunit/Codeunit90.txt:74 [data_or_transaction] `ERROR('Line Discount tidak boleh minus');`
+- codeunit/Codeunit90.txt:75 [branch] `UNTIL PurchLine.NEXT = 0;`
+- codeunit/Codeunit90.txt:80 [branch] `IF PostingDateExists AND (ReplacePostingDate OR ("Posting Date" = 0D)) THEN BEGIN`
+- codeunit/Codeunit90.txt:82 [data_or_transaction] `VALIDATE("Currency Code");`
+- codeunit/Codeunit90.txt:85 [branch] `IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN`
+- codeunit/Codeunit90.txt:86 [data_or_transaction] `VALIDATE("Document Date",PostingDate);`
+- codeunit/Codeunit90.txt:89 [branch] `IF NOT ("Document Type" IN ["Document Type"::Invoice, "Document Type"::"Credit Memo"]) THEN`
+- codeunit/Codeunit90.txt:90 [branch] `IF ("No. Printed" = 0) OR ("On Hold" <> '') THEN`
+- codeunit/Codeunit90.txt:91 [data_or_transaction] `ERROR(Text063);`
+- codeunit/Codeunit90.txt:100 [data_or_transaction] `Rec_PL.SETRANGE("Document Type", "Document Type");`
+- codeunit/Codeunit90.txt:101 [data_or_transaction] `Rec_PL.SETRANGE("Document No.", "No.");`
+- codeunit/Codeunit90.txt:102 [data_or_transaction] `Rec_PL.SETRANGE(Type, Rec_PL.Type::Item);`
+- codeunit/Codeunit90.txt:103 [data_or_transaction] `Rec_PL.SETFILTER("No.", '<>%1', '');`
+- codeunit/Codeunit90.txt:104 [branch] `IF Rec_PL.FINDSET THEN`
+- codeunit/Codeunit90.txt:105 [branch] `REPEAT`
+- codeunit/Codeunit90.txt:106 [data_or_transaction] `Rec_PL.TESTFIELD("Location Code");`
+- codeunit/Codeunit90.txt:107 [branch] `IF Rec_Loc.GET(Rec_PL."Location Code") THEN`
+- codeunit/Codeunit90.txt:108 [branch] `IF Rec_Loc.Ownership THEN`
+- codeunit/Codeunit90.txt:109 [data_or_transaction] `Rec_PL.TESTFIELD(Owner);`
+- codeunit/Codeunit90.txt:110 [branch] `UNTIL Rec_PL.NEXT = 0;`
+- codeunit/Codeunit90.txt:112 [data_or_transaction] `TESTFIELD(Status, Status::Released);`
+- codeunit/Codeunit90.txt:116 [branch] `IF PurchHeader."Document Type" = PurchHeader."Document Type"::Order THEN`
+- codeunit/Codeunit90.txt:118 [branch] `IF PurchHeader."Order Date" > 012616D THEN`
+- codeunit/Codeunit90.txt:120 [branch] `IF PurchHeader."Approval Now" <> 'COMPLETED APPROVAL' THEN`
+- codeunit/Codeunit90.txt:123 [branch] `IF (PurchHeader."Responsibility Center"='DIVISI III') AND (PurchHeader."Buy-from Vendor No."='101') THEN`
+- codeunit/Codeunit90.txt:126 [branch] `ELSE`
+- codeunit/Codeunit90.txt:130 [data_or_transaction] `RespCenter.SETFILTER(RespCenter.Code, "Responsibility Center");`
+- codeunit/Codeunit90.txt:131 [branch] `IF RespCenter.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:133 [branch] `IF RespCenter."Approval PO" THEN`
+- codeunit/Codeunit90.txt:136 [data_or_transaction] `VendorRec.SETFILTER(VendorRec."No.","Buy-from Vendor No.");`
+- codeunit/Codeunit90.txt:137 [branch] `IF VendorRec.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:139 [branch] `IF NOT VendorRec."Not Include Approval PO" THEN`
+- codeunit/Codeunit90.txt:140 [data_or_transaction] `ERROR('Status approval belum complete');`
+- codeunit/Codeunit90.txt:150 [data_or_transaction] `TESTFIELD("Document Type");`
+- codeunit/Codeunit90.txt:151 [data_or_transaction] `TESTFIELD("Buy-from Vendor No.");`
+- codeunit/Codeunit90.txt:152 [data_or_transaction] `TESTFIELD("Pay-to Vendor No.");`
+- codeunit/Codeunit90.txt:153 [data_or_transaction] `TESTFIELD("Posting Date");`
+- codeunit/Codeunit90.txt:154 [data_or_transaction] `TESTFIELD("Document Date");`
+- codeunit/Codeunit90.txt:155 [branch] `IF GenJnlCheckLine.DateNotAllowed("Posting Date") THEN`
+- codeunit/Codeunit90.txt:158 [branch] `CASE "Document Type" OF`
+- codeunit/Codeunit90.txt:177 [branch] `IF NOT (Receive OR Invoice OR Ship) THEN`
+- codeunit/Codeunit90.txt:178 [data_or_transaction] `ERROR(`
+- codeunit/Codeunit90.txt:185 [branch] `IF Invoice THEN`
+- codeunit/Codeunit90.txt:194 [branch] `IF "Pay-to Vendor No." <> "Buy-from Vendor No." THEN BEGIN`
+- codeunit/Codeunit90.txt:199 [branch] `IF Invoice AND ("IC Direction" = "IC Direction"::Incoming) THEN BEGIN`
+- codeunit/Codeunit90.txt:200 [branch] `IF "Document Type" = "Document Type"::Order THEN BEGIN`
+- codeunit/Codeunit90.txt:201 [data_or_transaction] `PurchHeader2.SETRANGE("Document Type","Document Type"::Invoice);`
+- codeunit/Codeunit90.txt:202 [data_or_transaction] `PurchHeader2.SETRANGE("Vendor Order No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:203 [branch] `IF PurchHeader2.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:204 [branch] `IF NOT CONFIRM(Text052,TRUE,"No.",PurchHeader2."No.") THEN`
+- codeunit/Codeunit90.txt:205 [data_or_transaction] `ERROR('');`
+- codeunit/Codeunit90.txt:206 [data_or_transaction] `ICInboxPurchHdr.SETRANGE("Document Type","Document Type"::Invoice);`
+- codeunit/Codeunit90.txt:207 [data_or_transaction] `ICInboxPurchHdr.SETRANGE("Vendor Order No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:208 [branch] `IF ICInboxPurchHdr.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:209 [branch] `IF NOT CONFIRM(Text053,TRUE,"No.",ICInboxPurchHdr."No.") THEN`
+- codeunit/Codeunit90.txt:210 [data_or_transaction] `ERROR('');`
+- codeunit/Codeunit90.txt:211 [data_or_transaction] `PurchInvHdr.SETRANGE("Vendor Order No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:212 [branch] `IF PurchInvHdr.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:213 [branch] `IF NOT CONFIRM(Text054,FALSE,PurchInvHdr."No.","No.") THEN`
+- codeunit/Codeunit90.txt:214 [data_or_transaction] `ERROR('');`
+- codeunit/Codeunit90.txt:216 [branch] `IF ("Document Type" = "Document Type"::Invoice) AND ("Vendor Order No." <> '') THEN BEGIN`
+- codeunit/Codeunit90.txt:217 [data_or_transaction] `PurchHeader2.SETRANGE("Document Type","Document Type"::Order);`
+- codeunit/Codeunit90.txt:218 [data_or_transaction] `PurchHeader2.SETRANGE("Vendor Order No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:219 [branch] `IF PurchHeader2.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:220 [branch] `IF NOT CONFIRM(Text055,TRUE,PurchHeader2."No.","No.") THEN`
+- codeunit/Codeunit90.txt:221 [data_or_transaction] `ERROR('');`
+- codeunit/Codeunit90.txt:222 [data_or_transaction] `ICInboxPurchHdr.SETRANGE("Document Type","Document Type"::Order);`
+- codeunit/Codeunit90.txt:223 [data_or_transaction] `ICInboxPurchHdr.SETRANGE("Vendor Order No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:224 [branch] `IF ICInboxPurchHdr.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:225 [branch] `IF NOT CONFIRM(Text056,TRUE,"No.",ICInboxPurchHdr."No.") THEN`
+- codeunit/Codeunit90.txt:226 [data_or_transaction] `ERROR('');`
+- codeunit/Codeunit90.txt:227 [data_or_transaction] `PurchInvHdr.SETRANGE("Vendor Order No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:228 [branch] `IF PurchInvHdr.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:229 [branch] `IF NOT CONFIRM(Text057,FALSE,PurchInvHdr."No.","No.") THEN`
+- codeunit/Codeunit90.txt:230 [data_or_transaction] `ERROR('');`
+- codeunit/Codeunit90.txt:234 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit90.txt:236 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit90.txt:237 [data_or_transaction] `PurchLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit90.txt:238 [data_or_transaction] `PurchLine.SETFILTER(Quantity,'<>0');`
+- codeunit/Codeunit90.txt:239 [branch] `IF "Document Type" IN ["Document Type"::Order,"Document Type"::"Return Order"] THEN`
+- codeunit/Codeunit90.txt:240 [data_or_transaction] `PurchLine.SETFILTER("Qty. to Invoice",'<>0');`
+- codeunit/Codeunit90.txt:247 [branch] `REPEAT`
+- codeunit/Codeunit90.txt:249 [branch] `UNTIL Invoice OR (PurchLine.NEXT = 0);`
+- codeunit/Codeunit90.txt:250 [branch] `END ELSE`
+- codeunit/Codeunit90.txt:256 [branch] `REPEAT`
+- codeunit/Codeunit90.txt:258 [branch] `UNTIL Invoice OR (PurchLine.NEXT = 0);`
+- codeunit/Codeunit90.txt:262 [branch] `IF Invoice THEN`
+- codeunit/Codeunit90.txt:265 [branch] `IF Invoice AND NOT ("Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"]) THEN`
+- codeunit/Codeunit90.txt:266 [data_or_transaction] `TESTFIELD("Due Date");`
+- codeunit/Codeunit90.txt:268 [branch] `IF Receive THEN BEGIN`
+- codeunit/Codeunit90.txt:270 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit90.txt:271 [data_or_transaction] `PurchLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit90.txt:272 [data_or_transaction] `PurchLine.SETFILTER(Quantity,'<>0');`
+- codeunit/Codeunit90.txt:273 [branch] `IF "Document Type" = "Document Type"::Order THEN`
+- codeunit/Codeunit90.txt:274 [data_or_transaction] `PurchLine.SETFILTER("Qty. to Receive",'<>0');`
+- codeunit/Codeunit90.txt:275 [data_or_transaction] `PurchLine.SETRANGE("Receipt No.",'');`
+- codeunit/Codeunit90.txt:280 [branch] `IF Receive THEN`
+- codeunit/Codeunit90.txt:282 [branch] `IF Receive AND NOT (WhseReceive OR WhseShip OR InvtPickPutaway) THEN`
+- codeunit/Codeunit90.txt:286 [branch] `IF Ship THEN BEGIN`
+- codeunit/Codeunit90.txt:288 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit90.txt:289 [data_or_transaction] `PurchLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit90.txt:290 [data_or_transaction] `PurchLine.SETFILTER(Quantity,'<>0');`
+- codeunit/Codeunit90.txt:291 [data_or_transaction] `PurchLine.SETFILTER("Return Qty. to Ship",'<>0');`
+- codeunit/Codeunit90.txt:292 [data_or_transaction] `PurchLine.SETRANGE("Return Shipment No.",'');`
+- codeunit/Codeunit90.txt:297 [branch] `IF Ship THEN`
+- codeunit/Codeunit90.txt:299 [branch] `IF Ship AND NOT (WhseShip OR WhseReceive OR InvtPickPutaway) THEN`
+- codeunit/Codeunit90.txt:303 [branch] `IF NOT (Receive OR Invoice OR Ship) THEN`
+- codeunit/Codeunit90.txt:304 [branch] `IF NOT OnlyAssgntPosting THEN`
+- codeunit/Codeunit90.txt:305 [data_or_transaction] `ERROR(Text001);`
+- codeunit/Codeunit90.txt:307 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit90.txt:309 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit90.txt:310 [data_or_transaction] `PurchLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit90.txt:311 [data_or_transaction] `PurchLine.SETFILTER("Sales Order Line No.",'<>0');`
+- codeunit/Codeunit90.txt:312 [branch] `IF PurchLine.FINDSET THEN`
+- codeunit/Codeunit90.txt:313 [branch] `REPEAT`
+- codeunit/Codeunit90.txt:322 [data_or_transaction] `ERROR(Text002);`
+- codeunit/Codeunit90.txt:332 [data_or_transaction] `ERROR(`
+- codeunit/Codeunit90.txt:336 [branch] `UNTIL PurchLine.NEXT = 0;`
+- codeunit/Codeunit90.txt:345 [branch] `IF Invoice AND PurchSetup."Ext. Doc. No. Mandatory" THEN`
+- codeunit/Codeunit90.txt:346 [branch] `IF "Document Type" IN ["Document Type"::Order,"Document Type"::Invoice] THEN`
+- codeunit/Codeunit90.txt:347 [data_or_transaction] `TESTFIELD("Vendor Invoice No.")`
+- codeunit/Codeunit90.txt:348 [branch] `ELSE`
+- codeunit/Codeunit90.txt:349 [data_or_transaction] `TESTFIELD("Vendor Cr. Memo No.");`
+- codeunit/Codeunit90.txt:351 [branch] `IF Receive AND ("Receiving No." = '') THEN`
+- codeunit/Codeunit90.txt:355 [data_or_transaction] `TESTFIELD("Receiving No. Series");`
+- codeunit/Codeunit90.txt:360 [branch] `IF Ship AND ("Return Shipment No." = '') THEN`
+- codeunit/Codeunit90.txt:364 [data_or_transaction] `TESTFIELD("Return Shipment No. Series");`
+- codeunit/Codeunit90.txt:369 [branch] `IF Invoice AND ("Posting No." = '') THEN BEGIN`
+- codeunit/Codeunit90.txt:373 [data_or_transaction] `TESTFIELD("Posting No. Series");`
+- codeunit/Codeunit90.txt:382 [branch] `IF NOT ItemChargeAssgntOnly THEN BEGIN`
+- codeunit/Codeunit90.txt:384 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit90.txt:385 [data_or_transaction] `PurchLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit90.txt:386 [data_or_transaction] `PurchLine.SETFILTER("Sales Order Line No.",'<>0');`
+- codeunit/Codeunit90.txt:387 [branch] `IF PurchLine.FINDSET THEN BEGIN`
+- codeunit/Codeunit90.txt:389 [branch] `IF Receive THEN`
+- codeunit/Codeunit90.txt:390 [branch] `REPEAT`
+- codeunit/Codeunit90.txt:391 [branch] `IF SalesOrderHeader."No." <> PurchLine."Sales Order No." THEN BEGIN`
+- codeunit/Codeunit90.txt:395 [data_or_transaction] `SalesOrderHeader.TESTFIELD("Bill-to Customer No.");`
+- codeunit/Codeunit90.txt:397 [codeunit_dispatch] `CODEUNIT.RUN(CODEUNIT::"Release Sales Document",SalesOrderHeader);`
+- codeunit/Codeunit90.txt:398 [branch] `IF SalesOrderHeader."Shipping No." = '' THEN BEGIN`
+- codeunit/Codeunit90.txt:399 [data_or_transaction] `SalesOrderHeader.TESTFIELD("Shipping No. Series");`
+- codeunit/Codeunit90.txt:406 [branch] `UNTIL PurchLine.NEXT = 0;`
+- codeunit/Codeunit90.txt:409 [branch] `IF ModifyHeader THEN BEGIN`
+- codeunit/Codeunit90.txt:419 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit90.txt:420 [data_or_transaction] `PurchLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit90.txt:433 [branch] `IF (Status = Status::Open) OR (Status = Status::"Pending Prepayment") THEN BEGIN`
+- codeunit/Codeunit90.txt:438 [codeunit_dispatch] `CODEUNIT.RUN(CODEUNIT::"Release Purchase Document",PurchHeader);`
+- codeunit/Codeunit90.txt:439 [data_or_transaction] `TESTFIELD(Status,Status::Released);`
+- codeunit/Codeunit90.txt:440 [state_assignment] `Status := PrevStatus;`
+- codeunit/Codeunit90.txt:446 [state_assignment] `Status := Status::Released;`
+- codeunit/Codeunit90.txt:449 [branch] `IF Receive OR Ship THEN`
+- codeunit/Codeunit90.txt:452 [branch] `IF ("Buy-from IC Partner Code" <> '') AND ICPartner.GET("Buy-from IC Partner Code") THEN`
+- codeunit/Codeunit90.txt:453 [data_or_transaction] `ICPartner.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit90.txt:454 [branch] `IF ("Pay-to IC Partner Code" <> '') AND ICPartner.GET("Pay-to IC Partner Code") THEN`
+- codeunit/Codeunit90.txt:455 [data_or_transaction] `ICPartner.TESTFIELD(Blocked,FALSE);`
+- codeunit/Codeunit90.txt:463 [branch] `IF "IC Direction" = "IC Direction"::Incoming THEN BEGIN`
+- codeunit/Codeunit90.txt:464 [branch] `CASE "Document Type" OF`
+- codeunit/Codeunit90.txt:466 [data_or_transaction] `ICHandledInboxTransaction.SETRANGE("Document No.","Vendor Invoice No.");`
+- codeunit/Codeunit90.txt:468 [data_or_transaction] `ICHandledInboxTransaction.SETRANGE("Document No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:470 [data_or_transaction] `ICHandledInboxTransaction.SETRANGE("Document No.","Vendor Cr. Memo No.");`
+- codeunit/Codeunit90.txt:472 [data_or_transaction] `ICHandledInboxTransaction.SETRANGE("Document No.","Vendor Order No.");`
+- codeunit/Codeunit90.txt:475 [data_or_transaction] `ICHandledInboxTransaction.SETRANGE("IC Partner Code",Vendor."IC Partner Code");`
+- codeunit/Codeunit90.txt:477 [branch] `IF ICHandledInboxTransaction.FINDFIRST THEN BEGIN`
+- codeunit/Codeunit90.txt:478 [state_assignment] `ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;`
+- codeunit/Codeunit90.txt:489 [branch] `IF Receive THEN BEGIN`
+- codeunit/Codeunit90.txt:493 [branch] `IF DropShipOrder THEN BEGIN`
+- codeunit/Codeunit90.txt:500 [data_or_transaction] `PurchRcptHeader.TRANSFERFIELDS(PurchHeader);`
+- codeunit/Codeunit90.txt:502 [branch] `IF "Document Type" = "Document Type"::Order THEN BEGIN`
+- codeunit/Codeunit90.txt:511 [branch] `IF TempWhseRcptHeader."No." <> '' THEN`
+- codeunit/Codeunit90.txt:514 [data_or_transaction] `WhseRcptLineRec.SETFILTER(WhseRcptLineRec."No.", TempWhseRcptHeader."No.");`
+- codeunit/Codeunit90.txt:515 [data_or_transaction] `WhseRcptLineRec.SETRANGE(WhseRcptLineRec."Source Document", WhseRcptLineRec."Source Document"::"Purchase Order");`
+- codeunit/Codeunit90.txt:516 [data_or_transaction] `WhseRcptLineRec.SETFILTER(WhseRcptLineRec."Source No.", "No.");`
+- codeunit/Codeunit90.txt:517 [branch] `IF WhseRcptLineRec.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:531 [branch] `IF TempWhseRcptHeader."No." <> '' THEN`
+- codeunit/Codeunit90.txt:536 [data_or_transaction] `WhseRcptLineRec.SETFILTER(WhseRcptLineRec."No.", TempWhseRcptHeader."No.");`
+- codeunit/Codeunit90.txt:537 [data_or_transaction] `WhseRcptLineRec.SETRANGE(WhseRcptLineRec."Source Document", WhseRcptLineRec."Source Document"::"Purchase Order");`
+- codeunit/Codeunit90.txt:538 [data_or_transaction] `WhseRcptLineRec.SETFILTER(WhseRcptLineRec."Source No.", "No.");`
+- codeunit/Codeunit90.txt:539 [branch] `IF WhseRcptLineRec.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:548 [branch] `ELSE`
+- codeunit/Codeunit90.txt:556 [branch] `IF CheckGudangWMS(PurchHeader) THEN`
+- codeunit/Codeunit90.txt:569 [branch] `IF PurchSetup."Copy Comments Order to Receipt" THEN BEGIN`
+- codeunit/Codeunit90.txt:575 [branch] `IF WhseReceive THEN BEGIN`
+- codeunit/Codeunit90.txt:579 [branch] `IF WhseShip THEN BEGIN`
+- codeunit/Codeunit90.txt:584 [branch] `IF SalesHeader.GET("Document Type",PurchLine."Sales Order No.") THEN`
+- codeunit/Codeunit90.txt:588 [branch] `IF Ship THEN`
+- codeunit/Codeunit90.txt:593 [data_or_transaction] `ReturnShptHeader.TRANSFERFIELDS(PurchHeader);`
+- codeunit/Codeunit90.txt:595 [branch] `IF "Document Type" = "Document Type"::"Return Order" THEN BEGIN`
+- codeunit/Codeunit90.txt:607 [branch] `IF PurchSetup."Copy Cmts Ret.Ord. to Ret.Shpt" THEN BEGIN`
+- codeunit/Codeunit90.txt:613 [branch] `IF WhseShip THEN BEGIN`
+- codeunit/Codeunit90.txt:617 [branch] `IF WhseReceive THEN BEGIN`
+- codeunit/Codeunit90.txt:624 [branch] `IF Invoice THEN`
+- codeunit/Codeunit90.txt:625 [branch] `IF "Document Type" IN ["Document Type"::Order,"Document Type"::Invoice] THEN BEGIN`
+- codeunit/Codeunit90.txt:627 [data_or_transaction] `PurchInvHeader.TRANSFERFIELDS(PurchHeader);`
+- codeunit/Codeunit90.txt:628 [branch] `IF "Document Type" = "Document Type"::Order THEN BEGIN`
+- codeunit/Codeunit90.txt:634 [branch] `IF WhseRcptHeader."Vendor Invoice No." <> '' THEN`
+- codeunit/Codeunit90.txt:636 [branch] `IF WhseRcptHeader."Vendor Tax Invoice No." <> '' THEN                                  // BNY 20.06.14`
+- codeunit/Codeunit90.txt:639 [branch] `IF GUIALLOWED THEN`
+- codeunit/Codeunit90.txt:641 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit90.txt:642 [branch] `IF "Posting No." <> '' THEN BEGIN`
+- codeunit/Codeunit90.txt:644 [branch] `IF GUIALLOWED THEN`
+- codeunit/Codeunit90.txt:663 [branch] `IF PurchSetup."Copy Comments Order to Invoice" THEN BEGIN`
+- codeunit/Codeunit90.txt:672 [branch] `IF TempWhseRcptHeader."No." <> '' THEN`
+- codeunit/Codeunit90.txt:677 [data_or_transaction] `WhseRcptLineRec.SETFILTER(WhseRcptLineRec."No.", TempWhseRcptHeader."No.");`
+- codeunit/Codeunit90.txt:678 [data_or_transaction] `WhseRcptLineRec.SETRANGE(WhseRcptLineRec."Source Document", WhseRcptLineRec."Source Document"::"Purchase Order");`
+- codeunit/Codeunit90.txt:679 [data_or_transaction] `WhseRcptLineRec.SETFILTER(WhseRcptLineRec."Source No.", "No.");`
+- codeunit/Codeunit90.txt:680 [branch] `IF WhseRcptLineRec.FINDFIRST THEN`
+- codeunit/Codeunit90.txt:684 [branch] `ELSE`
+- codeunit/Codeunit90.txt:687 [branch] `END ELSE BEGIN // Credit Memo`
+- codeunit/Codeunit90.txt:689 [data_or_transaction] `PurchCrMemoHeader.TRANSFERFIELDS(PurchHeader);`
+- codeunit/Codeunit90.txt:690 [branch] `IF "Document Type" = "Document Type"::"Return Order" THEN BEGIN`
+- codeunit/Codeunit90.txt:695 [branch] `IF GUIALLOWED THEN`
+- codeunit/Codeunit90.txt:697 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit90.txt:700 [branch] `IF "Posting No." <> '' THEN BEGIN`
+- codeunit/Codeunit90.txt:702 [branch] `IF GUIALLOWED THEN`
+- codeunit/Codeunit90.txt:709 [data_or_transaction] `PurchCrMemoHeader.INSERT(TRUE);`
+- codeunit/Codeunit90.txt:713 [branch] `IF PurchSetup."Copy Cmts Ret.Ord. to Cr. Memo" THEN BEGIN`
+- codeunit/Codeunit90.txt:732 [data_or_transaction] `PurchLine.SETRANGE("Document Type","Document Type");`
+- codeunit/Codeunit90.txt:733 [data_or_transaction] `PurchLine.SETRANGE("Document No.","No.");`
+- codeunit/Codeunit90.txt:744 [branch] `IF PurchLine.FINDSET THEN`
+- codeunit/Codeunit90.txt:745 [branch] `REPEAT`
+- codeunit/Codeunit90.txt:746 [branch] `IF PurchLine.Type = PurchLine.Type::Item THEN`
+- codeunit/Codeunit90.txt:750 [branch] `IF PurchLine."Job No." <> '' THEN`
+- codeunit/Codeunit90.txt:751 [data_or_transaction] `PurchLine.TESTFIELD("Job Task No.");`
+- codeunit/Codeunit90.txt:754 [branch] `IF GUIALLOWED THEN`
+- codeunit/Codeunit90.txt:756 [branch] `IF PurchLine.Type = PurchLine.Type::"Charge (Item)" THEN BEGIN`
+- codeunit/Codeunit90.txt:758 [data_or_transaction] `PurchLine.CALCFIELDS("Qty. to Assign");`
+- codeunit/Codeunit90.txt:759 [data_or_transaction] `PurchLine.TESTFIELD("Qty. to Assign");`
+- codeunit/Codeunit90.txt:761 [data_or_transaction] `PurchLine.TESTFIELD(Amount);`
+- codeunit/Codeunit90.txt:762 [data_or_transaction] `PurchLine.TESTFIELD("Job No.",'');`
+- codeunit/Codeunit90.txt:765 [branch] `IF PurchLine.Type = PurchLine.Type::Item THEN`
+- codeunit/Codeunit90.txt:768 [branch] `IF PurchLine.Type = PurchLine.Type::"Fixed Asset" THEN BEGIN`
+- codeunit/Codeunit90.txt:769 [data_or_transaction] `PurchLine.TESTFIELD("Job No.",'');`
+- codeunit/Codeunit90.txt:770 [data_or_transaction] `PurchLine.TESTFIELD("Depreciation Book Code");`
+- codeunit/Codeunit90.txt:771 [data_or_transaction] `PurchLine.TESTFIELD("FA Posting Type");`
+- codeunit/Codeunit90.txt:774 [data_or_transaction] `FA.TESTFIELD("Budgeted Asset",FALSE);`
+- codeunit/Codeunit90.txt:775 [branch] `IF PurchLine."Budgeted FA No." <> '' THEN BEGIN`
+- codeunit/Codeunit90.txt:777 [data_or_transaction] `FA.TESTFIELD("Budgeted Asset",TRUE);`
+- codeunit/Codeunit90.txt:779 [branch] `IF PurchLine."FA Posting Type" = PurchLine."FA Posting Type"::Maintenance THEN BEGIN`
+- codeunit/Codeunit90.txt:780 [data_or_transaction] `PurchLine.TESTFIELD("Insurance No.",'');`
+- codeunit/Codeunit90.txt:781 [data_or_transaction, branch] `PurchLine.TESTFIELD("Depr. until FA Posting Date",FALSE);`
+- codeunit/Codeunit90.txt:782 [data_or_transaction] `PurchLine.TESTFIELD("Depr. Acquisition Cost",FALSE);`
+- codeunit/Codeunit90.txt:783 [data_or_transaction] `DeprBook.TESTFIELD("G/L Integration - Maintenance",TRUE);`
+- codeunit/Codeunit90.txt:785 [branch] `IF PurchLine."FA Posting Type" = PurchLine."FA Posting Type"::"Acquisition Cost" THEN BEGIN`
+- codeunit/Codeunit90.txt:786 [data_or_transaction] `PurchLine.TESTFIELD("Maintenance Code",'');`
+- codeunit/Codeunit90.txt:787 [data_or_transaction] `DeprBook.TESTFIELD("G/L Integration - Acq. Cost",TRUE);`
+- codeunit/Codeunit90.txt:789 [branch] `IF PurchLine."Insurance No." <> '' THEN BEGIN`
+- codeunit/Codeunit90.txt:791 [data_or_transaction] `FASetup.TESTFIELD("Insurance Depr. Book",PurchLine."Depreciation Book Code");`
+- codeunit/Codeunit90.txt:793 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit90.txt:794 [data_or_transaction] `PurchLine.TESTFIELD("Depreciation Book Code",'');`
+- codeunit/Codeunit90.txt:795 [data_or_transaction] `PurchLine.TESTFIELD("FA Posting Type",0);`
+- codeunit/Codeunit90.txt:796 [data_or_transaction] `PurchLine.TESTFIELD("Maintenance Code",'');`
+- codeunit/Codeunit90.txt:797 [data_or_transaction] `PurchLine.TESTFIELD("Insurance No.",'');`
+- codeunit/Codeunit90.txt:798 [data_or_transaction, branch] `PurchLine.TESTFIELD("Depr. until FA Posting Date",FALSE);`
+- codeunit/Codeunit90.txt:799 [data_or_transaction] `PurchLine.TESTFIELD("Depr. Acquisition Cost",FALSE);`
+- codeunit/Codeunit90.txt:800 [data_or_transaction] `PurchLine.TESTFIELD("Budgeted FA No.",'');`
+- codeunit/Codeunit90.txt:801 [data_or_transaction] `PurchLine.TESTFIELD("FA Posting Date",0D);`
+- codeunit/Codeunit90.txt:802 [data_or_transaction] `PurchLine.TESTFIELD("Salvage Value",0);`
+- codeunit/Codeunit90.txt:803 [data_or_transaction] `PurchLine.TESTFIELD("Duplicate in Depreciation Book",'');`
+- codeunit/Codeunit90.txt:804 [data_or_transaction] `PurchLine.TESTFIELD("Use Duplication List",FALSE);`
+- codeunit/Codeunit90.txt:807 [branch] `CASE "Document Type" OF`
+- codeunit/Codeunit90.txt:809 [data_or_transaction] `PurchLine.TESTFIELD("Return Qty. to Ship",0);`
+- codeunit/Codeunit90.txt:812 [branch] `IF PurchLine."Receipt No." = '' THEN`
+- codeunit/Codeunit90.txt:813 [data_or_transaction] `PurchLine.TESTFIELD("Qty. to Receive",PurchLine.Quantity);`
+- codeunit/Codeunit90.txt:814 [data_or_transaction] `PurchLine.TESTFIELD("Return Qty. to Ship",0);`
+- codeunit/Codeunit90.txt:815 [data_or_transaction] `PurchLine.TESTFIELD("Qty. to Invoice",PurchLine.Quantity);`
+- codeunit/Codeunit90.txt:818 [data_or_transaction] `PurchLine.TESTFIELD("Qty. to Receive",0);`
+- codeunit/Codeunit90.txt:821 [branch] `IF PurchLine."Return Shipment No." = '' THEN`
+- codeunit/Codeunit90.txt:822 [data_or_transaction] `PurchLine.TESTFIELD("Return Qty. to Ship",PurchLine.Quantity);`
+- codeunit/Codeunit90.txt:823 [data_or_transaction] `PurchLine.TESTFIELD("Qty. to Receive",0);`
+- codeunit/Codeunit90.txt:824 [data_or_transaction] `PurchLine.TESTFIELD("Qty. to Invoice",PurchLine.Quantity);`
+- codeunit/Codeunit90.txt:828 [branch] `IF NOT (Receive OR RoundingLineInserted) THEN BEGIN`
+- codeunit/Codeunit90.txt:833 [branch] `IF NOT (Ship OR RoundingLineInserted) THEN BEGIN`
+- codeunit/Codeunit90.txt:838 [branch] `IF ("Document Type" = "Document Type"::Invoice) AND (PurchLine."Receipt No." <> '') THEN BEGIN`
+- codeunit/Codeunit90.txt:853 [branch] `IF Invoice THEN BEGIN`
+- codeunit/Codeunit90.txt:854 [branch] `IF ABS(PurchLine."Qty. to Invoice") > ABS(PurchLine.MaxQtyToInvoice) THEN`
+- codeunit/Codeunit90.txt:856 [branch] `END ELSE BEGIN`
+- codeunit/Codeunit90.txt:861 [branch] `IF PurchLine."Qty. to Invoice" + PurchLine."Quantity Invoiced" <> PurchLine.Quantity THEN`
+- codeunit/Codeunit90.txt:864 [branch] `IF PurchLine.Quantity <> 0 THEN BEGIN`
+- codeunit/Codeunit90.txt:865 [data_or_transaction] `PurchLine.TESTFIELD("No.");`
+- codeunit/Codeunit90.txt:866 [data_or_transaction] `PurchLine.TESTFIELD(Type);`
+- codeunit/Codeunit90.txt:867 [data_or_transaction] `PurchLine.TESTFIELD("Gen. Bus. Posting Group");`
+- codeunit/Codeunit90.txt:868 [data_or_transaction] `PurchLine.TESTFIELD("Gen. Prod. Posting Group");`
+- codeunit/Codeunit90.txt:870 [branch] `END ELSE`
+- codeunit/Codeunit90.txt:871 [data_or_transaction] `PurchLine.TESTFIELD(Amount,0);`
+- codeunit/Codeunit90.txt:876 [branch] `IF "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"] THEN BEGIN`
+- codeunit/Codeunit90.txt:885 [branch] `IF "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"] THEN`
+- codeunit/Codeunit90.txt:892 [branch] `IF NOT PurchLine."Prepayment Line" THEN BEGIN`
+- codeunit/Codeunit90.txt:893 [branch] `IF Invoice THEN`
+- codeunit/Codeunit90.txt:894 [branch] `IF PurchLine."Qty. to Invoice" = 0 THEN`
+- codeunit/Codeunit90.txt:896 [branch] `ELSE`
+
+## Cross-object and local dispatch edges
+- Page 42:895 → "Sales-Post + Print Invoice" (symbolic_unresolved)
+- Codeunit 80:419 → "Release Purchase Document" (symbolic_unresolved)
+- Codeunit 90:397 → "Release Sales Document" (symbolic_unresolved)
+- Codeunit 90:438 → "Release Purchase Document" (symbolic_unresolved)
+
+## Source traversal limitations
+- Traversal truncated: false
+- Unresolved targets: 0
+- Variable-typed and event-based dispatch may not resolve statically.
+
+## Coverage metrics
+- Source nodes visited: 3
+- Source call edges: 4
+- Source statements: 635
+- Unresolved source nodes: 0

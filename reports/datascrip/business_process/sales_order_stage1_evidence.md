@@ -191,3 +191,28 @@ The focused original-ZIP test `test_sales_order_ledger_insert_receiver_inventory
 | Table 21 — Cust. Ledger Entry | `codeunit/Codeunit12.txt:845` | `CustLedgEntry` | `INSERT` |
 
 The test resolves the receiver against record declarations in the same C/AL object and records original ZIP line numbers. **Limitation:** this is an object-level inventory, not procedure-scoped dataflow or a proof of reachability from Codeunit 80 Sales-Post. Source guard/COMMIT placement, posted sales document inserts, and WMS Pick registration remain open. No NAV runtime transaction was executed.
+
+## Stage 1.1 — Reconstructed release and approval decision table (source-static)
+
+This section is a **business-flow reconstruction**, not a list of isolated line assertions. It separates the UI request, release decision, persisted state and exceptional transaction boundary. Exact source excerpts are in `reconstructed/sales_order.md` and original `datascrip.zip`.
+
+| Entry / condition | Static decision and consequence | Evidence |
+| --- | --- | --- |
+| Sales Order UI approval request | Page 42 calls `ApprovalMgt.SendSalesApprovalRequest(Rec)`; no implication that the document is already Released. | `page/Page42.txt:718` |
+| Sales Order UI cancel approval | Page 42 calls `ApprovalMgt.CancelSalesApprovalRequest(Rec,TRUE,TRUE)`; downstream approval state mutation must be traced in ApprovalMgt. | `page/Page42.txt:727` |
+| Header prerequisites during release | Customer, Payment Terms, Salesperson, Responsibility Center and Location must be populated. | `codeunit/Codeunit414.txt:80-86` |
+| Dimension and line prerequisites | Department/Area/Productgroup/Salesperson dimension checks are conditional on relevant nonzero Item/Resource lines; nonzero sales lines and location-mandatory conditions are separately checked. | `codeunit/Codeunit414.txt:100-145` |
+| Datascrip end-user validation | Under the enclosing Responsibility Center branch, an empty End User Information field and an Item Category prefix `103` on a matching line can cause an error. The location of the category predicate is **line 244**, not line 236. | `codeunit/Codeunit414.txt:236-245` |
+| Prepayment check fails | `TestSalesPrepayment` raises an error before normal release. | `codeunit/Codeunit414.txt:249-250` |
+| Order payment check fails | `TestSalesPayment` path sets `Pending Prepayment` if not already set, then has `COMMIT` and `ERROR`. An error does **not** imply the status update was rolled back. | `codeunit/Codeunit414.txt:251-257` |
+| Approval required; Pending Approval | `CheckApprSalesDocument` branches by Status; Pending Approval errors instead of releasing. | `codeunit/Codeunit414.txt:260-263` |
+| Approval required; approval entries | Filters Approval Entry for this Sales Header and excludes Rejected/Canceled; remaining entries must satisfy ApprovedOnly and approval-limit conditions before named release dispatch. | `codeunit/Codeunit414.txt:270-286` |
+| No approval gate | The alternative branch dispatches release only when Status is not Released. | `codeunit/Codeunit414.txt:291-295` |
+| Actual release transition | Codeunit 414 OnRun validates header/lines, can persist `Pending Prepayment`, otherwise assigns `Status::Released` and `MODIFY(TRUE)`. | `codeunit/Codeunit414.txt:160-184` |
+| Reopen | Codeunit 414 Reopen checks current state and persists `Status::Open` via `MODIFY(TRUE)`; PerformManualReopen has a separate approval-dependent guard. | `codeunit/Codeunit414.txt:210-221,305-312` |
+
+**Supported static path:** Page 42 can initiate approval request/cancellation; Codeunit 414 `PerformManualRelease` gates release on custom validations, payment and approvals; it dispatches named `Release Sales Document` at `414:265/283/295`; Codeunit 414 OnRun performs header/line validation and persists Released at `414:174/184`. This is a **source-derived composite**, not a proven Page42 action-to-PerformManualRelease call chain. Page 42 release/reopen action routing and the concrete `ApprovalMgt` implementation remain the decisive 1.1 gaps.
+
+**Why the distinction matters:** The UI approval-request actions (`42:718/727`) are not interchangeable with `PerformManualRelease` or with the final status write. A document can be Pending Approval or Pending Prepayment rather than Released; a payment failure can include a prior COMMIT. Do not flatten these into `Open -> Released` without branch predicates.
+
+Focused CI: [48548173116](https://github.com/ayabenz/nav2015-agent/actions/runs/48548173116) passed 30/30 tests including original-source release/reopen witnesses. This confirms selected anchors, not every inferred cross-object edge.

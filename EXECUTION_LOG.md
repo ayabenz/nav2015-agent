@@ -136,3 +136,6 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Focused MCP CI 48530083147 SUCCESS, final regression CI 48530244799 SUCCESS at a076800ff87c6362377c3ecb02d6dc86da33b42e; tests include real artifact and conflict simulation.
 - Stage 4 marked 4/4, Stage 5 active; overall verified stages 2/10 (20%). Production Claude and direct C/AL source-line validation remain open.
 - No candidate fingerprint or retracing changes.
+
+## 2026-12-11 — Canonical RBP integration scope
+- Added gates 3.5, 4.5, 5.5, 9.6 and 10.5 in plan a57d4f4. Prior verified subtasks retained; Stage 3/4 reopened only for new gates. Canonical manifest 1d1edef is not yet consumed by MCP. Candidate fingerprint reconciled with live manifest and reconstruction state; no retracing or source changes. Next: 3.5/4.5 then Stage 5. Production client behavior remains unverified.

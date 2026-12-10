@@ -1475,6 +1475,28 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(source=member, line=line_no):
                         self.assertIn(fragment.lower(), lines[line_no-1].lower())
 
+    def test_stage3_transfer_order_source_inventory(self):
+        """Inventory direct and WMS transfer shipment, receipt and in-transit branches."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("page/Page5740.txt", "table/Table5740.txt",
+                           "table/Table5741.txt", "codeunit/Codeunit5704.txt",
+                           "codeunit/Codeunit5705.txt", "codeunit/Codeunit5760.txt",
+                           "codeunit/Codeunit5763.txt", "codeunit/Codeunit22.txt"):
+                if member not in archive.namelist():
+                    print("STAGE3_TRANSFER_MISSING", member)
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in
+                               ("transferorder", "transfer-order", "transferpost",
+                                "transfer-post", "in-transit", "in transit",
+                                "transfer-from", "transfer-to", "qty. to ship",
+                                "qty. to receive", "transfer shipment", "transfer receipt",
+                                "transshpt", "transrcpt", "whse", "commit;"))]
+                print("STAGE3_TRANSFER", member, lines[0], repr(hits[:85]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

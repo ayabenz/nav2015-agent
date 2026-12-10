@@ -79,11 +79,11 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~6.3 Corrections, exceptions, provenance and tests.~~
 
 ## Stage 7 — P1 General Journal, Settlement and Costing
-- [ ] 7.1 General Journal posting, Gen. Journal Line terminology, balancing and dimensions.
-- [ ] 7.2 Customer/Vendor payment, application, unapplication and ledger settlement.
-- [ ] 7.3 Item Tracking and Reservation across sales/purchase/warehouse.
-- [ ] 7.4 Inventory Costing, Adjust Cost, Value Entry and G/L reconciliation.
-- [ ] 7.5 Exception paths, customizations and focused tests.
+- [x] ~~7.1 General Journal posting, Gen. Journal Line terminology, balancing and dimensions.~~
+- [x] ~~7.2 Customer/Vendor payment, application, unapplication and ledger settlement.~~
+- [x] ~~7.3 Item Tracking and Reservation across sales/purchase/warehouse.~~
+- [x] ~~7.4 Inventory Costing, Adjust Cost, Value Entry and G/L reconciliation.~~
+- [x] ~~7.5 Exception paths, customizations and focused tests.~~
 
 ## Stage 8 — P2 Cross-cutting processes
 - [ ] 8.1 Approval/Release and authorization across process families.

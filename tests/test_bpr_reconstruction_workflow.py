@@ -1081,6 +1081,26 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("PURCHASE_APPROVAL_WMS_WRITES", member, lines[0], repr(hits[:105]))
                 self.assertTrue(lines)
 
+    def test_purchase_warehouse_receipt_putaway_persistence_inventory(self):
+        """Trace warehouse receipt posted document writes, source keys and put-away creation."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("codeunit/Codeunit5760.txt", "codeunit/Codeunit90.txt",
+                           "codeunit/Codeunit7312.txt", "codeunit/Codeunit7307.txt"):
+                if member not in archive.namelist():
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in
+                               ("postedwhsercpt", "postedwhsereceipt", "whsercptheader.insert",
+                                "whsercptline.insert", "whseactivheader.insert",
+                                "whseactivline.insert", "posted whse. receipt",
+                                "putaway", "put-away", "createputaway", "source document",
+                                "source no.", "source line no.", "purchpost.run",
+                                "qty. received", "qty. outstanding"))]
+                print("PURCHASE_WHSE_RECEIPT_PUTAWAY", member, lines[0], repr(hits[:135]))
+                self.assertTrue(lines, member)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

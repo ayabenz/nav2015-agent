@@ -251,6 +251,10 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     if child not in visited:frontier.append((child,depth+1))
             effects=[{"procedure":key[1],**effect} for key in sorted(visited)
                      for effect in procedure_effects[key]]
+            unresolved=sum(1 for effect in effects if effect["table"] is None)
+            if unresolved:
+                gaps.append({"procedure":"<multiple>","reason":"unresolved_record_receiver",
+                             "count":unresolved})
             # Global node truncation is not proof that this entrypoint's
             # reachable subgraph was truncated. Report scoped gaps only.
             return effects,("incomplete" if gaps else "bounded_static_local_graph"),gaps
@@ -356,6 +360,7 @@ def markdown(evidence):
                    " [coverage: "+edge.get("onrun_local_reachability_status","unavailable")+
                    ", gaps: "+str(edge.get("onrun_local_reachability_gaps",[]))+"]")
         for effect in edge.get("onrun_local_reachable_effects",[]):
+            if effect["table"] is None:continue
             out.append("  - "+effect["procedure"]+" -> "+str(effect["table"])+"."+
                        effect["operation"]+" @"+str(effect["line"])+
                        " (bounded local-call graph, not runtime execution)")

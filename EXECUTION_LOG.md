@@ -190,3 +190,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added synthetic regression for IF Ready THEN PostLedger() guarded local callsite.
 - BPR-only fingerprint v17; focused workflow 48486973489 SUCCESS for commit fb589ba9a74c276781f38a8222c9a61e5aa74944.
 - Still pending: nested path satisfiability, true cross-object execution path, ledger causality, process-specific acceptance and MCP retrieval. Candidate tracing fingerprints unchanged.
+
+## 2026-12-10 — Nested static branch guard chains
+- Callsite edges now retain all enclosing branch spans, sorted outer-to-inner, rather than only the innermost span; ambiguous decision-line or overlapping spans remain flagged.
+- Added focused nested IF Ready / IF HasStock -> PostLedger() regression.
+- BPR-only fingerprint v18, focused workflow 48487742132 SUCCESS on ea404960c7736d895acc8b8fe9259ed2e42d8c89.
+- No claim of runtime path satisfiability or committed ledger outcomes. MCP retrieval and end-to-end acceptance remain pending.

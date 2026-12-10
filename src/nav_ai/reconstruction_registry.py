@@ -4,6 +4,21 @@ from __future__ import annotations
 from pathlib import Path
 import hashlib
 import json
+from functools import lru_cache
+
+
+@lru_cache(maxsize=4)
+def _archive_digest(path, identity):
+    with path.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if _archive_identity(path) != identity:
+        raise OSError('source archive changed during validation')
+    return digest
+
+
+def _archive_identity(path):
+    st = path.stat()
+    return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
 def _canonical(process, root):
@@ -20,8 +35,7 @@ def _canonical(process, root):
         repo = root.resolve().parents[2] if len(root.resolve().parents) >= 3 else None
         if repo is not None and (repo / 'pyproject.toml').is_file():
             archive = repo / 'data/input/datascrip/datascrip.zip'
-            with archive.open('rb') as stream:
-                actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+            actual = _archive_digest(archive, _archive_identity(archive))
             if actual != m['source_zip_sha256']:
                 return {'status': 'artifact_stale', 'reason': 'source_archive_checksum_mismatch'}
         item = m['artifacts'][process]

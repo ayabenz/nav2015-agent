@@ -27,6 +27,11 @@ VALIDATION_PATHS = (
 )
 DISCOVERY_INDEX_MODULES = {"src/nav_ai/analysis/search.py", "src/nav_ai/analysis/depgraph.py"}
 
+DISCOVERY_COMPATIBILITY_BLOBS = {
+    "src/nav_ai/analysis/search.py": "506e28e38488d0f1ee184d3bd257d5f978fbace5",
+    "src/nav_ai/analysis/depgraph.py": "6afb0496bc7022eadf6cda9dbf2ad0c94881772a",
+}
+
 NON_ANALYZER_MODULES = DISCOVERY_INDEX_MODULES | {"src/nav_ai/analysis/incremental.py", "src/nav_ai/agent.py", "src/nav_ai/agent_contract.py", "src/nav_ai/mcp_server.py", "src/nav_ai/candidate_results.py", "src/nav_ai/orchestration.py", "src/nav_ai/conversation.py", "src/nav_ai/grounded_response.py", "src/nav_ai/openai_compatible.py", "src/nav_ai/agent_tools.py", "src/nav_ai/agents/__init__.py", "src/nav_ai/agents/base.py", "src/nav_ai/agents/code_intelligence.py", "src/nav_ai/agents/debugging.py", "src/nav_ai/core/__init__.py", "src/nav_ai/core/registry.py", "src/nav_ai/core/multi_agent.py"}
 
 # Global Analysis identity contains only result-producing inputs and configuration.
@@ -72,6 +77,7 @@ def calculate_analyzer_fingerprint() -> str:
     ]
     paths.append("pyproject.toml")
     entries = [f"{path}:{_blob(path)}" for path in paths]
+    entries.extend(f"{path}:{blob}" for path, blob in DISCOVERY_COMPATIBILITY_BLOBS.items())
     return hashlib.sha256(
         ("|".join(sorted(entries)) + "|" + CONFIG + "|fingerprint-contract=" + str(FINGERPRINT_CONTRACT_VERSION)).encode("utf-8")
     ).hexdigest()
@@ -93,15 +99,28 @@ def calculate_fingerprint() -> str:
         and path not in NON_ANALYZER_MODULES
     ]
     entries = [f"{path}:{_blob(path)}" for path in paths]
+    entries.extend(f"{path}:{blob}" for path, blob in DISCOVERY_COMPATIBILITY_BLOBS.items())
     entries += [f"{path}:{_blob(path)}" for path in GLOBAL_OPERATIONAL_PATHS]
+    entries.extend(f"{path}:{blob}" for path, blob in DISCOVERY_COMPATIBILITY_BLOBS.items())
     payload = "|".join(sorted(entries)) + "|" + CONFIG + "|fingerprint-contract=" + str(FINGERPRINT_CONTRACT_VERSION)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def calculate_discovery_index_fingerprint(kind: str) -> str:
+    """Independent source-index identity; never a tracing invalidator."""
+    modules = {
+        "search": ("src/nav_ai/analysis/search.py", "src/nav_ai/analysis/parser.py"),
+        "depgraph": ("src/nav_ai/analysis/depgraph.py",),
+    }
+    if kind not in modules:
+        raise ValueError(f"Unknown discovery index kind: {kind}")
+    return _hash_entries([f"{path}:{_blob(path)}" for path in modules[kind]])
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--expected")
-    parser.add_argument("--kind", choices=("global", "source", "analyzer", "source-object", "validation"), default="global")
+    parser.add_argument("--kind", choices=("global", "source", "analyzer", "source-object", "validation", "search-index", "depgraph-index", "discovery"), default="global")
     args = parser.parse_args()
     calculators = {
         "global": calculate_fingerprint,
@@ -109,6 +128,9 @@ def main() -> int:
         "analyzer": calculate_analyzer_fingerprint,
         "source-object": calculate_source_object_fingerprint,
         "validation": calculate_validation_fingerprint,
+        "search-index": lambda: calculate_discovery_index_fingerprint("search"),
+        "depgraph-index": lambda: calculate_discovery_index_fingerprint("depgraph"),
+        "discovery": lambda: _hash_entries([calculate_discovery_index_fingerprint("search"), calculate_discovery_index_fingerprint("depgraph")]),
     }
     actual = calculators[args.kind]()
     if args.expected and actual != args.expected:

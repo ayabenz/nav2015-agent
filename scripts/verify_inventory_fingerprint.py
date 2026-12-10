@@ -101,7 +101,6 @@ def calculate_fingerprint() -> str:
     entries = [f"{path}:{_blob(path)}" for path in paths]
     entries.extend(f"{path}:{blob}" for path, blob in DISCOVERY_COMPATIBILITY_BLOBS.items())
     entries += [f"{path}:{_blob(path)}" for path in GLOBAL_OPERATIONAL_PATHS]
-    entries.extend(f"{path}:{blob}" for path, blob in DISCOVERY_COMPATIBILITY_BLOBS.items())
     payload = "|".join(sorted(entries)) + "|" + CONFIG + "|fingerprint-contract=" + str(FINGERPRINT_CONTRACT_VERSION)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 

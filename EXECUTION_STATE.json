@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 67,
-    "percent": 89,
+    "verified_tasks": 69,
+    "percent": 100,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1529,16 +1529,20 @@
       {
         "id": "M10.4",
         "title": "Finalize plan/state/log with evidence, SHA, workflow IDs.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "EXECUTION_PLAN.md, EXECUTION_STATE.json, EXECUTION_LOG.md reconciled for 69 tasks and acceptance evidence; CI NAV Agent Tests 48466608520 SUCCESS, final authenticated MCP run 48467303495 SUCCESS, final artifact 16363807069; Railway deployed tested SHA e3f1b4b3256312decc0f9fb2da7eccc988b66c36; baseline 785/785. Final closeout updates are documentation/checkpoint only and may auto-deploy a newer commit SHA."
+        ]
       },
       {
         "id": "M10.5",
         "title": "Final authenticated production smoke and verified completion report.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Final authenticated production workflow 48467303495 completed SUCCESS on e3f1b4b3256312decc0f9fb2da7eccc988b66c36, matching Railway deployment e0a994f5-04a7-4c03-ac88-80caed0aa868 SUCCESS at inspection. Downloaded artifact 16363807069: critical 4/4 PASS, all tools 23/23 PASS, Stage9 source-backed scenario 12/12 PASS, 0 failures. Secret kept in GitHub Actions; no token disclosure."
+        ]
       }
     ],
     "priority_gaps": [
@@ -1794,18 +1798,24 @@
     ]
   },
   "stage10_audit": {
-    "status": "in_progress",
-    "verified": 3,
+    "status": "verified",
+    "verified": 5,
     "total": 5,
     "candidate_baseline": 785,
     "remaining": 0,
     "source_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
     "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
-    "pending": [
-      "M10.4",
-      "M10.5"
-    ],
+    "pending": [],
     "documentation_commit": "70c35c9630b3fc38f85926e8f19525b27c3e166c",
-    "acceptance_audit": "M1-M9 all verified, M10.2-M10.3 verified; only closeout and final production smoke pending"
+    "acceptance_audit": "M1-M9 all verified, M10.2-M10.3 verified; only closeout and final production smoke pending",
+    "final_smoke_run_id": 48467303495,
+    "final_artifact_id": 16363807069,
+    "final_tested_sha": "e3f1b4b3256312decc0f9fb2da7eccc988b66c36",
+    "railway_deployment_id": "e0a994f5-04a7-4c03-ac88-80caed0aa868",
+    "critical": "4/4",
+    "all_tools": "23/23",
+    "stage9": "12/12",
+    "failures": 0,
+    "caveat": "Final metadata-only checkpoint commits may trigger a new automatic Railway deployment; live smoke evidence corresponds to e3f1b4b3 tested source tree."
   }
 }

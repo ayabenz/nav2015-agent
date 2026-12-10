@@ -436,3 +436,9 @@
 - Added regression fixture with opaque custom procedure, valid cross-object CALL, unindexed graph-only CALL and non-CALL READ; real-source smoke extended to assert relation provenance.
 - Real Datascrip ZIP + dependency graph smoke run 48450603653 SUCCESS; 14 source-verified cross-object relationships across warehouse/posting/sales/inventory/insert queries, without candidate retracing.
 - Focused discovery tests workflow 48450672003 pending at checkpoint; Stage 4 remains in progress until semantic relevance and all acceptance criteria verified.
+
+## 2026-12-10 — Master execution checklist and Stage 4 acceptance reconciliation
+- Converted all 69 master subtasks M1–M10 (including M2A) into explicit Markdown checkboxes in EXECUTION_PLAN.md. Checked items only when task-specific CI/source evidence is recorded in EXECUTION_STATE.json.
+- Reconciled six Stage 4 items from earlier successful tests: M4.1, M4.5, M4.6, M4.9, M4.12, M4.13; kept unproven integration/semantic acceptance items unchecked.
+- Extended real Datascrip smoke to dynamically choose an unknown custom source object and verify source-anchored resolution, plus negative-query rejection. Run 48451557862 SUCCESS: Codeunit 50000 Feedback Sales Delivery found, 14 source-backed cross-object CALL relations, second incremental index pass 0 changed/0 removed.
+- Marked M4.7 verified. Master 30/69 verified (43% rounded down); Stage 4 7/13 verified. Remaining Stage 4 M4.2, M4.3, M4.4, M4.8, M4.10, M4.11 require independently verified acceptance. No candidate tracing or semantic fingerprint changes.

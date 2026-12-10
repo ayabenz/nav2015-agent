@@ -330,6 +330,12 @@ def _question(name: str, arguments: dict[str, str]) -> str:
     return prompts[name]
 
 
+class TargetResolutionError(ToolContractError):
+    def __init__(self, code: str, target: str, candidates: list[dict[str, Any]], remediation: str):
+        self.code, self.target, self.candidates, self.remediation = code, target, candidates, remediation
+        super().__init__(f"{code}: NAV target {target!r}. {remediation}")
+
+
 class AmbiguousTargetError(ToolContractError):
     def __init__(self, target: str, candidates: list[dict[str, Any]]):
         self.target = target
@@ -363,7 +369,7 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
         return arguments
     index = Path(data_dir) / "search" / company / "search.db"
     if not index.is_file():
-        return arguments
+        raise TargetResolutionError("INDEX_UNAVAILABLE", target, [], "Build the Datascrip symbol index before resolving names.")
     kind = ("procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"}
             else "object" if name in {"get_object_details", "get_object_source", "audit_object", "get_table_usage", "search_object_source"}
             else None)
@@ -372,7 +378,8 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
                       kind=kind, object_type=object_type)
     candidates = result.get("candidates", [])
     if not candidates:
-        raise ToolContractError(f"NAV target {target!r} not found in indexed source.")
+        suggestions = []
+        raise TargetResolutionError("NOT_FOUND", target, suggestions, "Use search_symbols or discover_business_process to locate a source-backed identity.")
     if result.get("ambiguous"):
         options = [{"identity": item["identity"], "name": item["name"],
                     "score": item["score"], "source_file": item["source_file"]}
@@ -389,11 +396,18 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
     """
     try:
         arguments = _resolve_named_target(name, arguments)
+    except TargetResolutionError as exc:
+        return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                "status": "error", "result": None,
+                "error": {"code": exc.code, "message": str(exc), "retryable": exc.code == "INDEX_UNAVAILABLE",
+                          "remediation": exc.remediation, "candidates": exc.candidates}}
     except AmbiguousTargetError as exc:
         return {"contract_version": CONTRACT_VERSION, "tool_name": name,
                 "status": "error", "result": None,
                 "error": {"code": "AMBIGUOUS_NAV_TARGET", "message": str(exc),
-                          "retryable": False, "candidates": exc.candidates}}
+                          "retryable": False, "type": "AMBIGUOUS_TARGET",
+                          "remediation": "Select one canonical identity from the ranked candidates.",
+                          "requires_clarification": True, "candidates": exc.candidates}}
     if name == "discover_business_process":
         args = _validate(name, arguments)
         from .business_discovery import discover_business_process

@@ -80,6 +80,70 @@ def build_index(inputs, db_path):
     db.close()
     return len(seen), counts, skipped
 
+
+def update_index_incremental(inputs, db_path):
+    """Refresh only changed NAV objects while preserving unchanged symbol rows.
+
+    Object digests are private to the search index; no candidate or tracing
+    fingerprint is read or modified. Input order follows build_index semantics.
+    Returns (changed_objects, removed_objects, skipped_errors).
+    """
+    import hashlib
+    db_path = Path(db_path)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(db_path)
+    try:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS symbols(kind TEXT, name TEXT, num INT, object_type TEXT,
+            object_id INT, object_name TEXT, detail TEXT, source_file TEXT, line INT, line_end INT);
+        CREATE INDEX IF NOT EXISTS ix_s_name ON symbols(name COLLATE NOCASE);
+        CREATE INDEX IF NOT EXISTS ix_s_num ON symbols(num);
+        CREATE INDEX IF NOT EXISTS ix_s_obj ON symbols(object_type, object_id);
+        CREATE TABLE IF NOT EXISTS discovery_source_state(
+            object_type TEXT NOT NULL, object_id INT NOT NULL,
+            source_digest TEXT NOT NULL, PRIMARY KEY(object_type, object_id));
+        """)
+        incoming = {}
+        skipped = []
+        for src in inputs:
+            for name, first_line, block in iter_objects(src):
+                header = n.HEADER.match(block)
+                if not header:
+                    skipped.append(f"Unrecognized object header: {name}")
+                    continue
+                key = (header.group(1), int(header.group(2)))
+                digest = hashlib.sha256((name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")).hexdigest()
+                incoming[key] = (digest, name, first_line, block)
+        previous = {
+            (typ, oid): digest for typ, oid, digest in db.execute(
+                "SELECT object_type,object_id,source_digest FROM discovery_source_state")}
+        # Existing indexes without digest metadata are refreshed once.
+        changed = 0
+        removed = 0
+        with db:
+            for key in sorted(set(previous) - set(incoming)):
+                db.execute("DELETE FROM symbols WHERE object_type=? AND object_id=?", key)
+                db.execute("DELETE FROM discovery_source_state WHERE object_type=? AND object_id=?", key)
+                removed += 1
+            for key, (digest, name, first_line, block) in sorted(incoming.items()):
+                if previous.get(key) == digest:
+                    continue
+                try:
+                    parsed = parse_nav_text(block, name)
+                except ValueError as exc:
+                    skipped.append(str(exc))
+                    # Keep prior valid symbols if the changed object is invalid.
+                    continue
+                db.execute("DELETE FROM symbols WHERE object_type=? AND object_id=?", key)
+                db.executemany("INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)",
+                               symbols_of(parsed, name, first_line))
+                db.execute("INSERT OR REPLACE INTO discovery_source_state VALUES(?,?,?)",
+                           (*key, digest))
+                changed += 1
+        return changed, removed, skipped
+    finally:
+        db.close()
+
 COLS = ("kind", "name", "num", "object_type", "object_id", "object_name", "detail", "source_file", "line", "line_end")
 
 def search(db, terms=(), exact=False, num=None, kinds=(), object_type=None, object_id=None, limit=50):

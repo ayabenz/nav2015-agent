@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 36,
-    "percent": 52,
+    "verified_tasks": 40,
+    "percent": 57,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1244,30 +1244,38 @@
       {
         "id": "M5.1",
         "title": "Resolve canonical entry point and optional procedure before tracing.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py _resolve_named_target resolves indexed source names before recursive trace; tests/test_mcp_recursive.py canonical procedure trace; focused MCP CI 48454213296 SUCCESS"
+        ]
       },
       {
         "id": "M5.2",
         "title": "Trace source-backed procedure and cross-object edges.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/recursive_dispatch.py LazyDispatchIndex and CALL traversal; tests/test_mcp_recursive.py source/graph recursive trace; focused MCP CI 48454213296 SUCCESS"
+        ]
       },
       {
         "id": "M5.3",
         "title": "Attach object/file, line range, source SHA and relevant snippets.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/mcp_recursive.py entrypoint_source SHA256, source_file, object line range and bounded snippet; tests/test_mcp_recursive.py source provenance and checkpoint reuse; focused MCP CI 48454213296 SUCCESS"
+        ]
       },
       {
         "id": "M5.4",
         "title": "Enforce max_depth/max_nodes/max_chars, cycles and timeouts.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/mcp_recursive.py max_depth/max_nodes/max_chars and timeout_seconds with POSIX signal and thread-local Python tracing; tests/test_mcp_recursive.py main/thread timeout, restoration, bounded responses; focused MCP CI 48454213296 SUCCESS"
+        ]
       },
       {
         "id": "M5.5",
@@ -1625,6 +1633,13 @@
     "recursive_regression_run_id": 48454213642,
     "focused_mcp_result": "SUCCESS",
     "recursive_regression_result": "in_progress: focused MCP passed; checkpoint/evidence suite running",
-    "next_action": "Wait for 48454213642, repair any failed regression, then verify M5.1–M5.6 and update master checklist; preserve candidate fingerprints"
+    "next_action": "Wait for 48454213642, repair any failed regression, then verify M5.1–M5.6 and update master checklist; preserve candidate fingerprints",
+    "verified": 4,
+    "total": 6,
+    "remaining": [
+      "M5.5",
+      "M5.6"
+    ],
+    "note": "Python worker-thread timeout is cooperative at Python trace events; native blocking calls may overrun until returning."
   }
 }

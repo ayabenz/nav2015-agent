@@ -567,3 +567,33 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                             self.assertGreater(number, 0)
                             self.assertLessEqual(number, len(lines))
                             self.assertEqual(excerpt, lines[number - 1].strip()[:400])
+
+
+    def test_sales_order_stage1_critical_transaction_and_tracking_branches(self):
+        """Regression for source-backed decision and transaction sites in original C/AL."""
+        root = Path(__file__).resolve().parents[1]
+        evidence = (root / "reports/datascrip/business_process/sales_order_stage1_evidence.md").read_text()
+        required = {
+            "codeunit/Codeunit80.txt": {
+                218: "IF Ship THEN BEGIN",
+                254: "IF Ship AND NOT (WhseShip OR WhseReceive OR InvtPickPutaway) THEN",
+                258: "IF Receive THEN BEGIN",
+                440: "COMMIT;",
+                459: "COMMIT;",
+                464: "ArchiveUnpostedOrder;",
+                2854: "CollectTrackingSpecification",
+                2864: "TempTrackingSpecification.INSERT",
+            },
+            "codeunit/Codeunit5763.txt": {
+                114: "COMMIT;",
+                129: "COMMIT;",
+                385: "SalesPost.RUN(SalesHeader)",
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as z:
+            for path, checks in required.items():
+                lines = z.read(path).decode("utf-8-sig", errors="replace").splitlines()
+                self.assertIn(path, evidence)
+                for number, needle in checks.items():
+                    with self.subTest(path=path, line=number):
+                        self.assertIn(needle, lines[number - 1])

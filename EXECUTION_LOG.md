@@ -32,3 +32,10 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Updated execution state (commit 3c8b4e42b8dcb2d59b77849efeccac291b87631a).
 - Focused tests: not run; only static documentation artifacts created. MCP production discovery, source-export provenance, fingerprint and runtime remain unverified. No workflow dispatch and no retracing.
 - Next: inspect raw C/AL source and MCP consumer/producer; implement focused discovery tests.
+
+## 2026-12-10 — MCP discovery gap audit
+- Read src/nav_ai/mcp_server.py and tests/test_mcp_server.py from datascrip.
+- Existing MCP exposes discover_business_process, analyze_business_process, source read, trace and candidate result tools. No dedicated reconstruction-artifact retrieval tool was observed in the inspected server section; full producer/consumer wiring still needs inspection.
+- Existing stdio test asserts exact tool-name set, so adding a tool requires coordinated transport/contract test updates.
+- Raw C/AL Codeunit50100.txt/Page50062.txt are not standalone tracked paths in repository tree; source archive/cache access must be verified before claiming full source verification.
+- No implementation or tests executed in this audit batch. Next: inspect agent_contract.py, agent_tools.py, mcp_http.py and deployment artifact packaging, then implement artifact-first discovery with focused regression tests.

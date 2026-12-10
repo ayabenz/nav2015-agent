@@ -349,3 +349,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added 24 exact original-C/AL Codeunit414 release/reopen/approval/prepayment witness assertions, commit b147a8a.
 - Run 48548088118 failed 1/30 tests because line 236 is `IF "End User Information" = '' THEN`, not `MAS JKT`; source anchor assertion corrected in commit 2ce79ab.
 - Workflow 48548173116 queued at checkpoint; Stage 1.1 acceptance remains open pending UI action->414 callsite verification and successful CI.
+
+## 2026-12-10 — Stage 1.1 actual release business-flow reconstruction
+- Focused CI run 48548173116 succeeded, 30/30 tests in 0.709s, job 149157767739.
+- Added source-cited release decision table to sales_order_stage1_evidence.md, commit febcc3d: Page42 approval request/cancel, Codeunit414 header/dimension/line validation, approval-entry gates, Pending Prepayment COMMIT+ERROR, persisted Released/Open state transitions.
+- Remaining blocker: Page42 release/reopen action -> Codeunit414 manual routine typed callsite, ApprovalMgt internals. Keep 1.1 unchecked until edge verified.

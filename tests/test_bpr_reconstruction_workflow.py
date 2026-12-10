@@ -167,6 +167,27 @@ END;
         self.assertTrue(all(e["effect_provenance"]=="static_target_object_inventory_only" for e in dispatch))
         self.assertIn("not proven execution","\\n".join(markdown(evidence)))
 
+    def test_branch_contained_callsite_edge(self):
+        from bpr_source_reconstruction import extract, markdown
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+PROCEDURE Post@1();
+BEGIN
+  IF Ready THEN
+    PostLedger();
+END;
+PROCEDURE PostLedger@2();
+BEGIN
+  COMMIT;
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        calls=[e for e in evidence["edges"] if e["resolution"]=="local" and e["to"]=="Codeunit 80.PostLedger"]
+        self.assertTrue(calls)
+        self.assertEqual(calls[0]["path_context_status"],"static_branch_containment")
+        self.assertEqual(calls[0]["branch_context"]["branch"],"if_true")
+        self.assertIn("Callsite path conditions","\\n".join(markdown(evidence)))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

@@ -8,12 +8,13 @@
   "scope": "Business process reconstruction only; MCP development tracked at docs/workstreams/unified-knowledge-retrieval/",
   "canonical_reports_dir": "reports/datascrip/business_process",
   "baseline": {
-    "source_commit_sha": "unverified",
-    "analysis_fingerprint": "unverified_current",
+    "source_commit_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d (manifest source_sha; not Git commit)",
+    "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
     "candidate_inventory_expected": 785,
     "candidate_inventory_reused": true,
-    "source_archive_access": "pending",
-    "runtime_validation_available": false
+    "source_archive_access": "tracked_zip_present_not_decompressed",
+    "runtime_validation_available": false,
+    "global_analysis_fingerprint": "9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607"
   },
   "stages": [
     {
@@ -24,12 +25,14 @@
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "reports/datascrip/business_process/stage0_provenance_audit.md"
+      ]
     },
     {
       "id": 1,
       "name": "Sales Order to Cash",
-      "status": "in_progress",
+      "status": "pending",
       "checked": 0,
       "total": 6,
       "commit_sha": null,
@@ -125,9 +128,9 @@
     "percent": 0
   },
   "checkpoint": {
-    "active_stage": 1,
-    "active_subtask": "1.2 full Codeunit 80 OnRun source verification and 1.6 focused tests pending",
-    "last_commit_sha": "54a2b5664f87c439f701293a22033cd276e4a767",
+    "active_stage": 0,
+    "active_subtask": "0.1 manifest identity and archive checksum verification; 0.3 candidate source provenance",
+    "last_commit_sha": "8bc18db5bd0d7df84451de78bd3f9bf94b618f77",
     "last_workflow_run_id": null
   },
   "existing_reports": [
@@ -152,8 +155,11 @@
       "status": "discovery_index"
     }
   ],
-  "next_action": "Access archived C/AL exports, inspect complete Codeunit 80 OnRun and warehouse/direct dispatch, then run focused evidence consistency tests; do not mark Stage 1 complete from reports alone.",
-  "blockers": [],
+  "next_action": "Verify archive digest and source identity, reconcile candidate batch state, create source-compatible process registry and run focused tests.",
+  "blockers": [
+    "Historical narrative report fingerprint differs from current candidate manifest; revalidate before relying on source lines.",
+    "batch_state.json complete=false while candidate_manifest.json reports 785/785; reconcile state."
+  ],
   "invariants": {
     "mcp_tracking_isolated": true,
     "no_unnecessary_candidate_retrace": true,

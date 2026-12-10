@@ -4,6 +4,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from .candidate_results import CandidateResultError, _load_manifest
+
 
 from .object_resolver import discover, normalize
 
@@ -88,14 +90,37 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
     return sorted(results.values(), key=lambda item: item["identity"])
 
 
+
+def _candidate_inventory(company: str, results_dir: str | None) -> tuple[dict, dict]:
+    """Read validated candidate metadata; never trust a partial manifest."""
+    if not results_dir or company.casefold() not in {"datascrip", "pt datascrip"}:
+        return {}, {"status": "not_configured"}
+    try:
+        _, manifest = _load_manifest(Path(results_dir))
+    except (CandidateResultError, OSError):
+        return {}, {"status": "unavailable"}
+    total = manifest["total_candidate_count"]
+    completed = manifest["completed_candidate_count"]
+    if completed != total or manifest["remaining_candidate_count"]:
+        return {}, {"status": "incomplete", "completed": completed, "total": total}
+    return manifest["candidates"], {
+        "status": "validated", "total": total,
+        "source_sha": manifest.get("source_sha"),
+        "analysis_fingerprint": manifest.get("analysis_fingerprint"),
+        "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+    }
+
+
 def discover_business_process(company: str, query: str, data_dir: str = "data",
-                              limit: int = 10, object_type: str | None = None) -> dict:
+                              limit: int = 10, object_type: str | None = None,
+                              candidate_results_dir: str | None = None) -> dict:
     """Discover source-backed entrypoints and their graph relationships.
 
     No source ZIP scan or mutable index is required. Rebuilding the existing
     search/depgraph artifacts invalidates results automatically.
     """
     limit = max(1, min(int(limit), 50))
+    inventory, inventory_status = _candidate_inventory(company, candidate_results_dir)
     matches = discover(company, query, data_dir=data_dir, limit=50, object_type=object_type)
     behavior = _behavior_candidates(company, query, data_dir, object_type, 50)
     if matches["status"] != "found" and not behavior:
@@ -162,6 +187,16 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
                 "graph_evidence": has_graph_evidence,
                 "runtime_executed": False,
             }
+            candidate = inventory.get(obj)
+            if candidate and candidate.get("status") in {"completed", "completed_with_gaps"}:
+                record["candidate_evidence"] = {
+                    "candidate_id": obj, "status": candidate["status"],
+                    "domain": candidate.get("domain"),
+                    "role_hint": candidate.get("role_hint"),
+                    "evidence_class": candidate.get("evidence_class"),
+                    "source_sha": candidate.get("source_sha"),
+                    "runtime_executed": False,
+                }
             candidates.append(record)
     finally:
         if graph:
@@ -171,5 +206,6 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
         "candidates": candidates[:limit], "total_ranked": len(matches["candidates"]),
         "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
         "evidence_policy": "indexed_source_only",
+        "candidate_inventory": inventory_status,
         "limitations": "Static references only; graph edges do not prove runtime execution.",
     }

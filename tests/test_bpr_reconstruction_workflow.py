@@ -1517,6 +1517,39 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("TRANSFER_PERSISTENCE", member, repr(hits[:130]))
                 self.assertTrue(lines)
 
+    def test_stage3_transfer_shipment_receipt_intransit_source_contract(self):
+        """Assert posted transfer writes, item journal movement and WMS dispatch."""
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "table/Table14.txt": {83:'Use As In-Transit', 85:'TESTFIELD("Require Put-away",FALSE)', 90:'TESTFIELD("Bin Mandatory",FALSE)'},
+            "page/Page5740.txt": {165:"CreateFromOutbndTransferOrder",176:"CreateFromInbndTransferOrder"},
+            "codeunit/Codeunit5704.txt": {35:"COMMIT",49:'TESTFIELD("In-Transit Code")',
+                74:'"Qty. to Ship"',200:"TransShptHeader.INSERT",
+                268:"PostItemJnlLine(",285:"TransShptLine.INSERT",
+                333:"TransLine.MODIFY",358:"COMMIT",
+                441:'"Entry Type"::Transfer',450:'"Location Code" :=',
+                451:'"New Location Code" :=',492:"ItemJnlPostLine.RunWithCheck"},
+            "codeunit/Codeunit5705.txt": {40:"COMMIT",54:'TESTFIELD("In-Transit Code")',
+                67:'"Qty. to Receive"',210:"TransRcptHeader.INSERT",
+                276:"TransRcptLine.INSERT",288:"PostItemJnlLine(",
+                342:"TransLine.MODIFY",365:"COMMIT",
+                485:'"Entry Type"::Transfer',494:'"Location Code" :=',
+                495:'"New Location Code" :=',534:"ItemJnlPostLine.RunWithCheck"},
+            "codeunit/Codeunit5760.txt": {395:"TransferPostReceipt.SetHideValidationDialog",
+                396:"TransferPostReceipt.SetWhseRcptHeader",
+                400:"IF TransferPostReceipt.RUN(TransHeader)",
+                405:"TransferPostReceipt.RUN(TransHeader)"},
+            "codeunit/Codeunit5763.txt": {445:"TransferPostShipment.SetWhseShptHeader",
+                449:"IF TransferPostShipment.RUN(TransHeader)",
+                454:"TransferPostShipment.RUN(TransHeader)"},
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, checks in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, fragment in checks.items():
+                    with self.subTest(source=member, line=line_no):
+                        self.assertIn(fragment.lower(), lines[line_no-1].lower())
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

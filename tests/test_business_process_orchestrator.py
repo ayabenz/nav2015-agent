@@ -24,6 +24,7 @@ def test_warehouse_variant_and_budget():
     assert result["related_paths"] == ["sales_order", "warehouse"]
     assert len(result["steps"]) <= 3
     assert result["ambiguous"] is True
+    assert {step["process"] for step in result["steps"]} == {"sales_order", "warehouse"}
 
 
 def test_source_inspection_is_bounded_and_uses_existing_reader(monkeypatch):

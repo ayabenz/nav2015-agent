@@ -143,6 +143,30 @@ END;
         self.assertFalse(any("GLEntry.INSERT" in s["text"] for s in scope["statements"]))
         self.assertIn("Local callsite to callee record effects","\\n".join(markdown(evidence)))
 
+    def test_cross_object_dispatch_inventory_not_execution(self):
+        from bpr_source_reconstruction import extract, markdown
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+  Posting@1 : Codeunit 90;
+PROCEDURE Post@1();
+BEGIN
+  Posting.RUN(Rec);
+END;
+""")
+            z.writestr("codeunit/Codeunit90.txt", """OBJECT Codeunit 90 Posting
+  GLEntry@1 : Record 17;
+PROCEDURE InsertLedger@1();
+BEGIN
+  GLEntry.INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        dispatch=[e for e in evidence["edges"] if e["resolution"]=="typed_variable" and e["to"]=="Codeunit 90"]
+        self.assertTrue(dispatch)
+        self.assertTrue(any(x["table"]=="Table 17" for e in dispatch for x in e["target_record_effects"]))
+        self.assertTrue(all(e["effect_provenance"]=="static_target_object_inventory_only" for e in dispatch))
+        self.assertIn("not proven execution","\\n".join(markdown(evidence)))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

@@ -159,7 +159,8 @@
         "Stage3.2 accepted CI 48562121537 64/64, 48562257378 65/65: CU5704/5705 posted transfer 5744–5747, in-transit journal CU22, WMS 5760/5763, COMMIT and partial quantity; evidence 3431b85 plan 511e61d.",
         "Stage3.3 initial CI 48562477876 66/66: Page40 adjustment-only UI, Table83 entry types, CU21 owner/physical checks, CU23 batch→CU22, Report790 count, CU22 value writer; evidence a38cfde; acceptance pending.",
         "Stage3.3 accepted 69/69 CI 48563218453; CU22 ItemLedgEntry.INSERT 1982, ValueEntry.INSERT 906, Ownership.INSERT 4911 with source/qty gates, Report790 physical count, CU21 physical delta checks; evidence f557855 plan 7efc0fe.",
-        "Stage3.4 inventory CI 48563466876 70/70: Table337 reservation, Table336 tracking guards, CU99000845 transfer reservations, CU6500 tracking, Table50035 owner ledger; evidence 6738b6d; acceptance pending."
+        "Stage3.4 inventory CI 48563466876 70/70: Table337 reservation, Table336 tracking guards, CU99000845 transfer reservations, CU6500 tracking, Table50035 owner ledger; evidence 6738b6d; acceptance pending.",
+        "Added original ZIP reservation mutation and CU50051 context extraction test at dfac5aa1b004bd1338351b1191a873d013e87116; CI not yet observed."
       ]
     },
     {
@@ -236,7 +237,7 @@
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Stage3.4 initial CI 48563466876 70/70. Locate actual Reservation Entry INSERT/DELETE, CU22 tracking and item application link; assert original ZIP anchors, then accept Stage3.4.",
+  "next_action": "Inspect focused CI for dfac5aa1b004bd1338351b1191a873d013e87116; extract reservation mutations, item application and CU50051 procedure contexts, then assert exact source anchors. Stage3.4 remains open.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from .reconstruction_registry import list_reconstructions
 
@@ -17,6 +18,26 @@ _PATTERNS = {
 }
 
 
+def _catalog_patterns(results_dir):
+    """Read canonical catalog aliases only for registered process keys."""
+    patterns = {key: list(values) for key, values in _PATTERNS.items()}
+    try:
+        catalog = (Path(results_dir) / "PROCESS_REGISTRY.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return patterns
+    for line in catalog.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 6 or cells[0] not in patterns:
+            continue
+        for alias in cells[5].split(";"):
+            normalized = re.sub(r"[^\w]+", " ", alias.casefold()).strip()
+            if normalized:
+                pattern = re.escape(normalized)
+                if pattern not in patterns[cells[0]] and normalized not in patterns[cells[0]]:
+                    patterns[cells[0]].append(pattern)
+    return patterns
+
+
 def search_reconstructions(query: str, results_dir: str = "reports/datascrip/business_process",
                            limit: int = 8) -> dict:
     if not isinstance(query, str) or not query.strip() or len(query) > 1000:
@@ -25,7 +46,7 @@ def search_reconstructions(query: str, results_dir: str = "reports/datascrip/bus
         return {"status": "invalid_limit"}
     normalized = re.sub(r"[^\w]+", " ", query.casefold()).strip()
     matches = []
-    for process, phrases in _PATTERNS.items():
+    for process, phrases in _catalog_patterns(results_dir).items():
         hits = [phrase for phrase in phrases if re.search(r"(?<!\w)(?:" + phrase + r")(?!\w)", normalized)]
         if hits:
             matches.append((process, hits))

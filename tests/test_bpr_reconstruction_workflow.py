@@ -1,0 +1,57 @@
+import hashlib
+import importlib.util
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+SCRIPT=Path(__file__).resolve().parents[1]/"scripts/workflows/reconstruct_business_process.py"
+spec=importlib.util.spec_from_file_location("bpr_runner",SCRIPT)
+mod=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+class ReconstructionTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base=Path(self.tmp.name)
+        self.root=base/"reports"
+        (self.root/"candidates").mkdir(parents=True)
+        self.archive=base/"source.zip"
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt","OBJECT Codeunit 80")
+            z.writestr("page/Page42.txt","OBJECT Page 42")
+        self.report=b"# Codeunit 80\nCALL posting shipment validation\n"
+        (self.root/"candidates/Codeunit_80.md").write_bytes(self.report)
+        record={"status":"completed","source_sha":"commit","global_analysis_fingerprint":"global","analysis_fingerprint":"analysis","report":"candidates/Codeunit_80.md","report_sha256":hashlib.sha256(self.report).hexdigest()}
+        self.manifest={"source_sha":"commit","global_analysis_fingerprint":"global","analysis_fingerprint":"analysis","candidates":{"Codeunit 80":record}}
+        (self.root/"candidate_manifest.json").write_text(json.dumps(self.manifest))
+    def test_incremental_and_full(self):
+        first=mod.reconstruct(self.root,self.archive,"selected","sales_return")
+        self.assertEqual(first["sales_return"]["status"],"partial")
+        path=self.root/"reconstructed/sales_return.md"
+        self.assertIn("Codeunit 80",path.read_text())
+        before=path.stat().st_mtime_ns
+        mod.reconstruct(self.root,self.archive,"incremental","sales_return")
+        self.assertEqual(path.stat().st_mtime_ns,before)
+        mod.reconstruct(self.root,self.archive,"full","sales_return")
+        self.assertEqual(first["sales_return"]["fingerprint"],json.loads((self.root/"reconstruction_state.json").read_text())["processes"]["sales_return"]["fingerprint"])
+    def test_candidate_tamper_fails_closed(self):
+        (self.root/"candidates/Codeunit_80.md").write_text("tampered")
+        with self.assertRaisesRegex(ValueError,"checksum"):
+            mod.reconstruct(self.root,self.archive,"selected","sales_return")
+    def test_fingerprint_mismatch_fails_closed(self):
+        self.manifest["candidates"]["Codeunit 80"]["analysis_fingerprint"]="wrong"
+        (self.root/"candidate_manifest.json").write_text(json.dumps(self.manifest))
+        with self.assertRaisesRegex(ValueError,"fingerprint"):
+            mod.reconstruct(self.root,self.archive,"selected","sales_return")
+    def test_unsafe_zip_fails_closed(self):
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("../bad.txt","bad")
+            z.writestr("codeunit/Codeunit80.txt","source")
+        with self.assertRaisesRegex(ValueError,"Unsafe"):
+            mod.reconstruct(self.root,self.archive,"selected","sales_return")
+
+if __name__=="__main__":
+    unittest.main()

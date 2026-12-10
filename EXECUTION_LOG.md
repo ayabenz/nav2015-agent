@@ -157,3 +157,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - BPR-only fingerprint version 12, candidate/global/analysis fingerprints unchanged.
 - Focused BPR workflow 48484928213 completed SUCCESS at commit 02b1342ea82d8a4e802f60ac55e46c50302ef744.
 - Remaining: record/table lineage, ledger posting causality, unresolved dispatch, source-scope precision, evidence-backed MCP business narratives.
+
+## 2026-12-10 — Explicit typed Record/table lineage
+- Added Record variable declaration resolution and explicit receiver INSERT/MODIFY/DELETE/VALIDATE/TESTFIELD table associations, with unresolved receivers labeled rather than guessed.
+- Added focused synthetic regression for GLEntry@1 : Record 17; and unresolved UnknownRec.MODIFY(TRUE).
+- BPR-only fingerprint version 13. Workflow 48485354299 completed SUCCESS at commit 03e4c9216128286b642bc59271ee0f4d237f9ed6.
+- No candidate tracing fingerprint changes or full NAV test run. Remaining: local variable scope, implicit Rec, cross-procedure record lineage and ledger posting causality.

@@ -26,3 +26,20 @@ def test_datascrip_context_reports_real_availability(tmp_path):
 def test_datascrip_context_tool_registered():
     server = create_server()
     assert server is not None
+
+
+def test_stage6_context_readiness_uses_actual_source_index(tmp_path):
+    import sqlite3
+    base = tmp_path / "data"
+    index = base / "search" / "datascrip" / "search.db"
+    index.parent.mkdir(parents=True)
+    with sqlite3.connect(index) as db:
+        db.execute("CREATE TABLE symbols(kind TEXT)")
+        db.executemany("INSERT INTO symbols VALUES (?)", [("object",), ("object",), ("procedure",)])
+    result = get_datascrip_context(str(base), str(tmp_path / "missing"))
+    assert result["readiness"]["discovery"] is True
+    assert result["readiness"]["indexed_objects"] == 2
+    assert result["readiness"]["recursive_tracing"] is False
+    assert result["availability"]["source_archive"] is False
+    assert result["limitations"]
+    assert any("discover_business_process" in x for x in result["guidance"])

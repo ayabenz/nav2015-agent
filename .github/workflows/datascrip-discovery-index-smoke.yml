@@ -1,0 +1,45 @@
+name: Datascrip Discovery Index Smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths:
+      - .github/workflows/datascrip-discovery-index-smoke.yml
+permissions:
+  contents: read
+jobs:
+  source-index-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            data/input/datascrip/datascrip.zip
+            src
+            pyproject.toml
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Index real Datascrip source without tracing
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH=src
+          python -m nav_ai.analysis.search index --company datascrip --incremental data/input/datascrip/datascrip.zip
+          python -m nav_ai.analysis.search index --company datascrip --incremental data/input/datascrip/datascrip.zip
+          python - <<'PY'
+          import sqlite3
+          db=sqlite3.connect('data/search/datascrip/search.db')
+          objects=db.execute("SELECT COUNT(*) FROM symbols WHERE kind='object'").fetchone()[0]
+          procedures=db.execute("SELECT COUNT(*) FROM symbols WHERE kind='procedure'").fetchone()[0]
+          custom=db.execute("SELECT COUNT(*) FROM symbols WHERE object_id>=50000 AND kind='object'").fetchone()[0]
+          print(dict(objects=objects,procedures=procedures,custom_objects=custom))
+          assert objects > 0 and custom > 0, 'Datascrip ZIP was not indexed'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: datascrip-discovery-symbol-index
+          path: data/search/datascrip/search.db
+          retention-days: 14

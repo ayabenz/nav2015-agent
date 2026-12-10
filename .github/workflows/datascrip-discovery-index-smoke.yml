@@ -69,6 +69,18 @@ jobs:
                       assert related['object_identity'] != candidate['object_identity']
                       related_total += 1
           print('SOURCE_VERIFIED_CROSS_OBJECT_RELATIONS', related_total)
+          # Select an actual custom object at runtime, not a hard-coded alias.
+          import sqlite3
+          with sqlite3.connect('data/search/datascrip/search.db') as db:
+              row=db.execute("SELECT object_name,object_type,object_id FROM symbols WHERE kind='object' AND object_id>=50000 AND length(object_name)>=8 ORDER BY object_id LIMIT 1").fetchone()
+          assert row, 'No custom object found in source index'
+          custom_name, custom_type, custom_id = row
+          custom=discover_business_process('datascrip', custom_name, limit=20)
+          expected=f'{custom_type} {custom_id}'
+          print('CUSTOM_OBJECT_DISCOVERY',custom_name,expected,custom['status'])
+          assert any(c['object_identity']==expected and c['source_file'] and c['line']>0 for c in custom['candidates'])
+          missing=discover_business_process('datascrip', 'zzqv_undiscoverable_932871')
+          assert missing['status'] != 'found' and not missing['candidates'], 'Unrelated query must not invent source evidence'
           PY
       - uses: actions/upload-artifact@v4
         with:

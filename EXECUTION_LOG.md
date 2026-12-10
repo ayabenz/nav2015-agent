@@ -142,3 +142,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - BPR-only fingerprint version 10, candidate/global/analysis fingerprints unchanged.
 - Focused BPR workflow 48484315821 completed SUCCESS on commit b872430ccfc131c1a8cb106aba6dcbe75c9b3ad6.
 - Remaining: actual branch-aware CFG, source-scope accuracy, record-type lineage and posting semantics. No full NAV suite required.
+
+## 2026-12-10 — Reuse NAV control-flow AST in BPR
+- BPR procedure nodes now include conservative IF/CASE structural counts and parser diagnostics from existing src/nav_ai/analysis/control_flow.py.
+- Source-order edges remain non-executable; AST is not runtime path evaluation.
+- Added focused synthetic IF regression test. Workflow 48484633537 FAILED (incorrect escaped BEGIN regex and newline delimiter), corrected in commit 1350ec7da6d76574275730069a20a31c41e746cf.
+- Focused workflow 48484724895 completed SUCCESS. BPR-only fingerprint version 11, candidate/global/analysis fingerprints unchanged.
+- Remaining: branch-to-effect associations, record-type lineage, complete ledger semantics and MCP retrieval of evidence-backed narratives.

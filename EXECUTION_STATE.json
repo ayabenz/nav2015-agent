@@ -191,12 +191,17 @@
     {
       "id": 5,
       "name": "P2B and Ownership",
-      "status": "in_progress",
-      "checked": 0,
+      "status": "completed",
+      "checked": 7,
       "total": 7,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "d3ad5b1bbd51ea0e4d16f4eb0e37445bf0f1cf2d",
+      "workflow_run_ids": [
+        48578969980,
+        48579426587
+      ],
+      "evidence": [
+        "reports/datascrip/business_process/p2b_stage5_evidence.md; 78/78 static tests; acronym expansion not evidenced, runtime limitations documented."
+      ]
     },
     {
       "id": 6,
@@ -240,19 +245,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 25,
+    "verified_subtasks": 32,
     "total_subtasks": 51,
-    "percent": 49.02
+    "percent": 62.75
   },
   "checkpoint": {
-    "active_stage": 5,
-    "active_subtask": "5.1–5.7 combined source discovery",
-    "last_commit_sha": "37ef986196d5960050c36cbce242f677e8350287",
-    "last_workflow_run_id": 48575816144,
+    "active_stage": 6,
+    "active_subtask": "Stage6 pending",
+    "last_commit_sha": "12d62fc36849bdf439993b6d3daa32799a014737",
+    "last_workflow_run_id": 48579426587,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Read CI P2B_SOURCE witnesses for 37ef986; reconstruct all branches and verify focused anchors.",
+  "next_action": "Stage6 Purchase Return, follow root plan.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

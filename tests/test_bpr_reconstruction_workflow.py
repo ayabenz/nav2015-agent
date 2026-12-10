@@ -1426,6 +1426,55 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     print("STAGE3_BRANCH_CONTEXT", member, f"{start}-{end}", " | ".join(fragments)[:10000])
                 self.assertTrue(lines)
 
+    def test_stage3_warehouse_setup_receipt_pick_putaway_source_contract(self):
+        """Assert original source location/bin gates and receipt-to-activity persistence."""
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "table/Table14.txt": {103:"ERROR(", 110:"ERROR(", 125:"ERROR(",
+                132:"ERROR(", 146:'TESTFIELD("Require Receive")',
+                147:'TESTFIELD("Require Shipment")',
+                148:'TESTFIELD("Require Put-away")',
+                149:'TESTFIELD("Require Pick")',
+                165:"ERROR(", 173:"ERROR("},
+            "table/Table7354.txt": {15:'Directed Put-away and Pick',
+                16:'TESTFIELD("Zone Code")', 17:'TESTFIELD("Bin Type Code")',
+                19:'TESTFIELD("Zone Code",', 20:'TESTFIELD("Bin Type Code",',
+                82:'BinContent.MODIFYALL("Zone Code"',
+                142:'WhseActivLine.MODIFYALL("Bin Ranking"'},
+            "table/Table5766.txt": {56:"LocationIsAllowed",
+                63:'TESTFIELD("Require Receive",FALSE)',
+                66:'TESTFIELD("Require Shipment",FALSE)',
+                68:'TESTFIELD("Directed Put-away and Pick",FALSE)',
+                193:"CreateInvtPick.SetWhseRequest",
+                194:"CreateInvtPick.RUN"},
+            "codeunit/Codeunit5760.txt": {341:"PurchHeader.Receive := TRUE",
+                346:"PurchHeader.Invoice := TRUE",
+                358:"IF PurchPost.RUN(PurchHeader)",
+                363:"PurchPost.RUN(PurchHeader)",
+                500:"PostedWhseRcptHeader.INSERT",
+                547:"INSERT", 765:"CreatePutAway.RUN"},
+            "codeunit/Codeunit5763.txt": {367:"SalesHeader.Ship := TRUE",
+                370:"SalesHeader.Invoice := Invoice",
+                385:"IF SalesPost.RUN(SalesHeader)",
+                390:"SalesPost.RUN(SalesHeader)",
+                540:'"Qty. Shipped" :=',
+                545:"WhseShptLine2.MODIFY", 703:"INSERT"},
+            "codeunit/Codeunit7307.txt": {281:"WhseJnlRegisterLine.RUN",
+                549:"WhseShptLine.GET", 565:'VALIDATE("Qty. to Ship"',
+                568:"WhseShptLine.MODIFY", 588:"PostedWhseRcptLine.MODIFY"},
+            "codeunit/Codeunit7313.txt": {81:'IF NOT Location."Bin Mandatory"',
+                87:'IF Location."Directed Put-away and Pick"',
+                91:"PutAwayTemplHeader.Code",
+                98:"PutAwayTemplLine.FIND", 200:'"Always Create Put-away Line"',
+                256:"WhseActivLine.INSERT"},
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, checks in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for line_no, fragment in checks.items():
+                    with self.subTest(source=member, line=line_no):
+                        self.assertIn(fragment.lower(), lines[line_no-1].lower())
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

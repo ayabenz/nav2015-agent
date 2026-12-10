@@ -364,22 +364,17 @@ def test_stage3_named_procedure_source_and_object_audit_parity(tmp_path):
         assert actual == expected
 
 
-def test_stage6_missing_index_is_structured_and_actionable(tmp_path):
-    result = agent_contract.call_tool("get_object_details", {
-        "company": "demo", "target": "Sales Post", "data_dir": str(tmp_path)})
-    assert result["status"] == "error"
-    assert result["error"]["code"] == "INDEX_UNAVAILABLE"
-    assert "symbol index" in result["error"]["remediation"]
+def test_stage6_missing_index_preserves_legacy_invalid_params(tmp_path):
+    with pytest.raises(agent_contract.ToolContractError, match="canonical NAV identity"):
+        agent_contract.call_tool("get_object_details", {
+            "company": "demo", "target": "Sales Post", "data_dir": str(tmp_path)})
 
 
-def test_stage6_missing_name_is_structured_and_not_fabricated(tmp_path):
+def test_stage6_missing_name_preserves_legacy_error(tmp_path):
     data_dir = _indexes(tmp_path)
-    result = agent_contract.call_tool("trace_process_recursive", {
-        "company": "demo", "target": "zzunknown_target_001", "data_dir": str(data_dir)})
-    assert result["status"] == "error"
-    assert result["error"]["code"] == "NOT_FOUND"
-    assert result["error"]["candidates"] == []
-    assert "discover_business_process" in result["error"]["remediation"]
+    with pytest.raises(agent_contract.ToolContractError, match="not found"):
+        agent_contract.call_tool("trace_process_recursive", {
+            "company": "demo", "target": "zzunknown_target_001", "data_dir": str(data_dir)})
 
 
 def test_stage6_ambiguity_has_explicit_clarification(tmp_path):

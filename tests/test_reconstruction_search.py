@@ -84,3 +84,12 @@ def test_section_search_indexes_explicit_nav_object_references(tmp_path):
     result = search_reconstruction_sections("posting", results_dir=str(root))
     assert result["status"] == "success"
     assert result["results"][0]["object_references"] == ["Codeunit 5763", "Codeunit 80", "Table 36"]
+
+
+def test_procedure_references_are_extracted_from_explicit_declarations(tmp_path):
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root, _ = _fixture(tmp_path, "# Sales Order\n## Posting\nPROCEDURE CheckDeptMAS()\nCodeunit 80 executes.\n")
+    result = search_reconstruction_sections("CheckDeptMAS Codeunit 80", results_dir=str(root))
+    assert result["status"] == "success"
+    assert result["results"][0]["procedure_references"] == ["CheckDeptMAS"]
+    assert result["results"][0]["object_references"] == ["Codeunit 80"]

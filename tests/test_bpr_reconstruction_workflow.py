@@ -1625,7 +1625,7 @@ class RealDatascripStageZeroTests(unittest.TestCase):
     def test_stage4_return_posting_contract_and_context(self):
         root = Path(__file__).resolve().parents[1]
         anchors = {
-            "page/Page6630.txt": {377:"CreateFromSalesReturnOrder",411:"Sales-Post (Y/N) Ship",424:"Sales-Post (Y/N) Invoice",780:'Responsibility Center'},
+            "page/Page6630.txt": {378:"CreateFromSalesReturnOrder",411:"Sales-Post (Y/N) Ship",424:"Sales-Post (Y/N) Invoice",780:'Responsibility Center'},
             "codeunit/Codeunit50081.txt": {56:"Receive := TRUE",57:"Invoice := FALSE",100:"SalesPost.RUN"},
             "codeunit/Codeunit50082.txt": {48:"Receive := FALSE",49:"Invoice := TRUE",58:"SalesPost.RUN"},
             "codeunit/Codeunit80.txt": {206:"Return Qty. Received",871:"SalesCrMemoHeader.INSERT",1588:"SalesCrMemoLine.INSERT",1647:"CollectValueEntryRelation"},

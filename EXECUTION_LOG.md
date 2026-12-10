@@ -77,3 +77,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Updated focused regression tests for source-level status; workflow now auto-triggers on its own implementation/test changes, not on generated reports.
 - First triggered workflow: 48479849730 (queued then in_progress), commit f3cbad3ad1131eacd8b3abbe3b2fa858c7ecf058. NAV Agent Tests also triggered as 48479849801 by existing repo configuration.
 - Runtime verification remains out of scope. Source reconstruction is bounded and does not yet prove complete branch/variable-dispatch coverage. CI outcome pending; do not mark validation complete.
+
+## 2026-12-10 — First BPR workflow succeeded, eight reports generated
+- Workflow 48479849730 completed SUCCESS; focused unittest gate passed because the workflow progressed through report publication.
+- Eight generated files under reports/datascrip/business_process/reconstructed/ and reconstruction_state.json confirmed in Git branch; initial reports showed only 2-6 source nodes each, so complete business-process coverage is NOT achieved.
+- Fixed C/AL PROCEDURE declarations with @number identifiers; corrected status to partial_source_traced so bounded traversal cannot be mistaken for fully verified reconstruction. Follow-up commit f963f29886a242759f5e02b5693ab949c8cc68ae; rerun not yet confirmed.
+- No candidate retracing; runtime deferred. Remaining work: full entrypoint/procedure graph coverage, variable-based dispatch, branch conditions, state/ledger semantics, source-line validation and publication gate.

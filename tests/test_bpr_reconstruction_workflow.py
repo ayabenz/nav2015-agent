@@ -1353,6 +1353,32 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(member=member, line=line_no):
                         self.assertIn(expected.lower(), lines[line_no-1].lower())
 
+    def test_purchase_to_pay_stage2_regression_evidence_consistency(self):
+        """Guard all four accepted purchase-to-pay subtasks against missing source evidence."""
+        root = Path(__file__).resolve().parents[1]
+        plan = (root / "EXECUTION_PLAN.md").read_text(encoding="utf-8")
+        evidence = (root / "reports/datascrip/business_process/purchase_order_stage2_evidence.md").read_text(encoding="utf-8")
+        for number in ("2.1", "2.2", "2.3", "2.4"):
+            with self.subTest(subtask=number):
+                self.assertRegex(plan, r"(?m)^- \\[x\\] ~~" + number.replace(".", r"\\.") + r" ")
+                self.assertIn("Stage " + number, evidence)
+        for witness in (
+            "Codeunit415", "Codeunit90", "Codeunit5760",
+            "Codeunit12", "Codeunit17", "Codeunit227",
+            "Page256", "Table380", "48560224242",
+            "source-static", "COMMIT", "INSERT",
+        ):
+            with self.subTest(witness=witness):
+                self.assertIn(witness.lower(), evidence.lower())
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("page/Page50.txt", "page/Page256.txt",
+                           "codeunit/Codeunit90.txt", "codeunit/Codeunit415.txt",
+                           "codeunit/Codeunit5760.txt", "codeunit/Codeunit12.txt",
+                           "codeunit/Codeunit17.txt", "codeunit/Codeunit227.txt",
+                           "table/Table380.txt"):
+                with self.subTest(source=member):
+                    self.assertIn(member, archive.namelist())
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

@@ -57,7 +57,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
                     "get_datascrip_context", "get_business_process_reconstruction",
                     "list_reconstruction_artifacts", "get_reconstruction_artifact",
-                    "search_business_knowledge",
+                    "search_business_knowledge", "search_reconstruction_sections",
                 }
                 reconstruction = await session.call_tool(
                     "get_business_process_reconstruction",

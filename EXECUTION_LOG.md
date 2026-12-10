@@ -390,3 +390,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48552259955 SUCCESS 38/38; Codeunit80 typed Codeunit22/12 RunWithCheck dispatch and downstream persistent item/value/customer/GL ledger INSERTs.
 - CI 48552402407 SUCCESS 39/39; Codeunit80:2734-2736 serial/lot journal propagation and non-temporary TrackingSpecification MODIFY/INSERT 5151/5153 confirmed.
 - Source-static evidence 77f6f92 and 45ca515; reservation creation not yet established, so Stage1.4 remains open. Stage1 3/6.
+
+## 2026-12-10 — Stage 1.5 failure/partial posting matrix
+- Focused original source CI 48552994649 SUCCESS 40/40, job 149174656667. Codeunit80 COMMIT 440/459/2292/2443, Codeunit5763 COMMIT 114/129, Codeunit414 COMMIT 255 then ERROR 257; additional dimension/return reference errors inventoried.
+- Documented source-static failure, partial posting and transaction segmentation matrix in evidence commit 116121f. Do not infer full rollback after COMMIT.
+- Stage1.4 persistent Reservation Entry ownership and Stage1.5 wrapper-specific post-commit outcomes remain unaccepted; stage still 3/6. No analyzer/source/fingerprint changes.

@@ -505,3 +505,5 @@ Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchor
 - Stage4 static reconstruction completed 4/4; CI 48575816144 76/76 (7.909s); corrected failed anchor in 80507069. Report 8ffa7808. Static limitations documented; no fingerprint change. Next Stage5.
 
 - Stage5 started combined P2B source discovery 37ef986; CI pending, no fingerprint changes.
+
+- Stage5 completed 7/7 static reconstruction; CI 48579426587 78/78, report 12d62fc. P2B acronym expansion unverified; Close is not ledger completion; no runtime validation or fingerprint changes. Next Stage6.

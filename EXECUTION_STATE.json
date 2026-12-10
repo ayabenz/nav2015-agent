@@ -93,7 +93,7 @@
     "workflow_run_id": 48235135286,
     "conclusion": null
   },
-  "next_action": "All 31 acceptance subtasks verified; no remaining implementation. Monitor production only if requested.",
+  "next_action": "Verify explained Stage 4 Actions run, inspect test results, then implement isolated incremental discovery index invalidation and actual Datascrip integration tests.",
   "blockers": [
     "Stage 9 production: Railway NAV_MCP_BEARER_TOKEN secret absent; staged build/start configuration requires deployment and live smoke."
   ],
@@ -1542,5 +1542,13 @@
       "implementation_sha": "7afda8f91f33874afde10f0c3abc472bb045fef1",
       "next_action": "Verify full regression, implement C/AL procedure/trigger behavior index and isolated incremental discovery fingerprint. Candidate manifest is opt-in and never mutated."
     }
+  },
+  "stage4_audit": {
+    "status": "in_progress",
+    "implementation_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
+    "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
+    "workflow_run_id": null,
+    "focused_result": "pending — new workflow run not yet observed",
+    "next_action": "Verify explained Stage 4 Actions run, inspect test results, then implement isolated incremental discovery index invalidation and actual Datascrip integration tests."
   }
 }

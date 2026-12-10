@@ -1550,6 +1550,28 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     with self.subTest(source=member, line=line_no):
                         self.assertIn(fragment.lower(), lines[line_no-1].lower())
 
+    def test_stage3_item_journal_adjustment_physical_source_inventory(self):
+        """Inventory item journal posting and physical inventory source gates."""
+        root = Path(__file__).resolve().parents[1]
+        tokens = ("positive adjmt.", "negative adjmt.", "phys. inventory",
+                  "entry type", "itemjnlpostline", "item ledger entry",
+                  "value entry", "itemledgentry.insert", "valueentry.insert",
+                  "runwithcheck", "codeunit 22", "codeunit 23",
+                  "owner", "quantity (base)", "commit;")
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("page/Page40.txt", "table/Table83.txt",
+                           "codeunit/Codeunit22.txt", "codeunit/Codeunit23.txt",
+                           "codeunit/Codeunit21.txt", "codeunit/Codeunit241.txt",
+                           "report/Report790.txt"):
+                if member not in archive.namelist():
+                    print("STAGE3_ITEM_MISSING", member)
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(i, line.strip()) for i, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in tokens)]
+                print("STAGE3_ITEM", member, lines[0], repr(hits[:95]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

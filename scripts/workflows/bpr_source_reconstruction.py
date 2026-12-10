@@ -1,0 +1,98 @@
+"""Source-line anchored C/AL static reconstruction with bounded cross-object calls."""
+import re
+import zipfile
+from collections import deque
+
+PROC = re.compile(r'^\s*(?:LOCAL\s+)?PROCEDURE\s+(?:"([^"]+)"|([A-Za-z_][\w]*))\s*\(',re.I)
+OBJECT = re.compile(r'^OBJECT\s+(Table|Page|Codeunit|Report|XMLport)\s+(\d+)\b',re.I)
+CALL = re.compile(r'\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*(\d+)\b|\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*CODEUNIT\s*::\s*([^,;)]+)',re.I)
+EFFECT = re.compile(r'\b(INSERT|INSERTTRUE|MODIFY|MODIFYALL|DELETE|DELETEALL|COMMIT|ERROR|TESTFIELD|VALIDATE|TRANSFERFIELDS|LOCKTABLE|CALCFIELDS|FINDSET|FIND|NEXT|SETRANGE|SETFILTER)\s*\(',re.I)
+BRANCH = re.compile(r'\b(IF\b.*\bTHEN\b|CASE\b.*\bOF\b|ELSE\b|REPEAT\b|UNTIL\b|WHILE\b.*\bDO\b)',re.I)
+ASSIGN = re.compile(r'(?<![<>=])\b(?:Status|Document Type|Posting Date|Quantity|Qty\. to Ship|Qty\. to Invoice)\b\s*:=',re.I)
+LOCALCALL = re.compile(r'(?<![\w.])([A-Za-z_][\w]*)\s*\(')
+IGNORE = {"IF","ERROR","TESTFIELD","VALIDATE","INSERT","MODIFY","DELETE","COMMIT","FIND","FINDSET","SETRANGE","SETFILTER","NEXT","COPY","STRSUBSTNO","FORMAT","EVALUATE","EXIT","ROUND","ABS","CALCDATE","MESSAGE","CONFIRM","CODEUNIT"}
+def extract(archive, object_ids, max_nodes=250, max_lines=1200):
+    with zipfile.ZipFile(archive) as z:
+        entries={n.lower():n for n in z.namelist()}
+        parsed={}
+        def load(oid):
+            if oid in parsed:return parsed[oid]
+            kind,number=oid.split()
+            name=kind.lower()+"/"+kind+number+".txt"
+            actual=entries.get(name.lower())
+            if not actual:
+                parsed[oid]=None;return None
+            lines=z.read(actual).decode("utf-8-sig",errors="replace").splitlines()
+            if not lines or not OBJECT.match(lines[0]):
+                parsed[oid]=None;return None
+            procedures={}
+            starts=[]
+            for i,line in enumerate(lines):
+                m=PROC.search(line)
+                if m:starts.append((i,(m.group(1) or m.group(2))))
+            for index,(start,proc) in enumerate(starts):
+                end=starts[index+1][0] if index+1<len(starts) else len(lines)
+                procedures[proc.lower()]={"name":proc,"start":start,"end":end}
+            parsed[oid]={"path":actual,"lines":lines,"procedures":procedures}
+            return parsed[oid]
+        queue=deque((oid,None,0) for oid in object_ids)
+        seen=set();nodes=[];edges=[];missing=[];truncated=False
+        while queue:
+            oid,proc,depth=queue.popleft()
+            key=(oid,proc.lower() if proc else None)
+            if key in seen:continue
+            if len(seen)>=max_nodes:
+                truncated=True;break
+            seen.add(key)
+            obj=load(oid)
+            if obj is None:
+                missing.append({"object":oid,"procedure":proc,"reason":"source_not_found"});continue
+            if proc:
+                selected=obj["procedures"].get(proc.lower())
+                if selected is None:
+                    missing.append({"object":oid,"procedure":proc,"reason":"procedure_not_found"});continue
+                ranges=[(selected["start"],selected["end"],selected["name"])]
+            else:
+                ranges=[(0,min(len(obj["lines"]),max_lines),"object_scope")]
+                # Object entrypoints are included as bounded procedure scopes.
+                for info in list(obj["procedures"].values())[:12]:
+                    queue.append((oid,info["name"],depth+1))
+            statements=[]
+            for start,end,scope in ranges:
+                for i in range(start,min(end,start+max_lines)):
+                    line=obj["lines"][i].strip()
+                    if not line or line.startswith("//"):continue
+                    kinds=[]
+                    if EFFECT.search(line):kinds.append("data_or_transaction")
+                    if BRANCH.search(line):kinds.append("branch")
+                    if ASSIGN.search(line):kinds.append("state_assignment")
+                    if CALL.search(line):kinds.append("codeunit_dispatch")
+                    if kinds:
+                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"text":line[:400]})
+                    for m in CALL.finditer(line):
+                        if m.group(1):
+                            target="Codeunit "+m.group(1)
+                            edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":target,"resolution":"numeric"})
+                            if depth<3:queue.append((target,None,depth+1))
+                        else:
+                            edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":m.group(2).strip(),"resolution":"symbolic_unresolved"})
+                    if proc and depth<3:
+                        for m in LOCALCALL.finditer(line):
+                            name=m.group(1)
+                            if name.upper() not in IGNORE and name.lower() in obj["procedures"] and name.lower()!=proc.lower():
+                                edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":oid+"."+name,"resolution":"local"})
+                                queue.append((oid,name,depth+1))
+            nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"source_line_count":len(obj["lines"])})
+        return {"nodes":nodes,"edges":edges,"unresolved":missing,"truncated":truncated,"visited":len(seen)}
+def markdown(evidence):
+    out=["## Source-level reconstruction","Every statement below is anchored to the original C/AL export. Reachability is static, not runtime execution.",""]
+    for node in evidence["nodes"]:
+        out+=["### "+node["object"]+(" / "+node["procedure"] if node["procedure"] else " / object scope"),"Source: "+node["source"]]
+        for s in node["statements"]:
+            out.append("- "+node["source"]+":"+str(s["line"])+" ["+", ".join(s["kinds"])+"] `"+s["text"].replace("`","'")+"`")
+        out.append("")
+    out+=["## Cross-object and local dispatch edges"]
+    for edge in evidence["edges"]:
+        out.append("- "+edge["from"]+":"+str(edge["line"])+" → "+edge["to"]+" ("+edge["resolution"]+")")
+    out+=["","## Source traversal limitations","- Traversal truncated: "+str(evidence["truncated"]).lower(),"- Unresolved targets: "+str(len(evidence["unresolved"])),"- Variable-typed and event-based dispatch may not resolve statically.",""]
+    return out

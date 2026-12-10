@@ -932,6 +932,27 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                                      "archiveunpostedorder", "salespost.run"))]
                 print("TRANSACTION_BOUNDARIES", source, repr(witnesses[:90]))
 
+    def test_sales_order_persistent_reservation_writer_ownership(self):
+        """Find non-temporary Table337 writer ownership across all source codeunits."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            matches = []
+            for member in archive.namelist():
+                if not member.lower().startswith("codeunit/") or not member.lower().endswith(".txt"):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                decl = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if "Record 337" in line]
+                if not decl:
+                    continue
+                writers = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                           if any(k in line.upper() for k in (".INSERT", ".MODIFY", ".DELETE", ".DELETEALL"))
+                           and any(k in line.lower() for k in ("reserv", "entry"))]
+                if writers:
+                    matches.append((member, decl[:12], writers[:32]))
+            print("RESERVATION_TABLE337_WRITERS", repr(matches[:85]))
+            self.assertTrue(matches, "No Table337 writer candidates found")
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

@@ -15,7 +15,15 @@ on:
     branches: [datascrip, feature/incremental-source-depth-tracing]
     paths:
       - "src/**"
+      - "!src/nav_ai/process_reconstruction_reader.py"
+      - "!src/nav_ai/reconstruction_registry.py"
+      - "!src/nav_ai/reconstruction_search.py"
+      - "!src/nav_ai/reconstruction_index.py"
+      - "!src/nav_ai/datascrip_context.py"
       - "tests/**"
+      - "!tests/test_process_reconstruction_reader.py"
+      - "!tests/test_reconstruction_registry.py"
+      - "!tests/test_reconstruction_search.py"
       - "!tests/test_bpr_reconstruction_workflow.py"
       - "scripts/**"
       - "!scripts/workflows/reconstruct_business_process.py"
@@ -24,13 +32,22 @@ on:
       - "requirements.txt"
       - "requirements-mcp.txt"
       - ".github/workflows/**"
+      - "!.github/workflows/mcp-reconstruction-reader-tests.yml"
       - "!.github/workflows/datascrip-business-process-reconstruction.yml"
       - ".github/actions/**"
   pull_request:
     branches: [datascrip]
     paths:
       - "src/**"
+      - "!src/nav_ai/process_reconstruction_reader.py"
+      - "!src/nav_ai/reconstruction_registry.py"
+      - "!src/nav_ai/reconstruction_search.py"
+      - "!src/nav_ai/reconstruction_index.py"
+      - "!src/nav_ai/datascrip_context.py"
       - "tests/**"
+      - "!tests/test_process_reconstruction_reader.py"
+      - "!tests/test_reconstruction_registry.py"
+      - "!tests/test_reconstruction_search.py"
       - "!tests/test_bpr_reconstruction_workflow.py"
       - "scripts/**"
       - "!scripts/workflows/reconstruct_business_process.py"
@@ -39,6 +56,7 @@ on:
       - "requirements.txt"
       - "requirements-mcp.txt"
       - ".github/workflows/**"
+      - "!.github/workflows/mcp-reconstruction-reader-tests.yml"
       - "!.github/workflows/datascrip-business-process-reconstruction.yml"
       - ".github/actions/**"
 
@@ -106,6 +124,8 @@ jobs:
             esac
             group=''
             case "$file" in
+              src/nav_ai/process_reconstruction_reader.py|src/nav_ai/reconstruction_registry.py|src/nav_ai/reconstruction_search.py|src/nav_ai/reconstruction_index.py|src/nav_ai/datascrip_context.py|tests/test_process_reconstruction_reader.py|tests/test_reconstruction_registry.py|tests/test_reconstruction_search.py|.github/workflows/mcp-reconstruction-reader-tests.yml)
+                continue ;;
               src/nav_ai/recursive_dispatch.py|tests/test_recursive_dispatch.py) group=recursive ;;
               src/nav_ai/object_resolver.py|src/nav_ai/business_discovery.py|src/nav_ai/business_process_analysis.py|tests/test_object_resolver.py|tests/test_object_resolver_datascrip.py|tests/test_business_discovery.py|tests/test_business_discovery_stage6.py|tests/test_business_process_analysis.py|tests/test_discovery_stage5.py)
                 group=discovery ;;

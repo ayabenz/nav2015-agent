@@ -1038,6 +1038,30 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("PURCHASE_RELEASE_GATES", member, repr(witnesses[:95]))
                 self.assertTrue(witnesses, member)
 
+    def test_purchase_custom_approval_state_write_inventory(self):
+        """Locate custom purchase approval state persistence and historical department guards."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("page/Page50.txt", "codeunit/Codeunit415.txt", "table/Table38.txt"):
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                             if any(k in line.lower() for k in
+                                    ('approval now', 'sendapprove', 'updatepurchcommreqapprv',
+                                     'status :=', 'purchheader.modify', 'rec.modify',
+                                     'recpurchaseheader.modify', '2019', 'checkdept'))]
+                print("PURCHASE_APPROVAL_PERSISTENCE", member, repr(witnesses[:100]))
+            for member in archive.namelist():
+                if not member.lower().startswith("codeunit/") or not member.lower().endswith(".txt"):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                if not lines or not any(k in lines[0].lower() for k in ("approval", "purchase", "purch.")):
+                    continue
+                matches = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                           if "approval now" in line.lower() or "sendapprove" in line.lower()
+                           or "updatepurchcommreqapprv" in line.lower()]
+                if matches:
+                    print("PURCHASE_APPROVAL_OWNER", member, lines[0], repr(matches[:35]))
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

@@ -826,7 +826,7 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 66,
+    "verified_tasks": 67,
     "percent": 89,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
@@ -1502,9 +1502,11 @@
       {
         "id": "M10.1",
         "title": "Verify all acceptance criteria and critical blockers.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Audited 69-task master plan: M1–M9 all 64/64 verified, M10.2 and M10.3 verified; no unverified implementation stage tasks remain. Latest NAV Agent Tests 48466608520 SUCCESS and authenticated Railway Remote MCP Smoke 48466608559 SUCCESS (4 critical, 23 all-tools, Stage9 business source calls). Baseline 785/785, 0 remaining, unchanged source/analysis/global fingerprints. Source-backed WMS shipment vs receipt ambiguity and no-runtime-execution limitation explicitly documented, not a silent blocker."
+        ]
       },
       {
         "id": "M10.2",
@@ -1793,17 +1795,17 @@
   },
   "stage10_audit": {
     "status": "in_progress",
-    "verified": 2,
+    "verified": 3,
     "total": 5,
     "candidate_baseline": 785,
     "remaining": 0,
     "source_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
     "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
     "pending": [
-      "M10.1",
       "M10.4",
       "M10.5"
     ],
-    "documentation_commit": "70c35c9630b3fc38f85926e8f19525b27c3e166c"
+    "documentation_commit": "70c35c9630b3fc38f85926e8f19525b27c3e166c",
+    "acceptance_audit": "M1-M9 all verified, M10.2-M10.3 verified; only closeout and final production smoke pending"
   }
 }

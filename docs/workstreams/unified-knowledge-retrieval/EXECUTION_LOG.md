@@ -128,3 +128,11 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Focused MCP Reconstruction Reader Tests 48529678160 SUCCESS at 8ff5adfac711eb0231fbdc76f18de516b768523b.
 - Stage 3 marked completed 4/4 (retrieval acceptance); Stage 4 artifact-first retrieval activated. C/AL source-line proof remains Stage 6, authenticated Railway and Claude verification remain open.
 - No NAV full suite or candidate retrace triggered by this change.
+
+## 2026-12-10 — Stage 4 artifact-first retrieval acceptance
+- Implemented src/nav_ai/reconstruction_retrieval.py with verified report priority, digest-bound excerpt retrieval, source/ZIP/analysis identity compatibility, conservative evidence class and explicit unresolved coverage.
+- Fail closed on unavailable, tampered, stale, or incompatible provenance; never silently merge conflicting Sales Order and WMS artifacts.
+- Ordered fallback priority is returned but NOT executed automatically: compatible analysis -> source inspection -> bounded targeted trace; composition is Stage 5/8.
+- Focused MCP CI 48530083147 SUCCESS, final regression CI 48530244799 SUCCESS at a076800ff87c6362377c3ecb02d6dc86da33b42e; tests include real artifact and conflict simulation.
+- Stage 4 marked 4/4, Stage 5 active; overall verified stages 2/10 (20%). Production Claude and direct C/AL source-line validation remain open.
+- No candidate fingerprint or retracing changes.

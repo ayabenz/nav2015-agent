@@ -234,3 +234,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Regression verifies Table 17 effect in OnRun does not include unrelated Table 21 effect from Other().
 - BPR-only fingerprint v23; workflow 48490408146 SUCCESS for commit 17df3e8442e9899dced6fb03e1f3d091f85834fe.
 - Next: bounded transitive local procedure reachability and real Sales Order evidence validation.
+
+## 2026-12-10 — Bounded OnRun local-call reachability
+- Added bounded static local-call traversal from Codeunit.OnRun, separate from direct OnRun effects and object-wide inventory; explicit incomplete status for missing/capped nodes.
+- Regression excludes unrelated procedure Table 21 while preserving reachable Table 17 effect.
+- First workflow 48490658025 FAILED: old cross-object depth cutoff prevented traversal of OnRun's local call. Fixed local traversal bound; workflow 48490793001 SUCCESS for f3a888c1a03d950a7833cd7d665f5b7e78045d76.
+- BPR-only fingerprint v24. No candidate retrace or candidate fingerprint changes.
+- Next: real Datascrip Sales Order source acceptance and bounded coverage diagnostics.

@@ -380,3 +380,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Focused original ZIP workflow 48551368460 SUCCESS, 36/36 tests in 1.563s, job 149168982317.
 - Identified Codeunit7307 Whse.-Activity-Register, registered activity records 5772/5773, RegisterWhseJnlLine and journal posting callsites; Codeunit5765 -> Codeunit5763 -> SalesPost. Documented at 9155176.
 - Remaining: prove registered pick to shipment line linkage by key and quantity; 1.3 not accepted yet. Stage1 2/6.
+
+## 2026-12-10 — Stage 1.3 completed, Stage 1.4 active
+- CI 48552036476 SUCCESS, 37/37 tests in 1.480s, job 149171309885.
+- Codeunit7307 registered activity INSERT 383, warehouse shipment compound GET key 549, Qty Picked/Qty to Ship derivation and MODIFY 550-568; Codeunit5763 posted warehouse shipment and SalesPost handoff. Evidence 389b12f.
+- Root plan Stage1.3 checked off at d0dfaaf; Stage1 3/6, project 8/51 (15.7%). Next 1.4 tracking/reservation/ledger/numbering.

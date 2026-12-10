@@ -42,3 +42,32 @@ The actual Warehouse Shipment -> Sales-Post callsite and conditions, pick/wareho
 6. Run focused evidence-consistency tests and only then mark Stage 1 subtask(s) complete.
 
 Do not infer runtime success or complete control-flow coverage from the static source-level report.
+
+## Expanded verified static branches — direct vs WMS
+
+### Page 42: shipping action and approval precheck
+
+- `page/Page42.txt:2087-2107` (`ActionPostShipClick`): item and resource lines with missing No. trigger validation errors.
+- `page/Page42.txt:2118-2121`: blocked salesperson check is present under the surrounding source condition.
+- `page/Page42.txt:2124`: Promised Delivery Date must be present.
+- `page/Page42.txt:2127-2137`: `ApprovalMgt.PrePostApprovalCheck`, `TestSalesPrepayment`, `TestSalesPayment` and a symbolic `Sales-Post (Y/N) Ship` dispatch are present. This supports a pre-post approval gate, **not** proof of the entire release/approval state machine.
+
+### Direct posting: Codeunit 80 and Codeunit 82
+
+- `codeunit/Codeunit80.txt:101-105` (`OnRun`): document type, sell-to/bill-to customers and posting/document dates checked.
+- `codeunit/Codeunit80.txt:109-111`: for Order + Invoice + partial tax invoice type, `Completely Shipped` is required.
+- `codeunit/Codeunit80.txt:132-159`: document-type branching and rejection when none of Ship, Invoice, Receive is selected.
+- `codeunit/Codeunit80.txt:192-207`: separate Order and Return Order invoice-without-ship/receive conditions.
+- `codeunit/Codeunit80.txt:215-216`: Due Date requirement on invoice outside Return Order/Credit Memo.
+- `codeunit/Codeunit82.txt:68-81` (`Code`): confirmation branch, job-queue alternative, direct symbolic `Sales-Post` dispatch and `COMMIT`. **Not** evidence that all paths reach COMMIT.
+
+### Warehouse: Codeunit 5763
+
+- `codeunit/Codeunit5763.txt:77-95` (`Code`): UOM, complete-shipping quantity, pick/bin, ownership and Assemble-to-Order checks.
+- `codeunit/Codeunit5763.txt:105-114`: posting date, shipping number series and `COMMIT` after initial number handling.
+- `codeunit/Codeunit5763.txt:117-129`: grouped source lines and a second `COMMIT`; potential partial transaction boundary requiring path-sensitive review.
+- `codeunit/Codeunit5763.txt:150`: source type dispatch, but the exact Sales-Post receiver and callsite still require direct source verification.
+
+### Interpretation and non-claims
+
+These references are static source statements present in the checked-in report. The source archive is the authority for exact line contents; a separate regression test checks selected anchors against the original ZIP. The static analyzer can truncate traversal (max_nodes=1200 and max_lines=1200), so this register does not assert full graph reachability, complete ledger effects, or absence of other branches. Stage 1 remains open until the acceptance contract is met.

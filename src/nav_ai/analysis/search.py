@@ -14,6 +14,7 @@ from . import semantic_diff as n
 from .parser import parse_nav_text
 
 KINDS = ("object", "field", "procedure", "variable", "trigger")
+INCREMENTAL_INDEX_VERSION = "1"
 SCHEMA = """
 CREATE TABLE symbols(kind TEXT, name TEXT, num INT, object_type TEXT, object_id INT, object_name TEXT,
     detail TEXT, source_file TEXT, line INT, line_end INT);
@@ -112,7 +113,7 @@ def update_index_incremental(inputs, db_path):
                     skipped.append(f"Unrecognized object header: {name}")
                     continue
                 key = (header.group(1), int(header.group(2)))
-                digest = hashlib.sha256((name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")).hexdigest()
+                digest = hashlib.sha256((INCREMENTAL_INDEX_VERSION + "\\0" + str(parse_nav_text.__code__.co_code) + "\\0" + name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")).hexdigest()
                 incoming[key] = (digest, name, first_line, block)
         previous = {
             (typ, oid): digest for typ, oid, digest in db.execute(

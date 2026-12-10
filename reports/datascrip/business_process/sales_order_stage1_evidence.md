@@ -321,3 +321,13 @@ Focused original-source CI [48552036476](https://github.com/ayabenz/nav2015-agen
 **Number series:** Codeunit80 checks Shipping No. Series (`:291`), Return Receipt No. Series (`:300`) and Posting No. Series (`:310`), while warehouse shipment posted header numbering is handled separately in Codeunit5763 `CreatePostedShptHeader` (`:592-667`). No assumption that the source order number equals the posted invoice number.
 
 **Unresolved:** a complete typed Codeunit80 → Codeunit22/12 invocation chain and the reservation creation/modification callsites still need original-source verification. Accordingly Stage1.4 remains open.
+
+## Stage 1.4 — Typed posting-engine callsites verified
+
+Focused original ZIP CI [48552259955](https://github.com/ayabenz/nav2015-agent/actions/runs/48552259955) passed 38/38 and identifies actual **typed** dispatch:
+
+- `Codeunit80:2564` declares `ItemJnlPostLine : Codeunit 22`; `ItemJnlPostLine.RunWithCheck` occurs at `80:2853/3004/3031/3046/3244`. Codeunit22 invokes `InsertItemLedgEntry` at `22:967/1810` and `InsertValueEntry` at `22:996/1811`, with typed persistent `ItemLedgEntry.INSERT` at `:1982` and `ValueEntry.INSERT` at `:2608`.
+- `Codeunit80:2562` declares `GenJnlPostLine : Codeunit 12`; `GenJnlPostLine.RunWithCheck` occurs at `80:4296/5977/6244/6365/7475/7529`. Codeunit12 `PostCust` at `12:187` calls procedure defined at `:780`, with `CustLedgEntry.INSERT` at `:845`; `GlobalGLEntry.INSERT` at `:1248` and `InsertGLEntry` at `:1401`.
+- `Codeunit80:5025-5026` sets ReservationEntry source type/subtype to Sales Line and Sales Header Document Type. The reservation lifecycle must be interpreted with its own guarded writes; these assignments alone are not evidence of a new Reservation Entry.
+
+This closes the missing typed Codeunit80→Codeunit22/12 edge and downstream ledger persistence witness. **Stage1.4 remains open until reservation create/modify/delete semantics and item-tracking propagation are verified against original source.**

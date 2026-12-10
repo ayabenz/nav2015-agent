@@ -24,6 +24,14 @@ def read_reconstruction(process: str, results_dir: str = "reports/datascrip/busi
                 "reason": "reconstruction_state_missing", "next_action": "publish BPR workflow artifacts to the MCP deployment"}
     try:
         state = json.loads(state_path.read_text(encoding="utf-8"))
+        if state.get("schema_version") != 1:
+            return {"status": "artifact_invalid", "process": process, "reason": "unsupported_schema_version"}
+        if not isinstance(state.get("source_sha"), str) or len(state["source_sha"]) != 40:
+            return {"status": "artifact_invalid", "process": process, "reason": "missing_source_identity"}
+        if not isinstance(state.get("source_zip_sha256"), str) or len(state["source_zip_sha256"]) != 64:
+            return {"status": "artifact_invalid", "process": process, "reason": "missing_source_identity"}
+        if not isinstance(state.get("analysis_fingerprint"), str) or len(state["analysis_fingerprint"]) != 64:
+            return {"status": "artifact_invalid", "process": process, "reason": "missing_analysis_fingerprint"}
         item = state.get("processes", {}).get(process)
         if not isinstance(item, dict):
             return {"status": "artifact_unavailable", "process": process, "reason": "process_not_in_state"}
@@ -40,6 +48,8 @@ def read_reconstruction(process: str, results_dir: str = "reports/datascrip/busi
         # Accept only the exact expected report; never trust arbitrary paths.
         if declared.resolve() != expected:
             return {"status": "artifact_invalid", "process": process, "reason": "unexpected_output_path"}
+        if not isinstance(item.get("fingerprint"), str) or len(item["fingerprint"]) != 64:
+            return {"status": "artifact_invalid", "process": process, "reason": "missing_process_fingerprint"}
         data = expected.read_bytes()
         if hashlib.sha256(data).hexdigest() != item.get("output_sha256"):
             return {"status": "artifact_invalid", "process": process, "reason": "checksum_mismatch"}
@@ -50,6 +60,9 @@ def read_reconstruction(process: str, results_dir: str = "reports/datascrip/busi
                 "runtime_verified": False, "coverage_status": item["status"],
                 "source_sha": state.get("source_sha"), "source_zip_sha256": state.get("source_zip_sha256"),
                 "analysis_fingerprint": state.get("analysis_fingerprint"),
+                "process_fingerprint": item["fingerprint"], "schema_version": state["schema_version"],
+                "producer": "scripts/workflows/reconstruct_business_process.py",
+                "generated_at": None, "freshness": "source_identity_recorded_not_live_verified",
                 "artifact_sha256": item["output_sha256"], "total_chars": len(content),
                 "truncated": len(content) > max_chars, "content": content[:max_chars]}
     except (OSError, ValueError, UnicodeError, TypeError, KeyError) as exc:

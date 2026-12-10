@@ -56,7 +56,7 @@ def reconstruct(root=ROOT,archive=Path("data/input/datascrip/datascrip.zip"),mod
             path=typ.lower()+"/"+typ+num+".txt"
             statements=[line.strip() for line in data.decode().splitlines() if 12<=len(line.strip())<=200 and re.search(r"\b(CALL|INSERT|MODIFY|DELETE|COMMIT|ERROR|posting|shipment|validation|reservation|ledger|branch|condition)\b",line,re.I)][:12]
             verified.append((obj,rel,rec["report_sha256"],sources.get(path.lower()),statements))
-        fp=sha(encode({"key":key,"zip":zip_sha,"source":source,"global":global_fp,"analysis":analysis_fp,"candidates":[(v[0],v[2]) for v in verified],"missing":missing,"version":2}))
+        fp=sha(encode({"key":key,"zip":zip_sha,"source":source,"global":global_fp,"analysis":analysis_fp,"candidates":[(v[0],v[2]) for v in verified],"missing":missing,"version":3}))
         out=root/"reconstructed"/(key+".md")
         prev=results.get(key,{})
         if mode=="incremental" and prev.get("fingerprint")==fp and out.is_file() and sha(out.read_bytes())==prev.get("output_sha256"):continue
@@ -65,7 +65,7 @@ def reconstruct(root=ROOT,archive=Path("data/input/datascrip/datascrip.zip"),mod
             lines+=["","### "+obj,"Candidate: "+rel,"Source object: "+str(path or "MISSING"),"Candidate SHA256: "+checksum,"Trace excerpts (not yet source-line verified):"]
             lines+=["- "+s for s in statements] or ["- No relevant excerpt."]
         lines+=["","## Gaps","Missing candidates: "+(", ".join(missing) if missing else "none"),"Branch semantics, ledger effects, document state changes, COMMIT and error paths require original C/AL source-line review.","Static traces do not prove runtime execution.",""]
-        source_evidence=extract_source(archive,PROCESSES[key],max_nodes=180,max_lines=900)
+        source_evidence=extract_source(archive,PROCESSES[key],max_nodes=350,max_lines=1200)
         lines+=source_markdown(source_evidence)
         lines+=["## Coverage metrics","- Source nodes visited: "+str(source_evidence["visited"]),"- Source call edges: "+str(len(source_evidence["edges"])),"- Source statements: "+str(sum(len(n["statements"]) for n in source_evidence["nodes"])),"- Unresolved source nodes: "+str(len(source_evidence["unresolved"])),""]
         data="\n".join(lines).encode()

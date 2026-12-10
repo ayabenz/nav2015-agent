@@ -72,3 +72,5 @@ jobs:
             all-tools-report.txt
           if-no-files-found: warn
           retention-days: 14
+
+# Stage8: trigger existing authenticated production smoke checks using GitHub Actions secrets.

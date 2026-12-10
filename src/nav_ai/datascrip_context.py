@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from pathlib import Path
 
 
@@ -13,8 +14,17 @@ def get_datascrip_context(data_dir: str = "data", results_dir: str = "reports/da
     symbols = base / "search" / "datascrip" / "search.db"
     summary_path = reports / "candidate_inventory_summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8-sig")) if summary_path.is_file() else {}
+    indexed_objects = None
+    if symbols.is_file():
+        try:
+            with sqlite3.connect(str(symbols)) as db:
+                indexed_objects = db.execute("SELECT COUNT(*) FROM symbols WHERE kind='object'").fetchone()[0]
+        except sqlite3.Error:
+            pass
     return {
-        "dataset": "Datascrip", "company_parameter": "datascrip",
+        "dataset": "Datascrip",
+        "readiness": {"discovery": indexed_objects is not None, "indexed_objects": indexed_objects, "recursive_tracing": source.is_file() and graph.is_file() and indexed_objects is not None},
+        "limitations": ["Static analysis is not runtime execution.", "Unknown names require indexed source.", "Ambiguous names require explicit canonical selection."], "company_parameter": "datascrip",
         "organization": summary.get("company", "PT DATASCRIP"),
         "platform": "Microsoft Dynamics NAV 2015 (C/AL)",
         "availability": {
@@ -32,6 +42,7 @@ def get_datascrip_context(data_dir: str = "data", results_dir: str = "reports/da
         },
         "source_sha": summary.get("source_sha"),
         "guidance": [
+            "For business questions without object IDs, call discover_business_process with query posting order gudang WMS first.",
             "For all object and procedure tools, pass company='datascrip'.",
             "For an unknown object ID, search_symbols(company='datascrip', query=<business keyword>) first.",
             "For an identified object, get_object_details and get_object_source provide metadata and exact C/AL source.",

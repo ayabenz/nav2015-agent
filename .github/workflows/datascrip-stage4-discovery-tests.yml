@@ -1,0 +1,78 @@
+name: Datascrip Stage 4 Discovery — Explained Tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths:
+      - 'src/nav_ai/business_discovery.py'
+      - 'src/nav_ai/object_resolver.py'
+      - 'tests/test_business_discovery.py'
+      - 'tests/test_object_resolver.py'
+      - '.github/workflows/datascrip-stage4-discovery-tests.yml'
+permissions:
+  contents: read
+concurrency:
+  group: stage4-discovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  discovery-focused:
+    name: "Stage 4 | Source, graph, ranking and fail-closed"
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout only test and application sources
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            src
+            tests
+            pyproject.toml
+          persist-credentials: false
+      - name: Python setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install focused test dependencies
+        run: python -m pip install -e '.[dev]'
+      - name: "TEST A | Source and graph provenance"
+        shell: bash
+        run: |
+          echo "::group::TEST A — indexed source, CALL graph, table operations"
+          echo "WHAT: Verify source file/line, CALL edges, table READ/WRITE attribution."
+          echo "WHY: Discovery must cite indexed static evidence, never claim runtime execution."
+          python -m pytest -v tests/test_business_discovery.py::test_source_graph_evidence
+          echo "::endgroup::"
+      - name: "TEST B | Missing graph and absent index"
+        shell: bash
+        run: |
+          echo "::group::TEST B — partial evidence and fail-closed"
+          echo "WHAT: Check missing dependency graph and missing source index."
+          echo "WHY: Never fabricate graph evidence or silently select a target."
+          python -m pytest -v tests/test_business_discovery.py::test_graph_missing_is_explicit tests/test_business_discovery.py::test_unknown_process_fails_closed
+          echo "::endgroup::"
+      - name: "TEST C | Resolver and terminology compatibility"
+        shell: bash
+        run: |
+          echo "::group::TEST C — canonical, aliases, ambiguity"
+          echo "WHAT: Run source-backed object/terminology resolver unit tests."
+          echo "WHY: Preserve Sales-Post/General Journal behavior and ambiguity safeguards."
+          python -m pytest -v tests/test_object_resolver.py
+          echo "::endgroup::"
+      - name: "Explain coverage and remaining gates"
+        if: always()
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## Stage 4 — Test purpose and coverage
+          | Test | What is checked | Why it matters |
+          | --- | --- | --- |
+          | A: Source and graph | Indexed source line, CALL edge, table operation | Traceable static evidence, no runtime claim |
+          | B: Missing evidence | Missing graph/index handling | Fail closed, no fabricated evidence |
+          | C: Resolver compatibility | Canonical names, aliases, ambiguity | No regression to existing MCP resolution |
+          
+          **Not covered by this focused workflow:** actual Datascrip ZIP integration, full MCP stdio/HTTP regression, behavior-index invalidation, authenticated production smoke, or 785-candidate integrity. These require separate acceptance gates.
+          
+          **Safety:** This workflow does not dispatch candidate tracing, change analyzer fingerprints, or write source/candidate artifacts.
+          EOF

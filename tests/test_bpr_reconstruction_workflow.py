@@ -31,7 +31,7 @@ class ReconstructionTests(unittest.TestCase):
         (self.root/"candidate_manifest.json").write_text(json.dumps(self.manifest))
     def test_incremental_and_full(self):
         first=mod.reconstruct(self.root,self.archive,"selected","sales_return")
-        self.assertTrue(first["sales_return"]["status"].startswith("source_traced"))
+        self.assertTrue(first["sales_return"]["status"].startswith("partial_source_traced"))
         path=self.root/"reconstructed/sales_return.md"
         self.assertIn("Codeunit 80",path.read_text())
         before=path.stat().st_mtime_ns

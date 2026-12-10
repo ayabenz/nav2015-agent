@@ -196,3 +196,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added focused nested IF Ready / IF HasStock -> PostLedger() regression.
 - BPR-only fingerprint v18, focused workflow 48487742132 SUCCESS on ea404960c7736d895acc8b8fe9259ed2e42d8c89.
 - No claim of runtime path satisfiability or committed ledger outcomes. MCP retrieval and end-to-end acceptance remain pending.
+
+## 2026-12-10 — Guarded callsite-to-callee Record effects
+- Correlated callsite branch guard chains with target Record operations on local, numeric, and typed-variable Codeunit dispatch edges.
+- Each effect preserves table, operation, target source line, guard status and explicit static-only provenance; no runtime/commit claim.
+- Focused regression for IF Ready THEN PostLedger() -> GLEntry.INSERT(TRUE), Table 17.
+- BPR-only fingerprint v19; workflow 48488045033 SUCCESS on commit 498011221b14f9387e930f282227a425fbf6720f.
+- Remaining: MCP canonical report retrieval, end-to-end path and ledger causality validation, process-specific acceptance.

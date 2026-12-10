@@ -64,3 +64,32 @@ def test_procedure_parsers_ignore_braces_inside_cal_string_literals():
     expected = {"First", "Second", "@5"}
     assert set(semantic_diff.procedures(STRING_LITERAL_OBJECT)) == expected
     assert set(split_procs(STRING_LITERAL_OBJECT)) == expected
+
+
+def test_source_scanner_indexes_precise_mutations_without_losing_write():
+    from nav_ai.analysis.depgraph import Index, scan
+    block = '''OBJECT Codeunit 9182 "Mutation Fixture"
+{
+  CODE
+  {
+    VAR
+      SalesHeader@1 : Record 36;
+    PROCEDURE X1()
+    BEGIN
+      SalesHeader.INSERT;
+      SalesHeader.MODIFY;
+      SalesHeader.DELETE;
+      Message('SalesHeader.RENAME is a string');
+      // SalesHeader.DELETEALL is a comment
+    END;
+  }
+}
+'''
+    objects = {("Codeunit", 9182): block,
+               ("Table", 36): "OBJECT Table 36 Sales Header\n{\n}\n"}
+    _, usage = scan(("Codeunit", 9182), block, Index(objects))
+    ops = {operation for (scope, table, operation), count in usage.items()
+           if table == "Table 36" and count}
+    assert {"INSERT", "MODIFY", "DELETE", "WRITE"} <= ops
+    assert "RENAME" not in ops
+    assert "DELETEALL" not in ops

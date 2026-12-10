@@ -4,12 +4,12 @@
   "branch": "datascrip",
   "status": "in_progress",
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-11",
   "baseline": {
-    "source": "Prior execution plan/state in datascrip; verify live baseline before edits",
+    "source": "Live candidate manifest and reconstruction state agree; 785 candidates; RBP CI 48606100047 verified source archive. No UKR code-change fingerprint regression yet.",
     "candidate_count_expected": 785,
-    "candidate_fingerprint": "41b40571207131ab76cbdff46b88f2da9581a474da72b023b5f866d0e749a1b9",
-    "fingerprint_verified_in_this_workstream": false
+    "candidate_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
+    "fingerprint_verified_in_this_workstream": true
   },
   "stages": [
     {
@@ -50,9 +50,9 @@
     },
     {
       "id": 3,
-      "status": "completed",
+      "status": "in_progress",
       "checked": 4,
-      "total": 4,
+      "total": 5,
       "commit_sha": "8ff5adfac711eb0231fbdc76f18de516b768523b",
       "workflow_run_ids": [
         48514516396,
@@ -78,14 +78,15 @@
         "Explicit procedure declarations and exact object/procedure query ranking implemented; first focused CI 48521720720 failed on escaped procedure regex, fixed at 6228e262156eddbe2e87233325d421c796fad445, focused CI 48521875574 SUCCESS.",
         "Match-centered bounded excerpts now expose precise report excerpt line range and explicit citation_type (report, not source C/AL); WMS/sales_order related paths surfaced without breaking ambiguous flag. Focused MCP run 48528757675 SUCCESS at e88446e283f2f83b3738c9d9461a8071876848f0.",
         "Inspected real reports/datascrip/business_process/reconstructed/sales_order.md: candidate and source object paths exist but trace excerpts explicitly not source-line verified. Indexed declared candidate/source paths as unverified pointers. First focused run 48529125642 failed regex escaping; corrected at bd4fd6b4e6ffae34ae71cf912dd40ecbac788bb0; focused run 48529300328 SUCCESS.",
-        "Exact Indonesian query verified against checked-in real Sales Order reconstruction, checksum-validated registry fetch, indexed Codeunit 80 evidence and source_line_verified=false; focused MCP CI 48529678160 SUCCESS at 8ff5adfac711eb0231fbdc76f18de516b768523b. Actual source C/AL line proof remains Stage 6."
+        "Exact Indonesian query verified against checked-in real Sales Order reconstruction, checksum-validated registry fetch, indexed Codeunit 80 evidence and source_line_verified=false; focused MCP CI 48529678160 SUCCESS at 8ff5adfac711eb0231fbdc76f18de516b768523b. Actual source C/AL line proof remains Stage 6.",
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
       ]
     },
     {
       "id": 4,
-      "status": "completed",
+      "status": "in_progress",
       "checked": 4,
-      "total": 4,
+      "total": 5,
       "commit_sha": "a076800ff87c6362377c3ecb02d6dc86da33b42e",
       "workflow_run_ids": [
         48530083147,
@@ -95,17 +96,20 @@
       "evidence": [
         "Implemented artifact-first retrieve_business_evidence with checksum-verified snippets, provenance fields, freshness, conservative evidence classification, coverage gaps, explicit fallback ordering and no automatic trace.",
         "Focused tests cover real Sales Order artifact, warm path, missing/tampered/stale identity, cross-artifact provenance conflict, warehouse ambiguity, and unknown query. MCP Reconstruction Reader Tests 48530244799 SUCCESS at a076800ff87c6362377c3ecb02d6dc86da33b42e.",
-        "Fallback stages are recommended but not automatically executed; Stage 5/8 will orchestrate analysis/source/targeted trace. No runtime or C/AL source-line verification claimed."
+        "Fallback stages are recommended but not automatically executed; Stage 5/8 will orchestrate analysis/source/targeted trace. No runtime or C/AL source-line verification claimed.",
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
       ]
     },
     {
       "id": 5,
       "status": "in_progress",
       "checked": 0,
-      "total": 4,
+      "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
+      ]
     },
     {
       "id": 6,
@@ -140,33 +144,40 @@
       "id": 9,
       "status": "pending",
       "checked": 0,
-      "total": 5,
+      "total": 6,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
+      ]
     },
     {
       "id": 10,
       "status": "pending",
       "checked": 0,
-      "total": 4,
+      "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
+      ]
     }
   ],
   "progress": {
-    "verified_stages": 2,
+    "verified_stages": 0,
     "total_stages": 10,
-    "percent": 20
+    "percent": 0,
+    "verified_subtasks": 11,
+    "total_subtasks": 47,
+    "subtask_percent": 23.4
   },
   "checkpoint": {
-    "active_stage": 5,
-    "active_subtask": "5.1 Discover entry points and direct/warehouse/custom posting variants",
+    "active_stage": 3,
+    "active_subtask": "3.5 canonical RBP discovery, then 4.5 canonical retrieval and Stage 5 orchestration",
     "last_verified_commit_sha": "a076800ff87c6362377c3ecb02d6dc86da33b42e",
     "last_workflow_run_id": 48530244799
   },
-  "next_action": "Stage 5: compose existing resolver, graph, source reader and artifact retrieval into business process orchestration with source-backed steps and bounded tracing.",
+  "next_action": "Implement canonical manifest reader and catalog routing using existing registry/index; focused validation before Stage 5.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

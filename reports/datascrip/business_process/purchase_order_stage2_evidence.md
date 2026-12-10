@@ -81,3 +81,15 @@ Focused source ZIP CI [48558463713](https://github.com/ayabenz/nav2015-agent/act
 **Put-away:** `Codeunit5760:120-122/724-771` conditionally creates activity through CU7313; `Codeunit7307:345/383` persists registered activity and `:573-588` modifies posted receipt line put-away quantity, with header status recalculation at `:464-469`.
 
 **Stage2.2 accepted as source-static reconstruction.** Exact non-temporary Table7319 INSERT, source keys, purchase posting and warehouse receipt policy branches, conditional put-away, registration and direct/WMS distinction have been established. No NAV runtime execution is claimed.
+
+## Stage 2.3 — Purchase invoice, receipt matching and ledger dispatch (active)
+
+Original ZIP focused CI [48558687255](https://github.com/ayabenz/nav2015-agent/actions/runs/48558687255) passed **52/52** tests.
+
+- **Distinct receipt and invoice:** `Codeunit90:163-172` establishes posting flag branches. `PurchRcptHeader.INSERT` at `:565`, `PurchRcptLine.INSERT` at `:1232`, `PurchInvHeader.INSERT` at `:659`, and `PurchInvLine.INSERT` at `:6261` identify separate posted purchase receipt and invoice documents. The `Invoice` guard and document type condition occur at `:623-625`; posted invoice creation is not unconditional.
+- **Receipt-to-invoice matching:** `Codeunit90:838` handles invoice lines with `Receipt No.`; `:1002-1007` filters posted receipt lines with `Qty. Rcd. Not Invoiced <> 0`; `:1755-1759` gets receipt lines by `Receipt No.` and `Receipt Line No.`. `:326-327` calculates `Qty. to Invoice` from `Quantity Received - Quantity Invoiced` and base quantities, with additional quantity caps `:854-861`. Purchase line `Quantity Invoiced` increments at `:1697-1698`.
+- **Financial posting:** `Codeunit90:1583/1639` invokes `GenJnlPostLine.RunWithCheck` (Codeunit12). Codeunit12 `PostVend` dispatch at `:189`, routine at `:861`, `VendLedgEntry.INSERT` at `:925` (Table25) and `GlobalGLEntry.INSERT` at `:1248` (Table17) provide vendor/G-L persistence path.
+- **Item/value posting:** `Codeunit90:2399/2555/2588/2607/3066` invokes `ItemJnlPostLine.RunWithCheck` (Codeunit22), which writes `ItemLedgEntry.INSERT` at `:1982` (Table32) and `ValueEntry.INSERT` at `:906/2608` (Table5802). Item/value writes are conditional on line type, receipt/invoice flags, item charge and tracking; not every invoice creates a new Item Ledger Entry.
+- **Datascrip custom coupling:** The WMS purchase branch `Codeunit5760:340-346` sets Receive and Invoice true before `Codeunit90`; this differs from generic receipt-only assumptions. It still requires successful validation/posting for posted invoice persistence.
+
+**Open Stage2.3:** focused assertions for receipt-vs-invoice document type and ledger write guards, precise direct invoice vs WMS failure/commit boundaries, and end-to-end source-cited invoice narrative. Static source evidence does not establish runtime ledger balances.

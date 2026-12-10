@@ -599,6 +599,57 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                         self.assertIn(needle, lines[number - 1])
 
 
+
+    def test_sales_order_release_and_warehouse_source_witnesses(self):
+        """Focused Stage 1 regression against original Datascrip C/AL, not runtime proof."""
+        root = Path(__file__).resolve().parents[1]
+        checks = {
+            "codeunit/Codeunit414.txt": {
+                80: 'TESTFIELD("Sell-to Customer No.")',
+                109: 'Rec_DimSetEntry.FINDFIRST',
+                120: 'DIM PRODUCTGROUP',
+                124: 'DIM SLSPERSON',
+                161: 'Status := Status::"Pending Prepayment"',
+                162: 'MODIFY(TRUE)',
+                174: 'Status := Status::Released',
+                184: 'MODIFY(TRUE)',
+                212: 'Status := Status::Open',
+                221: 'MODIFY(TRUE)',
+                245: 'End User Information must be filled',
+                255: 'COMMIT;',
+                257: 'ERROR(',
+                265: 'Release Sales Document',
+                283: 'Release Sales Document',
+                295: 'Release Sales Document',
+            },
+            "codeunit/Codeunit22.txt": {
+                1934: 'ERROR(',
+                1937: 'ERROR(',
+                1941: 'ERROR(',
+                2550: 'IsFirstValueEntry',
+            },
+            "codeunit/Codeunit12.txt": {
+                796: 'Customer Posting Group',
+                824: 'Currency Factor',
+                1404: 'G/L Account No.',
+            },
+            "codeunit/Codeunit5763.txt": {
+                85: 'Require Pick',
+                88: 'Bin Code',
+                91: 'Ownership',
+                857: 'Assemble to Order',
+                875: 'Serial No.',
+                876: 'Lot No.',
+            },
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for path, anchors in checks.items():
+                lines = archive.read(path).decode("utf-8-sig", errors="replace").splitlines()
+                for number, expected in anchors.items():
+                    with self.subTest(path=path, line=number):
+                        self.assertLessEqual(number, len(lines))
+                        self.assertIn(expected, lines[number - 1])
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

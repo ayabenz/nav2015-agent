@@ -2,7 +2,7 @@
 Date: 2026-12-10
 Repository: ayabenz/nav2015-agent
 Target branch: datascrip
-Status: IN PROGRESS — Stage 3 retrieval acceptance verified in CI; Stage 4 verified; Stage 5 active
+Status: IN PROGRESS — prior Stage 3/4 acceptance verified; canonical RBP integration extends both stages; Stage 5 active
 Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
 Known gap: Claude did not consult sales_order_posting_reconstruction.md and trace_process timed out. File location and actual MCP accessibility remain unverified; do not assume the artifact exists at repository root.
@@ -36,6 +36,7 @@ Acceptance: deterministic registry, tamper/missing/stale tests, no candidate fin
 - [x] 3.2 Integrate terminology aliases and custom names with contextual ambiguity handling.
 - [x] 3.3 Link queries such as posting order, sales order posting, shipment posting to relevant artifacts and alternate paths.
 - [x] 3.4 Add incremental digest-bound indexing, pagination and bounded result ranking.
+- [ ] 3.5 Integrate the completed RBP canonical catalog (INDEX.md, PROCESS_REGISTRY.md, canonical_evidence_manifest.json) into business-question discovery; resolve standard NAV and custom Datascrip terminology to relevant canonical reports, including ambiguous and multi-process queries. Preserve prior Stage 3 acceptance evidence; verify this new integration separately.
 Acceptance: natural-language query retrieves the reconstruction if accessible, with exact artifact identity; no unrelated retracing. VERIFIED: focused CI 48529678160 against checked-in Sales Order artifact. Source pointers are indexed, but C/AL source-line verification remains a Stage 6 gate; do not imply source lines are verified.
 
 ## Stage 4 — Artifact-first Retrieval
@@ -43,6 +44,7 @@ Acceptance: natural-language query retrieves the reconstruction if accessible, w
 - [x] 4.2 Return evidence snippets, provenance, freshness, confidence classification (verified/inferred/unresolved), and coverage gaps.
 - [x] 4.3 Detect conflicting/stale reconstructions; do not silently prefer newer timestamps over semantic proof.
 - [x] 4.4 Implement graceful missing-artifact fallback with actionable diagnostics.
+- [ ] 4.5 Prefer provenance-validated canonical RBP evidence over generated reconstructed drafts; verify manifest identity and report digest, reject stale/tampered evidence, and use compatible analysis/source fallback without retracing.
 Acceptance: warm query avoids tracing where sufficient verified evidence exists; no unsupported completeness claims. VERIFIED: focused MCP CI 48530244799 at a076800ff87c6362377c3ecb02d6dc86da33b42e. Stage 4 returns ordered fallback recommendations without executing analysis/source/tracing; automated fallback orchestration belongs to Stage 5/8.
 
 ## Stage 5 — Business Process Orchestrator
@@ -50,6 +52,7 @@ Acceptance: warm query avoids tracing where sufficient verified evidence exists;
 - [ ] 5.2 Compose existing resolver, graph, artifact retrieval, and source reader without duplicate traversal.
 - [ ] 5.3 Build condition-aware call paths, data mutations, transaction boundaries, side effects, and unresolved edges.
 - [ ] 5.4 Return structured process phases and evidence for every claimed step.
+- [ ] 5.5 Compose canonical RBP reports with existing source-object reader and resolver to deepen analysis on demand; return per-step object type/ID, procedure, source lines, branch conditions, transaction boundaries and conditional ledger effects; explicitly identify unresolved claims.
 Acceptance: all supported posting paths identified or explicitly unresolved; no inferred path represented as verified.
 
 ## Stage 6 — Freshness, Provenance, Coverage
@@ -79,6 +82,7 @@ Acceptance: no total evidence loss on timeout; no unnecessary candidate retracin
 - [ ] 9.3 Verify Codeunit 80/5763 and direct/warehouse posting branches against actual source evidence.
 - [ ] 9.4 Test ambiguous query, missing/stale reconstruction, custom object, oversized source, dynamic dispatch and partial coverage.
 - [ ] 9.5 Run focused suite, targeted integration, and regression checks; capture latency and cache reuse metrics.
+- [ ] 9.6 End-to-end MCP regression: demonstrate automatic canonical RBP selection from natural-language queries (including exact Indonesian posting-order query), standard/custom aliases, actual source reads for evidence gaps, and structured source/procedure/branch/ledger citations. Assert canonical artifact IDs and evidence consumption, not merely tool availability.
 Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regression.
 
 ## Stage 10 — Production Gate and Closure
@@ -86,7 +90,11 @@ Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regress
 - [ ] 10.2 Confirm fingerprint unchanged for retrieval-only code; 785 candidate inventory remains intact/reusable.
 - [ ] 10.3 Confirm no unwanted Global Analysis/Hardened retrigger; record run IDs and measured cost.
 - [ ] 10.4 Update documentation, STATE, LOG and final verification matrix; close only after all gates pass.
+- [ ] 10.5 Verify deployed MCP client actually consumes canonical RBP evidence and source-backed steps in its answer; capture tool-call/response evidence and distinguish server integration from client behavior. If client access is unavailable, retain explicit blocker.
 Acceptance: all checks green and verified with commit SHA/workflow IDs; otherwise explicit blocker and resumable checkpoint.
+
+## Canonical RBP integration
+Completed RBP is an upstream evidence workstream, not a new tracing engine. Use reports/datascrip/business_process/INDEX.md, PROCESS_REGISTRY.md, canonical_evidence_manifest.json and FINAL_COVERAGE_AND_MCP_HANDOFF.md. Archived RBP execution records: completed/business-process-reconstruction/. Generated reconstructed reports remain supplementary. The canonical manifest was published at 1d1edefdb1dd99e446a5412525050695f3eba481; MCP consumption is not yet verified. Complete the new Stage 3/4 gates before claiming Stage 5 canonical orchestration acceptance. Do not repeat previously verified tests except relevant regression checks.
 
 ## Execution order
 Stages 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10. Parallelize independent tests only when safe. No completion percentage based on unchecked tasks.

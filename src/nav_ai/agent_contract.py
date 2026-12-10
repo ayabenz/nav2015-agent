@@ -69,6 +69,13 @@ _DISCOVERY = _schema(
      "candidate_results_dir": _string("Optional path to validated candidate manifest.")},
     ["company", "query"],
 )
+_BUSINESS_ANALYSIS = _schema(
+    {**_COMMON, "query": _string("Business process or behavior to analyze."),
+     "max_depth": {"type": "integer", "minimum": 0, "maximum": 10, "default": 3},
+     "max_nodes": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 100},
+     "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5}},
+    ["company", "query"],
+)
 _TARGET = _schema(
     {**_COMMON, "target": _string("Canonical NAV identity (Codeunit 80) or indexed object name (Sales-Post); ambiguous names return ranked source-backed choices. For business questions call discover_business_process first.")},
     ["company", "target"],
@@ -98,6 +105,7 @@ def _tool(name: str, description: str, schema: dict[str, Any]) -> dict[str, Any]
 TOOL_DEFINITIONS = [
     _tool("search_symbols", "Search indexed NAV symbols and return source locations.", _QUERY),
     _tool("discover_business_process", "Start here for business questions without an object ID (posting, WMS, sales, inventory); returns ranked source-backed objects, procedures, evidence and uncertainty. Never infer runtime execution.", _DISCOVERY),
+    _tool("analyze_business_process", "Analyze bounded static CALL flow and table usage for source-backed business entrypoints; not runtime execution.", _BUSINESS_ANALYSIS),
     _tool("get_object_details", "Get indexed metadata and dependencies for one NAV object.", _TARGET),
     _tool("get_procedure_details", "Get indexed details and source evidence for one procedure.", _PROCEDURE),
     _tool("get_object_source", "Read original NAV object source with line numbers, source hash and bounded pagination. start_line/end_line are 1-based within the object.", _SOURCE_OBJECT),
@@ -448,6 +456,20 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                           "retryable": False, "type": "AMBIGUOUS_TARGET",
                           "remediation": "Select one canonical identity from the ranked candidates.",
                           "requires_clarification": True, "candidates": exc.candidates}}
+    if name == "analyze_business_process":
+        args = _validate(name, arguments)
+        from .business_process_analysis import analyze_business_process
+        try:
+            result = analyze_business_process(args["company"], args["query"], args["data_dir"],
+                                              max_depth=args.get("max_depth", 3),
+                                              max_nodes=args.get("max_nodes", 100),
+                                              limit=args.get("limit", 5))
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "success", "result": result, "error": None}
+        except (ValueError, OSError, sqlite3.Error) as exc:
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "error", "result": None,
+                    "error": {"code": "BUSINESS_ANALYSIS_UNAVAILABLE", "message": str(exc), "retryable": False}}
     if name == "discover_business_process":
         args = _validate(name, arguments)
         from .business_discovery import discover_business_process

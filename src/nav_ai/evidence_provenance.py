@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import zipfile
 from pathlib import Path
 
 from .reconstruction_registry import get_reconstruction_artifact
@@ -43,3 +45,50 @@ def evidence_provenance(artifact_id: str, results_dir: str = "reports/datascrip/
                          "unresolved_dynamic_calls": None,
                          "entry_point_coverage": "unverified"},
             "identity_policy": "retrieval_index_independent_of_candidate_fingerprint"}
+
+
+_SOURCE_CITATION = re.compile(
+    r"(?i)\\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+\\d+\\.txt):(\\d+)(?:-(\\d+))?"
+)
+
+
+def verify_source_citations(artifact_id: str,
+                            results_dir: str = "reports/datascrip/business_process",
+                            max_citations: int = 40) -> dict:
+    """Verify cited archive member and exact line span; never infer statement semantics."""
+    if type(max_citations) is not int or not 1 <= max_citations <= 200:
+        return {"status": "invalid_limit"}
+    provenance = evidence_provenance(artifact_id, results_dir)
+    if provenance["status"] != "success":
+        return provenance
+    root = Path(results_dir)
+    repo = root.resolve().parents[2] if len(root.resolve().parents) >= 3 else None
+    if repo is None or not (repo / "pyproject.toml").is_file():
+        return {"status": "source_unavailable", "reason": "repository_root_unavailable"}
+    archive_path = repo / "data/input/datascrip/datascrip.zip"
+    artifact = get_reconstruction_artifact(artifact_id, results_dir)
+    references = list(dict.fromkeys((m.group(1), int(m.group(2)),
+                                      int(m.group(3) or m.group(2)))
+                      for m in _SOURCE_CITATION.finditer(artifact["content"])))
+    checks = []
+    try:
+        with zipfile.ZipFile(archive_path) as archive:
+            names = set(archive.namelist())
+            for member, start, end in references[:max_citations]:
+                valid_path = member in names and not member.startswith("/")
+                if not valid_path or start < 1 or end < start:
+                    checks.append({"path": member, "start": start, "end": end,
+                                   "status": "invalid_reference"})
+                    continue
+                with archive.open(member) as stream:
+                    line_count = sum(1 for _ in stream)
+                checks.append({"path": member, "start": start, "end": end,
+                               "status": "line_span_exists" if end <= line_count else "line_span_missing",
+                               "source_statement_verified": False})
+    except (OSError, zipfile.BadZipFile, KeyError):
+        return {"status": "source_unavailable", "reason": "source_archive_unreadable"}
+    return {"status": "success" if all(x["status"] == "line_span_exists" for x in checks) else "partial",
+            "artifact_id": artifact_id, "checked": len(checks),
+            "total_citations": len(references), "truncated": len(references) > max_citations,
+            "citations": checks, "source_statement_verified": False,
+            "runtime_verified": False}

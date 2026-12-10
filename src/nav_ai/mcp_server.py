@@ -36,6 +36,16 @@ def create_server() -> MCPServer:
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_business_knowledge(
+        query: str,
+        results_dir: str = "reports/datascrip/business_process",
+        limit: int = 8,
+    ) -> dict[str, Any]:
+        """FIRST for Datascrip posting-order or business-flow questions: find verified canonical reconstructions before tracing. Follow with get_reconstruction_artifact."""
+        from .reconstruction_search import search_reconstructions
+        return search_reconstructions(query, results_dir, limit)
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(
         results_dir: str = "reports/datascrip/business_process",
     ) -> dict[str, Any]:

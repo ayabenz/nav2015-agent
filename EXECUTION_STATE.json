@@ -48,7 +48,8 @@
         48533016341,
         48535400221,
         48537946597,
-        48543189948
+        48543189948,
+        48545677472
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -62,7 +63,8 @@
         "Inventory posting, serial/lot guards, customer/G/L preconditions and warehouse shipment tracking witnesses documented in evidence register, commit 4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4; no new test run.",
         "Focused real-ZIP source witness regression added in tests/test_bpr_reconstruction_workflow.py at af0c5656eddab3d0491d3895b0bb8842494eff70; static report excerpts checked; CI result pending.",
         "Focused CI run 48543189948 succeeded: 28 tests, including test_sales_order_release_and_warehouse_source_witnesses ... ok; ZIP source-line witnesses verified, not runtime posting.",
-        "Added typed INSERT source inventory test for Table 32/5802/17/21 in original ZIP, commit f0c2b2a; workflow pending."
+        "Added typed INSERT source inventory test for Table 32/5802/17/21 in original ZIP, commit f0c2b2a; workflow pending.",
+        "CI run 48545677472 passed 29 tests; original ZIP typed ledger INSERT receiver witnesses: Codeunit22 Table32 lines 1982/3822, Table5802 906/2608/3887; Codeunit12 Table17 line1248, Table21 line845. Evidence commit 3fd122b."
       ]
     },
     {
@@ -153,13 +155,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.4 typed ledger INSERT original-ZIP focused regression rerun after regex fix",
-    "last_commit_sha": "dbc03d812455b1947912de35c2e55d1d0637f10b",
-    "last_workflow_run_id": 48543189948,
+    "active_subtask": "1.2/1.3/1.4 cross-object call-chain reachability, posted document INSERT, WMS Pick registration",
+    "last_commit_sha": "3fd122b3841fa9c4eeecb3a083604482f8b350b3",
+    "last_workflow_run_id": 48545677472,
     "last_failed_workflow_run_id": 48545579024
   },
   "existing_reports": [],
-  "next_action": "Poll workflow for dbc03d8; prior run 48545579024 failed due Python regex double escapes (not source evidence), fixed in dbc03d8. Inspect source-specific assertions after rerun.",
+  "next_action": "Source-line typed ledger INSERT candidates verified in run 48545677472 (29 tests). Trace guarded Codeunit80 -> 22/12 calls, posted sales header inserts, WMS pick lifecycle and rollback semantics; then accept checklist when fully verified.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

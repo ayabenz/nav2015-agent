@@ -3317,6 +3317,2100 @@ Source: codeunit/Codeunit7301.txt
 ### Codeunit 7301 / GetWhseRegister
 Source: codeunit/Codeunit7301.txt
 
+## Procedure-local source order (not runtime execution order)
+### Codeunit 12 / Code
+Source: codeunit/Codeunit12.txt
+- L124 [conditional_branch] IF EmptyLine THEN BEGIN
+- L129 [conditional_branch] IF CheckLine THEN BEGIN
+- L130 [conditional_branch] IF OverrideDimErr THEN
+- L137 [conditional_branch] IF "Bill-to/Pay-to No." = '' THEN
+- L138 [conditional_branch] CASE TRUE OF
+- L144 [conditional_branch] IF "Document Date" = 0D THEN
+- L146 [conditional_branch] IF "Due Date" = 0D THEN
+- L153 [conditional_branch] IF NextEntryNo = 0 THEN
+- L155 [conditional_branch] ELSE
+- L158 [conditional_branch] IF "Account No." <> '' THEN BEGIN
+- L170 [conditional_branch] IF "Bal. Account No." <> '' THEN BEGIN
+
+### Codeunit 12 / PostGenJnlLine
+Source: codeunit/Codeunit12.txt
+- L183 [conditional_branch] CASE "Account Type" OF
+
+### Codeunit 12 / InitAmounts
+Source: codeunit/Codeunit12.txt
+- L204 [conditional_branch] IF "Currency Code" = '' THEN BEGIN
+- L209 [conditional_branch] END ELSE BEGIN
+- L211 [validation] Currency.TESTFIELD("Amount Rounding Precision");
+- L212 [conditional_branch] IF NOT "System-Created Entry" THEN BEGIN
+- L219 [conditional_branch] IF "Additional-Currency Posting" = "Additional-Currency Posting"::None THEN BEGIN
+- L220 [conditional_branch] IF Amount <> ROUND(Amount,Currency."Amount Rounding Precision") THEN
+- L224 [conditional_branch] IF "Amount (LCY)" <> ROUND("Amount (LCY)") THEN
+
+### Codeunit 12 / InitVAT
+Source: codeunit/Codeunit12.txt
+- L249 [conditional_branch] IF "Gen. Posting Type" <> 0 THEN BEGIN // None
+- L251 [validation] TESTFIELD("VAT Calculation Type",VATPostingSetup."VAT Calculation Type");
+- L252 [conditional_branch] CASE "VAT Posting" OF
+- L256 [conditional_branch] CASE "VAT Calculation Type" OF
+- L258 [conditional_branch] IF "VAT Difference" <> 0 THEN BEGIN
+- L262 [conditional_branch] IF "Source Currency Code" = AddCurrencyCode THEN
+- L264 [conditional_branch] ELSE
+- L266 [conditional_branch] END ELSE BEGIN
+- L272 [conditional_branch] IF "Source Currency Code" = AddCurrencyCode THEN
+- L277 [conditional_branch] ELSE
+- L282 [conditional_branch] CASE "Gen. Posting Type" OF
+- L284 [conditional_branch] IF "VAT Difference" <> 0 THEN BEGIN
+- L286 [conditional_branch] IF "Source Currency Code" = AddCurrencyCode THEN
+- L288 [conditional_branch] ELSE
+- L290 [conditional_branch] END ELSE BEGIN
+- L295 [conditional_branch] IF "Source Currency Code" = AddCurrencyCode THEN
+- L300 [conditional_branch] ELSE
+- L311 [conditional_branch] CASE "Gen. Posting Type" OF
+- L314 [validation] VATPostingSetup.TESTFIELD("Sales VAT Account");
+- L315 [validation] TESTFIELD("Account No.",VATPostingSetup."Sales VAT Account");
+- L319 [validation] VATPostingSetup.TESTFIELD("Purchase VAT Account");
+- L320 [validation] TESTFIELD("Account No.",VATPostingSetup."Purchase VAT Account");
+- L326 [conditional_branch] IF "Source Currency Code" = AddCurrencyCode THEN
+- L328 [conditional_branch] ELSE
+- L342 [conditional_branch] END ELSE BEGIN
+- L351 [conditional_branch] IF "Source Currency Code" = AddCurrencyCode THEN
+- L353 [conditional_branch] ELSE
+- L359 [conditional_branch] IF "Gen. Posting Type" <> "Gen. Posting Type"::Settlement THEN BEGIN
+- L362 [conditional_branch] IF "Source Currency Code" = AddCurrencyCode THEN
+- L364 [conditional_branch] ELSE
+
+### Codeunit 12 / PostVAT
+Source: codeunit/Codeunit12.txt
+- L391 [conditional_branch] CASE "VAT Calculation Type" OF
+- L396 [conditional_branch, ledger_reference] IF "VAT Posting" = "VAT Posting"::"Automatic VAT Entry" THEN
+- L398 [conditional_branch] IF "Gen. Posting Type" = "Gen. Posting Type"::Settlement THEN
+- L418 [conditional_branch] CASE "VAT Posting" OF
+- L440 [conditional_branch] ELSE BEGIN
+- L451 [conditional_branch] IF TaxDetailFound THEN
+- L472 [conditional_branch] IF TaxDetailFound THEN
+
+### Codeunit 12 / InsertVAT
+Source: codeunit/Codeunit12.txt
+- L516 [conditional_branch] IF VATEntry.Type = VATEntry.Type::Sale THEN BEGIN
+- L517 [conditional_branch] IF lRec_SalesPostedInvoice.GET(VATEntry."Document No.") THEN BEGIN
+- L520 [conditional_branch] END ELSE BEGIN
+- L521 [conditional_branch] IF lRec_SalesPostedCrMemo.GET(VATEntry."Document No.") THEN BEGIN
+- L529 [conditional_branch] IF "VAT Difference" = 0 THEN
+- L531 [conditional_branch] ELSE
+- L532 [conditional_branch] IF "Currency Code" = '' THEN
+- L534 [conditional_branch] ELSE
+- L541 [conditional_branch] IF "VAT Calculation Type" = "VAT Calculation Type"::"Sales Tax" THEN BEGIN
+- L542 [conditional_branch] IF TaxDetail."Tax Jurisdiction Code" <> '' THEN
+- L544 [conditional_branch] IF "Gen. Posting Type" <> "Gen. Posting Type"::Settlement THEN BEGIN
+- L552 [conditional_branch] IF AddCurrencyCode <> '' THEN
+- L553 [conditional_branch] IF AddCurrencyCode <> SrcCurrCode THEN BEGIN
+- L570 [conditional_branch] END ELSE
+- L589 [conditional_branch] IF "Gen. Posting Type" <> 0 THEN BEGIN
+- L590 [conditional_branch] CASE "VAT Posting" OF
+- L600 [conditional_branch] IF "Gen. Posting Type" = "Gen. Posting Type"::Settlement THEN BEGIN
+- L604 [conditional_branch] END ELSE BEGIN
+- L613 [conditional_branch] IF UnrealizedVAT THEN BEGIN
+- L620 [conditional_branch] END ELSE BEGIN
+- L629 [conditional_branch] IF AddCurrencyCode = '' THEN BEGIN
+- L634 [conditional_branch] END ELSE
+- L635 [conditional_branch] IF UnrealizedVAT THEN BEGIN
+- L640 [conditional_branch] END ELSE BEGIN
+- L660 [conditional_branch] CASE "Gen. Posting Type" OF
+- L662 [conditional_branch] CASE VATPostingSetup."VAT Calculation Type" OF
+- L675 [conditional_branch] IF "Use Tax" THEN BEGIN
+- L680 [conditional_branch] END ELSE
+- L685 [conditional_branch] CASE VATPostingSetup."VAT Calculation Type" OF
+
+### Codeunit 12 / SummarizeVAT
+Source: codeunit/Codeunit12.txt
+- L705 [conditional_branch] IF SummarizeGLEntries THEN
+- L706 [conditional_branch] IF TempGLEntryVAT.FINDSET THEN
+- L718 [conditional_branch] IF NOT InsertedTempVAT OR NOT SummarizeGLEntries THEN BEGIN
+
+### Codeunit 12 / InsertSummarizedVAT
+Source: codeunit/Codeunit12.txt
+- L729 [conditional_branch] IF TempGLEntryVAT.FINDSET THEN BEGIN
+
+### Codeunit 12 / PostGLAcc
+Source: codeunit/Codeunit12.txt
+- L751 [conditional_branch] IF NOT "System-Created Entry" THEN
+- L752 [conditional_branch] IF "Posting Date" = NORMALDATE("Posting Date") THEN
+- L753 [validation] GLAcc.TESTFIELD("Direct Posting",TRUE);
+- L754 [conditional_branch] IF GLAcc."Omit Default Descr. in Jnl." THEN
+- L755 [conditional_branch] IF DELCHR(Description,'=',' ') = '' THEN
+- L756 [validation] ERROR(
+
+### Codeunit 12 / PostCust
+Source: codeunit/Codeunit12.txt
+- L795 [conditional_branch] IF "Posting Group" = '' THEN BEGIN
+- L796 [validation] Cust.TESTFIELD("Customer Posting Group");
+- L807 [conditional_branch] IF NOT Cust."Block Payment Tolerance" THEN
+- L823 [conditional_branch] IF "Currency Code" <> '' THEN BEGIN
+- L824 [validation] TESTFIELD("Currency Factor");
+- L826 [conditional_branch] END ELSE
+- L831 [conditional_branch] IF "Recurring Method" = 0 THEN
+- L832 [conditional_branch] IF IsNotPayment("Document Type") THEN BEGIN
+- L853 [conditional_branch] IF DtldLedgEntryInserted THEN
+- L854 [conditional_branch] IF IsTempGLEntryBufEmpty THEN
+
+### Codeunit 12 / PostVend
+Source: codeunit/Codeunit12.txt
+- L875 [conditional_branch] IF "Posting Group" = '' THEN BEGIN
+- L876 [validation] Vend.TESTFIELD("Vendor Posting Group");
+- L887 [conditional_branch] IF NOT Vend."Block Payment Tolerance" THEN
+- L903 [conditional_branch] IF "Currency Code" <> '' THEN BEGIN
+- L904 [validation] TESTFIELD("Currency Factor");
+- L906 [conditional_branch] END ELSE
+- L911 [conditional_branch] IF "Recurring Method" = 0 THEN
+- L912 [conditional_branch] IF IsNotPayment("Document Type") THEN BEGIN
+- L930 [conditional_branch] IF DtldLedgEntryInserted THEN
+- L931 [conditional_branch] IF IsTempGLEntryBufEmpty THEN
+
+### Codeunit 12 / PostBankAcc
+Source: codeunit/Codeunit12.txt
+- L946 [validation] BankAcc.TESTFIELD(Blocked,FALSE);
+- L947 [conditional_branch] IF "Currency Code" = '' THEN
+- L948 [validation] BankAcc.TESTFIELD("Currency Code",'')
+- L949 [conditional_branch] ELSE
+- L950 [conditional_branch] IF BankAcc."Currency Code" <> '' THEN
+- L951 [validation] TESTFIELD("Currency Code",BankAcc."Currency Code");
+- L953 [validation] BankAcc.TESTFIELD("Bank Acc. Posting Group");
+- L962 [conditional_branch] IF BankAcc."Currency Code" <> '' THEN
+- L964 [conditional_branch] ELSE
+- L982 [conditional_branch] IF BankAcc."Currency Code" <> "Currency Code" THEN
+- L983 [validation] ERROR(BankPaymentTypeMustNotBeFilledErr);
+- L984 [conditional_branch] CASE "Bank Payment Type" OF
+- L987 [validation] TESTFIELD("Check Printed",TRUE);
+- L996 [conditional_branch] IF CheckLedgEntry.FINDSET THEN
+- L1006 [conditional_branch] IF "Document No." = '' THEN
+- L1007 [validation] ERROR(DocNoMustBeEnteredErr,"Bank Payment Type");
+- L1009 [conditional_branch] IF NextCheckEntryNo = 0 THEN BEGIN
+- L1011 [conditional_branch] IF CheckLedgEntry.FINDLAST THEN
+- L1013 [conditional_branch] ELSE
+- L1025 [conditional_branch] IF CheckLedgEntry.FINDFIRST THEN
+- L1026 [validation] ERROR(CheckAlreadyExistsErr,"Document No.");
+- L1031 [conditional_branch] IF BankAcc."Currency Code" <> '' THEN
+- L1033 [conditional_branch] ELSE
+- L1041 [validation] BankAccPostingGr.TESTFIELD("G/L Bank Account No.");
+
+### Codeunit 12 / PostFixedAsset
+Source: codeunit/Codeunit12.txt
+- L1079 [conditional_branch] IF FAJnlPostLine.FindFirstGLAcc(TempFAGLPostBuf) THEN
+- L1087 [conditional_branch] IF "Original General Journal Line" THEN
+- L1089 [conditional_branch] ELSE BEGIN
+- L1100 [conditional_branch] IF "Net Disposal" THEN
+- L1102 [conditional_branch] ELSE
+- L1104 [conditional_branch] IF "Automatic Entry" AND NOT "Net Disposal" THEN
+- L1106 [conditional_branch] IF NetDisposalNo > 1 THEN
+- L1108 [conditional_branch] IF "FA Posting Group" <> '' THEN BEGIN
+
+### Codeunit 12 / PostICPartner
+Source: codeunit/Codeunit12.txt
+- L1132 [conditional_branch] IF "Account No." <> ICPartner.Code THEN
+- L1134 [conditional_branch] IF ("Document Type" = "Document Type"::"Credit Memo") XOR (Amount > 0) THEN BEGIN
+- L1135 [validation] ICPartner.TESTFIELD("Receivables Account");
+- L1137 [conditional_branch] END ELSE BEGIN
+- L1138 [validation] ICPartner.TESTFIELD("Payables Account");
+
+### Codeunit 12 / PostJob
+Source: codeunit/Codeunit12.txt
+- L1152 [conditional_branch] IF JobLine THEN BEGIN
+
+### Codeunit 12 / StartPosting
+Source: codeunit/Codeunit12.txt
+- L1165 [conditional_branch] IF GlobalGLEntry.FINDLAST THEN BEGIN
+- L1168 [conditional_branch] END ELSE BEGIN
+- L1184 [conditional_branch] IF NOT GenJnlTemplate.GET("Journal Template Name") THEN
+- L1188 [conditional_branch] IF VATEntry.FINDLAST THEN
+- L1190 [conditional_branch] ELSE
+- L1196 [conditional_branch] IF GLReg.FINDLAST THEN
+- L1198 [conditional_branch] ELSE
+
+### Codeunit 12 / FinishPosting
+Source: codeunit/Codeunit12.txt
+- L1239 [conditional_branch] IF TempGLEntryBuf.FINDSET THEN BEGIN
+- L1242 [conditional_branch] IF AddCurrencyCode = '' THEN BEGIN
+- L1252 [conditional_branch] IF GLReg."To Entry No." = 0 THEN BEGIN
+- L1255 [conditional_branch] END ELSE BEGIN
+- L1264 [conditional_branch] IF CostAccSetup.GET THEN
+- L1265 [conditional_branch] IF CostAccSetup."Auto Transfer from G/L" THEN
+
+### Codeunit 12 / PostUnrealizedVAT
+Source: codeunit/Codeunit12.txt
+- L1271 [conditional_branch] IF CheckUnrealizedCust THEN BEGIN
+- L1275 [conditional_branch] IF CheckUnrealizedVend THEN BEGIN
+
+### Codeunit 12 / CheckPostUnrealizedVAT
+Source: codeunit/Codeunit12.txt
+- L1283 [conditional_branch] IF CheckCurrentBalance AND (CurrentBalance = 0) OR NOT CheckCurrentBalance THEN
+
+### Codeunit 12 / ExchangeAccounts
+Source: codeunit/Codeunit12.txt
+- L1337 [conditional_branch] IF ("Currency Code" <> '') AND NOT "System-Created Entry" THEN BEGIN
+
+### Codeunit 12 / InitGLEntry
+Source: codeunit/Codeunit12.txt
+- L1349 [conditional_branch] IF GLAccNo <> '' THEN BEGIN
+- L1351 [validation] GLAcc.TESTFIELD(Blocked,FALSE);
+- L1352 [validation] GLAcc.TESTFIELD("Account Type",GLAcc."Account Type"::Posting);
+
+### Codeunit 12 / InitGLEntryVAT
+Source: codeunit/Codeunit12.txt
+- L1380 [conditional_branch] IF UseAmtAddCurr THEN
+- L1382 [conditional_branch] ELSE BEGIN
+
+### Codeunit 12 / InsertGLEntry
+Source: codeunit/Codeunit12.txt
+- L1404 [validation] TESTFIELD("G/L Account No.");
+- L1406 [conditional_branch] IF Amount <> ROUND(Amount) THEN
+- L1423 [conditional_branch] IF CalcAddCurrResiduals THEN
+
+### Codeunit 12 / CreateGLEntry
+Source: codeunit/Codeunit12.txt
+- L1431 [conditional_branch] IF UseAmountAddCurr THEN
+- L1433 [conditional_branch] ELSE BEGIN
+
+### Codeunit 12 / UpdateCheckAmounts
+Source: codeunit/Codeunit12.txt
+- L1495 [conditional_branch] IF PostingDate = NORMALDATE(PostingDate) THEN BEGIN
+- L1500 [conditional_branch] END ELSE BEGIN
+- L1507 [conditional_branch] IF AddCurrencyCode <> '' THEN
+- L1508 [conditional_branch] IF PostingDate = NORMALDATE(PostingDate) THEN BEGIN
+- L1513 [conditional_branch] END ELSE BEGIN
+- L1521 [conditional_branch] ELSE BEGIN
+
+### Codeunit 12 / CalcPmtDiscPossible
+Source: codeunit/Codeunit12.txt
+- L1530 [conditional_branch] IF "Amount (LCY)" <> 0 THEN BEGIN
+- L1534 [conditional_branch] IF GLSetup."Pmt. Disc. Excl. VAT" THEN BEGIN
+- L1535 [conditional_branch] IF "Sales/Purch. (LCY)" = 0 THEN
+- L1538 [conditional_branch] ELSE
+- L1540 [conditional_branch] END ELSE
+
+### Codeunit 12 / CalcPmtTolerancePossible
+Source: codeunit/Codeunit12.txt
+- L1553 [conditional_branch] IF "Document Type" IN ["Document Type"::Invoice,"Document Type"::"Credit Memo"] THEN BEGIN
+- L1554 [conditional_branch] IF PmtDiscountDate <> 0D THEN
+- L1557 [conditional_branch] ELSE
+- L1560 [conditional_branch] CASE "Account Type" OF
+
+### Codeunit 12 / CalcPmtTolerance
+Source: codeunit/Codeunit12.txt
+- L1577 [conditional_branch] IF OldCVLedgEntryBuf2."Accepted Payment Tolerance" = 0 THEN
+- L1590 [conditional_branch] IF NewCVLedgEntryBuf."Currency Code" = AddCurrencyCode THEN
+- L1592 [conditional_branch] ELSE
+- L1595 [conditional_branch] IF NOT GLSetup."Pmt. Disc. Excl. VAT" AND GLSetup."Adjust for Payment Disc." AND (PmtTolLCY <> 0) THEN
+
+### Codeunit 12 / CalcPmtDisc
+Source: codeunit/Codeunit12.txt
+- L1631 [conditional_branch] IF (NewCVLedgEntryBuf."Currency Code" = AddCurrencyCode) AND (AddCurrencyCode <> '') THEN
+- L1633 [conditional_branch] ELSE
+
+### Codeunit 12 / CalcPmtDiscIfAdjVAT
+Source: codeunit/Codeunit12.txt
+- L1668 [conditional_branch] IF OldCVLedgEntryBuf."Original Amt. (LCY)" = 0 THEN
+- L1671 [conditional_branch] IF (AddCurrencyCode = '') OR (AddCurrencyCode = OldCVLedgEntryBuf."Currency Code") THEN
+- L1673 [conditional_branch] ELSE
+- L1678 [conditional_branch] IF OriginalAmountAddCurr <> 0 THEN
+- L1680 [conditional_branch] ELSE
+- L1685 [conditional_branch] IF OldCVLedgEntryBuf."Transaction No." = NextTransactionNo THEN
+- L1687 [conditional_branch] IF VATEntry2.FINDSET THEN BEGIN
+- L1699 [conditional_branch] IF VATPostingSetup."Adjust for Payment Discount" THEN BEGIN
+- L1700 [conditional_branch] IF LastConnectionNo <> VATEntry2."Sales Tax Connection No." THEN BEGIN
+- L1701 [conditional_branch] IF LastConnectionNo <> 0 THEN BEGIN
+- L1725 [conditional_branch] CASE EntryType OF
+- L1749 [conditional_branch] IF (PmtDiscAddCurr2 <> 0) AND (PmtDiscLCY2 = 0) THEN BEGIN
+- L1756 [conditional_branch] IF VATEntry2.Type <> 0 THEN
+- L1769 [conditional_branch] IF LastConnectionNo <> 0 THEN BEGIN
+
+### Codeunit 12 / CalcPmtDiscTolerance
+Source: codeunit/Codeunit12.txt
+- L1784 [conditional_branch] IF NOT OldCVLedgEntryBuf2."Accepted Pmt. Disc. Tolerance" THEN
+- L1795 [conditional_branch] IF NewCVLedgEntryBuf."Currency Code" = AddCurrencyCode THEN
+- L1797 [conditional_branch] ELSE
+- L1800 [conditional_branch] IF NOT GLSetup."Pmt. Disc. Excl. VAT" AND GLSetup."Adjust for Payment Disc." AND (PmtDiscTolLCY <> 0) THEN
+
+### Codeunit 12 / CalcPmtDiscVATBases
+Source: codeunit/Codeunit12.txt
+- L1814 [conditional_branch] CASE VATEntry2."VAT Calculation Type" OF
+- L1833 [conditional_branch] IF VATEntry.Base < 0 THEN
+- L1835 [conditional_branch] ELSE
+
+### Codeunit 12 / CalcPmtDiscVATAmounts
+Source: codeunit/Codeunit12.txt
+- L1850 [conditional_branch] CASE VATEntry2."VAT Calculation Type" OF
+- L1860 [conditional_branch] ELSE BEGIN
+- L1871 [conditional_branch] ELSE BEGIN
+- L1875 [conditional_branch] END ELSE BEGIN
+- L1886 [conditional_branch] IF (VATEntry2.Type = VATEntry2.Type::Purchase) AND VATEntry2."Use Tax" THEN BEGIN
+- L1890 [conditional_branch] END ELSE
+- L1894 [conditional_branch] IF VATBase = 0 THEN
+- L1896 [conditional_branch] ELSE BEGIN
+- L1904 [conditional_branch] IF VATBaseAddCurr = 0 THEN
+- L1906 [conditional_branch] ELSE BEGIN
+- L1910 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 12 / InsertPmtDiscVATForVATEntry
+Source: codeunit/Codeunit12.txt
+- L1923 [conditional_branch] IF TempVATEntry.FINDLAST THEN
+- L1925 [conditional_branch] ELSE
+- L1951 [conditional_branch] IF VATEntry2."Tax on Tax" THEN BEGIN
+- L1959 [conditional_branch] END ELSE BEGIN
+- L1964 [conditional_branch] IF AddCurrencyCode = '' THEN BEGIN
+
+### Codeunit 12 / InsertPmtDiscVATForGLEntry
+Source: codeunit/Codeunit12.txt
+- L1977 [conditional_branch] CASE EntryType OF
+- L2000 [conditional_branch] CASE VATEntry2.Type OF
+- L2002 [conditional_branch] CASE VATEntry2."VAT Calculation Type" OF
+- L2020 [conditional_branch] IF VATEntry2."Use Tax" THEN BEGIN
+- L2025 [conditional_branch] END ELSE BEGIN
+- L2034 [conditional_branch] CASE VATEntry2."VAT Calculation Type" OF
+
+### Codeunit 12 / CalcCurrencyApplnRounding
+Source: codeunit/Codeunit12.txt
+- L2074 [conditional_branch] IF (ApplnRounding = 0) OR (ABS(ApplnRounding) > ApplnRoundingPrecision) THEN
+
+### Codeunit 12 / FindAmtForAppln
+Source: codeunit/Codeunit12.txt
+- L2084 [conditional_branch] IF OldCVLedgEntryBuf2.GETFILTER(Positive) <> '' THEN BEGIN
+- L2085 [conditional_branch] IF OldCVLedgEntryBuf2."Amount to Apply" <> 0 THEN BEGIN
+- L2091 [conditional_branch] ELSE
+- L2093 [conditional_branch] END ELSE
+- L2095 [conditional_branch] END ELSE BEGIN
+- L2096 [conditional_branch] IF OldCVLedgEntryBuf2."Amount to Apply" <> 0 THEN
+- L2109 [conditional_branch] END ELSE
+- L2111 [conditional_branch] ELSE
+- L2121 [conditional_branch] IF NewCVLedgEntryBuf."Currency Code" = OldCVLedgEntryBuf2."Currency Code" THEN BEGIN
+- L2124 [conditional_branch] END ELSE BEGIN
+- L2126 [conditional_branch] IF AppliedAmount = -OldCVLedgEntryBuf2."Remaining Amount" THEN
+- L2128 [conditional_branch] ELSE
+- L2134 [conditional_branch] IF NewCVLedgEntryBuf."Currency Code" <> '' THEN
+- L2137 [conditional_branch] ELSE
+
+### Codeunit 12 / CalcCurrencyUnrealizedGainLoss
+Source: codeunit/Codeunit12.txt
+- L2149 [conditional_branch] IF (CVLedgEntryBuf."Currency Code" = '') OR (RemainingAmountBeforeAppln = 0) THEN
+- L2153 [conditional_branch] IF GenJnlLine."Account Type" = GenJnlLine."Account Type"::Customer THEN
+- L2158 [conditional_branch] ELSE
+- L2164 [conditional_branch] IF UnRealizedGainLossLCY <> 0 THEN
+- L2165 [conditional_branch] IF UnRealizedGainLossLCY < 0 THEN
+- L2169 [conditional_branch] ELSE
+
+### Codeunit 12 / CalcCurrencyRealizedGainLoss
+Source: codeunit/Codeunit12.txt
+- L2179 [conditional_branch] IF CVLedgEntryBuf."Currency Code" = '' THEN
+- L2185 [conditional_branch] IF RealizedGainLossLCY <> 0 THEN
+- L2186 [conditional_branch] IF RealizedGainLossLCY < 0 THEN
+- L2190 [conditional_branch] ELSE
+
+### Codeunit 12 / CalcApplication
+Source: codeunit/Codeunit12.txt
+- L2198 [conditional_branch] IF AppliedAmount = 0 THEN
+- L2208 [conditional_branch] IF NOT OldCVLedgEntryBuf.Open THEN BEGIN
+- L2215 [conditional_branch] END ELSE
+- L2225 [conditional_branch] IF NOT NewCVLedgEntryBuf.Open AND NOT AllApplied THEN BEGIN
+
+### Codeunit 12 / CalcAmtLCYAdjustment
+Source: codeunit/Codeunit12.txt
+- L2239 [conditional_branch] IF CVLedgEntryBuf."Currency Code" = '' THEN
+- L2245 [conditional_branch] IF AdjustedAmountLCY <> CVLedgEntryBuf."Remaining Amt. (LCY)" THEN BEGIN
+
+### Codeunit 12 / InitBankAccLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2259 [conditional_branch] IF GenJnlLine."Transaction Information" <> '' THEN                                  // BNY 20.09.22
+
+### Codeunit 12 / InitCustLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2276 [conditional_branch] IF GenJnlLine."Transaction Information" <> '' THEN                               // BNY 20.09.22
+
+### Codeunit 12 / InsertDtldCustLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2306 [record_insert] INSERT(TRUE);
+
+### Codeunit 12 / InsertDtldVendLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2321 [record_insert] INSERT(TRUE);
+
+### Codeunit 12 / ApplyCustLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2339 [conditional_branch] IF NewCVLedgEntryBuf."Amount to Apply" = 0 THEN
+- L2356 [conditional_branch] IF NOT PrepareTempCustLedgEntry(GenJnlLine,NewCVLedgEntryBuf,TempOldCustLedgEntry,Cust,ApplyingDate) THEN
+- L2372 [conditional_branch] IF NOT OldCVLedgEntryBuf.Open THEN BEGIN
+- L2387 [conditional_branch] IF IsNotPayment(TempOldCustLedgEntry."Document Type") THEN BEGIN
+- L2401 [conditional_branch] IF GenJnlLine."Applies-to Doc. No." <> '' THEN
+- L2403 [conditional_branch] ELSE
+- L2404 [conditional_branch] IF TempOldCustLedgEntry.GETFILTER(Positive) <> '' THEN
+- L2405 [conditional_branch] IF TempOldCustLedgEntry.NEXT = 1 THEN
+- L2407 [conditional_branch] ELSE BEGIN
+- L2413 [conditional_branch] ELSE
+- L2414 [conditional_branch] IF NewCVLedgEntryBuf.Open THEN
+- L2416 [conditional_branch] ELSE
+- L2435 [conditional_branch] IF NOT NewCVLedgEntryBuf.Open THEN
+
+### Codeunit 12 / CustPostApplyCustLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2471 [conditional_branch] IF NextEntryNo = 0 THEN
+- L2473 [conditional_branch] ELSE
+- L2479 [conditional_branch] IF "Posting Group" = '' THEN BEGIN
+- L2480 [validation] Cust.TESTFIELD("Customer Posting Group");
+- L2503 [conditional_branch] IF DtldLedgEntryInserted THEN
+- L2504 [conditional_branch] IF IsTempGLEntryBufEmpty THEN
+
+### Codeunit 12 / PrepareTempCustLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2518 [conditional_branch] IF GenJnlLine."Applies-to Doc. No." <> '' THEN BEGIN
+- L2528 [validation] OldCustLedgEntry.TESTFIELD(Positive,NOT NewCVLedgEntryBuf.Positive);
+- L2529 [conditional_branch] IF OldCustLedgEntry."Posting Date" > ApplyingDate THEN
+- L2535 [conditional_branch] END ELSE BEGIN
+- L2544 [conditional_branch] IF NOT (Cust."Application Method" = Cust."Application Method"::"Apply to Oldest") THEN
+- L2547 [conditional_branch] IF Cust."Application Method" = Cust."Application Method"::"Apply to Oldest" THEN
+- L2552 [conditional_branch] IF SalesSetup."Appln. between Currencies" = SalesSetup."Appln. between Currencies"::None THEN
+- L2554 [conditional_branch] IF OldCustLedgEntry.FINDSET(FALSE,FALSE) THEN
+- L2559 [conditional_branch] IF (OldCustLedgEntry."Posting Date" > ApplyingDate) AND (OldCustLedgEntry."Applies-to ID" <> '') THEN
+- L2568 [conditional_branch] IF TempOldCustLedgEntry.FIND('-') THEN BEGIN
+- L2576 [conditional_branch] IF PaymentToleranceMgt.CheckCalcPmtDiscCVCust(NewCVLedgEntryBuf,TempOldCustLedgEntry,0,FALSE,FALSE) THEN
+- L2581 [conditional_branch] END ELSE
+
+### Codeunit 12 / PostDtldCustLedgEntries
+Source: codeunit/Codeunit12.txt
+- L2598 [conditional_branch] IF GenJnlLine."Account Type" <> GenJnlLine."Account Type"::Customer THEN
+- L2601 [conditional_branch] IF DtldCustLedgEntry.FINDLAST THEN
+- L2603 [conditional_branch] ELSE
+- L2607 [conditional_branch] IF DtldCVLedgEntryBuf.FINDSET THEN BEGIN
+- L2608 [conditional_branch] IF LedgEntryInserted THEN BEGIN
+
+### Codeunit 12 / GetDtldCustLedgEntryAccNo
+Source: codeunit/Codeunit12.txt
+- L2666 [conditional_branch] IF Unapply THEN BEGIN
+- L2669 [conditional_branch] END ELSE BEGIN
+- L2673 [conditional_branch] CASE "Entry Type" OF
+- L2691 [validation] TESTFIELD("Gen. Prod. Posting Group");
+- L2700 [conditional_branch] CASE GLSetup."Pmt. Disc. Tolerance Posting" OF
+- L2707 [conditional_branch] CASE GLSetup."Payment Tolerance Posting" OF
+- L2715 [validation] TESTFIELD("Gen. Prod. Posting Group");
+- L2717 [conditional_branch] CASE GLSetup."Payment Tolerance Posting" OF
+- L2727 [conditional_branch] CASE GLSetup."Pmt. Disc. Tolerance Posting" OF
+- L2737 [conditional_branch] IF Unapply THEN
+- L2739 [conditional_branch] ELSE
+
+### Codeunit 12 / CustUnrealizedVAT
+Source: codeunit/Codeunit12.txt
+- L2766 [conditional_branch] IF VATEntry2.FINDSET THEN
+- L2778 [conditional_branch] IF VATEntry2.FINDSET THEN BEGIN
+- L2782 [conditional_branch] IF LastConnectionNo <> VATEntry2."Sales Tax Connection No." THEN BEGIN
+- L2795 [conditional_branch] IF VATPart > 0 THEN BEGIN
+- L2796 [conditional_branch] CASE VATEntry2."VAT Calculation Type" OF
+- L2812 [conditional_branch] IF VATPart = 1 THEN BEGIN
+- L2817 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 12 / ApplyVendLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2857 [conditional_branch] IF NewCVLedgEntryBuf."Amount to Apply" = 0 THEN
+- L2874 [conditional_branch] IF NOT PrepareTempVendLedgEntry(GenJnlLine,NewCVLedgEntryBuf,TempOldVendLedgEntry,Vend,ApplyingDate) THEN
+- L2901 [conditional_branch] IF IsNotPayment(TempOldVendLedgEntry."Document Type") THEN BEGIN
+- L2915 [conditional_branch] IF GenJnlLine."Applies-to Doc. No." <> '' THEN
+- L2917 [conditional_branch] ELSE
+- L2918 [conditional_branch] IF TempOldVendLedgEntry.GETFILTER(Positive) <> '' THEN
+- L2919 [conditional_branch] IF TempOldVendLedgEntry.NEXT = 1 THEN
+- L2921 [conditional_branch] ELSE BEGIN
+- L2927 [conditional_branch] ELSE
+- L2928 [conditional_branch] IF NewCVLedgEntryBuf.Open THEN
+- L2930 [conditional_branch] ELSE
+
+### Codeunit 12 / VendPostApplyVendLedgEntry
+Source: codeunit/Codeunit12.txt
+- L2982 [conditional_branch] IF NextEntryNo = 0 THEN
+- L2984 [conditional_branch] ELSE
+- L2990 [conditional_branch] IF "Posting Group" = '' THEN BEGIN
+- L2991 [validation] Vend.TESTFIELD("Vendor Posting Group");
+- L3008 [record_update] VendLedgEntry.MODIFY(TRUE);
+- L3015 [conditional_branch] IF DtldLedgEntryInserted THEN
+- L3016 [conditional_branch] IF IsTempGLEntryBufEmpty THEN
+
+### Codeunit 12 / PrepareTempVendLedgEntry
+Source: codeunit/Codeunit12.txt
+- L3030 [conditional_branch] IF GenJnlLine."Applies-to Doc. No." <> '' THEN BEGIN
+- L3039 [validation] OldVendLedgEntry.TESTFIELD(Positive,NOT NewCVLedgEntryBuf.Positive);
+- L3040 [conditional_branch] IF OldVendLedgEntry."Posting Date" > ApplyingDate THEN
+- L3046 [conditional_branch] END ELSE BEGIN
+- L3055 [conditional_branch] IF NOT (Vend."Application Method" = Vend."Application Method"::"Apply to Oldest") THEN
+- L3058 [conditional_branch] IF Vend."Application Method" = Vend."Application Method"::"Apply to Oldest" THEN
+- L3063 [conditional_branch] IF PurchSetup."Appln. between Currencies" = PurchSetup."Appln. between Currencies"::None THEN
+- L3065 [conditional_branch] IF OldVendLedgEntry.FINDSET(FALSE,FALSE) THEN
+- L3070 [conditional_branch] IF (OldVendLedgEntry."Posting Date" > ApplyingDate) AND (OldVendLedgEntry."Applies-to ID" <> '') THEN
+- L3079 [conditional_branch] IF TempOldVendLedgEntry.FIND('-') THEN BEGIN
+- L3087 [conditional_branch] IF PaymentToleranceMgt.CheckCalcPmtDiscCVVend(NewCVLedgEntryBuf,TempOldVendLedgEntry,0,FALSE,FALSE) THEN
+- L3092 [conditional_branch] END ELSE
+
+### Codeunit 12 / PostDtldVendLedgEntries
+Source: codeunit/Codeunit12.txt
+- L3108 [conditional_branch] IF GenJnlLine."Account Type" <> GenJnlLine."Account Type"::Vendor THEN
+- L3111 [conditional_branch] IF DtldVendLedgEntry.FINDLAST THEN
+- L3113 [conditional_branch] ELSE
+- L3117 [conditional_branch] IF DtldCVLedgEntryBuf.FINDSET THEN BEGIN
+- L3118 [conditional_branch] IF LedgEntryInserted THEN BEGIN
+
+### Codeunit 12 / GetDtldVendLedgEntryAccNo
+Source: codeunit/Codeunit12.txt
+- L3176 [conditional_branch] IF Unapply THEN BEGIN
+- L3179 [conditional_branch] END ELSE BEGIN
+- L3183 [conditional_branch] CASE "Entry Type" OF
+- L3209 [conditional_branch] CASE GLSetup."Pmt. Disc. Tolerance Posting" OF
+- L3216 [conditional_branch] CASE GLSetup."Payment Tolerance Posting" OF
+- L3225 [conditional_branch] CASE GLSetup."Payment Tolerance Posting" OF
+- L3235 [conditional_branch] CASE GLSetup."Pmt. Disc. Tolerance Posting" OF
+- L3245 [conditional_branch] IF Unapply THEN
+- L3247 [conditional_branch] ELSE
+
+### Codeunit 12 / PostDtldCVLedgEntry
+Source: codeunit/Codeunit12.txt
+- L3256 [conditional_branch] CASE "Entry Type" OF
+- L3267 [conditional_branch] IF NOT Unapply THEN
+- L3275 [conditional_branch] IF NOT Unapply THEN
+- L3282 [conditional_branch] IF NOT Unapply THEN
+- L3286 [conditional_branch] ELSE
+- L3291 [conditional_branch] IF "Amount (LCY)" <> 0 THEN BEGIN
+- L3293 [conditional_branch] IF NOT Unapply THEN
+- L3297 [conditional_branch] IF "Amount (LCY)" <> 0 THEN BEGIN
+- L3299 [conditional_branch] IF NOT Unapply THEN
+- L3306 [conditional_branch] ELSE
+
+### Codeunit 12 / PostDtldCustVATAdjustment
+Source: codeunit/Codeunit12.txt
+- L3324 [conditional_branch] CASE VATPostingSetup."VAT Calculation Type" OF
+- L3329 [validation] VATPostingSetup.TESTFIELD("VAT Calculation Type",VATEntry."VAT Calculation Type");
+- L3337 [validation] TESTFIELD("Tax Jurisdiction Code");
+
+### Codeunit 12 / PostDtldVendVATAdjustment
+Source: codeunit/Codeunit12.txt
+- L3359 [conditional_branch] CASE VATPostingSetup."VAT Calculation Type" OF
+- L3364 [validation] VATPostingSetup.TESTFIELD("VAT Calculation Type",VATEntry."VAT Calculation Type");
+- L3371 [validation] VATPostingSetup.TESTFIELD("VAT Calculation Type",VATEntry."VAT Calculation Type");
+- L3380 [conditional_branch] IF "Use Tax" THEN BEGIN
+- L3385 [conditional_branch] END ELSE
+
+### Codeunit 12 / VendUnrealizedVAT
+Source: codeunit/Codeunit12.txt
+- L3416 [conditional_branch] IF VATEntry2.FINDSET THEN
+- L3428 [conditional_branch] IF VATEntry2.FINDSET THEN BEGIN
+- L3432 [conditional_branch] IF LastConnectionNo <> VATEntry2."Sales Tax Connection No." THEN BEGIN
+- L3445 [conditional_branch] IF VATPart > 0 THEN BEGIN
+- L3446 [conditional_branch] CASE VATEntry2."VAT Calculation Type" OF
+- L3461 [conditional_branch] IF (VATEntry2.Type = VATEntry2.Type::Purchase) AND VATEntry2."Use Tax" THEN BEGIN
+- L3467 [conditional_branch] END ELSE BEGIN
+- L3474 [conditional_branch] IF VATPart = 1 THEN BEGIN
+- L3479 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 12 / PostApply
+Source: codeunit/Codeunit12.txt
+- L3580 [conditional_branch] IF NOT BlockPaymentTolerance THEN
+- L3589 [conditional_branch] IF NOT BlockPaymentTolerance THEN
+
+### Codeunit 12 / UnapplyCustLedgEntry
+Source: codeunit/Codeunit12.txt
+- L3640 [conditional_branch] IF GenJnlLine."Document Date" = 0D THEN
+- L3643 [conditional_branch] IF NextEntryNo = 0 THEN
+- L3645 [conditional_branch] ELSE
+- L3659 [validation] DtldCustLedgEntry.TESTFIELD("Entry Type",DtldCustLedgEntry."Entry Type"::Application);
+- L3664 [conditional_branch] IF DtldCustLedgEntry."Transaction No." = 0 THEN BEGIN
+- L3667 [conditional_branch] END ELSE BEGIN
+- L3673 [conditional_branch] IF DtldCustLedgEntry."Transaction No." <> 0 THEN BEGIN
+- L3677 [validation] DtldCustLedgEntry2.TESTFIELD(Unapplied,FALSE);
+- L3678 [conditional_branch] IF IsVATAdjustment(DtldCustLedgEntry2."Entry Type") THEN
+- L3699 [validation] DtldCustLedgEntry2.TESTFIELD(Unapplied,FALSE);
+- L3707 [conditional_branch] IF (DtldCustLedgEntry2."Transaction No." <> 0) AND IsVATExcluded(DtldCustLedgEntry2."Entry Type") THEN BEGIN
+- L3711 [conditional_branch] IF NOT TempVATEntry2.FINDFIRST THEN BEGIN
+- L3713 [conditional_branch] IF TempVATEntry2.FINDLAST THEN
+- L3715 [conditional_branch] ELSE
+- L3726 [conditional_branch] IF VATEntry.FINDSET THEN
+- L3728 [conditional_branch, ledger_reference] IF VATEntry."Unrealized VAT Entry No." = 0 THEN BEGIN
+- L3762 [conditional_branch] IF IsTempGLEntryBufEmpty THEN
+
+### Codeunit 12 / UnapplyVendLedgEntry
+Source: codeunit/Codeunit12.txt
+- L3787 [conditional_branch] IF GenJnlLine."Document Date" = 0D THEN
+- L3790 [conditional_branch] IF NextEntryNo = 0 THEN
+- L3792 [conditional_branch] ELSE
+- L3806 [validation] DtldVendLedgEntry.TESTFIELD("Entry Type",DtldVendLedgEntry."Entry Type"::Application);
+- L3811 [conditional_branch] IF DtldVendLedgEntry."Transaction No." = 0 THEN BEGIN
+- L3814 [conditional_branch] END ELSE BEGIN
+- L3820 [conditional_branch] IF DtldVendLedgEntry."Transaction No." <> 0 THEN BEGIN
+- L3824 [validation] DtldVendLedgEntry2.TESTFIELD(Unapplied,FALSE);
+- L3825 [conditional_branch] IF IsVATAdjustment(DtldVendLedgEntry2."Entry Type") THEN
+- L3845 [validation] DtldVendLedgEntry2.TESTFIELD(Unapplied,FALSE);
+- L3853 [conditional_branch] IF (DtldVendLedgEntry2."Transaction No." <> 0) AND IsVATExcluded(DtldVendLedgEntry2."Entry Type") THEN BEGIN
+- L3857 [conditional_branch] IF NOT TempVATEntry2.FINDFIRST THEN BEGIN
+- L3859 [conditional_branch] IF TempVATEntry2.FINDLAST THEN
+- L3861 [conditional_branch] ELSE
+- L3872 [conditional_branch] IF VATEntry.FINDSET THEN
+- L3874 [conditional_branch, ledger_reference] IF VATEntry."Unrealized VAT Entry No." = 0 THEN BEGIN
+- L3908 [conditional_branch] IF IsTempGLEntryBufEmpty THEN
+
+### Codeunit 12 / PostUnrealVATByUnapply
+Source: codeunit/Codeunit12.txt
+- L3921 [conditional_branch] CASE VATEntry.Type OF
+
+### Codeunit 12 / PostUnapply
+Source: codeunit/Codeunit12.txt
+- L3975 [conditional_branch] IF VATEntry.FINDSET THEN BEGIN
+- L3982 [conditional_branch, ledger_reference] IF UnapplyVATEntries OR (VATEntry."Unrealized VAT Entry No." <> 0) THEN BEGIN
+- L3984 [conditional_branch, ledger_reference] IF VATEntry."Unrealized VAT Entry No." <> 0 THEN BEGIN
+- L3991 [conditional_branch] ELSE
+- L3992 [conditional_branch] IF VATPostingSetup."VAT Calculation Type" = VATPostingSetup."VAT Calculation Type"::"Reverse Charge VAT" THEN BEGIN
+- L4000 [conditional_branch] END ELSE BEGIN
+- L4001 [validation] VATEntry.TESTFIELD("Tax Jurisdiction Code");
+- L4008 [conditional_branch, ledger_reference] IF VATEntry2."Unrealized VAT Entry No." = 0 THEN
+- L4019 [conditional_branch] CASE VATEntryType OF
+
+### Codeunit 12 / CalcAddCurrForUnapplication
+Source: codeunit/Codeunit12.txt
+- L4037 [conditional_branch] IF AddCurrencyCode = '' THEN
+- L4041 [validation] AddCurrency.TESTFIELD("Amount Rounding Precision");
+
+### Codeunit 12 / CalcVATAmountFromVATEntry
+Source: codeunit/Codeunit12.txt
+- L4053 [conditional_branch] IF (AmountLCY = Base) OR (Base = 0) THEN BEGIN
+- L4056 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 12 / ProcessTempVATEntry
+Source: codeunit/Codeunit12.txt
+- L4166 [conditional_branch] IF TempVATEntry.FINDSET THEN
+- L4168 [conditional_branch] CASE TRUE OF
+- L4177 [conditional_branch] ELSE
+- L4180 [conditional_branch] IF i > 0 THEN BEGIN
+- L4182 [conditional_branch] IF i > 1 THEN BEGIN
+- L4183 [conditional_branch] IF EntryNoBegin[i - 1] < TempVATEntry."Entry No." THEN
+- L4185 [conditional_branch] ELSE
+- L4187 [conditional_branch] END ELSE
+- L4192 [conditional_branch] CASE DtldCVLedgEntryBuf."Entry Type" OF
+- L4205 [conditional_branch] END ELSE BEGIN
+- L4209 [conditional_branch] IF EntryNoBegin[3] > 0 THEN
+
+### Codeunit 12 / UpdateCustLedgEntry
+Source: codeunit/Codeunit12.txt
+- L4221 [conditional_branch] IF DtldCustLedgEntry."Entry Type" <> DtldCustLedgEntry."Entry Type"::Application THEN
+- L4228 [conditional_branch] IF NOT CustLedgEntry.Open THEN BEGIN
+
+### Codeunit 12 / UpdateVendLedgEntry
+Source: codeunit/Codeunit12.txt
+- L4247 [conditional_branch] IF DtldVendLedgEntry."Entry Type" <> DtldVendLedgEntry."Entry Type"::Application THEN
+- L4254 [conditional_branch] IF NOT VendLedgEntry.Open THEN BEGIN
+
+### Codeunit 12 / UpdateCalcInterest
+Source: codeunit/Codeunit12.txt
+- L4274 [conditional_branch] IF CustLedgEntry.GET("Closed by Entry No.") THEN BEGIN
+- L4280 [conditional_branch] IF CustLedgEntry.FINDSET THEN
+
+### Codeunit 12 / UpdateCalcInterest2
+Source: codeunit/Codeunit12.txt
+- L4291 [conditional_branch] IF "Due Date" < CVLedgEntryBuf2."Document Date" THEN
+
+### Codeunit 12 / GLCalcAddCurrency
+Source: codeunit/Codeunit12.txt
+- L4300 [conditional_branch] IF (GenJnlLine."Source Currency Code" = AddCurrencyCode) AND UseAddCurrAmount THEN
+
+### Codeunit 12 / HandleAddCurrResidualGLEntry
+Source: codeunit/Codeunit12.txt
+- L4313 [conditional_branch] IF AddCurrencyCode = '' THEN
+- L4335 [state_transition] GLEntry.Quantity := 0;
+- L4338 [conditional_branch] IF TotalAddCurrAmount < 0 THEN
+- L4340 [conditional_branch] ELSE
+- L4346 [validation] GLAcc.TESTFIELD(Blocked,FALSE);
+- L4347 [validation] GLAcc.TESTFIELD("Account Type",GLAcc."Account Type"::Posting);
+
+### Codeunit 12 / CalcLCYToAddCurr
+Source: codeunit/Codeunit12.txt
+- L4358 [conditional_branch] IF AddCurrencyCode = '' THEN
+
+### Codeunit 12 / GetCurrencyExchRate
+Source: codeunit/Codeunit12.txt
+- L4368 [conditional_branch] IF AddCurrencyCode = '' THEN
+- L4372 [validation] AddCurrency.TESTFIELD("Amount Rounding Precision");
+- L4373 [validation] AddCurrency.TESTFIELD("Residual Gains Account");
+- L4374 [validation] AddCurrency.TESTFIELD("Residual Losses Account");
+- L4377 [conditional_branch] IF GenJnlLine."Reversing Entry" THEN
+
+### Codeunit 12 / ExchangeAmtLCYToFCY2
+Source: codeunit/Codeunit12.txt
+- L4398 [conditional_branch] IF UseCurrFactorOnly THEN
+
+### Codeunit 12 / TotalVATAmountOnJnlLines
+Source: codeunit/Codeunit12.txt
+- L4425 [conditional_branch] IF FINDSET THEN
+
+### Codeunit 12 / InsertVATEntriesFromTemp
+Source: codeunit/Codeunit12.txt
+- L4449 [conditional_branch] CASE DtldCVLedgEntryBuf."Entry Type" OF
+- L4457 [conditional_branch] IF TempVATEntry.FINDSET THEN
+- L4463 [conditional_branch, ledger_reference] IF VATEntry."Unrealized VAT Entry No." = 0 THEN
+
+### Codeunit 12 / CaptureOrRefundCreditCardPmnt
+Source: codeunit/Codeunit12.txt
+- L4477 [conditional_branch] IF "Credit Card No." <> '' THEN BEGIN
+- L4479 [conditional_branch] CASE "Document Type" OF
+- L4484 [conditional_branch] ELSE
+- L4485 [validation] ERROR(IncorrectDocTypeErr,"Document Type");
+
+### Codeunit 12 / UpdateDOPaymentTransactEntry
+Source: codeunit/Codeunit12.txt
+- L4496 [conditional_branch] IF CustLedgEntryNo = 0 THEN
+- L4499 [conditional_branch] IF CrCardTransactionEntryNo <> 0 THEN BEGIN
+- L4500 [conditional_branch] CASE "Document Type" OF
+- L4505 [conditional_branch] ELSE
+- L4506 [validation] ERROR(IncorrectDocTypeErr,"Document Type");
+
+### Codeunit 12 / ABSMin
+Source: codeunit/Codeunit12.txt
+- L4515 [conditional_branch] IF ABS(Decimal1) < ABS(Decimal2) THEN
+
+### Codeunit 12 / ABSMax
+Source: codeunit/Codeunit12.txt
+- L4522 [conditional_branch] IF ABS(Decimal1) > ABS(Decimal2) THEN
+
+### Codeunit 12 / GetApplnRoundPrecision
+Source: codeunit/Codeunit12.txt
+- L4532 [conditional_branch] IF NewCVLedgEntryBuf."Currency Code" <> '' THEN
+- L4534 [conditional_branch] ELSE
+- L4538 [conditional_branch] IF CurrencyCode = '' THEN
+- L4542 [conditional_branch] IF ApplnCurrency.GET(CurrencyCode) AND (ApplnCurrency."Appln. Rounding Precision" <> 0) THEN
+
+### Codeunit 12 / GetGLSetup
+Source: codeunit/Codeunit12.txt
+- L4550 [conditional_branch] IF GLSetupRead THEN
+
+### Codeunit 12 / CheckSalesExtDocNo
+Source: codeunit/Codeunit12.txt
+- L4569 [conditional_branch] IF NOT SalesSetup."Ext. Doc. No. Mandatory" THEN
+- L4579 [validation] GenJnlLine.TESTFIELD("External Document No.");
+
+### Codeunit 12 / CheckPurchExtDocNo
+Source: codeunit/Codeunit12.txt
+- L4588 [conditional_branch] IF NOT (PurchSetup."Ext. Doc. No. Mandatory" OR (GenJnlLine."External Document No." <> '')) THEN
+- L4591 [validation] GenJnlLine.TESTFIELD("External Document No.");
+- L4597 [conditional_branch] IF NOT OldVendLedgEntry.ISEMPTY THEN
+- L4598 [validation] ERROR(
+
+### Codeunit 12 / CheckDimValueForDisposal
+Source: codeunit/Codeunit12.txt
+- L4614 [conditional_branch] IF NOT DimMgt.CheckDimValuePosting(TableID,AccNo,GenJnlLine."Dimension Set ID") THEN
+- L4615 [validation] ERROR(DimMgt.GetDimValuePostingErr);
+
+### Codeunit 12 / CheckGLAccDimError
+Source: codeunit/Codeunit12.txt
+- L4632 [conditional_branch] IF DimMgt.CheckDimValuePosting(TableID,AccNo,GenJnlLine."Dimension Set ID") THEN
+- L4635 [conditional_branch] IF GenJnlLine."Line No." <> 0 THEN
+- L4636 [validation] ERROR(
+- L4642 [validation] ERROR(DimMgt.GetDimValuePostingErr);
+
+### Codeunit 12 / CalculateCurrentBalance
+Source: codeunit/Codeunit12.txt
+- L4647 [conditional_branch] IF (AccountNo <> '') AND (BalAccountNo <> '') THEN
+- L4650 [conditional_branch] IF AccountNo = BalAccountNo THEN
+- L4653 [conditional_branch] IF NOT InclVATAmount THEN
+- L4656 [conditional_branch] IF BalAccountNo <> '' THEN
+- L4658 [conditional_branch] ELSE
+
+### Codeunit 12 / GetCurrency
+Source: codeunit/Codeunit12.txt
+- L4664 [conditional_branch] IF Currency.Code <> CurrencyCode THEN BEGIN
+- L4665 [conditional_branch] IF CurrencyCode = '' THEN
+- L4667 [conditional_branch] ELSE
+
+### Codeunit 12 / GetAdjAmountOffset
+Source: codeunit/Codeunit12.txt
+- L4713 [conditional_branch] IF (Amount > 0) OR (Amount = 0) AND (AmountACY > 0) THEN
+
+### Codeunit 12 / UpdateGLEntryNo
+Source: codeunit/Codeunit12.txt
+- L4771 [conditional_branch] IF SavedEntryNo <> 0 THEN BEGIN
+
+### Codeunit 12 / UpdateTotalAmounts
+Source: codeunit/Codeunit12.txt
+- L4782 [conditional_branch] IF FINDFIRST THEN BEGIN
+- L4786 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 12 / CreateGLEntriesForTotalAmountsUnapply
+Source: codeunit/Codeunit12.txt
+- L4802 [conditional_branch] IF FINDSET THEN
+
+### Codeunit 12 / CreateGLEntriesForTotalAmounts
+Source: codeunit/Codeunit12.txt
+- L4823 [conditional_branch] IF FINDSET THEN
+- L4825 [conditional_branch] IF (Amount <> 0) OR ("Amount (ACY)" <> 0) AND (AddCurrencyCode <> '') THEN BEGIN
+- L4833 [conditional_branch] IF NOT GLEntryInserted AND LedgEntryInserted THEN
+
+### Codeunit 12 / SetAddCurrForUnapplication
+Source: codeunit/Codeunit12.txt
+- L4859 [conditional_branch] ELSE
+
+### Codeunit 12 / Fn_CalcAddCurrFactor
+Source: codeunit/Codeunit12.txt
+- L4878 [conditional_branch] IF Denominator = 0 THEN
+- L4881 [conditional_branch] IF Numerator <> 0 THEN
+- L4883 [conditional_branch] ELSE
+- L4884 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN
+- L4886 [conditional_branch] ELSE
+
+### Codeunit 12 / TransferCommentLine
+Source: codeunit/Codeunit12.txt
+- L4904 [conditional_branch] IF lRec_GenJnlLine_Comment.FINDSET THEN
+
+### Codeunit 22 / RunWithCheck
+Source: codeunit/Codeunit22.txt
+- L137 [conditional_branch] IF NOT PostItemJnlLine THEN
+- L141 [conditional_branch] IF PostItemJnlLine THEN
+
+### Codeunit 22 / Code
+Source: codeunit/Codeunit22.txt
+- L151 [conditional_branch] IF EmptyLine AND NOT Correction AND NOT Adjustment THEN
+- L152 [conditional_branch] IF NOT IsValueEntryForDeletedItem THEN
+- L160 [conditional_branch] IF "Document Date" = 0D THEN
+- L163 [conditional_branch] IF ItemLedgEntryNo = 0 THEN BEGIN
+- L165 [conditional_branch] IF GlobalItemLedgEntry.FINDLAST THEN
+- L171 [conditional_branch] IF "Document Type" = "Document Type"::"Transfer Receipt" THEN
+- L173 [conditional_branch] ELSE
+- L179 [conditional_branch, ledger_reference] IF NOT ("Value Entry Type" = "Value Entry Type"::Revaluation)  THEN //ari add 26 feb 16
+- L182 [conditional_branch] {IF "Document Type" = "Document Type"::"Transfer Receipt" THEN
+- L184 [conditional_branch] ELSE
+- L187 [conditional_branch] IF NOT ("Source Code" IN ['RECLASSJNL','WHRCLSSJNL']) THEN   //17 maret 17 -ari
+- L189 [conditional_branch] IF "Document Type" = "Document Type"::"Transfer Receipt" THEN
+- L191 [conditional_branch] ELSE
+- L199 [conditional_branch] IF ValueEntryNo = 0 THEN BEGIN
+- L201 [conditional_branch] IF GlobalValueEntry.FINDLAST THEN
+- L205 [conditional_branch] IF NOT CalledFromAdjustment THEN
+- L215 [conditional_branch] IF Correction THEN
+- L223 [conditional_branch] CASE "Entry Type" OF
+- L225 [validation] TESTFIELD("Order Type","Order Type"::Assembly);
+- L227 [validation] TESTFIELD("Order Type","Order Type"::Production);
+- L229 [validation] TESTFIELD("Order No.");
+- L230 [conditional_branch] IF IsAssemblyOutputLine THEN
+- L231 [validation] TESTFIELD("Order Line No.",0)
+- L232 [conditional_branch] ELSE
+- L233 [validation] TESTFIELD("Order Line No.");
+- L241 [conditional_branch] IF "Qty. per Unit of Measure" = 0 THEN
+- L243 [conditional_branch] IF "Qty. per Cap. Unit of Measure" = 0 THEN
+- L246 [state_transition] Quantity := "Quantity (Base)";
+- L259 [conditional_branch] ELSE
+- L276 [conditional_branch] CASE TRUE OF
+- L293 [conditional_branch] IF Subcontracting THEN
+- L295 [conditional_branch] ELSE
+
+### Codeunit 22 / PostConsumption
+Source: codeunit/Codeunit22.txt
+- L313 [validation] ItemJnlLine.TESTFIELD("Order Type",ItemJnlLine."Order Type"::Production);
+- L319 [conditional_branch] IF ItemJnlLine."Prod. Order Comp. Line No." <> 0 THEN
+- L325 [conditional_branch] IF FINDSET THEN BEGIN
+- L326 [conditional_branch] IF ((ItemJnlLine."Serial No." <> '') OR (ItemJnlLine."Lot No." <> '')) AND NOT BlockRetrieveIT THEN
+- L330 [conditional_branch] IF UseItemTrackingApplication THEN BEGIN
+- L334 [conditional_branch] END ELSE
+- L335 [conditional_branch] IF ReservationExists(ItemJnlLine) THEN BEGIN
+- L336 [conditional_branch] IF SNRequired AND (ItemJnlLine."Serial No." = '') THEN
+- L337 [validation] ERROR(SerialNoRequiredErr,ItemJnlLine."Item No.");
+- L338 [conditional_branch] IF LotRequired AND (ItemJnlLine."Lot No." = '') THEN
+- L339 [validation] ERROR(LotNoRequiredErr,ItemJnlLine."Item No.");
+- L343 [conditional_branch] IF UseItemTrackingApplication THEN BEGIN
+- L345 [conditional_branch] IF LastLoop THEN BEGIN
+- L347 [conditional_branch] IF TempHandlingSpecification.FINDSET THEN
+- L352 [conditional_branch] IF RemQtyToPostThisLine * RemQtyToPost < 0 THEN
+- L353 [validation] ERROR(Text001); // Assertion: Test signing
+- L354 [conditional_branch] END ELSE BEGIN
+- L355 [conditional_branch] IF TempHandlingSpecification.FINDFIRST THEN BEGIN
+- L358 [conditional_branch] END ELSE BEGIN
+- L366 [conditional_branch] IF RemQtyToPostThisLine > RemQtyToPost THEN
+- L368 [conditional_branch] END ELSE BEGIN
+- L377 [conditional_branch] IF (NewRemainingQty * "Expected Qty. (Base)") < 0 THEN BEGIN
+- L380 [conditional_branch] END ELSE BEGIN
+- L381 [conditional_branch] IF ("Remaining Qty. (Base)" * "Expected Qty. (Base)") >= 0 THEN
+- L383 [conditional_branch] ELSE
+- L390 [conditional_branch] IF QtyToPost <> 0 THEN BEGIN
+- L393 [conditional_branch] IF ProdOrderCompModified THEN
+- L395 [conditional_branch] ELSE
+- L399 [conditional_branch] IF UseItemTrackingApplication THEN BEGIN
+- L400 [conditional_branch] IF NEXT = 0 THEN BEGIN
+- L406 [conditional_branch] END ELSE
+- L412 [conditional_branch] IF RemQtyToPost <> 0 THEN
+
+### Codeunit 22 / PostOutput
+Source: codeunit/Codeunit22.txt
+- L436 [conditional_branch] IF "Stop Time" <> 0 THEN BEGIN
+- L438 [conditional_branch] IF OnlyStopTime THEN
+- L442 [conditional_branch] IF OutputValuePosting THEN BEGIN
+- L447 [conditional_branch] IF Subcontracting THEN
+- L449 [conditional_branch] ELSE
+- L452 [conditional_branch] IF Item.GET("Item No.") THEN
+- L453 [conditional_branch] IF NOT CalledFromAdjustment THEN
+- L454 [validation] Item.TESTFIELD("Inventory Value Zero",FALSE);
+- L456 [conditional_branch] IF "Item Shpt. Entry No." <> 0 THEN
+- L458 [conditional_branch] ELSE BEGIN
+- L459 [validation] TESTFIELD("Order Type","Order Type"::Production);
+- L461 [validation] ProdOrder.TESTFIELD(Blocked,FALSE);
+- L471 [conditional_branch] IF ProdOrderRtngLine.FINDFIRST THEN BEGIN
+- L472 [validation] TESTFIELD("Operation No.");
+- L473 [validation] TESTFIELD("No.");
+- L475 [conditional_branch] IF Type = Type::"Machine Center" THEN BEGIN
+- L477 [validation] MachCenter.TESTFIELD(Blocked,FALSE);
+- L480 [validation] WorkCenter.TESTFIELD(Blocked,FALSE);
+- L485 [conditional_branch] IF "Operation No." <> '' THEN BEGIN
+- L489 [conditional_branch] IF Finished THEN
+- L491 [conditional_branch] ELSE
+- L495 [conditional_branch] END ELSE
+- L498 [conditional_branch] IF Subcontracting THEN
+- L500 [conditional_branch] ELSE
+- L511 [conditional_branch] IF LastOperation AND ("Output Quantity" <> 0) THEN BEGIN
+- L513 [conditional_branch] IF ("Output Quantity" < 0) AND NOT Adjustment THEN BEGIN
+- L514 [validation] TESTFIELD("Applies-to Entry");
+- L516 [validation] TESTFIELD("Lot No.",ItemLedgerEntry."Lot No.");
+- L517 [validation] TESTFIELD("Serial No.",ItemLedgerEntry."Serial No.");
+- L520 [validation] MfgItem.TESTFIELD("Gen. Prod. Posting Group");
+- L521 [conditional_branch] IF MfgSKU.GET(ProdOrderLine."Location Code",ProdOrderLine."Item No.",ProdOrderLine."Variant Code") THEN
+- L523 [conditional_branch] ELSE
+- L529 [conditional_branch] IF "Output Quantity (Base)" * ProdOrderLine."Remaining Qty. (Base)" <= 0 THEN
+- L531 [conditional_branch] ELSE
+- L532 [conditional_branch] IF NOT CalledFromInvtPutawayPick THEN
+- L537 [conditional_branch] IF Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick) THEN BEGIN
+- L543 [conditional_branch] IF Subcontracting THEN BEGIN
+- L551 [conditional_branch] IF Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick) THEN
+
+### Codeunit 22 / PostItem
+Source: codeunit/Codeunit22.txt
+- L561 [conditional_branch] IF "Item Shpt. Entry No." <> 0 THEN BEGIN
+- L566 [conditional_branch] IF Item.GET("Item No.") THEN BEGIN
+- L567 [conditional_branch] IF NOT CalledFromAdjustment THEN
+- L568 [validation] Item.TESTFIELD(Blocked,FALSE);
+- L572 [conditional_branch] IF ("Inventory Posting Group" = '') AND (Item.Type = Item.Type::Inventory) THEN BEGIN
+- L573 [validation] Item.TESTFIELD("Inventory Posting Group");
+- L583 [conditional_branch] END ELSE
+- L586 [conditional_branch] IF "Job Contract Entry No." <> 0 THEN
+- L589 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Standard THEN BEGIN
+- L607 [conditional_branch] ELSE BEGIN
+- L611 [conditional_branch, ledger_reference] IF "Value Entry Type" = "Value Entry Type"::"Direct Cost" THEN
+- L613 [conditional_branch] ELSE
+- L619 [conditional_branch] IF (Quantity <> 0) OR ("Invoiced Quantity" <> 0) THEN
+
+### Codeunit 22 / InsertConsumpEntry
+Source: codeunit/Codeunit22.txt
+- L631 [state_transition] Quantity := QtyBase;
+- L636 [conditional_branch] IF ModifyProdOrderComp THEN BEGIN
+- L637 [conditional_branch] IF NOT CalledFromInvtPutawayPick THEN
+- L642 [conditional_branch, ledger_reference] IF "Value Entry Type" <> "Value Entry Type"::Revaluation THEN BEGIN
+- L644 [conditional_branch] IF Location."Bin Mandatory" AND (NOT CalledFromInvtPutawayPick) THEN BEGIN
+- L653 [conditional_branch] IF PostWhseJnlLine THEN
+
+### Codeunit 22 / CalcCapQty
+Source: codeunit/Codeunit22.txt
+- L662 [conditional_branch] IF "Unit Cost Calculation" = "Unit Cost Calculation"::Time THEN BEGIN
+- L663 [conditional_branch] IF MfgSetup."Cost Incl. Setup" THEN
+- L665 [conditional_branch] ELSE
+- L667 [conditional_branch] END ELSE
+
+### Codeunit 22 / ApplyCapNeed
+Source: codeunit/Codeunit22.txt
+- L698 [conditional_branch] IF Finished THEN
+- L699 [record_update] ProdOrderCapNeed.MODIFYALL("Allocated Time",0)
+- L700 [conditional_branch] ELSE BEGIN
+- L701 [conditional_branch] IF PostedSetupTime <> 0 THEN BEGIN
+- L703 [conditional_branch] IF ProdOrderCapNeed.FINDSET THEN
+- L705 [conditional_branch] IF ProdOrderCapNeed."Allocated Time" > PostedSetupTime THEN
+- L707 [conditional_branch] ELSE
+- L716 [conditional_branch] IF PostedRunTime <> 0 THEN BEGIN
+- L718 [conditional_branch] IF ProdOrderCapNeed.FINDSET THEN
+- L720 [conditional_branch] IF ProdOrderCapNeed."Allocated Time" > PostedRunTime THEN
+- L722 [conditional_branch] ELSE
+
+### Codeunit 22 / UpdateProdOrderLine
+Source: codeunit/Codeunit22.txt
+- L739 [conditional_branch] IF ItemJnlLine."Output Quantity (Base)" > "Remaining Qty. (Base)" THEN
+- L743 [conditional_branch] IF "Finished Qty. (Base)" < 0 THEN
+- L746 [conditional_branch] IF "Remaining Qty. (Base)" < 0 THEN
+- L751 [conditional_branch] IF ReTrack THEN BEGIN
+
+### Codeunit 22 / InsertCapLedgEntry
+Source: codeunit/Codeunit22.txt
+- L762 [conditional_branch] IF CapLedgEntryNo = 0 THEN BEGIN
+- L764 [conditional_branch] IF CapLedgEntry.FINDLAST THEN
+- L781 [state_transition] CapLedgEntry.Quantity := Qty;
+- L789 [conditional_branch] IF "Unit Cost Calculation" = "Unit Cost Calculation"::Time THEN BEGIN
+
+### Codeunit 22 / InsertCapValueEntry
+Source: codeunit/Codeunit22.txt
+- L837 [conditional_branch] IF (InvdQty = 0) AND (AdjdCost = 0) THEN
+- L867 [conditional_branch] IF Type = Type::Resource THEN
+- L868 [validation] TESTFIELD("Inventory Posting Group",'')
+- L869 [conditional_branch] ELSE
+- L870 [validation] TESTFIELD("Inventory Posting Group");
+- L879 [conditional_branch] IF ValueEntry."Expected Cost" OR ("Invoice No." = '') THEN
+- L881 [conditional_branch] ELSE BEGIN
+- L903 [conditional_branch] IF InvtPost.BufferInvtPosting(ValueEntry) THEN
+- L912 [conditional_branch] IF Item."Item Tracking Code" <> '' THEN BEGIN
+- L921 [conditional_branch] IF Subcontracting THEN
+- L923 [conditional_branch] ELSE
+
+### Codeunit 22 / ItemQtyPosting
+Source: codeunit/Codeunit22.txt
+- L933 [conditional_branch] IF Quantity <> "Invoiced Quantity" THEN
+- L934 [validation] TESTFIELD("Invoiced Quantity",0);
+- L935 [validation] TESTFIELD("Item Shpt. Entry No.",0);
+- L940 [conditional_branch] IF Item.Type = Item.Type::Inventory THEN BEGIN
+- L943 [conditional_branch] END ELSE BEGIN
+- L948 [conditional_branch] IF GlobalItemLedgEntry."Entry Type" = GlobalItemLedgEntry."Entry Type"::Transfer THEN
+- L951 [conditional_branch] IF GlobalItemLedgEntry.Quantity > 0 THEN
+- L952 [conditional_branch] IF GlobalItemLedgEntry."Entry Type" <> GlobalItemLedgEntry."Entry Type"::Transfer THEN
+- L960 [conditional_branch] IF ("Entry Type" = "Entry Type"::Transfer) AND AverageTransfer THEN
+- L963 [conditional_branch] IF "Entry Type" IN ["Entry Type"::"Assembly Output","Entry Type"::"Assembly Consumption"] THEN
+- L966 [conditional_branch] IF (NOT "Phys. Inventory") OR (Quantity <> 0) THEN BEGIN
+- L968 [conditional_branch] IF GlobalItemLedgEntry.Positive THEN
+
+### Codeunit 22 / ItemValuePosting
+Source: codeunit/Codeunit22.txt
+- L984 [conditional_branch] IF (Quantity = 0) AND ("Invoiced Quantity" <> 0) THEN BEGIN
+- L989 [conditional_branch] END ELSE BEGIN
+- L990 [conditional_branch] IF (GlobalValueEntry."Valued Quantity" < 0) AND ("Entry Type" <> "Entry Type"::Transfer) THEN
+- L991 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Average THEN
+- L1001 [conditional_branch, ledger_reference] IF ("Value Entry Type" <> "Value Entry Type"::Rounding) AND (NOT Adjustment) THEN BEGIN
+- L1002 [conditional_branch] IF GlobalItemLedgEntry.Positive THEN
+- L1018 [conditional_branch] END ELSE BEGIN
+- L1019 [conditional_branch] IF IsBalanceExpectedCostFromRev(ItemJnlLine) THEN
+
+### Codeunit 22 / FlushOperation
+Source: codeunit/Codeunit22.txt
+- L1054 [conditional_branch] IF ItemJnlLine."Operation No." = '' THEN
+- L1061 [conditional_branch] IF TempSplitItemJnlLine.FINDSET THEN
+- L1078 [conditional_branch] IF ProdOrderRtngLine."Routing Link Code" <> '' THEN
+- L1086 [conditional_branch] IF FINDSET THEN BEGIN
+- L1101 [conditional_branch] IF OldTempSplitItemJnlLine.FINDSET THEN
+
+### Codeunit 22 / PostFlushedConsump
+Source: codeunit/Codeunit22.txt
+- L1122 [validation] CompItem.TESTFIELD("Rounding Precision");
+- L1129 [conditional_branch] ELSE
+- L1133 [conditional_branch] IF QtyToPost = 0 THEN
+- L1140 [record_update] VALIDATE("Posting Date",PostingDate);
+- L1145 [record_update] VALIDATE("Order Line No.",ProdOrderLine."Line No.");
+- L1146 [record_update] VALIDATE("Item No.",ProdOrderComp."Item No.");
+- L1147 [record_update] VALIDATE("Prod. Order Comp. Line No.",ProdOrderComp."Line No.");
+- L1148 [record_update] VALIDATE("Unit of Measure Code",ProdOrderComp."Unit of Measure Code");
+- L1150 [record_update] VALIDATE(Quantity,QtyToPost);
+- L1151 [record_update] VALIDATE("Unit Cost",ProdOrderComp."Unit Cost");
+- L1162 [conditional_branch] IF TempTrackingSpecification.FINDSET THEN
+- L1171 [conditional_branch] IF SNRequired AND ("Serial No." = '') THEN
+- L1172 [validation] ERROR(SerialNoRequiredErr,"Item No.");
+- L1173 [conditional_branch] IF LotRequired AND ("Lot No." = '') THEN
+- L1174 [validation] ERROR(LotNoRequiredErr,"Item No.");
+- L1176 [conditional_branch] IF NOT DimsAreTaken THEN BEGIN
+- L1182 [state_transition] Quantity := "Quantity (Base)";
+- L1197 [conditional_branch] IF OldTempTrackingSpecification.FINDSET THEN
+
+### Codeunit 22 / UpdateUnitCost
+Source: codeunit/Codeunit22.txt
+- L1211 [conditional_branch] IF ("Valued Quantity" > 0) AND NOT ("Expected Cost" OR ItemJnlLine.Adjustment) THEN BEGIN
+- L1213 [conditional_branch] IF NOT Item.FIND THEN
+- L1231 [conditional_branch] IF "Drop Shipment" THEN BEGIN
+- L1232 [conditional_branch] IF LastDirectCost <> 0 THEN BEGIN
+- L1238 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 22 / UnApply
+Source: codeunit/Codeunit22.txt
+- L1254 [conditional_branch] IF NOT InventoryPeriod.IsValidDate(Application."Posting Date") THEN
+- L1261 [conditional_branch, ledger_reference] IF Application."Item Ledger Entry No." = Application."Inbound Item Entry No." THEN
+- L1262 [conditional_branch] IF ItemLedgEntry1.Correction THEN
+- L1263 [validation] ERROR(Text025);
+- L1264 [conditional_branch, ledger_reference] IF Application."Item Ledger Entry No." = Application."Outbound Item Entry No." THEN
+- L1265 [conditional_branch] IF ItemLedgEntry2.Correction THEN
+- L1266 [validation] ERROR(Text025);
+- L1268 [conditional_branch] IF ItemLedgEntry1."Drop Shipment" AND ItemLedgEntry2."Drop Shipment" THEN
+- L1269 [validation] ERROR(Text024);
+- L1271 [conditional_branch] IF ItemLedgEntry2."Entry Type" = ItemLedgEntry2."Entry Type"::Transfer THEN
+- L1272 [validation] ERROR(Text023);
+- L1274 [validation] Application.TESTFIELD("Transferred-from Entry No.",0);
+- L1280 [conditional_branch] IF ItemLedgEntry1."Applies-to Entry" = ItemLedgEntry2."Entry No." THEN
+- L1283 [conditional_branch] IF ItemLedgEntry2."Applies-to Entry" = ItemLedgEntry1."Entry No." THEN
+- L1287 [conditional_branch] IF NOT Application.CostApplication THEN BEGIN
+- L1295 [conditional_branch] END ELSE BEGIN
+- L1297 [conditional_branch] IF ABS(ItemLedgEntry2."Shipped Qty. Not Returned") > ABS(ItemLedgEntry2.Quantity) THEN
+- L1302 [conditional_branch] IF Application.Quantity > 0 THEN
+- L1303 [conditional_branch, ledger_reference] IF NOT ZeroApplication(Application."Item Ledger Entry No.") THEN
+- L1310 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Average THEN
+- L1311 [conditional_branch] IF Application.Fixed THEN
+- L1316 [conditional_branch] IF Application."Outbound Item Entry No." <> 0 THEN
+- L1321 [conditional_branch] IF Valuationdate = 0D THEN
+- L1323 [conditional_branch] ELSE
+
+### Codeunit 22 / ReApply
+Source: codeunit/Codeunit22.txt
+- L1342 [conditional_branch] IF NOT InventoryPeriod.IsValidDate(ItemLedgEntry."Posting Date") THEN
+- L1352 [conditional_branch] IF ApplyWith <> 0 THEN BEGIN
+- L1354 [conditional_branch] IF ItemLedgEntry2.Quantity > 0 THEN BEGIN
+- L1368 [conditional_branch] IF (ItemLedgEntry."Remaining Quantity" <> 0) AND (ItemLedgEntry2."Remaining Quantity" <> 0) THEN
+- L1370 [conditional_branch] IF CostApplication THEN
+- L1372 [conditional_branch] ELSE BEGIN
+- L1374 [conditional_branch] IF ApplyWith = ItemLedgEntry2."Entry No." THEN
+- L1376 [conditional_branch] ELSE
+- L1388 [conditional_branch] IF ItemApplnEntry.Fixed AND (ItemApplnEntry.CostReceiver <> 0) THEN
+- L1389 [conditional_branch] IF Item.GET(ItemLedgEntry."Item No.") THEN
+- L1390 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Average THEN
+- L1392 [conditional_branch] END ELSE BEGIN  // ApplyWith is 0
+
+### Codeunit 22 / CostApply
+Source: codeunit/Codeunit22.txt
+- L1411 [conditional_branch] IF ItemLedgEntry.Quantity > 0 THEN BEGIN
+- L1415 [conditional_branch] ELSE BEGIN
+- L1419 [conditional_branch] IF NOT ItemApplnEntry.CheckIsCyclicalLoop(ApplyWithItemLedgEntry,GlobalItemLedgEntry) THEN BEGIN
+
+### Codeunit 22 / ZeroApplication
+Source: codeunit/Codeunit22.txt
+- L1441 [ledger_reference] Application.SETRANGE("Item Ledger Entry No.",EntryNo);
+
+### Codeunit 22 / ApplyItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- L1473 [conditional_branch] IF ItemJnlLine."Assemble to Order" THEN BEGIN
+- L1474 [validation] ItemJnlLine.TESTFIELD("Reserved Qty. (Base)");
+- L1475 [validation] ItemJnlLine.TESTFIELD("Applies-to Entry");
+- L1476 [conditional_branch] END ELSE
+- L1477 [conditional_branch] IF ItemJnlLine."Reserved Qty. (Base)" <> 0 THEN BEGIN
+- L1478 [conditional_branch] IF ItemLedgEntry."Applies-to Entry" <> 0 THEN
+- L1483 [conditional_branch] IF NOT CausedByTransfer AND NOT PostponeReservationHandling THEN BEGIN
+- L1484 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Specific THEN
+- L1485 [validation] ItemJnlLine.TESTFIELD("Serial No.");
+- L1487 [conditional_branch] IF FirstReservation THEN BEGIN
+- L1499 [conditional_branch] IF NOT UseReservationApplication THEN BEGIN // No reservations exist
+- L1503 [conditional_branch] IF ReservEntry.FINDSET THEN
+- L1510 [conditional_branch] IF UseReservationApplication THEN BEGIN
+- L1512 [conditional_branch, ledger_reference] IF ReservEntry2."Source Type" <> DATABASE::"Item Ledger Entry" THEN
+- L1513 [conditional_branch] IF ItemLedgEntry.Quantity < 0 THEN
+- L1514 [validation] ERROR(Text003,ReservEntry."Item No.");
+- L1516 [conditional_branch] IF ItemLedgEntry.Quantity < 0 THEN
+- L1517 [conditional_branch] IF OldItemLedgEntry."Remaining Quantity" < ReservEntry2."Quantity (Base)" THEN
+- L1518 [validation] ERROR(Text003,ReservEntry2."Item No.");
+- L1520 [validation] OldItemLedgEntry.TESTFIELD("Item No.",ItemJnlLine."Item No.");
+- L1521 [validation] OldItemLedgEntry.TESTFIELD("Variant Code",ItemJnlLine."Variant Code");
+- L1522 [validation] OldItemLedgEntry.TESTFIELD("Location Code",ItemJnlLine."Location Code");
+- L1528 [conditional_branch] END ELSE
+- L1531 [conditional_branch] IF StartApplication THEN BEGIN
+- L1533 [conditional_branch] IF ItemLedgEntry."Applies-to Entry" <> 0 THEN BEGIN
+- L1534 [conditional_branch] IF FirstApplication THEN BEGIN
+- L1537 [validation] OldItemLedgEntry.TESTFIELD("Item No.",ItemLedgEntry."Item No.");
+- L1538 [validation] OldItemLedgEntry.TESTFIELD("Variant Code",ItemLedgEntry."Variant Code");
+- L1540 [validation] OldItemLedgEntry.TESTFIELD(Positive,NOT ItemLedgEntry.Positive);
+- L1541 [validation] OldItemLedgEntry.TESTFIELD("Location Code",ItemLedgEntry."Location Code");
+- L1542 [conditional_branch] IF Location.GET(ItemLedgEntry."Location Code") THEN
+- L1543 [conditional_branch] IF Location."Use As In-Transit" THEN BEGIN
+- L1544 [validation] OldItemLedgEntry.TESTFIELD("Order Type",OldItemLedgEntry."Order Type"::Transfer);
+- L1545 [validation] OldItemLedgEntry.TESTFIELD("Order No.",ItemLedgEntry."Order No.");
+- L1548 [conditional_branch] IF ItemTrackingCode."SN Specific Tracking" OR ItemLedgEntry."Drop Shipment" THEN
+- L1549 [validation] OldItemLedgEntry.TESTFIELD("Serial No.",ItemLedgEntry."Serial No.");
+- L1550 [conditional_branch] IF ItemTrackingCode."Lot Specific Tracking" OR ItemLedgEntry."Drop Shipment" THEN
+- L1551 [validation] OldItemLedgEntry.TESTFIELD("Lot No.",ItemLedgEntry."Lot No.");
+- L1560 [conditional_branch] IF NOT MoveApplication(ItemLedgEntry,OldItemLedgEntry) THEN
+- L1563 [conditional_branch] ELSE
+- L1564 [validation] OldItemLedgEntry.TESTFIELD(Open,TRUE);
+- L1570 [conditional_branch] IF ABS(OldItemLedgEntry."Remaining Quantity") <= ABS(OldItemLedgEntry."Reserved Quantity") THEN
+- L1576 [conditional_branch] IF NOT AllowProdApplication(OldItemLedgEntry,ItemLedgEntry) THEN
+- L1577 [validation] ERROR(
+- L1583 [conditional_branch] END ELSE
+- L1585 [conditional_branch] END ELSE BEGIN
+- L1586 [conditional_branch] IF FirstApplication THEN BEGIN
+- L1596 [conditional_branch] IF ItemLedgEntry."Job Purchase" THEN BEGIN
+- L1603 [conditional_branch] IF ItemTrackingCode."SN Specific Tracking" THEN
+- L1605 [conditional_branch] IF ItemTrackingCode."Lot Specific Tracking" THEN
+- L1608 [conditional_branch] IF Location.GET(ItemLedgEntry."Location Code") THEN
+- L1609 [conditional_branch] IF Location."Use As In-Transit" THEN BEGIN
+- L1614 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::LIFO THEN
+- L1616 [conditional_branch] ELSE
+- L1618 [conditional_branch] IF NOT ItemLedgEntry2.FIND(EntryFindMethod) THEN
+- L1620 [conditional_branch] END ELSE
+- L1621 [conditional_branch] CASE EntryFindMethod OF
+- L1623 [conditional_branch] IF ItemLedgEntry2.NEXT = 0 THEN
+- L1626 [conditional_branch] IF ItemLedgEntry2.NEXT(-1) = 0 THEN
+- L1638 [conditional_branch] ELSE
+- L1641 [conditional_branch] IF ItemLedgEntry."Entry Type" = ItemLedgEntry."Entry Type"::Transfer THEN
+- L1642 [conditional_branch] IF (OldItemLedgEntry."Entry No." > ItemLedgEntry."Entry No.") AND NOT ItemLedgEntry.Positive THEN
+- L1647 [conditional_branch] IF NOT AllowProdApplication(OldItemLedgEntry,ItemLedgEntry) THEN
+- L1649 [conditional_branch] IF ItemJnlLine."Applies-from Entry" <> 0 THEN BEGIN
+- L1651 [conditional_branch] IF ItemApplnEntry.CheckIsCyclicalLoop(AppliesFromItemLedgEntry,OldItemLedgEntry) THEN
+- L1656 [conditional_branch] IF AppliedQty <> 0 THEN
+- L1657 [conditional_branch] IF ItemLedgEntry.Positive THEN BEGIN
+- L1658 [conditional_branch] IF ItemApplnEntry.CheckIsCyclicalLoop(ItemLedgEntry,OldItemLedgEntry) THEN
+- L1660 [conditional_branch] END ELSE
+- L1661 [conditional_branch] IF ItemApplnEntry.CheckIsCyclicalLoop(OldItemLedgEntry,ItemLedgEntry) THEN
+- L1664 [conditional_branch] IF AppliedQty <> 0 THEN BEGIN
+- L1670 [ledger_reference] OldValueEntry.SETRANGE("Item Ledger Entry No.",OldItemLedgEntry."Entry No.");
+- L1671 [conditional_branch] IF OldValueEntry.FIND('-') THEN
+- L1673 [conditional_branch] IF OldValueEntry."Valued By Average Cost" THEN BEGIN
+- L1683 [conditional_branch] IF ItemLedgEntry.Positive THEN BEGIN
+- L1684 [conditional_branch] IF ItemLedgEntry."Posting Date" >= OldItemLedgEntry."Posting Date" THEN
+- L1688 [conditional_branch] ELSE
+- L1693 [conditional_branch] IF ItemApplnEntry."Cost Application" THEN
+- L1695 [conditional_branch] END ELSE BEGIN
+- L1699 [conditional_branch] IF ItemLedgEntry."Posting Date" > OldItemLedgEntry."Expiration Date" THEN
+- L1709 [conditional_branch] IF ItemApplnEntry."Cost Application" THEN
+- L1723 [conditional_branch] IF ItemLedgEntry."Completely Invoiced" THEN
+- L1725 [conditional_branch] IF AverageTransfer THEN
+- L1727 [conditional_branch] ELSE
+- L1735 [conditional_branch] IF ItemLedgEntry."Remaining Quantity" + ItemLedgEntry."Reserved Quantity" = 0 THEN
+
+### Codeunit 22 / EnsureValueEntryLoaded
+Source: codeunit/Codeunit22.txt
+- L1744 [ledger_reference] ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntry."Entry No.");
+- L1745 [conditional_branch] IF ValueEntry.FIND('-') THEN;
+
+### Codeunit 22 / InsertTransferEntry
+Source: codeunit/Codeunit22.txt
+- L1767 [state_transition] NewItemLedgEntry.Quantity := -AppliedQty;
+- L1783 [conditional_branch] IF Item."Item Tracking Code" <> '' THEN BEGIN
+- L1791 [conditional_branch] IF AverageTransfer THEN BEGIN
+- L1796 [conditional_branch] END ELSE BEGIN
+- L1803 [conditional_branch] IF NewItemLedgEntry.Quantity > 0 THEN
+
+### Codeunit 22 / InitItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- L1843 [conditional_branch] IF ItemJnlLineOrigin."Applies-to Entry" <> 0 THEN BEGIN
+- L1845 [conditional_branch] IF ("Lot No." <> '') AND ("Lot No." = Rec_ILE."Lot No.") THEN
+- L1853 [conditional_branch] IF ("Entry Type" = "Entry Type"::Transfer) AND ("New Location Code" <> '') THEN BEGIN
+- L1854 [conditional_branch] IF NewLocation.Code <> "New Location Code" THEN
+- L1864 [conditional_branch] IF ItemLedgEntry.Description = Item.Description THEN
+- L1893 [conditional_branch] IF "Posted Transfer Receipt No." <> '' THEN BEGIN
+- L1906 [state_transition] ItemLedgEntry.Quantity := -Quantity;
+- L1908 [conditional_branch] END ELSE BEGIN
+- L1909 [state_transition] ItemLedgEntry.Quantity := Quantity;
+- L1912 [conditional_branch] IF (ItemLedgEntry.Quantity < 0) AND ("Entry Type" <> "Entry Type"::Transfer) THEN
+
+### Codeunit 22 / InsertItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- L1920 [conditional_branch] IF ItemLedgEntry.Open THEN BEGIN
+- L1928 [validation] ERROR(Text018,"Serial No.","Lot No.","Item No.","Variant Code");
+- L1930 [conditional_branch] IF ItemTrackingCode."SN Specific Tracking" THEN BEGIN
+- L1931 [conditional_branch] IF ItemLedgEntry.Quantity > 0 THEN
+- L1932 [conditional_branch] IF "Entry Type" = "Entry Type"::Transfer THEN BEGIN
+- L1933 [conditional_branch] IF ItemTrackingMgt.FindInInventory("Item No.","Variant Code","New Serial No.") THEN
+- L1934 [validation] ERROR(Text014,"New Serial No.");
+- L1935 [conditional_branch] END ELSE BEGIN
+- L1936 [conditional_branch] IF ItemTrackingMgt.FindInInventory("Item No.","Variant Code","Serial No.") THEN
+- L1937 [validation] ERROR(Text014,"Serial No.");
+- L1940 [conditional_branch] IF NOT (ItemLedgEntry.Quantity IN [-1,0,1]) THEN
+- L1941 [validation] ERROR(Text033);
+- L1944 [conditional_branch] IF ("Document Type" <> "Document Type"::"Purchase Return Shipment") AND ("Job No." = '') THEN BEGIN
+- L1948 [validation] ERROR(Text012,ItemLedgEntry."Item No.");
+- L1952 [conditional_branch] IF TransferItem THEN BEGIN
+- L1956 [conditional_branch] END ELSE BEGIN
+- L1972 [conditional_branch] IF "Entry Type" = "Entry Type"::Consumption THEN
+- L1975 [conditional_branch] IF "Job No." <> '' THEN BEGIN
+
+### Codeunit 22 / InsertItemReg
+Source: codeunit/Codeunit22.txt
+- L1991 [conditional_branch] IF ItemReg."No." = 0 THEN BEGIN
+- L1993 [conditional_branch] IF ItemReg.FINDLAST THEN
+- L1995 [conditional_branch] ELSE
+- L2011 [conditional_branch] END ELSE BEGIN
+- L2016 [conditional_branch] IF ItemLedgEntryNo > ItemReg."To Entry No." THEN
+- L2023 [conditional_branch] IF PhysInvtEntryNo > ItemReg."To Phys. Inventory Entry No." THEN
+- L2030 [conditional_branch, ledger_reference] IF ValueEntryNo > ItemReg."To Value Entry No." THEN
+- L2036 [conditional_branch] IF CapLedgEntryNo > ItemReg."To Capacity Entry No." THEN
+
+### Codeunit 22 / InsertPhysInventoryEntry
+Source: codeunit/Codeunit22.txt
+- L2049 [conditional_branch] IF PhysInvtEntryNo = 0 THEN BEGIN
+- L2051 [conditional_branch] IF PhysInvtLedgEntry.FINDLAST THEN
+- L2079 [conditional_branch] IF PhysInvtLedgEntry.Description = Item.Description THEN
+- L2084 [state_transition] PhysInvtLedgEntry.Quantity := Quantity;
+
+### Codeunit 22 / PostInventoryToGL
+Source: codeunit/Codeunit22.txt
+- L2104 [conditional_branch] IF CalledFromAdjustment AND NOT PostToGL THEN
+- L2107 [conditional_branch] IF InvtPost.BufferInvtPosting(ValueEntry) THEN
+- L2110 [conditional_branch] IF "Expected Cost" THEN BEGIN
+- L2113 [conditional_branch] IF InvtPost.BufferInvtPosting(ValueEntry) THEN
+
+### Codeunit 22 / InsertApplEntry
+Source: codeunit/Codeunit22.txt
+- L2134 [conditional_branch] IF Item.Type = Item.Type::Service THEN
+- L2137 [conditional_branch] IF ItemApplnEntryNo = 0 THEN BEGIN
+- L2140 [conditional_branch] IF ItemApplnEntry.FINDLAST THEN BEGIN
+- L2145 [conditional_branch] IF ItemApplHistoryEntry.FINDLAST THEN
+- L2146 [conditional_branch] IF ItemApplHistoryEntry."Entry No." > ItemApplnEntryNo THEN
+- L2149 [conditional_branch] ELSE
+- L2153 [conditional_branch] IF Quantity < 0 THEN BEGIN
+- L2156 [ledger_reference] OldItemApplnEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);
+- L2158 [conditional_branch] IF OldItemApplnEntry.FINDFIRST THEN BEGIN
+- L2160 [state_transition] ItemApplnEntry.Quantity := ItemApplnEntry.Quantity + Quantity;
+- L2168 [conditional_branch] IF NOT ItemApplnEntryExists THEN BEGIN
+- L2176 [state_transition] ItemApplnEntry.Quantity := Quantity;
+- L2180 [conditional_branch] IF AverageTransfer THEN BEGIN
+- L2181 [conditional_branch] IF (Quantity > 0) OR (ItemJnlLine."Document Type" = ItemJnlLine."Document Type"::"Transfer Receipt") THEN
+- L2183 [conditional_branch] END ELSE
+- L2184 [conditional_branch] CASE TRUE OF
+- L2194 [conditional_branch] ELSE
+
+### Codeunit 22 / UpdateItemApplnEntry
+Source: codeunit/Codeunit22.txt
+- L2212 [ledger_reference] SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);
+- L2214 [conditional_branch] IF NOT ISEMPTY THEN
+- L2215 [record_update] MODIFYALL("Output Completely Invd. Date",PostingDate);
+
+### Codeunit 22 / GetOutputComplInvcdDate
+Source: codeunit/Codeunit22.txt
+- L2224 [conditional_branch] IF Quantity > 0 THEN
+- L2226 [conditional_branch] IF OutbndItemLedgEntry.GET("Outbound Item Entry No.") THEN
+- L2227 [conditional_branch] IF OutbndItemLedgEntry."Completely Invoiced" THEN
+
+### Codeunit 22 / InitValueEntry
+Source: codeunit/Codeunit22.txt
+- L2243 [conditional_branch, ledger_reference] IF "Value Entry Type" = "Value Entry Type"::Variance THEN
+- L2254 [conditional_branch] IF "Partial Revaluation" THEN
+- L2270 [conditional_branch] IF ValueEntry.Inventoriable AND ("Item Charge No." = '') THEN
+- L2274 [conditional_branch] CASE TRUE OF
+- L2280 [conditional_branch] IF "Posting Date" < DirCostValueEntry."Valuation Date" THEN
+- L2282 [conditional_branch] ELSE
+- L2286 [conditional_branch] ELSE
+- L2290 [conditional_branch] IF Description = Item.Description THEN
+- L2292 [conditional_branch] ELSE
+- L2297 [conditional_branch, ledger_reference] IF ("Value Entry Type" = "Value Entry Type"::"Direct Cost") AND ("Item Charge No." = '') THEN
+- L2299 [conditional_branch] ELSE
+- L2316 [conditional_branch] IF "Job No." <> '' THEN BEGIN
+- L2320 [conditional_branch] IF "Invoiced Quantity" <> 0 THEN BEGIN
+- L2330 [conditional_branch] END ELSE BEGIN
+- L2336 [conditional_branch] IF ValueEntry."Expected Cost" OR ("Invoice No." = '') THEN
+- L2338 [conditional_branch] ELSE BEGIN
+- L2349 [conditional_branch] IF Adjustment THEN BEGIN
+- L2355 [conditional_branch, ledger_reference] IF "Value Entry Type" <> "Value Entry Type"::Rounding THEN BEGIN
+- L2361 [conditional_branch] END ELSE BEGIN
+- L2363 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN
+- L2372 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Standard THEN
+- L2385 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN
+- L2389 [conditional_branch] END ELSE
+- L2390 [conditional_branch] IF NOT Adjustment THEN
+- L2392 [conditional_branch] ELSE BEGIN
+- L2403 [conditional_branch] END ELSE BEGIN
+- L2408 [conditional_branch] IF (ValueEntry."Entry Type" <> ValueEntry."Entry Type"::Revaluation) AND NOT Adjustment THEN
+- L2419 [conditional_branch, ledger_reference] IF ValueEntry."Item Ledger Entry Type" = ValueEntry."Item Ledger Entry Type"::Transfer THEN
+- L2421 [conditional_branch] ELSE
+- L2424 [conditional_branch, ledger_reference] IF "Value Entry Type" <> "Value Entry Type"::Rounding THEN BEGIN
+- L2429 [conditional_branch] IF NOT Adjustment THEN
+- L2442 [conditional_branch] CASE TRUE OF
+- L2457 [conditional_branch, ledger_reference] IF NOT Adjustment AND ("Value Entry Type" = "Value Entry Type"::"Direct Cost") THEN
+- L2458 [conditional_branch] CASE "Entry Type" OF
+- L2469 [conditional_branch] IF NOT Adjustment THEN
+- L2470 [conditional_branch] CASE "Entry Type" OF
+- L2480 [conditional_branch] IF "Entry Type" = "Entry Type"::Sale THEN BEGIN
+- L2482 [conditional_branch] IF Item.Type = Item.Type::Service THEN BEGIN
+- L2485 [conditional_branch] END ELSE BEGIN
+- L2489 [conditional_branch] END ELSE BEGIN
+- L2490 [conditional_branch] IF "Entry Type" = "Entry Type"::Purchase THEN
+
+### Codeunit 22 / CalcOutboundCostAmt
+Source: codeunit/Codeunit22.txt
+- L2503 [conditional_branch] IF ItemJnlLine."Item Charge No." <> '' THEN BEGIN
+- L2505 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN
+- L2507 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 22 / InsertValueEntry
+Source: codeunit/Codeunit22.txt
+- L2521 [conditional_branch] IF TransferItem THEN BEGIN
+- L2525 [conditional_branch] END ELSE BEGIN
+- L2533 [conditional_branch] END ELSE BEGIN
+- L2541 [conditional_branch] IF ValueEntry."Entry Type" = ValueEntry."Entry Type"::Rounding THEN BEGIN
+- L2549 [conditional_branch] END ELSE BEGIN
+- L2550 [conditional_branch, ledger_reference] IF IsFirstValueEntry(ValueEntry."Item Ledger Entry No.") THEN
+- L2552 [conditional_branch] ELSE
+- L2554 [conditional_branch] IF ValueEntry."Cost per Unit" = 0 THEN BEGIN
+- L2559 [conditional_branch] END ELSE BEGIN
+- L2564 [conditional_branch] IF "Source Currency Code" = GLSetup."Additional Reporting Currency" THEN
+- L2565 [conditional_branch] IF ValueEntry."Expected Cost" THEN
+- L2568 [conditional_branch] ELSE
+- L2569 [conditional_branch] IF ValueEntry."Entry Type" = ValueEntry."Entry Type"::Revaluation THEN
+- L2573 [conditional_branch] ELSE
+- L2577 [conditional_branch] IF UpdateItemLedgEntry(ValueEntry,ItemLedgEntry) THEN
+- L2586 [conditional_branch] IF ValueEntry."Invoiced Quantity" = 0 THEN BEGIN
+- L2587 [conditional_branch] IF InvdValueEntry.GET(ValueEntry."Applies-to Entry") THEN
+- L2589 [conditional_branch] ELSE
+- L2591 [conditional_branch] END ELSE
+- L2605 [conditional_branch] IF ValueEntry.Inventoriable THEN
+- L2616 [conditional_branch] IF Item."Item Tracking Code" <> '' THEN BEGIN
+
+### Codeunit 22 / InsertOHValueEntry
+Source: codeunit/Codeunit22.txt
+- L2626 [conditional_branch] IF Item."Inventory Value Zero" THEN
+- L2649 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN
+
+### Codeunit 22 / InsertVarValueEntry
+Source: codeunit/Codeunit22.txt
+- L2658 [conditional_branch] IF (NOT ValueEntry.Inventoriable) OR Item."Inventory Value Zero" THEN
+- L2660 [conditional_branch] IF (VarianceAmount = 0) AND (VarianceAmountACY = 0) THEN
+- L2682 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN
+- L2687 [conditional_branch] ELSE
+
+### Codeunit 22 / UpdateItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- L2708 [conditional_branch] IF ValueEntry.Inventoriable AND (NOT ItemJnlLine.Adjustment OR ("Entry Type" = "Entry Type"::"Assembly Output")) THEN
+- L2722 [conditional_branch] IF ValueEntry."Invoiced Quantity" <> 0 THEN BEGIN
+- L2724 [conditional_branch] IF ABS("Invoiced Quantity") > ABS(Quantity) THEN
+- L2725 [validation] ERROR(Text030,"Entry No.");
+- L2738 [conditional_branch] IF "Last Invoice Date" < ValueEntry."Posting Date" THEN BEGIN
+- L2743 [conditional_branch] IF ItemJnlLine."Applies-from Entry" <> 0 THEN
+- L2747 [conditional_branch] IF (ValueEntry."Source Code" = SourceCodeSetup."Adjust Cost") AND NOT "Applied Entry to Adjust" THEN
+
+### Codeunit 22 / UpdateOutboundItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- L2781 [conditional_branch] IF Quantity > 0 THEN
+- L2783 [conditional_branch] IF GlobalItemLedgEntry.Quantity < 0 THEN
+- L2787 [conditional_branch] IF "Shipped Qty. Not Returned" > 0 THEN
+
+### Codeunit 22 / InitTransValueEntry
+Source: codeunit/Codeunit22.txt
+- L2806 [conditional_branch] IF AverageTransfer THEN BEGIN
+- L2815 [conditional_branch] END ELSE BEGIN
+- L2825 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN
+
+### Codeunit 22 / ValuateAppliedAvgEntry
+Source: codeunit/Codeunit22.txt
+- L2847 [conditional_branch] IF (ItemJnlLine.Quantity = 0) AND (ItemJnlLine."Invoiced Quantity" <> 0) THEN BEGIN
+- L2850 [conditional_branch] END ELSE
+- L2853 [conditional_branch] IF Item."Inventory Value Zero" THEN BEGIN
+- L2856 [conditional_branch] END ELSE BEGIN
+- L2857 [conditional_branch, ledger_reference] IF "Item Ledger Entry Type" = "Item Ledger Entry Type"::Transfer THEN BEGIN
+- L2858 [conditional_branch] IF SKUExists AND (InvtSetup."Average Cost Calc. Type" <> InvtSetup."Average Cost Calc. Type"::Item) THEN
+- L2860 [conditional_branch] ELSE
+- L2862 [conditional_branch] END ELSE
+- L2865 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN
+- L2870 [conditional_branch] ELSE
+- L2880 [conditional_branch] IF "Expected Cost" THEN BEGIN
+- L2883 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 22 / CalcAdjustedCost
+Source: codeunit/Codeunit22.txt
+- L2900 [ledger_reference] SETRANGE("Item Ledger Entry No.",PosItemLedgEntry."Entry No.");
+- L2903 [conditional_branch] IF "Partial Revaluation" THEN BEGIN
+- L2908 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 22 / GetMaxValuationDate
+Source: codeunit/Codeunit22.txt
+- L2926 [ledger_reference] ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgerEntry."Entry No.");
+- L2928 [conditional_branch] IF NOT ValueEntry.FINDLAST THEN BEGIN
+
+### Codeunit 22 / GetValuationDate
+Source: codeunit/Codeunit22.txt
+- L2941 [ledger_reference] OldValueEntry.SETRANGE("Item Ledger Entry No.","Entry No.");
+- L2943 [conditional_branch] IF NOT OldValueEntry.FINDLAST THEN BEGIN
+- L2947 [conditional_branch] IF Positive THEN BEGIN
+- L2956 [conditional_branch] END ELSE BEGIN
+- L2963 [conditional_branch] END ELSE
+- L2964 [conditional_branch] IF OldValueEntry."Valuation Date" < ValueEntry."Valuation Date" THEN BEGIN
+- L2966 [record_update] OldValueEntry.MODIFYALL("Valuation Date",ValueEntry."Valuation Date");
+
+### Codeunit 22 / UpdateLinkedValuationDate
+Source: codeunit/Codeunit22.txt
+- L2977 [conditional_branch] IF FromInbound THEN BEGIN
+- L2981 [conditional_branch] END ELSE BEGIN
+- L2985 [ledger_reference] SETFILTER("Item Ledger Entry No.",'<>%1',FromItemledgEntryNo);
+- L2986 [conditional_branch] IF FINDSET THEN
+- L2988 [conditional_branch] IF FromInbound OR ("Inbound Item Entry No." <> 0) THEN BEGIN
+- L2990 [conditional_branch] IF DirCostValueEntry."Valuation Date" < FromValuationDate THEN BEGIN
+
+### Codeunit 22 / UpdateLinkedValuationUnapply
+Source: codeunit/Codeunit22.txt
+- L3005 [conditional_branch] IF FromInbound THEN BEGIN
+- L3009 [conditional_branch] END ELSE BEGIN
+- L3013 [ledger_reference] SETFILTER("Item Ledger Entry No.",'<>%1',FromItemLedgEntryNo);
+- L3014 [conditional_branch] IF FIND('-') THEN
+- L3016 [conditional_branch] IF FromInbound OR ("Inbound Item Entry No." <> 0) THEN BEGIN
+- L3018 [conditional_branch] IF DirCostValueEntry."Valuation Date" < FromValuationDate THEN BEGIN
+- L3022 [conditional_branch] ELSE BEGIN
+- L3025 [conditional_branch] IF FromValuationDate < DirCostValueEntry."Valuation Date" THEN BEGIN
+
+### Codeunit 22 / UpdateValuationDate
+Source: codeunit/Codeunit22.txt
+- L3040 [ledger_reference] ToValueEntry2.SETRANGE("Item Ledger Entry No.",FromItemLedgEntryNo);
+- L3042 [conditional_branch] IF FromInbound THEN BEGIN
+- L3043 [conditional_branch] IF ToValueEntry2."Valuation Date" < FromValuationDate THEN
+- L3044 [record_update] ToValueEntry2.MODIFYALL("Valuation Date",FromValuationDate);
+- L3045 [conditional_branch] END ELSE
+- L3047 [conditional_branch] IF ToValueEntry2."Entry Type" = ToValueEntry2."Entry Type"::Revaluation THEN BEGIN
+- L3048 [conditional_branch] IF ToValueEntry2."Valuation Date" < FromValuationDate THEN BEGIN
+- L3052 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 22 / CreateItemJNLLinefromEntry
+Source: codeunit/Codeunit22.txt
+- L3064 [state_transition] Quantity := Signed(NewQuantity);
+
+### Codeunit 22 / GetAppliedFromValues
+Source: codeunit/Codeunit22.txt
+- L3077 [ledger_reference] SETRANGE("Item Ledger Entry No.",ItemJnlLine."Applies-from Entry");
+- L3079 [conditional_branch] IF NOT FINDLAST THEN BEGIN
+- L3084 [conditional_branch] IF "Valuation Date" > ValueEntry."Posting Date" THEN
+- L3086 [conditional_branch] ELSE
+
+### Codeunit 22 / RetrieveCostPerUnit
+Source: codeunit/Codeunit22.txt
+- L3117 [conditional_branch] IF SKUExists THEN
+
+### Codeunit 22 / RetrieveCostPerUnitACY
+Source: codeunit/Codeunit22.txt
+- L3136 [conditional_branch, ledger_reference] IF ("Value Entry Type" = "Value Entry Type"::Revaluation) AND ItemLedgerEntry.GET("Applies-to Entry") THEN
+- L3138 [conditional_branch] ELSE
+
+### Codeunit 22 / CalcCostPerUnit
+Source: codeunit/Codeunit22.txt
+- L3154 [conditional_branch] IF IsACY THEN
+- L3156 [conditional_branch] ELSE
+- L3159 [conditional_branch] IF Quantity <> 0 THEN
+
+### Codeunit 22 / CalcPosShares
+Source: codeunit/Codeunit22.txt
+- L3169 [conditional_branch] IF Expected THEN BEGIN
+- L3175 [conditional_branch] END ELSE BEGIN
+- L3182 [conditional_branch] IF CalcPurchVar THEN
+- L3184 [conditional_branch] ELSE BEGIN
+- L3190 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN
+
+### Codeunit 22 / CalcPurchCorrShares
+Source: codeunit/Codeunit22.txt
+- L3215 [ledger_reference] OldValueEntry.SETRANGE("Item Ledger Entry No.","Applies-to Entry");
+- L3217 [conditional_branch] IF OldValueEntry.FINDSET THEN
+- L3219 [conditional_branch] IF NOT OldValueEntry."Partial Revaluation" THEN BEGIN
+- L3224 [conditional_branch] IF (CostAmt <> 0) OR (CostAmtACY <> 0) THEN BEGIN
+- L3232 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Standard THEN BEGIN
+- L3235 [conditional_branch] END ELSE BEGIN
+- L3239 [conditional_branch] END ELSE
+- L3240 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Standard THEN BEGIN
+
+### Codeunit 22 / GetLastDirectCostValEntry
+Source: codeunit/Codeunit22.txt
+- L3251 [conditional_branch, ledger_reference] IF ItemLedgEntryNo = DirCostValueEntry."Item Ledger Entry No." THEN
+- L3255 [ledger_reference] DirCostValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);
+- L3260 [conditional_branch] IF NOT Found THEN
+
+### Codeunit 22 / IsFirstValueEntry
+Source: codeunit/Codeunit22.txt
+- L3269 [ledger_reference] ValueEntry.SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);
+
+### Codeunit 22 / CalcExpectedCost
+Source: codeunit/Codeunit22.txt
+- L3284 [ledger_reference] SETRANGE("Item Ledger Entry No.",ItemLedgEntryNo);
+- L3286 [conditional_branch] IF FINDSET AND "Expected Cost" THEN
+- L3287 [conditional_branch] IF CalcReminder THEN BEGIN
+- L3293 [conditional_branch] IF NOT CalledFromAdjustment THEN BEGIN
+- L3297 [conditional_branch] END ELSE
+- L3303 [conditional_branch] IF NOT CalledFromAdjustment THEN BEGIN
+- L3307 [conditional_branch] END ELSE BEGIN
+- L3309 [conditional_branch] IF "Expected Cost" AND NOT Adjustment THEN BEGIN
+- L3312 [conditional_branch] IF NOT CalledFromAdjustment THEN BEGIN
+- L3322 [conditional_branch] IF NOT CalledFromAdjustment THEN BEGIN
+
+### Codeunit 22 / AutoTrack
+Source: codeunit/Codeunit22.txt
+- L3348 [conditional_branch] IF Item."Order Tracking Policy" = Item."Order Tracking Policy"::None THEN BEGIN
+
+### Codeunit 22 / SetupSplitJnlLine
+Source: codeunit/Codeunit22.txt
+- L3391 [conditional_branch] IF Item.GET(ItemJnlLine2."Item No.") THEN BEGIN
+- L3392 [conditional_branch] IF NOT CalledFromAdjustment THEN
+- L3393 [validation] Item.TESTFIELD(Blocked,FALSE);
+- L3394 [conditional_branch] END ELSE
+- L3404 [conditional_branch] IF Item."Costing Method" = Item."Costing Method"::Specific THEN BEGIN
+- L3405 [validation] Item.TESTFIELD("Item Tracking Code");
+- L3406 [validation] ItemTrackingCode.TESTFIELD("SN Specific Tracking",TRUE);
+- L3415 [conditional_branch] ELSE
+- L3422 [conditional_branch] IF DisableItemTracking THEN BEGIN
+- L3423 [conditional_branch] IF NOT TempTrackingSpecification.ISEMPTY THEN
+- L3424 [validation] ERROR(Text021,ItemJnlLine2.FIELDCAPTION("Operation No."),ItemJnlLine2."Operation No.");
+- L3425 [conditional_branch] END ELSE BEGIN
+- L3426 [conditional_branch] IF TempTrackingSpecification.ISEMPTY THEN
+- L3427 [validation] ERROR(Text100);
+- L3428 [validation] ItemJnlLine2.TESTFIELD("Serial No.",'');
+- L3429 [validation] ItemJnlLine2.TESTFIELD("Lot No.",'');
+- L3430 [validation] ItemJnlLine2.TESTFIELD("New Serial No.",'');
+- L3431 [validation] ItemJnlLine2.TESTFIELD("New Lot No.",'');
+- L3433 [conditional_branch] IF FORMAT(ItemTrackingCode."Warranty Date Formula") <> '' THEN
+- L3435 [conditional_branch] IF FORMAT(Item."Expiration Calculation") <> '' THEN
+- L3438 [conditional_branch] IF SignFactor * ItemJnlLine2.Quantity < 0 THEN // Demand
+- L3439 [conditional_branch] IF ItemTrackingCode."SN Specific Tracking" OR ItemTrackingCode."Lot Specific Tracking" THEN
+- L3447 [conditional_branch] IF Invoice THEN
+- L3458 [conditional_branch] IF ItemTrackingCode."Man. Warranty Date Entry Reqd." THEN
+- L3459 [validation] TempTrackingSpecification.TESTFIELD("Warranty Date");
+- L3464 [conditional_branch] IF TempTrackingSpecification."Warranty Date" = 0D THEN
+- L3473 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 22 / SplitJnlLine
+Source: codeunit/Codeunit22.txt
+- L3497 [conditional_branch] ELSE
+- L3502 [conditional_branch] IF TempTrackingSpecification.FINDFIRST THEN BEGIN
+- L3505 [validation] ItemJnlLine2.TESTFIELD("Serial No.",TempTrackingSpecification."Serial No.");
+- L3506 [validation] ItemJnlLine2.TESTFIELD("Lot No.",TempTrackingSpecification."Lot No.");
+- L3519 [conditional_branch] IF PostItemJnlLine THEN
+- L3522 [conditional_branch] END ELSE
+- L3523 [conditional_branch] IF (ItemJnlLine2."Item Charge No." = '') AND (ItemJnlLine2."Job No." = '') THEN
+- L3524 [conditional_branch] IF NOT ItemJnlLine2.Correction THEN // Undo quantity posting.
+- L3525 [validation] ERROR(Text011);
+- L3528 [conditional_branch] IF TempSplitItemJnlLine.FINDFIRST THEN BEGIN
+- L3535 [conditional_branch] IF ItemJnlLine."Phys. Inventory" THEN
+
+### Codeunit 22 / CollectTrackingSpecification
+Source: codeunit/Codeunit22.txt
+- L3546 [conditional_branch] IF TempTrackingSpecification.FINDSET THEN
+- L3551 [conditional_branch] ELSE
+
+### Codeunit 22 / CollectValueEntryRelation
+Source: codeunit/Codeunit22.txt
+- L3564 [conditional_branch] IF TempValueEntryRelation.FINDSET THEN
+- L3570 [conditional_branch] ELSE
+
+### Codeunit 22 / CollectItemEntryRelation
+Source: codeunit/Codeunit22.txt
+- L3583 [conditional_branch] IF TempItemEntryRelation.FINDSET THEN
+- L3588 [conditional_branch] ELSE
+
+### Codeunit 22 / CheckExpirationDate
+Source: codeunit/Codeunit22.txt
+- L3612 [conditional_branch] IF NOT (EntriesExist OR ExpirationDateChecked) THEN BEGIN
+- L3616 [conditional_branch] IF ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer THEN
+- L3617 [conditional_branch] IF TempTrackingSpecification."Expiration Date" = 0D THEN
+- L3621 [conditional_branch] IF SignFactor * ItemJnlLine2.Quantity > 0 THEN BEGIN        // Only expiration dates on supply.
+- L3622 [conditional_branch] IF NOT (ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer) THEN
+- L3623 [conditional_branch] IF ItemTrackingCode."Man. Expir. Date Entry Reqd." THEN
+- L3624 [conditional_branch] IF NOT TempTrackingSpecification.Correction THEN
+- L3625 [validation] TempTrackingSpecification.TESTFIELD("Expiration Date");
+- L3627 [conditional_branch] IF CalcExpirationDate <> 0D THEN
+- L3628 [conditional_branch] IF ExistingExpirationDate <> 0D THEN
+- L3631 [conditional_branch] IF ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer THEN
+- L3632 [conditional_branch] IF TempTrackingSpecification."New Expiration Date" = 0D THEN
+- L3635 [conditional_branch] IF TempTrackingSpecification."Expiration Date" = 0D THEN
+- L3638 [conditional_branch] IF EntriesExist THEN
+- L3639 [validation] TempTrackingSpecification.TESTFIELD("Expiration Date",ExistingExpirationDate);
+- L3640 [conditional_branch] END ELSE BEGIN  // Demand
+- L3641 [conditional_branch] IF ItemJnlLine2."Entry Type" = ItemJnlLine2."Entry Type"::Transfer THEN BEGIN
+- L3653 [conditional_branch] IF TempTrackingSpecification."New Expiration Date" = 0D THEN
+- L3660 [conditional_branch] IF TempTrackingSpecification."New Serial No." <> '' THEN
+- L3662 [conditional_branch] ELSE
+- L3667 [validation] TempTrackingSpecification.TESTFIELD("New Expiration Date",ExistingExpirationDate);
+- L3677 [conditional_branch] IF ItemTrackingCode."Man. Expir. Date Entry Reqd." THEN
+- L3678 [validation] TempTrackingSpecification.TESTFIELD("New Expiration Date");
+
+### Codeunit 22 / GetGLSetup
+Source: codeunit/Codeunit22.txt
+- L3683 [conditional_branch] IF NOT GLSetupRead THEN BEGIN
+- L3685 [conditional_branch] IF GLSetup."Additional Reporting Currency" <> '' THEN BEGIN
+- L3687 [validation] Currency.TESTFIELD("Unit-Amount Rounding Precision");
+- L3688 [validation] Currency.TESTFIELD("Amount Rounding Precision");
+
+### Codeunit 22 / GetMfgSetup
+Source: codeunit/Codeunit22.txt
+- L3696 [conditional_branch] IF NOT MfgSetupRead THEN
+
+### Codeunit 22 / GetInvtSetup
+Source: codeunit/Codeunit22.txt
+- L3703 [conditional_branch] IF NOT InvtSetupRead THEN BEGIN
+
+### Codeunit 22 / UndoQuantityPosting
+Source: codeunit/Codeunit22.txt
+- L3724 [conditional_branch] IF ItemJnlLine."Applies-to Entry" <> 0 THEN BEGIN
+- L3726 [conditional_branch] IF NOT OldItemLedgEntry.Positive THEN
+- L3728 [conditional_branch] END ELSE
+- L3731 [conditional_branch] IF Item.GET(OldItemLedgEntry."Item No.") THEN BEGIN
+- L3732 [validation] Item.TESTFIELD(Blocked,FALSE);
+- L3743 [ledger_reference] OldValueEntry.SETRANGE("Item Ledger Entry No.",OldItemLedgEntry."Entry No.");
+- L3747 [conditional_branch] IF OldValueEntry2.FINDSET THEN
+- L3749 [conditional_branch] IF OldValueEntry."Entry No." <> OldValueEntry2."Entry No." THEN BEGIN
+- L3755 [conditional_branch] IF OldItemLedgEntry."Invoiced Quantity" = 0 THEN BEGIN
+- L3765 [conditional_branch] END ELSE
+- L3773 [conditional_branch] IF GlobalItemLedgEntry.Quantity > 0 THEN
+- L3777 [conditional_branch] IF NOT ItemJnlLine.IsATOCorrection THEN BEGIN
+- L3785 [conditional_branch] IF NewItemLedgEntry.Positive THEN BEGIN
+
+### Codeunit 22 / InitCorrItemLedgEntry
+Source: codeunit/Codeunit22.txt
+- L3798 [conditional_branch] IF ItemLedgEntryNo = 0 THEN
+- L3805 [state_transition] NewItemLedgEntry.Quantity := -OldItemLedgEntry.Quantity;
+- L3807 [conditional_branch] IF NewItemLedgEntry.Quantity > 0 THEN
+- L3809 [conditional_branch] ELSE
+- L3818 [conditional_branch] IF OldItemLedgEntry.Positive THEN
+- L3820 [conditional_branch] ELSE
+- L3824 [conditional_branch] IF NewItemLedgEntry."Item Tracking" <> NewItemLedgEntry."Item Tracking"::None THEN
+
+### Codeunit 22 / InsertCorrValueEntry
+Source: codeunit/Codeunit22.txt
+- L3855 [conditional_branch] IF NOT NewValueEntry."Expected Cost" THEN BEGIN
+- L3858 [conditional_branch] IF QtyToShip = 0 THEN BEGIN
+- L3861 [conditional_branch] END ELSE BEGIN
+- L3867 [conditional_branch] END ELSE BEGIN
+- L3884 [conditional_branch] IF NewValueEntry.Inventoriable THEN
+
+### Codeunit 22 / UpdateOrigAppliedFromEntry
+Source: codeunit/Codeunit22.txt
+- L3904 [ledger_reference] ItemApplEntry.SETFILTER("Item Ledger Entry No.",'<>%1',OldItemLedgEntryNo);
+- L3905 [conditional_branch] IF ItemApplEntry.FINDSET THEN
+
+### Codeunit 22 / GetLocation
+Source: codeunit/Codeunit22.txt
+- L3918 [conditional_branch] IF LocationCode = '' THEN
+- L3920 [conditional_branch] ELSE
+- L3921 [conditional_branch] IF Location.Code <> LocationCode THEN
+
+### Codeunit 22 / CheckItemTracking
+Source: codeunit/Codeunit22.txt
+- L3927 [conditional_branch] IF SNRequired AND (ItemJnlLine."Serial No." = '') THEN
+- L3928 [validation] ERROR(SerialNoRequiredErr,ItemJnlLine."Item No.");
+- L3929 [conditional_branch] IF LotRequired AND (ItemJnlLine."Lot No." = '') THEN
+- L3930 [validation] ERROR(LotNoRequiredErr,ItemJnlLine."Item No.");
+- L3931 [conditional_branch] IF ItemJnlLine."Entry Type" = ItemJnlLine."Entry Type"::Transfer THEN BEGIN
+- L3932 [conditional_branch] IF SNRequired THEN
+- L3933 [validation] ItemJnlLine.TESTFIELD("New Serial No.");
+- L3934 [conditional_branch] IF LotRequired THEN
+- L3935 [validation] ItemJnlLine.TESTFIELD("New Lot No.");
+
+### Codeunit 22 / CheckItemTrackingInfo
+Source: codeunit/Codeunit22.txt
+- L3944 [conditional_branch] IF SNInfoRequired THEN BEGIN
+- L3947 [validation] SerialNoInfo.TESTFIELD(Blocked,FALSE);
+- L3948 [conditional_branch] IF TrackingSpecification."New Serial No." <> '' THEN BEGIN
+- L3951 [validation] SerialNoInfo.TESTFIELD(Blocked,FALSE);
+- L3953 [conditional_branch] END ELSE BEGIN
+- L3957 [validation] SerialNoInfo.TESTFIELD(Blocked,FALSE);
+- L3958 [conditional_branch] IF TrackingSpecification."New Serial No." <> '' THEN BEGIN
+- L3962 [validation] SerialNoInfo.TESTFIELD(Blocked,FALSE);
+- L3966 [conditional_branch] IF LotInfoRequired THEN BEGIN
+- L3969 [validation] LotNoInfo.TESTFIELD(Blocked,FALSE);
+- L3970 [conditional_branch] IF TrackingSpecification."New Lot No." <> '' THEN BEGIN
+- L3973 [validation] LotNoInfo.TESTFIELD(Blocked,FALSE);
+- L3975 [conditional_branch] END ELSE BEGIN
+- L3979 [validation] LotNoInfo.TESTFIELD(Blocked,FALSE);
+- L3980 [conditional_branch] IF TrackingSpecification."New Lot No." <> '' THEN BEGIN
+- L3984 [validation] LotNoInfo.TESTFIELD(Blocked,FALSE);
+
+### Codeunit 22 / InsertTempTrkgSpecification
+Source: codeunit/Codeunit22.txt
+- L3993 [conditional_branch] IF NOT TempTrackingSpecification.INSERT THEN BEGIN
+
+### Codeunit 22 / SetItemAdjmtProp
+Source: codeunit/Codeunit22.txt
+- L4058 [conditional_branch, ledger_reference] IF ItemLedgEntryType = ValueEntry."Item Ledger Entry Type"::" " THEN
+- L4060 [conditional_branch] IF Adjustment THEN
+- L4067 [conditional_branch] IF GET(ItemNo) AND ("Allow Online Adjustment" OR "Cost is Adjusted") AND (Type = Type::Inventory) THEN BEGIN
+- L4069 [conditional_branch] IF "Cost is Adjusted" THEN BEGIN
+- L4073 [conditional_branch] IF "Allow Online Adjustment" THEN BEGIN
+- L4074 [conditional_branch] IF "Costing Method" = "Costing Method"::Average THEN
+- L4076 [conditional_branch] ELSE
+- L4080 [conditional_branch] IF ModifyItem THEN
+
+### Codeunit 22 / SetOrderAdjmtProp
+Source: codeunit/Codeunit22.txt
+- L4104 [conditional_branch] IF GET(OrderType,OrderNo,OrderLineNo) THEN BEGIN
+- L4105 [conditional_branch] IF "Allow Online Adjustment" OR "Cost is Adjusted" THEN BEGIN
+- L4107 [conditional_branch] IF "Cost is Adjusted" THEN BEGIN
+- L4111 [conditional_branch] IF "Allow Online Adjustment" THEN BEGIN
+- L4115 [conditional_branch] IF ModifyOrderAdjmt THEN
+- L4118 [conditional_branch] END ELSE
+- L4119 [conditional_branch] CASE OrderType OF
+- L4128 [conditional_branch] IF OrderLineNo = 0 THEN BEGIN
+
+### Codeunit 22 / AllowAdjmtOnPosting
+Source: codeunit/Codeunit22.txt
+- L4142 [conditional_branch] CASE "Automatic Cost Adjustment" OF
+- L4155 [conditional_branch] ELSE
+
+### Codeunit 22 / InsertBalanceExpCostRevEntry
+Source: codeunit/Codeunit22.txt
+- L4167 [conditional_branch] IF GlobalItemLedgEntry.Quantity - (GlobalItemLedgEntry."Invoiced Quantity" - ValueEntry."Invoiced Quantity") = 0 THEN
+- L4171 [ledger_reference] SETRANGE("Item Ledger Entry No.",ValueEntry."Item Ledger Entry No.");
+- L4174 [conditional_branch] IF FINDSET THEN
+- L4177 [conditional_branch] IF (RevExpCostToBalance <> 0) OR (RevExpCostToBalanceACY <> 0) THEN BEGIN
+
+### Codeunit 22 / CalcRevExpCostToBalance
+Source: codeunit/Codeunit22.txt
+- L4227 [ledger_reference] SETRANGE("Item Ledger Entry No.",ValueEntry."Item Ledger Entry No.");
+- L4228 [conditional_branch] IF GlobalItemLedgEntry.Quantity <> GlobalItemLedgEntry."Invoiced Quantity" THEN BEGIN
+- L4232 [conditional_branch] IF FINDSET THEN
+- L4239 [conditional_branch] END ELSE BEGIN
+- L4242 [conditional_branch] IF FINDSET THEN
+
+### Codeunit 22 / InsertPostValueEntryToGL
+Source: codeunit/Codeunit22.txt
+- L4261 [conditional_branch] IF IsPostToGL(ValueEntry) THEN BEGIN
+
+### Codeunit 22 / MoveApplication
+Source: codeunit/Codeunit22.txt
+- L4287 [validation] OldItemLedgEntry.TESTFIELD(Positive,TRUE);
+- L4298 [conditional_branch] IF Application.FINDSET THEN BEGIN
+- L4300 [conditional_branch] IF NOT Application.Fixed THEN BEGIN
+- L4307 [conditional_branch] END ELSE
+- L4310 [conditional_branch] END ELSE
+- L4312 [conditional_branch] IF NOT Enough AND FixedApplication THEN
+- L4313 [validation] ERROR(Text027);
+
+### Codeunit 22 / CheckApplFromInProduction
+Source: codeunit/Codeunit22.txt
+- L4332 [conditional_branch] IF AppliesFRomEntryNo = 0 THEN
+- L4336 [conditional_branch] IF ("Order Type" = "Order Type"::Production) AND ("Order No." <> '') THEN BEGIN
+- L4338 [conditional_branch] IF NOT AllowProdApplication(OldItemLedgerEntry,GlobalItemLedgEntry) THEN
+- L4339 [validation] ERROR(
+- L4346 [conditional_branch] IF ItemApplnEntry.CheckIsCyclicalLoop(GlobalItemLedgerEntry,OldItemLedgerEntry) THEN
+- L4347 [validation] ERROR(
+
+### Codeunit 22 / RedoApplications
+Source: codeunit/Codeunit22.txt
+- L4364 [conditional_branch] IF TouchedItemLedgerEntries.FIND('-') THEN BEGIN
+- L4374 [conditional_branch] IF TouchedItemLedgEntry."Remaining Quantity" <> 0 THEN BEGIN
+- L4379 [conditional_branch] IF AnyTouchedEntries THEN
+
+### Codeunit 22 / UpdateValuedByAverageCost
+Source: codeunit/Codeunit22.txt
+- L4390 [conditional_branch] IF CostItemLedgEntryNo = 0 THEN
+- L4394 [ledger_reference] ValueEntry.SETRANGE("Item Ledger Entry No.",CostItemLedgEntryNo);
+- L4396 [record_update] ValueEntry.MODIFYALL("Valued By Average Cost",ValuedByAverage);
+
+### Codeunit 22 / CostAdjust
+Source: codeunit/Codeunit22.txt
+- L4411 [conditional_branch] IF Opendate <> 0D THEN
+
+### Codeunit 22 / TouchEntry
+Source: codeunit/Codeunit22.txt
+- L4424 [conditional_branch] IF NOT TouchedItemLedgerEntries.INSERT THEN ;
+
+### Codeunit 22 / TouchItemEntryCost
+Source: codeunit/Codeunit22.txt
+- L4438 [conditional_branch] IF NOT IsAdjustment THEN BEGIN
+
+### Codeunit 22 / GetMaxAppliedValuationdate
+Source: codeunit/Codeunit22.txt
+- L4460 [conditional_branch] IF FromInbound THEN BEGIN
+- L4465 [conditional_branch] END ELSE BEGIN
+- L4470 [conditional_branch] IF FINDSET THEN BEGIN
+- L4473 [conditional_branch] IF FromInbound THEN
+- L4475 [conditional_branch] ELSE
+
+### Codeunit 22 / Max
+Source: codeunit/Codeunit22.txt
+- L4487 [conditional_branch] IF Date1 > Date2 THEN
+
+### Codeunit 22 / SetValuationDateAllValueEntrie
+Source: codeunit/Codeunit22.txt
+- L4499 [ledger_reference] SETRANGE("Item Ledger Entry No.",ItemLedgerEntryNo);
+- L4500 [conditional_branch] IF FINDSET THEN
+
+### Codeunit 22 / InsertCountryCode
+Source: codeunit/Codeunit22.txt
+- L4525 [conditional_branch] IF ItemLedgEntry."Location Code" = '' THEN
+- L4527 [conditional_branch] IF NewItemLedgEntry."Location Code" = '' THEN BEGIN
+- L4530 [conditional_branch] END ELSE BEGIN
+- L4532 [conditional_branch] IF NOT Location."Use As In-Transit" THEN BEGIN
+- L4534 [conditional_branch] IF NOT Location."Use As In-Transit" THEN
+
+### Codeunit 22 / ReservationPreventsApplication
+Source: codeunit/Codeunit22.txt
+- L4548 [conditional_branch] IF ReservationEntries.FINDFIRST THEN;
+- L4549 [validation] ERROR(
+
+### Codeunit 22 / CheckItemTrackingOfComp
+Source: codeunit/Codeunit22.txt
+- L4560 [conditional_branch] IF SNRequired THEN
+- L4561 [validation] ItemJnlLine.TESTFIELD("Serial No.",TempHandlingSpecification."Serial No.");
+- L4562 [conditional_branch] IF LotRequired THEN
+- L4563 [validation] ItemJnlLine.TESTFIELD("Lot No.",TempHandlingSpecification."Lot No.");
+
+### Codeunit 22 / MaxConsumptionValuationDate
+Source: codeunit/Codeunit22.txt
+- L4575 [ledger_reference] SETRANGE("Item Ledger Entry Type","Item Ledger Entry Type"::Consumption);
+- L4577 [conditional_branch] IF FINDSET THEN
+
+### Codeunit 22 / CorrectOutputValuationDate
+Source: codeunit/Codeunit22.txt
+- L4595 [conditional_branch] IF NOT (ItemLedgerEntry."Entry Type" IN [ItemLedgerEntry."Entry Type"::Consumption,ItemLedgerEntry."Entry Type"::Output]) THEN
+- L4598 [conditional_branch] IF ProductionOrder.GET(ProductionOrder.Status::Released,ItemLedgerEntry."Order No.") THEN
+- L4601 [conditional_branch] IF NOT ItemUsedInConsumptionAndOutput(ItemLedgerEntry."Order No.",ItemLedgerEntry."Item No.") THEN
+- L4609 [ledger_reference] ValueEntry.SETRANGE("Item Ledger Entry Type",ValueEntry."Item Ledger Entry Type"::Output);
+- L4610 [conditional_branch] IF ValueEntry.FINDSET THEN
+
+### Codeunit 22 / UpdateOutputEntryAndChain
+Source: codeunit/Codeunit22.txt
+- L4625 [conditional_branch] IF TempValueEntry.FIND('-') THEN
+- L4628 [conditional_branch] IF ValueEntry."Valuation Date" < ValuationDate THEN BEGIN
+- L4629 [conditional_branch, ledger_reference] IF ItemLedgerEntryNo <> TempValueEntry."Item Ledger Entry No." THEN BEGIN
+- L4636 [conditional_branch] IF ValueEntry."Entry No." = DirCostValueEntry."Entry No." THEN
+
+### Codeunit 22 / GetSourceNo
+Source: codeunit/Codeunit22.txt
+- L4644 [conditional_branch] IF ItemJnlLine."Invoice-to Source No." <> '' THEN
+
+### Codeunit 22 / InsertAsmItemEntryRelation
+Source: codeunit/Codeunit22.txt
+- L4667 [conditional_branch] IF Item."Item Tracking Code" <> '' THEN BEGIN
+
+### Codeunit 22 / VerifyInvoicedQty
+Source: codeunit/Codeunit22.txt
+- L4682 [conditional_branch] IF NOT (ItemLedgerEntry."Drop Shipment" AND (ItemLedgerEntry."Entry Type" = ItemLedgerEntry."Entry Type"::Purchase)) THEN
+- L4687 [ledger_reference] ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',ItemLedgerEntry."Entry No.");
+- L4688 [conditional_branch] IF ItemApplnEntry.FINDSET THEN BEGIN
+- L4693 [conditional_branch] IF ItemLedgerEntry."Invoiced Quantity" > ABS(TotalInvoicedQty) THEN BEGIN
+- L4695 [conditional_branch] IF ItemLedgerEntry."Item Tracking" = ItemLedgerEntry."Item Tracking"::None THEN
+- L4696 [validation] ERROR(Text032,ItemLedgerEntry."Item No.",SalesShipmentHeader."Order No.");
+- L4697 [validation] ERROR(
+
+### Codeunit 22 / TransReserveFromJobPlanningLine
+Source: codeunit/Codeunit22.txt
+- L4711 [conditional_branch] IF JobPlanningLine."Remaining Qty. (Base)" >= ToItemJnlLine."Quantity (Base)" THEN
+- L4713 [conditional_branch] ELSE
+
+### Codeunit 22 / ItemUsedInConsumptionAndOutput
+Source: codeunit/Codeunit22.txt
+- L4726 [ledger_reference] SETRANGE("Item Ledger Entry Type","Item Ledger Entry Type"::Consumption);
+- L4727 [conditional_branch] IF ISEMPTY THEN
+- L4730 [ledger_reference] SETRANGE("Item Ledger Entry Type","Item Ledger Entry Type"::Output);
+
+### Codeunit 22 / SetupTempSplitItemJnlLine
+Source: codeunit/Codeunit22.txt
+- L4741 [state_transition] Quantity := SignFactor * TempTrackingSpecification."Qty. to Handle";
+- L4742 [conditional_branch] IF Invoice THEN BEGIN
+- L4747 [conditional_branch] IF ItemJnlLine2."Output Quantity" <> 0 THEN BEGIN
+- L4752 [conditional_branch] IF ItemJnlLine2."Phys. Inventory" THEN
+- L4756 [conditional_branch] IF FloatingFactor < 1 THEN BEGIN
+- L4775 [conditional_branch] END ELSE BEGIN // the last record
+- L4781 [conditional_branch] IF ROUND("Unit Amount" * Quantity,GLSetup."Amount Rounding Precision") <> Amount THEN
+- L4782 [conditional_branch] IF "Unit Amount" = "Unit Cost" THEN BEGIN
+- L4786 [conditional_branch] END ELSE
+- L4796 [conditional_branch] IF NOT PostItemJnlLine THEN
+- L4806 [conditional_branch] IF TempTrackingSpecification.Correction OR "Drop Shipment" OR IsServUndoConsumption THEN
+- L4808 [conditional_branch] ELSE
+
+### Codeunit 22 / ReservationExists
+Source: codeunit/Codeunit22.txt
+- L4822 [conditional_branch] IF ItemJnlLine."Prod. Order Comp. Line No." <> 0 THEN
+
+### Codeunit 22 / InsertOwnership
+Source: codeunit/Codeunit22.txt
+- L4852 [conditional_branch] IF NOT Location.Ownership THEN EXIT;
+- L4856 [conditional_branch] IF NOT ("Source Code" IN ['INVTADJMT','INVTPCOST']) AND ("Quantity (Base)" <> 0) THEN
+- L4860 [conditional_branch] IF Ownership.FINDLAST THEN
+- L4872 [conditional_branch] IF ("Entry Type" <> "Entry Type"::Transfer) THEN
+- L4881 [conditional_branch] IF Dec_RemainingQty < "Quantity (Base)" THEN
+- L4882 [validation] ERROR(Text50000, Dec_RemainingQty, "Quantity (Base)")
+- L4883 [conditional_branch] ELSE
+- L4885 [state_transition] Ownership.Quantity := -"Quantity (Base)";
+- L4886 [conditional_branch] END ELSE
+- L4887 [state_transition] Ownership.Quantity := "Quantity (Base)";
+- L4889 [conditional_branch] ELSE
+- L4891 [conditional_branch] IF "Document Type" = "Document Type"::"Transfer Shipment" THEN BEGIN
+- L4894 [conditional_branch] IF Dec_RemainingQty < "Quantity (Base)" THEN
+- L4895 [validation] ERROR(Text50000, Dec_RemainingQty, "Quantity (Base)")
+- L4896 [conditional_branch] ELSE
+- L4898 [state_transition] Ownership.Quantity := -"Quantity (Base)";
+- L4899 [conditional_branch] END ELSE
+- L4900 [state_transition] Ownership.Quantity := "Quantity (Base)";
+- L4906 [conditional_branch] IF "Document Type" = "Document Type"::"Transfer Receipt" THEN
+- L4908 [conditional_branch] ELSE
+
+### Codeunit 22 / CheckRemainingQty
+Source: codeunit/Codeunit22.txt
+- L4927 [conditional_branch] IF Rec_OLE.FINDSET THEN BEGIN
+- L4930 [conditional_branch] END ELSE
+
+### Codeunit 22 / CopyCommentLines
+Source: codeunit/Codeunit22.txt
+- L4942 [conditional_branch] IF InvtCommentLine.FIND('-') THEN
+
+### Codeunit 7301 / Code
+Source: codeunit/Codeunit7301.txt
+- L42 [conditional_branch] IF ("Qty. (Absolute)" = 0) AND ("Qty. (Base)" = 0) AND (NOT "Phys. Inventory") THEN
+- L45 [conditional_branch] IF WhseEntryNo = 0 THEN BEGIN
+- L47 [conditional_branch] IF GlobalWhseEntry.FINDLAST THEN
+- L51 [conditional_branch] IF "From Bin Code" <> '' THEN BEGIN
+- L53 [conditional_branch] IF "To Bin Code" <> '' THEN BEGIN
+- L58 [conditional_branch] END ELSE
+
+### Codeunit 7301 / InitWhseEntry
+Source: codeunit/Codeunit7301.txt
+- L78 [conditional_branch] IF "Entry Type" <> "Entry Type"::Movement THEN BEGIN
+- L79 [conditional_branch] IF Sign >= 0 THEN
+- L81 [conditional_branch] ELSE
+- L83 [conditional_branch] END ELSE
+- L99 [conditional_branch] IF Location."Directed Put-away and Pick" THEN BEGIN
+- L100 [state_transition] WhseEntry.Quantity := "Qty. (Absolute)" * Sign;
+- L103 [conditional_branch] END ELSE BEGIN
+- L104 [state_transition] WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;
+- L127 [conditional_branch] IF OnMovement AND ("Entry Type" = "Entry Type"::Movement) THEN BEGIN
+- L128 [conditional_branch] IF "New Serial No." <> '' THEN
+- L130 [conditional_branch] IF "New Lot No." <> '' THEN
+- L132 [conditional_branch] IF ("New Expiration Date" <> "Expiration Date") AND (WhseEntry."Entry Type" = WhseEntry."Entry Type"::Movement) THEN
+- L142 [conditional_branch] IF Sign > 0 THEN BEGIN
+- L143 [conditional_branch] IF BinCode <> Location."Adjustment Bin Code" THEN BEGIN
+- L148 [conditional_branch] ELSE
+- L149 [conditional_branch] IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN
+- L152 [conditional_branch] END ELSE BEGIN
+- L153 [conditional_branch] IF BinCode <> Location."Adjustment Bin Code" THEN
+
+### Codeunit 7301 / DeleteFromBinContent
+Source: codeunit/Codeunit7301.txt
+- L171 [conditional_branch] IF WhseLNRequired THEN
+- L173 [conditional_branch] IF WhseSNRequired THEN
+- L177 [conditional_branch] IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN BEGIN
+- L185 [conditional_branch] IF WhseLNRequired THEN
+- L187 [conditional_branch] IF WhseSNRequired THEN
+- L192 [conditional_branch] IF WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0 THEN
+- L198 [conditional_branch] IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN
+- L204 [conditional_branch] END ELSE
+- L205 [conditional_branch] IF FromBinContent."Quantity (Base)" + "Qty. (Base)" < 0 THEN BEGIN
+- L207 [conditional_branch] IF FromBinContent.Quantity + Quantity = 0 THEN
+- L209 [conditional_branch] ELSE
+
+### Codeunit 7301 / RegisterRoundResidual
+Source: codeunit/Codeunit7301.txt
+- L228 [state_transition] WhseJnlLine2.Quantity := 0;
+- L230 [conditional_branch] IF WhseEntry2."Qty. (Base)" > ABS("Qty. (Base)") THEN BEGIN
+- L233 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 7301 / InsertWhseEntry
+Source: codeunit/Codeunit7301.txt
+- L258 [conditional_branch] IF ItemTrackingCode.GET(Item."Item Tracking Code") THEN
+- L264 [conditional_branch] IF WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") THEN
+- L265 [validation] ERROR(Text001,"Serial No.");
+- L270 [validation] TESTFIELD("Expiration Date");
+- L272 [conditional_branch] IF (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) THEN
+- L273 [validation] TESTFIELD("Expiration Date",ExistingExpDate)
+- L278 [conditional_branch] IF Quantity > 0 THEN BEGIN
+- L279 [conditional_branch] IF Bin.Empty THEN BEGIN
+- L283 [conditional_branch] END ELSE BEGIN
+- L288 [conditional_branch] IF WhseEntry2."Qty. (Base)" = 0 THEN BEGIN
+- L289 [conditional_branch] IF NOT Bin.Empty THEN BEGIN
+- L293 [conditional_branch] END ELSE
+- L294 [conditional_branch] IF Bin.Empty THEN BEGIN
+
+### Codeunit 7301 / InsertToBinContent
+Source: codeunit/Codeunit7301.txt
+- L324 [conditional_branch] IF WhseIntegrationMgt.IsOpenShopFloorBin("Location Code","Bin Code") THEN BEGIN
+- L327 [conditional_branch] END ELSE
+- L329 [conditional_branch] IF NOT Location."Directed Put-away and Pick" THEN BEGIN
+- L330 [conditional_branch] IF WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code") THEN BEGIN
+- L331 [conditional_branch] IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN BEGIN
+- L335 [conditional_branch] END ELSE
+
+### Codeunit 7301 / UpdateDefaultBinContent
+Source: codeunit/Codeunit7301.txt
+- L359 [conditional_branch] IF BinContent.FINDFIRST THEN
+- L360 [conditional_branch] IF BinContent."Bin Code" <> BinCode THEN BEGIN
+- L365 [conditional_branch] IF BinContent."Bin Code" <> BinCode THEN BEGIN
+
+### Codeunit 7301 / DeleteDefaultBinContent
+Source: codeunit/Codeunit7301.txt
+- L385 [conditional_branch] IF BinContent.FINDFIRST THEN BEGIN
+
+### Codeunit 7301 / InsertWhseReg
+Source: codeunit/Codeunit7301.txt
+- L394 [conditional_branch] IF WhseReg."No." = 0 THEN BEGIN
+- L396 [conditional_branch] IF WhseReg.FIND('+') THEN
+- L398 [conditional_branch] ELSE
+- L408 [conditional_branch] END ELSE BEGIN
+- L413 [conditional_branch] IF WhseEntryNo > WhseReg."To Entry No." THEN
+
+### Codeunit 7301 / GetLocation
+Source: codeunit/Codeunit7301.txt
+- L429 [conditional_branch] IF Location.Code <> LocationCode THEN
+
+### Codeunit 7301 / GetItemDescription
+Source: codeunit/Codeunit7301.txt
+- L436 [conditional_branch] IF Item.Description = Description2 THEN
+
+### Codeunit 7301 / GetItem
+Source: codeunit/Codeunit7301.txt
+- L443 [conditional_branch] IF Item."No." <> ItemNo THEN
+
 ## Semantic evidence summary (static observations, not execution order)
 ### Conditional Branch (1577)
 - codeunit/Codeunit12.txt:124 IF EmptyLine THEN BEGIN

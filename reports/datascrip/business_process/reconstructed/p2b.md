@@ -1522,6 +1522,7 @@ Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:3725 [branch] `IF LocationWMS("From Location") AND LocationWMS("To Location") AND ("From Location"="To Location") THEN`
 - codeunit/Codeunit50100.txt:3727 [branch] `ELSE`
 - codeunit/Codeunit50100.txt:3745 [state_assignment] `Status := Status::Close;`
+- codeunit/Codeunit50100.txt:3749 [data_or_transaction] `COMMIT;`
 
 ### Codeunit 50100 / CheckingLine
 Source: codeunit/Codeunit50100.txt
@@ -1568,6 +1569,7 @@ Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:3846 [data_or_transaction] `LTrfHeader.VALIDATE("Journal Template Name",Rec."Journal Template Name");`
 - codeunit/Codeunit50100.txt:3847 [data_or_transaction] `LTrfHeader.VALIDATE("Journal Batch Name",Rec."Journal Batch Name");`
 - codeunit/Codeunit50100.txt:3848 [data_or_transaction] `LTrfHeader.VALIDATE("Gen. Bus. Posting Group",Rec."Gen. Bus. Posting Group");`
+- codeunit/Codeunit50100.txt:3853 [data_or_transaction] `COMMIT;`
 - codeunit/Codeunit50100.txt:3856 [data_or_transaction] `LP2BLine.SETFILTER("Document No.","No.");`
 - codeunit/Codeunit50100.txt:3857 [data_or_transaction, branch] `IF LP2BLine.FIND('-') THEN`
 - codeunit/Codeunit50100.txt:3858 [branch] `REPEAT`
@@ -1603,6 +1605,7 @@ Source: codeunit/Codeunit50100.txt
 Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:3931 [data_or_transaction] `LOldItemJnlLine.SETFILTER("P2B Document No.",Rec."No.");`
 - codeunit/Codeunit50100.txt:3932 [branch] `IF LOldItemJnlLine.COUNT<>0 THEN`
+- codeunit/Codeunit50100.txt:3934 [data_or_transaction] `COMMIT;`
 - codeunit/Codeunit50100.txt:3939 [data_or_transaction] `LOldItemJnlLine.SETFILTER("P2B Document No.",'<>''''');`
 - codeunit/Codeunit50100.txt:3940 [data_or_transaction] `LOldItemJnlLine.SETRANGE("Journal Template Name","Journal Template Name");`
 - codeunit/Codeunit50100.txt:3941 [data_or_transaction] `LOldItemJnlLine.SETRANGE("Journal Batch Name","Journal Batch Name");`
@@ -1636,6 +1639,7 @@ Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:3994 [data_or_transaction] `LItemJnlLine.VALIDATE("Shortcut Dimension 2 Code","Area Code");`
 - codeunit/Codeunit50100.txt:3997 [data_or_transaction] `LItemJnlLine.VALIDATE("Flag Interdivision", "Flag Interdivision");`
 - codeunit/Codeunit50100.txt:3998 [data_or_transaction] `LItemJnlLine.VALIDATE("No. PO Interdivision", "No. PO Interdivision");`
+- codeunit/Codeunit50100.txt:4009 [data_or_transaction] `COMMIT;`
 - codeunit/Codeunit50100.txt:4018 [branch] `IF LItemJnlLine."Salespers./Purch. Code" <> '' THEN`
 - codeunit/Codeunit50100.txt:4027 [branch] `IF LItemJnlLine."Salespers./Purch. Code" <> '' THEN BEGIN`
 - codeunit/Codeunit50100.txt:4028 [branch] `IF Rec_DfltDim.GET(13,LItemJnlLine."Salespers./Purch. Code",'SLSPERSON') THEN`
@@ -1657,6 +1661,7 @@ Source: codeunit/Codeunit50100.txt
 Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:4111 [data_or_transaction] `LOldOwnTransfer.SETFILTER("P2B Document No.","No.");`
 - codeunit/Codeunit50100.txt:4112 [branch] `IF LOldOwnTransfer.COUNT<>0 THEN`
+- codeunit/Codeunit50100.txt:4114 [data_or_transaction] `COMMIT;`
 - codeunit/Codeunit50100.txt:4116 [branch] `IF "Warehouse Code"='CKG' THEN OwnJnlBatchName:='TR-OWNC' ELSE OwnJnlBatchName:='TR-OWN';`
 - codeunit/Codeunit50100.txt:4120 [data_or_transaction] `LOldOwnTransfer.SETRANGE("Journal Batch Name",OwnJnlBatchName);`
 - codeunit/Codeunit50100.txt:4121 [data_or_transaction, branch] `IF LOldOwnTransfer.FIND('-') THEN`
@@ -1700,6 +1705,7 @@ Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:4208 [data_or_transaction] `LOwnTransfer.VALIDATE("Location Code","To Location");`
 - codeunit/Codeunit50100.txt:4210 [data_or_transaction] `LOwnTransfer.VALIDATE("Transfer-to Owner", "To Location Ownership");`
 - codeunit/Codeunit50100.txt:4211 [data_or_transaction] `LOwnTransfer.VALIDATE(Quantity,LP2BLine.Quantity);`
+- codeunit/Codeunit50100.txt:4218 [data_or_transaction] `COMMIT;`
 - codeunit/Codeunit50100.txt:4219 [branch] `UNTIL LP2BLine.NEXT = 0;`
 
 ### Codeunit 50100 / PostingTransferOrder
@@ -1728,6 +1734,7 @@ Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:4294 [data_or_transaction] `LTrfHeader.VALIDATE("In-Transit Code","Transit Location");`
 - codeunit/Codeunit50100.txt:4295 [data_or_transaction] `LTrfHeader.VALIDATE("Shortcut Dimension 1 Code","Department Code");`
 - codeunit/Codeunit50100.txt:4296 [data_or_transaction] `LTrfHeader.VALIDATE("Shortcut Dimension 2 Code","Area Code");`
+- codeunit/Codeunit50100.txt:4301 [data_or_transaction] `COMMIT;`
 - codeunit/Codeunit50100.txt:4304 [data_or_transaction] `LP2BLine.SETFILTER("Document No.","No.");`
 - codeunit/Codeunit50100.txt:4305 [data_or_transaction, branch] `IF LP2BLine.FIND('-') THEN`
 - codeunit/Codeunit50100.txt:4306 [branch] `REPEAT`
@@ -1794,6 +1801,7 @@ Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:4431 [data_or_transaction] `LTrfHeader.VALIDATE("Flag Interdivision", "Flag Interdivision");`
 - codeunit/Codeunit50100.txt:4432 [data_or_transaction] `LTrfHeader.VALIDATE("No. PO Interdivision", "No. PO Interdivision");`
 - codeunit/Codeunit50100.txt:4435 [data_or_transaction] `LTrfHeader.VALIDATE("Ex Loan No.","Ex Loan No."); //BNY 25.12.09`
+- codeunit/Codeunit50100.txt:4441 [data_or_transaction] `COMMIT;`
 - codeunit/Codeunit50100.txt:4444 [data_or_transaction] `LP2BLine.SETFILTER("Document No.","No.");`
 - codeunit/Codeunit50100.txt:4445 [data_or_transaction, branch] `IF LP2BLine.FIND('-') THEN`
 - codeunit/Codeunit50100.txt:4446 [branch] `REPEAT`
@@ -2267,6 +2275,1342 @@ Source: page/Page50062.txt
 ### Page 50062 / CheckFilterAfterGetRecord
 Source: page/Page50062.txt
 
+## Procedure-local source order (not runtime execution order)
+### Codeunit 50100 / IsRespCenterHasNoLocation
+Source: codeunit/Codeunit50100.txt
+- L162 [conditional_branch] IF RespCenterHasNoLocation[LVi_Counter] <> '' THEN
+- L166 [conditional_branch] IF (PRespCenter = LRespCode) AND (LVariantCode = PVariant) THEN
+- L175 [conditional_branch] IF PRangeLocationCode = '' THEN
+- L178 [conditional_branch] ELSE
+- L188 [conditional_branch] IF PRangeLocationCode<>'' THEN
+- L190 [conditional_branch] ELSE  //END FDR 2 May 2011 {2}
+
+### Codeunit 50100 / ExistLocationCode
+Source: codeunit/Codeunit50100.txt
+- L202 [conditional_branch] IF PVariant THEN
+- L207 [conditional_branch] IF PLocationCode = SELECTSTR(LVi_Counter,PVariantLocationCode) THEN
+- L211 [conditional_branch] ELSE
+- L212 [conditional_branch] IF LRespCenter.GET(PRespCenter) THEN
+- L217 [conditional_branch] IF PLocationCode = SELECTSTR(LVi_Counter,LRespCenter."P2B Location Code") THEN
+
+### Codeunit 50100 / GetCountSeparator
+Source: codeunit/Codeunit50100.txt
+- L230 [conditional_branch] IF Ps_VarString[LVi_Counter] = Ps_VarSeparator THEN
+
+### Codeunit 50100 / GetDeptCodeByRespCenter
+Source: codeunit/Codeunit50100.txt
+- L254 [conditional_branch] IF PRespCenter='DIVISI IV' THEN EXIT('104');
+- L255 [conditional_branch] IF PRespCenter='DIVISI IX' THEN EXIT('109-A|109-B'); // BNY 26.10.07
+- L259 [conditional_branch] IF LRespCenter.FINDFIRST THEN
+
+### Codeunit 50100 / CheckingHeader
+Source: codeunit/Codeunit50100.txt
+- L270 [conditional_branch] CASE "Posting To" OF
+- L273 [validation] TESTFIELD("Journal Template Name");
+- L274 [validation] TESTFIELD("Journal Batch Name");
+- L275 [validation] TESTFIELD("Gen. Bus. Posting Group");
+- L279 [validation] TESTFIELD("From Location");
+- L280 [conditional_branch] IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN
+- L281 [validation] TESTFIELD("From Location Ownership");
+- L282 [validation] TESTFIELD("To Location");
+- L283 [conditional_branch] IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN
+- L284 [validation] TESTFIELD("To Location Ownership");
+- L285 [validation] TESTFIELD("Transit Location");
+- L289 [validation] TESTFIELD("From Location");
+- L290 [conditional_branch] IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN
+- L291 [validation] TESTFIELD("From Location Ownership");
+- L292 [validation] TESTFIELD("To Location");
+- L293 [conditional_branch] IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN
+- L294 [validation] TESTFIELD("To Location Ownership");
+- L295 [validation] TESTFIELD("Transit Location");
+- L296 [validation] TESTFIELD("Loan Type");
+- L297 [validation] TESTFIELD("Department Code");
+- L298 [validation] TESTFIELD("Salesperson Code");
+- L299 [validation] TESTFIELD("Loan Due Date");
+- L300 [conditional_branch] IF "Loan Type"="Loan Type"::Customer THEN
+- L301 [validation] TESTFIELD("Loan-to Customer No.")
+
+### Codeunit 50100 / IsRespCenterOwner
+Source: codeunit/Codeunit50100.txt
+- L312 [conditional_branch] IF LRespCenter.GET(PRespCenter) THEN
+- L313 [conditional_branch] IF LRespCenter."P2B Resp. Owner" THEN
+- L319 [conditional_branch] IF PRespCenter = RespCenterOwner[LVi_Counter] THEN
+- L321 [conditional_branch] IF LRespCenter.GET(PRespCenter) THEN
+
+### Codeunit 50100 / IsCrossDivisi
+Source: codeunit/Codeunit50100.txt
+- L368 [conditional_branch] IF P2BHeader.Owner='' THEN EXIT(FALSE);
+- L369 [conditional_branch] IF P2BHeader.Owner= P2BHeader.Requester THEN
+- L372 [conditional_branch] IF IsDivisi(P2BHeader.Owner) OR IsDivisi(P2BHeader.Requester) THEN
+- L374 [conditional_branch] ELSE
+
+### Codeunit 50100 / IsDivisi
+Source: codeunit/Codeunit50100.txt
+- L383 [conditional_branch] IF LRespCtr."P2B Resp. Owner" THEN
+- L385 [conditional_branch] ELSE
+
+### Codeunit 50100 / IsOwner
+Source: codeunit/Codeunit50100.txt
+- L391 [conditional_branch] IF PRespCenterOwner = GetUserP2BRespCenter(PUserID) THEN
+- L393 [conditional_branch] ELSE
+
+### Codeunit 50100 / IsSalesAdmin
+Source: codeunit/Codeunit50100.txt
+- L403 [conditional_branch] IF (LevelUserID IN ['SALES ADMIN CIKARANG','SALES ADMIN PLG','SALES ADMIN 18BD','SALES ADMIN STR']) THEN
+- L405 [conditional_branch] ELSE
+
+### Codeunit 50100 / IsBackOffice
+Source: codeunit/Codeunit50100.txt
+- L415 [conditional_branch] IF LRespCtr.GET(RespCtrCode) THEN
+- L418 [conditional_branch] IF LRespCtr."P2B Job Title" = LRespCtr."P2B Job Title"::"Back Office" THEN
+- L420 [conditional_branch] ELSE
+- L423 [conditional_branch] ELSE
+
+### Codeunit 50100 / IsKPC
+Source: codeunit/Codeunit50100.txt
+- L437 [conditional_branch] IF LRespCtr.GET(RespCtrCode) THEN
+- L442 [conditional_branch] IF (LRespCtr."P2B Job Title" = LRespCtr."P2B Job Title"::KPC) AND (Rec_UserSetup."P2B Sub Dept. Filter" <> '') THEN
+- L444 [conditional_branch] ELSE
+- L447 [conditional_branch] ELSE
+
+### Codeunit 50100 / IsSpesialPerson
+Source: codeunit/Codeunit50100.txt
+- L463 [conditional_branch] ELSE
+
+### Codeunit 50100 / GetUserP2BRespCenter
+Source: codeunit/Codeunit50100.txt
+- L473 [conditional_branch] IF LUserSetup.FINDFIRST THEN
+
+### Codeunit 50100 / GetUserLevelP2B
+Source: codeunit/Codeunit50100.txt
+- L483 [conditional_branch] IF LUserSetup.FINDFIRST THEN
+
+### Codeunit 50100 / ExistOwnershipCode
+Source: codeunit/Codeunit50100.txt
+- L493 [conditional_branch] IF PVariant THEN
+- L498 [conditional_branch] IF POwnershipCode = SELECTSTR(LVi_Counter,PVariantOwnershipCode) THEN
+- L502 [conditional_branch] ELSE
+- L503 [conditional_branch] IF LRespCenter.GET(PRespCenter) THEN
+- L508 [conditional_branch] IF POwnershipCode = SELECTSTR(LVi_Counter,LRespCenter."P2B Ownership Code") THEN
+
+### Codeunit 50100 / CreateLog
+Source: codeunit/Codeunit50100.txt
+- L532 [conditional_branch] IF LP2BLog.FIND('+') THEN
+- L534 [conditional_branch] ELSE
+- L542 [state_transition] LP2BLog.Status := Status;
+- L554 [conditional_branch] IF LP2BLog.FINDLAST THEN
+- L556 [conditional_branch] ELSE
+- L565 [state_transition] LP2BLog.Status := Status;
+
+### Codeunit 50100 / InitializeUserID
+Source: codeunit/Codeunit50100.txt
+- L747 [conditional_branch] IF PUserLevel = GlobalLevel[LVi_Counter] THEN
+- L752 [conditional_branch] IF UserSetup.FINDFIRST THEN
+- L755 [conditional_branch] IF PAGE.RUNMODAL(119,UserSetup) = ACTION::LookupOK THEN
+- L761 [conditional_branch] ELSE
+- L763 [validation] ERROR('User ID P2B not defined for Global Level ' + GlobalLevel[LVi_Counter]);
+- L765 [conditional_branch] ELSE
+- L766 [validation] ERROR('User ID P2B not defined for Responsibility Center ' + PRespCenter);
+- L769 [conditional_branch] IF LVb_Found = FALSE THEN
+
+### Codeunit 50100 / IsSupervisorLevel
+Source: codeunit/Codeunit50100.txt
+- L779 [conditional_branch] IF PLevel = SupervisorLevel[LVi_Counter] THEN
+
+### Codeunit 50100 / ExistCurrentApproval
+Source: codeunit/Codeunit50100.txt
+- L792 [conditional_branch] IF SELECTSTR(LVi_Counter,PCurrentApprovals) = PUserID THEN
+
+### Codeunit 50100 / SetViewWorkflow
+Source: codeunit/Codeunit50100.txt
+- L810 [conditional_branch] IF WorkflowP2B.FINDSET THEN
+- L813 [conditional_branch] IF LAppendData THEN
+
+### Codeunit 50100 / InitializeWorkflow
+Source: codeunit/Codeunit50100.txt
+- L827 [validation] TESTFIELD(Status,Status::Open);
+- L828 [validation] TESTFIELD("Document Type");
+- L829 [validation] TESTFIELD("Warehouse Code");
+- L830 [validation] TESTFIELD(Requester);
+- L831 [validation] TESTFIELD(Owner);
+- L832 [validation] TESTFIELD("User ID Requester");
+
+### Codeunit 50100 / InitializeWorkflowStep
+Source: codeunit/Codeunit50100.txt
+- L848 [conditional_branch] IF Rec_P2BWorkflowSetupLine.FINDSET THEN
+- L850 [conditional_branch] IF Rec_P2BWorkflowSetupLine."User Level" <> '' THEN BEGIN
+- L867 [conditional_branch] IF "Step 01" <> '' THEN
+- L872 [conditional_branch] IF "Step 02" <> '' THEN
+- L877 [conditional_branch] IF "Step 03" <> '' THEN
+- L882 [conditional_branch] IF "Step 04" <> '' THEN
+- L887 [conditional_branch] IF "Step 05" <> '' THEN
+- L892 [conditional_branch] IF "Step 06" <> '' THEN
+- L897 [conditional_branch] IF "Step 07" <> '' THEN
+- L902 [conditional_branch] IF "Step 08" <> '' THEN
+- L907 [conditional_branch] IF "Step 09" <> '' THEN
+- L912 [conditional_branch] IF "Step 10" <> '' THEN
+- L918 [conditional_branch] IF "Step 11" <> '' THEN
+- L923 [conditional_branch] IF "Step 12" <> '' THEN
+- L928 [conditional_branch] IF "Step 13" <> '' THEN
+- L933 [conditional_branch] IF "Step 14" <> '' THEN
+- L938 [conditional_branch] IF "Step 15" <> '' THEN
+- L943 [conditional_branch] IF "Step 16" <> '' THEN
+- L948 [conditional_branch] IF "Step 17" <> '' THEN
+- L953 [conditional_branch] IF "Step 18" <> '' THEN
+- L958 [conditional_branch] IF "Step 19" <> '' THEN
+- L963 [conditional_branch] IF "Step 20" <> '' THEN
+
+### Codeunit 50100 / ProcessWorkflow
+Source: codeunit/Codeunit50100.txt
+- L985 [validation] TESTFIELD("Document Type");
+- L986 [validation] TESTFIELD("Warehouse Code");
+- L987 [validation] TESTFIELD(Requester);
+- L988 [validation] TESTFIELD(Owner);
+- L989 [validation] TESTFIELD("User ID Requester");
+- L998 [conditional_branch] IF WorkflowP2B.FINDFIRST THEN
+- L1008 [conditional_branch] IF WorkflowP2BLine.FINDFIRST THEN BEGIN
+- L1009 [conditional_branch] IF GVarOldStep = WorkflowP2BLine."User Level" THEN  //IF GVarOldStep = WorkflowP2B."Step 01" THEN
+- L1011 [conditional_branch] ELSE
+- L1013 [conditional_branch] END ELSE
+- L1014 [validation] ERROR('Cannot find P2B Workflow Setup Line.');
+- L1016 [conditional_branch] IF GVarStatus = GVarStatus::Open THEN
+- L1029 [conditional_branch] ELSE
+- L1030 [conditional_branch] IF GVarStatus = GVarStatus::Release THEN
+- L1042 [conditional_branch] IF ("Current Step" = '') OR ("Current Step" = 'FINISH') THEN
+- L1044 [state_transition] Status := Status::Approve;
+- L1051 [conditional_branch] END ELSE
+- L1061 [conditional_branch] IF GetNextStep("Current Step") <> '' THEN BEGIN
+- L1071 [conditional_branch] END ELSE
+- L1081 [conditional_branch] ELSE
+- L1082 [conditional_branch] IF GVarStatus = GVarStatus::Cancel THEN
+- L1094 [conditional_branch] IF ("Posting To"="Posting To"::Loan)AND("Salesperson Code"<>'') THEN
+- L1097 [conditional_branch] END ELSE
+- L1098 [validation] ERROR('Workflow P2B does not exist');
+
+### Codeunit 50100 / GetAllUserEmailInWorkflow
+Source: codeunit/Codeunit50100.txt
+- L1119 [conditional_branch] IF LVi_Counter = 1 THEN
+- L1130 [conditional_branch] IF Rec_UserSetup."Not Send P2B Notifikasi" THEN
+- L1132 [conditional_branch] ELSE
+- L1136 [conditional_branch] ELSE
+- L1138 [conditional_branch] IF LVi_Counter = 2 THEN
+- L1141 [conditional_branch] ELSE
+- L1152 [conditional_branch] CASE LVi_Counter OF
+- L1156 [conditional_branch] ELSE
+- L1157 [conditional_branch] IF GTempStep[LVi_Counter] = GTempStep[GTempCounter] THEN
+- L1163 [conditional_branch] ELSE
+
+### Codeunit 50100 / GetPriorStep
+Source: codeunit/Codeunit50100.txt
+- L1181 [conditional_branch] IF CurrentStep = '' THEN
+- L1182 [validation] ERROR('The Current Step cannot be blank');
+- L1187 [conditional_branch] IF Rec_P2BWorkflowLine.FINDFIRST THEN
+- L1193 [conditional_branch] IF Rec_P2BWorkflowLine.FINDFIRST THEN BEGIN
+- L1196 [conditional_branch] END ELSE
+- L1197 [validation] ERROR('The Current Step is the first step, there is no prior step');
+- L1201 [conditional_branch] IF CurrentStep = WorkflowP2BLine."User Level" THEN
+- L1202 [validation] ERROR('The Current Step is the first step, there is no prior step');
+- L1203 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 01" THEN
+- L1204 [validation] ERROR('The Current Step is the first step, there is no prior step');
+- L1205 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 02" THEN
+- L1207 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 03" THEN
+- L1209 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 04" THEN
+- L1211 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 05" THEN
+- L1213 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 06" THEN
+- L1215 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 07" THEN
+- L1217 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 08" THEN
+- L1219 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 09" THEN
+- L1221 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 10" THEN
+- L1223 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 11" THEN
+- L1225 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 12" THEN
+- L1227 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 13" THEN
+- L1229 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 14" THEN
+- L1231 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 15" THEN
+- L1233 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 16" THEN
+- L1235 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 17" THEN
+- L1237 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 18" THEN
+- L1239 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 19" THEN
+- L1241 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 20" THEN
+
+### Codeunit 50100 / GetNextStep
+Source: codeunit/Codeunit50100.txt
+- L1250 [conditional_branch] IF CurrentStep = '' THEN BEGIN
+- L1253 [conditional_branch] IF Rec_P2BWorkflowLine.FINDFIRST THEN BEGIN
+- L1256 [conditional_branch] END ELSE BEGIN
+- L1260 [conditional_branch] END ELSE BEGIN
+- L1265 [conditional_branch] IF Rec_P2BWorkflowLine.FINDSET THEN BEGIN
+- L1268 [conditional_branch] IF (Rec_P2BWorkflowLine."User Level" = CurrentStep) AND (Rec_P2BWorkflowLine."Sequence No." >= gInt_CurrentStepSeqNo) THEN BEGIN
+- L1269 [conditional_branch] IF Rec_P2BWorkflowLine.NEXT > 0 THEN BEGIN
+- L1272 [conditional_branch] IF Rec_P2BWorkflowLine."User Level 2" <> '' THEN
+- L1274 [conditional_branch] IF Rec_P2BWorkflowLine."User Level 3" <> '' THEN
+- L1277 [conditional_branch] END ELSE BEGIN
+- L1293 [conditional_branch] IF CurrentStep = '' THEN
+- L1295 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 01" THEN
+- L1297 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 02" THEN
+- L1299 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 03" THEN
+- L1301 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 04" THEN
+- L1303 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 05" THEN
+- L1305 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 06" THEN
+- L1307 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 07" THEN
+- L1309 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 08" THEN
+- L1311 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 09" THEN
+- L1313 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 10" THEN
+- L1315 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 11" THEN
+- L1317 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 12" THEN
+- L1319 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 13" THEN
+- L1321 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 14" THEN
+- L1323 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 15" THEN
+- L1325 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 16" THEN
+- L1327 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 17" THEN
+- L1329 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 18" THEN
+- L1331 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 19" THEN
+- L1333 [conditional_branch] IF CurrentStep = WorkflowP2B."Step 20" THEN
+
+### Codeunit 50100 / UpdateStatusP2BLine
+Source: codeunit/Codeunit50100.txt
+- L1344 [conditional_branch] IF LP2BLine.FINDSET THEN
+- L1345 [record_update] LP2BLine.MODIFYALL(Status,Opt_Status);
+
+### Codeunit 50100 / GetUserApprovalFromList
+Source: codeunit/Codeunit50100.txt
+- L1374 [conditional_branch] IF CurrentStep <> '' THEN BEGIN
+- L1382 [conditional_branch] IF Rec_P2BWorkflowSetupLine."User Level 2" <> '' THEN
+- L1384 [conditional_branch] IF Rec_P2BWorkflowSetupLine."User Level 3" <> '' THEN
+- L1400 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1403 [conditional_branch] IF PCurrentOnly THEN
+- L1405 [conditional_branch] IF LP2BLog.FINDSET THEN
+- L1411 [conditional_branch] IF (WorkflowP2B.Requester = GetUserP2BRespCenter(LP2BLog."User ID")) THEN
+- L1416 [conditional_branch] ELSE
+- L1417 [conditional_branch] IF (WorkflowP2B.Owner = GetUserP2BRespCenter(LP2BLog."User ID")) THEN
+- L1422 [conditional_branch] ELSE
+- L1424 [conditional_branch] IF LP2BNotificationBySubGroup = 1 THEN     //design awal untuk DIVISI4
+- L1428 [conditional_branch] IF HasStepSubstitution(LP2BLog."Next Step",LStepWorkflowSubstitution) THEN
+- L1430 [conditional_branch] IF IsMoreThanOneSubGroup(PDocNo) THEN
+- L1435 [conditional_branch] IF VOneSubDept AND (VSubDept='4B') THEN
+- L1437 [conditional_branch] IF PResult = 'USERID' THEN
+- L1442 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1447 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1452 [conditional_branch] IF PResult = 'USERID' THEN
+- L1457 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1462 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1468 [conditional_branch] ELSE
+- L1470 [conditional_branch] IF PResult = 'USERID' THEN
+- L1475 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1480 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1485 [conditional_branch] IF PResult = 'USERID' THEN
+- L1490 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1495 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1500 [conditional_branch] IF PResult = 'USERID' THEN
+- L1505 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1510 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1524 [conditional_branch] ELSE
+- L1525 [conditional_branch] BEGIN //IF not IsMoreThanOneSubGroup(PDocNo) THEN
+- L1530 [conditional_branch] IF IsSubGroupLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L1535 [conditional_branch] IF ExistUserID(LP2BLog."User ID",LP2BLine."User ID Responsibility") THEN
+- L1538 [conditional_branch] IF PResult = 'USERID' THEN
+- L1540 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1545 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1553 [conditional_branch] ELSE
+- L1554 [conditional_branch] IF IsSupervisorLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L1556 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L1558 [conditional_branch] IF LP2BLog."User ID" = GetUserP2BSupervisor(LP2BLine."User ID Responsibility") THEN
+- L1560 [conditional_branch] IF PResult = 'USERID' THEN
+- L1562 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1567 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1572 [conditional_branch] END ELSE
+- L1573 [conditional_branch] IF (GetUserLevelP2B(LP2BLog."User ID")='MMX')AND(STRPOS(CurrentStep, 'MMX')<>0) THEN
+- L1575 [conditional_branch] IF PResult = 'USERID' THEN
+- L1577 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1582 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1592 [conditional_branch] ELSE
+- L1595 [conditional_branch] IF (STRPOS(CurrentStep, 'MMX')<>0) OR (STRPOS(CurrentStep, 'DM')<>0) OR (STRPOS(CurrentStep, 'DIV_DIR')<>0) THEN     //new codes
+- L1599 [conditional_branch] IF VOneSubDept AND (VSubDept='4B') THEN
+- L1601 [conditional_branch] IF PResult = 'USERID' THEN
+- L1606 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1611 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1616 [conditional_branch] IF PResult = 'USERID' THEN
+- L1621 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1626 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1632 [conditional_branch] ELSE
+- L1634 [conditional_branch] IF PResult = 'USERID' THEN
+- L1639 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1644 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1649 [conditional_branch] IF PResult = 'USERID' THEN
+- L1654 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1659 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1666 [conditional_branch] END ELSE //END FDR 11 Feb 2011 Mod. Restrukturisasi Div 4
+- L1673 [conditional_branch] IF IsSubGroupLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L1676 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L1678 [conditional_branch] IF PResult = 'USERID' THEN
+- L1680 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1685 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1692 [conditional_branch] ELSE
+- L1693 [conditional_branch] IF IsSupervisorLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L1695 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L1697 [conditional_branch] IF LP2BLog."User ID" = GetUserP2BSupervisor(LP2BLine."User ID Responsibility") THEN
+- L1699 [conditional_branch] IF PResult = 'USERID' THEN
+- L1701 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1706 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1711 [conditional_branch] END ELSE
+- L1712 [conditional_branch] IF (GetUserLevelP2B(LP2BLog."User ID")='MMX')AND(STRPOS(CurrentStep, 'MMX')<>0) THEN
+- L1714 [conditional_branch] IF PResult = 'USERID' THEN
+- L1716 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1721 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1729 [conditional_branch] ELSE
+- L1731 [conditional_branch] IF PResult = 'USERID' THEN
+- L1733 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1738 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1746 [conditional_branch] ELSE
+- L1747 [conditional_branch] BEGIN //IF LP2BNotificationBySubGroup = 0 THEN bukan divisi4
+- L1749 [conditional_branch] IF PResult = 'USERID' THEN
+- L1751 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1756 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1763 [conditional_branch] ELSE
+- L1770 [conditional_branch] IF (GetNextStep(CurrentStep) = '') AND (PResult = 'EMAIL') AND (CurrentStep='SALES ADMIN') THEN
+- L1771 [conditional_branch] IF GetFlagBySystemFromDocNo(LP2BLog."P2B No.") THEN
+- L1773 [conditional_branch] ELSE
+- L1776 [conditional_branch] IF STRPOS(CurrentStep, 'MMX,DM,DIV_DIR')<>0 THEN
+- L1779 [conditional_branch] IF  GetDeptCodeByP2BNo(PDocNo)='104-B' THEN
+- L1781 [conditional_branch] IF PResult = 'USERID' THEN
+- L1786 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1791 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1796 [conditional_branch] IF PResult = 'USERID' THEN
+- L1801 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1806 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1811 [conditional_branch] END ELSE BEGIN
+- L1812 [conditional_branch] IF PResult = 'USERID' THEN
+- L1817 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1822 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1827 [conditional_branch] IF PResult = 'USERID' THEN
+- L1832 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1837 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1846 [conditional_branch] IF LVb_AddDetail THEN
+- L1848 [conditional_branch] IF PResult = 'USERID' THEN
+- L1850 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1855 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1863 [conditional_branch] ELSE
+- L1864 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1866 [conditional_branch] ELSE
+- L1867 [validation] ERROR('Tidak ada user approval dalam list informasi document P2B');
+- L1869 [conditional_branch] ELSE
+- L1870 [conditional_branch] IF LP2BLog.FINDLAST THEN
+- L1883 [conditional_branch] IF LP2BLog.FINDSET THEN
+- L1888 [conditional_branch] IF (WorkflowP2B.Requester = GetUserP2BRespCenter(LP2BLog."User ID")) THEN
+- L1893 [conditional_branch] ELSE
+- L1894 [conditional_branch] IF (WorkflowP2B.Owner = GetUserP2BRespCenter(LP2BLog."User ID")) THEN
+- L1899 [conditional_branch] ELSE
+- L1902 [conditional_branch] IF LP2BNotificationBySubGroup = 1 THEN
+- L1906 [conditional_branch] IF HasStepSubstitution(LP2BLog."Next Step",LStepWorkflowSubstitution) THEN    //T24.07
+- L1908 [conditional_branch] IF IsMoreThanOneSubGroup(PDocNo) THEN
+- L1915 [conditional_branch] IF LVs_SpvGlobalRespCenter <> '' THEN
+- L1918 [conditional_branch] IF LVb_Found THEN
+- L1920 [conditional_branch] IF LVs_SpvLevelRespCenter = SELECTSTR(LVi_Counter,LStepWorkflowSubstitution) THEN
+- L1922 [conditional_branch] IF PResult = 'USERID' THEN
+- L1924 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1926 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1929 [conditional_branch] ELSE
+- L1931 [conditional_branch] IF PResult = 'USERID' THEN
+- L1936 [conditional_branch] IF PResult = 'USERNAME' THEN
+- L1941 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L1952 [conditional_branch] ELSE
+- L1957 [conditional_branch] IF IsSubGroupLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L1960 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L1962 [conditional_branch] IF PResult = 'USERID' THEN
+- L1964 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1969 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1976 [conditional_branch] ELSE
+- L1977 [conditional_branch] IF IsSupervisorLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L1979 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L1981 [conditional_branch] IF LP2BLog."User ID" = GetUserP2BSupervisor(LP2BLine."User ID Responsibility") THEN
+- L1983 [conditional_branch] IF PResult = 'USERID' THEN
+- L1985 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L1990 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L1995 [conditional_branch] END ELSE
+- L1996 [conditional_branch] IF (GetUserLevelP2B(LP2BLog."User ID")='MMX')AND(STRPOS(CurrentStep, 'MMX')<>0) THEN
+- L1998 [conditional_branch] IF PResult = 'USERID' THEN
+- L2000 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L2005 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L2015 [conditional_branch] ELSE
+- L2021 [conditional_branch] IF IsSubGroupLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L2024 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L2026 [conditional_branch] IF PResult = 'USERID' THEN
+- L2028 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L2033 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L2040 [conditional_branch] ELSE
+- L2041 [conditional_branch] IF IsSupervisorLevel(GetUserLevelP2B(LP2BLog."User ID")) THEN
+- L2043 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L2045 [conditional_branch] IF LP2BLog."User ID" = GetUserP2BSupervisor(LP2BLine."User ID Responsibility") THEN
+- L2047 [conditional_branch] IF PResult = 'USERID' THEN
+- L2049 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L2054 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L2059 [conditional_branch] END ELSE
+- L2060 [conditional_branch] IF (GetUserLevelP2B(LP2BLog."User ID")='MMX')AND(STRPOS(CurrentStep, 'MMX')<>0) THEN
+- L2062 [conditional_branch] IF PResult = 'USERID' THEN
+- L2064 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L2069 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L2077 [conditional_branch] ELSE
+- L2079 [conditional_branch] IF PResult = 'USERID' THEN
+- L2081 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L2086 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L2094 [conditional_branch] ELSE
+- L2097 [conditional_branch] IF PResult = 'USERID' THEN
+- L2099 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L2104 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L2111 [conditional_branch] ELSE
+- L2114 [conditional_branch] IF GetNextStep(CurrentStep) = '' THEN
+- L2115 [conditional_branch] IF GetFlagBySystemFromDocNo(LP2BLog."P2B No.") THEN
+- L2117 [conditional_branch] ELSE
+- L2120 [conditional_branch] IF LVb_AddDetail THEN
+- L2122 [conditional_branch] IF PResult = 'USERID' THEN
+- L2124 [conditional_branch] IF PResult = 'USERNAME' THEN BEGIN
+- L2129 [conditional_branch] IF PResult = 'EMAIL' THEN BEGIN
+- L2137 [conditional_branch] ELSE
+- L2138 [conditional_branch] IF PResult = 'EMAIL' THEN
+- L2140 [conditional_branch] ELSE
+- L2141 [validation] ERROR('Tidak ada user approval dalam list informasi document P2B');
+
+### Codeunit 50100 / SendEmail
+Source: codeunit/Codeunit50100.txt
+- L2183 [conditional_branch] IF (STRPOS(StrGetServerName,'dtsnavision5')=0)AND(SMTPMailSetup."SMTP Server"='Venus') THEN
+- L2184 [validation] ERROR('Server Mail ke Live..');
+- L2203 [conditional_branch] IF UserAdministrator <> '' THEN
+- L2213 [conditional_branch] IF InvtSetup."P2B Send Email Previous Step" THEN
+- L2215 [conditional_branch] ELSE
+- L2218 [conditional_branch] IF PCurrentStep = '' THEN BEGIN
+- L2221 [conditional_branch] END ELSE BEGIN
+- L2227 [conditional_branch] IF LRecipient <> '' THEN
+- L2229 [conditional_branch] IF LUserNameHasBeenApproval <> '' THEN
+- L2234 [conditional_branch] IF STRPOS(PCurrentApproval,',') > 0 THEN
+- L2239 [conditional_branch] IF (GetNextStep(PCurrentStep) = '') THEN
+- L2245 [conditional_branch] ELSE
+- L2248 [conditional_branch] ELSE
+- L2253 [conditional_branch] ELSE
+- L2259 [conditional_branch] IF PCurrentStatus = PCurrentStatus::Approve THEN  //new codes
+- L2269 [conditional_branch] IF PVariant = '' THEN
+- L2271 [conditional_branch] ELSE
+- L2274 [conditional_branch] ELSE
+- L2276 [conditional_branch] IF PCurrentStatus = PCurrentStatus::Cancel THEN   //new codes
+- L2291 [conditional_branch] IF PVariant = '' THEN
+- L2293 [conditional_branch] ELSE
+- L2296 [conditional_branch] ELSE
+- L2301 [conditional_branch] IF PVariant = '' THEN
+- L2303 [conditional_branch] ELSE
+- L2309 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L2313 [conditional_branch] IF NOT LItemVariant.FIND('-') THEN
+- L2322 [conditional_branch] IF LItemVariant.COUNT >10 THEN
+- L2326 [conditional_branch] IF LItemVariant.FIND('-') THEN
+- L2331 [conditional_branch] END ELSE
+- L2335 [conditional_branch] IF LItemVariant.FIND('-') THEN
+- L2343 [conditional_branch] IF (LUserNameHasBeenApproval <> '') AND (PCurrentStatus <> PCurrentStatus::Cancel) AND (PCurrentStatus <> PCurrentStatus::Approve) THEN //new codes
+- L2350 [conditional_branch] IF PCurrentStatus <> PCurrentStatus::Cancel THEN  //new codes
+- L2357 [conditional_branch] IF rDimVal.FINDFIRST THEN
+- L2360 [conditional_branch] IF LP2BHeader."Posting To" =  LP2BHeader."Posting To"::"Item Journal" THEN BEGIN
+- L2379 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L2410 [conditional_branch] IF Recipient <> '' THEN
+- L2423 [conditional_branch] IF InvtSetup."P2B Send Email Previous Step" THEN
+- L2430 [conditional_branch] IF LRecipient <> '' THEN
+
+### Codeunit 50100 / SendEmailToSalesperson
+Source: codeunit/Codeunit50100.txt
+- L2456 [conditional_branch] IF (STRPOS(StrGetServerName,'dtsnavision5')=0)AND(SMTPMailSetup."SMTP Server"='Venus') THEN
+- L2457 [validation] ERROR('Server Mail ke Live..');
+- L2472 [conditional_branch] IF LP2BHeader."Loan-to Customer No." <> '' THEN
+- L2477 [conditional_branch] IF PCurrentStatus = PCurrentStatus::Cancel THEN
+- L2490 [conditional_branch] IF PVariant = '' THEN
+- L2492 [conditional_branch] ELSE
+- L2495 [conditional_branch] ELSE IF PCurrentStatus = PCurrentStatus::Approve THEN
+- L2502 [conditional_branch] IF PVariant = '' THEN
+- L2504 [conditional_branch] ELSE
+- L2507 [conditional_branch] ELSE IF GVarOldStep=TextDefaultFirstStep THEN
+- L2513 [conditional_branch] IF PVariant = '' THEN
+- L2515 [conditional_branch] ELSE
+- L2520 [conditional_branch] IF LP2BHeader."Loan-to Customer No." <> '' THEN
+- L2536 [conditional_branch] IF LSubject<>'' THEN
+
+### Codeunit 50100 / GetUserEmail
+Source: codeunit/Codeunit50100.txt
+- L2566 [conditional_branch] IF PUserID <> '' THEN BEGIN
+- L2567 [conditional_branch] IF Rec_UserSetup.GET(PUserID) THEN BEGIN
+- L2568 [conditional_branch] IF Rec_UserSetup."P2B User Email" <> '' THEN
+- L2570 [conditional_branch] ELSE
+- L2571 [validation] ERROR(Text50000,PUserID);
+- L2572 [conditional_branch] END ELSE
+- L2573 [validation] ERROR(Text50001,PUserID);
+- L2592 [conditional_branch] IF NOT LADORec.EOF THEN
+- L2597 [conditional_branch] IF Result='' THEN
+- L2598 [validation] ERROR('Email %1 tidak terdaftar di V_UserEmailNavision..',PUserID);
+
+### Codeunit 50100 / GetUserName
+Source: codeunit/Codeunit50100.txt
+- L2617 [conditional_branch] IF User.FINDFIRST THEN
+- L2619 [conditional_branch] ELSE
+- L2620 [conditional_branch] IF Salesperson.GET(PUserID) THEN
+
+### Codeunit 50100 / GetUserApproval
+Source: codeunit/Codeunit50100.txt
+- L2645 [conditional_branch] IF CurrentStep = '' THEN
+- L2661 [conditional_branch] IF Rec_P2BWorkflowLine.FINDFIRST THEN BEGIN
+- L2662 [conditional_branch] CASE Rec_P2BWorkflowLine."P2B Responsibility Type" OF
+- L2678 [conditional_branch] ELSE
+- L2681 [conditional_branch] END ELSE
+- L2686 [conditional_branch] IF STRPOS(CurrentStep,Constanta1) > 0 THEN BEGIN
+- L2689 [conditional_branch] END ELSE IF STRPOS(CurrentStep,Constanta2) > 0 THEN BEGIN
+- L2692 [conditional_branch] END ELSE IF STRPOS(CurrentStep,Constanta3) > 0 THEN BEGIN
+- L2695 [conditional_branch] END ELSE
+- L2700 [conditional_branch] IF LVs_GroupLevel = '' THEN
+- L2709 [conditional_branch] IF Rec_P2BWorkflowLine."User Level 2" <> '' THEN BEGIN
+- L2713 [conditional_branch] IF Rec_P2BWorkflowLine."User Level 3" <> '' THEN BEGIN
+- L2722 [conditional_branch] ELSE
+- L2726 [conditional_branch] IF LRespCenter.FINDFIRST THEN
+- L2734 [conditional_branch] IF (LRespCenter."P2B Notification by Prod. Grp") AND (Fn_CheckP2BNotifByProdGrp(Rec_P2BWorkflowLine."User Level")) THEN
+- L2737 [conditional_branch] IF Rec_P2BWorkflowLine."User Level 2" <> '' THEN BEGIN
+- L2739 [conditional_branch] IF (LRespCenter."P2B Notification by Prod. Grp") AND (Fn_CheckP2BNotifByProdGrp(Rec_P2BWorkflowLine."User Level 2")) THEN
+- L2743 [conditional_branch] IF Rec_P2BWorkflowLine."User Level 3" <> '' THEN BEGIN
+- L2745 [conditional_branch] IF (LRespCenter."P2B Notification by Prod. Grp") AND (Fn_CheckP2BNotifByProdGrp(Rec_P2BWorkflowLine."User Level 3")) THEN
+- L2749 [conditional_branch] IF STRPOS(LVs_UserLevel,',') > 0 THEN
+- L2756 [conditional_branch] IF LVi_CountUserLevel > 3 THEN
+- L2757 [validation] ERROR('Maximum Level in Step is 3');
+- L2759 [conditional_branch] IF Cod_P2BUserLvFilter = '' THEN BEGIN  //T24.10  modif for new P2B Mex Approval Setup
+- L2765 [conditional_branch] IF LVb_Found THEN BEGIN
+- L2768 [conditional_branch] IF (LVs_StepLevel[LVi_CountStepLevel]='MM') AND (LVs_GroupLevel='DIVISI IV') THEN
+- L2777 [conditional_branch] IF P2BUserLevelFilter='' THEN
+- L2779 [conditional_branch] ELSE
+- L2785 [conditional_branch] END ELSE BEGIN
+- L2791 [conditional_branch] ELSE
+- L2799 [conditional_branch] IF LVb_Found = FALSE THEN
+- L2800 [validation] ERROR('User Level in STEP ' + LVs_UserLevel + ' is not defined');       //T24.07
+- L2803 [conditional_branch] IF GVarStatus <> GVarStatus::Open THEN
+- L2805 [conditional_branch] ELSE
+- L2808 [conditional_branch] IF UserSetup.FINDFIRST THEN BEGIN
+- L2810 [conditional_branch] IF UserSetup.COUNT = 1 THEN BEGIN
+- L2819 [conditional_branch] IF P2BNotification THEN BEGIN
+- L2820 [conditional_branch] IF UserSetup."Not Send P2B Notifikasi" THEN
+- L2822 [conditional_branch] ELSE
+- L2827 [conditional_branch] END ELSE IF UserSetup.COUNT > 1 THEN BEGIN
+- L2830 [conditional_branch] IF P2BNotification = P2BNotification::Manual THEN
+- L2835 [conditional_branch] IF FmUserSetup.RUNMODAL = ACTION::LookupOK THEN
+- L2855 [conditional_branch] ELSE
+- L2858 [validation] ERROR('Transaction Aborted ... ');
+- L2861 [conditional_branch] ELSE
+- L2879 [conditional_branch] IF P2BNotification THEN BEGIN
+- L2880 [conditional_branch] IF UserSetup."Not Send P2B Notifikasi" THEN
+- L2882 [conditional_branch] ELSE
+- L2892 [conditional_branch] END ELSE BEGIN
+- L2893 [validation] ERROR('User does not exist.');
+- L2895 [conditional_branch] END ELSE BEGIN
+- L2896 [validation] ERROR('User Level : ' + LVs_UserLevel + ' not defined ');
+
+### Codeunit 50100 / ResetAllUserEmailInWorkflow
+Source: codeunit/Codeunit50100.txt
+- L2909 [conditional_branch] IF LP2BLog.FINDSET THEN
+
+### Codeunit 50100 / CreateLogEmail
+Source: codeunit/Codeunit50100.txt
+- L2933 [conditional_branch] IF LP2BLog.FINDLAST THEN
+- L2935 [conditional_branch] ELSE
+- L2951 [state_transition] LP2BLog.Status := PStatus;
+- L2955 [conditional_branch] IF PEmailNotif THEN
+- L2957 [conditional_branch] ELSE
+- L2970 [conditional_branch] IF NOT LP2BLog.FIND('-') THEN BEGIN
+- L2974 [conditional_branch] IF LP2BLog.FIND('+') THEN
+- L2976 [conditional_branch] ELSE
+- L2986 [state_transition] LP2BLog.Status := PStatus;
+
+### Codeunit 50100 / CreateLogLine
+Source: codeunit/Codeunit50100.txt
+- L3006 [conditional_branch] IF LP2BLog.FIND('+') THEN
+- L3008 [conditional_branch] ELSE
+- L3017 [state_transition] LP2BLog.Status := PStatus;
+- L3024 [state_transition] LP2BLog.Quantity := PQuantity;
+- L3031 [conditional_branch] IF (PTypeLine = 'UPDATE') THEN
+
+### Codeunit 50100 / GetEmail
+Source: codeunit/Codeunit50100.txt
+- L3059 [conditional_branch] IF Rec_UserSetup.FINDFIRST THEN BEGIN
+- L3060 [conditional_branch] IF Rec_UserSetup."P2B User Email" <> '' THEN
+- L3062 [conditional_branch] ELSE
+- L3063 [validation] ERROR(Text50000,PUserID);
+- L3064 [conditional_branch] END ELSE BEGIN
+- L3067 [conditional_branch] IF Rec_Salesperson.FINDFIRST THEN BEGIN
+- L3068 [conditional_branch] IF Rec_Salesperson."E-Mail" <> '' THEN
+- L3070 [conditional_branch] ELSE
+- L3071 [validation] ERROR(Text50002,PUserID);
+- L3072 [conditional_branch] END ELSE
+- L3073 [validation] ERROR(Text50001,PUserID);
+- L3095 [conditional_branch] IF NOT LADORec.EOF THEN
+- L3100 [conditional_branch] IF Result='' THEN
+- L3101 [validation] ERROR('Email %1 tidak terdaftar di V_UserEmailNavision..',PUserID);
+
+### Codeunit 50100 / GetUserNameRequesterP2B
+Source: codeunit/Codeunit50100.txt
+- L3123 [conditional_branch] IF LP2BLog.FINDFIRST THEN
+
+### Codeunit 50100 / GetEmailUserP2BTransaction
+Source: codeunit/Codeunit50100.txt
+- L3136 [conditional_branch] IF LP2BLog.FINDFIRST THEN
+
+### Codeunit 50100 / GetFlagBySystemFromDocNo
+Source: codeunit/Codeunit50100.txt
+- L3151 [conditional_branch] IF LP2BHeader.FIND('-') THEN
+
+### Codeunit 50100 / GetUserFlagBySystem
+Source: codeunit/Codeunit50100.txt
+- L3161 [conditional_branch] IF LUserSetup.FIND('-') THEN
+
+### Codeunit 50100 / CekNotifikasiSendEmail
+Source: codeunit/Codeunit50100.txt
+- L3216 [conditional_branch] IF NOT LADORec.EOF THEN
+- L3218 [conditional_branch] IF retVal = '' THEN
+- L3220 [conditional_branch] ELSE
+
+### Codeunit 50100 / ExistUserLevel
+Source: codeunit/Codeunit50100.txt
+- L3241 [conditional_branch] IF STRPOS(PUserLevel,UserLevel[LVi_Counter]) > 0 THEN
+
+### Codeunit 50100 / ExistUserID
+Source: codeunit/Codeunit50100.txt
+- L3259 [conditional_branch] IF PUserID = SELECTSTR(LVi_Counter,PStrUserID) THEN
+
+### Codeunit 50100 / Approved
+Source: codeunit/Codeunit50100.txt
+- L3288 [conditional_branch] IF ("Posting To" = "Posting To"::"Item Journal") THEN
+- L3290 [conditional_branch] IF (IsOwner(USERID,Owner)) THEN
+- L3298 [conditional_branch] IF (IsOwner(USERID,Owner)) THEN
+- L3300 [validation] TESTFIELD(Status,Status::Release);
+- L3301 [validation] TESTFIELD("Document Type");
+- L3302 [validation] TESTFIELD("Warehouse Code");
+- L3303 [validation] TESTFIELD(Requester);
+- L3304 [validation] TESTFIELD(Owner);
+- L3305 [validation] TESTFIELD("User ID Requester");
+- L3313 [validation] ERROR('This document has been approved by other person..');
+
+### Codeunit 50100 / Released
+Source: codeunit/Codeunit50100.txt
+- L3336 [validation] TESTFIELD("Document Type");
+- L3337 [validation] TESTFIELD("Warehouse Code");
+- L3338 [validation] TESTFIELD(Requester);
+- L3339 [validation] TESTFIELD(Owner);
+- L3340 [validation] TESTFIELD("User ID Requester");
+- L3341 [conditional_branch] IF "Flag Consumables/Inventaris" = "Flag Consumables/Inventaris"::"Consumables-Inventaris" THEN
+- L3342 [validation] TESTFIELD("Consumables/Inventaris");
+- L3343 [validation] TESTFIELD("Department Code");
+- L3344 [conditional_branch] CASE "Posting To" OF
+- L3354 [conditional_branch] IF Rec."Flag Fisik" = Rec."Flag System" THEN
+- L3355 [validation] ERROR('Pilih salah satu, Proses sistem atau Fisik..');
+- L3356 [state_transition] Status := Status::Release;
+
+### Codeunit 50100 / Canceled
+Source: codeunit/Codeunit50100.txt
+- L3374 [validation] TESTFIELD(Status,Status::Release);
+- L3375 [validation] TESTFIELD("Document Type");
+- L3376 [validation] TESTFIELD("Warehouse Code");
+- L3377 [validation] TESTFIELD(Requester);
+- L3378 [validation] TESTFIELD(Owner);
+- L3379 [validation] TESTFIELD("User ID Requester");
+- L3383 [validation] ERROR('This document has been approved by other person..');
+- L3389 [state_transition] Status := Status::Cancel;
+
+### Codeunit 50100 / IsFirstStepMandatory
+Source: codeunit/Codeunit50100.txt
+- L3409 [conditional_branch] IF PFirstStep = FirstStepMandatory[LVi_Counter] THEN
+
+### Codeunit 50100 / CheckLocationType
+Source: codeunit/Codeunit50100.txt
+- L3427 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L3431 [conditional_branch] IF LLocation.FINDFIRST THEN
+- L3433 [conditional_branch] IF LLocation."Require Pick" THEN
+- L3436 [conditional_branch] IF LocationCode='' THEN LocationCode:= LP2BLine."Location Code"
+- L3437 [conditional_branch] ELSE IF LocationCode <> LP2BLine."Location Code" THEN
+- L3438 [validation] ERROR('Only 1 WMS location allowed..')
+- L3440 [conditional_branch] ELSE NonWMS := TRUE;
+- L3441 [validation, conditional_branch] IF WMS AND NonWMS THEN ERROR('Only 1 Type of Location Allowed..');
+- L3443 [conditional_branch] ELSE
+- L3444 [validation] ERROR('Location Code %1 Line %2 is not Valid',LP2BLine."Location Code",LP2BLine."Line No.");
+
+### Codeunit 50100 / IsApproveLevel
+Source: codeunit/Codeunit50100.txt
+- L3496 [conditional_branch] IF PLevel = ApproveLevel[LVi_Counter] THEN
+
+### Codeunit 50100 / IsPostingLevel
+Source: codeunit/Codeunit50100.txt
+- L3506 [conditional_branch] IF PLevel = PostingLevel[LVi_Counter] THEN
+
+### Codeunit 50100 / IsSkipApproveLevel
+Source: codeunit/Codeunit50100.txt
+- L3519 [conditional_branch] IF LUserSetup.FINDFIRST THEN
+- L3523 [conditional_branch] IF PLevel = SkipApproveLevel[LVi_Counter] THEN
+
+### Codeunit 50100 / GetQuantityAvailable
+Source: codeunit/Codeunit50100.txt
+- L3554 [conditional_branch] IF (PLocationCode = '') OR (PItemNo = '') THEN
+- L3569 [conditional_branch] IF LItemLedgerEntry.FIND('-') THEN
+- L3579 [conditional_branch] IF LP2BHeader.FIND('-') THEN
+- L3586 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L3598 [conditional_branch] IF LP2BHeader.FIND('-') THEN
+- L3604 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L3615 [conditional_branch] IF LSalesLine.FIND('-') THEN
+- L3625 [conditional_branch] IF LPurchLine.FIND('-') THEN
+- L3634 [conditional_branch] IF LServiceInvLine.FINDSET THEN
+- L3643 [conditional_branch] IF LLoaner.FINDSET THEN
+- L3654 [conditional_branch] IF LTransferLine.FIND('-') THEN
+- L3667 [conditional_branch] IF LItemJurnalLine.FIND('-') THEN
+
+### Codeunit 50100 / Posted
+Source: codeunit/Codeunit50100.txt
+- L3686 [validation] TESTFIELD(Status,Status::Release);
+- L3687 [validation] TESTFIELD("Document Type");
+- L3688 [validation] TESTFIELD("Warehouse Code");
+- L3689 [validation] TESTFIELD(Requester);
+- L3690 [validation] TESTFIELD(Owner);
+- L3691 [validation] TESTFIELD("User ID Requester");
+- L3697 [validation] ERROR('This document has been approved by other person..');
+- L3699 [conditional_branch] IF "Posting To" = "Posting To"::Loan THEN
+- L3701 [conditional_branch] IF "Loan Type"="Loan Type"::Customer THEN
+- L3702 [validation] TESTFIELD("Loan-to Customer No.")
+- L3703 [conditional_branch] ELSE IF "Loan Type"="Loan Type"::Department THEN
+- L3704 [validation] TESTFIELD(Rec."Purchaser Code");
+- L3707 [conditional_branch] CASE "Posting To" OF
+- L3713 [conditional_branch] IF WMS THEN
+- L3718 [conditional_branch] ELSE
+- L3725 [conditional_branch] IF LocationWMS("From Location") AND LocationWMS("To Location") AND ("From Location"="To Location") THEN
+- L3727 [conditional_branch] ELSE
+- L3745 [state_transition] Status := Status::Close;
+- L3749 [transaction_boundary] COMMIT;
+
+### Codeunit 50100 / CheckingLine
+Source: codeunit/Codeunit50100.txt
+- L3763 [conditional_branch] IF LP2BLine.FINDSET THEN
+- L3766 [conditional_branch] CASE POption OF
+- L3768 [conditional_branch] IF LP2BLine.Quantity = 0 THEN
+- L3769 [validation] ERROR('Quantity Item No : ' + LP2BLine."Item No." + ' must be more than 0 ...');
+- L3771 [conditional_branch] IF LP2BLine."Location Code" = '' THEN
+- L3772 [validation] ERROR('Location Item No : ' + LP2BLine."Item No." + ' must be fill ...');
+- L3775 [conditional_branch] IF tLoc.GET(LP2BLine."Location Code") AND tLoc.Ownership THEN
+- L3776 [validation] LP2BLine.TESTFIELD(Owner);
+- L3781 [conditional_branch] ELSE
+- L3782 [validation] ERROR('P2B Line must be fill...');
+
+### Codeunit 50100 / PostingTransferOrderWMS
+Source: codeunit/Codeunit50100.txt
+- L3799 [conditional_branch] IF LTrfHeader.FIND('+') THEN
+- L3811 [record_update] LTrfHeader.VALIDATE("P2B Document No.","No.");
+- L3812 [record_update] LTrfHeader.VALIDATE("Posting Date","Posting Date");
+- L3813 [record_insert] LTrfHeader.INSERT(TRUE);
+- L3815 [record_update] LTrfHeader.VALIDATE("Transfer-from Code",LocationCode);
+- L3816 [conditional_branch] IF "From Location Ownership" <> '' THEN
+- L3817 [record_update] LTrfHeader.VALIDATE("From Location Ownership","From Location Ownership");
+- L3818 [record_update] LTrfHeader.VALIDATE("Transfer-to Code",InvtSetup."P2B Location Code");
+- L3819 [record_update] LTrfHeader.VALIDATE("In-Transit Code",'TRANSIT');
+- L3820 [record_update] LTrfHeader.VALIDATE("Shortcut Dimension 1 Code","Department Code");
+- L3821 [record_update] LTrfHeader.VALIDATE("Shortcut Dimension 2 Code","Area Code");
+- L3824 [record_update] LTrfHeader.VALIDATE("Transfer-to Name", "Ship-to Name");
+- L3825 [record_update] LTrfHeader.VALIDATE("Transfer-to Name 2", "Ship-to Name 2");
+- L3826 [record_update] LTrfHeader.VALIDATE("Transfer-to Address", "Ship-to Address 1");
+- L3827 [record_update] LTrfHeader.VALIDATE("Transfer-to Address 2", "Ship-to Address 2");
+- L3828 [record_update] LTrfHeader.VALIDATE("Transfer-to Address 3", "Ship-to Address 3");
+- L3829 [record_update] LTrfHeader.VALIDATE("Transfer-to City", "Ship-to City");
+- L3830 [record_update] LTrfHeader.VALIDATE("Transfer-to Post Code", "Ship-to Post Code");
+- L3834 [record_update] LTrfHeader.VALIDATE("Tipe Franco","Tipe Franco");
+- L3837 [record_update] LTrfHeader.VALIDATE("Flag Interdivision", "Flag Interdivision");
+- L3838 [record_update] LTrfHeader.VALIDATE("No. PO Interdivision", "No. PO Interdivision");
+- L3842 [record_update] LTrfHeader.VALIDATE("Dept/Div Beban Ongkir","Dept/Div Beban Ongkir");
+- L3845 [record_update] LTrfHeader.VALIDATE("Transfer to Item Journal",TRUE);
+- L3846 [record_update] LTrfHeader.VALIDATE("Journal Template Name",Rec."Journal Template Name");
+- L3847 [record_update] LTrfHeader.VALIDATE("Journal Batch Name",Rec."Journal Batch Name");
+- L3848 [record_update] LTrfHeader.VALIDATE("Gen. Bus. Posting Group",Rec."Gen. Bus. Posting Group");
+- L3853 [transaction_boundary] COMMIT;
+- L3857 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L3861 [record_update] LTrfLine.VALIDATE("Document No.",LTrfHeader."No.");
+- L3862 [record_update] LTrfLine.VALIDATE("Line No.",LVi_LineNo);
+- L3863 [record_update] LTrfLine.VALIDATE("Item No.",LP2BLine."Item No.");
+- L3866 [record_update] LTrfLine.VALIDATE("Transfer-from Code",LocationCode);
+- L3867 [record_update] LTrfLine.VALIDATE("Transfer-to Code",InvtSetup."P2B Location Code");
+- L3868 [conditional_branch] IF LP2BLine.Owner <> '' THEN
+- L3869 [record_update] LTrfLine.VALIDATE(Owner,LP2BLine.Owner)
+- L3870 [conditional_branch] ELSE IF LTrfHeader."From Location Ownership" <> '' THEN
+- L3871 [record_update] LTrfLine.VALIDATE(Owner,LTrfHeader."From Location Ownership");
+- L3872 [record_update] LTrfLine.VALIDATE(Description,LP2BLine.Description);
+- L3873 [record_update] LTrfLine.VALIDATE(Quantity,LP2BLine.Quantity);
+- L3880 [conditional_branch] IF LTrfLine2.FINDSET (TRUE, TRUE) THEN
+- L3894 [conditional_branch] IF LTrfLine2.FIND('-') THEN
+- L3900 [conditional_branch] IF DocDim.FINDFIRST THEN
+
+### Codeunit 50100 / PostingItemJournal
+Source: codeunit/Codeunit50100.txt
+- L3932 [conditional_branch] IF LOldItemJnlLine.COUNT<>0 THEN
+- L3934 [transaction_boundary] COMMIT;
+- L3942 [conditional_branch] IF LOldItemJnlLine.FIND('-') THEN
+- L3946 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L3948 [conditional_branch] IF LP2BLine.Status = LP2BLine.Status::Close THEN
+- L3949 [validation] ERROR('%1 belum terposting..',LOldItemJnlLine."Document No.")
+- L3950 [conditional_branch] ELSE IF LP2BLine.Status=LP2BLine.Status::Release THEN
+- L3951 [validation] ERROR('%1 gagal Posting, Item Journal No. %2 harap dihapus terlebih dahulu..',
+- L3953 [conditional_branch] ELSE
+- L3954 [validation] ERROR('Hubungi MIS untuk pengecekan Error 1...');
+- L3962 [conditional_branch] IF LOldItemJnlLine.FINDLAST THEN
+- L3966 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L3971 [record_update] LItemJnlLine.VALIDATE("P2B Document No.","No.");
+- L3973 [conditional_branch] IF LItemJnlLine."Document No." = '' THEN
+- L3980 [record_update] LItemJnlLine.VALIDATE("Line No.",LVi_MaxLine);
+- L3981 [record_update] LItemJnlLine.VALIDATE("Entry Type",LItemJnlLine."Entry Type"::"Negative Adjmt.");
+- L3982 [record_update] LItemJnlLine.VALIDATE("Gen. Bus. Posting Group","Gen. Bus. Posting Group");
+- L3983 [record_update] LItemJnlLine.VALIDATE("Item No.",LP2BLine."Item No.");
+- L3984 [record_update] LItemJnlLine.VALIDATE("Unit of Measure Code",LP2BLine."Unit of Measure");
+- L3985 [record_update] LItemJnlLine.VALIDATE("Location Code",LP2BLine."Location Code");
+- L3987 [record_update, conditional_branch] IF LP2BLine.Owner<>'' THEN LItemJnlLine.VALIDATE(Owner, LP2BLine.Owner);
+- L3990 [record_update] LItemJnlLine.VALIDATE(Quantity,LP2BLine.Quantity);
+- L3992 [record_update] LItemJnlLine.VALIDATE("Salespers./Purch. Code","Salesperson Code");
+- L3993 [record_update] LItemJnlLine.VALIDATE("Shortcut Dimension 1 Code","Department Code");
+- L3994 [record_update] LItemJnlLine.VALIDATE("Shortcut Dimension 2 Code","Area Code");
+- L3997 [record_update] LItemJnlLine.VALIDATE("Flag Interdivision", "Flag Interdivision");
+- L3998 [record_update] LItemJnlLine.VALIDATE("No. PO Interdivision", "No. PO Interdivision");
+- L4009 [transaction_boundary] COMMIT;
+- L4018 [conditional_branch] IF LItemJnlLine."Salespers./Purch. Code" <> '' THEN
+- L4027 [conditional_branch] IF LItemJnlLine."Salespers./Purch. Code" <> '' THEN BEGIN
+- L4028 [conditional_branch] IF Rec_DfltDim.GET(13,LItemJnlLine."Salespers./Purch. Code",'SLSPERSON') THEN
+- L4042 [conditional_branch] IF FromCommentLineJnl.FINDFIRST THEN
+
+### Codeunit 50100 / LocationWMS
+Source: codeunit/Codeunit50100.txt
+- L4085 [conditional_branch] IF LLocation.FINDFIRST THEN
+- L4087 [conditional_branch] IF LLocation.Ownership THEN
+- L4089 [conditional_branch] ELSE
+- L4092 [conditional_branch] ELSE
+- L4093 [validation] ERROR('Location Code %1 not Found...',LocationCode);
+
+### Codeunit 50100 / PostingOwnerTransfer
+Source: codeunit/Codeunit50100.txt
+- L4112 [conditional_branch] IF LOldOwnTransfer.COUNT<>0 THEN
+- L4114 [transaction_boundary] COMMIT;
+- L4116 [conditional_branch] IF "Warehouse Code"='CKG' THEN OwnJnlBatchName:='TR-OWNC' ELSE OwnJnlBatchName:='TR-OWN';
+- L4121 [conditional_branch] IF LOldOwnTransfer.FIND('-') THEN
+- L4125 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L4127 [conditional_branch] IF LP2BLine.Status=LP2BLine.Status::Close THEN
+- L4128 [validation] ERROR('%1 belum terposting..',LOldOwnTransfer."Document No.")
+- L4129 [conditional_branch] ELSE IF LP2BLine.Status=LP2BLine.Status::Release THEN
+- L4130 [validation] ERROR('%1 gagal Posting, Item Journal No. %2 harap dihapus terlebih dahulu..',
+- L4132 [conditional_branch] ELSE
+- L4133 [validation] ERROR('Hubungi MIS untuk pengecekan Error 2...');
+- L4140 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L4144 [conditional_branch] IF LOldOwnTransfer.FINDLAST THEN
+- L4147 [record_update] LOwnTransfer.VALIDATE("P2B Document No.","No.");
+- L4148 [record_update] LOwnTransfer.VALIDATE("Journal Batch Name",OwnJnlBatchName);
+- L4153 [conditional_branch] IF LOwnTransfer."Journal Batch Name" = '' THEN
+- L4155 [conditional_branch] ELSE
+- L4159 [conditional_branch] IF tOT.FIND('-') THEN
+- L4161 [conditional_branch] ELSE
+- L4163 [conditional_branch] IF tOJB."No. Series" <> '' THEN
+- L4175 [conditional_branch] IF LOwnTransfer."Document No." = '' THEN
+- L4181 [record_update] LOwnTransfer.VALIDATE("Line No.",LVi_MaxLine);
+- L4182 [record_update] LOwnTransfer.VALIDATE("Item No.",LP2BLine."Item No.");
+- L4183 [record_update] LOwnTransfer.VALIDATE("Unit of Measure Code",LP2BLine."Unit of Measure");
+- L4184 [record_update] LOwnTransfer.VALIDATE("Location Code","From Location");
+- L4186 [record_update] LOwnTransfer.VALIDATE("Transfer-from Owner","From Location Ownership");
+- L4187 [record_update] LOwnTransfer.VALIDATE(Quantity,LP2BLine.Quantity);
+- L4192 [conditional_branch] IF LOldOwnTransfer.FINDLAST THEN
+- L4196 [record_update] LOwnTransfer.VALIDATE("P2B Document No.","No.");
+- L4197 [record_update] LOwnTransfer.VALIDATE("Journal Batch Name",OwnJnlBatchName);
+- L4199 [conditional_branch] IF LOwnTransfer."Document No." = '' THEN
+- L4205 [record_update] LOwnTransfer.VALIDATE("Line No.",LVi_MaxLine);
+- L4206 [record_update] LOwnTransfer.VALIDATE("Item No.",LP2BLine."Item No.");
+- L4207 [record_update] LOwnTransfer.VALIDATE("Unit of Measure Code",LP2BLine."Unit of Measure");
+- L4208 [record_update] LOwnTransfer.VALIDATE("Location Code","To Location");
+- L4210 [record_update] LOwnTransfer.VALIDATE("Transfer-to Owner", "To Location Ownership");
+- L4211 [record_update] LOwnTransfer.VALIDATE(Quantity,LP2BLine.Quantity);
+- L4218 [transaction_boundary] COMMIT;
+
+### Codeunit 50100 / PostingTransferOrder
+Source: codeunit/Codeunit50100.txt
+- L4243 [conditional_branch] IF LTrfHeader.FIND('+') THEN
+- L4256 [record_update] LTrfHeader.VALIDATE("P2B Document No.","No.");
+- L4257 [record_update] LTrfHeader.VALIDATE("Posting Date",TODAY);
+- L4260 [record_update] LTrfHeader.VALIDATE("Salesperson Code","Salesperson Code");
+- L4264 [record_insert] LTrfHeader.INSERT(TRUE);
+- L4265 [record_update] LTrfHeader.VALIDATE("Transfer-from Code","From Location");
+- L4266 [record_update] LTrfHeader.VALIDATE("Transfer-to Code","To Location");
+- L4268 [record_update] LTrfHeader.VALIDATE("From Location Ownership","From Location Ownership");
+- L4269 [record_update] LTrfHeader.VALIDATE("To Location Ownership","To Location Ownership");
+- L4272 [record_update] LTrfHeader.VALIDATE("Salesperson Code", "Salesperson Code");
+- L4275 [record_update] LTrfHeader.VALIDATE("Tipe Franco","Tipe Franco");
+- L4278 [record_update] LTrfHeader.VALIDATE("Transfer-to Name", "Ship-to Name");
+- L4279 [record_update] LTrfHeader.VALIDATE("Transfer-to Name 2", "Ship-to Name 2");
+- L4280 [record_update] LTrfHeader.VALIDATE("Transfer-to Address", "Ship-to Address 1");
+- L4281 [record_update] LTrfHeader.VALIDATE("Transfer-to Address 2", "Ship-to Address 2");
+- L4282 [record_update] LTrfHeader.VALIDATE("Transfer-to Address 3", "Ship-to Address 3");
+- L4283 [record_update] LTrfHeader.VALIDATE("Transfer-to City", "Ship-to City");
+- L4286 [record_update] LTrfHeader.VALIDATE("Dept/Div Beban Ongkir","Dept/Div Beban Ongkir");
+- L4287 [record_update] LTrfHeader.VALIDATE("Transfer-to Post Code", "Ship-to Post Code");
+- L4290 [record_update] LTrfHeader.VALIDATE("Flag Interdivision", "Flag Interdivision");
+- L4291 [record_update] LTrfHeader.VALIDATE("No. PO Interdivision", "No. PO Interdivision");
+- L4294 [record_update] LTrfHeader.VALIDATE("In-Transit Code","Transit Location");
+- L4295 [record_update] LTrfHeader.VALIDATE("Shortcut Dimension 1 Code","Department Code");
+- L4296 [record_update] LTrfHeader.VALIDATE("Shortcut Dimension 2 Code","Area Code");
+- L4301 [transaction_boundary] COMMIT;
+- L4305 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L4309 [record_update] LTrfLine.VALIDATE("Document No.",LTrfHeader."No.");
+- L4310 [record_update] LTrfLine.VALIDATE("Line No.",LVi_LineNo);
+- L4311 [record_update] LTrfLine.VALIDATE("Item No.",LP2BLine."Item No.");
+- L4312 [record_update] LTrfLine.VALIDATE(Description,LP2BLine.Description);
+- L4315 [record_update] LTrfLine.VALIDATE("Transfer-from Code","From Location");
+- L4316 [record_update] LTrfLine.VALIDATE("Transfer-to Code","To Location");
+- L4317 [record_update] LTrfLine.VALIDATE("From Location Ownership","From Location Ownership");
+- L4318 [record_update] LTrfLine.VALIDATE("To Location Ownership","To Location Ownership");
+- L4319 [conditional_branch] IF LP2BLine.Owner <> '' THEN
+- L4320 [record_update] LTrfLine.VALIDATE(Owner,LP2BLine.Owner);
+- L4321 [record_update] LTrfLine.VALIDATE(Quantity,LP2BLine.Quantity);
+- L4329 [conditional_branch] IF LTrfLine2.FINDSET (TRUE, TRUE) THEN
+- L4342 [conditional_branch] IF LTrfLine2.FINDFIRST THEN
+- L4348 [conditional_branch] IF DocDim.FINDFIRST THEN
+
+### Codeunit 50100 / PostingLoan
+Source: codeunit/Codeunit50100.txt
+- L4377 [conditional_branch] IF LTrfHeader.FIND('+') THEN
+- L4388 [record_update] LTrfHeader.VALIDATE("P2B Document No.","No.");
+- L4389 [record_update] LTrfHeader.VALIDATE("Posting Date",TODAY);
+- L4390 [record_update] LTrfHeader.VALIDATE("Loan Due Date","Loan Due Date");
+- L4392 [record_insert] LTrfHeader.INSERT(TRUE);
+- L4393 [record_update] LTrfHeader.VALIDATE("Transfer-from Code","From Location");
+- L4394 [record_update] LTrfHeader.VALIDATE("Transfer-to Code","To Location");
+- L4395 [record_update] LTrfHeader.VALIDATE("From Location Ownership","From Location Ownership");
+- L4396 [record_update] LTrfHeader.VALIDATE("To Location Ownership","To Location Ownership");
+- L4398 [record_update] LTrfHeader.VALIDATE("In-Transit Code","Transit Location");
+- L4400 [record_update] LTrfHeader.VALIDATE("Loan Type","Loan Type");
+- L4401 [conditional_branch] IF "Loan-to Customer No."<> '' THEN
+- L4402 [record_update] LTrfHeader.VALIDATE("Loan-to Customer No.","Loan-to Customer No.");
+- L4403 [record_update] LTrfHeader.VALIDATE("Shortcut Dimension 1 Code","Department Code");
+- L4404 [conditional_branch] IF "Area Code"<>'' THEN
+- L4405 [record_update] LTrfHeader.VALIDATE("Shortcut Dimension 2 Code","Area Code");
+- L4406 [record_update] LTrfHeader.VALIDATE("Salesperson Code","Salesperson Code");
+- L4407 [conditional_branch] IF "Purchaser Code"<>'' THEN
+- L4408 [record_update] LTrfHeader.VALIDATE("Purchaser Code","Purchaser Code");
+- L4411 [conditional_branch] IF "Ship-to Code" <> '' THEN
+- L4412 [record_update] LTrfHeader.VALIDATE("Ship-to Code","Ship-to Code");
+- L4415 [record_update] LTrfHeader.VALIDATE("Transfer-to Name", "Ship-to Name");
+- L4416 [record_update] LTrfHeader.VALIDATE("Transfer-to Name 2", "Ship-to Name 2");
+- L4417 [record_update] LTrfHeader.VALIDATE("Transfer-to Address", "Ship-to Address 1");
+- L4418 [record_update] LTrfHeader.VALIDATE("Transfer-to Address 2", "Ship-to Address 2");
+- L4419 [record_update] LTrfHeader.VALIDATE("Transfer-to Address 3", "Ship-to Address 3");
+- L4420 [record_update] LTrfHeader.VALIDATE("Transfer-to City", "Ship-to City");
+- L4421 [record_update] LTrfHeader.VALIDATE("Transfer-to Post Code", "Ship-to Post Code");
+- L4424 [record_update] LTrfHeader.VALIDATE("Tipe Franco","Tipe Franco");
+- L4428 [record_update] LTrfHeader.VALIDATE("Dept/Div Beban Ongkir","Dept/Div Beban Ongkir");
+- L4431 [record_update] LTrfHeader.VALIDATE("Flag Interdivision", "Flag Interdivision");
+- L4432 [record_update] LTrfHeader.VALIDATE("No. PO Interdivision", "No. PO Interdivision");
+- L4435 [record_update] LTrfHeader.VALIDATE("Ex Loan No.","Ex Loan No."); //BNY 25.12.09
+- L4441 [transaction_boundary] COMMIT;
+- L4445 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L4449 [record_update] LTrfLine.VALIDATE("Document No.",LTrfHeader."No.");
+- L4450 [record_update] LTrfLine.VALIDATE("Line No.",LVi_LineNo);
+- L4451 [record_update] LTrfLine.VALIDATE("Item No.",LP2BLine."Item No.");
+- L4452 [record_update] LTrfLine.VALIDATE(Description,LP2BLine.Description);
+- L4455 [record_update] LTrfLine.VALIDATE("Transfer-from Code","From Location");
+- L4456 [record_update] LTrfLine.VALIDATE("Transfer-to Code","To Location");
+- L4457 [record_update] LTrfLine.VALIDATE("From Location Ownership","From Location Ownership");
+- L4458 [record_update] LTrfLine.VALIDATE("To Location Ownership","To Location Ownership");
+- L4459 [conditional_branch] IF LP2BLine.Owner <> '' THEN
+- L4460 [record_update] LTrfLine.VALIDATE(Owner,LP2BLine.Owner);
+- L4461 [record_update] LTrfLine.VALIDATE(Quantity,LP2BLine.Quantity);
+- L4470 [conditional_branch] IF LTrfLine2.FINDSET (TRUE, TRUE) THEN
+- L4484 [conditional_branch] IF LTrfLine2.FINDFIRST THEN
+- L4490 [conditional_branch] IF DocDim.FINDFIRST THEN
+
+### Codeunit 50100 / CopyCommentLines
+Source: codeunit/Codeunit50100.txt
+- L4510 [conditional_branch] CASE ToDocumentType OF
+- L4512 [conditional_branch] IF CommentLine.FINDSET THEN
+- L4527 [conditional_branch] IF CommentLine.FINDSET THEN
+
+### Codeunit 50100 / AppendDimension
+Source: codeunit/Codeunit50100.txt
+- L4554 [conditional_branch] IF NOT JnlLineDim.FIND('-') THEN
+- L4564 [conditional_branch] ELSE
+
+### Codeunit 50100 / CancelTransaction
+Source: codeunit/Codeunit50100.txt
+- L4594 [conditional_branch] IF FormCommentSheet.RUNMODAL = ACTION::OK THEN BEGIN
+- L4595 [conditional_branch] IF xJumlah = FormCommentSheet.GETRECORDCOUNT THEN BEGIN
+- L4597 [validation] ERROR('Comment Line perlu ditambahkan sebelum Cancel... ');
+- L4603 [conditional_branch] END ELSE
+- L4604 [validation] ERROR('Cancel dibatalkan..');
+
+### Codeunit 50100 / Fn_GetSvrName
+Source: codeunit/Codeunit50100.txt
+- L4620 [conditional_branch] IF ISSERVICETIER THEN BEGIN
+- L4621 [conditional_branch] IF ISCLEAR(DomDoc) THEN
+- L4634 [conditional_branch] END ELSE BEGIN
+- L4655 [conditional_branch] IF Int_Dot > 1 THEN
+
+### Codeunit 50100 / GetDeptCodeByP2BLine
+Source: codeunit/Codeunit50100.txt
+- L4670 [conditional_branch] IF LP2BLine.FINDFIRST THEN
+- L4672 [conditional_branch] IF LItem.GET(LP2BLine."Item No.") THEN
+
+### Codeunit 50100 / GetP2BNotificationBySubGroup
+Source: codeunit/Codeunit50100.txt
+- L4686 [conditional_branch] IF LRespCenter.FIND('-') THEN
+- L4687 [conditional_branch] IF LRespCenter."P2B Notification by Prod. Grp" THEN
+- L4689 [conditional_branch] ELSE
+
+### Codeunit 50100 / GetUserIDByLevelP2BRespCenter
+Source: codeunit/Codeunit50100.txt
+- L4701 [conditional_branch] IF LUserSetup.FIND('-') THEN
+
+### Codeunit 50100 / HasStepSubstitution
+Source: codeunit/Codeunit50100.txt
+- L4711 [conditional_branch] IF STRPOS(PStep,' ') > 0 THEN
+- L4715 [conditional_branch] IF StepSubstitution[LVi_Counter] <> '' THEN
+- L4719 [conditional_branch] IF PStep = LStepSubstitution THEN
+
+### Codeunit 50100 / IsMoreThanOneSubGroup
+Source: codeunit/Codeunit50100.txt
+- L4741 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L4746 [conditional_branch] IF LSubGroup <> LP2BLine."User ID Responsibility" THEN
+
+### Codeunit 50100 / IsMoreThanOneSubDept
+Source: codeunit/Codeunit50100.txt
+- L4765 [conditional_branch] IF LP2BLine.FIND('-') THEN
+- L4770 [conditional_branch] IF LSubDept <> LP2BLine."Sub Dept" THEN
+- L4779 [conditional_branch] IF OneSubDept THEN SubDept:=LSubDept
+- L4780 [conditional_branch] ELSE SubDept:= '';
+
+### Codeunit 50100 / IsSubGroupLevel
+Source: codeunit/Codeunit50100.txt
+- L4788 [conditional_branch] IF PLevel = SubGroupLevel[LVi_Counter] THEN
+
+### Codeunit 50100 / GetUserP2BSupervisor
+Source: codeunit/Codeunit50100.txt
+- L4800 [conditional_branch] IF LUserSetup.FIND('-') THEN
+
+### Codeunit 50100 / GetDeptCodeByP2BNo
+Source: codeunit/Codeunit50100.txt
+- L4810 [conditional_branch] IF LP2BHeader.FIND('-') THEN
+
+### Codeunit 50100 / GetP2BSupervisorGlobal
+Source: codeunit/Codeunit50100.txt
+- L4822 [conditional_branch] IF LRespCenter.FIND('-') THEN BEGIN
+- L4825 [conditional_branch] IF LRespCenter."P2B Global Supervisor" <> '' THEN BEGIN
+- L4828 [conditional_branch] IF LUserSetup.FIND('-') THEN
+
+### Codeunit 50100 / Fn_CheckP2BNotifByProdGrp
+Source: codeunit/Codeunit50100.txt
+- L4845 [conditional_branch] IF Rec_P2BSetup.FINDFIRST THEN BEGIN
+- L4846 [conditional_branch] IF Rec_P2BSetup."P2B Notification by Prod. Grp" THEN
+- L4848 [conditional_branch] ELSE
+- L4850 [conditional_branch] END ELSE
+
+### Codeunit 50100 / Fn_GetP2BMexApprovalFilter
+Source: codeunit/Codeunit50100.txt
+- L4863 [conditional_branch] IF Rec_P2BMEXApprovalSetup.FINDSET THEN
+- L4866 [conditional_branch] IF (Rec_P2BMEXApprovalSetup.Approval <> '') AND (STRPOS(Cod_P2BUserLvList, Rec_P2BMEXApprovalSetup.Approval)<>0) THEN BEGIN
+- L4867 [conditional_branch] IF Cod_P2BUserLvList = '' THEN
+- L4869 [conditional_branch] ELSE
+- L4874 [conditional_branch] IF (Rec_P2BMEXApprovalSetup."Approval 2" <> '') AND (STRPOS(Cod_P2BUserLvList, Rec_P2BMEXApprovalSetup."Approval 2")<>0) THEN BEGIN
+- L4875 [conditional_branch] IF Cod_P2BUserLvList = '' THEN
+- L4877 [conditional_branch] ELSE
+- L4882 [conditional_branch] IF (Rec_P2BMEXApprovalSetup."Approval 3" <> '') AND (STRPOS(Cod_P2BUserLvList, Rec_P2BMEXApprovalSetup."Approval 3")<>0) THEN BEGIN
+- L4883 [conditional_branch] IF Cod_P2BUserLvList = '' THEN
+- L4885 [conditional_branch] ELSE
+- L4890 [conditional_branch] IF (Rec_P2BMEXApprovalSetup."Approval 4" <> '') AND (STRPOS(Cod_P2BUserLvList, Rec_P2BMEXApprovalSetup."Approval 4")<>0) THEN BEGIN
+- L4891 [conditional_branch] IF Cod_P2BUserLvList = '' THEN
+- L4893 [conditional_branch] ELSE
+- L4898 [conditional_branch] IF (Rec_P2BMEXApprovalSetup."Approval 5" <> '') AND (STRPOS(Cod_P2BUserLvList, Rec_P2BMEXApprovalSetup."Approval 5")<>0) THEN BEGIN
+- L4899 [conditional_branch] IF Cod_P2BUserLvList = '' THEN
+- L4901 [conditional_branch] ELSE
+
+### Codeunit 50100 / GetHistoryRecordByUserID
+Source: codeunit/Codeunit50100.txt
+- L4921 [conditional_branch] IF LP2BHeader.FINDSET THEN
+- L4926 [conditional_branch] IF (LP2BHeader.Requester=RespCenter)OR(RespCenter IN ['SALES ADM','']) OR (UPPERCASE(USERID) IN ['FDH','AQ','AD','SSN']) THEN
+- L4928 [conditional_branch] ELSE
+- L4934 [conditional_branch] IF LP2BLog.FIND('-') THEN
+- L4938 [conditional_branch] IF (LP2BHeader."Salesperson Code"=USERID) THEN
+- L4941 [conditional_branch] IF AppendData THEN
+
+### Codeunit 50100 / CheckDeptMAS
+Source: codeunit/Codeunit50100.txt
+- L4964 [conditional_branch] IF (p2bh."Department Code" = '') THEN
+- L4965 [validation] ERROR('Dept. Code masih kosong');
+- L4974 [conditional_branch] IF p2b_header.COUNT > 0 THEN
+- L4975 [validation] ERROR('Dept Code kepala 3 sudah tidak boleh digunakan mulai 2 Jan 2017');
+
+### Codeunit 50051 / BatchSelection
+Source: codeunit/Codeunit50051.txt
+- L45 [conditional_branch] IF (Rec_US."Journal Template Filter" <> Rec_US."Journal Template Filter"::" ") THEN
+- L52 [conditional_branch] IF Rec_OJB.FINDFIRST THEN
+- L54 [conditional_branch] ELSE
+
+### Codeunit 50051 / PostingOwnershipTransfer
+Source: codeunit/Codeunit50051.txt
+- L69 [conditional_branch] IF NOT CekPostOwnTransfer(Rec_OwnershipTransfer) THEN  //SH1
+- L72 [validation, conditional_branch] IF NOT DIALOG.CONFIRM(Text50000, TRUE) THEN
+- L79 [conditional_branch] IF Rec_OLE.FINDLAST THEN
+- L81 [conditional_branch] ELSE
+- L88 [conditional_branch] IF Quantity <> 0 THEN
+- L91 [conditional_branch] IF (Txt_DocNo <> "Document No.") THEN
+- L94 [conditional_branch] IF (Rec_OJB."No. Series" <> '') THEN
+- L95 [validation] TESTFIELD("Document No.", CU_NSM.GetNextNo(Rec_OJB."No. Series",0D,FALSE));
+- L98 [conditional_branch] IF "Transfer-from Owner" <> '' THEN BEGIN
+- L107 [state_transition] Rec_OLE.Quantity := -"Quantity (Base)";
+- L117 [conditional_branch] END ELSE BEGIN
+- L126 [state_transition] Rec_OLE.Quantity := "Quantity (Base)";
+- L137 [conditional_branch] IF (Rec_OJB."No. Series" <> '') THEN
+
+### Codeunit 50051 / CekPostOwnTransfer
+Source: codeunit/Codeunit50051.txt
+- L160 [validation] TESTFIELD("Item No.");
+- L161 [validation] TESTFIELD("Posting Date");
+- L162 [validation] TESTFIELD("Document No.");
+- L164 [validation] TESTFIELD("Location Code");
+- L167 [conditional_branch] IF Rec_Location.Ownership THEN
+- L168 [validation] Rec_Location.TESTFIELD(Ownership,TRUE);
+- L170 [validation] TESTFIELD(Quantity);
+- L172 [validation] TESTFIELD(Owner);
+- L175 [conditional_branch] IF ("Transfer-from Owner" <> '') AND ("Transfer-to Owner" <> '') THEN
+- L176 [validation] ERROR('Transfer-from Owner dan Transfer-to Owner hanya boleh diisi salah satu.');
+- L179 [conditional_branch] IF "P2B Document No." <> '' THEN BEGIN
+- L183 [conditional_branch] IF Rec_OLE.FINDFIRST THEN
+- L184 [validation] ERROR('Ownership Ledger Entry dengan No. P2B %1 sudah pernah diposting.', "P2B Document No.");
+- L190 [conditional_branch] IF "Transfer-from Owner" <> '' THEN
+- L192 [conditional_branch] ELSE IF "Transfer-to Owner" <> '' THEN
+- L203 [conditional_branch] IF Rec_OwnershipTrans.FINDSET THEN
+- L210 [conditional_branch] IF Rec_OwnershipTrans.FINDSET THEN
+- L215 [conditional_branch] IF Dec_QtyFrom <> Dec_QtyTo THEN
+- L216 [validation] ERROR('Quantity must be Balance for Item %1 Doc No. %2 Posting Date %3',Rec_OwnershipTrans."Item No.",
+
+### Codeunit 50051 / ValidateOwnerField
+Source: codeunit/Codeunit50051.txt
+- L230 [conditional_branch] IF pLocationCode = '' THEN
+- L231 [validation] ERROR('Location Code cannot be blank');
+- L234 [validation] tLoc.TESTFIELD(Ownership,TRUE);
+
+### Codeunit 50051 / TempUpdateItemTracking
+Source: codeunit/Codeunit50051.txt
+- L254 [conditional_branch] IF tWRL.FIND('-') THEN
+- L256 [conditional_branch] IF (tWRL."Source Type" = 37) THEN //SALES LINE - RETURN RECEIPT
+- L262 [conditional_branch] IF tSL.FIND('-') THEN
+- L264 [conditional_branch] IF (tSL."Appl.-from Item Entry" <> 0) THEN
+- L267 [conditional_branch] IF (tItem."Item Tracking Code" <> '') THEN
+- L271 [conditional_branch] IF tILE.FIND('-') THEN
+- L273 [conditional_branch] IF (tILE."Lot No." = '') AND (tILE."Expiration Date" = 0D) THEN
+- L285 [conditional_branch] IF tRE.FIND('-') THEN
+
+### Codeunit 50051 / GetLocFilterFromWhseEmployee
+Source: codeunit/Codeunit50051.txt
+- L313 [conditional_branch] IF WhsEmply.FINDSET(FALSE,FALSE) THEN
+- L315 [conditional_branch] IF WhsEmply."Location Code" <> '' THEN
+- L317 [conditional_branch] IF tempInteger > 0 THEN tempText += '|';
+
+### Codeunit 50051 / CekQuantity
+Source: codeunit/Codeunit50051.txt
+- L372 [conditional_branch] IF tLocation.GET(pLocationCode) THEN; //T30.03
+- L379 [validation] ERROR('Owner cannot be blank');
+- L381 [conditional_branch] IF NOT IsLocOwnership THEN
+- L400 [conditional_branch] ELSE
+- L407 [conditional_branch] IF NOT SkipBlankOwner THEN
+- L425 [conditional_branch] IF (pTransType = 1) THEN
+- L431 [conditional_branch] IF (pTransType = 2) THEN
+- L440 [conditional_branch] IF (pTransType = 3) THEN
+- L451 [conditional_branch] IF IsLocOwnership THEN
+- L452 [conditional_branch] IF NOT SkipBlankOwner THEN
+- L462 [conditional_branch] IF tIJL.FINDFIRST THEN
+- L464 [conditional_branch] IF tIJL.CALCSUMS("Quantity (Base)") THEN
+- L468 [conditional_branch] IF (pTransType = 4) THEN
+- L477 [conditional_branch] IF (pTransType = 5) THEN
+- L488 [conditional_branch] IF tIUoM.FINDFIRST THEN
+- L490 [conditional_branch] ELSE
+- L491 [validation] ERROR('Unit of Measure Code invalid ...');
+- L497 [conditional_branch] IF tIUoM.FINDFIRST THEN
+- L499 [conditional_branch] ELSE
+- L500 [validation] ERROR('Unit of Measure Code invalid ...');
+- L506 [conditional_branch] IF (pTransType = 6) THEN
+- L517 [conditional_branch] IF ((Q_Base - Q_xBase) <= 0) THEN
+- L530 [conditional_branch] ELSE
+- L543 [conditional_branch] ELSE
+- L568 [conditional_branch] IF (tItem."Allow Negative Availability") AND (pTransType = 1) THEN BEGIN
+- L580 [conditional_branch] IF vQtyAvailable >= 0 THEN
+- L582 [conditional_branch] ELSE
+
+### Codeunit 50051 / LookUpOwnerGlobal
+Source: codeunit/Codeunit50051.txt
+- L599 [conditional_branch] IF PAGE.RUNMODAL(0,tDV) = ACTION::LookupOK THEN
+
+### Codeunit 50051 / ValidateOwnerTransferField
+Source: codeunit/Codeunit50051.txt
+- L612 [conditional_branch] IF NOT (tLoc[1].Ownership OR tLoc[2].Ownership) THEN
+- L613 [validation] ERROR(FORMAT(TxtErr001),pFromLocation, pToLocation);
+
+### Codeunit 50051 / AddWmsLog
+Source: codeunit/Codeunit50051.txt
+- L630 [conditional_branch] IF AllPurpTbl.FINDLAST THEN
+
+### Codeunit 50051 / EncodeCode39
+Source: codeunit/Codeunit50051.txt
+- L670 [conditional_branch] IF NOT (pintSize IN [1,2,3,4,5]) THEN
+- L671 [validation] ERROR(txcErrorSize);
+- L676 [conditional_branch] IF pblnCheckDigit THEN BEGIN
+
+### Codeunit 50051 / CreateBMPHeader
+Source: codeunit/Codeunit50051.txt
+- L745 [conditional_branch] IF pblnVertical THEN BEGIN
+- L748 [conditional_branch] END ELSE BEGIN
+
+### Codeunit 50051 / CreateBarcodeDetail
+Source: codeunit/Codeunit50051.txt
+- L782 [conditional_branch] IF pblnVertical THEN BEGIN
+- L788 [conditional_branch] IF ltxtByte = '1' THEN
+- L790 [conditional_branch] ELSE
+- L804 [conditional_branch] END ELSE BEGIN
+- L809 [conditional_branch] IF ltxtByte = '1' THEN
+- L811 [conditional_branch] ELSE
+
+### Codeunit 50051 / NewCekQuantity
+Source: codeunit/Codeunit50051.txt
+- L1284 [validation] ERROR('Owner cannot be blank');
+- L1286 [conditional_branch] IF NOT IsLocOwnership THEN
+- L1305 [conditional_branch] ELSE
+- L1312 [conditional_branch] IF NOT SkipBlankOwner THEN
+- L1347 [conditional_branch] IF IsLocOwnership THEN
+- L1348 [conditional_branch] IF NOT SkipBlankOwner THEN
+- L1356 [conditional_branch] IF tIJL.FIND('-') THEN
+- L1358 [conditional_branch] IF tIJL.CALCSUMS("Quantity (Base)") THEN
+- L1369 [conditional_branch] IF tIUoM.FIND('-') THEN
+- L1371 [conditional_branch] ELSE
+- L1372 [validation] ERROR('Unit of Measure Code invalid ...');
+- L1378 [conditional_branch] IF tIUoM.FIND('-') THEN
+- L1380 [conditional_branch] ELSE
+- L1381 [validation] ERROR('Unit of Measure Code invalid ...');
+- L1387 [conditional_branch] IF (pxLocationCode=pLocationCode) AND (pxOwner=pOwner) THEN
+- L1389 [conditional_branch] ELSE
+- L1395 [conditional_branch] IF ((pxLocationCode=pLocationCode) AND (pxOwner=pOwner)) THEN
+- L1397 [conditional_branch] IF ((Q_Base - Q_xBase) <= 0) THEN
+- L1399 [conditional_branch] ELSE
+- L1414 [conditional_branch] ELSE
+- L1430 [conditional_branch] ELSE
+
+### Codeunit 50051 / CheckName
+Source: codeunit/Codeunit50051.txt
+- L1461 [conditional_branch] IF (Rec_UserSetup."Journal Template Filter" <> Rec_UserSetup."Journal Template Filter"::" ") THEN
+
+### Codeunit 50051 / SetName
+Source: codeunit/Codeunit50051.txt
+- L1473 [conditional_branch] IF tOwnTransfer.FINDFIRST THEN;
+
+### Page 50062 / NewOnFormLoad
+Source: page/Page50062.txt
+- L450 [conditional_branch] IF PermissionApprove THEN
+
+### Page 50062 / GetPermissionPosting
+Source: page/Page50062.txt
+- L473 [conditional_branch] IF UserSetup.FINDFIRST THEN
+
+### Page 50062 / GetPermissionApprove
+Source: page/Page50062.txt
+- L481 [conditional_branch] IF UserSetup.FINDFIRST THEN
+
+### Page 50062 / GetPermissionSkipApprove
+Source: page/Page50062.txt
+- L489 [conditional_branch] IF UserSetup.FINDFIRST THEN
+
 ## Semantic evidence summary (static observations, not execution order)
 ### Conditional Branch (972)
 - codeunit/Codeunit50100.txt:20 IF (STRPOS(StrGetServerName,'dtsnavision5')=0)AND(SMTPMailSetup."SMTP Server"='Venus') THEN
@@ -2345,6 +3689,15 @@ Source: page/Page50062.txt
 - codeunit/Codeunit50100.txt:3745 Status := Status::Close;
 - codeunit/Codeunit50051.txt:107 Rec_OLE.Quantity := -"Quantity (Base)";
 - codeunit/Codeunit50051.txt:126 Rec_OLE.Quantity := "Quantity (Base)";
+### Transaction Boundary (8)
+- codeunit/Codeunit50100.txt:3749 COMMIT;
+- codeunit/Codeunit50100.txt:3853 COMMIT;
+- codeunit/Codeunit50100.txt:3934 COMMIT;
+- codeunit/Codeunit50100.txt:4009 COMMIT;
+- codeunit/Codeunit50100.txt:4114 COMMIT;
+- codeunit/Codeunit50100.txt:4218 COMMIT;
+- codeunit/Codeunit50100.txt:4301 COMMIT;
+- codeunit/Codeunit50100.txt:4441 COMMIT;
 ### Validation (184)
 - codeunit/Codeunit50100.txt:21 ERROR('Server Mail ke Live..');
 - codeunit/Codeunit50100.txt:273 TESTFIELD("Journal Template Name");
@@ -2735,16 +4088,16 @@ Source: page/Page50062.txt
 - Discovered procedures in loaded objects: 127
 - Visited procedures: 127
 - Pending nodes at cap: 0
-- Source statements line-verified: 1805
+- Source statements line-verified: 1813
 - Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
 - Source nodes visited: 130
 - Source call edges: 354
-- Source statements: 1805
+- Source statements: 1813
 - Unresolved source nodes: 0
 - Discovered procedures: 127
 - Visited procedures: 127
 - Pending at cap: 0
-- Source lines verified: 1805
+- Source lines verified: 1813

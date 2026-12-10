@@ -1624,6 +1624,18 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage6_purchase_return_source(self):
+        root=Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member in ("page/Page6640.txt","page/Page6641.txt","page/Page52.txt","codeunit/Codeunit90.txt","codeunit/Codeunit91.txt","codeunit/Codeunit5763.txt","codeunit/Codeunit5752.txt","table/Table39.txt","table/Table6650.txt","table/Table6651.txt","table/Table124.txt","table/Table125.txt"):
+                self.assertIn(member,archive.namelist())
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                print("PURCH_RETURN_OBJECT",member,lines[0])
+                for n,line in enumerate(lines,1):
+                    if any(x in line.lower() for x in ("return order","return shipment","returnshpt","purchcrmemo","purch. cr. memo","approval","exact cost reversing","appl.-to item entry","itemjnlpostline","genjnlpostline","commit;","purchpost.run","createfrompurch","undo return","return qty.","ownership")):
+                        print("PURCH_RETURN",member,n,line.strip())
+
     def test_stage5_branch_contracts(self):
         root=Path(__file__).resolve().parents[1]
         anchors={

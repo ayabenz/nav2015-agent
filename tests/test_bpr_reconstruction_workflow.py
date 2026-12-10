@@ -857,6 +857,21 @@ class RealDatascripStageZeroTests(unittest.TestCase):
             print("WAREHOUSE_PICK_OBJECTS", repr(candidates[:80]))
             self.assertTrue(candidates)
 
+    def test_sales_order_registered_pick_shipment_link_inventory(self):
+        """Capture registered pick and shipment line quantity/key predicates."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for codeunit, terms in (
+                (7307, ('whseactivline.', 'registeredwhseactivline.', 'whseshptline.', 'qty. to handle', 'qty. handled')),
+                (5763, ('whseactivline.', 'registeredwhseactivline.', 'whseshptline.', 'qty. picked', 'qty. to ship', 'qty. registered')),
+            ):
+                source = f"codeunit/Codeunit{codeunit}.txt"
+                lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
+                witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                             if any(term in line.lower() for term in terms)]
+                print("PICK_SHIPMENT_LINK", source, repr(witnesses[:145]))
+                self.assertTrue(witnesses, source)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

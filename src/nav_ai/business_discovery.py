@@ -248,6 +248,24 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
             if graph:
                 graph.close()
             graph = None
+    # One-hop cross-object graph expansion. Every related object must have an
+    # independently indexed source row; graph-only nodes are never presented
+    # as verified Datascrip objects.
+    related_source = {}
+    if graph:
+        source_path = Path(data_dir) / "search" / company / "search.db"
+        try:
+            with sqlite3.connect(f"file:{source_path.resolve().as_posix()}?mode=ro", uri=True) as source_db:
+                for typ, oid, name, file, line in source_db.execute(
+                    "SELECT object_type,object_id,object_name,source_file,line "
+                    "FROM symbols WHERE kind='object' AND source_file IS NOT NULL"
+                ):
+                    related_source[f"{typ} {oid}"] = {
+                        "object_identity": f"{typ} {oid}", "name": name,
+                        "source_file": file, "line": line,
+                    }
+        except sqlite3.DatabaseError:
+            related_source = {}
     candidates = []
     try:
         for item in matches["candidates"]:
@@ -257,7 +275,7 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
                 **item,
                 "source_evidence": {"file": item["source_file"], "line": item["line"]},
                 "entrypoint": item["kind"] in {"procedure", "trigger"},
-                "callers": [], "callees": [], "table_usage": [],
+                "callers": [], "callees": [], "table_usage": [], "related_objects": [],
                 "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
             }
             if graph:
@@ -275,6 +293,28 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
                 ).fetchall()
                 record["table_usage"] = [{"table": n, "operation": usage, "count": count}
                                          for n, usage, count in rows]
+                # CALL edges can target procedures or objects. Normalize to
+                # the canonical object identity before checking source proof.
+                relations = []
+                seen_related = set()
+                for direction, items in (("calls", record["callees"]),
+                                         ("called_by", record["callers"])):
+                    for edge in items:
+                        if edge["kind"] != "CALL":
+                            continue
+                        target = edge["node"].split(".", 1)[0]
+                        if target == obj or target not in related_source:
+                            continue
+                        key = (direction, target)
+                        if key in seen_related:
+                            continue
+                        seen_related.add(key)
+                        relations.append({
+                            **related_source[target], "relation": direction,
+                            "via": edge["node"], "runtime_executed": False,
+                            "evidence_source": "indexed_call_edge",
+                        })
+                record["related_objects"] = relations[:20]
                 record["entrypoint"] = record["entrypoint"] and not record["callers"]
             # Confidence reflects evidence quality, not execution probability.
             # A missing graph cannot justify high-confidence flow claims.

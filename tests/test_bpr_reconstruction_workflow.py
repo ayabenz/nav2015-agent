@@ -802,6 +802,25 @@ class RealDatascripStageZeroTests(unittest.TestCase):
             with self.subTest(line=line_no):
                 self.assertIn(fragment, lines[line_no - 1])
 
+    def test_sales_post_persistent_document_write_inventory(self):
+        """Inspect original Codeunit80 persistent writes and posting wrapper identity."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            source = archive.read("codeunit/Codeunit80.txt").decode("utf-8-sig", errors="replace").splitlines()
+            targets = ("SalesShptHeader", "SalesShptLine", "SalesInvHeader", "SalesInvLine",
+                       "SalesCrMemoHeader", "SalesCrMemoLine", "ReturnRcptHeader", "ReturnRcptLine")
+            writes = [(n, line.strip()) for n, line in enumerate(source, 1)
+                      if any(target.lower() in line.lower() for target in targets)
+                      and any(op in line.upper() for op in (".INSERT", ".MODIFY", ".DELETE"))]
+            print("POSTED_DOCUMENT_WRITE_INVENTORY", repr(writes[:130]))
+            self.assertTrue(any("ReturnRcptHeader.INSERT" in line for _, line in writes))
+            for member in archive.namelist():
+                if not member.lower().startswith("codeunit/") or not member.lower().endswith(".txt"):
+                    continue
+                head = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                if head and any(term in head[0].lower() for term in ("sales-post (y/n) invoice", "sales-post (y/n) ship", "sales-post + print invoice", "sales-post (y/n)", "sales-post ")):
+                    print("POSTING_WRAPPER_HEADER", member, head[0])
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

@@ -46,7 +46,7 @@ A process is **verified static reconstruction** only when all applicable criteri
 
 ## Stage 2 — P0 Purchase to Pay
 - [x] ~~2.1 Purchase Order entry, release, approval, vendor/dimension validations.~~ Page50→CU50104 persisted Approval Now and CU415 release/reopen, Table38/39 vendor/owner/dimension guards; CI #48557492177 (47/47).
-- [ ] 2.2 Direct and warehouse receipt, put-away and inbound WMS variants.
+- [x] ~~2.2 Direct and warehouse receipt, put-away and inbound WMS variants.~~ CU5760 WITH-scoped Table7319 INSERT :547, CU90 receipt+invoice flags, CU7313/CU7307 put-away registration, WMS error policies; CI #48558463713 (51/51).
 - [ ] 2.3 Purchase invoice posting, receipt/invoice separation, item/value/vendor/G/L ledger effects.
 - [ ] 2.4 Vendor payment and application/settlement, exceptions, reversals and source citations.
 - [ ] 2.5 Focused regression and evidence validation.

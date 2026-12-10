@@ -100,8 +100,12 @@
       "checked": 0,
       "total": 5,
       "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "workflow_run_ids": [
+        48556537305
+      ],
+      "evidence": [
+        "Stage2.1 Page50:195/243 CU415 release/reopen, custom approval 281-317 and Codeunit439 approval 455-466, vendor/RC/dimension fields; CI 48556537305 44/44, evidence 7bd5268."
+      ]
     },
     {
       "id": 3,
@@ -181,13 +185,13 @@
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "2.1 Purchase Order entry, release, approval, vendor/dimension validations",
-    "last_commit_sha": "e463f4066ebecef827acb0ceb16d22da02b570b4",
-    "last_workflow_run_id": 48556139516,
+    "active_subtask": "2.1 Codeunit415 release/reopen guards and Table38/39 vendor/dimension validations",
+    "last_commit_sha": "7bd5268d135a6639fb8103bef85803a6ca5a2a49",
+    "last_workflow_run_id": 48556537305,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Stage1 6/6 source-static accepted, canonical narrative be5d12b, canonical report link c8485d1, source consistency test 43/43 workflow 48556139516; plan e463f40. Begin Stage2.1 Purchase Order entry/release/approval vendor/dimension source anchors. No NAV runtime success claim.",
+  "next_action": "Stage1 remains 6/6 source-static accepted; generated sales_order.md is workflow-overwritten, so stable narrative linked from evidence register cfe8556; corrected regression passed 44/44 CI 48556537305. Stage2.1 Page50 approval/release initial evidence 7bd5268; trace CU415 and Tables38/39 next.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

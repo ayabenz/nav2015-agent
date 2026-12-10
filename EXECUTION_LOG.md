@@ -139,3 +139,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 
 ## 2026-12-11 — Canonical RBP integration scope
 - Added gates 3.5, 4.5, 5.5, 9.6 and 10.5 in plan a57d4f4. Prior verified subtasks retained; Stage 3/4 reopened only for new gates. Canonical manifest 1d1edef is not yet consumed by MCP. Candidate fingerprint reconciled with live manifest and reconstruction state; no retracing or source changes. Next: 3.5/4.5 then Stage 5. Production client behavior remains unverified.
+
+## Stage 1 audit checkpoint — 2026-12-11
+- Eight canonical report blob identities matched manifest; original filename absent from complete Git tree. Dockerfiles package reports/data/src. Railway production deployment 06335154-ebc9-401a-8070-7fe0c5baf3cc startup successful; authenticated remote call not verified.
+- Candidate manifest 785/785; artifact listing for run 48280016765 empty. No retracing.
+- CI 48609160711 at 23594e6: 12 tests passed; actual Indonesian query via local authenticated HTTP 16.445 ms cold, 8.764 ms warm, 1622 bytes. Object trace rejected root budget in 40.533 ms, not timeout.
+- Follow-up 53a2efc run 48609429702 pending: procedure-specific bounded trace. NAV workflow also triggered; inspect dispatch before claiming no downstream work. Original Claude timeout not reproduced.

@@ -836,6 +836,27 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("WRAPPER_CALLSITE", source, repr(witnesses[:110]))
                 self.assertTrue(witnesses, source)
 
+    def test_sales_order_warehouse_pick_source_inventory(self):
+        """Identify actual NAV Warehouse Pick/registration object names and callsites."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            candidates = []
+            for member in archive.namelist():
+                if not member.lower().startswith(("codeunit/", "page/")) or not member.lower().endswith(".txt"):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                if lines and any(term in lines[0].lower() for term in
+                                 ("whse.-activity-register", "whse.-activity-post", "whse.-shipment release",
+                                  "whse.-post shipment", "warehouse pick", "warehouse shipment")):
+                    candidates.append((member, lines[0]))
+                    if member.lower().startswith("codeunit/"):
+                        edges = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                                 if any(term in line.lower() for term in
+                                        ("codeunit.run", "register", "whse.-post", "whse.-activity", "warehouse activity", "postshipment"))]
+                        print("WAREHOUSE_PICK_EDGES", member, repr(edges[:65]))
+            print("WAREHOUSE_PICK_OBJECTS", repr(candidates[:80]))
+            self.assertTrue(candidates)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

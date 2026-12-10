@@ -42,4 +42,7 @@ jobs:
                   result=call(i,"search_business_knowledge",{"query":"jelaskan alur posting order di datascrip"})
                   assert result.get("status") == "success", result
               call(3,"trace_process_recursive",{"company":"datascrip","target":"Codeunit 80","max_depth":1,"max_nodes":10,"timeout_seconds":10})
+              call(4,"get_procedure_details",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine"})
+              for i in (5,6):
+                  call(i,"trace_process_recursive",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine","max_depth":1,"max_nodes":20,"timeout_seconds":10})
           PY

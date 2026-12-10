@@ -335,3 +335,7 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 ## 2026-12-10 — Stage 1 typed ledger INSERT inventory
 - Added focused original-ZIP regression at commit f0c2b2a11cc3acb0413641bdec47450075c8c705. Test inventories typed INSERT receiver candidates for Item Ledger Entry (32), Value Entry (5802), G/L Entry (17), Customer Ledger Entry (21), without asserting runtime reachability.
 - Push workflow had not appeared in commit-run lookup at checkpoint. CI result pending; do not mark Stage 1 accepted until successful test and full control-flow verification.
+
+## 2026-12-10 — Typed ledger INSERT test failure and repair
+- Workflow run 48545579024 FAILED: `re.error: missing ), unterminated subpattern at position 52`; 29 tests, 1 error. Root cause: doubled backslashes in Python raw regex added at f0c2b2a; not a source/ledger mismatch.
+- Fixed regex escapes at commit dbc03d812455b1947912de35c2e55d1d0637f10b; rerun pending. No full tracing or fingerprint change.

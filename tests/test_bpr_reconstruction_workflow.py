@@ -520,9 +520,11 @@ class RealDatascripStageZeroTests(unittest.TestCase):
         evidence = (root / "reports/datascrip/business_process/sales_order_stage1_evidence.md").read_text()
         anchors = {
             "page/Page42.txt": [29, 339, 403, 2124, 2127, 2137, 2247],
-            "codeunit/Codeunit80.txt": [101, 109, 132, 151, 195, 215, 7772],
+            "codeunit/Codeunit80.txt": [101, 109, 132, 151, 195, 215, 2738, 2775, 7772],
             "codeunit/Codeunit82.txt": [50, 68, 75, 78, 81],
-            "codeunit/Codeunit5763.txt": [73, 77, 78, 85, 90, 105, 114, 117, 129, 150, 1205],
+            "codeunit/Codeunit5763.txt": [73, 77, 78, 85, 90, 105, 114, 117, 129, 150, 348, 366, 382, 385, 417, 420, 446, 449, 469, 472, 1205],
+            "codeunit/Codeunit12.txt": [124, 129, 137, 158, 170],
+            "codeunit/Codeunit22.txt": [137, 140, 141, 163, 199],
         }
         with zipfile.ZipFile(archive) as z:
             for path, numbers in anchors.items():

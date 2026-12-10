@@ -478,3 +478,11 @@
 - NAV Agent Tests run 48455457160 FAILED: 6 regressions (697 passed, 2 skipped). Root cause: changing legacy missing-index and missing-name ToolContractError into structured envelopes broke MCP stdio/HTTP `isError` semantics and canonical validation.
 - Repaired resolver to preserve legacy strict canonical validation when index absent and raise ToolContractError for unresolved names; retained ambiguous target ranked candidates and explicit requires_clarification, and Datascrip readiness guidance. Removed unsafe name-prefix special casing. Added updated focused compatibility tests.
 - Current implementation commit ecfc45bd; focused/full CI rerun pending. Stage6 M6.1/M6.2 remain incomplete: typed INDEX_UNAVAILABLE/NOT_FOUND and source-backed nearest suggestions must be introduced without changing transport error behavior. No candidate tracing.
+
+## 2026-12-10 — Master Stage 6 completed (5/5 VERIFIED)
+- Preserved strict invalid-params / `isError` transport behavior after earlier 6-test regression (run 48455457160). NAV Agent Tests run 48457451543 SUCCESS on compatibility repair; latest MCP focused run 48457710850 SUCCESS.
+- Added typed ToolContractError metadata (`INVALID_TARGET`, `INDEX_UNAVAILABLE`, `NOT_FOUND`) with remediation and source-indexed nearest candidates. MCP stdio/HTTP error payload carries JSON-encoded typed metadata while retaining `isError`; ambiguity remains source-ranked with legacy `AMBIGUOUS_NAV_TARGET` and new `type=AMBIGUOUS_TARGET` plus `requires_clarification`.
+- Updated registered MCP tool descriptions and schemas to guide business-first discovery and canonical identity selection, and expose recursive `timeout_seconds`.
+- Datascrip context now reports source/index/graph availability and actual indexed object counts, limitations, business-first examples. Context regression run 48457564446 SUCCESS (3 changed tests). Earlier full baseline 48457451543 SUCCESS.
+- M6.1–M6.5 marked verified in EXECUTION_STATE.json and EXECUTION_PLAN.md. Master 47/69 (68%). Candidate tracing and analysis fingerprints unchanged; NAV Agent Tests skipped downstream analysis workflows.
+- Broader recursive regression run 48457710875 still in progress at this checkpoint; it is tracked separately and is not evidence of completed Stage6 CI. Next Stage7 automated regression/integration.

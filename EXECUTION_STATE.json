@@ -112,11 +112,11 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1 artifact located; next verify producer/consumer/digest and P2B source",
+    "active_subtask": "1.1 artifact discovered; P2B candidate evidence documented; source and MCP producer/consumer verification pending",
     "last_verified_commit_sha": null,
     "last_workflow_run_id": null
   },
-  "next_action": "Inspect P2B Codeunit 50100, Codeunit 50051, Page 50062 and source-index evidence; verify reconstruction artifact provenance and MCP exposure.",
+  "next_action": "Read actual P2B C/AL exports and verify posting dispatch, data mutations, source fingerprint; add focused MCP retrieval regression tests.",
   "blockers": [],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,
@@ -136,13 +136,16 @@
       "process_family_reconstruction.md"
     ],
     "p2b": {
-      "status": "source_review_pending",
+      "status": "partial_static_reconstruction_written",
       "anchors": [
         "Codeunit 50100",
         "Codeunit 50051",
         "Page 50062"
       ],
-      "meaning": "unverified"
-    }
+      "meaning": "unverified",
+      "artifact": "reports/datascrip/business_process/p2b_reconstruction.md",
+      "validation": "source-export and MCP verification pending"
+    },
+    "index": "reports/datascrip/business_process/INDEX.md"
   }
 }

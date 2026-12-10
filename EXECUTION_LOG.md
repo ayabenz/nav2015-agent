@@ -221,3 +221,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Regression proves Post() resolves local Posting.RUN to Codeunit 22 while Other() resolves global Posting.RUN to Codeunit 90.
 - BPR-only fingerprint v21; focused workflow 48489319133 SUCCESS for commit 0c3ca03fcfb9b3ad1b8aec8832061d8215e481ce.
 - Candidate tracing fingerprints untouched. End-to-end Sales Order evidence acceptance still pending.
+
+## 2026-12-10 — Cross-object effect evidence tiers
+- Corrected guarded effect provenance: local callee source is distinct from cross-object target object inventory.
+- Explicitly label cross-object effects as not verified entrypoint or execution; include provenance in generated Markdown.
+- Focused local and cross-object regression updated and passed; BPR-only fingerprint v22, workflow 48489841741 SUCCESS on 87ec5d7f92add93189f41d43d8c5ec86feee2514.
+- Candidate fingerprints unchanged. Next: source-verified Codeunit entrypoint and reachable procedure chain.

@@ -307,3 +307,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added Codeunit80 CheckDim header/line Shortcut Dimension 1 mismatch and CheckWarehouse Directed Put-away and Pick checks.
 - Added focused regression against original C/AL source ZIP; workflow 48537946597 SUCCESS at 1a996f98e0e3f8a68506b2c1f9417526a70714b2.
 - Remaining Stage 1 gates: release/reopen state transitions, typed ledger writes, posted document updates, warehouse pick lifecycle and path-sensitive COMMIT/rollback. Stage 1 0/6; no candidate retrace.
+
+## 2026-12-10 — Stage 1 release/reopen evidence continuation
+- Inspected reconstructed/sales_order.md and located Codeunit 414 PerformManualRelease, Reopen, PerformManualReopen, approval and ATO branch source references.
+- Updated sales_order_stage1_evidence.md, commit e8ca078e2e196229be08fdba854cb69306751a84. Notable potential COMMIT-before-ERROR in pending prepayment path at Codeunit414 lines 253-257.
+- No new focused CI workflow was dispatched: report-only changes do not trigger the BPR workflow, and the connected GitHub tool has no workflow-dispatch operation. No candidate tracing or fingerprint changes.
+- Stage 1 remains 0/6 fully accepted. Next: original ZIP Page42->Codeunit414 callsite proof, typed ledger writes, WMS pick lifecycle, transaction-path analysis and focused tests.

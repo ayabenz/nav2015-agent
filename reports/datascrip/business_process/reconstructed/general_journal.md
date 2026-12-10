@@ -3009,6 +3009,8 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301 / GetItemDescription: IF=1, CASE=0, diagnostics=[]
 - Codeunit 7301 / GetItem: IF=1, CASE=0, diagnostics=[]
 
+## Cross-object dispatch to target record inventory (not proven execution)
+
 ## Local callsite to callee record effects (static evidence only)
 - Codeunit 12:135 -> Codeunit 12.InitAmounts -> Table 4.TESTFIELD (callee line 211, not executed-path proof)
 - Codeunit 12:185 -> Codeunit 12.PostGLAcc -> Table 15.TESTFIELD (callee line 753, not executed-path proof)

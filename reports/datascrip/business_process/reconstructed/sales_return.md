@@ -2775,6 +2775,13 @@ Source: codeunit/Codeunit7313.txt
 - Codeunit 7313 / MakeCrossDockPutAway: IF=8, CASE=0, diagnostics=[]
 - Codeunit 7313 / IsFloatingBin: IF=2, CASE=0, diagnostics=[]
 
+## Cross-object dispatch to target record inventory (not proven execution)
+- Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
+- Codeunit 5760:765 -> Codeunit 7313.createnewwhseactivity -> Table 5767.VALIDATE (target line 332, inventory only)
+- Codeunit 5760:765 -> Codeunit 7313.createnewwhseactivity -> Table 5767.TESTFIELD (target line 345, inventory only)
+- Codeunit 5760:765 -> Codeunit 7313.insertwhseactivheader -> Table 5766.VALIDATE (target line 390, inventory only)
+- Codeunit 5760:765 -> Codeunit 7313.insertwhseactivheader -> Table 5766.INSERT (target line 397, inventory only)
+
 ## Local callsite to callee record effects (static evidence only)
 - Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> Table 252.TESTFIELD (callee line 5467, not executed-path proof)
 - Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5481, not executed-path proof)

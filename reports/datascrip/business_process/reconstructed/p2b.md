@@ -2020,6 +2020,8 @@ Source: page/Page50062.txt
 - Page 50062 / GetPermissionApprove: IF=1, CASE=0, diagnostics=[]
 - Page 50062 / GetPermissionSkipApprove: IF=1, CASE=0, diagnostics=[]
 
+## Cross-object dispatch to target record inventory (not proven execution)
+
 ## Local callsite to callee record effects (static evidence only)
 - Codeunit 50100:1045 -> Codeunit 50100.UpdateStatusP2BLine -> Table 50014.MODIFYALL (callee line 1345, not executed-path proof)
 - Codeunit 50100:3292 -> Codeunit 50100.CheckingLine -> Table 50014.TESTFIELD (callee line 3776, not executed-path proof)

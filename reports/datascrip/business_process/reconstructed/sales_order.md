@@ -5990,6 +5990,9 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301 / GetItemDescription: IF=1, CASE=0, diagnostics=[]
 - Codeunit 7301 / GetItem: IF=1, CASE=0, diagnostics=[]
 
+## Cross-object dispatch to target record inventory (not proven execution)
+- Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
+
 ## Local callsite to callee record effects (static evidence only)
 - Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> Table 252.TESTFIELD (callee line 5467, not executed-path proof)
 - Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5481, not executed-path proof)

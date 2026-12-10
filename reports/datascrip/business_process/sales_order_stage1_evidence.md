@@ -229,3 +229,28 @@ Focused CI: [48548173116](https://github.com/ayabenz/nav2015-agent/actions/runs/
 **Focused CI proof:** run [48549971253](https://github.com/ayabenz/nav2015-agent/actions/runs/48549971253), 32/32 tests passed, including `test_sales_order_page42_release_reopen_typed_call_chain` asserting both receiver declarations, both Page42 callsites, Codeunit414 target declarations, and Released/Open writes against original ZIP. Earlier run 48549880920 exposed the exact typed callsites (31/31 tests passed).
 
 **Acceptance scope:** 1.1 is accepted as a **source-static reconstruction** of Page42 creation/validation/approval entrypoints and Codeunit414 manual release/reopen state transitions. This is not proof of NAV runtime success; the internals of `ApprovalMgt.SendSalesApprovalRequest` / `CancelSalesApprovalRequest`, every alternative caller and external authorization policy remain documented follow-up gaps for cross-cutting Stage 8.1. Stage 1.2–1.6 are independent and remain open.
+
+## Stage 1.2 — Direct Sales-Post branch matrix (Codeunit 80 OnRun)
+
+This matrix is a static control-flow reconstruction from original C/AL lines; it is not a runtime posting result. The *document type* and *Ship/Invoice/Receive* flags must be treated as separate decision dimensions.
+
+| Document and requested operation | OnRun branch predicate / guard | Outcome or next gate | Original source |
+| --- | --- | --- | --- |
+| Any supported Sales Header | Mandatory Document Type, Sell-to, Bill-to, Posting Date and Document Date | Validation errors precede posting | `Codeunit80:101-105` |
+| Order + Invoice + partial tax-invoice type | `Invoice AND ("Tipe FP." = Parsial)` | Requires `Completely Shipped = TRUE`; **custom Datascrip restriction** | `Codeunit80:109-111` |
+| Any document without posting flags | `NOT (Ship OR Invoice OR Receive)` | Error, except separately guarded assignment-only posting case later | `Codeunit80:132-159,275-277` |
+| Order + Ship | Filter Sales Lines by Order and nonzero `Qty. to Ship`; exclude assigned Shipment No. | Direct shipping is distinguished from `WhseShip OR WhseReceive OR InvtPickPutaway`; quantity error can occur | `Codeunit80:218-254` |
+| Order + Invoice, no Ship | `Invoice AND NOT Ship` | Examines invoice-eligible Sales Lines; due date required outside Return Order/Credit Memo | `Codeunit80:189-216` |
+| Order + Ship + Invoice | Both flags enabled | Passes applicable ship and invoice gates; shipping and posting number series checked separately; do not assume both complete on error | `Codeunit80:218-254,287-312` |
+| Return Order + Receive | `Receive` with nonzero `Return Qty. to Receive` and blank Return Receipt No. | Direct receiving is distinguished from warehouse/inventory pick-putaway | `Codeunit80:258-271` |
+| Return Order + Invoice, no Receive | `Invoice AND NOT Receive` | Separate return-order invoice eligibility branch | `Codeunit80:202-207` |
+| Credit Memo + Invoice | Document Type is Credit Memo, invoice selected | Due Date gate explicitly excludes Credit Memo; return/credit effects require downstream posting evidence | `Codeunit80:132-159,215-216` |
+| Complete Shipping Advice + Ship | `Shipping Advice = Complete AND Ship` | Additional complete-shipment policy gate | `Codeunit80:279-286` |
+| Ship / Receive / Invoice numbering | Corresponding flag and missing number | Shipping No. Series, Return Receipt No. Series, Posting No. Series checked independently | `Codeunit80:287-312` |
+| Datascrip tax invoice handling | Standard tax series, Code Transaction/Code Status, posting number conditions | Custom tax invoice allocation and validations; not standard NAV invariant | `Codeunit80:173-183,319-397` |
+| Purchase-linked Sales Line | Purch. Order Line No. nonzero and Ship branch | Cross-process `Release Purchase Document` dispatch before continuing | `Codeunit80:403-428` |
+| Posting transaction boundaries | ModifyHeader / later posting preparation | Explicit `COMMIT` at 440 and 459; `ArchiveUnpostedOrder` at 464 is annotated as containing COMMIT | `Codeunit80:438-464` |
+
+**Page 42 UI dispatch is operation-specific:** invoice action validates tax threshold, line quantities, prepayment/payment and calls `Sales-Post (Y/N) Invoice` (`Page42:1950-2034`); ship action checks item/resource numbers, salesperson, promised date, approval/payment and calls `Sales-Post (Y/N) Ship` (`Page42:2087-2137`). Codeunit 82 `Code` handles generic confirmation/queue/direct `Sales-Post` dispatch (`Codeunit82:50-81`). The exact mapping of each *named* custom posting wrapper to Codeunit 80 must be resolved from its object header and OnRun.
+
+**Remaining acceptance gates for 1.2:** distinguish downstream posted shipment/invoice header and line INSERTs, persisted Sales Header/Line updates, Codeunit 80 nested procedure call order and wrapper codeunit identity. Until those are checked, this branch matrix is a documented partial reconstruction rather than an accepted completed posting lifecycle.

@@ -39,6 +39,31 @@ class ReconstructionTests(unittest.TestCase):
         self.assertEqual(path.stat().st_mtime_ns,before)
         mod.reconstruct(self.root,self.archive,"full","sales_return")
         self.assertEqual(first["sales_return"]["fingerprint"],json.loads((self.root/"reconstruction_state.json").read_text())["processes"]["sales_return"]["fingerprint"])
+    def test_source_parser_procedure_and_typed_dispatch(self):
+        from bpr_source_reconstruction import extract
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+  SalesPost@1 : Codeunit 90;
+PROCEDURE RunPosting@12();
+BEGIN
+  SalesPost.RUN(Rec);
+  TESTFIELD("Posting Date");
+  IF Ready THEN
+    COMMIT;
+END;
+""")
+            z.writestr("codeunit/Codeunit90.txt", """OBJECT Codeunit 90 Purch.-Post
+PROCEDURE DoPosting@1();
+BEGIN
+  INSERT(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"],max_nodes=100)
+        self.assertIn("Codeunit 90",[e["to"] for e in evidence["edges"] if e["resolution"]=="typed_variable"])
+        self.assertTrue(any(n["procedure"]=="RunPosting" for n in evidence["nodes"]))
+        self.assertEqual(evidence["invalid_evidence_count"],0)
+        self.assertGreater(evidence["source_lines_checked"],0)
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

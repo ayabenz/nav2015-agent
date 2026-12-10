@@ -23,6 +23,30 @@ SEMANTIC_RULES = {
     "ledger_reference": r"\b(?:G/L Entry|Item Ledger Entry|Value Entry|Cust\. Ledger Entry|Vendor Ledger Entry|VAT Entry)\b",
 }
 SEMANTIC_PATTERNS = {name: re.compile(pattern,re.I) for name,pattern in SEMANTIC_RULES.items()}
+def conditional_structure(lines, start, end):
+    """Summarize IF/CASE AST from the existing NAV analyzer, never claim runtime reachability."""
+    import sys
+    from pathlib import Path
+    src_dir = Path(__file__).resolve().parents[2] / "src"
+    if str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    # C/AL procedure declarations and VAR blocks are not executable statements.
+    begin = next((i for i in range(start,end) if re.match(r"^\\s*BEGIN\\b",lines[i],re.I)),None)
+    if begin is None:
+        return {"if_count":0,"case_count":0,"diagnostics":["procedure_body_not_found"],"structure":"unavailable"}
+    source="\\n".join(lines[begin:end])
+    result=analyze_control_flow(source,line_offset=begin)
+    counts={"if":0,"case":0}
+    def walk(value):
+        if isinstance(value,dict):
+            if value.get("type") in counts:counts[value["type"]]+=1
+            for item in value.values():walk(item)
+        elif isinstance(value,list):
+            for item in value:walk(item)
+    walk(result["nodes"])
+    return {"if_count":counts["if"],"case_count":counts["case"],
+            "diagnostics":result["diagnostics"],"structure":"static_ast"}
 def extract(archive, object_ids, max_nodes=250, max_lines=1200):
     with zipfile.ZipFile(archive) as z:
         entries={n.lower():n for n in z.namelist()}
@@ -111,7 +135,8 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 if earlier["scope"]!=later["scope"]:continue
                 edges.append({"from":oid,"from_procedure":scope,"line":earlier["line"],
                               "to":oid+":"+str(later["line"]),"resolution":"source_order_only"})
-            nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"source_line_count":len(obj["lines"])})
+            control_flow=conditional_structure(obj["lines"],ranges[0][0],ranges[0][1]) if proc else None
+            nodes.append({"object":oid,"procedure":proc,"source":obj["path"],"statements":statements,"control_flow":control_flow,"source_line_count":len(obj["lines"])})
         total_procedures=sum(len(item["procedures"]) for item in parsed.values() if item)
         visited_procedures=sum(1 for item in nodes if item["procedure"] is not None)
         pending=[{"object":oid,"procedure":proc} for oid,proc,_ in queue if (oid,proc.lower() if proc else None) not in seen]
@@ -134,6 +159,12 @@ def markdown(evidence):
         for s in node["statements"]:
             out.append("- "+node["source"]+":"+str(s["line"])+" ["+", ".join(s["kinds"])+"] `"+s["text"].replace("`","'")+"`")
         out.append("")
+    out+=["## Conditional structure (static AST, not runtime reachability)"]
+    for node in evidence["nodes"]:
+        cfg=node.get("control_flow")
+        if cfg and (cfg["if_count"] or cfg["case_count"] or cfg["diagnostics"]):
+            out.append("- "+node["object"]+" / "+str(node["procedure"])+": IF="+str(cfg["if_count"])+", CASE="+str(cfg["case_count"])+", diagnostics="+str(cfg["diagnostics"][:3]))
+    out.append("")
     out+=["## Procedure-local source order (not runtime execution order)"]
     for node in evidence["nodes"]:
         if not node["procedure"]:continue

@@ -65,13 +65,13 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~4.4 Item tracking, reversal, correction, edge cases and focused tests.~~
 
 ## Stage 5 — P0 P2B and Ownership custom workflow
-- [ ] 5.1 Resolve actual P2B meaning, header/line schemas and document types from source.
-- [ ] 5.2 Page 50062 UI actions, permissions, requester/owner/warehouse workflow (Codeunit 50100, Tables 50055/50056).
-- [ ] 5.3 Approval, skip, rejection, release, cancellation, comment requirements and complete status state machine.
-- [ ] 5.4 Posting dispatch for Item Journal, Ownership Transfer, Transfer Order, WMS Transfer and Loan.
-- [ ] 5.5 Ledger/journal effects, duplicate-posting prevention, COMMIT/rollback and posted-document provenance.
-- [ ] 5.6 Cross-check Codeunit 50051 and downstream posting codeunits; validate all source line references.
-- [ ] 5.7 Replace partial P2B report with verified branch-aware reconstruction and focused tests.
+- [x] ~~5.1 Resolve actual P2B meaning, header/line schemas and document types from source.~~
+- [x] ~~5.2 Page 50062 UI actions, permissions, requester/owner/warehouse workflow (Codeunit 50100, Tables 50055/50056).~~
+- [x] ~~5.3 Approval, skip, rejection, release, cancellation, comment requirements and complete status state machine.~~
+- [x] ~~5.4 Posting dispatch for Item Journal, Ownership Transfer, Transfer Order, WMS Transfer and Loan.~~
+- [x] ~~5.5 Ledger/journal effects, duplicate-posting prevention, COMMIT/rollback and posted-document provenance.~~
+- [x] ~~5.6 Cross-check Codeunit 50051 and downstream posting codeunits; validate all source line references.~~
+- [x] ~~5.7 Replace partial P2B report with verified branch-aware reconstruction and focused tests.~~
 
 ## Stage 6 — P1 Purchase Return
 - [ ] 6.1 Purchase Return Order, approval, receipt/shipment variants.

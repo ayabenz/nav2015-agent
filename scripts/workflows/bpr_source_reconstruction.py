@@ -224,6 +224,32 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
         for (object_id,procedure_name),effects in procedure_effects.items():
             object_effects.setdefault(object_id,[]).extend(
                 [{"procedure":procedure_name,**effect} for effect in effects])
+        # Bounded local-call reachability from Codeunit.OnRun; source graph only.
+        # A missing visited procedure is incomplete evidence, not an empty effect.
+        local_graph={}
+        for call in edges:
+            if call["resolution"]=="local" and call["from_procedure"]!="object_scope":
+                local_graph.setdefault((call["from"],call["from_procedure"].lower()),set()).add(
+                    (call["to"].rsplit(".",1)[0],call["to"].rsplit(".",1)[-1].lower()))
+        def onrun_local_evidence(object_id, depth_cap=8):
+            start=(object_id,"onrun")
+            visited=set(); frontier=[(start,0)]; incomplete=False
+            while frontier:
+                key,depth=frontier.pop()
+                if key in visited:continue
+                if key not in procedure_effects:
+                    incomplete=True
+                    continue
+                visited.add(key)
+                children=local_graph.get(key,set())
+                if depth>=depth_cap and children:
+                    incomplete=True
+                    continue
+                for child in children:
+                    if child not in visited:frontier.append((child,depth+1))
+            effects=[{"procedure":key[1],**effect} for key in sorted(visited)
+                     for effect in procedure_effects[key]]
+            return effects,("incomplete" if incomplete or truncated else "bounded_static_local_graph")
         for edge in edges:
             if edge["resolution"] not in ("numeric","typed_variable"):continue
             target=parsed.get(edge["to"])
@@ -232,6 +258,10 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             edge["target_entrypoint_status"]=("source_procedure_found" if entrypoint else "not_found_or_unverified")
             edge["entrypoint_record_effects"]=(procedure_effects.get((edge["to"],"onrun"),[]) if entrypoint else [])
             edge["entrypoint_effect_provenance"]="static_onrun_procedure_only_not_transitive_or_executed"
+            reachable,status=onrun_local_evidence(edge["to"]) if entrypoint else ([],"entrypoint_not_verified")
+            edge["onrun_local_reachable_effects"]=reachable
+            edge["onrun_local_reachability_status"]=status
+            edge["onrun_local_reachability_provenance"]="static_bounded_local_calls_not_runtime_execution"
             edge["target_record_effects"]=object_effects.get(edge["to"],[])
             edge["effect_provenance"]="static_target_object_inventory_only"
         for edge in edges:
@@ -313,6 +343,16 @@ def markdown(evidence):
         for effect in edge.get("entrypoint_record_effects",[]):
             out.append("  - "+str(effect["table"])+"."+effect["operation"]+
                        " @"+str(effect["line"])+" (OnRun source only; not execution)")
+    out.append("")
+    out+=["## OnRun bounded local-call effects (static reachability only)"]
+    for edge in evidence["edges"]:
+        if edge["resolution"] not in ("numeric","typed_variable"):continue
+        out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
+                   " [coverage: "+edge.get("onrun_local_reachability_status","unavailable")+"]")
+        for effect in edge.get("onrun_local_reachable_effects",[]):
+            out.append("  - "+effect["procedure"]+" -> "+str(effect["table"])+"."+
+                       effect["operation"]+" @"+str(effect["line"])+
+                       " (bounded local-call graph, not runtime execution)")
     out.append("")
     out+=["## Cross-object dispatch to target record inventory (not proven execution)"]
     for edge in evidence["edges"]:

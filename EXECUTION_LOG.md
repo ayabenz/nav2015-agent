@@ -254,3 +254,11 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - First workflow 48492224410 FAILED due to over-escaped regex; corrected and reran workflow 48492310054 SUCCESS at fa2d2319db02af44314aafee7880ccfde9202e34.
 - BPR-only fingerprint v26; candidate tracing fingerprints unchanged.
 - Outstanding: validate actual Datascrip Sales Order C/AL artifact and entrypoint evidence, not only synthetic fixtures.
+
+## 2026-12-10 — Actual Sales Order BPR artifact inspection and unresolved record evidence fix
+- Downloaded run 48492310054 artifact 16375447132 and audited reconstructed/sales_order.md: 6 candidates, 679 nodes, 666 procedures, 6116 edges, 5673 source lines; partial_source_traced only.
+- Found 98 None.* record effects in OnRun bounded local-call report; no incomplete entrypoints. This overstated source evidence completeness.
+- Changed unresolved receivers to explicit unresolved_record_receiver coverage gaps, omitted None.* effects from bounded OnRun evidence; added regression.
+- First workflow 48492730809 FAILED due to test treating markdown list as string; fixed test and workflow 48492860713 SUCCESS at 1f91cb19e7fb77216cea9a6af39ee698647d4494.
+- Downloaded run 48492860713 artifact 16375737346 and verified Sales Order report: 0 None.* in bounded OnRun section; 5 incomplete entrypoints with unresolved_record_receiver gaps, 7 bounded-static entries.
+- BPR-only fingerprint v27. Candidate tracing fingerprints unchanged. Canonical MCP sales_order_posting_reconstruction.md retrieval still unverified.

@@ -288,3 +288,42 @@ def test_cross_object_call_expansion_requires_source_provenance(tmp_path):
     assert related["source_file"] == "codeunit/Codeunit60124.txt"
     assert related["runtime_executed"] is False
     assert any(e["node"] == "Codeunit 99999.Missing" for e in candidate["callees"])
+
+
+def test_master_stage4_business_synonyms_resolve_only_source_indexed_names(tmp_path):
+    """M4.10: query-side synonyms do not invent a custom NAV object."""
+    from nav_ai.object_resolver import discover
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", [
+            ("object", "Whse.-Post", "Codeunit", 5763, "Whse.-Post", "codeunit/Codeunit5763.txt", 1),
+            ("object", "Item Jnl.-Post", "Codeunit", 22, "Item Jnl.-Post", "codeunit/Codeunit22.txt", 1),
+        ])
+    for query, expected in [("warehouse posting", "Codeunit 5763"),
+                            ("item journal posting", "Codeunit 22")]:
+        result = discover("datascrip", query, str(tmp_path))
+        assert result["status"] == "found"
+        assert result["candidates"][0]["identity"] == expected
+        assert result["candidates"][0]["provenance"]["alias_origin"] == "curated"
+    assert discover("datascrip", "nonexistent shipping automation", str(tmp_path))["status"] == "not_found"
+
+
+def test_master_stage4_confidence_is_evidence_quality_not_execution(tmp_path):
+    """M4.11: missing graph cannot yield high confidence or executed claims."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.execute("INSERT INTO symbols VALUES ('procedure','Post','Codeunit',60010,'Opaque','codeunit/Codeunit60010.txt',21)")
+    result = discover_business_process("datascrip", "Post", str(tmp_path))
+    assert result["status"] == "found"
+    item = result["candidates"][0]
+    assert item["confidence"] != "high"
+    assert item["confidence_basis"]["source_indexed"] is True
+    assert item["confidence_basis"]["graph_evidence"] is False
+    assert item["confidence_basis"]["runtime_executed"] is False
+    assert item["entrypoint"] is True
+    assert item["graph_status"] == "missing"
+    assert "Static" in result["limitations"]

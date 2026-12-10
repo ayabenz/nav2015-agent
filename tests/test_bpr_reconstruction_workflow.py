@@ -1631,6 +1631,20 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage9_canonical_catalog(self):
+        root=Path(__file__).resolve().parents[1]/"reports/datascrip/business_process"
+        import re
+        registry=(root/"PROCESS_REGISTRY.md").read_text()
+        self.assertNotIn("Not reconstructed",registry)
+        self.assertIn("PROCESS_REGISTRY.md",(root/"INDEX.md").read_text())
+        links=re.findall(r"\[Stage evidence\]\(([^)]+)\)",registry)
+        self.assertEqual(len(set(links)),8)
+        for link in links:
+            self.assertTrue((root/link).is_file(),link)
+        for alias,key in (("Sales Post","sales_order"),("Gen. Journal Line","general_journal"),("P2B","p2b"),("inventory period closing","cross_cutting"),("purchase return","purchase_return")):
+            self.assertTrue(any(alias.lower() in line.lower() and line.startswith("| "+key+" |") for line in registry.splitlines()),alias)
+
     def test_stage8_inventory_close_and_custom_inventory(self):
         root=Path(__file__).resolve().parents[1]
         import re

@@ -540,3 +540,30 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                         matches = pattern.findall(report)
                         self.assertTrue(matches, f"Missing source evidence: {path}:{number}")
                         self.assertEqual(matches[0], source[number - 1].strip()[:400])
+
+
+    def test_sales_order_all_report_source_statements_against_zip(self):
+        """Exhaustively compare all emitted Sales Order report source excerpts to C/AL."""
+        import re
+        root = Path(__file__).resolve().parents[1]
+        report = (root / "reports/datascrip/business_process/reconstructed/sales_order.md").read_text()
+        archive = root / "data/input/datascrip/datascrip.zip"
+        pattern = re.compile(
+            r"^- ((?:page|codeunit|table|report|xmlport)/[A-Za-z]+\d+\.txt):(\d+) "
+            r"\[[^\]]+\] `(.*)`$", re.MULTILINE
+        )
+        citations = pattern.findall(report)
+        self.assertGreater(len(citations), 100)
+        grouped = {}
+        for path, line_no, excerpt in citations:
+            grouped.setdefault(path, []).append((int(line_no), excerpt))
+        with zipfile.ZipFile(archive) as z:
+            for path, entries in grouped.items():
+                with self.subTest(path=path):
+                    self.assertIn(path, z.namelist())
+                    lines = z.read(path).decode("utf-8-sig", errors="replace").splitlines()
+                    for number, excerpt in entries:
+                        with self.subTest(path=path, line=number):
+                            self.assertGreater(number, 0)
+                            self.assertLessEqual(number, len(lines))
+                            self.assertEqual(excerpt, lines[number - 1].strip()[:400])

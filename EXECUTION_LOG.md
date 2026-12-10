@@ -96,3 +96,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Updated NAV test scope classifier to ignore BPR-only paths in mixed commits; if only BPR paths remain it selects skip rather than full regression. BPR workflow continues to own focused unittest gate.
 - NAV Agent Tests run 48482399025 triggered by the CI workflow modification itself; this is expected and should use CI-only validation, not full pytest.
 - Full suite remains available by explicit manual full_suite=true, schedule, or broad/unclassified shared-code changes.
+
+## 2026-12-10 — CI isolation validated and BPR node cap raised
+- NAV Agent Tests run 48482399025 completed SUCCESS for CI workflow changes.
+- BPR-only commit 02e633947c17339f5d7d0be37c65f8c75a923065 triggered only Datascrip Business Process Reconstruction run 48482561178; no NAV Agent Tests run observed for that commit, confirming path exclusion.
+- Previous source coverage: sales_order 344/482 discovered procedures (216 queued), purchase_order 346/407 (135 queued); both truncated by 350-node cap.
+- Raised BPR traversal cap to 1200 and incremented BPR-only fingerprint version 4 to 5. Candidate source/global/analysis fingerprints unchanged. New run in_progress at last check.

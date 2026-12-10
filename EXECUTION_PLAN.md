@@ -254,7 +254,7 @@ Acceptance: matching deployed SHA, live authenticated smoke and protected secret
 - [x] M9.2 Verify canonical identity against actual Datascrip source/index.
 - [x] M9.3 Read object source with provenance.
 - [x] M9.4 Retrieve callees and cross-object dependencies without name-format errors.
-- [ ] M9.5 Bounded recursive trace with evidence and checkpoint reuse.
+- [x] M9.5 Bounded recursive trace with evidence and checkpoint reuse.
 - [ ] M9.6 Answer 'Jelaskan alur posting order gudang WMS' via discovered real standard/custom entrypoints, citations and uncertainty.
 Acceptance: end-to-end real MCP client scenario without user-provided object IDs.
 

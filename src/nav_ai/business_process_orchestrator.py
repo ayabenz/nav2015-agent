@@ -13,7 +13,7 @@ from .reconstruction_index import indexed_sections
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
 _COMMIT = re.compile(r"(?i)\bCOMMIT\b")
-_MUTATION = re.compile(r"(?i)\\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE)\\b|:=")
+_MUTATION = re.compile(r"(?i)\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE)\b|:=")
 _LEDGER = re.compile(r"(?i)\b(?:ledger|value entry|G/L entry|item entry|customer entry|vendor entry)\b")
 
 

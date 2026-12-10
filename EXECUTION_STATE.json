@@ -52,7 +52,8 @@
         48545677472,
         48548173116,
         48549880920,
-        48549971253
+        48549971253,
+        48550316952
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -70,7 +71,8 @@
         "CI run 48545677472 passed 29 tests; original ZIP typed ledger INSERT receiver witnesses: Codeunit22 Table32 lines 1982/3822, Table5802 906/2608/3887; Codeunit12 Table17 line1248, Table21 line845. Evidence commit 3fd122b.",
         "CI 48548173116 passed 30 tests; 24 exact Codeunit414 release/reopen original ZIP source witnesses. Page42 UI action routing still open.",
         "Stage1.1 release/approval decision table with Page42 approval request/cancel, Codeunit414 manual release, persisted Released/Open/Pending Prepayment, approval-entry filters, COMMIT/ERROR documented at febcc3d; CI 48548173116 30/30.",
-        "Stage1.1 source-static accepted: Page42 typed Codeunit414 receiver declarations at 331/523 and manual release/reopen callsites 512/525, target procedures 414:227/300, status writes 174/184 and 212/221. CI run 48549971253 passed 32/32. Evidence 7b92d18, plan b0b99a8."
+        "Stage1.1 source-static accepted: Page42 typed Codeunit414 receiver declarations at 331/523 and manual release/reopen callsites 512/525, target procedures 414:227/300, status writes 174/184 and 212/221. CI run 48549971253 passed 32/32. Evidence 7b92d18, plan b0b99a8.",
+        "Stage1.2 direct posting branch matrix (Order ship/invoice/both, Return receive/invoice, Credit Memo, tax, number series, COMMIT) fdb5d50; original ZIP focused run 48550316952 passed 33/33; persistence/wrapper dispatch outstanding."
       ]
     },
     {
@@ -161,13 +163,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.2 Direct Sales-Post Codeunit80 branch reconstruction",
-    "last_commit_sha": "b0b99a8a187fa159957e0ab820cb66c67ba20aaf",
-    "last_workflow_run_id": 48549971253,
+    "active_subtask": "1.2 posted Sales Shipment/Invoice persistence and wrapper Codeunit dispatch",
+    "last_commit_sha": "ec3262d0e46ee8492ab6cbd4df74f0a22c60ec63",
+    "last_workflow_run_id": 48550316952,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Stage1.1 accepted with typed Page42→Codeunit414 callsites and 32/32 CI run 48549971253; proceed to 1.2 Codeunit80 ship/invoice/ship+invoice/credit branch and persistence, then 1.3 WMS.",
+  "next_action": "CI 48550316952 passed 33/33. Stage1.2 Codeunit80 branch matrix committed fdb5d50. Resolve posted shipment/invoice INSERT targets, Codeunit80 call sequence and custom wrapper identity before marking 1.2. Continue Stage1.3-1.6 afterward.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

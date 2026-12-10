@@ -1622,7 +1622,7 @@ class RealDatascripStageZeroTests(unittest.TestCase):
         """Verify observed reservation persistence, application and WMS guards."""
         root = Path(__file__).resolve().parents[1]
         anchors = {
-            "codeunit/Codeunit99000830.txt": {124:"ReservEntry.INSERT",128:"ReservEntry2.INSERT",156:"sign * Quantity",157:"sign * QuantityBase",159:"ForSerialNo",160:"ForLotNo",787:"SetItemLedgEntryNo",792:"SetApplyToEntryNo",797:"SetApplyFromEntryNo",829:"ReservEntry.MODIFY",877:"ReservEntry.MODIFY",878:"DELETE",898:"ReservEntry.INSERT",901:"ReservEntryTo.INSERT"},
+            "codeunit/Codeunit99000830.txt": {124:"ReservEntry.INSERT",128:"ReservEntry2.INSERT",156:"sign * Quantity",157:"sign * QuantityBase",159:"ForSerialNo",160:"ForLotNo",787:'InsertReservEntry."Item Ledger Entry No." := EntryNo',792:'InsertReservEntry."Appl.-to Item Entry" := EntryNo',797:'InsertReservEntry."Appl.-from Item Entry" := EntryNo',829:"ReservEntry.MODIFY",877:"ReservEntry.MODIFY",878:"DELETE",898:"ReservEntry.INSERT",901:"ReservEntryTo.INSERT"},
             "codeunit/Codeunit99000845.txt": {1970:"QtyToRelease",1971:"ReservEntry.DELETE"},
             "codeunit/Codeunit22.txt": {956:"ApplyItemLedgEntry",1483:"NOT PostponeReservationHandling",1493:"Reservation Status",1497:"ReservEntry.FINDFIRST",1510:"UseReservationApplication",1571:"ReservationPreventsApplication",1980:"ItemLedgEntry.UpdateItemTracking",2203:"ItemApplnEntry.INSERT",4911:"Ownership.INSERT"},
             "codeunit/Codeunit50051.txt": {176:"ERROR(",184:"sudah pernah diposting",216:"Quantity must be Balance",231:"Location Code cannot be blank",379:"Owner cannot be blank",491:"Unit of Measure Code invalid",613:"ERROR(",1284:"Owner cannot be blank",1372:"Unit of Measure Code invalid"},
@@ -1638,7 +1638,7 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                     continue
                 lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
                 hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
-                        if "codeunit 50051" in line.lower() or "cekpostowntransfer(" in line.lower()]
+                        if "codeunit 50051" in line.lower() or any(t in line.lower() for t in (".cekpostowntransfer", ".cekquantity", ".newcekquantity", ".validateownerfield", ".validateownertransferfield"))]
                 if hits:
                     print("WMS_CALLER", member, repr(hits))
 

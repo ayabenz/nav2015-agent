@@ -301,3 +301,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Expanded reports/datascrip/business_process/sales_order_stage1_evidence.md with direct vs WMS Ship/Receive predicates, posted numbering, custom tax series, linked Purchase Release, Codeunit80 COMMIT at 440/459, ArchiveUnpostedOrder, and temporary item tracking operations.
 - Added focused source-assertion test for critical Codeunit80/5763 transaction and tracking lines; workflow 48535400221 SUCCESS at 7d65b326d94f71f5d3ac71f2c8cc098a369ea3bb.
 - Stage 1 remains 0/6 because permanent ledger write chain, full approval/release state machine, typed receiver proof and path-sensitive rollback are not yet verified. No candidate retrace or source/analysis fingerprint change.
+
+## 2026-12-10 — Stage 1 invoice-specific controls
+- Expanded Stage 1 evidence register with Page42 ActionPostInvoiceClick BUMN VAT threshold, Code Transaction 03/04, item/resource missing number, additional incentive, quantity invoiced vs shipped, approval/prepayment/payment and invoice dispatch.
+- Added Codeunit80 CheckDim header/line Shortcut Dimension 1 mismatch and CheckWarehouse Directed Put-away and Pick checks.
+- Added focused regression against original C/AL source ZIP; workflow 48537946597 SUCCESS at 1a996f98e0e3f8a68506b2c1f9417526a70714b2.
+- Remaining Stage 1 gates: release/reopen state transitions, typed ledger writes, posted document updates, warehouse pick lifecycle and path-sensitive COMMIT/rollback. Stage 1 0/6; no candidate retrace.

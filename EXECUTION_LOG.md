@@ -24,3 +24,11 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Updated state with source-review checkpoint. State commit c942da35a56eeba2c0808a7d10ac9c4e3d315653.
 - Tests not run: documentation and checkpoint-only edits. No Actions dispatch. Fingerprint-related code and candidate artifacts unchanged.
 - Next: verify source-backed P2B object inventory and artifact producer/consumer; then implement focused retrieval and reconstruction changes.
+
+## 2026-12-10 — P2B static evidence reconstruction
+- Inspected existing candidate reports Codeunit_50100.md, Codeunit_50051.md and Page_50062.md. Extracted source-line evidence for approval, cancellation, posting, ownership, transfer, loan, and workflow filters.
+- Created reports/datascrip/business_process/p2b_reconstruction.md (commit 18f2b280d0e3dc41efedd51d04fede17c9f869a9). Explicitly PARTIAL, no invented P2B expansion or NAV runtime claim.
+- Created reports/datascrip/business_process/INDEX.md (commit a5e6be9e175fca934a64201df00a28e97a032a10) with process aliases and evidence coverage.
+- Updated execution state (commit 3c8b4e42b8dcb2d59b77849efeccac291b87631a).
+- Focused tests: not run; only static documentation artifacts created. MCP production discovery, source-export provenance, fingerprint and runtime remain unverified. No workflow dispatch and no retracing.
+- Next: inspect raw C/AL source and MCP consumer/producer; implement focused discovery tests.

@@ -821,6 +821,21 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 if head and any(term in head[0].lower() for term in ("sales-post (y/n) invoice", "sales-post (y/n) ship", "sales-post + print invoice", "sales-post (y/n)", "sales-post ")):
                     print("POSTING_WRAPPER_HEADER", member, head[0])
 
+    def test_sales_post_custom_wrapper_callsite_inventory(self):
+        """Read full custom wrapper dispatch paths from original C/AL ZIP."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for codeunit in (50081, 50082, 50084, 81, 82):
+                source = f"codeunit/Codeunit{codeunit}.txt"
+                lines = archive.read(source).decode("utf-8-sig", errors="replace").splitlines()
+                witnesses = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                             if any(term in line.lower() for term in
+                                    ("sales-post", "ship :=", "invoice :=", "receive :=",
+                                     "codeunit.run", "salespost.run", "post.run",
+                                     "commit;", "procedure onrun", "trigger onrun"))]
+                print("WRAPPER_CALLSITE", source, repr(witnesses[:110]))
+                self.assertTrue(witnesses, source)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

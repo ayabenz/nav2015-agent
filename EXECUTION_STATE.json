@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 30,
-    "percent": 43,
+    "verified_tasks": 36,
+    "percent": 52,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1129,23 +1129,30 @@
       {
         "id": "M4.2",
         "title": "Fuse symbol index, candidate inventory, source references and dependency graph.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Real Datascrip smoke 48452428412 SUCCESS: 785 validated candidate inventory, Codeunit 103 completed candidate evidence fused into source-indexed discovery record; graph available; source file/line verified"
+        ]
       },
       {
         "id": "M4.3",
         "title": "Identify Page/Report/Codeunit/XMLport/trigger/procedure entry points with evidence.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Real Datascrip smoke 48452428412 SUCCESS: source-verified Page 1, Report 1, Codeunit 1, Xmlport 1; procedure Codeunit 1.CompanyOpen; trigger Codeunit 1.OnRun"
+        ]
       },
       {
         "id": "M4.4",
         "title": "Rank by relevance, domain, evidence strength and intended action.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_business_discovery.py explicit INSERT operation outranks generic Insert name; evidence fusion and confidence basis; NAV Agent Tests 48452428377 SUCCESS (697 passed, 2 skipped)",
+          "Real Datascrip smoke 48452428412 SUCCESS: warehouse, posting, sales, inventory, insert source-backed results; negative query rejected"
+        ]
       },
       {
         "id": "M4.5",
@@ -1178,9 +1185,12 @@
       {
         "id": "M4.8",
         "title": "Index C/AL procedure/trigger behavior (posting, validation, INSERT/MODIFY, document flow, event calls).",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_business_discovery.py explicit INSERT/MODIFY/VALIDATE/DELETE/RENAME and document/event CALL behavior with opaque procedures; NAV Agent Tests 48452428377 SUCCESS",
+          "src/nav_ai/analysis/depgraph.py scanner explicit mutation regression; source+graph smoke 48452428412 SUCCESS; static behavior not runtime execution"
+        ]
       },
       {
         "id": "M4.9",
@@ -1195,16 +1205,21 @@
       {
         "id": "M4.10",
         "title": "Expand business synonyms and Datascrip-specific terminology.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/object_resolver.py curated warehouse posting, sales shipment posting, purchase receipt posting, item journal posting aliases; tests/test_business_discovery.py source-indexed synonym and negative-query regression; NAV Agent Tests 48452428377 SUCCESS"
+        ]
       },
       {
         "id": "M4.11",
         "title": "Provide traceable evidence strength and explicit confidence/uncertainty.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/business_discovery.py confidence_basis source_indexed, graph_evidence, name_score, runtime_executed=false; limitations and missing graph statuses",
+          "tests/test_business_discovery.py confidence without graph regression; NAV Agent Tests 48452428377 SUCCESS"
+        ]
       },
       {
         "id": "M4.12",
@@ -1562,20 +1577,20 @@
     }
   },
   "stage4_audit": {
-    "status": "in_progress",
-    "implementation_sha": "6e123700f1048cc1e70700d37588fd67a9fe6c02",
+    "status": "verified",
+    "implementation_sha": "1d6251156b2fa04655dd09e5feb5a78633c38c88",
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
-    "workflow_run_id": 48450603653,
-    "focused_result": "SUCCESS focused discovery/resolver and real Datascrip smoke; 14 source-verified cross-object CALL relations, ghost nodes excluded",
-    "next_action": "Close M4.2 M4.3 M4.4 M4.8 M4.10 M4.11 with independently verified acceptance",
+    "workflow_run_id": 48452428412,
+    "focused_result": "SUCCESS full NAV Agent Tests 697 passed 2 skipped; real Datascrip smoke SUCCESS candidate fusion 785, 4 object types, procedure/trigger, custom, cross-object, negative queries",
+    "next_action": "Proceed to master Stage 5; Stage 4 fully verified, no candidate retracing or analysis fingerprint changes",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
-    "verified": 7,
+    "verified": 13,
     "full_run_id": 48441129805,
     "full_status": "success (pre-M4.13 changes)",
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
     "last_verified_run_id": 48445169618,
     "source_index_observation": "data/search/datascrip absent from datascrip branch; data/depgraph/datascrip/depgraph.db and data/input/datascrip/datascrip.zip present",
-    "focused_run_id": 48450672003,
+    "focused_run_id": 48452428377,
     "real_source_index": {
       "workflow_run_id": 48448804581,
       "status": "success",

@@ -69,3 +69,21 @@ def test_repeat_queries_are_read_only_and_deterministic(tmp_path):
         assert discover_business_process("datascrip", "PostShipment", str(tmp_path)) == first
     assert (db.stat().st_mtime_ns, graph.stat().st_mtime_ns) == before
     assert time.monotonic() - start < 10  # generous CI regression guard, not a benchmark
+
+
+def test_master_stage4_confidence_is_explicit_and_evidence_bounded(tmp_path):
+    _indexed_case(tmp_path)
+    result = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    item = result["candidates"][0]
+    assert item["confidence"] == "high"
+    assert item["confidence_basis"] == {
+        "name_score": item["score"], "source_indexed": True,
+        "graph_evidence": True, "runtime_executed": False,
+    }
+    graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
+    graph.unlink()
+    without_graph = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    item = without_graph["candidates"][0]
+    assert item["confidence"] == "medium"
+    assert item["confidence_basis"]["graph_evidence"] is False
+    assert item["graph_status"] == "missing"

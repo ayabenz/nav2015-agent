@@ -1,0 +1,25 @@
+# Stage 8 cross-cutting reconstruction
+
+Static evidence from original Datascrip archive. Discovery 48582709857 (83 tests), focused 48603547414 (84 tests, 22.885s), commit 46f8fe25c5e1f1784f8c9768b6af26b119d98462.
+
+## 8.1 Approval and authorization
+CU439:79/197 sales/purchase request; :144/261 cancellation; :364/633 approver selection; :899 approval entry; :938 approve; :992 reject; :1048 delegate; :1089–1110 pre-post checks; :1114 move approval to posted; :1626/1678 finish approval. CU414:44/55/92 Map Address errors; :111/116/120/124 dimension errors; :227 manual release; :245 end-user information error. Conditions vary by path; not universal mandatory fields. CU415:20/345 declares custom Approval PO CU50104. Page50:1090 and Page50201:299/1061 reference same. CU50104:60 send, :94 cancel, :282/310 substitute, :339/362/385 comment updates. Stage1/2/4/6 evidence provides posting-specific gates; role permissions and actual approval configuration unresolved.
+
+## 8.2 Pricing, discount and taxes
+CU7000:46 sales price, :184 line discount, :265 best unit price, :312 best line discount, :335/381 candidate lookup with customer/group/campaign/item/variant/UOM/currency/date. CU7010:561 purchase price, :607 purchase line discount. Table37:925/940 line discount calculation and currency rounding, :3955 VAT remainder, :4140/4152 VAT calculation branches, :4210 calculated VAT excludes VAT difference. Table39:836/853 purchase line discount and rounding. These are conditional calculations, not a single universal tax formula. Stage4 sales charge and additional incentive and Stage7 journal validation are cross-cutting custom controls. Actual rates/configuration not inferred.
+
+## 8.3 Closing and correction
+Table50:92 average item update, :99/113 fiscal year boundaries. Report94 Close Income Statement :457 date validation, :486 journal validation, :494 journal handling, :516 G/L sums, :557 dimension posting rules, :589 inventory period closed check, :74 commit. This is journal generation/handling, not proof that every close automatically posts. CU17:34 reverse, :96 cannot reverse, :184–188 ledger mismatch errors, :210 customer, :285 vendor, :359 bank, :399 VAT reversal, :514 dimension check. Stage7 CU11 posting dates and Report795/CU5895 costing, CU226/227 unapply; Stage6 CU5814 undo return shipment. Distinguish reversal, unapplication and inventory correction. Actual inventory period closing execution path not yet traced.
+
+## 8.4 Custom inventory triage
+Priority is proposed based on financial/transaction impact and static reference breadth, not measured production usage. Declarations are references, not proof of invocation.
+- P1 CU50085 PostDatedCheckMgt :47 Post, :181 CancelCheck, :331 AssignGenJnlLine, :384 ApplyEntries, :408 SuggestVendorPayments, :470 VoidCheck; references Pages255/256/50082/50084.
+- P1 CU50104 Approval PO, evidence above.
+- P1 CU50107 Block Stocktake :21 purchase, :68 sales, :125 transfer, :182 warehouse receipt; references CU50081,5704,5705,5751,5752,91,92, Pages42/5768.
+- P2 CU50105 STBU :26 Register, :38 RegisterTrukJalan, :111 unregister, :178 unregister per DO, :236 cubic volume, :291 reopen; Pages50101/50102/50105/50106 and Table50050 references.
+- P2 CU50000 Feedback Sales Delivery :58 FBCancel; Pages130/142/50168 references. CU50002 Undo Feedback Sales Delivery object exists, full path unresolved.
+- P2 CU50106 Sales Inv.-Printed Bayangan :60 SetFirstPrint; Reports50250/50251/50252 references.
+- Already reconstructed: P2B CU50100, WMS CU50051/50052/50053, ownership CU50200 and split posting CU50081/50082; refer to prior stages. Remaining custom object names in CUSTOM_OBJECT discovery log are inventory-only, not confirmed process flows.
+
+## 8.5 Unresolved register
+U8-01 runtime permissions and approval configuration; U8-02 pricing precedence and actual tax setup; U8-03 inventory period close execution and runtime reconciliation; U8-04 full custom inventory prioritization beyond sampled transaction families, actual call-site activation and production usage; U8-05 full PDC/STBU/feedback/stocktake transaction paths; U8-06 runtime rollback and concurrency. Static anchors pass 84/84; no NAV runtime or production telemetry. No fingerprint change or retracing. Stage9 must preserve these limits and avoid treating inventory-only candidates as reconstructed.

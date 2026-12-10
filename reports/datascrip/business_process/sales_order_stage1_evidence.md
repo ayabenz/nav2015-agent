@@ -254,3 +254,18 @@ This matrix is a static control-flow reconstruction from original C/AL lines; it
 **Page 42 UI dispatch is operation-specific:** invoice action validates tax threshold, line quantities, prepayment/payment and calls `Sales-Post (Y/N) Invoice` (`Page42:1950-2034`); ship action checks item/resource numbers, salesperson, promised date, approval/payment and calls `Sales-Post (Y/N) Ship` (`Page42:2087-2137`). Codeunit 82 `Code` handles generic confirmation/queue/direct `Sales-Post` dispatch (`Codeunit82:50-81`). The exact mapping of each *named* custom posting wrapper to Codeunit 80 must be resolved from its object header and OnRun.
 
 **Remaining acceptance gates for 1.2:** distinguish downstream posted shipment/invoice header and line INSERTs, persisted Sales Header/Line updates, Codeunit 80 nested procedure call order and wrapper codeunit identity. Until those are checked, this branch matrix is a documented partial reconstruction rather than an accepted completed posting lifecycle.
+
+## Stage 1.2 — Persistent posted-document write targets and custom wrapper identity
+
+Original ZIP inspection in CI [48550665510](https://github.com/ayabenz/nav2015-agent/actions/runs/48550665510) (34/34 tests passed) identified the following **non-temporary receiver INSERT statements** in Codeunit 80:
+
+| Posted document | Header INSERT | Line INSERT | Notes |
+| --- | --- | --- | --- |
+| Sales Shipment | `SalesShptHeader.INSERT` at `Codeunit80:656` | `SalesShptLine.INSERT` at `:1430` | Additional document-copy INSERTs at `:4094/4099` must not be counted as a separate runtime posting without caller-path evidence. |
+| Sales Invoice | `SalesInvHeader.INSERT` at `:832` | `SalesInvLine.INSERT` at `:1525` | Subsequent line/header MODIFYs at `:1538/1541`, `:1558/1561`, `:1572/1575`. |
+| Sales Credit Memo | `SalesCrMemoHeader.INSERT` at `:871` | `SalesCrMemoLine.INSERT` at `:1588` | Additional MODIFYs at `:1603/1606`, `:1624/1627`, `:1638/1641`. |
+| Sales Return Receipt | `ReturnRcptHeader.INSERT(TRUE)` at `:756` | `ReturnRcptLine.INSERT` at `:1512` | Return receipt line MODIFY at `:1129`. |
+
+The source ZIP also resolves the **actual custom wrapper object IDs** rather than guessing by NAV terminology: `Codeunit50081.txt` = `Sales-Post (Y/N) Ship`, `Codeunit50082.txt` = `Sales-Post (Y/N) Invoice`, `Codeunit50084.txt` = `Sales-Post + Print Invoice`. Standard `Codeunit81.txt` = `Sales-Post (Yes/No)`, `Codeunit82.txt` = `Sales-Post + Print`; these are distinct objects. Page 42 calls the custom ship/invoice wrappers at `Page42:2137/2034`.
+
+**Important limit:** receiver INSERTs prove persistent write *statements* exist in Codeunit 80; they do not by themselves prove a specific wrapper invokes Codeunit 80 on every branch or that the transaction commits. Next gate: inspect custom Codeunits 50081/50082 OnRun and Codeunit 80 procedure dispatch, including document-type branch predicates and transaction boundaries.

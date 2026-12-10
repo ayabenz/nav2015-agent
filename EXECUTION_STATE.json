@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Static callsite branch containment verified; nested and cross-object executable-path validation pending",
-    "last_commit_sha": "fb589ba9a74c276781f38a8222c9a61e5aa74944",
-    "last_workflow_run_id": 48486973489
+    "active_subtask": "Nested static branch callsite chains verified; path satisfiability and ledger causality pending",
+    "last_commit_sha": "ea404960c7736d895acc8b8fe9259ed2e42d8c89",
+    "last_workflow_run_id": 48487742132
   },
   "existing_reports": [],
-  "next_action": "Extend branch-aware cross-object call chains, resolve control-flow ambiguities, verify ledger causality and integrate canonical reports into MCP.",
+  "next_action": "Add path-aware cross-object provenance and evidence-backed ledger effects; validate MCP canonical business report retrieval and all acceptance criteria.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 17,
-    "workflow_run_id": 48486973489,
+    "fingerprint_version": 18,
+    "workflow_run_id": 48487742132,
     "conclusion": "success",
-    "scope": "static guarded callsite branch context"
+    "scope": "nested static IF/CASE callsite containment chain"
   }
 }

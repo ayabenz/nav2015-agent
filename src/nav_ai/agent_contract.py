@@ -367,6 +367,10 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     data_dir = arguments.get("data_dir", "data")
     if not isinstance(data_dir, str) or not data_dir.strip():
         return arguments
+    # Malformed identities remain protocol-level invalid params, even if the index
+    # is absent. Preserve legacy strict validation and transport is_error.
+    if any(char in target for char in (";", "\\n", "\\r", "\\x00")) or len(target) > 256:
+        raise ToolContractError("Invalid target: canonical NAV identity or indexed NAV name required.")
     index = Path(data_dir) / "search" / company / "search.db"
     if not index.is_file():
         raise TargetResolutionError("INDEX_UNAVAILABLE", target, [], "Build the Datascrip symbol index before resolving names.")

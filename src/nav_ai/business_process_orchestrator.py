@@ -1,0 +1,125 @@
+"""Bounded canonical-first Datascrip business process orchestration.
+
+Static evidence only. Source inspection uses the existing NAV tool contract; it
+never triggers candidate traversal or a new tracing engine.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from .reconstruction_retrieval import retrieve_business_evidence
+from .reconstruction_registry import get_reconstruction_artifact
+from .reconstruction_index import indexed_sections
+
+_SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
+_OBJECT = re.compile(r"(?i)\b(Codeunit|Page|Table|Report|XMLport|Query)\s*#?\s*(\d+)\b")
+_BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
+_COMMIT = re.compile(r"(?i)\bCOMMIT\b")
+_LEDGER = re.compile(r"(?i)\b(?:ledger|value entry|G/L entry|item entry|customer entry|vendor entry)\b")
+
+
+def orchestrate_business_process(
+    query: str,
+    results_dir: str = "reports/datascrip/business_process",
+    company: str | None = None,
+    data_dir: str = "data",
+    inspect_source: bool = False,
+    max_steps: int = 8,
+    max_source_reads: int = 2,
+) -> dict:
+    """Compose verified canonical reports and optional bounded source reads."""
+    if type(max_steps) is not int or not 1 <= max_steps <= 20:
+        return {"status": "invalid_limit"}
+    if type(max_source_reads) is not int or not 0 <= max_source_reads <= 5:
+        return {"status": "invalid_limit"}
+    if inspect_source and (not isinstance(company, str) or not company.strip()):
+        return {"status": "company_required"}
+    discovery = retrieve_business_evidence(query, results_dir, limit=8)
+    if discovery["status"] not in ("success", "unresolved"):
+        return discovery
+    steps = []
+    unresolved = []
+    source_reads = 0
+    inspected = set()
+    for entry in discovery.get("evidence", []):
+        artifact_id = entry["artifact_id"]
+        indexed = indexed_sections(artifact_id, results_dir)
+        if indexed["status"] != "success" or indexed["artifact_sha256"] != entry["artifact_sha256"]:
+            unresolved.append({"artifact_id": artifact_id, "reason": "artifact_digest_changed"})
+            continue
+        # Index headings preserve order; avoid treating report prose as proven CFG.
+        for section in indexed["sections"]:
+            if len(steps) >= max_steps:
+                break
+            body = section["body"]
+            references = []
+            for match in _SOURCE.finditer(body):
+                obj_type = match.group(1).split("/")[0].capitalize()
+                obj_id = int(match.group(2))
+                start = int(match.group(3))
+                end = int(match.group(4) or start)
+                if end < start:
+                    continue
+                pointer = {"object": f"{obj_type} {obj_id}",
+                           "source_path": match.group(1), "line_start": start,
+                           "line_end": end, "source_line_verified": False}
+                if pointer not in references:
+                    references.append(pointer)
+                if len(references) >= 8:
+                    break
+            if not references and not any(t.casefold() in body.casefold() for t in
+                                       ("posting", "warehouse", "journal", "ledger", "approval", "commit")):
+                continue
+            step = {"process": entry["process"], "phase": section["heading"],
+                    "artifact_id": artifact_id, "artifact_sha256": entry["artifact_sha256"],
+                    "report_line_start": section["line_start"],
+                    "report_line_end": section["line_end"],
+                    "object_references": section["object_references"][:12],
+                    "procedure_references": section["procedure_references"][:12],
+                    "source_pointers": references,
+                    "conditional_branch_mentioned": bool(_BRANCH.search(body)),
+                    "transaction_boundary_mentioned": bool(_COMMIT.search(body)),
+                    "ledger_effect_mentioned": bool(_LEDGER.search(body)),
+                    "ledger_effect_verified": False,
+                    "source_inspection": [],
+                    "evidence_class": "canonical_static_report",
+                    "unresolved": ["call-path reachability", "runtime execution"]}
+            if inspect_source:
+                from .agent_contract import ToolContractError, call_tool
+                for pointer in references:
+                    target = pointer["object"]
+                    if target in inspected or source_reads >= max_source_reads:
+                        continue
+                    inspected.add(target)
+                    source_reads += 1
+                    try:
+                        source = call_tool("get_object_source", {
+                            "company": company, "target": target, "data_dir": data_dir,
+                            "start_line": pointer["line_start"],
+                            "end_line": pointer["line_end"], "max_chars": 4000})
+                        step["source_inspection"].append({
+                            "target": target, "requested_lines": [pointer["line_start"], pointer["line_end"]],
+                            "result": source, "source_line_verified": False})
+                    except (ToolContractError, ValueError, OSError) as exc:
+                        step["source_inspection"].append({
+                            "target": target, "status": "source_unavailable",
+                            "reason": type(exc).__name__, "source_line_verified": False})
+            steps.append(step)
+        if len(steps) >= max_steps:
+            break
+    if len(steps) >= max_steps:
+        unresolved.append({"reason": "step_budget_reached"})
+    if inspect_source and source_reads >= max_source_reads:
+        unresolved.append({"reason": "source_read_budget_reached"})
+    if not steps:
+        unresolved.append({"reason": "no_verified_canonical_steps"})
+    return {"status": "success" if steps else "unresolved",
+            "query": query, "steps": steps, "source_reads": source_reads,
+            "trace_executed": False, "runtime_verified": False,
+            "ambiguous": discovery.get("ambiguous", False),
+            "related_paths": discovery.get("related_paths", []),
+            "diagnostics": discovery.get("diagnostics", []),
+            "unresolved": unresolved,
+            "next_step": "inspect_unresolved_source_and_call_edges",
+            "evidence_policy": "static_canonical_artifact_not_executed_control_flow"}

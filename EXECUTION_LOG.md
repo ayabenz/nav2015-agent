@@ -484,3 +484,7 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 ## 2026-12-10 — Stage3.3 accepted, Stage3.4 reservations active
 - CI 48562953299 67/67, 48563088702 68/68, 48563218453 SUCCESS 69/69, job 149210860456. CU22 actual ItemLedgEntry.INSERT, ValueEntry.INSERT, Ownership.INSERT with source/qty/location gates, Report790 physical count and CU21 checks. Evidence f557855, plan 7efc0fe.
 - Stage3 3/5; project 19/51 (37.3%). Next Stage3.4 reservations, item tracking, ownership and ledger consistency. Source/analyzer/fingerprint unchanged.
+
+## 2026-12-10 — Stage3.4 reservation/tracking inventory
+- CI 48563466876 SUCCESS 70/70, job 149211754249. Table337 Reservation Entry, Table336 Tracking Specification, CU99000845 Reservation Management, CU6500 Item Tracking Management, Table50035 Ownership Ledger. Evidence 6738b6d.
+- Stage3.4 remains active pending reservation persistence/consumption and focused assertions. Stage3 3/5; project 19/51 (37.3%).

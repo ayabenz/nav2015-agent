@@ -5,6 +5,9 @@ import hashlib
 import json
 import re
 import sqlite3
+import signal
+import threading
+from contextlib import contextmanager
 from pathlib import Path
 
 from .recursive_dispatch import (
@@ -86,29 +89,49 @@ def _bounded_trace(trace, *, include_source, max_chars):
     return result
 
 
+@contextmanager
+def _trace_timeout(seconds: int):
+    """Enforce a bounded wall-clock deadline on supported POSIX main threads."""
+    if threading.current_thread() is not threading.main_thread() or not hasattr(signal, "setitimer"):
+        raise ValueError("Wall-clock tracing timeout requires the POSIX main thread")
+    def expired(_signum, _frame):
+        raise TimeoutError("Recursive trace exceeded wall-clock time budget")
+    previous = signal.getsignal(signal.SIGALRM)
+    previous_timer = signal.setitimer(signal.ITIMER_REAL, seconds)
+    signal.signal(signal.SIGALRM, expired)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+        if previous_timer[0] > 0:
+            signal.setitimer(signal.ITIMER_REAL, *previous_timer)
+
+
 def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                             max_depth=5, max_nodes=5000, analyze_conditions=False,
                             include_source=False, resolve_object_dispatch=True,
-                            reuse_checkpoint=True, max_chars=16000):
-    root, graph_path, source_fp, graph_fp, candidate_fp, _ = _identity(
-        company, target, data_dir, analyze_conditions=analyze_conditions,
-        resolve_object_dispatch=resolve_object_dispatch)
-    with sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True) as graph:
-        graph.row_factory = sqlite3.Row
-        if resolve_object_dispatch:
-            result = trace_recursive_persistent(
-                graph, target, [str(root)], company, data_dir,
-                checkpoint_dir=data_dir / "recursive_checkpoints" / company,
-                source_fingerprint=source_fp, candidate_fingerprint=candidate_fp,
-                graph_digest=graph_fp, max_depth=max_depth, max_nodes=max_nodes,
-                reuse_checkpoint=reuse_checkpoint, analyze_conditions=analyze_conditions)
-        else:
-            # The existing non-dispatch tracer preserves the historical semantics.
-            from .analysis.source_discovery import trace_call_graph
-            result = trace_call_graph(graph, target, [str(root)],
-                max_depth=max_depth, max_nodes=max_nodes, analyze_conditions=analyze_conditions)
-            result["recursive_checkpoint_reused"] = False
-            result["recursive_traversal_zero_work"] = False
+                            reuse_checkpoint=True, max_chars=16000, timeout_seconds=60):
+    with _trace_timeout(timeout_seconds):
+        root, graph_path, source_fp, graph_fp, candidate_fp, _ = _identity(
+            company, target, data_dir, analyze_conditions=analyze_conditions,
+            resolve_object_dispatch=resolve_object_dispatch)
+        with sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True) as graph:
+            graph.row_factory = sqlite3.Row
+            if resolve_object_dispatch:
+                result = trace_recursive_persistent(
+                    graph, target, [str(root)], company, data_dir,
+                    checkpoint_dir=data_dir / "recursive_checkpoints" / company,
+                    source_fingerprint=source_fp, candidate_fingerprint=candidate_fp,
+                    graph_digest=graph_fp, max_depth=max_depth, max_nodes=max_nodes,
+                    reuse_checkpoint=reuse_checkpoint, analyze_conditions=analyze_conditions)
+            else:
+                # The existing non-dispatch tracer preserves the historical semantics.
+                from .analysis.source_discovery import trace_call_graph
+                result = trace_call_graph(graph, target, [str(root)],
+                    max_depth=max_depth, max_nodes=max_nodes, analyze_conditions=analyze_conditions)
+                result["recursive_checkpoint_reused"] = False
+                result["recursive_traversal_zero_work"] = False
     result["start"] = target
     if include_source:
         # Resolve the exact original object, not a graph-only inferred node.

@@ -98,3 +98,20 @@ These references are static source statements present in the checked-in report. 
 - **1.6** Focused source-line tests cover selected evidence, not exhaustive CFG or transaction tests.
 
 Static evidence is not equivalent to NAV runtime execution.
+
+## Stage 1 deeper path-specific findings — Sales-Post OnRun
+
+**Direct posting decision points (Codeunit 80, OnRun):**
+- `codeunit/Codeunit80.txt:218-254`: Ship branch selects Sales Lines, filters `Qty. to Ship` for Orders, and differentiates direct posting from `WhseShip OR WhseReceive OR InvtPickPutaway`. A failed quantity condition can raise a custom `Quantity to ship` error at lines 243–244.
+- `codeunit/Codeunit80.txt:258-271`: Receive branch filters `Return Qty. to Receive`, excludes previously assigned Return Receipt No., and distinguishes direct from warehouse/inventory pick-putaway.
+- `codeunit/Codeunit80.txt:279-312`: complete shipping policy and independent shipping, return receipt, invoice posting number series requirements.
+- `codeunit/Codeunit80.txt:319-397`: custom tax invoice series, code transaction/status and posting number conditions. These are Datascrip-specific branches and should not be described as generic NAV posting behavior.
+- `codeunit/Codeunit80.txt:403-428`: purchase-linked Sales Lines include a `Release Purchase Document` dispatch at line 419, an additional cross-process dependency.
+- `codeunit/Codeunit80.txt:438-464`: explicit `COMMIT` at 440 and 459, and `ArchiveUnpostedOrder` call at 464 with comment that it contains a COMMIT. **Do not claim a failed downstream posting rolls back these earlier committed changes.** Whether each commit is reachable depends on preceding branch conditions.
+
+**Tracking and journal effects (Codeunit 80, PostItemJnlLine):**
+- `codeunit/Codeunit80.txt:2827-2849`: exact-cost reversal, warehouse journal and application-from-entry conditions.
+- `codeunit/Codeunit80.txt:2854-2879`: tracking specifications collected via `ItemJnlPostLine.CollectTrackingSpecification`; temporary tracking and warehouse-tracking records are conditionally inserted. **Temporary inserts are not persistent Item Ledger Entry writes.**
+- `codeunit/Codeunit80.txt:2883-2902`: invoice item-charge assignment checks. Ledger posting downstream is not established solely by these lines.
+
+**Additional proof still required:** typed declarations and call receiver binding; source-level INSERT/MODIFY targets for posted shipment/invoice, Item Ledger Entry, Value Entry, Cust. Ledger Entry and G/L Entry; complete approval/release transitions and authorization; reservations and posted number effects; exhaustive transaction-path semantics. This is a partial static reconstruction, not complete Stage 1 acceptance.

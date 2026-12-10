@@ -108,3 +108,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - These metrics cover procedures in loaded source objects only, not all possible runtime dispatch targets; status remains partial.
 - Added verification of every emitted C/AL statement against exact line number and text in ZIP source. Publication fails on mismatch; source_lines_verified included in report and state.
 - BPR-only fingerprint advanced to version 6. Focused workflow 48482673668 triggered; result pending at last check. NAV full suite not triggered for BPR-only code.
+
+## 2026-12-10 — Typed Codeunit dispatch completed and verified
+- BPR run 48482673668 SUCCESS: 20,610 source statements line-verified across eight processes.
+- Implemented typed Codeunit variable RUN/RUNMODAL dispatch based on C/AL variable declarations; BPR fingerprint version 7, candidate/global/analysis fingerprints unchanged.
+- BPR run 48482938779 SUCCESS. Sales Order nodes 488→687, Purchase Order 411→685, Warehouse 118→547, Sales Return 174→414, Purchase Return 148→381, General Journal 271→287; pending_nodes=0 across all eight.
+- Static coverage remains partial: variable declaration syntax variants, conditional control-flow semantics, indirect dispatch and runtime behavior not fully proven. Do not mark end-to-end reconstruction complete.

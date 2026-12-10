@@ -39,8 +39,14 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
     sections = []
     for n, (start, heading) in enumerate(headings):
         end = headings[n + 1][0] if n + 1 < len(headings) else len(lines)
+        body = "".join(lines[start:end])
+        # Extract only explicit NAV object references present in the source-backed report.
+        references = sorted(set(re.findall(
+            r"\\b(?:Codeunit|Page|Table|Report|XMLport|Query)\\s*(?:No\\.?\\s*)?#?\\s*\\d{1,6}\\b",
+            body, flags=re.IGNORECASE,
+        )), key=str.casefold)
         sections.append({"heading": heading, "line_start": start + 1, "line_end": end,
-                         "body": "".join(lines[start:end])})
+                         "body": body, "object_references": references})
     _CACHE[key] = ({"digest": digest}, *sections)
     _CACHE.move_to_end(key)
     while len(_CACHE) > _MAX_CACHED_ARTIFACTS:

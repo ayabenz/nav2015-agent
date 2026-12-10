@@ -169,7 +169,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                             target="Codeunit "+target_id
                             edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":target,"resolution":"typed_variable"})
                             if depth<3:queue.append((target,None,depth+1))
-                    if depth<3:
+                    if depth<8:
                         for m in LOCALCALL.finditer(line):
                             name=m.group(1)
                             if name.upper() not in IGNORE and name.lower() in obj["procedures"] and (not proc or name.lower()!=proc.lower()):

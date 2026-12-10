@@ -275,3 +275,30 @@ def test_stage3_http_named_object_and_source_search_parity(monkeypatch, tmp_path
             canonical = call(tool, field, "Codeunit 80", 21)
             named = call(tool, field, "Sales Post", 22)
             assert named == canonical
+
+
+def test_http_artifact_first_sales_order_tools_list_and_call(monkeypatch):
+    """Authenticated HTTP transport serves the committed, checksum-verified report."""
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "artifact-secret")
+    headers = {"Authorization": "Bearer artifact-secret",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        assert _initialize(client, "artifact-secret").status_code == 200
+        listed = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 71, "method": "tools/list", "params": {}})
+        assert listed.status_code == 200
+        assert "get_business_process_reconstruction" in {
+            tool["name"] for tool in listed.json()["result"]["tools"]}
+        response = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 72, "method": "tools/call",
+            "params": {"name": "get_business_process_reconstruction",
+                       "arguments": {"process": "sales_order", "max_chars": 1200}}})
+        assert response.status_code == 200, response.text
+        payload = response.json()["result"]
+        assert not payload.get("isError", False), payload
+        artifact = payload["structuredContent"]
+        assert artifact["status"] == "success", artifact
+        assert artifact["content"].startswith("# Sales Order")
+        assert artifact["artifact_sha256"]
+        assert artifact["runtime_verified"] is False
+        assert artifact["truncated"] is True

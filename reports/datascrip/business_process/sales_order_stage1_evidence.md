@@ -331,3 +331,11 @@ Focused original ZIP CI [48552259955](https://github.com/ayabenz/nav2015-agent/a
 - `Codeunit80:5025-5026` sets ReservationEntry source type/subtype to Sales Line and Sales Header Document Type. The reservation lifecycle must be interpreted with its own guarded writes; these assignments alone are not evidence of a new Reservation Entry.
 
 This closes the missing typed Codeunit80→Codeunit22/12 edge and downstream ledger persistence witness. **Stage1.4 remains open until reservation create/modify/delete semantics and item-tracking propagation are verified against original source.**
+
+## Stage 1.4 — Tracking specification persistence and reservation distinction
+
+Original-source CI [48552402407](https://github.com/ayabenz/nav2015-agent/actions/runs/48552402407) passed 39/39. Codeunit80 `PostItemJnlLine` at `80:2672` copies `TrackingSpecification."Serial No."`, `"Lot No."`, and expiration date to Item Journal Line at `:2734-2736`, calls `ItemJnlPostLine.RunWithCheck` at `:2853`, and collects tracking output at `:2854`. It assigns source type/subtype/ID/ref to **temporary** tracking records at `:2858-2867`; those INSERTs are not persisted Table336 writes. Crucially `InsertTrackingSpecification` (`80:5138-5155`) copies temporary rows into **non-temporary** `TrackingSpecification : Record 336`, then `TrackingSpecification.MODIFY` at `:5151` or `TrackingSpecification.INSERT` at `:5153`. Callsites include `80:2030/2168/2197/2204`.
+
+Reservation Entry source assignment `80:5025-5026` and warehouse filtering `5763:864-867` are **not** sufficient evidence of `ReservationEntry.INSERT`; no such INSERT was surfaced by the focused Codeunit80 inventory. Reservation creation may occur in another management codeunit. This distinction prevents falsely reporting reservation creation as an unconditional Sales-Post effect.
+
+The source-static item-tracking → Item Journal → Codeunit22 ledger path, GL/customer ledger path, number series and tracking-specification persisted writes are reconstructed. Reservation creation remains a separate cross-cutting investigation, not an asserted direct posting side effect.

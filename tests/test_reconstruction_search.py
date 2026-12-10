@@ -76,3 +76,11 @@ def test_digest_bound_index_cache_reuses_and_invalidates(tmp_path):
     third = search_reconstruction_sections("posting", results_dir=str(root))
     assert third["cache_hit"] is False
     assert "second version" in third["results"][0]["excerpt"]
+
+
+def test_section_search_indexes_explicit_nav_object_references(tmp_path):
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root, _ = _fixture(tmp_path, "# Sales Order\n## Posting\nCodeunit 80 calls Codeunit 5763. Table 36 is modified.\n")
+    result = search_reconstruction_sections("posting", results_dir=str(root))
+    assert result["status"] == "success"
+    assert result["results"][0]["object_references"] == ["Codeunit 5763", "Codeunit 80", "Table 36"]

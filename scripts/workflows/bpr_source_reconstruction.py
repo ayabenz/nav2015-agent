@@ -25,15 +25,16 @@ SEMANTIC_RULES = {
 SEMANTIC_PATTERNS = {name: re.compile(pattern,re.I) for name,pattern in SEMANTIC_RULES.items()}
 RECORD_DECL = re.compile(r'^\s*(?:"([^"]+)"|([A-Za-z_][\w]*))@\d+\s*:\s*Record\s+(\d+)\s*;',re.I)
 RECORD_EFFECT = re.compile(r'(?:"([^"]+)"|([A-Za-z_][\w]*))\s*\.\s*(INSERT|MODIFY|MODIFYALL|DELETE|DELETEALL|VALIDATE|TESTFIELD)\s*\(',re.I)
-def record_operations(line, declarations):
+def record_operations(line, declarations, implicit_table=None):
     """Resolve only explicit typed record receivers; never infer implicit Rec table."""
     found=[]
     for match in RECORD_EFFECT.finditer(line):
         variable=match.group(1) or match.group(2)
         table_id=declarations.get(variable.lower())
+        if variable.lower()=="rec" and implicit_table:table_id=implicit_table
         found.append({"variable":variable,"operation":match.group(3).upper(),
                       "table":("Table "+table_id) if table_id else None,
-                      "resolution":"typed_record" if table_id else "unresolved_record_receiver"})
+                      "resolution":("implicit_table_rec" if variable.lower()=="rec" and implicit_table else "typed_record") if table_id else "unresolved_record_receiver"})
     return found
 def conditional_structure(lines, start, end):
     """Summarize IF/CASE AST from the existing NAV analyzer, never claim runtime reachability."""
@@ -89,19 +90,26 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 parsed[oid]=None;return None
             procedures={}
             variable_codeunits={}
-            variable_records={}
-            for declaration in lines:
-                match=VARIABLE_DECL.match(declaration)
-                if match:variable_codeunits[match.group(1).lower()]=match.group(2)
-                record_match=RECORD_DECL.match(declaration)
-                if record_match:variable_records[(record_match.group(1) or record_match.group(2)).lower()]=record_match.group(3)
             starts=[]
             for i,line in enumerate(lines):
                 m=PROC.search(line)
                 if m:starts.append((i,(m.group(1) or m.group(2))))
+            global_end=starts[0][0] if starts else len(lines)
+            variable_records={}
+            for declaration in lines[:global_end]:
+                match=VARIABLE_DECL.match(declaration)
+                if match:variable_codeunits[match.group(1).lower()]=match.group(2)
+                record_match=RECORD_DECL.match(declaration)
+                if record_match:variable_records[(record_match.group(1) or record_match.group(2)).lower()]=record_match.group(3)
+            procedures={}
             for index,(start,proc) in enumerate(starts):
                 end=starts[index+1][0] if index+1<len(starts) else len(lines)
-                procedures[proc.lower()]={"name":proc,"start":start,"end":end}
+                body_start=next((i for i in range(start,end) if re.match(r"^\\s*BEGIN\\b",lines[i],re.I)),end)
+                local_records={}
+                for declaration in lines[start:body_start]:
+                    match=RECORD_DECL.match(declaration)
+                    if match:local_records[(match.group(1) or match.group(2)).lower()]=match.group(3)
+                procedures[proc.lower()]={"name":proc,"start":start,"end":end,"local_records":local_records}
             parsed[oid]={"path":actual,"lines":lines,"procedures":procedures,"variable_codeunits":variable_codeunits,"variable_records":variable_records}
             return parsed[oid]
         queue=deque((oid,None,0) for oid in object_ids)
@@ -126,6 +134,9 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 # Object entrypoints are included as bounded procedure scopes.
                 for info in obj["procedures"].values():
                     queue.append((oid,info["name"],depth+1))
+            declarations=dict(obj["variable_records"])
+            if proc:declarations.update(selected["local_records"])
+            implicit_table=oid.split()[1] if oid.startswith("Table ") else None
             statements=[]
             for start,end,scope in ranges:
                 for i in range(start,min(end,start+max_lines)):
@@ -137,7 +148,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     if ASSIGN.search(line):kinds.append("state_assignment")
                     if CALL.search(line):kinds.append("codeunit_dispatch")
                     if kinds:
-                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"semantic":[name for name,pattern in SEMANTIC_PATTERNS.items() if pattern.search(line)],"record_operations":record_operations(line,obj["variable_records"]),"text":line[:400]})
+                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"semantic":[name for name,pattern in SEMANTIC_PATTERNS.items() if pattern.search(line)],"record_operations":record_operations(line,declarations,implicit_table),"text":line[:400]})
                     for m in CALL.finditer(line):
                         if m.group(1):
                             target="Codeunit "+m.group(1)

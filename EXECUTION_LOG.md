@@ -507,3 +507,5 @@ Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchor
 - Stage5 started combined P2B source discovery 37ef986; CI pending, no fingerprint changes.
 
 - Stage5 completed 7/7 static reconstruction; CI 48579426587 78/78, report 12d62fc. P2B acronym expansion unverified; Close is not ledger completion; no runtime validation or fingerprint changes. Next Stage6.
+
+- Stage6 completed 3/3 static reconstruction; CI 48581562736 80/80, report 00157f4. CU5814 undo return shipment source discovered; no runtime validation or fingerprint changes. Next Stage7.

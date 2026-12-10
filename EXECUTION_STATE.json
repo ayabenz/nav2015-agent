@@ -49,7 +49,8 @@
         48535400221,
         48537946597,
         48543189948,
-        48545677472
+        48545677472,
+        48548173116
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -64,7 +65,8 @@
         "Focused real-ZIP source witness regression added in tests/test_bpr_reconstruction_workflow.py at af0c5656eddab3d0491d3895b0bb8842494eff70; static report excerpts checked; CI result pending.",
         "Focused CI run 48543189948 succeeded: 28 tests, including test_sales_order_release_and_warehouse_source_witnesses ... ok; ZIP source-line witnesses verified, not runtime posting.",
         "Added typed INSERT source inventory test for Table 32/5802/17/21 in original ZIP, commit f0c2b2a; workflow pending.",
-        "CI run 48545677472 passed 29 tests; original ZIP typed ledger INSERT receiver witnesses: Codeunit22 Table32 lines 1982/3822, Table5802 906/2608/3887; Codeunit12 Table17 line1248, Table21 line845. Evidence commit 3fd122b."
+        "CI run 48545677472 passed 29 tests; original ZIP typed ledger INSERT receiver witnesses: Codeunit22 Table32 lines 1982/3822, Table5802 906/2608/3887; Codeunit12 Table17 line1248, Table21 line845. Evidence commit 3fd122b.",
+        "CI 48548173116 passed 30 tests; 24 exact Codeunit414 release/reopen original ZIP source witnesses. Page42 UI action routing still open."
       ]
     },
     {
@@ -155,13 +157,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1 release/reopen state machine source verification; focused CI 48548173116 queued",
+    "active_subtask": "1.1 Page42 release/reopen action->Codeunit414 dispatch verification",
     "last_commit_sha": "2ce79ab9cc2e8eea40bb9a24b5346542e877a266",
-    "last_workflow_run_id": 48545677472,
+    "last_workflow_run_id": 48548173116,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Inspect CI 48548173116; original-source witness failure on Codeunit414:236 fixed. Then verify Page42 UI action->414 typed dispatch and complete 1.1 acceptance before marking checklist.",
+  "next_action": "CI 48548173116 success 30/30, including 24 release source witnesses. Verify Page42 action triggers/callsites and complete authorization branches; then mark 1.1 if complete.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

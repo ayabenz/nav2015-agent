@@ -8,7 +8,7 @@
   "scope": "Business process reconstruction only; MCP development tracked at docs/workstreams/unified-knowledge-retrieval/",
   "canonical_reports_dir": "reports/datascrip/business_process",
   "baseline": {
-    "source_commit_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d (manifest source identity; archive digest not independently verified)",
+    "source_commit_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d (verified existing Git commit; ZIP content digest pending)",
     "global_analysis_fingerprint": "9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607",
     "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
     "candidate_inventory_expected": 785,
@@ -129,11 +129,11 @@
   "checkpoint": {
     "active_stage": 0,
     "active_subtask": "0.1 archive source identity; 0.3 SHA-256 report verification; 0.5 focused tests",
-    "last_commit_sha": "82b78052779658ac9c8abc12ced83da4d25f49c8",
+    "last_commit_sha": "456bf743df1e20dd57fe0d61eb41ee38ea8b7e40",
     "last_workflow_run_id": null
   },
   "existing_reports": [],
-  "next_action": "Verify source ZIP and candidate report hashes, reconcile batch_state lifecycle, run focused tests; no candidate retrace.",
+  "next_action": "Verify ZIP archive checksum and candidate report SHA256 from actual bytes, reconcile batch state; then run focused tests. No retrace.",
   "blockers": [
     "ZIP contents/source SHA not independently verified",
     "Candidate report SHA256 not rehashed",

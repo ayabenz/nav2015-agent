@@ -18,6 +18,11 @@ def list_reconstructions(results_dir: str = "reports/datascrip/business_process"
             artifact.update({
                 "digest_sha256": result["artifact_sha256"],
                 "analysis_fingerprint": result["analysis_fingerprint"],
+                "process_fingerprint": result["process_fingerprint"],
+                "schema_version": result["schema_version"],
+                "producer": result["producer"],
+                "generated_at": result["generated_at"],
+                "freshness": result["freshness"],
                 "source_sha": result["source_sha"],
                 "source_zip_sha256": result["source_zip_sha256"],
                 "coverage_status": result["coverage_status"],

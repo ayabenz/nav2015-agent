@@ -56,3 +56,23 @@ def test_sales_post_alias_is_normalized(tmp_path):
     root, _ = _fixture(tmp_path)
     result = search_reconstructions("Sales-Post", str(root))
     assert result["results"][0]["process"] == "sales_order"
+
+
+def test_digest_bound_index_cache_reuses_and_invalidates(tmp_path):
+    import hashlib
+    import json
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+    root, output = _fixture(tmp_path, "# Sales Order\n## Posting\nfirst version\n")
+    first = search_reconstruction_sections("posting", results_dir=str(root))
+    second = search_reconstruction_sections("posting", results_dir=str(root))
+    assert first["status"] == "success" and first["cache_hit"] is False
+    assert second["cache_hit"] is True
+    changed = "# Sales Order\n## Posting\nsecond version\n"
+    output.write_text(changed)
+    state_path = root / "reconstruction_state.json"
+    state = json.loads(state_path.read_text())
+    state["processes"]["sales_order"]["output_sha256"] = hashlib.sha256(changed.encode()).hexdigest()
+    state_path.write_text(json.dumps(state))
+    third = search_reconstruction_sections("posting", results_dir=str(root))
+    assert third["cache_hit"] is False
+    assert "second version" in third["results"][0]["excerpt"]

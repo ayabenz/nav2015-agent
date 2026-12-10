@@ -145,3 +145,5 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Candidate manifest 785/785; artifact listing for run 48280016765 empty. No retracing.
 - CI 48609160711 at 23594e6: 12 tests passed; actual Indonesian query via local authenticated HTTP 16.445 ms cold, 8.764 ms warm, 1622 bytes. Object trace rejected root budget in 40.533 ms, not timeout.
 - Follow-up 53a2efc run 48609429702 pending: procedure-specific bounded trace. NAV workflow also triggered; inspect dispatch before claiming no downstream work. Original Claude timeout not reproduced.
+
+- Stage 1 follow-up run 48609429702: 12 passed; cold/warm retrieval 18.338/10.241 ms; procedure trace 19.149/7.578 s with 10s requested timeout; procedure details missing search.db. Audit matrix committed 0632905. Stage 1 verified 3/5, overall 14/47. Remaining original artifact provenance and detailed index inventory.

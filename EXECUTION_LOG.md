@@ -543,3 +543,9 @@
 - Broad regression run 48470493405 still in progress at focused checkpoint/evidence step on latest inspection; not marked passed.
 - Railway deployment 6509775d SUCCESS for prior checkpoint commit afc4ba98; not an authenticated functional smoke for the new tool.
 - Stage 7 acceptance remains 4/8 verified until regression, real-source and production evidence available.
+
+
+### 2026-12-10 — Stage 7.5 accepted after regression
+- Regression run 48470493405 SUCCESS: MCP contract/stdio/HTTP/recursive 113 passed; checkpoint/evidence 36 passed; remaining 588 passed, 2 skipped (737 passed total).
+- NAV Agent Tests run 48470493425 SUCCESS: 48 focused MCP passed; downstream analysis skipped because analyzer inputs unchanged.
+- Stage7.5 VERIFIED; Stage7 progress 5/8 (62.5%). Stage7.6–7.8 remain pending real Datascrip analysis, authenticated production smoke and final integrity audit.

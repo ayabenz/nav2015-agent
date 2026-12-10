@@ -215,3 +215,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added focused synthetic AST regression for multiple CASE labels.
 - BPR fingerprint v20; workflow 48488912266 SUCCESS on commit 445eb21d8084dc8c14a42b26818cef9d2335587a.
 - Candidate fingerprints untouched. End-to-end Sales Order acceptance and MCP retrieval remain pending.
+
+## 2026-12-10 — Procedure-local Codeunit dispatch
+- Parse Codeunit declarations in procedure VAR scope, with local names shadowing object-wide Codeunit variables.
+- Regression proves Post() resolves local Posting.RUN to Codeunit 22 while Other() resolves global Posting.RUN to Codeunit 90.
+- BPR-only fingerprint v21; focused workflow 48489319133 SUCCESS for commit 0c3ca03fcfb9b3ad1b8aec8832061d8215e481ce.
+- Candidate tracing fingerprints untouched. End-to-end Sales Order evidence acceptance still pending.

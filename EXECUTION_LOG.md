@@ -417,3 +417,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Original ZIP focused CI 48557005579 SUCCESS 45/45 tests, job 149188843416.
 - Codeunit415 release/reopen statuses, approval-entry gates, prepayment COMMIT then ERROR; Table38 vendor posting groups/RC/shortcut dimensions; Table39 Location/Owner, negative quantity and custom CU_CWM.CekQuantity documented c07539b.
 - Stage2.1 remains open for custom approval state writes and Dept restriction reachability. Stage1 complete 6/6; Stage2 0/5; overall 11/51 (21.6%). No analyzer/source/fingerprint changes.
+
+## 2026-12-10 — Stage2.1 completed; Stage2.2 active
+- CI 48557377264 SUCCESS 46/46 and CI 48557492177 SUCCESS 47/47, job 149190572816.
+- Codeunit50104 custom approval state persisted via PurchHdr.MODIFY at 90/115/305/335; Page50 dispatch and Codeunit415 release/reopen/CheckDept, Table38/39 guards documented 1023c12.
+- Stage2.1 checked off in root plan 3516fc5. Stage2 1/5, project 12/51 (23.5%).
+- Stage2.2 source-static CU5761/5762→CU5760→CU90 receipt and conditional put-away initiated; posted warehouse receipt keys and put-away lifecycle outstanding. No source/analyzer/fingerprint changes.

@@ -255,3 +255,38 @@ def test_name_and_graph_evidence_are_fused(tmp_path):
     result = discover_business_process("datascrip", "insert", str(tmp_path))
     assert result["candidates"][0]["behavior_evidence"]["operation"] == "INSERT"
     assert result["candidates"][0]["confidence_basis"]["graph_evidence"] is True
+
+
+def test_cross_object_call_expansion_requires_source_provenance(tmp_path):
+    """One-hop CALL relations expose only source-indexed objects, not ghost nodes."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", [
+            ("object", "Opaque", "Codeunit", 60123, "Opaque", "codeunit/Codeunit60123.txt", 1),
+            ("procedure", "XQ7", "Codeunit", 60123, "Opaque", "codeunit/Codeunit60123.txt", 20),
+            ("object", "Posting Handler", "Codeunit", 60124, "Posting Handler", "codeunit/Codeunit60124.txt", 1),
+        ])
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.executemany("INSERT INTO edges VALUES (?,?,?,?)", [
+            ("Codeunit 60123.XQ7", "Codeunit 60124.Post", "CALL", 1),
+            ("Codeunit 60123.XQ7", "Codeunit 99999.Missing", "CALL", 1),
+            ("Codeunit 60123.XQ7", "Codeunit 60124.Post", "READ", 1),
+        ])
+    result = discover_business_process("datascrip", "XQ7", str(tmp_path))
+    assert result["status"] == "found"
+    candidate = next(c for c in result["candidates"] if c["identity"] == "Codeunit 60123.XQ7")
+    assert len(candidate["related_objects"]) == 1
+    related = candidate["related_objects"][0]
+    assert related["object_identity"] == "Codeunit 60124"
+    assert related["relation"] == "calls"
+    assert related["source_file"] == "codeunit/Codeunit60124.txt"
+    assert related["runtime_executed"] is False
+    assert candidate["callees"][1]["node"] == "Codeunit 99999.Missing" or any(
+        e["node"] == "Codeunit 99999.Missing" for e in candidate["callees"]
+    )

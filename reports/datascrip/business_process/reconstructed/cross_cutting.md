@@ -4679,13 +4679,13 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
 
 ## OnRun bounded local-call effects (static reachability only)
-- Codeunit 80:454 -> Codeunit 60 [coverage: entrypoint_not_verified]
-- Codeunit 90:425 -> Codeunit 70 [coverage: entrypoint_not_verified]
-- Codeunit 80:2878 -> Codeunit 7301 [coverage: entrypoint_not_verified]
-- Codeunit 90:2441 -> Codeunit 7301 [coverage: entrypoint_not_verified]
-- Codeunit 90:2443 -> Codeunit 7301 [coverage: entrypoint_not_verified]
-- Codeunit 90:6067 -> Codeunit 7301 [coverage: entrypoint_not_verified]
-- Codeunit 7301:243 -> Codeunit 7301 [coverage: entrypoint_not_verified]
+- Codeunit 80:454 -> Codeunit 60 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 90:425 -> Codeunit 70 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 80:2878 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 90:2441 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 90:2443 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 90:6067 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 7301:243 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
 
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)

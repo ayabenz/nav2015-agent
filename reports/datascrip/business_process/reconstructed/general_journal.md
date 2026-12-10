@@ -3738,9 +3738,9 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
 
 ## OnRun bounded local-call effects (static reachability only)
-- Codeunit 22:552 -> Codeunit 7301 [coverage: entrypoint_not_verified]
-- Codeunit 22:654 -> Codeunit 7301 [coverage: entrypoint_not_verified]
-- Codeunit 7301:243 -> Codeunit 7301 [coverage: entrypoint_not_verified]
+- Codeunit 22:552 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 22:654 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
+- Codeunit 7301:243 -> Codeunit 7301 [coverage: entrypoint_not_verified, gaps: []]
 
 ## Cross-object dispatch to target record inventory (not proven execution)
 

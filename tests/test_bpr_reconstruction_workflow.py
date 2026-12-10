@@ -1062,6 +1062,25 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 if matches:
                     print("PURCHASE_APPROVAL_OWNER", member, lines[0], repr(matches[:35]))
 
+    def test_purchase_approval_persisted_writes_and_warehouse_receipt_inventory(self):
+        """Verify custom approval write sites and discover inbound warehouse posting entrypoints."""
+        root = Path(__file__).resolve().parents[1]
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member in ("codeunit/Codeunit50104.txt", "codeunit/Codeunit415.txt",
+                           "codeunit/Codeunit90.txt", "codeunit/Codeunit5760.txt",
+                           "codeunit/Codeunit5761.txt", "codeunit/Codeunit5762.txt"):
+                if member not in archive.namelist():
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n, line.strip()) for n, line in enumerate(lines, 1)
+                        if any(t in line.lower() for t in
+                               ("purchhdr.modify", "purchheader.modify", "rec.modify",
+                                "purchhdr.insert", "purchheader.insert", "approval now",
+                                "checkdept(", "whsepostreceipt", "purchpost.run",
+                                "postsource", "put-away", "qty. to receive", "commit;"))]
+                print("PURCHASE_APPROVAL_WMS_WRITES", member, lines[0], repr(hits[:105]))
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

@@ -549,3 +549,9 @@
 - Regression run 48470493405 SUCCESS: MCP contract/stdio/HTTP/recursive 113 passed; checkpoint/evidence 36 passed; remaining 588 passed, 2 skipped (737 passed total).
 - NAV Agent Tests run 48470493425 SUCCESS: 48 focused MCP passed; downstream analysis skipped because analyzer inputs unchanged.
 - Stage7.5 VERIFIED; Stage7 progress 5/8 (62.5%). Stage7.6–7.8 remain pending real Datascrip analysis, authenticated production smoke and final integrity audit.
+
+
+### 2026-12-10 — Stage7.6 real Datascrip acceptance
+- Authenticated production smoke workflow 48471788537 SUCCESS on commit 5a028573: Stage7 real Datascrip process analysis 2 tool calls + tools/list = 3/3 passed, 0 failed.
+- Same workflow: critical 4/4, all 23 MCP tools 24/24, Stage9 source-backed 12/12, all 0 failed.
+- Stage7.6 VERIFIED; Stage7 progress 6/8 (75%). Full NAV Agent Tests 48471788530 in progress at inspection; Stage7.7–7.8 remain pending.

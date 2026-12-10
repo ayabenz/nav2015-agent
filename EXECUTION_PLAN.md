@@ -49,7 +49,7 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~2.2 Direct and warehouse receipt, put-away and inbound WMS variants.~~ CU5760 WITH-scoped Table7319 INSERT :547, CU90 receipt+invoice flags, CU7313/CU7307 put-away registration, WMS error policies; CI #48558463713 (51/51).
 - [x] ~~2.3 Purchase invoice posting, receipt/invoice separation, item/value/vendor/G/L ledger effects.~~ CU91/92→CU90 direct branches, CU5760 WMS Receive+Invoice, CU12/22 ledgers and COMMIT/error boundaries; CI #48559410669 (54/54).
 - [x] ~~2.4 Vendor payment and application/settlement, exceptions, reversals and source citations.~~ Page256→CU225/13/12, persistent Table25/271/380, conditional application, CU227 unapply and CU17 reversal; CI #48560224242 (58/58).
-- [ ] 2.5 Focused regression and evidence validation.
+- [x] ~~2.5 Focused regression and evidence validation.~~ Original ZIP regression, plan/evidence consistency and source anchor assertions; CI #48560571392 (59/59), after correcting test-only regex.
 
 ## Stage 3 — P0 Inventory and Warehouse
 - [ ] 3.1 Warehouse setup/location/bins, pick, shipment, receipt and put-away.

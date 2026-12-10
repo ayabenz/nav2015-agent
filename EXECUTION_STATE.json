@@ -1522,6 +1522,22 @@
       "focused_previous_result": "failed on pre-fix test fixture/assertion; fixed and all tests passed in full run 48435101602",
       "downstream_analysis": "skipped, no analysis inputs changed",
       "next_action": "Master Stage 4 intelligent business discovery audit and implementation."
+    },
+    "stage4_audit": {
+      "status": "in_progress",
+      "verified": 0,
+      "total": 13,
+      "implemented": [
+        "M4.11 explicit source/graph evidence confidence in business_discovery.py"
+      ],
+      "pending": [
+        "M4.1–M4.10",
+        "M4.12–M4.13"
+      ],
+      "focused_run_id": 48436698056,
+      "full_run_id": 48436697953,
+      "verification": "queued",
+      "next_action": "Verify focused CI; build behavior-first C/AL index and incremental isolated fingerprint without touching candidate manifest."
     }
   }
 }

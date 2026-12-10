@@ -826,7 +826,7 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 62,
+    "verified_tasks": 63,
     "percent": 89,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
@@ -1484,9 +1484,11 @@
       {
         "id": "M9.5",
         "title": "Bounded recursive trace with evidence and checkpoint reuse.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Authenticated production run 48466072049 SUCCESS, artifact 16364515451 inspected: two identical Sales-Post trace_process_recursive calls with max_depth=0 max_nodes=5000; first recursive_checkpoint_reused=false, second=true and recursive_traversal_zero_work=true; both 152 nodes, same checkpoint identity 1a9d7d1c4ccf5fb226860108693526d157f9c50e04607f77bc3c0217e849d4b4. No fingerprint change."
+        ]
       },
       {
         "id": "M9.6",
@@ -1732,14 +1734,13 @@
   },
   "stage9_audit": {
     "status": "in_progress",
-    "verified": 4,
+    "verified": 5,
     "total": 6,
     "run_id": 48461671235,
     "head_sha": "ecaa0052badce85e05bad70c61f322dc002b1d06",
     "scope": "authenticated source-backed Sales-Post object discovery, identity, source, callees and WMS posting discovery",
     "pending": [
-      "M9.5 demonstrate checkpoint reuse with repeated identical call (commit 632c5522)",
-      "M9.6 disambiguate warehouse shipment/receipt and prove WMS order-specific workflow from source, not generic CALL"
+      "M9.6 source-backed WMS warehouse posting flow with explicit receipt vs shipment distinction and uncertainty"
     ],
     "next_action": "Review run 48461671235 and report; correct source/index errors before marking acceptance",
     "fingerprints": "unchanged; no candidate retracing",
@@ -1748,19 +1749,16 @@
     "sales_post": "Codeunit 80, source codeunit/Codeunit80.txt:1, source SHA 5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
     "callees": 131,
     "wms": "Existing generic posting fallback returned unrelated Codeunit 100/11 nodes; hardened semantic evidence gating in commit 29707c5b; CI pending",
-    "latest_success_run": 48463044291,
-    "latest_artifact": 16361732509,
+    "latest_success_run": 48466072049,
+    "latest_artifact": 16364515451,
     "recursive_result": {
       "target": "Codeunit 80",
-      "status": "success",
       "max_depth": 0,
       "visited_count": 152,
-      "frontier_count": 152,
-      "completed_depth": -1,
-      "truncated": false,
-      "checkpoint_identity": "1a9d7d1c4ccf5fb226860108693526d157f9c50e04607f77bc3c0217e849d4b4",
-      "checkpoint_reused": false,
-      "zero_work": false
+      "first_checkpoint_reused": false,
+      "second_checkpoint_reused": true,
+      "second_zero_work": true,
+      "checkpoint_identity": "1a9d7d1c4ccf5fb226860108693526d157f9c50e04607f77bc3c0217e849d4b4"
     },
     "warehouse_discovery": {
       "query": "warehouse posting",

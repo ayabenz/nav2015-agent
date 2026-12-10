@@ -1620,6 +1620,34 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage4_return_entry_contract(self):
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "page/Page6630.txt": {14:"Document Type=FILTER(Return Order)",22:"UserMgt.GetSalesFilter",34:"UserMgt.GetSalesFilter",355:"SendSalesApprovalRequest",364:"CancelSalesApprovalRequest",411:"Sales-Post (Y/N) Ship",424:"Sales-Post (Y/N) Invoice",487:"Batch Post Sales Return Orders",781:"Responsibility Center must filled"},
+            "page/Page6631.txt": {17:"Document Type=FILTER(Return Order)"},
+            "page/Page9304.txt": {17:"CardPageID=Sales Return Order",233:"Sales-Post (Yes/No)"},
+            "page/Page44.txt": {233:"SendSalesApprovalRequest",261:"Sales-Post (Yes/No)"},
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, checks in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for n, fragment in checks.items():
+                    self.assertIn(fragment.lower(),lines[n-1].lower())
+                if member.endswith("Page6630.txt"):
+                    for start,end in ((18,65),(370,470),(765,805)):
+                        print("RETURN_ENTRY_CONTEXT",member,start,repr(lines[start-1:end]))
+            for member in archive.namelist():
+                if not member.startswith("codeunit/") or not member.endswith(".txt"):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                if not lines:
+                    continue
+                if member in ("codeunit/Codeunit439.txt","codeunit/Codeunit80.txt","codeunit/Codeunit81.txt") or "sales-post (y/n)" in lines[0].lower():
+                    for n,line in enumerate(lines,1):
+                        if any(t in line.lower() for t in ("prepostapprovalcheck","checksalesapproval","checksales","checkdept","responsibility center","salespost.run","sales-post","return order","receive :=","invoice :=")):
+                            print("RETURN_AUTH_CONTEXT",member,n,line.strip())
+
     def test_stage4_sales_return_source_inventory(self):
         root = Path(__file__).resolve().parents[1]
         with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:

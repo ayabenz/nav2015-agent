@@ -269,3 +269,16 @@ Original ZIP inspection in CI [48550665510](https://github.com/ayabenz/nav2015-a
 The source ZIP also resolves the **actual custom wrapper object IDs** rather than guessing by NAV terminology: `Codeunit50081.txt` = `Sales-Post (Y/N) Ship`, `Codeunit50082.txt` = `Sales-Post (Y/N) Invoice`, `Codeunit50084.txt` = `Sales-Post + Print Invoice`. Standard `Codeunit81.txt` = `Sales-Post (Yes/No)`, `Codeunit82.txt` = `Sales-Post + Print`; these are distinct objects. Page 42 calls the custom ship/invoice wrappers at `Page42:2137/2034`.
 
 **Important limit:** receiver INSERTs prove persistent write *statements* exist in Codeunit 80; they do not by themselves prove a specific wrapper invokes Codeunit 80 on every branch or that the transaction commits. Next gate: inspect custom Codeunits 50081/50082 OnRun and Codeunit 80 procedure dispatch, including document-type branch predicates and transaction boundaries.
+
+## Stage 1.2 — Verified custom wrapper-to-posting call chain
+
+Original ZIP workflow [48551144296](https://github.com/ayabenz/nav2015-agent/actions/runs/48551144296) succeeded (35/35 tests) and exposed exact callsites:
+
+- **Ship-only:** Page42 `CODEUNIT.RUN(CODEUNIT::"Sales-Post (Y/N) Ship",Rec)` at `Page42:2137` → Codeunit 50081 sets `Ship := TRUE`, `Invoice := FALSE` at `Codeunit50081:50-51` (or `Receive := TRUE`, `Invoice := FALSE` for return at `:56-57`) → `SalesPost.RUN(SalesHeader)` at `:100`.
+- **Invoice-only:** Page42 `CODEUNIT.RUN(CODEUNIT::"Sales-Post (Y/N) Invoice",Rec)` at `Page42:2034` → Codeunit 50082 sets `Ship := FALSE`, `Invoice := TRUE` at `Codeunit50082:43-44` (or `Receive := FALSE`, `Invoice := TRUE` at `:48-49`) → `SalesPost.RUN(SalesHeader)` at `:58`.
+- **Combined / print:** Codeunit 50084 selects `Ship := Selection IN [1,3]` and `Invoice := Selection IN [2,3]` at `Codeunit50084:52-53` (return counterpart `Receive := Selection IN [1,3]` at `:67-68`) → `SalesPost.RUN(SalesHeader)` at `:84`.
+- **Standard alternative:** Codeunit 81 dispatches `CODEUNIT.RUN(CODEUNIT::"Sales-Post",SalesHeader)` at `:71`; Codeunit 82 dispatches same at `:78`, then `COMMIT` at `:81`.
+
+These wrapper calls establish the *actual posting invocation*; Codeunit 80 is the named `Sales-Post` object and contains the document/flag branch matrix and typed posted-document INSERTs documented above. The evidence is **source-static** and should not be interpreted as a NAV execution trace.
+
+**Acceptance decision 1.2:** source-static direct posting path from Page42 through custom wrapper flags and Codeunit80 persistent shipment/invoice/return/credit header+line writes is now reconstructed, including independent numbering, tax, and COMMIT guards. Unresolved NAV runtime outcomes and exhaustive nested-procedure ordering are explicitly out of scope for source-static acceptance and remain cross-cutting follow-up.

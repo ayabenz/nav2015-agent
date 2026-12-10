@@ -1618,6 +1618,35 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage3_custom_wms_callers_and_transaction_context(self):
+        root = Path(__file__).resolve().parents[1]
+        anchors = {
+            "table/Table37.txt": {655:".CekQuantity(1"},
+            "table/Table39.txt": {593:".CekQuantity(2"},
+            "table/Table50014.txt": {222:".CekQuantity(",238:".CekQuantity(",339:".CekQuantity(",433:".CekQuantity("},
+            "table/Table50037.txt": {94:".CekQuantity("},
+            "table/Table5741.txt": {142:".CekQuantity(3",712:".ValidateOwnerTransferField("},
+            "table/Table5745.txt": {113:".ValidateOwnerTransferField("},
+            "table/Table83.txt": {383:".NewCekQuantity(4"},
+            "table/Table7321.txt": {340:".ValidateOwnerField("},
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, checks in anchors.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for n, fragment in checks.items():
+                    self.assertIn(fragment.lower(), lines[n-1].lower())
+                    print("WMS_GUARD_CONTEXT", member, n, repr(lines[max(0,n-4):n+10]))
+            for member in archive.namelist():
+                if not member.lower().endswith(".txt"):
+                    continue
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                hits = [(n,line.strip()) for n,line in enumerate(lines,1)
+                        if any(t in line.lower() for t in ("cekpostowntransfer","postowntransfer"))]
+                if hits or member in ("codeunit/Codeunit50051.txt","codeunit/Codeunit23.txt","codeunit/Codeunit5704.txt","codeunit/Codeunit5705.txt"):
+                    commits = [(n,line.strip()) for n,line in enumerate(lines,1) if "commit;" in line.lower()]
+                    print("WMS_TRANSACTION",member,repr(hits),repr(commits))
+
     def test_stage3_reservation_and_custom_wms_source_contract(self):
         """Verify observed reservation persistence, application and WMS guards."""
         root = Path(__file__).resolve().parents[1]

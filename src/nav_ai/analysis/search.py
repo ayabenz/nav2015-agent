@@ -112,7 +112,7 @@ def update_index_incremental(inputs, db_path):
                 if not header:
                     skipped.append(f"Unrecognized object header: {name}")
                     continue
-                key = (header.group(1), int(header.group(2)))
+                key = (header.group(1).title(), int(header.group(2)))
                 digest = hashlib.sha256((indexer_digest + "\\0" + name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")).hexdigest()
                 incoming[key] = (digest, name, first_line, block)
         previous = {

@@ -253,7 +253,7 @@
     {
       "id": 9,
       "name": "Cross-process verification and publication",
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 6,
       "commit_sha": null,
@@ -268,13 +268,13 @@
   },
   "checkpoint": {
     "active_stage": 9,
-    "active_subtask": "Stage9 pending",
-    "last_commit_sha": "f0032d034ce9aed00da42b2a13cccf17602aa94c",
+    "active_subtask": "9.1–9.4 canonical registry and provenance validation",
+    "last_commit_sha": "218a896667e73509d0b1da776e9ce6cc677155d5",
     "last_workflow_run_id": 48604211033,
     "last_failed_workflow_run_id": 48575528642
   },
   "existing_reports": [],
-  "next_action": "Stage9 verification and publication per root plan.",
+  "next_action": "Verify catalog CI; audit source identity freshness and publish coverage gap handoff.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

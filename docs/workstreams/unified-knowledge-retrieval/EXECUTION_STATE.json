@@ -31,12 +31,14 @@
       "commit_sha": "032379753dc512df0874bb048b9419fa5a7b8c92",
       "workflow_run_ids": [
         48495018465,
-        48495018330
+        48495018330,
+        48511156853
       ],
       "evidence": [
         "Implemented checksum-validated reconstruction reader and MCP get_business_process_reconstruction; focused tests committed but not yet run.",
         "Focused reader workflow 48495018465 SUCCESS and NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92; checked-in Sales Order artifact passed SHA-256 integration read.",
-        "Railway production captivating-reflection/nav2015-agent configured datascrip Dockerfile; deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at c4a46a65c7386128b220bd17be82bd2748d844d7; logs show server startup and POST / 200; Dockerfile COPY reports/ ./reports/."
+        "Railway production captivating-reflection/nav2015-agent configured datascrip Dockerfile; deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at c4a46a65c7386128b220bd17be82bd2748d844d7; logs show server startup and POST / 200; Dockerfile COPY reports/ ./reports/.",
+        "Actual MCP stdio tools/list and tools/call for published Sales Order artifact verified by focused workflow 48511156853 SUCCESS at ef6c2654abde57660310b8b2529b7f40a8d2986a."
       ]
     },
     {
@@ -119,14 +121,14 @@
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "Live MCP tools/list and tools/call authenticated verification, then Claude posting-order smoke test",
-    "last_verified_commit_sha": "c4a46a65c7386128b220bd17be82bd2748d844d7",
-    "last_workflow_run_id": 48495018465,
+    "active_subtask": "Authenticated production HTTP MCP tools/list/tools/call and Claude posting-order smoke test",
+    "last_verified_commit_sha": "ef6c2654abde57660310b8b2529b7f40a8d2986a",
+    "last_workflow_run_id": 48511156853,
     "railway_deployment_id": "87275cb0-5a50-4ac0-bceb-dce4e882df43"
   },
-  "next_action": "Verify live MCP tools/list includes get_business_process_reconstruction and invoke it for sales_order; verify Claude uses it before trace_process.",
+  "next_action": "Validate production HTTP MCP tools/list/tools/call with bearer auth, then query Claude and confirm artifact-first answer; continue canonical registry/index work.",
   "blockers": [
-    "Authenticated MCP tools/list and tools/call not yet verified; Railway logs show HTTP 200 but not specific tool behavior."
+    "MCP stdio integration verified; authenticated production HTTP MCP tool invocation and Claude behavior remain unverified."
   ],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,

@@ -158,3 +158,23 @@ def test_incremental_symbol_index_reuses_unchanged_objects(tmp_path):
     second.unlink()
     changed, removed, errors = update_index_incremental([source], db_path)
     assert (changed, removed, errors) == (0, 1, [])
+
+
+def test_incremental_search_cli_and_legacy_stale_cleanup(tmp_path, monkeypatch):
+    import sqlite3
+    from nav_ai.analysis import search as nav_search
+    source = tmp_path / "input"
+    source.mkdir()
+    obj = source / "Codeunit9186.txt"
+    obj.write_text("OBJECT Codeunit 9186 Active\n{\n  CODE\n  {\n  }\n}\n")
+    monkeypatch.chdir(tmp_path)
+    assert nav_search.main(["index", "--company", "fixture", "--incremental", str(source)]) == 0
+    db_path = tmp_path / "data/search/fixture/search.db"
+    with sqlite3.connect(db_path) as db:
+        assert db.execute("SELECT COUNT(*) FROM symbols WHERE object_id=9186").fetchone()[0] == 1
+        db.execute("INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   ("object", "Stale", 9187, "Codeunit", 9187, "Stale", "", "old.txt", 1, 1))
+        db.commit()
+    assert nav_search.main(["index", "--company", "fixture", "--incremental", str(source)]) == 0
+    with sqlite3.connect(db_path) as db:
+        assert db.execute("SELECT COUNT(*) FROM symbols WHERE object_id=9187").fetchone()[0] == 0

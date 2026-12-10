@@ -71,6 +71,9 @@ END;
         self.assertTrue(order_edges)
         self.assertTrue(all(e["to"].startswith("Codeunit 80:") or e["to"].startswith("Codeunit 90:") for e in order_edges))
         self.assertIn("not CFG or runtime reachability",report)
+        posting=next(n for n in evidence["nodes"] if n["procedure"]=="RunPosting")
+        self.assertGreaterEqual(posting["control_flow"]["if_count"],1)
+        self.assertEqual(posting["control_flow"]["structure"],"static_ast")
 
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")

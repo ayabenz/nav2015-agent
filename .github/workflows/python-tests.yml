@@ -16,22 +16,30 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      - "!tests/test_bpr_reconstruction_workflow.py"
       - "scripts/**"
+      - "!scripts/workflows/reconstruct_business_process.py"
+      - "!scripts/workflows/bpr_source_reconstruction.py"
       - "pyproject.toml"
       - "requirements.txt"
       - "requirements-mcp.txt"
       - ".github/workflows/**"
+      - "!.github/workflows/datascrip-business-process-reconstruction.yml"
       - ".github/actions/**"
   pull_request:
     branches: [datascrip]
     paths:
       - "src/**"
       - "tests/**"
+      - "!tests/test_bpr_reconstruction_workflow.py"
       - "scripts/**"
+      - "!scripts/workflows/reconstruct_business_process.py"
+      - "!scripts/workflows/bpr_source_reconstruction.py"
       - "pyproject.toml"
       - "requirements.txt"
       - "requirements-mcp.txt"
       - ".github/workflows/**"
+      - "!.github/workflows/datascrip-business-process-reconstruction.yml"
       - ".github/actions/**"
 
 permissions:

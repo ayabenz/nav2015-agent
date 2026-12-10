@@ -43,3 +43,11 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Restored 785 candidate markdown reports and 6 candidate inventory/manifest/cache/state files exactly from prior Git tree; commit 6a4e3960729190abb627941efc1aaec1da67df60.
 - Seven historical narrative/index/audit reports remain deleted; new reconstruction starts from scratch using preserved candidate analysis as reusable input.
 - No tracing rerun, fingerprint algorithm change or workflow dispatch. Prior log entry describing 798 removed files is superseded by this correction.
+
+## 2026-12-10 — Stage 0 fresh inventory and process registry
+- Inspected current candidate manifest/summary and repository tree. Focused metadata assertions: manifest-summary identity PASS; 785/785 completed PASS; all 785 manifest entries match source/global/analysis fingerprints PASS; all 785 report paths present PASS.
+- ZIP Git blob 7264aa4b9c93a48d8a076349be4081e6f3ba4a60, 13,974,879 bytes; source contents not decompressed and SHA256 not checked.
+- Created stage0_candidate_baseline.md (6eebbddf1068ab3f9aef0ffb59e4a746e27d3c1e) and PROCESS_REGISTRY.md (82b78052779658ac9c8abc12ced83da4d25f49c8).
+- Stage 0: 2/5 criteria checked (old report classification and process registry); 0.1/0.3/0.5 pending. Overall 2/51 (3.92%).
+- batch_state complete=false remains an open discrepancy; no workflow run, no candidate retrace, no fingerprint changes.
+- Next: archive and candidate digest verification plus focused automated tests.

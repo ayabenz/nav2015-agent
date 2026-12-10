@@ -136,14 +136,17 @@
       "id": 3,
       "name": "Inventory and Warehouse",
       "status": "in_progress",
-      "checked": 0,
+      "checked": 1,
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [
-        48560831253
+        48560831253,
+        48561272323,
+        48561408094
       ],
       "evidence": [
-        "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending."
+        "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending.",
+        "Stage3.1 accepted: original-ZIP context CI 48561272323 61/61 and assertions CI 48561408094 62/62; Table14/7354/5766 setup gates, CU5760/5763 posting policies, CU7307 pick and posted receipt qty, CU7313 put-away; corrected Cross-Docking predicate; evidence 5081cfa, plan d3b7b8a."
       ]
     },
     {
@@ -208,19 +211,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 16,
+    "verified_subtasks": 17,
     "total_subtasks": 51,
-    "percent": 31.4
+    "percent": 33.3
   },
   "checkpoint": {
     "active_stage": 3,
-    "active_subtask": "3.1 location/bin setup branch assertions and warehouse receipt/pick/put-away source consistency",
-    "last_commit_sha": "6a26741baa535f848fdfc797b9386227093f3ff4",
-    "last_workflow_run_id": 48560831253,
+    "active_subtask": "3.2 Transfer Orders: create, ship, in-transit, receive, direct vs WMS",
+    "last_commit_sha": "d3b7b8a26cdc1c6398a499f616cc34ac9a48ba08",
+    "last_workflow_run_id": 48561408094,
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Stage3.1 initial original-ZIP inventory CI 48560831253 60/60, evidence 6a26741. Assert Table14/7354/5766 guards, verify Codeunit5760/5763/7307/7313 handoffs, error/COMMIT, then accept Stage3.1.",
+  "next_action": "Stage3.1 accepted 62/62. Reconstruct Stage3.2 transfer orders Page5740/Table5740/5741, Codeunit5704/5705, in-transit and WMS 5760/5763 source paths with original ZIP assertions.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

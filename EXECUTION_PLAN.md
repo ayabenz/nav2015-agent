@@ -236,9 +236,9 @@ Acceptance: actionable structured outcomes rather than opaque errors.
 - [x] M7.1 Unit-test normalization, aliases, ranking and ambiguity.
 - [x] M7.2 Integration-test every affected target-taking MCP tool.
 - [x] M7.3 Cover canonical, names, procedures, custom, typos, aliases, ambiguous and absent inputs.
-- [ ] M7.4 Verify recursive evidence, budgets, incremental extension and checkpoint reuse.
+- [x] M7.4 Verify recursive evidence, budgets, incremental extension and checkpoint reuse.
 - [x] M7.5 Verify stdio/HTTP JSON-RPC, auth failures and backward compatibility.
-- [ ] M7.6 Focused then integration CI with passing run IDs and runtime evidence.
+- [x] M7.6 Focused then integration CI with passing run IDs and runtime evidence.
 Acceptance: green affected suites, baseline/fingerprint invariants preserved.
 
 ### Master stage 8 — Railway Production Deployment (5)

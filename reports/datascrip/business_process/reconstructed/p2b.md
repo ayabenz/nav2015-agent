@@ -2629,6 +2629,8 @@ Source: page/Page50062.txt
 - Discovered procedures in loaded objects: 127
 - Visited procedures: 127
 - Pending nodes at cap: 0
+- Source statements line-verified: 1805
+- Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
@@ -2639,3 +2641,4 @@ Source: page/Page50062.txt
 - Discovered procedures: 127
 - Visited procedures: 127
 - Pending at cap: 0
+- Source lines verified: 1805

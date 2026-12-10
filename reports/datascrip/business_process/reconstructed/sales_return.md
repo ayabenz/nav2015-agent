@@ -2505,6 +2505,8 @@ Source: codeunit/Codeunit5760.txt
 - Discovered procedures in loaded objects: 172
 - Visited procedures: 172
 - Pending nodes at cap: 0
+- Source statements line-verified: 1734
+- Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
@@ -2515,3 +2517,4 @@ Source: codeunit/Codeunit5760.txt
 - Discovered procedures: 172
 - Visited procedures: 172
 - Pending at cap: 0
+- Source lines verified: 1734

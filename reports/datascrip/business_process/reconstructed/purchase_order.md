@@ -6014,6 +6014,8 @@ Source: codeunit/Codeunit22.txt
 - Discovered procedures in loaded objects: 407
 - Visited procedures: 407
 - Pending nodes at cap: 0
+- Source statements line-verified: 3802
+- Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
@@ -6024,3 +6026,4 @@ Source: codeunit/Codeunit22.txt
 - Discovered procedures: 407
 - Visited procedures: 407
 - Pending at cap: 0
+- Source lines verified: 3802

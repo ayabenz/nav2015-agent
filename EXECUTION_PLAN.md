@@ -74,9 +74,9 @@ A process is **verified static reconstruction** only when all applicable criteri
 - [x] ~~5.7 Replace partial P2B report with verified branch-aware reconstruction and focused tests.~~
 
 ## Stage 6 — P1 Purchase Return
-- [ ] 6.1 Purchase Return Order, approval, receipt/shipment variants.
-- [ ] 6.2 Purchase Credit Memo, vendor/item/value/G/L entries.
-- [ ] 6.3 Corrections, exceptions, provenance and tests.
+- [x] ~~6.1 Purchase Return Order, approval, receipt/shipment variants.~~
+- [x] ~~6.2 Purchase Credit Memo, vendor/item/value/G/L entries.~~
+- [x] ~~6.3 Corrections, exceptions, provenance and tests.~~
 
 ## Stage 7 — P1 General Journal, Settlement and Costing
 - [ ] 7.1 General Journal posting, Gen. Journal Line terminology, balancing and dimensions.

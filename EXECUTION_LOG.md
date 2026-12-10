@@ -313,3 +313,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Updated sales_order_stage1_evidence.md, commit e8ca078e2e196229be08fdba854cb69306751a84. Notable potential COMMIT-before-ERROR in pending prepayment path at Codeunit414 lines 253-257.
 - No new focused CI workflow was dispatched: report-only changes do not trigger the BPR workflow, and the connected GitHub tool has no workflow-dispatch operation. No candidate tracing or fingerprint changes.
 - Stage 1 remains 0/6 fully accepted. Next: original ZIP Page42->Codeunit414 callsite proof, typed ledger writes, WMS pick lifecycle, transaction-path analysis and focused tests.
+
+## 2026-12-10 — Stage 1 ledger and warehouse evidence continuation
+- Recorded source-register evidence for Codeunit 22 Item Ledger/Value Entry guards, Codeunit 12 Customer/G/L posting checks and Codeunit 5763 warehouse pick, tracking and posted warehouse shipment routines.
+- Evidence commit: 4e9dc0ed4035bc90fdef8190a32a2dbc0d65ebf4.
+- Typed persistent INSERT and full pick registration remain unverified; no focused workflow run performed and no runtime NAV execution claimed.
+- Stage 1 remains 0/6 accepted; candidate fingerprint and existing tracing untouched.

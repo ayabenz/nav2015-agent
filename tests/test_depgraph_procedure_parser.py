@@ -178,3 +178,18 @@ def test_incremental_search_cli_and_legacy_stale_cleanup(tmp_path, monkeypatch):
     assert nav_search.main(["index", "--company", "fixture", "--incremental", str(source)]) == 0
     with sqlite3.connect(db_path) as db:
         assert db.execute("SELECT COUNT(*) FROM symbols WHERE object_id=9187").fetchone()[0] == 0
+
+
+def test_incremental_index_preserves_xmlport_and_menusuite_across_runs(tmp_path):
+    import sqlite3
+    from nav_ai.analysis.search import update_index_incremental
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "XMLport50000.txt").write_text("OBJECT XMLport 50000 CustomExport\n{\n}\n")
+    (source / "MenuSuite1010.txt").write_text("OBJECT MenuSuite 1010 Navigation\n{\n}\n")
+    db_path = tmp_path / "symbols.db"
+    assert update_index_incremental([source], db_path)[:2] == (2, 0)
+    assert update_index_incremental([source], db_path)[:2] == (0, 0)
+    with sqlite3.connect(db_path) as db:
+        keys = db.execute("SELECT object_type,object_id FROM symbols WHERE kind='object' ORDER BY object_type").fetchall()
+        assert keys == [("Menusuite", 1010), ("Xmlport", 50000)]

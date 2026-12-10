@@ -20,7 +20,8 @@
       "commit_sha": null,
       "workflow_run_ids": [],
       "evidence": [
-        "Inspected MCP tool contract; canonical artifact path not found at three checked locations; BPR artifact exists in Actions, deployment access unverified."
+        "Inspected MCP tool contract; canonical artifact path not found at three checked locations; BPR artifact exists in Actions, deployment access unverified.",
+        "Git tree complete: original sales_order_posting_reconstruction.md absent; eight canonical evidence Git blob identities match manifest: [{\"process\":\"sales_order\",\"match\":true},{\"process\":\"purchase_order\",\"match\":true},{\"process\":\"warehouse\",\"match\":true},{\"process\":\"sales_return\",\"match\":true},{\"process\":\"p2b\",\"match\":true},{\"process\":\"purchase_return\",\"match\":true},{\"process\":\"general_journal\",\"match\":true},{\"process\":\"cross_cutting\",\"match\":true}]. Both Dockerfiles copy reports/data/src. Railway deployment 06335154-ebc9-401a-8070-7fe0c5baf3cc SUCCESS at 6064466; startup confirmed, no HTTP requests in returned logs. Authenticated production invocation and original timeout not reproduced."
       ]
     },
     {
@@ -172,12 +173,12 @@
     "subtask_percent": 23.4
   },
   "checkpoint": {
-    "active_stage": 3,
-    "active_subtask": "3.5 canonical RBP discovery, then 4.5 canonical retrieval and Stage 5 orchestration",
+    "active_stage": 1,
+    "active_subtask": "1.1–1.3 audit evidence; 1.4–1.5 reproduction and timing pending",
     "last_verified_commit_sha": "a076800ff87c6362377c3ecb02d6dc86da33b42e",
     "last_workflow_run_id": 48530244799
   },
-  "next_action": "Implement canonical manifest reader and catalog routing using existing registry/index; focused validation before Stage 5.",
+  "next_action": "Audit persisted analysis artifact availability and run bounded authenticated MCP query/trace diagnostics; record latency and provenance.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

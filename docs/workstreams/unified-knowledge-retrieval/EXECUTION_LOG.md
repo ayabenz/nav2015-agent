@@ -15,3 +15,11 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 ## 2026-12-10 — Root tracking reconciliation
 - Archived exact previous root PLAN/STATE/LOG to docs/archive/completed-execution-2026-12-10/; verified content equivalence before replacement.
 - Root files now track only the active Unified Knowledge Retrieval workstream. Prior execution history remains read-only in archive.
+
+## 2026-12-10 — Actual BPR artifact inspection (not canonical MCP artifact)
+- Downloaded workflow 48492310054 artifact 16375447132 and inspected reconstructed/sales_order.md (1,466,660 bytes) and reconstruction_state.json.
+- Source commit 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d; source ZIP SHA256 d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86.
+- Actual Sales Order report: 6/6 candidates, 679 source nodes, 666 visited procedures, 6116 edges, 5673 source lines checked, 0 pending; status partial_source_traced (not runtime verified).
+- Found 98 unresolved None receiver effects in OnRun bounded-local-call report section despite 12 apparently bounded-static-graph coverage entries. This is a material answer-grounding gap.
+- Started BPR v27 remediation: unresolved receiver must mark entrypoint incomplete, preserve gap count and omit None ledger claims. Workflow validation pending at time of audit.
+- This artifact is NOT verified as sales_order_posting_reconstruction.md nor proven accessible to MCP. Stage 1.1 canonical artifact location remains pending.

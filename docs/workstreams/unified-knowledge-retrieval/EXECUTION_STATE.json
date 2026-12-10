@@ -32,13 +32,15 @@
       "workflow_run_ids": [
         48495018465,
         48495018330,
-        48511156853
+        48511156853,
+        48511521516
       ],
       "evidence": [
         "Implemented checksum-validated reconstruction reader and MCP get_business_process_reconstruction; focused tests committed but not yet run.",
         "Focused reader workflow 48495018465 SUCCESS and NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92; checked-in Sales Order artifact passed SHA-256 integration read.",
         "Railway production captivating-reflection/nav2015-agent configured datascrip Dockerfile; deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at c4a46a65c7386128b220bd17be82bd2748d844d7; logs show server startup and POST / 200; Dockerfile COPY reports/ ./reports/.",
-        "Actual MCP stdio tools/list and tools/call for published Sales Order artifact verified by focused workflow 48511156853 SUCCESS at ef6c2654abde57660310b8b2529b7f40a8d2986a."
+        "Actual MCP stdio tools/list and tools/call for published Sales Order artifact verified by focused workflow 48511156853 SUCCESS at ef6c2654abde57660310b8b2529b7f40a8d2986a.",
+        "Authenticated HTTP JSON-RPC tools/list and tools/call passed against actual create_http_app in CI run 48511521516 SUCCESS, commit 7ecd0b94b768d7500d8e185ce20b53843c9dfc48."
       ]
     },
     {
@@ -79,12 +81,14 @@
     },
     {
       "id": 7,
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 4,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": []
+      "evidence": [
+        "Backward-compatible MCP get_business_process_reconstruction registered; actual stdio and authenticated local HTTP tools/list/tools/call tested in CI. Production invocation not yet verified."
+      ]
     },
     {
       "id": 8,
@@ -121,14 +125,14 @@
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "Authenticated production HTTP MCP tools/list/tools/call and Claude posting-order smoke test",
-    "last_verified_commit_sha": "ef6c2654abde57660310b8b2529b7f40a8d2986a",
-    "last_workflow_run_id": 48511156853,
+    "active_subtask": "Production Railway authenticated HTTP tools/list/tools/call and Claude natural-language query; complete registry and index stages",
+    "last_verified_commit_sha": "7ecd0b94b768d7500d8e185ce20b53843c9dfc48",
+    "last_workflow_run_id": 48511521516,
     "railway_deployment_id": "87275cb0-5a50-4ac0-bceb-dce4e882df43"
   },
-  "next_action": "Validate production HTTP MCP tools/list/tools/call with bearer auth, then query Claude and confirm artifact-first answer; continue canonical registry/index work.",
+  "next_action": "Confirm latest Railway deployment, authenticated production tools/list/tools/call, and Claude artifact-first behavior; implement deterministic artifact registry/index.",
   "blockers": [
-    "MCP stdio integration verified; authenticated production HTTP MCP tool invocation and Claude behavior remain unverified."
+    "Production Railway HTTP MCP invocation and Claude tool selection cannot be inferred from CI integration tests."
   ],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,

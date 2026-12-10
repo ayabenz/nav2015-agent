@@ -110,3 +110,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Focused run 48521720720 FAILED on over-escaped procedure regex; fixed at 6228e262156eddbe2e87233325d421c796fad445.
 - Focused MCP Reconstruction Reader Tests 48521875574 SUCCESS. No NAV full suite or candidate retrace.
 - Remaining Stage 3: source citation extraction, contextual ambiguity handling and complete acceptance verification; then Stage 4.
+
+## 2026-12-10 — Match-centered report citations and posting path disambiguation
+- Section search returns match-centered bounded excerpts and exact report excerpt_line_start/end; citation_type explicitly disclaims source C/AL line provenance.
+- Business search returns related_paths for sales_order+warehouse while preserving ambiguous=true and existing caller contract. Fixed wildcard alias regexes for purchase-to-bill and cross-cutting.
+- Focused MCP Reconstruction Reader Tests 48528757675 SUCCESS at e88446e283f2f83b3738c9d9461a8071876848f0. No NAV full suite or candidate retrace.
+- Real C/AL source citation parsing and live source compatibility remain unverified; Stage 3 not closed.

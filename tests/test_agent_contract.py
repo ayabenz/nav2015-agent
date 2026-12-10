@@ -10,9 +10,9 @@ from .test_agent import _indexes
 def test_tool_catalog_is_versioned_and_has_strict_schemas():
     tools = agent_contract.list_tools()
     assert agent_contract.CONTRACT_VERSION == "1.1.0"
-    assert len(tools) == 18
+    assert len(tools) == 19
     assert {tool["name"] for tool in tools} == {
-        "search_symbols", "discover_business_process", "get_object_details", "get_procedure_details",
+        "search_symbols", "discover_business_process", "analyze_business_process", "get_object_details", "get_procedure_details",
         "get_object_source", "get_procedure_source", "audit_object",
         "find_callers", "find_callees", "analyze_impact", "get_table_usage",
         "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
@@ -448,3 +448,16 @@ def test_stage7_all_target_tools_reject_malformed_names(tmp_path, tool):
     args["query" if tool == "search_object_source" else "target"] = "Sales Post; DROP TABLE symbols"
     with pytest.raises(agent_contract.ToolContractError, match="Invalid target"):
         agent_contract.call_tool(tool, args)
+
+def test_business_analysis_contract_bounded_validation(tmp_path):
+    from nav_ai.agent_contract import ToolContractError
+    from .test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    base = {"company": "demo", "query": "sales posting", "data_dir": str(data_dir)}
+    result = agent_contract.call_tool("analyze_business_process", base)
+    assert result["status"] == "success"
+    assert result["result"]["runtime_executed"] is False
+    assert result["result"]["evidence_policy"] == "indexed_source_only"
+    for bad in ({"max_depth": 11}, {"max_nodes": 0}, {"limit": 21}, {"max_depth": True}):
+        with pytest.raises(ToolContractError):
+            agent_contract.call_tool("analyze_business_process", {**base, **bad})

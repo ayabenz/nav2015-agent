@@ -86,3 +86,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Implemented search_reconstruction_sections: verified artifact SHA256, heading-anchored excerpts with line numbers and bounded max_chars/limit; exposed as MCP tool. Normalized Sales-Post alias to match punctuation-stripped queries.
 - Focused MCP run 48516154704 SUCCESS and NAV Agent Tests 48516154764 SUCCESS at commit 729049626be41f382323eaeaee14f0818a57b13f.
 - Pending: incremental index, richer source reference search, live source freshness, production authenticated tool invocation and Claude behavior.
+
+## 2026-12-10 — Digest-bound incremental heading index
+- Added reconstruction_index.py with bounded (8-artifact) in-memory cache keyed by resolved results path and artifact ID, invalidated by SHA256 change; source digest revalidated before indexing.
+- Refactored section search to reuse cached heading sections, report cache_hit, and retain bounded excerpts/line evidence.
+- Added cache-hit and digest-change invalidation regression. MCP Reconstruction Reader Tests 48517466407 SUCCESS at b389e859f4dce2d2dc12c5af38591c25916278a6. NAV Agent Tests 48517466462 still running at checkpoint.
+- No candidate fingerprint changes, no retracing, no persistent index artifact.

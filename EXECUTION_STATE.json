@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 23,
-    "percent": 33,
+    "verified_tasks": 29,
+    "percent": 42,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1120,9 +1120,11 @@
       {
         "id": "M4.1",
         "title": "Discover WMS, posting, warehouse, sales and inventory requests.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Datascrip discovery source+graph smoke 48449879907 SUCCESS: warehouse, posting, sales, inventory, insert"
+        ]
       },
       {
         "id": "M4.2",
@@ -1148,16 +1150,20 @@
       {
         "id": "M4.5",
         "title": "Return canonical identity, source location, evidence and explanation.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Datascrip source+graph smoke 48450603653 SUCCESS: canonical identities, file/line, evidence; 14 source-backed cross-object relations"
+        ]
       },
       {
         "id": "M4.6",
         "title": "Expose discover_business_process through MCP.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/agent_contract.py discover_business_process tool; focused MCP/discovery tests 48450214234 SUCCESS"
+        ]
       },
       {
         "id": "M4.7",
@@ -1176,9 +1182,12 @@
       {
         "id": "M4.9",
         "title": "Discover cross-object semantic relationships from actual call/dependency edges.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/business_discovery.py bounded CALL cross-object source-verified expansion",
+          "focused tests 48450672003 SUCCESS; Datascrip smoke 48450603653 SUCCESS: 14 source-verified relations"
+        ]
       },
       {
         "id": "M4.10",
@@ -1197,16 +1206,22 @@
       {
         "id": "M4.12",
         "title": "Behavior-first retrieval and graph expansion for opaque custom names.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "tests/test_business_discovery.py opaque XQ7 explicit INSERT and CALL relationship cases",
+          "focused discovery/resolver tests 48450214234 and 48450672003 SUCCESS"
+        ]
       },
       {
         "id": "M4.13",
         "title": "Incremental discovery-index updates, isolated fingerprints and correct source/indexer invalidation.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "src/nav_ai/analysis/search.py incremental CLI; tests/test_depgraph_procedure_parser.py XMLport/MenuSuite no-op regression",
+          "real Datascrip smoke 48448804581 SUCCESS: 4696 objects; second pass 0 changed/removed; fingerprint isolation 48448149461 SUCCESS"
+        ]
       },
       {
         "id": "M5.1",
@@ -1549,9 +1564,9 @@
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
     "workflow_run_id": 48450603653,
     "focused_result": "SUCCESS focused discovery/resolver and real Datascrip smoke; 14 source-verified cross-object CALL relations, ghost nodes excluded",
-    "next_action": "Evaluate relevance and ranking on real custom scenarios, expand business synonym/behavior retrieval, verify remaining M4 acceptance criteria without retracing candidates",
+    "next_action": "Verify new real custom-object and negative-query smoke; close remaining M4.2 M4.3 M4.4 M4.7 M4.8 M4.10 M4.11.",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
-    "verified": 0,
+    "verified": 6,
     "full_run_id": 48441129805,
     "full_status": "success (pre-M4.13 changes)",
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
@@ -1569,7 +1584,10 @@
       "second_pass_removed": 0,
       "untracked_identities": 0,
       "artifact": "datascrip-discovery-symbol-index"
-    }
+    },
+    "total": 13,
+    "checklist_sync": "6/13 verified from prior focused and real-source CI; remaining 7 require evidence review or implementation",
+    "latest_smoke_run_id": 48451557862
   },
   "fingerprint_isolation": {
     "status": "verified",

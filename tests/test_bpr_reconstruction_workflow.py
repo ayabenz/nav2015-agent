@@ -1630,6 +1630,36 @@ class RealDatascripStageZeroTests(unittest.TestCase):
 
 
 
+
+    def test_stage8_inventory_close_and_custom_inventory(self):
+        root=Path(__file__).resolve().parents[1]
+        import re
+        from collections import Counter
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            objects={}
+            for member in archive.namelist():
+                if not member.endswith(".txt"): continue
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                if not lines: continue
+                m=re.match(r"OBJECT\s+(\w+)\s+(\d+)\s+(.+)",lines[0])
+                if m: objects[(m[1].lower(),int(m[2]))]=(member,m[3],lines)
+            refs=Counter()
+            for key,(member,name,lines) in objects.items():
+                for line in lines:
+                    for m in re.finditer(r"\b(Codeunit|Page|Report|Table|Record|XMLport)\s+(\d+)\b",line,re.I):
+                        target=(("table" if m[1].lower()=="record" else m[1].lower()),int(m[2]))
+                        if target!=key and target in objects: refs[target]+=1
+            for key,(member,name,lines) in sorted(objects.items()):
+                if 50000<=key[1]<100000:
+                    writes=sum(bool(re.search(r"\.(INSERT|MODIFY|DELETE|RUNWITHCHECK)\b",line,re.I)) for line in lines)
+                    print("CUSTOM_TRIAGE",key[0],key[1],name,"refs",refs[key],"write_signals",writes)
+                if "inventory period" in name.lower() or "close inventory" in name.lower() or "close year" in name.lower():
+                    print("CLOSE_OBJECT",member,name)
+                    for n,line in enumerate(lines,1):
+                        if re.search(r"close|cost|posting date|error|commit|procedure|modify|insert|testfield",line,re.I):
+                            print("CLOSE_SOURCE",member,n,line.strip())
+            self.assertTrue(any("inventory period" in v[1].lower() for v in objects.values()))
+
     def test_stage8_cross_cutting_anchors(self):
         root=Path(__file__).resolve().parents[1]
         anchors={"codeunit/Codeunit439.txt":{79:"SendSalesApprovalRequest",197:"SendPurchaseApprovalRequest",938:"ApproveApprovalRequest",992:"RejectApprovalRequest",1089:"PrePostApprovalCheck",1114:"MoveApprvalEntryToPosted"},"codeunit/Codeunit414.txt":{111:"DIM DEPARTMENT",116:"DIM AREA",120:"DIM PRODUCTGROUP",124:"DIM SLSPERSON",245:"End User Information"},"codeunit/Codeunit7010.txt":{561:"GetPurchLinePrice",607:"GetPurchLineLineDisc"},"report/Report94.txt":{457:"ValidateEndDate",494:"HandleGenJnlLine",589:"IsInvtPeriodClosed"},"codeunit/Codeunit17.txt":{34:"Reverse",210:"ReverseCustLedgEntry",285:"ReverseVendLedgEntry",399:"ReverseVAT",514:"CheckDimComb"}}
